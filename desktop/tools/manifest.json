@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "ytDlp": {
+    "version": "2026.12.12",
+    "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp.exe",
+    "sha256": "4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6",
+    "file": "yt-dlp-2026.12.12.exe",
+    "source": "https://github.com/yt-dlp/yt-dlp/tree/2026.12.12",
+    "license": "Unlicense; bundled third-party ISC/MIT and additional licenses",
+    "licenses": "https://raw.githubusercontent.com/yt-dlp/yt-dlp/86991dfea6bcfd83eb25c29579026f60460aed13/THIRD_PARTY_LICENSES.txt",
+    "licenseFile": "licenses/yt-dlp-THIRD_PARTY_LICENSES.txt",
+    "licenseSha256": "510233b06ab5222b087d3384ac82ee3f369fde9991fb71e08175d88b72383584"
+  },
+  "ffmpeg": {
+    "version": "7.1-essentials_build-www.gyan.dev (imageio-ffmpeg 0.6.0)",
+    "url": "https://files.pythonhosted.org/packages/2c/c6/fa760e12a2483469e2bf5058c5faff664acf66cadb4df2ad6205b016a73d/imageio_ffmpeg-0.6.0-py3-none-win_amd64.whl",
+    "archiveSha256": "02fa47c83703c37df6bfe4896aab339013f62bf02c5ebf2dce6da56af04ffc0a",
+    "archiveEntry": "imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v7.1.exe",
+    "sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+    "file": "ffmpeg-7.1.exe",
+    "source": "https://www.gyan.dev/ffmpeg/builds/",
+    "license": "GPL-3.0-or-later for FFmpeg binary; BSD-2-Clause for imageio-ffmpeg wrapper (not executed)",
+    "licenses": "https://www.gnu.org/licenses/gpl-3.0.txt",
+    "licenseFile": "licenses/GPL-3.0.txt",
+    "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  }
+}

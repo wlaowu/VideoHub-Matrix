@@ -1,0 +1,8 @@
+.ui-button.ui-action-menu-trigger {
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+}
+.ui-button.ui-action-menu-icon-trigger {
+  width: var(--control-height);
+  padding: 0;
+}

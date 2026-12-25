@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-scan-channel"
+description = "Enables the scan_channel command without any pre-configured scope."
+commands.allow = ["scan_channel"]
+
+[[permission]]
+identifier = "deny-scan-channel"
+description = "Denies the scan_channel command without any pre-configured scope."
+commands.deny = ["scan_channel"]

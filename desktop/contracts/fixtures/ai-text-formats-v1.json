@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "promo-only-cleanup",
+      "format": "source_cleanup",
+      "result": { "title": "原始标题", "body": "", "hashtags": [] },
+      "valid": true
+    },
+    {
+      "name": "ordinary-intro-is-required",
+      "format": "publication",
+      "copyOptions": { "title": false, "intro": true, "tags": false },
+      "result": { "title": "原始标题", "body": "", "hashtags": [] },
+      "valid": false
+    },
+    {
+      "name": "channel-names",
+      "format": "channel_profile",
+      "channelOptions": { "names": true },
+      "result": {
+        "names": ["山野光影", "林间放映室", "远山故事"],
+        "description": "面向喜欢自然影像的观众，以温暖克制的风格分享故事。"
+      },
+      "valid": true
+    },
+    {
+      "name": "channel-intro-only",
+      "format": "channel_profile",
+      "channelOptions": { "names": false },
+      "result": { "names": [], "description": "面向喜欢人物故事的观众，分享角色在困境中的选择。" },
+      "valid": true
+    },
+    {
+      "name": "channel-duplicate-names",
+      "format": "channel_profile",
+      "channelOptions": { "names": true },
+      "result": { "names": ["山野光影", "山野光影", "远山故事"], "description": "分享自然影像。" },
+      "valid": false
+    }
+  ]
+}

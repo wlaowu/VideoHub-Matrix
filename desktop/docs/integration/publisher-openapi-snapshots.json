@@ -1,0 +1,37 @@
+{
+  "current": "publisher-billing-v1-0.30.0-20261111-openapi.json",
+  "providerPath": "packages/business-contracts/publisher-billing-v1-openapi.json",
+  "providerHead": "7bdf57b3ddb6836fbb39f5167264a690abde052b",
+  "providerDirty": false,
+  "expectedProfile": "production",
+  "snapshots": [
+    {
+      "file": "publisher-billing-v1-release-20261107-openapi.json",
+      "sha256": "24de7e42521095e5fcd81058071c7526ef960406195f22ddbf0bd3d6e30e0984"
+    },
+    {
+      "file": "publisher-billing-v1-0.27.0-openapi.json",
+      "sha256": "91571b96e3fce150facbd0daf49ddf810e2dfa6394074eaea2b854e4c6a5c7a3"
+    },
+    {
+      "file": "publisher-billing-v1-0.28.0-openapi.json",
+      "sha256": "a2e7474d43210ecb7cbebf0bb0252ff877d313ccae9614621c1b05dfd18a3661"
+    },
+    {
+      "file": "publisher-billing-v1-0.29.0-openapi.json",
+      "sha256": "ebc25a3f0c8d2cb56da66c1fe481d60efc6eab25c5da4cd27b78966851224486"
+    },
+    {
+      "file": "publisher-billing-v1-material-modes-20261107-openapi.json",
+      "sha256": "d21f80926724a82b0a8663748eff202c20e42b2aa6432394d64211a00cdbd95b"
+    },
+    {
+      "file": "publisher-billing-v1-openapi.json",
+      "sha256": "6066f9e8e0991971ce034bbee50d6b4a08dc558760bd70111007e9e6fa4a6ee4"
+    },
+    {
+      "file": "publisher-billing-v1-0.30.0-20261111-openapi.json",
+      "sha256": "9d55ed3bf8c66cdad8513e9441cf3e86075fccba7beadeab1ac355c11f8ee1b7"
+    }
+  ]
+}

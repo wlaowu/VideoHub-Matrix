@@ -1,0 +1,7 @@
+node_modules/
+dist/
+artifacts/
+target/
+package-lock.json
+contracts/fixtures/
+src/db/migrations/

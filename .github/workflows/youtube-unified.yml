@@ -1,0 +1,33 @@
+name: Unified Node server
+on:
+  push:
+    branches: ['feat/monorepo-release-2.0', 'release-2.0']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    container: postgres:17.11-bookworm
+    services:
+      database:
+        image: postgres:17.11-bookworm
+        env:
+          POSTGRES_PASSWORD: ci-fixture
+        options: >-
+          --health-cmd pg_isready --health-interval 2s
+          --health-timeout 3s --health-retries 15
+    env:
+      YOUTUBE_TEST_DATABASE_URL: postgresql://postgres:ci-fixture@database:5432/postgres
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm run install:server
+      - run: npx --no-install playwright install --with-deps chromium
+        working-directory: server
+      - run: npm run test:server

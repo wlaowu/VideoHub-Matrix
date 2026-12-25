@@ -1,0 +1,39 @@
+.job-readiness {
+  display: grid;
+  gap: 14px;
+  padding: 18px 0 4px;
+  border-top: 1px solid var(--border);
+}
+.job-readiness h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.job-readiness-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.job-readiness-items > li {
+  min-width: 0;
+}
+.job-readiness-items > li + li {
+  padding-inline-start: 24px;
+  border-inline-start: 1px solid var(--border);
+}
+.job-readiness-items .hint {
+  margin: 8px 0 0;
+  line-height: 1.7;
+}
+@media (max-width: 760px) {
+  .job-readiness-items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .job-readiness-items > li + li {
+    padding: 0;
+    border: 0;
+  }
+}

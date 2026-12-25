@@ -1,0 +1,455 @@
+:root {
+  --font-family-cjk: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei';
+  --font-family-ui:
+    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
+    system-ui, sans-serif;
+  --font-family-display:
+    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
+    sans-serif;
+  --font-family-numeric:
+    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
+    system-ui, sans-serif;
+  --font-family-mono:
+    'Fira Code', 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', Consolas, 'SFMono-Regular',
+    var(--font-family-cjk), monospace;
+  --font-family-chrome:
+    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
+    system-ui, sans-serif;
+  --motion-feedback: 150ms;
+  --scrollbar-thumb: color-mix(in srgb, var(--muted) 72%, var(--surface));
+  --scrollbar-thumb-hover: var(--muted);
+  font-family: var(--font-family-ui);
+  font-optical-sizing: auto;
+  font-size: 16px;
+  font-weight: 400;
+  font-variant-ligatures: none;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  color-scheme: light;
+  --brand: #2f54eb;
+  --brand-text: #ffffff;
+  --content-gutter: 32px;
+  --content-block-space: 20px;
+  --section-gap: 18px;
+  --control-height: 40px;
+  --radius-control: 8px;
+  --radius-panel: 14px;
+  --page: #eff2f8;
+  --surface: #ffffff;
+  --subtle: #edf1f7;
+  --text: #1c2331;
+  --muted: #545f73;
+  --border: #eaeef5;
+  --surface-muted: #f8fafd;
+  --focus-ring: 0 0 0 3px rgb(47 84 235 / 15%);
+  --panel-shadow: 0 1px 2px rgb(15 23 42 / 2.4%), 0 6px 18px -6px rgb(15 23 42 / 3.8%);
+  --panel-shadow-elevated: 0 4px 12px rgb(15 23 42 / 4.5%), 0 14px 28px -8px rgb(15 23 42 / 6.5%);
+  --tray-bg: #eef2f8;
+  --tray-border: transparent;
+  --card-shadow:
+    0 1px 2px rgb(15 23 42 / 2.6%), 0 4px 14px -6px rgb(15 23 42 / 3.2%), 0 0 0 1px #e4e9f2;
+  --tray-shadow: 0 1px 2px rgb(15 23 42 / 2.4%), 0 6px 18px -6px rgb(15 23 42 / 3.8%);
+  --chip-bg: #f1f4fa;
+  --chip-border: transparent;
+  --row-hover: #f6f9ff;
+  --ok-border: transparent;
+  --sidebar-ok-bg: rgb(16 185 129 / 11%);
+  --sidebar-ok-border: transparent;
+  --sidebar-ok-text: #0d7454;
+  --warn-border: transparent;
+  --info-bg: #edf2ff;
+  --info-border: transparent;
+  --info-text: #2544c4;
+  --menu-shadow: 0 4px 12px rgb(15 23 42 / 7%), 0 18px 40px -6px rgb(15 23 42 / 13%);
+  --button-shadow: 0 1px 2px rgb(15 23 42 / 2.8%);
+  --input-shadow: none;
+  --input-border: rgb(15 23 42 / 7%);
+  --input-border-hover: rgb(15 23 42 / 14%);
+  --primary-gradient: linear-gradient(180deg, #476bf6 0%, #2a4ad7 100%);
+  --primary-hover-gradient: linear-gradient(180deg, #3c5fe8 0%, #2340c2 100%);
+  --primary-shadow: inset 0 1px 0 0 rgb(255 255 255 / 36%), 0 1px 2.5px rgb(19 36 110 / 22%);
+  --canvas-bg: #f4f6fa;
+  /* Fine dot paper. Two soft veils keep the page title and the middle of the workspace quiet. */
+  --canvas-dots: radial-gradient(circle, rgb(92 134 204 / 28%) 0.6px, transparent 1.15px) 0 0 / 10px
+    10px;
+  --workspace-paper:
+    radial-gradient(ellipse 55% 180px at 8% 0%, #f6f8fc 35%, transparent),
+    linear-gradient(158deg, #f6f8fc 5%, transparent 17%, #f6f8fc 36% 69%, transparent 90%),
+    var(--canvas-dots), radial-gradient(ellipse 28% 130px at 59% 0%, #e2f5ffdd, transparent),
+    radial-gradient(ellipse 42% 220px at 84% 0%, #e2e8ff, transparent),
+    radial-gradient(ellipse 60% 315px at 82% 100%, #e6f0ff, transparent), #f5f7fc;
+  --canvas-shadow: 0 2px 14px rgb(15 23 42 / 2.6%), 0 0 0 1px rgb(15 23 42 / 4%);
+  --nav-active-shadow: 0 1px 3px rgb(15 23 42 / 4.2%), 0 0 0 1px rgb(15 23 42 / 3.2%);
+  --sidebar-card-shadow: 0 1px 3px rgb(15 23 42 / 3.8%), 0 0 0 1px rgb(15 23 42 / 3.8%);
+  --control-border: #7c88a1;
+  --accent: var(--brand);
+  --accent-hover: #2443c0;
+  --primary: var(--brand);
+  --primary-hover: #2948c7;
+  --primary-active: #213ba8;
+  --accent-text: #ffffff;
+  --selected: #edf1ff;
+  --selected-border: #b6c4f5;
+  --error: #b73838;
+  --error-bg: #fff1f1;
+  --success: #0f7656;
+  --success-bg: #ecfdf5;
+  --warning: #8a5d00;
+  --warning-bg: #fff8e6;
+  --sidebar: #f1f4fa;
+  --sidebar-gradient: linear-gradient(180deg, #f1f4fa 0%, #eceff7 100%);
+  --titlebar: #e8ecf5;
+  --titlebar-gradient: linear-gradient(180deg, #eceff8 0%, #e5e9f3 100%);
+  --sidebar-border: rgb(15 23 42 / 4.5%);
+  --sidebar-divider: rgb(15 23 42 / 4.8%);
+  --sidebar-brand: #18202f;
+  --sidebar-text: #3b4659;
+  --sidebar-muted: #6c7990;
+  --sidebar-hover: rgb(15 23 42 / 4.8%);
+  --sidebar-badge-bg: rgb(47 84 235 / 10%);
+  --sidebar-badge-text: #2444cc;
+  --wordmark-ink: #111829;
+  --wordmark-accent-start: #466eff;
+  --wordmark-accent-end: #2140c7;
+  --sidebar-pro-bg: linear-gradient(135deg, #4a72ff 0%, #2444d0 100%);
+  --sidebar-pro-shadow: inset 0 1px 0 rgb(255 255 255 / 34%), 0 1px 2px rgb(36 68 208 / 20%);
+  --sidebar-pro-border: transparent;
+  --sidebar-pro-text: #ffffff;
+  --sidebar-card: #ffffff;
+  --sidebar-card-border: transparent;
+  --sidebar-card-hover: #f5f7fc;
+  --nav-active: #ffffff;
+  --nav-active-gradient: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  --nav-active-text: #14245c;
+  --nav-active-icon: #2f54eb;
+  --nav-active-bar: #2f54eb;
+  --topbar: #ffffff;
+  --window-close: #b73838;
+  --window-close-text: #ffffff;
+  --scrim: rgb(15 23 42 / 56%);
+  --shadow: none;
+  --dialog-shadow: 0 8px 24px rgb(15 23 42 / 10%), 0 28px 68px -8px rgb(15 23 42 / 22%);
+  color: var(--text);
+  background: var(--page);
+}
+@media (max-width: 1400px) {
+  :root {
+    --content-gutter: 24px;
+  }
+}
+@media (max-width: 850px) {
+  :root {
+    --content-gutter: 16px;
+    --content-block-space: 20px;
+    --section-gap: 20px;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0d121d;
+  --surface: #151b29;
+  --subtle: #1e2638;
+  --text: #f1f5f9;
+  --muted: #a6b3cc;
+  --border: #263045;
+  --surface-muted: #111622;
+  --control-border: #687799;
+  --accent: #8fa4ff;
+  --accent-hover: #b3c1ff;
+  --primary: #3b5ee0;
+  --primary-hover: #4769e6;
+  --primary-active: #3252cc;
+  --selected: #222f52;
+  --selected-border: #5268ad;
+  --error: #ffb3b3;
+  --error-bg: #3b2024;
+  --success: #6ee7b7;
+  --success-bg: #133227;
+  --warning: #fcd34d;
+  --warning-bg: #382c16;
+  --sidebar: #090c14;
+  --sidebar-gradient: linear-gradient(180deg, #0b0f18 0%, #090c14 100%);
+  --titlebar: #070a10;
+  --titlebar-gradient: linear-gradient(180deg, #0a0e16 0%, #080b11 100%);
+  --sidebar-border: rgb(255 255 255 / 6.5%);
+  --sidebar-divider: rgb(255 255 255 / 7%);
+  --sidebar-brand: #f8fafc;
+  --sidebar-text: #94a3b8;
+  --sidebar-muted: #5d6b82;
+  --sidebar-hover: rgb(255 255 255 / 5%);
+  --sidebar-badge-bg: rgb(92 124 250 / 20%);
+  --sidebar-badge-text: #a5b4fc;
+  --wordmark-ink: #f8fafc;
+  --wordmark-accent-start: #a3baff;
+  --wordmark-accent-end: #7190ff;
+  --sidebar-pro-bg: linear-gradient(135deg, rgb(116 143 252 / 28%) 0%, rgb(76 110 245 / 16%) 100%);
+  --sidebar-pro-shadow: inset 0 0 0 1px rgb(140 165 255 / 34%);
+  --sidebar-pro-border: transparent;
+  --sidebar-pro-text: #cedaff;
+  --sidebar-card: #111726;
+  --sidebar-card-border: transparent;
+  --sidebar-card-hover: rgb(255 255 255 / 5.5%);
+  --nav-active: #172036;
+  --nav-active-gradient: linear-gradient(
+    180deg,
+    rgb(91 124 250 / 16%) 0%,
+    rgb(59 91 219 / 8%) 100%
+  );
+  --nav-active-text: #f8fafc;
+  --nav-active-icon: #8198ff;
+  --nav-active-bar: #748ffc;
+  --topbar: #111726;
+  --canvas-bg: #0d121d;
+  --tray-bg: rgb(255 255 255 / 4.8%);
+  --tray-border: transparent;
+  --card-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 5%), 0 6px 20px -6px rgb(0 0 0 / 38%),
+    0 0 0 1px rgb(255 255 255 / 7.5%);
+  --tray-shadow: inset 0 1px 0 0 rgb(255 255 255 / 5%), 0 6px 20px -6px rgb(0 0 0 / 38%);
+  --chip-bg: rgb(255 255 255 / 6%);
+  --chip-border: transparent;
+  --row-hover: rgb(91 124 250 / 7.5%);
+  --ok-border: transparent;
+  --sidebar-ok-bg: rgb(16 185 129 / 15%);
+  --sidebar-ok-border: transparent;
+  --sidebar-ok-text: #6ee7b7;
+  --warn-border: transparent;
+  --info-bg: rgb(92 124 250 / 16%);
+  --info-border: transparent;
+  --info-text: #a5b4fc;
+  --dialog-shadow: 0 12px 32px rgb(0 0 0 / 38%), 0 32px 72px -8px rgb(0 0 0 / 54%);
+  --panel-shadow: inset 0 1px 0 0 rgb(255 255 255 / 5%), 0 4px 14px -4px rgb(0 0 0 / 32%);
+  --panel-shadow-elevated: 0 4px 10px rgb(0 0 0 / 36%), 0 16px 32px -6px rgb(0 0 0 / 42%);
+  --menu-shadow: 0 6px 16px rgb(0 0 0 / 36%), 0 22px 48px -6px rgb(0 0 0 / 48%);
+  --button-shadow: 0 1px 2px rgb(0 0 0 / 28%);
+  --input-shadow: none;
+  --input-border: rgb(255 255 255 / 9%);
+  --input-border-hover: rgb(255 255 255 / 18%);
+  --primary-gradient: linear-gradient(180deg, #6382ff 0%, #3d5ee0 100%);
+  --primary-hover-gradient: linear-gradient(180deg, #6e8bff 0%, #4666e6 100%);
+  --primary-shadow: inset 0 1px 0 0 rgb(255 255 255 / 28%), 0 2px 10px rgb(61 94 224 / 32%);
+  --canvas-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 5%), 0 8px 28px rgb(0 0 0 / 42%),
+    0 0 0 1px rgb(255 255 255 / 5.5%);
+  --nav-active-shadow: inset 0 1px 0 0 rgb(255 255 255 / 8%), 0 1px 3px rgb(0 0 0 / 28%);
+  --sidebar-card-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 5%), 0 2px 8px rgb(0 0 0 / 24%),
+    0 0 0 1px rgb(255 255 255 / 5.5%);
+}
+
+.desktop-workspace-frame {
+  --table-head: var(--surface-muted);
+  font-family: var(--font-family-ui);
+  font-optical-sizing: auto;
+  font-size: 16px;
+  font-weight: 450;
+}
+
+:root[data-font='editorial'] {
+  --font-family-ui:
+    'Fira Code', 'Plus Jakarta Sans', 'InterVariable', 'Segoe UI Variable', var(--font-family-cjk),
+    system-ui, sans-serif;
+  --font-family-display:
+    'Fira Code', 'Plus Jakarta Sans', 'InterVariable', 'Segoe UI Variable', var(--font-family-cjk),
+    sans-serif;
+  --font-family-chrome:
+    'Fira Code', 'Plus Jakarta Sans', 'InterVariable', 'Segoe UI Variable', var(--font-family-cjk),
+    system-ui, sans-serif;
+}
+
+/* Plan B Optional Contrast Deep-Navy Left Sidebar in Light Mode */
+:root:not([data-theme='dark']) .desktop-workspace-frame[data-rail='contrast'] {
+  --sidebar: #0d1528;
+  --sidebar-gradient: linear-gradient(180deg, #0e1629 0%, #0b1120 100%);
+  --titlebar: #0a1020;
+  --titlebar-gradient: linear-gradient(180deg, #0b1120 0%, #090e1c 100%);
+  --sidebar-border: rgb(255 255 255 / 7.5%);
+  --sidebar-divider: rgb(255 255 255 / 8%);
+  --sidebar-brand: #ffffff;
+  --sidebar-text: #b3c0d8;
+  --sidebar-muted: #6c7c99;
+  --sidebar-hover: rgb(255 255 255 / 6%);
+  --sidebar-badge-bg: rgb(99 125 250 / 24%);
+  --sidebar-badge-text: #dbe4ff;
+  --wordmark-ink: #ffffff;
+  --wordmark-accent-start: #a3baff;
+  --wordmark-accent-end: #7190ff;
+  --sidebar-pro-bg: linear-gradient(135deg, rgb(116 143 252 / 28%) 0%, rgb(76 110 245 / 16%) 100%);
+  --sidebar-pro-shadow: inset 0 0 0 1px rgb(140 165 255 / 34%);
+  --sidebar-pro-border: rgb(116 143 252 / 32%);
+  --sidebar-pro-text: #cedaff;
+  --sidebar-card: #131e38;
+  --sidebar-card-border: rgb(255 255 255 / 10%);
+  --sidebar-card-hover: rgb(255 255 255 / 7%);
+  --nav-active: #1a294d;
+  --nav-active-gradient: linear-gradient(
+    180deg,
+    rgb(75 110 248 / 22%) 0%,
+    rgb(52 82 217 / 14%) 100%
+  );
+  --nav-active-text: #ffffff;
+  --nav-active-icon: #8ea5ff;
+  --nav-active-bar: #748ffc;
+  --nav-active-shadow: inset 0 1px 0 0 rgb(165 180 252 / 20%), 0 0 0 1px rgb(99 125 250 / 28%);
+  --sidebar-card-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 8%), 0 2px 8px rgb(0 0 0 / 26%),
+    0 0 0 1px rgb(255 255 255 / 10%);
+  --sidebar-ok-bg: rgb(16 185 129 / 15%);
+  --sidebar-ok-border: rgb(52 211 153 / 28%);
+  --sidebar-ok-text: #6ee7b7;
+}
+
+/* Plan B Micro-Crafted Surfaces & Split-Decimal Precision Typography */
+.vb-heading {
+  font-family: var(--font-family-display);
+  letter-spacing: -0.018em;
+}
+
+.vb-num {
+  font-family: var(--font-family-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings:
+    'tnum' 1,
+    'zero' 0;
+  text-rendering: geometricPrecision;
+  letter-spacing: -0.024em;
+}
+
+.vb-mono {
+  font-family: var(--font-family-mono);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings:
+    'tnum' 1,
+    'zero' 0;
+  letter-spacing: -0.015em;
+}
+
+.vb-tray {
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  min-width: 0;
+}
+
+.vb-card {
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  min-width: 0;
+}
+
+.vb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1.5px 7px;
+  border-radius: 6px;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.vb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8.5px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.vb-pill[data-tone='ok'] {
+  background: var(--success-bg);
+  border: 1px solid var(--ok-border);
+  color: var(--success);
+}
+
+.vb-pill[data-tone='warn'] {
+  background: var(--warning-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warning);
+}
+
+.vb-pill[data-tone='info'] {
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  color: var(--info-text);
+}
+
+.vb-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+@keyframes vb-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}
+
+.vb-live-dot {
+  animation: vb-live-pulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vb-live-dot {
+    animation: none;
+  }
+}
+
+.vb-split-num {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-family-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings:
+    'tnum' 1,
+    'zero' 0;
+  text-rendering: geometricPrecision;
+}
+
+.vb-num-prefix {
+  font-size: 0.62em;
+  font-weight: 550;
+  color: var(--muted);
+  margin-right: 1px;
+  letter-spacing: 0;
+}
+
+.vb-num-int {
+  font-weight: 660;
+  letter-spacing: -0.028em;
+}
+
+.vb-num-dec {
+  font-size: 0.62em;
+  font-weight: 560;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+}
+
+.vb-num-unit {
+  font-family: var(--font-family-ui);
+  font-size: 0.56em;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 2.5px;
+  letter-spacing: 0;
+}

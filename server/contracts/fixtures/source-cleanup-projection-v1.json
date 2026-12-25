@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "input": {
+    "description": "小狐狸冒雨把旧书还给猫头鹰，两人一起修好了漏雨的树屋。\n欢迎订阅来源故事屋，更多故事：https://youtube.com/@source",
+    "facts": "",
+    "genre": null,
+    "keywords": ["森林故事"],
+    "resourceId": "ABCDEFGHIJK",
+    "rewriteTitle": false,
+    "sourceChannel": "来源故事屋",
+    "sourceChannelUrl": "https://www.youtube.com/@source",
+    "sourceId": "ABCDEFGHIJK",
+    "sourceIdentity": null,
+    "suggestTags": false,
+    "tagTarget": 15,
+    "targetChannel": "林间故事屋",
+    "targetChannelId": "UC1234567890123456789012",
+    "title": "小狐狸冒雨归还旧书",
+    "writeIntro": false,
+    "cleanupProjectionVersion": 1
+  },
+  "options": {
+    "title": false,
+    "intro": false,
+    "tags": false
+  },
+  "result": {
+    "content": {
+      "title": "小狐狸冒雨归还旧书",
+      "body": "小狐狸冒雨把旧书还给猫头鹰，两人一起修好了漏雨的树屋。",
+      "hashtags": [],
+      "keywords": ["森林故事"]
+    },
+    "report": {
+      "version": 3,
+      "needs_review": false,
+      "findings": [
+        {
+          "field": "body",
+          "original": "欢迎订阅来源故事屋",
+          "action": "replaced",
+          "replacement": "欢迎订阅林间故事屋",
+          "reason": "替换订阅宣传中的来源频道名为目标频道名。"
+        },
+        {
+          "field": "body",
+          "original": "https://youtube.com/@source",
+          "action": "replaced",
+          "replacement": "https://www.youtube.com/channel/UC1234567890123456789012",
+          "reason": "替换订阅宣传中的来源频道主页链接为目标频道主页。"
+        }
+      ]
+    }
+  },
+  "expectedBody": "小狐狸冒雨把旧书还给猫头鹰，两人一起修好了漏雨的树屋。\n欢迎订阅林间故事屋，更多故事：https://www.youtube.com/channel/UC1234567890123456789012"
+}

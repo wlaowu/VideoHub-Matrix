@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-claim-legacy"
+description = "Enables the claim_legacy command without any pre-configured scope."
+commands.allow = ["claim_legacy"]
+
+[[permission]]
+identifier = "deny-claim-legacy"
+description = "Denies the claim_legacy command without any pre-configured scope."
+commands.deny = ["claim_legacy"]

@@ -1,0 +1,8 @@
+{
+  "printWidth": 100,
+  "tabWidth": 2,
+  "singleQuote": true,
+  "semi": true,
+  "trailingComma": "all",
+  "overrides": [{ "files": "scripts/start-desktop.js", "options": { "trailingComma": "none" } }]
+}

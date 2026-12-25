@@ -1,0 +1,57 @@
+{
+  "name": "videohub-server",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/admin-web",
+    "packages/ui",
+    "packages/business-contracts"
+  ],
+  "engines": {
+    "node": ">=24.18.0 <25"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-unified.mjs",
+    "start": "node dist/server.mjs",
+    "build": "npm run build:unified && npm run build:web",
+    "build:web": "tsc --noEmit -p apps/admin-web/tsconfig.json && vite build --config apps/admin-web/vite.config.ts",
+    "build:unified": "tsc -p tsconfig.json && node scripts/build-server.mjs",
+    "db:unified": "node src/cli.ts",
+    "format:check": "prettier --check .",
+    "test": "npm run format:check && npm run build && npm run test:unified && npm run test:unified:pg",
+    "test:unified": "node --test tests/unified/*.test.mjs",
+    "test:unified:pg": "node scripts/test-unified-postgres.mjs",
+    "boundaries:check": "node scripts/check-boundaries.mjs"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "drizzle-zod": "0.8.3",
+    "jpeg-js": "0.4.4",
+    "lucide-react": "^0.468.0",
+    "nodemailer": "10.1.4",
+    "pg": "8.23.1",
+    "pngjs": "7.0.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "socks": "2.8.11",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^24.0.0",
+    "@types/nodemailer": "8.0.2",
+    "@types/pg": "8.23.1",
+    "@types/pngjs": "6.0.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "drizzle-kit": "0.31.11",
+    "esbuild": "0.28.2",
+    "prettier": "^3.9.9",
+    "rolldown": "1.2.14",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
+    "vite": "8.3.4"
+  }
+}

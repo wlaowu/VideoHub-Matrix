@@ -1,0 +1,64 @@
+import type { ReactNode } from 'react';
+import { CheckCircle2, Info, LoaderCircle, TriangleAlert } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from './primitives/alert';
+import { Badge } from './primitives/badge';
+
+export type StatusTone = 'neutral' | 'success' | 'warning' | 'error';
+
+function statusIcon(tone: StatusTone) {
+  return tone === 'success' ? CheckCircle2 : tone === 'neutral' ? Info : TriangleAlert;
+}
+
+export function Notice({
+  tone = 'neutral',
+  title,
+  children,
+  announce = tone === 'error',
+}: {
+  tone?: StatusTone;
+  title?: string;
+  children: ReactNode;
+  announce?: boolean;
+}) {
+  const Icon = statusIcon(tone);
+  return (
+    <Alert
+      variant={tone}
+      className={`ui-notice ui-tone-${tone}`}
+      role={announce ? (tone === 'error' ? 'alert' : 'status') : undefined}
+    >
+      <Icon size={18} aria-hidden="true" />
+      <AlertDescription>
+        {title && <AlertTitle>{title}</AlertTitle>}
+        <div>{children}</div>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
+export function StatusLabel({
+  tone = 'neutral',
+  pending = false,
+  children,
+}: {
+  tone?: StatusTone;
+  pending?: boolean;
+  children: ReactNode;
+}) {
+  const Icon = pending ? LoaderCircle : statusIcon(tone);
+  return (
+    <Badge variant={tone} className={`ui-status ui-tone-${tone}`} aria-busy={pending || undefined}>
+      <Icon size={16} className={pending ? 'ui-spin' : undefined} aria-hidden="true" />
+      <span>{children}</span>
+    </Badge>
+  );
+}
+
+export function LoadingState({ label = '正在读取…' }: { label?: string }) {
+  return (
+    <div className="ui-loading" role="status" aria-busy="true">
+      <LoaderCircle size={20} className="ui-spin" aria-hidden="true" />
+      <span>{label}</span>
+    </div>
+  );
+}

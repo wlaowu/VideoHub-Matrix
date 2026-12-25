@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-claim-legacy-folder"
+description = "Enables the claim_legacy_folder command without any pre-configured scope."
+commands.allow = ["claim_legacy_folder"]
+
+[[permission]]
+identifier = "deny-claim-legacy-folder"
+description = "Denies the claim_legacy_folder command without any pre-configured scope."
+commands.deny = ["claim_legacy_folder"]

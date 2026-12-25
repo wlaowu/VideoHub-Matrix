@@ -1,0 +1,3 @@
+ALTER TABLE "member_closure_requests" ADD COLUMN "settlement_key_id" uuid;--> statement-breakpoint
+ALTER TABLE "member_closure_requests" ADD COLUMN "attempt_until" timestamp(6) with time zone;--> statement-breakpoint
+ALTER TABLE "member_closure_requests" ADD CONSTRAINT "closure_settlement_binding" CHECK ("member_closure_requests"."settlement_key_id" is null or ("member_closure_requests"."closed_at" is null and "member_closure_requests"."attempt_until" is null and "member_closure_requests"."binding_state" is not distinct from 'present' and "member_closure_requests"."resolved_key_id" is not distinct from "member_closure_requests"."settlement_key_id"));

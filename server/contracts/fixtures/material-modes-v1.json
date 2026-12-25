@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "no-promotion-whitespace",
+      "title": "山野故事",
+      "description": "  人物回到故乡。\r\n与家人共同解决困难。\n\n",
+      "edits": [],
+      "expected": "  人物回到故乡。\r\n与家人共同解决困难。\n\n"
+    },
+    {
+      "name": "mixed-promotion",
+      "title": "山野故事",
+      "description": "人物回到故乡。欢迎订阅来源频道！",
+      "edits": [{ "segment": "s1", "action": "remove", "replacement": null }],
+      "expected": "人物回到故乡。"
+    },
+    {
+      "name": "only-promotion",
+      "title": "山野故事",
+      "description": "欢迎订阅来源频道！",
+      "edits": [{ "segment": "s0", "action": "remove", "replacement": null }],
+      "expected": ""
+    }
+  ]
+}

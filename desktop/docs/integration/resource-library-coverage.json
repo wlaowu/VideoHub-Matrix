@@ -1,0 +1,2576 @@
+{
+  "task": "PM-20261101-001",
+  "feature": "FEAT-0006",
+  "updated": "2026-11-04",
+  "packageSha256": "eba0d0fb794ebe12ed8eb7743847dd774b537ed4ca9ee69b579043ec709ced2f",
+  "requirements": [
+    {
+      "id": "REQ01",
+      "requirement": "全局视频首屏，不先选频道，不逐频道拼接全局数据",
+      "acceptance": ["RL03", "RL10", "RL28", "RL30"]
+    },
+    {
+      "id": "REQ02",
+      "requirement": "20条/页、真实total、筛选回第一页、超末页最多纠正一次",
+      "acceptance": ["RL11", "RL12"]
+    },
+    {
+      "id": "REQ03",
+      "requirement": "listed/newest/views/duration四排序，最近上架默认，服务端排序",
+      "acceptance": ["RL11", "RL29", "RL30"]
+    },
+    {
+      "id": "REQ04",
+      "requirement": "q/genre/channelId/videoId/来源日期/秒数时长/minViews，UTC传输和本地显示",
+      "acceptance": ["RL10", "RL11", "RL30"]
+    },
+    {
+      "id": "REQ05",
+      "requirement": "封面、剧名/原标题、完整描述、频道、播放量、时长、类型、语言、资料更新时间完整可查",
+      "acceptance": ["RL13", "RL14", "RL20", "RL30"]
+    },
+    {
+      "id": "REQ06",
+      "requirement": "catalogPublishedAt与publishedAt/首次入库/fetchedAt各自命名，历史null保留、20位统计不溢出",
+      "acceptance": ["RL13", "RL29", "RL32"]
+    },
+    {
+      "id": "REQ07",
+      "requirement": "服务器首次入库严格7天，恰好到期即不可见；不删除后台，重上架/更新/重试不续期",
+      "acceptance": ["RL09", "RL31", "RL32", "RL33"]
+    },
+    {
+      "id": "REQ08",
+      "requirement": "页面已打开后的精确到期撤显需要服务器可靠时间与期限，缺失标依赖，不用本机/抓取时间推算",
+      "acceptance": ["RL31", "RL34"]
+    },
+    {
+      "id": "REQ09",
+      "requirement": "详情数组及精确全局空结果区分；确认不可见同步撤显、取消迟到、服务端总数重读、手动恢复",
+      "acceptance": ["RL14", "RL15", "RL16", "RL30"]
+    },
+    {
+      "id": "REQ10",
+      "requirement": "正常、空、未登录、未开通、失败、模块不可用分开；同范围失败保留且明确提示",
+      "acceptance": ["RL01", "RL04", "RL16", "RL17"]
+    },
+    {
+      "id": "REQ11",
+      "requirement": "账号/业务/Origin/profile/会话代次/查询隔离，401/403清除，无密码补登或跨业务token混用",
+      "acceptance": ["RL02", "RL04", "RL05", "RL06", "RL15", "RL24", "RL27"]
+    },
+    {
+      "id": "REQ12",
+      "requirement": "仅公开GET及原三个窄IPC，固定参数/路径/ID，TLS/Origin/Host/重定向边界不放宽",
+      "acceptance": ["RL18", "RL19", "RL28"]
+    },
+    {
+      "id": "REQ13",
+      "requirement": "12秒单次/25秒预算、2并发/500ms间隔、最多一次GET重试、Retry-After和取消",
+      "acceptance": ["RL16", "RL21"]
+    },
+    {
+      "id": "REQ14",
+      "requirement": "频道资料详情按需、相同在途合并；图片三域匿名/无Referrer/CSP/占位及换源恢复",
+      "acceptance": ["RL20", "RL21", "RL30"]
+    },
+    {
+      "id": "REQ15",
+      "requirement": "no-store，不落盘/复用目录，不新增轮询；进入/刷新/筛选/恢复前台按需读取",
+      "acceptance": ["RL16", "RL27", "RL34", "RL35"]
+    },
+    {
+      "id": "REQ16",
+      "requirement": "保持原任务/授权/本机数据，首版没有下载、创建、AI、收费、收藏或上报",
+      "acceptance": ["RL22", "RL23", "RL24", "RL25", "RL26", "RL27"]
+    },
+    {
+      "id": "REQ17",
+      "requirement": "已有公共控件/主题/只读抽屉、长中文/宽窄/浅深/Tab/Shift+Tab/Esc/忙态/焦点",
+      "acceptance": ["RL20", "RL25", "RL30"]
+    },
+    {
+      "id": "REQ18",
+      "requirement": "平台P0/P1正式全局合同/新版本/真实上架/7天规则/网关装配/目标入口分别签收",
+      "acceptance": ["RL01", "RL17", "RL18", "RL28", "RL29", "RL31", "RL32", "RL33"]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "RL01",
+      "scenario": "capabilities 与目标 profile/最低版本",
+      "expected": "检查准确，环境错误不回落",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "新合同版本/profile/最低版本及部署入口",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_environment_version_and_permission_fail_before_catalog"
+        },
+        {
+          "file": "crates/app-core/src/publisher/resource_library/tests.rs",
+          "name": "incompatible_envelopes_missing_nullable_keys_and_wrong_identity_fail_closed"
+        }
+      ],
+      "platformTests": [
+        "tests/resource-catalog-http.test.mjs",
+        "tests/deployment-resource-catalog.integration.mjs"
+      ],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL02",
+      "scenario": "无 Bearer 读取资源",
+      "expected": "401 客户会话错误，不能要求调试 Key",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "客户入口匿名401且不要求调试Key",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_authority_and_all_read_shapes_use_software_session_only"
+        },
+        {
+          "file": "crates/desktop-shell/src/native/resources/tests.rs",
+          "name": "resource_transport_keeps_bearer_off_public_requests_and_does_not_follow_redirects"
+        }
+      ],
+      "platformTests": ["tests/resource-catalog-http.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL03",
+      "scenario": "正常 publisher 且已开通",
+      "expected": "四接口按合同返回",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "有效publisher真实全局及旧四接口",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "资源首屏全局读取、20 位数字与历史时间；无目录轮询"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "详情读取完整资料、精确统计；只把合法类型和 ID 交给来源命令"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_authority_and_all_read_shapes_use_software_session_only"
+        }
+      ],
+      "platformTests": [
+        "tests/resource-catalog-http.test.mjs",
+        "tests/deployment-resource-catalog.integration.mjs"
+      ],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL04",
+      "scenario": "注册但未开通、到期、停用",
+      "expected": "403 或撤销后的 401，清除无权内容",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "artifacts/native-desktop/c68882a9e3a44329a06bc5cd861717b4/result.json",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "平台实际授权与撤销边界",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "同范围刷新失败保留画面；权限拒绝清空资料并给出准确原因"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "无协议拒绝访问也立即撤显卡片和已打开详情，重试成功可恢复"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "opaque_resource_denials_clear_the_view_without_revoking_the_software_session"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "debug_route_error_does_not_destroy_login_but_expired_session_hides_it"
+        }
+      ],
+      "platformTests": ["tests/product-access.test.mjs", "tests/resource-library.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL05",
+      "scenario": "transcription、旧 v4、管理 Cookie、AI Key",
+      "expected": "均不能代替 publisher 会话",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "v4/其他业务/管理身份拒绝矩阵",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_authority_and_all_read_shapes_use_software_session_only"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_scope_rejects_wrong_and_relogged_sessions_without_network"
+        }
+      ],
+      "platformTests": [
+        "tests/product-access.test.mjs",
+        "tests/resource-catalog-http.test.mjs",
+        "tests/customer-debug.test.mjs"
+      ],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL06",
+      "scenario": "同设备重新登录、跨设备限制、退出、密码重置",
+      "expected": "原会话按各自范围失效；不会混用其他业务 token",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "跨设备与密码重置实际撤销",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "迟到结果不能覆盖新筛选和同账号重登"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_scope_rejects_wrong_and_relogged_sessions_without_network"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_identical_server_session_after_relogin_has_a_new_local_generation"
+        }
+      ],
+      "platformTests": ["tests/product-access.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL07",
+      "scenario": "candidate/rejected/unpublished",
+      "expected": "客户列表不可见，详情 404",
+      "owner": "平台为主，桌面消费结果",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "三种不可见状态的客户投影",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "不可见资源撤显：迟到列表不能回填，失败保留服务端总数，重试成功后才能恢复"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "不可见资源撤显：列表刷新移除已打开详情，取消其迟到读取"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "不可见资源撤显：频道资料404和临时网络失败不误撤视频"
+        }
+      ],
+      "platformTests": ["tests/resource-library.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "services/business/resource-library/visibility.mjs",
+        "services/business/resource-library/service.mjs",
+        "apps/web/src/hooks/useResourceLibrary.ts"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "消费服务器规则；所列解析/状态隔离案例通过，不代签平台规则",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL08",
+      "scenario": "频道 active/paused/hidden",
+      "expected": "paused 不隐式隐藏；hidden 及关联视频不可见",
+      "owner": "平台为主，桌面消费结果",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "paused不隐藏、hidden关联视频不可见",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "不可见资源撤显：迟到列表不能回填，失败保留服务端总数，重试成功后才能恢复"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "不可见资源撤显：列表刷新移除已打开详情，取消其迟到读取"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "不可见资源撤显：频道资料404和临时网络失败不误撤视频"
+        }
+      ],
+      "platformTests": ["tests/resource-library.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "services/business/resource-library/visibility.mjs",
+        "services/business/resource-library/service.mjs",
+        "apps/web/src/hooks/useResourceLibrary.ts"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "消费服务器规则；所列解析/状态隔离案例通过，不代签平台规则",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL09",
+      "scenario": "available=false、视频首次入库恰满7天；频道资料时间变化",
+      "expected": "不展示到期视频，保留后台；频道资料时间不单独使视频到期",
+      "owner": "平台为主，桌面消费结果",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "available和首次入库7天，频道资料时间不决定视频到期",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "服务器期限到达后清除卡片和详情，失败刷新不会续期，保留真实总数来源"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "expired_in_flight_catalog_cannot_be_returned_or_open_a_source"
+        },
+        {
+          "file": "crates/app-core/src/publisher/resource_library/tests.rs",
+          "name": "catalog_server_deadline_and_first_ingestion_are_required_and_consistent"
+        }
+      ],
+      "platformTests": ["tests/resource-catalog.test.mjs", "tests/resource-catalog-http.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "services/business/resource-library/visibility.mjs",
+        "services/business/resource-library/service.mjs",
+        "apps/web/src/hooks/useResourceLibrary.ts"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "消费服务器规则；所列解析/状态隔离案例通过，不代签平台规则",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL10",
+      "scenario": "原标题、人工剧名、中文及规范化搜索",
+      "expected": "受支持范围内可检索；不把频道搜索当视频搜索",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "真实全局召回和规范化",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "资源首屏全局读取、20 位数字与历史时间；无目录轮询"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "搜索防抖、范围校验、筛选排序和分页返回第一页"
+        }
+      ],
+      "platformTests": ["tests/resource-library.test.mjs", "tests/resource-catalog.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL11",
+      "scenario": "分类、来源日期、秒数和播放量组合",
+      "expected": "参数一致，非法范围不自动变更为其他条件",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "实际组合条件结果",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "搜索防抖、范围校验、筛选排序和分页返回第一页"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "自定义日历的纯日期和清除值保持资源查询合同，非法区间不发请求"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "高级筛选收起仍明确显示生效条件，逐项清除和重置保留请求合同"
+        },
+        {
+          "file": "crates/app-core/src/publisher/resource_library/tests.rs",
+          "name": "dates_and_decimal_filter_bounds_do_not_coerce_invalid_inputs"
+        }
+      ],
+      "platformTests": ["tests/resource-catalog.test.mjs", "tests/resource-catalog-http.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL12",
+      "scenario": "空目录、超末页、页大小上下限、发布期间翻页",
+      "expected": "不伪造数据或快照；无无限回退",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "数据变化分页及服务端上下限",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "首次空搜索不应在快速翻页后由迟到计时器重置页码"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "频道选项按需读取；页码越界只纠正一次"
+        },
+        {
+          "file": "crates/app-core/src/publisher/resource_library/tests.rs",
+          "name": "queries_are_bounded_and_encoded_without_a_general_http_escape"
+        }
+      ],
+      "platformTests": ["tests/resource-catalog.test.mjs", "tests/resource-catalog-http.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL13",
+      "scenario": "null 字段、20 位统计、未知枚举/版本",
+      "expected": "不溢出、不把未知填零；兼容错误可诊断",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "新合同兼容样例",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "资源首屏全局读取、20 位数字与历史时间；无目录轮询"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "运行时契约拒绝缺失上架字段、数字统计及非法范围"
+        },
+        {
+          "file": "crates/app-core/src/publisher/resource_library/tests.rs",
+          "name": "global_contract_preserves_null_history_and_twenty_digit_statistics"
+        },
+        {
+          "file": "crates/app-core/src/publisher/resource_library/tests.rs",
+          "name": "incompatible_envelopes_missing_nullable_keys_and_wrong_identity_fail_closed"
+        }
+      ],
+      "platformTests": ["tests/resource-catalog.test.mjs", "tests/api-handoff-contract.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL14",
+      "scenario": "详情 200 单项数组与不可见 404",
+      "expected": "不误取 `data.video`，不泄露内部原因",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "真实不可见404及旧单项数组",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "详情读取完整资料、精确统计；只把合法类型和 ID 交给来源命令"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "不可见资源撤显：迟到列表不能回填，失败保留服务端总数，重试成功后才能恢复"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "不可见资源撤显：列表刷新移除已打开详情，取消其迟到读取"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "不可见资源撤显：频道资料404和临时网络失败不误撤视频"
+        }
+      ],
+      "platformTests": ["tests/resource-catalog-http.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL15",
+      "scenario": "响应乱序、账号/环境/筛选快速切换",
+      "expected": "旧请求取消且旧结果被丢弃，数据不串范围",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "多客户真实环境",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "到期会取消挂起的刷新并读取服务器新总数，迟到响应不能复活旧资源"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "迟到结果不能覆盖新筛选和同账号重登"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_scope_rejects_wrong_and_relogged_sessions_without_network"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_late_response_is_discarded_and_account_lock_is_not_held"
+        }
+      ],
+      "platformTests": ["tests/product-access.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL16",
+      "scenario": "同范围刷新、断网、非 JSON、超时和 502",
+      "expected": "当前画面与错误语义正确，重试有界",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "artifacts/native-desktop/c68882a9e3a44329a06bc5cd861717b4/result.json",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "实际入口网络/网关错误",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "同范围刷新失败保留画面；权限拒绝清空资料并给出准确原因"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "无协议拒绝访问也立即撤显卡片和已打开详情，重试成功可恢复"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "opaque_resource_denials_clear_the_view_without_revoking_the_software_session"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_protocol_failure_has_safe_request_context"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "opaque_resource_rate_limit_keeps_http_status_and_gateway_correlation"
+        },
+        {
+          "file": "crates/desktop-shell/src/native/resources/tests.rs",
+          "name": "resource_transport_keeps_bearer_off_public_requests_and_does_not_follow_redirects"
+        },
+        {
+          "file": "crates/desktop-shell/src/native/resources/tests.rs",
+          "name": "resource_transport_retries_a_transient_server_failure_only_once"
+        },
+        {
+          "file": "crates/desktop-shell/src/native/resources/tests.rs",
+          "name": "resource_transport_module_denial_is_not_retried_and_retry_after_is_bounded"
+        },
+        {
+          "file": "crates/desktop-shell/src/native/resources/tests.rs",
+          "name": "resource_transport_rejects_non_json_and_oversized_declared_or_streamed_bodies"
+        },
+        {
+          "file": "crates/desktop-shell/src/native/resources/tests.rs",
+          "name": "resource_transport_preserves_opaque_denial_status_without_retrying"
+        },
+        {
+          "file": "crates/desktop-shell/src/native/resources/tests.rs",
+          "name": "resource_transport_bounds_opaque_rate_limit_retry_and_retains_its_status"
+        },
+        {
+          "file": "crates/desktop-shell/src/native/resources/tests.rs",
+          "name": "resource_transport_cancel_and_deadline_do_not_wait_for_a_reply"
+        }
+      ],
+      "platformTests": ["tests/customer-debug.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL17",
+      "scenario": "模块关闭、未迁移、实例未装配、入口路由缺失",
+      "expected": "明确不可用；不解释成正常空库",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "路由/迁移/模块/实例装配",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "同范围刷新失败保留画面；权限拒绝清空资料并给出准确原因"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "debug_route_error_does_not_destroy_login_but_expired_session_hides_it"
+        }
+      ],
+      "platformTests": ["tests/resource-library.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL18",
+      "scenario": "重复 query、额外参数、编码路径、客户端写请求",
+      "expected": "网关按公开合同拒绝，不到后台或内部入口",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "真实网关参数与路径拒绝矩阵",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_source_is_canonical_and_cancellation_prevents_commit"
+        },
+        {
+          "file": "crates/app-core/src/publisher/resource_library/tests.rs",
+          "name": "queries_are_bounded_and_encoded_without_a_general_http_escape"
+        }
+      ],
+      "platformTests": ["tests/customer-debug.test.mjs", "tests/resource-catalog-http.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL19",
+      "scenario": "Origin、Host、证书和重定向",
+      "expected": "保留原安全边界，无跳过验证",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "目标证书/Host/Origin和正向来源打开",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_environment_version_and_permission_fail_before_catalog"
+        },
+        {
+          "file": "crates/desktop-shell/src/native/resources/tests.rs",
+          "name": "resource_transport_keeps_bearer_off_public_requests_and_does_not_follow_redirects"
+        }
+      ],
+      "platformTests": [
+        "tests/customer-debug.test.mjs",
+        "tests/deployment-resource-catalog.integration.mjs"
+      ],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL20",
+      "scenario": "封面加载、null、失败、换源与 WebView CSP",
+      "expected": "必需域名正常，错误有占位，不向图片源发 Bearer",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "artifacts/native-desktop/c68882a9e3a44329a06bc5cd861717b4/result.json",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "真实封面源与原生CSP",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "图片匿名加载、失败占位和换源恢复"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "抽屉焦点循环、浅深主题与窄窗口无横向溢出"
+        },
+        {
+          "file": "crates/app-core/src/publisher/resource_library/tests.rs",
+          "name": "images_and_retry_headers_have_explicit_boundaries"
+        }
+      ],
+      "platformTests": ["tests/resource-library.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL21",
+      "scenario": "429、取消、连续搜索和批量核对",
+      "expected": "遵守限流与 Retry-After，无重试风暴",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "实际限流与Retry-After透传",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "搜索防抖、范围校验、筛选排序和分页返回第一页"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "同频道并发读取共用在途请求，最后一个读取者离开才取消"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "opaque_resource_rate_limit_keeps_http_status_and_gateway_correlation"
+        },
+        {
+          "file": "crates/desktop-shell/src/native/resources/tests.rs",
+          "name": "resource_transport_module_denial_is_not_retried_and_retry_after_is_bounded"
+        },
+        {
+          "file": "crates/desktop-shell/src/native/resources/tests.rs",
+          "name": "resource_transport_bounds_opaque_rate_limit_retry_and_retains_its_status"
+        },
+        {
+          "file": "crates/desktop-shell/src/native/resources/tests.rs",
+          "name": "resource_transport_cancel_and_deadline_do_not_wait_for_a_reply"
+        }
+      ],
+      "platformTests": ["tests/customer-debug.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL22",
+      "scenario": "选择后下架、队列等待时隐藏",
+      "expected": "使用/执行前核对阻止尚未开始的新来源获取",
+      "owner": "后续P4",
+      "desktopStatus": "本轮不实施",
+      "tests": [],
+      "platformDependency": "后续媒体任务独立验收",
+      "evidence": [],
+      "livePlatformPassed": false,
+      "runtimeAcceptance": "excluded_from_first_release"
+    },
+    {
+      "id": "RL23",
+      "scenario": "双击创建、结果未知、重复素材与部分失败",
+      "expected": "原操作最多一次，失败可见，重用可明确控制",
+      "owner": "后续P4",
+      "desktopStatus": "本轮不实施",
+      "tests": [],
+      "platformDependency": "后续媒体任务独立验收",
+      "evidence": [],
+      "livePlatformPassed": false,
+      "runtimeAcceptance": "excluded_from_first_release"
+    },
+    {
+      "id": "RL24",
+      "scenario": "v4 许可/设备/心跳与 v5 目录并存",
+      "expected": "旧门禁继续工作，不将目录授权当许可替代",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "本项目没有v4/外部LIC模型，保留现有软件License/设备/会话门禁",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "任务草稿离开保护覆盖新增资源库导航"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_authority_and_all_read_shapes_use_software_session_only"
+        }
+      ],
+      "platformTests": ["tests/product-access.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      }
+    },
+    {
+      "id": "RL25",
+      "scenario": "已有本地文件、运行中任务、退出和取消",
+      "expected": "按原队列/授权处理，不误删用户文件",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "本轮不执行用户媒体任务，运行任务与文件保留沿用原队列",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "读取详情时可以关闭并取消；打开来源期间锁定关闭及重复操作"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "任务草稿离开保护覆盖新增资源库导航"
+        }
+      ],
+      "platformTests": [],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "不改变本地任务或文件；无新增资源写接口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL26",
+      "scenario": "真正来源获取、媒体处理及后续创作",
+      "expected": "桌面独立实际验证；资料 API 成功不替代此项",
+      "owner": "后续P4",
+      "desktopStatus": "本轮不实施",
+      "tests": [],
+      "platformDependency": "后续媒体任务独立验收",
+      "evidence": [],
+      "livePlatformPassed": false,
+      "runtimeAcceptance": "excluded_from_first_release"
+    },
+    {
+      "id": "RL27",
+      "scenario": "跨客户目录读取与本地任务隔离",
+      "expected": "共享目录符合产品规则，客户任务与凭据不串账号或上报",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "平台证明共享目录规则；多账号目标联验",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "任务草稿离开保护覆盖新增资源库导航"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_scope_rejects_wrong_and_relogged_sessions_without_network"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_identical_server_session_after_relogin_has_a_new_local_generation"
+        }
+      ],
+      "platformTests": ["tests/resource-catalog.test.mjs", "tests/product-access.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL28",
+      "scenario": "新增全局接口或后续能力",
+      "expected": "合同、网关、服务装配与部署入口一并验收，旧客户端仍可用",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "新增路径正式描述/网关/服务/部署同版本",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "运行时契约拒绝缺失上架字段、数字统计及非法范围"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "resource_authority_and_all_read_shapes_use_software_session_only"
+        }
+      ],
+      "platformTests": [
+        "tests/api-handoff-contract.test.mjs",
+        "tests/customer-debug.test.mjs",
+        "tests/deployment-resource-catalog.integration.mjs"
+      ],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "独立同镜像候选及完整发布CI；目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["独立同镜像候选及完整发布CI", "目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL29",
+      "scenario": "手动/自动发布、重复发布、幂等重试、下架再上架、频道恢复、历史时间未知",
+      "expected": "真实上架时间仅按约定的状态转换变化，空值不伪造，两个数据库排序一致",
+      "owner": "平台为主，桌面消费结果",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "发布状态转换、真实上架时间迁移/回填和SQLite/PostgreSQL一致排序",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "资源首屏全局读取、20 位数字与历史时间；无目录轮询"
+        },
+        {
+          "file": "crates/app-core/src/publisher/resource_library/tests.rs",
+          "name": "global_contract_preserves_null_history_and_twenty_digit_statistics"
+        }
+      ],
+      "platformTests": [
+        "tests/resource-catalog.test.mjs",
+        "tests/resource-catalog-postgresql.integration.mjs"
+      ],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "services/business/resource-library/visibility.mjs",
+        "services/business/resource-library/service.mjs",
+        "apps/web/src/hooks/useResourceLibrary.ts"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "消费服务器规则；所列解析/状态隔离案例通过，不代签平台规则",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL30",
+      "scenario": "资源库首屏、长描述、标题回退、频道资料、所有排序与跨频道筛选",
+      "expected": "直接展示视频，完整信息可查，原始发布时间和平台上架时间清楚区分",
+      "owner": "桌面/平台分别验收",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/resource_library/tests.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+        "crates/desktop-shell/src/native/resources/tests.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "真实视频全资料与跨频道筛选",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "资源首屏全局读取、20 位数字与历史时间；无目录轮询"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "搜索防抖、范围校验、筛选排序和分页返回第一页"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "详情读取完整资料、精确统计；只把合法类型和 ID 交给来源命令"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "抽屉焦点循环、浅深主题与窄窗口无横向溢出"
+        }
+      ],
+      "platformTests": ["tests/resource-catalog.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "apps/web/src/components/ResourceLibrary.tsx",
+        "apps/web/src/components/ResourceDetail.tsx",
+        "crates/app-core/src/publisher/platform_account/resources.rs",
+        "crates/desktop-shell/src/native/resources.rs"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "首版源码已实现，所列桌面隔离案例通过；目标运行联合验收待做",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL31",
+      "scenario": "冻结服务器时间跨越首次入库7天边界；仅命中缓存或更新统计",
+      "expected": "到期即退出客户端；后台/审核保留；首次入库与期限不被更新重置",
+      "owner": "平台为主，桌面消费结果",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "artifacts/native-desktop/c68882a9e3a44329a06bc5cd861717b4/result.json",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "服务端冻结时间跨首次入库7天；无失效元数据无法验已打开页面精确撤显",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "保守撤显后按服务器期限的安全上界重验，不提前循环读取未过期目录"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "无效筛选暂停期间跨过到期，恢复原条件也不能回填旧快照"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "到期会取消挂起的刷新并读取服务器新总数，迟到响应不能复活旧资源"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "返回前台立即丢弃旧画面并重验，旧请求与详情来源操作均失效"
+        },
+        {
+          "file": "tests/ui/resource-library.spec.ts",
+          "name": "Windows墙钟变化不能延长服务器期限，返回时已经到期的响应不显示"
+        },
+        {
+          "file": "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "name": "expired_in_flight_catalog_cannot_be_returned_or_open_a_source"
+        },
+        {
+          "file": "crates/app-core/src/publisher/resource_library/tests.rs",
+          "name": "catalog_server_deadline_and_first_ingestion_are_required_and_consistent"
+        }
+      ],
+      "platformTests": [
+        "tests/resource-catalog.test.mjs",
+        "tests/resource-catalog-postgresql.integration.mjs",
+        "tests/deployment-resource-catalog.integration.mjs"
+      ],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "services/business/resource-library/visibility.mjs",
+        "services/business/resource-library/service.mjs",
+        "apps/web/src/hooks/useResourceLibrary.ts"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "消费服务器规则；所列解析/状态隔离案例通过，不代签平台规则",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL32",
+      "scenario": "第6天才发布、重复发布、旧视频今天入库",
+      "expected": "前者仅剩约1天；重试/重上架不续期；原始发布时间不冒充上架或入库时间",
+      "owner": "平台为主，桌面消费结果",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-audit-20261103/green-ui.log",
+        "artifacts/resource-library-audit-20261103/green-rust-all.log",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "artifacts/resource-library-audit-20261103/official-ui.log",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "第6天发布/重试/重新上架不续期，来源老视频今天入库不冒充视频最新",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [
+        {
+          "file": "crates/app-core/src/publisher/resource_library/tests.rs",
+          "name": "global_contract_preserves_null_history_and_twenty_digit_statistics"
+        },
+        {
+          "file": "crates/app-core/src/publisher/resource_library/tests.rs",
+          "name": "catalog_server_deadline_and_first_ingestion_are_required_and_consistent"
+        }
+      ],
+      "platformTests": ["tests/resource-catalog.test.mjs"],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "services/business/resource-library/visibility.mjs",
+        "services/business/resource-library/service.mjs",
+        "apps/web/src/hooks/useResourceLibrary.ts"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "消费服务器规则；所列解析/状态隔离案例通过，不代签平台规则",
+        "platformStatus": "本地源码及所列提供方隔离测试已验；未部署到日常入口",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "目标入口与正常桌面当前加载字节的联合验证",
+        "remaining": ["目标入口与正常桌面当前加载字节的联合验证"]
+      },
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL33",
+      "scenario": "切换7天策略的存量影响预览和回退安排",
+      "expected": "先核对数量与边界，不自动删除记录，不以旧镜像/改版本号绕过迁移",
+      "owner": "平台为主，桌面消费结果",
+      "desktopStatus": "首版源码及对应隔离用例已验，本地真实目录/原生请求/正常窗口联合接收；各项边界沿所列专项证据",
+      "tests": [
+        "tests/ui/resource-library.spec.ts",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs"
+      ],
+      "platformDependency": "本地WSL运行条件已接收",
+      "evidence": [
+        "docs/integration/resource-library-audit.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "WSL:/opt/videobuddy-platform/artifacts/resource-catalog-desktop-20261103/source-delta.json",
+        "docs/integration/resource-library-local-wsl.md",
+        "artifacts/resource-wsl-connect-20261103/native-ui.json",
+        "artifacts/resource-wsl-connect-20261103/live-catalog.json",
+        "artifacts/resource-wsl-connect-20261103/native-local-resource-module.log",
+        "artifacts/resource-wsl-connect-20261103/platform/ci-results.json",
+        "artifacts/resource-wsl-connect-20261103/platform/activation-phases.json",
+        "artifacts/resource-wsl-connect-20261103/platform/compatible-backup-restore.json",
+        "artifacts/resource-wsl-connect-20261103/platform/schema30-backup-restore.json"
+      ],
+      "livePlatformPassed": true,
+      "evidenceScope": "桌面案例对应本次冻结输入；平台案例对应提供方已冻结源码/697 Node、PG11、HTTPS2及历史16–30恢复。不同证据批次分别签收。",
+      "platformStatus": "最终候选34步CI/693 Node、PG11、同镜像及日常schema30真实入口和备份恢复通过",
+      "previousPlatformDependency": "平台存量影响预览、历史首入库保真、迁移备份/恢复与回退",
+      "runtimeAcceptance": "accepted_local_wsl_with_layered_evidence",
+      "desktopCases": [],
+      "platformTests": [
+        "tests/resource-catalog-preview.test.mjs",
+        "tests/resource-catalog-migration.test.mjs",
+        "tests/resource-catalog-postgresql.integration.mjs",
+        "scripts/test-docker-restore-matrix.py"
+      ],
+      "platformRepository": "WSL Debian /opt/videobuddy-platform",
+      "remaining": [],
+      "code": [
+        "scripts/preview-resource-catalog.mjs",
+        "scripts/migrate-resource-catalog.mjs",
+        "services/business/postgresql/030-resource-catalog.sql"
+      ],
+      "beforeLocalRuntime20261103": {
+        "desktopStatus": "不实现数据库迁移；接收只读预览及提供方恢复证据",
+        "platformStatus": "只读存量预览与独立历史迁移/备份恢复已验；日常库备份实际恢复/迁移/回退未执行",
+        "runtimeAcceptance": "pending_target_runtime_acceptance",
+        "platformDependency": "日常库备份实际恢复与维护窗口030迁移；运行切换与当时数据写入条件下的回退验证",
+        "remaining": [
+          "日常库备份实际恢复与维护窗口030迁移",
+          "运行切换与当时数据写入条件下的回退验证"
+        ]
+      },
+      "recoveryScope": "真实日常备份恢复至独立暂存库，schema30运行回退基线固定于21d7f66c兼容镜像",
+      "cache20261103": {
+        "contract": "API0.23.0",
+        "evidence": "docs/integration/resource-library-cache.md",
+        "scope": "缓存子范围分层复验，原首版记录保留",
+        "manualWindowReview": "pending"
+      }
+    },
+    {
+      "id": "RL34",
+      "scenario": "分页目录缓存的重新鉴权、到期、身份变化和迟到响应",
+      "expected": "200 JSON轻量版本核验，60秒查新、300秒上界，普通更新等待采纳，强制失效立即撤显",
+      "owner": "桌面与平台分别签收",
+      "desktopStatus": "开发及命令行技术接收完成，最后人工窗口复核待验",
+      "tests": [
+        "tests/ui/resource-library-cache.spec.ts",
+        "crates/app-core/src/publisher/resource_library/cache/tests.rs",
+        "crates/app-core/src/publisher/resource_library/cache/store.rs",
+        "crates/app-core/src/publisher/platform_account/tests/resource_library.rs"
+      ],
+      "platformDependency": "本地平台0.23.0已签收",
+      "evidence": [
+        "docs/project/PLAN-20261103-resource-library-cache.md",
+        "docs/integration/resource-library-cache.md",
+        "artifacts/resource-library-cache-20261103/desktop-ui-final-check.json",
+        "artifacts/resource-library-cache-20261103/core-release.log",
+        "artifacts/resource-library-cache-20261103/native-local-readonly-check.json",
+        "artifacts/resource-library-cache-20261103/cache-restart-verified.json",
+        "artifacts/resource-library-cache-20261103/cache-minute-check.json"
+      ],
+      "livePlatformPassed": true,
+      "runtimeAcceptance": "local_runtime_cache_verified_manual_window_review_pending",
+      "previousFirstReleaseScope20261103": {
+        "id": "RL34",
+        "scenario": "待确认缓存合同：版本不变但已到期、身份改变、旧响应回填",
+        "expected": "确认后实施；鉴权/时间检查先于缓存复用与304，旧范围不能续命",
+        "owner": "待另行确认",
+        "desktopStatus": "本轮不实施",
+        "tests": [],
+        "platformDependency": "用户明确本轮不实施待定扩展",
+        "evidence": [],
+        "livePlatformPassed": false,
+        "runtimeAcceptance": "excluded_from_first_release"
+      }
+    },
+    {
+      "id": "RL35",
+      "scenario": "最新上架、总播放榜与近7天实际观察增长的分页、缺采样和撤显",
+      "expected": "按可见已发布资源排名，增长使用真实样本并标注观察时长，分页/缓存有界并执行统一身份与到期撤显",
+      "owner": "桌面与本地WSL平台分别实施和签收",
+      "desktopStatus": "源码与隔离完成，本地WSL/真实Rust读取通过，最终人工视觉待验",
+      "tests": [
+        "tests/ui/resource-discovery.spec.ts",
+        "crates/app-core/src/publisher/resource_library/cache/tests.rs",
+        "crates/desktop-shell/src/native/platform/tests/local_resource.rs"
+      ],
+      "platformDependency": "已接收API0.24.0/discovery.version1与schema31，真实本地兼容部署及恢复通过",
+      "evidence": [
+        "docs/integration/resource-library-discovery.md",
+        "docs/verification/VER-0025-resource-library.md",
+        "artifacts/resource-library-discovery-20261103/final.json"
+      ],
+      "livePlatformPassed": true,
+      "runtimeAcceptance": "local_wsl_schema31_and_native_https_passed_visual_pending",
+      "cacheScopeNote": "三榜复用有界分页缓存，按需读取；断点全目录镜像仍在原排除范围。",
+      "previousScopeBeforeDiscoveryPlan20261103": {
+        "id": "RL35",
+        "scenario": "待确认榜单/同步合同：缺采样、榜单翻页变化、下架移除、断点过期",
+        "expected": "确认后实施；不伪造增长/快照，覆盖移除与完整重新同步",
+        "owner": "待另行确认",
+        "desktopStatus": "本轮不实施",
+        "tests": [],
+        "platformDependency": "用户明确本轮不实施待定扩展",
+        "evidence": [],
+        "livePlatformPassed": false,
+        "runtimeAcceptance": "excluded_from_first_release",
+        "cacheScopeNote": "原榜单、采样及断点全目录镜像范围保留；本轮查询页版本核验与完整重取按独立缓存计划实施。"
+      }
+    }
+  ],
+  "currentResult": {
+    "scope": "resource discovery and responsive layout plus approved display cleanup",
+    "desktopPatch": "源码、隔离和本地接入完成，待最终人工视觉",
+    "livePlatform": "https://127.0.0.1 / staging / schema31",
+    "currentAudit": "docs/integration/resource-library-discovery.md",
+    "pending": ["正常窗口最终人工视觉、控制台及网络复核"]
+  },
+  "previousResultBeforeLocalRuntime20261103": {
+    "desktopPatch": "首版源码对齐与完整性漏项补修；整项待运行验收",
+    "localPlatformContract": "0.22.0 / RESOURCE-CATALOG-20261103",
+    "livePlatform": "pending actual daily migration and service switch",
+    "exactSevenDayEviction": "implemented from authoritative server metadata; isolated UI/native verified",
+    "normalWindowAfterRestart": "this stage did not replace the normal process; another session changed its identity, loaded bytes need runtime verification",
+    "uiFrozenFull": 215,
+    "uiCurrentResource": 29,
+    "uiCurrentStartup": 3,
+    "aiUi": 6,
+    "rustCore": 162,
+    "rustNativeSerial": 55,
+    "rustIgnored": 5,
+    "nativeWebView": 10,
+    "platformNode": 697,
+    "platformPg": 11,
+    "platformHttps": 2,
+    "note": "本次215完整/29资源/AI6/Node6/162核心/55原生/Windows10分别实跑；旧194全量与共享32通过/3失败为历史批次，保留原记录。目标运行联合验收待做。",
+    "currentAudit": "docs/integration/resource-library-audit.md",
+    "fullUiAudit": "215/215 on green frozen inputs at maintained 1280x900/reduced-motion profile; official-ui.log",
+    "pending": [
+      "候选同镜像",
+      "完整发布CI",
+      "日常备份实际恢复/030迁移/服务切换",
+      "目标入口与正常桌面加载字节联验"
+    ],
+    "previousFrozenUiFull": 194,
+    "previousParallelFrozenUiFailures": 3
+  },
+  "previousResultBeforeCache20261103": {
+    "desktopPatch": "首版开发及本地WSL运行接收完成",
+    "localPlatformContract": "0.22.0 / RESOURCE-CATALOG-20261103",
+    "livePlatform": "https://127.0.0.1 / staging / schema30 / image21d7f66c",
+    "exactSevenDayEviction": "authoritative metadata accepted against real local server; exact boundary and late/resume behavior retain isolated evidence",
+    "normalWindowAfterRestart": "normal dev process restarted and local ordinary publisher reads three real resources",
+    "uiFrozenFull": 215,
+    "uiCurrentResource": 29,
+    "uiCurrentStartup": 3,
+    "aiUi": 6,
+    "rustCore": 162,
+    "rustNativeSerial": 55,
+    "rustIgnored": 5,
+    "nativeWebView": 10,
+    "platformNode": 693,
+    "platformPg": 11,
+    "platformHttps": 2,
+    "note": "阶段证据分别保留；当前使用本地临时publisher。正常窗口控制台未单独提取，DPI及1100历史视觉后续归PM-003。",
+    "currentAudit": "docs/integration/resource-library-local-wsl.md",
+    "fullUiAudit": "215/215 on this stage frozen 718 inputs at 1280x900/reduced motion",
+    "pending": [],
+    "previousFrozenUiFull": 194,
+    "previousParallelFrozenUiFailures": 3,
+    "platformCiGates": 34,
+    "nativeRealPlatform": 1,
+    "normalNativeUi": "artifacts/resource-wsl-connect-20261103/native-ui.json"
+  },
+  "cacheSynchronization20261103": {
+    "task": "PM-20261101-001",
+    "contract": "API0.23.0 / RESOURCE-LIBRARY-CACHE-20261103",
+    "plan": "docs/project/PLAN-20261103-resource-library-cache.md",
+    "status": "development_and_cli_closed_pending_final_manual_window_review",
+    "requirements": [
+      {
+        "id": "CACHE01",
+        "rule": "浏览过的完整查询页及元数据，20条，平台权威total/排序/筛选",
+        "code": [
+          "crates/app-core/src/publisher/platform_account/resource_cache.rs",
+          "crates/app-core/src/publisher/resource_library/cache/store.rs"
+        ],
+        "tests": ["tests/ui/resource-library.spec.ts", "WSL:tests/resource-cache-v1.test.mjs"]
+      },
+      {
+        "id": "CACHE02",
+        "rule": "60秒轻量核验，普通变化提示且用户主动载入",
+        "code": [
+          "apps/web/src/hooks/useResourceLibrary.ts",
+          "apps/web/src/components/ResourceLibrary.tsx"
+        ],
+        "tests": [
+          "tests/ui/resource-library-cache.spec.ts",
+          "crates/app-core/src/publisher/platform_account/tests/resource_library.rs"
+        ]
+      },
+      {
+        "id": "CACHE03",
+        "rule": "确认不可见先撤显、关闭详情，再重读真实total，迟到不得恢复",
+        "code": [
+          "crates/app-core/src/publisher/platform_account/resource_cache.rs",
+          "apps/web/src/components/ResourceLibrary.tsx"
+        ],
+        "tests": ["tests/ui/resource-library-cache.spec.ts", "tests/ui/resource-library.spec.ts"]
+      },
+      {
+        "id": "CACHE04",
+        "rule": "最后核验300秒上界、授权及资源更早截止，故障不续期，后台也计时",
+        "code": [
+          "crates/app-core/src/publisher/resource_library/cache.rs",
+          "crates/app-core/src/publisher/resource_library/cache/store.rs"
+        ],
+        "tests": [
+          "crates/app-core/src/publisher/resource_library/cache/tests.rs",
+          "tests/ui/resource-library-cache.spec.ts"
+        ]
+      },
+      {
+        "id": "CACHE05",
+        "rule": "独立SQLite跨重启，先在线授权/版本核验，账号环境会话隔离",
+        "code": [
+          "crates/desktop-shell/src/main.rs",
+          "crates/app-core/src/publisher/platform_account/resource_cache.rs"
+        ],
+        "tests": [
+          "crates/app-core/src/publisher/platform_account/tests/resource_library.rs",
+          "crates/desktop-shell/src/native/platform/tests/local_resource.rs"
+        ]
+      },
+      {
+        "id": "CACHE06",
+        "rule": "100页/20MiB LRU及闲置24小时，事务失败和损坏/未来格式隔离",
+        "code": ["crates/app-core/src/publisher/resource_library/cache/store.rs"],
+        "tests": ["crates/app-core/src/publisher/resource_library/cache/store.rs"]
+      },
+      {
+        "id": "CACHE07",
+        "rule": "完整元数据、版本、校验时刻分离；payload校验和；20位统计精度",
+        "code": [
+          "crates/app-core/src/publisher/resource_library/cache.rs",
+          "contracts/resource-library.ts"
+        ],
+        "tests": [
+          "crates/app-core/src/publisher/resource_library/cache/tests.rs",
+          "WSL:tests/resource-cache-v1.test.mjs"
+        ]
+      },
+      {
+        "id": "CACHE08",
+        "rule": "namespace、页面内容版本和目录提示；自然到期及频道资料变化",
+        "code": ["WSL:services/business/resource-library/catalog-cache.mjs"],
+        "tests": [
+          "WSL:tests/resource-cache-v1.test.mjs",
+          "WSL:tests/resource-catalog-postgresql.integration.mjs"
+        ]
+      },
+      {
+        "id": "CACHE09",
+        "rule": "最多21个展示ID按全局可见性核验；同名或排序移出仍可见",
+        "code": ["WSL:services/business/resource-library/catalog-cache.mjs"],
+        "tests": [
+          "WSL:tests/resource-cache-v1.test.mjs",
+          "crates/app-core/src/publisher/resource_library/cache/tests.rs"
+        ]
+      },
+      {
+        "id": "CACHE10",
+        "rule": "200 JSON、private/no-cache、每次鉴权，旧五路由独立兼容",
+        "code": [
+          "WSL:services/business/public-server.mjs",
+          "WSL:scripts/customer-debug/gateway.mjs"
+        ],
+        "tests": [
+          "WSL:tests/resource-catalog-http.test.mjs",
+          "WSL:tests/customer-debug.test.mjs",
+          "WSL:tests/wsl-catalog.integration.mjs"
+        ]
+      },
+      {
+        "id": "CACHE11",
+        "rule": "原三窄IPC、取消、同请求合并、Retry-After、后台恢复及详情按需",
+        "code": [
+          "apps/web/src/api/resource-library.ts",
+          "crates/app-core/src/publisher/platform_account/resources.rs",
+          "crates/desktop-shell/src/native/resources.rs"
+        ],
+        "tests": [
+          "tests/ui/resource-library.spec.ts",
+          "tests/ui/resource-library-cache.spec.ts",
+          "crates/desktop-shell/src/native/resources/tests.rs"
+        ]
+      },
+      {
+        "id": "CACHE12",
+        "rule": "旧平台明确降级、合同样例独立验证、真实WSL/WebView2和源码身份",
+        "code": ["docs/integration/resource-library-cache.md"],
+        "tests": [
+          "crates/app-core/src/publisher/resource_library/cache/tests.rs",
+          "tests/native/resource-library.mjs",
+          "crates/desktop-shell/src/native/platform/tests/local_resource.rs"
+        ]
+      }
+    ],
+    "evidence": {
+      "platformCi": 34,
+      "platformNode": 702,
+      "platformPostgresql": 11,
+      "core": 179,
+      "native": 55,
+      "externalIgnored": 5,
+      "uiFrozen": 222,
+      "resourceUi": 35,
+      "liveReadOnly": 1,
+      "normalProcessRestart": true,
+      "normalCheckIntervalMs": 60501,
+      "source": "artifacts/resource-library-cache-20261103/source-delta.json"
+    },
+    "pending": ["正常窗口最后人工视觉、控制台及网络异常复核，按用户本轮无Computer Use指令留验"]
+  },
+  "previousResultBeforeDisplayCleanup20261104": {
+    "desktopPatch": "分页缓存与平台同步开发及命令行收口完成，待最后人工窗口验收",
+    "localPlatformContract": "0.23.0 / RESOURCE-LIBRARY-CACHE-20261103",
+    "livePlatform": "https://127.0.0.1 / staging / schema30 / image98a33d5d",
+    "exactSevenDayEviction": "authoritative metadata accepted against real local server; exact boundary and late/resume behavior retain isolated evidence",
+    "normalWindowAfterRestart": "normal dev process restarted and local ordinary publisher reads three real resources",
+    "uiFrozenFull": 222,
+    "uiCurrentResource": 35,
+    "uiCurrentStartup": 3,
+    "aiUi": 6,
+    "rustCore": 179,
+    "rustNativeSerial": 55,
+    "rustIgnored": 5,
+    "nativeWebView": 10,
+    "platformNode": 702,
+    "platformPg": 11,
+    "platformHttps": 2,
+    "note": "阶段证据分别保留；当前使用本地临时publisher。正常窗口控制台未单独提取，DPI及1100历史视觉后续归PM-003。",
+    "currentAudit": "docs/integration/resource-library-cache.md",
+    "fullUiAudit": "215/215 on this stage frozen 718 inputs at 1280x900/reduced motion",
+    "pending": ["正常窗口最后人工视觉、控制台及网络异常复核，按用户本轮无Computer Use指令留验"],
+    "previousFrozenUiFull": 194,
+    "previousParallelFrozenUiFailures": 3,
+    "platformCiGates": 34,
+    "nativeRealPlatform": 1,
+    "normalNativeUi": "artifacts/resource-wsl-connect-20261103/native-ui.json"
+  },
+  "displayCleanup20261104": {
+    "approved": "2026-11-03",
+    "implemented": "2026-11-04",
+    "supersedesDesktopRequirements": [
+      "REQ04 channel selection",
+      "REQ05 channel/source/ID display",
+      "REQ14 UI channel detail requests"
+    ],
+    "appliesTo": ["full catalog", "latest", "views", "growth7d", "detail"],
+    "relatedAcceptance": [
+      "RL03",
+      "RL10",
+      "RL11",
+      "RL13",
+      "RL14",
+      "RL20",
+      "RL21",
+      "RL29",
+      "RL30",
+      "RL34",
+      "RL35"
+    ],
+    "rules": [
+      "用户界面移除频道/ID/来源/复制/跳转，底层HTTP和资源身份兼容",
+      "描述指定域名链接替换为空串，其他文字和换行保留，空值暂无描述",
+      "历史上架仅可信同部署持久快照恢复，修订/首次入库一致、审计/版本同事务",
+      "关闭式详情保留视频和目录可见性核验、取消/迟到保护"
+    ],
+    "evidence": {
+      "ui": "artifacts/resource-display-cleanup-20261103/ui-final.log",
+      "platform": "/opt/videobuddy-platform/artifacts/resource-display-cleanup-20261103",
+      "actualPreview": "artifacts/resource-display-cleanup-20261103/listing-preview.log",
+      "rawDataRetained": true,
+      "nativeRun": false,
+      "uiLatest": "artifacts/resource-display-cleanup-20261103/ui-latest.log",
+      "uiLatestInput": "artifacts/resource-display-cleanup-20261103/ui-latest-input.json"
+    },
+    "historicalEvidence": "旧频道/来源UI案例按原字节保留，本节为当前展示规则，底层兼容验证仍适用"
+  },
+  "discovery20261104": {
+    "contract": "0.24.0 / discovery.version1",
+    "runtime": "https://127.0.0.1 / staging / schema31",
+    "image": "sha256:29672acc4586e4e8f4ae19c13df9d4c5049ddb78b1089c0bc28925f15306fc94",
+    "uiFrozenFull": 236,
+    "uiFinalLayout": 49,
+    "rustCore": 180,
+    "rustNative": 55,
+    "nativeLocalHttps": 1,
+    "platformNode": 737,
+    "platformPg": 15,
+    "visual": "pending final human Windows review",
+    "evidence": "docs/integration/resource-library-discovery.md",
+    "uiLatestSharedLayout": 50,
+    "latestSharedLayoutInput": "artifacts/resource-library-discovery-20261103/desktop-delivery-source.json",
+    "uiLastDelta": 5,
+    "lastDeltaInput": "artifacts/resource-library-discovery-20261103/desktop-last-delta-source.json"
+  },
+  "previousResultBeforeDiscoveryRuntime20261104": {
+    "scope": "desktop resource display cleanup and verified historical listing recovery",
+    "desktopPatch": "源码与隔离完成，待真实窗口视觉复核",
+    "uiFrozenFull": 235,
+    "uiCurrentResource": 48,
+    "uiSharedComponents": 6,
+    "node": 7,
+    "platformNode": 23,
+    "platformPg": 16,
+    "livePlatform": {
+      "capturedAt": "2026-11-03T16:41:32.184Z",
+      "image": "sha256:6a7ed1c07aee4dd3f75314e242dacfd42bc0151f1cfc000fdb52e9a9b7ac355e",
+      "schema": 30,
+      "storage": 1,
+      "profile": "staging",
+      "origin": "https://127.0.0.1",
+      "runtimeChangedByThisScope": false
+    },
+    "historicalVisibleUnknownListing": 3,
+    "currentAudit": "docs/verification/VER-0025-resource-library.md",
+    "pending": ["真实WebView2视觉、正常窗口控制台与网络复核"],
+    "uiLatestScoped": 54,
+    "note": "235项归ui-source固定副本，最新54项归ui-latest-source固定副本，两个结论分别记录。"
+  },
+  "cardAlignment20261104": {
+    "requirement": "左右卡片信息对齐，布局风格按platform落地",
+    "sharedCard": "ResourceVideoCard with public Card/Button and compact/additionalInfo",
+    "replaces": ["精选统计在卡片外", "精选双列时间布局"],
+    "ui": 56,
+    "node": 7,
+    "webBuild": "passed",
+    "sourceInput": "artifacts/resource-card-alignment-20261104/final-2-input.json",
+    "uiEvidence": "artifacts/resource-card-alignment-20261104/ui-final-2.log",
+    "platformReference": "artifacts/resource-card-alignment-20261104/platform-reference.json",
+    "rawProviderDisplayCleanupPreserved": true,
+    "normalWebView2Visual": "pending human review",
+    "bug": "BUG-0031"
+  },
+  "rankingVisual20261104": {
+    "scope": "user-requested platform rank icons and compact resource cards",
+    "supersedes": "cardAlignment20261104 additionalInfo text metrics",
+    "reference": "artifacts/resource-card-rank-20261104/platform-reference.json",
+    "ui": 58,
+    "webBuild": "passed",
+    "aiBuild": "passed",
+    "node": 7,
+    "input": "artifacts/resource-card-rank-20261104/final-input.json",
+    "evidence": "artifacts/resource-card-rank-20261104/ui-final.log",
+    "bug": "BUG-0031 fixed",
+    "visual": "pending user Windows review",
+    "prior56Acceptance": "retained as functional and geometric evidence; user visual not accepted"
+  },
+  "cardTimePolish20261104": {
+    "scope": "all resource cards",
+    "replaces": ["catalog 1.4:1 time columns", "compact single-column times"],
+    "layout": "equal columns; date and seconds on separate lines; theme typography and separator",
+    "timeMeaning": "existing local time display and original UTC datetime retained",
+    "unknown": "未记录",
+    "ui": 58,
+    "webBuild": "passed",
+    "node": 7,
+    "scales": [1.25, 1.5],
+    "source": "artifacts/resource-card-time-20261104/final-input.json",
+    "evidence": "artifacts/resource-card-time-20261104/ui-final.log",
+    "visual": "pending user Windows review",
+    "scopedFormat": "passed",
+    "globalFormatForeignWarnings": 4
+  }
+}

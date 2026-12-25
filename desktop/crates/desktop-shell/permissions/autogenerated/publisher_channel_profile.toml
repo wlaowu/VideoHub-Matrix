@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-publisher-channel-profile"
+description = "Enables the publisher_channel_profile command without any pre-configured scope."
+commands.allow = ["publisher_channel_profile"]
+
+[[permission]]
+identifier = "deny-publisher-channel-profile"
+description = "Denies the publisher_channel_profile command without any pre-configured scope."
+commands.deny = ["publisher_channel_profile"]

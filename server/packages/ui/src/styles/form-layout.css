@@ -1,0 +1,49 @@
+.ui-form-section {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 28px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ui-form-section:first-child {
+  padding-top: 4px;
+}
+.ui-form-section:last-child {
+  border-bottom: 0;
+}
+.ui-form-section > header h3 {
+  font-size: var(--font-size-small, 14px);
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.6;
+  color: var(--text);
+}
+.ui-form-section > header p {
+  font-size: var(--font-size-caption, 13px);
+  color: var(--muted);
+  line-height: 1.8;
+  margin: 8px 0 0;
+  max-width: 24em;
+}
+.ui-form-section > div {
+  min-width: 0;
+}
+.ui-form-section.ui-form-section-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.ui-form-section-stacked > header p {
+  max-width: 64ch;
+}
+.ui-form-section.ui-form-section-compact {
+  padding-block: 12px;
+}
+.ui-form-section-compact:first-child {
+  padding-top: 4px;
+}
+@media (max-width: 1080px) {
+  .ui-form-section {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "VideoHub",
+  "version": "2.0.15",
+  "identifier": "io.github.wlaowu.videobuddy-youtube.dev",
+  "build": {
+    "beforeDevCommand": {
+      "script": "npm.cmd run dev:web",
+      "cwd": "../.."
+    },
+    "beforeBuildCommand": {
+      "script": "npm.cmd run build:web",
+      "cwd": "../.."
+    },
+    "devUrl": "http://127.0.0.1:5197",
+    "frontendDist": "../../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "VideoHub",
+        "width": 480,
+        "height": 460,
+        "minWidth": 480,
+        "minHeight": 460,
+        "maxWidth": 480,
+        "maxHeight": 460,
+        "resizable": false,
+        "decorations": false,
+        "maximizable": false,
+        "shadow": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://i1.ytimg.com https://i2.ytimg.com https://i3.ytimg.com https://i4.ytimg.com https://i5.ytimg.com https://i6.ytimg.com https://i7.ytimg.com https://i8.ytimg.com https://i9.ytimg.com https://img.youtube.com https://yt3.ggpht.com https://yt3.googleusercontent.com; connect-src ipc: http://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'self'",
+      "devCsp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://i1.ytimg.com https://i2.ytimg.com https://i3.ytimg.com https://i4.ytimg.com https://i5.ytimg.com https://i6.ytimg.com https://i7.ytimg.com https://i8.ytimg.com https://i9.ytimg.com https://img.youtube.com https://yt3.ggpht.com https://yt3.googleusercontent.com; connect-src ipc: http://ipc.localhost http://127.0.0.1:5197 ws://127.0.0.1:5197; object-src 'none'; frame-src 'none'; base-uri 'self'"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.png", "icons/icon.ico"]
+  }
+}

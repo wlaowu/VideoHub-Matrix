@@ -1,0 +1,18 @@
+[
+  {
+    "valid": true,
+    "value": { "schemaVersion": 1, "workspaceName": "中文工作台", "theme": "dark" }
+  },
+  { "valid": true, "value": { "schemaVersion": 1, "workspaceName": "😀", "theme": "system" } },
+  { "valid": false, "value": { "schemaVersion": 2, "workspaceName": "future", "theme": "light" } },
+  { "valid": false, "value": { "schemaVersion": 1, "workspaceName": "   ", "theme": "light" } },
+  { "valid": false, "value": { "schemaVersion": 1, "workspaceName": "name", "theme": "unknown" } },
+  {
+    "valid": false,
+    "value": { "schemaVersion": 1, "workspaceName": "line\nbreak", "theme": "dark" }
+  },
+  {
+    "valid": false,
+    "value": { "schemaVersion": 1, "workspaceName": "name", "theme": "dark", "extra": true }
+  }
+]

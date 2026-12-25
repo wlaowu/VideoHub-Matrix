@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-reselect-video"
+description = "Enables the reselect_video command without any pre-configured scope."
+commands.allow = ["reselect_video"]
+
+[[permission]]
+identifier = "deny-reselect-video"
+description = "Denies the reselect_video command without any pre-configured scope."
+commands.deny = ["reselect_video"]

@@ -1,0 +1,31 @@
+VideoHub - local unsigned testing candidate
+
+This candidate contains the project's Windows application, web frontend, fonts,
+local AI control page, and the following pinned external tools. It contains no
+personal application credentials, Google user tokens, databases or media jobs.
+
+yt-dlp 2026.12.12: Unlicense and bundled third-party licenses.
+Source: https://github.com/yt-dlp/yt-dlp/tree/2026.12.12
+See tools/manifest.json and tools/licenses/yt-dlp-THIRD_PARTY_LICENSES.txt.
+
+FFmpeg 7.1 essentials (unchanged imageio-ffmpeg 0.6.0 Windows binary): GPL-3.0-or-later.
+See tools/manifest.json and tools/licenses/GPL-3.0.txt.
+Build source: https://www.gyan.dev/ffmpeg/builds/
+PUBLIC DISTRIBUTION GATE: matching complete corresponding source, build scripts
+and all enabled dependencies for this exact GPL binary must be supplied and
+verified before public distribution. This local test build is not that approval.
+
+Node.js 24.18.0: MIT and included third-party notices.
+Source: https://github.com/nodejs/node/tree/v24.18.0
+See tools/node-manifest.json and tools/licenses/Node-24.18.0.txt.
+Node is used only by the existing downloader JS runtime and official Codex launcher.
+
+Codex 0.165.0: Apache-2.0 and bundled third-party licenses.
+Source: https://github.com/openai/codex/tree/rust-v0.165.0
+Unchanged vendor license files are included; see tools/codex-manifest.json.
+
+Fonts: Inter and Noto Sans SC, SIL Open Font License 1.1.
+The frontend and control page include the original font license texts.
+React, Tauri, Rust and npm dependencies retain their respective licenses.
+Complete dependency distribution review, Windows code signing, product issuer
+identity and clean-machine acceptance remain release gates for this candidate.

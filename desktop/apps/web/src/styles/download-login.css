@@ -1,0 +1,59 @@
+.application-settings-page .download-login {
+  min-width: 0;
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--panel-shadow);
+}
+.download-login-row,
+.download-login-heading,
+.download-login-location {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.download-login-row {
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.download-login-heading > svg {
+  color: var(--accent);
+}
+.download-login-heading h2 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.download-login p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.download-login-copy .hint {
+  margin-top: 4px;
+}
+.download-login-path {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  font-size: 12.5px;
+}
+.download-login-location,
+.download-login-path p {
+  flex: 1 1 310px;
+}
+.download-login-value {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@container app-settings (max-width: 580px) {
+  .application-settings-page .download-login .ui-button {
+    padding-inline: 8px;
+  }
+}

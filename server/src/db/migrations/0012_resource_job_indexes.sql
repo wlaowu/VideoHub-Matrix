@@ -1,0 +1,2 @@
+CREATE INDEX "resource_job_history" ON "resource_library_jobs" USING btree ("theater","kind","state","created_at" DESC NULLS FIRST,"id");--> statement-breakpoint
+CREATE INDEX "resource_job_updated" ON "resource_library_jobs" USING btree ("theater","updated_at");

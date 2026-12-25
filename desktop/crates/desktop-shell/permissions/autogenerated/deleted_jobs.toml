@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-deleted-jobs"
+description = "Enables the deleted_jobs command without any pre-configured scope."
+commands.allow = ["deleted_jobs"]
+
+[[permission]]
+identifier = "deny-deleted-jobs"
+description = "Denies the deleted_jobs command without any pre-configured scope."
+commands.deny = ["deleted_jobs"]

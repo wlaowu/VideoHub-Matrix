@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-preview-branding"
+description = "Enables the preview_branding command without any pre-configured scope."
+commands.allow = ["preview_branding"]
+
+[[permission]]
+identifier = "deny-preview-branding"
+description = "Denies the preview_branding command without any pre-configured scope."
+commands.deny = ["preview_branding"]

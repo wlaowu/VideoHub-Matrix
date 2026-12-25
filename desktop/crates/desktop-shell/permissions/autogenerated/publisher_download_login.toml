@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-publisher-download-login"
+description = "Enables the publisher_download_login command without any pre-configured scope."
+commands.allow = ["publisher_download_login"]
+
+[[permission]]
+identifier = "deny-publisher-download-login"
+description = "Denies the publisher_download_login command without any pre-configured scope."
+commands.deny = ["publisher_download_login"]

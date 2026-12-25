@@ -1,0 +1,17 @@
+[Unit]
+Description=VideoHub verified PostgreSQL archive
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=videobuddy-youtube-backup
+Group=videobuddy-youtube-backup
+WorkingDirectory=/opt/videobuddy-youtube
+EnvironmentFile=/etc/videobuddy-youtube/backup.env
+ExecStart=/bin/sh /opt/videobuddy-youtube/deploy/backup.sh
+ReadWritePaths=/var/backups/videohub /var/lib/videohub/backup-status
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

@@ -1,0 +1,509 @@
+{
+  "task": "PM-20261030-001",
+  "feature": "FEAT-0005",
+  "source_audit": "source-v060-audit.json",
+  "verification": "docs/verification/VER-0022-v060-sync.md",
+  "source_public_operations": 58,
+  "new_operations": [
+    {
+      "name": "platform_billing",
+      "group": "D-02",
+      "core": "crates/app-core/src/publisher/desktop.rs",
+      "ipc": "crates/desktop-shell/src/publisher_commands.rs",
+      "command": "platform_billing",
+      "registered": true,
+      "permissions": true,
+      "runtime_validation": "apps/web/src/api/publisher.ts",
+      "ui": "AccountPanel → AccountRecords",
+      "tests": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "status": "implemented; current isolated automated validation; live data pending"
+    },
+    {
+      "name": "platform_commerce",
+      "group": "D-03",
+      "core": "crates/app-core/src/publisher/desktop.rs",
+      "ipc": "crates/desktop-shell/src/publisher_commands.rs",
+      "command": "platform_commerce",
+      "registered": true,
+      "permissions": true,
+      "runtime_validation": "apps/web/src/api/publisher.ts",
+      "ui": "AccountPanel → AccountRecords",
+      "tests": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "status": "implemented; current isolated automated validation; live data pending"
+    },
+    {
+      "name": "connect_platform_ai",
+      "group": "D-01",
+      "core": "crates/app-core/src/publisher/ai.rs; platform_account/license.rs",
+      "ipc": null,
+      "command": null,
+      "registered": false,
+      "permissions": false,
+      "runtime_validation": "apps/web/src/api/publisher.ts",
+      "ui": "ServicePanel",
+      "tests": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+      "status": "superseded by API Key plus License on existing API operations",
+      "previous_implementation": {
+        "command": "connect_platform_ai",
+        "tests": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs"
+      }
+    },
+    {
+      "name": "repair_branding_banner",
+      "group": "D-04",
+      "core": null,
+      "ipc": null,
+      "command": null,
+      "registered": false,
+      "permissions": false,
+      "runtime_validation": null,
+      "ui": null,
+      "tests": null,
+      "status": "canceled by user; no replacement repair feature",
+      "previous_implementation": {
+        "command": "repair_branding_banner",
+        "tests": "crates/app-core/src/publisher/branding/tests.rs"
+      }
+    }
+  ],
+  "additional_non_google_cases": [
+    {
+      "file": "desktop/test_channel_branding.py",
+      "name": "test_mobile_safe_layout_includes_full_short_long_and_text_only_channel_names",
+      "line": 19,
+      "target": null,
+      "target_cases": [],
+      "level": "not an acceptance requirement",
+      "previous_target": {
+        "file": "crates/desktop-shell/src/native/media/banner.rs",
+        "cases": ["native_chinese_banner_is_bounded_with_long_name_avatar_and_real_windows_font"]
+      },
+      "disposition": "canceled by user mobile-scope decision"
+    },
+    {
+      "file": "desktop/test_channel_branding.py",
+      "name": "test_local_repair_keeps_original_and_does_not_call_provider_or_credentials",
+      "line": 30,
+      "target": null,
+      "target_cases": [],
+      "level": "not an acceptance requirement",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/branding/tests.rs",
+        "cases": [
+          "v060_local_repair_preserves_original_and_requests_and_rejects_unresolved_generation"
+        ]
+      },
+      "disposition": "canceled by user mobile-scope decision"
+    },
+    {
+      "file": "desktop/test_channel_branding.py",
+      "name": "test_received_image_export_retries_from_cache_without_new_generation_or_health_lookup",
+      "line": 50,
+      "target": "crates/app-core/src/publisher/branding/tests.rs",
+      "target_cases": [
+        "received_original_survives_export_failure_and_reopen_without_ai_credentials"
+      ],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/branding/tests.rs",
+        "cases": ["received_original_survives_export_failure_and_reopen_without_ai_credentials"]
+      },
+      "disposition": "retained"
+    },
+    {
+      "file": "desktop/test_channel_branding.py",
+      "name": "test_corrupt_received_cache_and_pending_local_repair_fail_without_new_generation",
+      "line": 69,
+      "target": "crates/app-core/src/publisher/branding/tests.rs",
+      "target_cases": [
+        "received_original_survives_export_failure_and_reopen_without_ai_credentials"
+      ],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/branding/tests.rs",
+        "cases": [
+          "received_original_survives_export_failure_and_reopen_without_ai_credentials",
+          "v060_local_repair_preserves_original_and_requests_and_rejects_unresolved_generation"
+        ]
+      },
+      "disposition": "cache integrity retained; local mobile repair canceled"
+    },
+    {
+      "file": "desktop/test_channel_branding.py",
+      "name": "test_missing_font_fails_before_health_probe_or_paid_request",
+      "line": 79,
+      "target": null,
+      "target_cases": [],
+      "level": "not an acceptance requirement",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/branding/tests.rs",
+        "cases": ["v060_missing_font_rejects_before_any_health_key_or_generation"]
+      },
+      "disposition": "canceled by user mobile-scope decision"
+    },
+    {
+      "file": "desktop/test_platform_account.py",
+      "name": "test_managed_workspace_never_reads_global_personal_subscription_credentials",
+      "line": 288,
+      "target": "crates/app-core/src/publisher/desktop/tests.rs",
+      "target_cases": [
+        "desktop_activation_background_shutdown_and_identity_reopen_remain_isolated"
+      ],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/desktop/tests.rs",
+        "cases": ["desktop_activation_background_shutdown_and_identity_reopen_remain_isolated"]
+      },
+      "disposition": "retained"
+    },
+    {
+      "file": "desktop/test_platform_account.py",
+      "name": "test_platform_ai_uses_verified_owned_session_without_operator_key_and_never_rewrites_login",
+      "line": 305,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+      "target_cases": [
+        "dual_auth_valid_pair_preserves_unknown_key_and_completed_predecessor_without_login_writes"
+      ],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+        "cases": [
+          "v060_ai_verified_session_never_uses_key_or_rewrites_login_and_accepts_large_text"
+        ]
+      },
+      "disposition": "session-only API superseded; identity/recovery requirement retained on Key plus License"
+    },
+    {
+      "file": "desktop/test_platform_account.py",
+      "name": "test_platform_ai_rejects_old_workspace_after_account_switch_before_network_and_expired_session_without_writes",
+      "line": 322,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+      "target_cases": [
+        "dual_auth_missing_local_session_and_foreign_workspace_cannot_use_api",
+        "dual_auth_invalid_license_blocks_api_even_with_ready_metadata"
+      ],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+        "cases": ["v060_ai_wrong_workspace_or_expired_and_changed_session_fail_before_generation"]
+      },
+      "disposition": "session-only API superseded; identity/recovery requirement retained on Key plus License"
+    },
+    {
+      "file": "desktop/test_platform_account.py",
+      "name": "test_platform_ai_rejects_misbound_result_and_preserves_unknown_outcome_without_retry",
+      "line": 335,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+      "target_cases": [
+        "dual_auth_late_result_cannot_commit_after_session_identity_changes",
+        "dual_auth_valid_pair_preserves_unknown_key_and_completed_predecessor_without_login_writes"
+      ],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+        "cases": ["v060_ai_misbound_or_unknown_has_one_generate_one_lookup_and_no_automatic_retry"]
+      },
+      "disposition": "session-only API superseded; identity/recovery requirement retained on Key plus License"
+    },
+    {
+      "file": "desktop/test_platform_account.py",
+      "name": "test_bridge_connects_platform_models_without_key_and_preserves_settings_when_image_service_missing",
+      "line": 356,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+      "target_cases": [
+        "dual_auth_missing_or_wrong_key_never_generates_and_license_never_receives_key",
+        "dual_auth_historical_provider_is_readable_but_never_implicit_session_generation",
+        "import_validates_both_protocols_before_saving_and_honors_explicit_models_then_defaults"
+      ],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+        "cases": [
+          "v060_ai_missing_default_leaves_configuration_unchanged_and_connect_never_generates"
+        ]
+      },
+      "disposition": "session-only API superseded; identity/recovery requirement retained on Key plus License",
+      "additional_target": "crates/app-core/src/publisher/services/tests.rs"
+    },
+    {
+      "file": "desktop/test_platform_account.py",
+      "name": "test_real_platform_text_child_uses_account_and_regeneration_explicitly_links_predecessor",
+      "line": 371,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+      "target_cases": [
+        "dual_auth_valid_pair_preserves_unknown_key_and_completed_predecessor_without_login_writes"
+      ],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+        "cases": ["v060_ai_actual_text_generation_retains_receipt_and_links_explicit_regeneration"]
+      },
+      "disposition": "session-only API superseded; identity/recovery requirement retained on Key plus License"
+    },
+    {
+      "file": "desktop/test_platform_account.py",
+      "name": "test_real_platform_cover_and_branding_children_use_owned_session_and_original_references",
+      "line": 387,
+      "target": "crates/desktop-shell/src/native/publisher/v060_tests.rs",
+      "target_cases": ["v060_real_http_dpapi_dual_auth_queue_cover_branding_and_reopen"],
+      "level": "Windows real HTTP/DPAPI/media synthetic integration",
+      "previous_target": {
+        "file": "crates/desktop-shell/src/native/publisher/v060_tests.rs",
+        "cases": ["v060_real_http_dpapi_queue_cover_branding_repair_backup_and_reopen"]
+      },
+      "disposition": "session-only API superseded; identity/recovery requirement retained on Key plus License"
+    },
+    {
+      "file": "desktop/test_platform_account.py",
+      "name": "test_platform_unknown_generation_preserves_key_when_facts_change_and_can_resume_original_input",
+      "line": 412,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+      "target_cases": [
+        "unknown_api_input_model_address_and_reopen_changes_keep_original_request_until_restored",
+        "dual_auth_unresolved_historical_receipt_cannot_be_reissued_on_api"
+      ],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_ai.rs",
+        "cases": ["v060_ai_unknown_rejects_changed_facts_and_resumes_original_key"]
+      },
+      "disposition": "session-only API superseded; identity/recovery requirement retained on Key plus License"
+    },
+    {
+      "file": "desktop/test_platform_billing.py",
+      "name": "test_reads_current_session_only_and_rejects_cross_business_and_fake_balances",
+      "line": 14,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "target_cases": ["v060_billing_current_session_and_rejects_fake_or_foreign_balances"],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+        "cases": ["v060_billing_current_session_and_rejects_fake_or_foreign_balances"]
+      },
+      "disposition": "retained"
+    },
+    {
+      "file": "desktop/test_platform_billing.py",
+      "name": "test_pagination_is_bounded_and_does_not_send_owner_fields",
+      "line": 28,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "target_cases": ["v060_billing_pagination_is_bounded_before_network"],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+        "cases": ["v060_billing_pagination_is_bounded_before_network"]
+      },
+      "disposition": "retained"
+    },
+    {
+      "file": "desktop/test_platform_billing.py",
+      "name": "test_history_preserves_unknown_usage_and_rejects_negative_or_non_numeric_charge",
+      "line": 39,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "target_cases": ["v060_billing_unknown_usage_remains_unknown_and_invalid_charges_fail"],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+        "cases": ["v060_billing_unknown_usage_remains_unknown_and_invalid_charges_fail"]
+      },
+      "disposition": "retained"
+    },
+    {
+      "file": "desktop/test_platform_billing.py",
+      "name": "test_signed_out_account_cannot_query_or_reuse_saved_record",
+      "line": 53,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "target_cases": ["v060_records_signed_out_never_queries"],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+        "cases": ["v060_records_signed_out_never_queries"]
+      },
+      "disposition": "retained"
+    },
+    {
+      "file": "desktop/test_platform_commerce.py",
+      "name": "test_orders_use_current_scoped_session_and_never_send_owner_or_payment_fields",
+      "line": 19,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "target_cases": ["v060_orders_current_session_and_exact_money_and_states"],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+        "cases": ["v060_orders_current_session_and_exact_money_and_states"]
+      },
+      "disposition": "retained"
+    },
+    {
+      "file": "desktop/test_platform_commerce.py",
+      "name": "test_owner_source_boolean_money_and_state_spoofing_is_rejected",
+      "line": 30,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "target_cases": ["v060_orders_current_session_and_exact_money_and_states"],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+        "cases": ["v060_orders_current_session_and_exact_money_and_states"]
+      },
+      "disposition": "retained"
+    },
+    {
+      "file": "desktop/test_platform_commerce.py",
+      "name": "test_pagination_bounds_and_stable_publisher_locator",
+      "line": 43,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "target_cases": ["v060_orders_locator_bounds_duplicate_and_next_cursor"],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+        "cases": ["v060_orders_locator_bounds_duplicate_and_next_cursor"]
+      },
+      "disposition": "retained"
+    },
+    {
+      "file": "desktop/test_platform_commerce.py",
+      "name": "test_order_and_refund_are_one_owned_snapshot_and_match_original_credits_and_amount",
+      "line": 60,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "target_cases": ["v060_order_refund_snapshot_is_owned_and_matches_original_amount"],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+        "cases": ["v060_order_refund_snapshot_is_owned_and_matches_original_amount"]
+      },
+      "disposition": "retained"
+    },
+    {
+      "file": "desktop/test_platform_commerce.py",
+      "name": "test_closed_catalog_is_informational_and_never_enables_checkout",
+      "line": 76,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "target_cases": [
+        "v060_catalog_is_informational_only_and_envelope_version_must_be_integer_one"
+      ],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+        "cases": ["v060_catalog_is_informational_only_and_envelope_version_must_be_integer_one"]
+      },
+      "disposition": "retained"
+    },
+    {
+      "file": "desktop/test_platform_commerce.py",
+      "name": "test_transport_requires_numeric_commerce_version_and_closes_response",
+      "line": 88,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "target_cases": [
+        "v060_catalog_is_informational_only_and_envelope_version_must_be_integer_one"
+      ],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+        "cases": ["v060_catalog_is_informational_only_and_envelope_version_must_be_integer_one"]
+      },
+      "disposition": "retained"
+    },
+    {
+      "file": "desktop/test_platform_commerce.py",
+      "name": "test_signed_out_session_cannot_query_a_cached_order",
+      "line": 102,
+      "target": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+      "target_cases": ["v060_records_signed_out_never_queries"],
+      "level": "isolated core/native rules; no real external service",
+      "previous_target": {
+        "file": "crates/app-core/src/publisher/platform_account/tests/v060_records.rs",
+        "cases": ["v060_records_signed_out_never_queries"]
+      },
+      "disposition": "retained"
+    }
+  ],
+  "source_dom_cases": [
+    {
+      "source": "账号 AI 一键选择模型，隐藏运营密钥输入，检测连接不触发生成",
+      "target": "V0.6 AI keeps the Key plus License contract and ordinary artwork preview",
+      "file": "tests/ui/v060-services.spec.ts",
+      "disposition": "superseded by Key plus License"
+    },
+    {
+      "source": "积分与调用按当前软件账号手动读取，未知用量不会显示为零，退出即清除",
+      "target": "V0.6 records use current identity bounded pagination unknown usage and common detail dialog",
+      "file": "tests/ui/v060-services.spec.ts",
+      "disposition": "retained"
+    },
+    {
+      "source": "账号切换后丢弃旧账号尚未返回的账务响应",
+      "target": "V0.6 changing the software profile discards in-memory records and late billing",
+      "file": "tests/ui/v060-services.spec.ts",
+      "disposition": "retained"
+    },
+    {
+      "source": "发布订单只读查询，详情和退款一次读取，退出清除订单弹窗与记录",
+      "target": "V0.6 records use current identity bounded pagination unknown usage and common detail dialog",
+      "file": "tests/ui/v060-services.spec.ts",
+      "disposition": "retained"
+    },
+    {
+      "source": "账号切换丢弃尚未返回的订单详情，不显示其他账号的退款",
+      "target": "V0.6 closing a waiting order ignores its late result and keeps keyboard focus",
+      "file": "tests/ui/v060-services.spec.ts",
+      "disposition": "retained"
+    },
+    {
+      "source": "平台未提供订单接口时给出提示，原有积分和调用查询仍可用",
+      "target": "V0.6 unknown owner is rejected and unavailable commerce remains an explicit error",
+      "file": "tests/ui/v060-services.spec.ts",
+      "disposition": "retained"
+    },
+    {
+      "source": "已有频道横幅可以本地修复，生成未完成时不能修复或重复调用 AI",
+      "target": "V0.6 AI keeps the Key plus License contract and ordinary artwork preview",
+      "file": "tests/ui/v060-services.spec.ts",
+      "disposition": "canceled mobile repair; ordinary preview retained"
+    }
+  ],
+  "additional_recovery": [
+    {
+      "group": "D-06",
+      "tests": [
+        "crates/app-core/src/publisher/platform_account/tests/legacy_v060.rs",
+        "crates/desktop-shell/src/native/publisher/legacy_tests.rs"
+      ]
+    },
+    {
+      "group": "D-05",
+      "tests": ["crates/app-core/src/publisher/branding/tests.rs"]
+    }
+  ],
+  "shared_vectors": {
+    "historical": "artifacts/v060-sync-20261031/before-scope-runtime-correction/files/contracts/fixtures/platform-ai-v060.json",
+    "active": [
+      "contracts/fixtures/branding-compatibility.json (avatar unchanged; banner mobile instruction canceled)",
+      "contracts/fixtures/pending-cover-python312.json (API identity/reference bytes unchanged)"
+    ]
+  },
+  "limitations": [
+    "Google M08 remains user-paused",
+    "No live API/License/billing/commerce or public publishing claimed in this run",
+    "Old platform unknown requests remain preserved and blocked from API reissue; inspect original request at its service; no unsupported lookup/reset contract invented",
+    "External API calls are not assumed to be included in software platform billing history",
+    "Existing application was not restarted; source-only Windows delivery; no packaging or deployment"
+  ],
+  "authority": "FEAT-0005: 2026-10-31 18:54 API Key plus software License; mobile adaptation canceled",
+  "current_regressions": [
+    {
+      "bug": "BUG-0022",
+      "test": "unknown_api_input_model_address_and_reopen_changes_keep_original_request_until_restored",
+      "native": "original_sqlite_pending_cover_survives_two_reopens_and_unknown_result_without_new_key"
+    },
+    {
+      "bug": "BUG-0023",
+      "test": "V0.6 records use current identity bounded pagination unknown usage and common detail dialog"
+    },
+    {
+      "group": "D-01",
+      "test": "cover_rechecks_software_session_after_reference_preparation_before_generation",
+      "boundary": "recheck after local media processing and before remote submission"
+    }
+  ],
+  "supplementary_review": "docs/verification/VER-0023-details-audit.md: no-receipt platform pending, License expiry during download/models, and restored original input verified separately"
+}

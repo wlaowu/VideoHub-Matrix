@@ -1,0 +1,16 @@
+.ui-status-label.ui-status-inline {
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  gap: 5px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ui-status-label.ui-status-inline > svg {
+  width: 14px;
+  height: 14px;
+}

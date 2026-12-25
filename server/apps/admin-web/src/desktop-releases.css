@@ -1,0 +1,217 @@
+.release-layout,
+.release-columns,
+.release-fields,
+.release-coverage,
+.release-coverage ul,
+.release-details {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.release-layout {
+  container-type: inline-size;
+}
+
+.release-columns {
+  align-items: start;
+}
+
+@container (min-width: 1120px) {
+  .release-columns {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 26%, 440px);
+  }
+}
+
+.release-summary {
+  display: flex;
+  align-items: center;
+  min-height: 74px;
+  gap: 14px;
+  padding: 10px 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.release-summary svg,
+.release-summary strong,
+.release-share strong {
+  color: var(--accent);
+}
+
+.release-summary > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.release-summary > div + div {
+  padding-left: clamp(14px, 3cqw, 42px);
+  margin-left: clamp(0px, 2cqw, 28px);
+  border-left: 1px solid var(--border);
+}
+
+.release-summary strong,
+.release-share strong {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.release-summary > div + div strong {
+  color: var(--text);
+}
+
+.release-muted,
+.release-empty,
+.release-summary span,
+.release-share span,
+.release-details dt {
+  color: var(--muted);
+  font-size: var(--font-size-small);
+  margin: 0;
+}
+
+.release-empty {
+  padding: 12px 18px 22px;
+}
+
+.release-notes {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.release-layout .story-collection .ui-data-table thead th {
+  font-size: var(--font-size-caption);
+}
+
+.release-layout .story-collection .ui-data-table tbody td {
+  padding-block: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.release-layout .story-row-actions .release-delete {
+  color: var(--danger);
+}
+
+.release-layout .story-row-actions .release-delete:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+/* Notes, size and dates remain available in the detail dialog. */
+@container (max-width: 850px) {
+  .release-layout .ui-data-table {
+    min-width: 310px !important;
+  }
+  .release-layout .ui-data-table :is(col, th, td):nth-child(5) {
+    display: none;
+  }
+}
+
+@container (max-width: 670px) {
+  .release-layout .ui-data-table :is(col, th, td):nth-child(3) {
+    display: none;
+  }
+}
+
+@container (max-width: 560px) {
+  .release-layout .ui-data-table :is(col, th, td):nth-child(4) {
+    display: none;
+  }
+}
+
+.release-share {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.release-coverage ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.release-coverage li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 6ch;
+  gap: 6px 14px;
+  font-size: var(--font-size-small);
+  text-align: right;
+  content-visibility: auto;
+}
+
+.release-coverage li > span:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.release-coverage li[data-current='true'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.release-coverage progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  appearance: none;
+  border-radius: 4px;
+  border: 0;
+  background: var(--surface);
+  --fill: color-mix(in srgb, var(--muted) 65%, var(--border));
+}
+
+.release-coverage li[data-current='true'] progress {
+  --fill: var(--accent);
+}
+
+.release-coverage progress::-webkit-progress-bar {
+  background: var(--surface);
+}
+
+.release-coverage progress::-webkit-progress-value {
+  background: var(--fill);
+}
+
+.release-coverage progress::-moz-progress-bar {
+  background: var(--fill);
+}
+
+.release-details {
+  padding-top: 14px;
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+
+.release-details > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.release-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: var(--font-size-small);
+}
+
+.release-fields input[type='file']::file-selector-button {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 10px;
+}
+
+.release-fields input[type='file']:hover::file-selector-button {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}

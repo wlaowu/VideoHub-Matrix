@@ -1,0 +1,274 @@
+{
+  "now": 1793301579,
+  "jwks": {
+    "keys": [
+      {
+        "kty": "RSA",
+        "key_ops": [
+          "verify"
+        ],
+        "n": "0QskTSA1gfaRMQFVXbc1jhYSP69n8Rk1nDwy9cUz8uTTm_6WAgUuFwM7Q0TiQhntm0ippBeQPV_OtcPEb6tzKekp6vAJpOmrUIXqkigXcvLARXC56mCbkN9D9LVzNC18gbGNkKI7yI704hSKjz05gYYky2FKnQYhcVwgOQ0e7xvjmXsvRrpwDa6mFpDTxKkupQ1vElILVdDZ5SNhA2yvtqseYwZnDFV0rfdtHpAZa509jLcuMnGzoMDCWKJF_Iley8M2VlpWtVO01DZnWFgeIAM7tY94T6aQp4vUkoOfloe1TP6DwTCMzYEV3qzxUyW1R3VegeFGsU0kwjiBEUehkQ",
+        "e": "AQAB",
+        "kid": "synthetic-key"
+      }
+    ]
+  },
+  "identities": [
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2F1dGgub3BlbmFpLmNvbSIsImF1ZCI6Im9haWFwcF9zeW50aGV0aWMiLCJzdWIiOiJzeW50aGV0aWMtcGVyc29uIiwiaWF0IjoxNzkzMzAxNTc5LCJleHAiOjE3OTMzMDIxNzksIm5vbmNlIjoic3ludGhldGljLW5vbmNlIn0.z-kXdqRtWJGgOuRwxUje1KnrwD53FdZPpAF871p8PR3RMhDAHWi9urMFdcoNCrE1EaUlVb6tJum3VFn5FG6OyYudQs3jMdUPiN3C34wDRG18iNdurJ4cik8oQlCliL1ERk-BaQlwxmIkGxsb6nq2-LTv00SCK9PVQD65ZnyPH8MnFOgnDtgsQ-nNddKL8toyisUHRXQWOqOFaM39V3SYZRuY9nkt3AKenG2EymZ9WpKHikEovr61GvwqS67a2hwR7SyJcBEpJQ9iAwO_O3wG_W1M_Uw-VB2MnpJ_MJZzbGOCZ6KQThIcsV8jskaFPlQfE7C36UGb1ZTg374tKxIEOw",
+      "expected": {
+        "claims": {
+          "iss": "https://auth.openai.com",
+          "aud": "oaiapp_synthetic",
+          "sub": "synthetic-person",
+          "iat": 1793301579,
+          "exp": 1793302179,
+          "nonce": "synthetic-nonce"
+        }
+      }
+    },
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3dyb25nLmV4YW1wbGUiLCJhdWQiOiJvYWlhcHBfc3ludGhldGljIiwic3ViIjoic3ludGhldGljLXBlcnNvbiIsImlhdCI6MTc5MzMwMTU3OSwiZXhwIjoxNzkzMzAyMTc5LCJub25jZSI6InN5bnRoZXRpYy1ub25jZSJ9.eCRSsaRSpYJwjZC54hmB4ygfGxjoXVua7Wm5XKsaRmadHwNlOR2Tl1zFZO0n1_I_VKQaKoSXK9Sf1trod5AkLr-2HgJsTZulpr2hTe8O_DfcCg7wQInKygcYvmHraeqz_Ad4hP2eYy3fPhDebuVYtJ10FcXStWKlZ9WgtNl4EEFAVg1fsGFb4tOJ0mwSBhuyOGiF8OUIGG5ds31n5LhkuNNb40I2PrqbHuLR83hXnLVmeJgi5PYNVMQssgSIim8-1oWZJ9-sIxNXSNtITEVTMxR6F4BMTV41ABx_RGRXfT2tr-b5lhBPULxMQux4IedCRqfKUeDcMLO6DwqeJhg1Hw",
+      "expected": {
+        "code": "identity_validation_failed"
+      }
+    },
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2F1dGgub3BlbmFpLmNvbSIsImF1ZCI6Indyb25nIiwic3ViIjoic3ludGhldGljLXBlcnNvbiIsImlhdCI6MTc5MzMwMTU3OSwiZXhwIjoxNzkzMzAyMTc5LCJub25jZSI6InN5bnRoZXRpYy1ub25jZSJ9.GrfeeTWZpOba5g1HjEij-qpU0JQGQQglZ3UvhRLYLyxn_XJNTNaQeTaAokyZonouzeU6XKJMj94zSoH-L1LmQy-pu2_q6X0EywhCoVHoDzwS5PdP7_HORWQbVAAVEG4LLfaupWE-A6Xh7ISTwxcLzz3FfFtQRKF6rVZwjT0_iWDP8coZJ8kS7vd70waHn5dcGTytBF4l8r6YNv_g55kXsKPuy6w57BCC6rBRZJMiXBvJaAQ3Ds2Lcz4hLusId7mRnKBU0qbCofF-laLrAsgDFYH6Uf8L1d7zCgqEfDvRtc0X3pU3SUJH85CjdOYIZu8tAeghFRGfiDK11Xifv-RDAw",
+      "expected": {
+        "code": "identity_validation_failed"
+      }
+    },
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2F1dGgub3BlbmFpLmNvbSIsImF1ZCI6Im9haWFwcF9zeW50aGV0aWMiLCJzdWIiOiJzeW50aGV0aWMtcGVyc29uIiwiaWF0IjoxNzkzMzAxNTc5LCJleHAiOjE3OTMzMDIxNzksIm5vbmNlIjoid3JvbmcifQ.gT236jxAM8ZkLlVOsoCHqLBSmqcnQP4UkN6HYqrzA63kfm2mXgTshwzMIb4w-3SCi8PCsAk3y9pALQ56eRjL6IaXEi2vo9GTIt_OHfYnAyJKoGFlm8A04vP0BySIxZOHXzPO9zwV9i8uAkuYxCY3ZTlRC0BoXLRlfd85kpX5i0utf_OJQDC627mhQoj2zV-Kfkk2ORcmwxPdZJ9fzAlGElpEcF6mr8ARXCGsUBaki2Ayp9-npWB58hydcnC3Uki_ZzKzpZVKQSBaeggBoATRyksybPcR-GmE4CPbrzt58eOgLRgwViekm5bgByXgdGqXmzqmvx7BcGQ-BATj7zCFJA",
+      "expected": {
+        "code": "identity_validation_failed"
+      }
+    },
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2F1dGgub3BlbmFpLmNvbSIsImF1ZCI6Im9haWFwcF9zeW50aGV0aWMiLCJzdWIiOiJkaWZmZXJlbnQiLCJpYXQiOjE3OTMzMDE1NzksImV4cCI6MTc5MzMwMjE3OSwibm9uY2UiOiJzeW50aGV0aWMtbm9uY2UifQ.RPzCV8VREbSte0OzLB-EnvoGXBF2_v7CuUHRL9AUD2S2WPnjMkyBzdcARnLvtvQSM5V0kzTLUvXpmmxOC8d5f2tbplbFHQJ7RZ_aXj9pTWT_Hhaq-d9B9tFCS30jmmmaOpTadqVkn0zZuFeuotE1rBZh98MWcw7zknqh9NgEO6dR2BgF4_l4cO6IZbQIKWlRsF63ARHc1gYWulPNBCYwCgjYqiouzuYr7EzJX5kT3XJNYzBPu4399ByFsFZoNXOOkFv0GqP_mjXFlPP41cARFqtpEEuwtagHIPdp7kjzklBfgGOpzBbG2ZIGA-hbk90_-8LBzjukYhzn3V083WMuzQ",
+      "expected": {
+        "code": "identity_validation_failed"
+      }
+    },
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2F1dGgub3BlbmFpLmNvbSIsImF1ZCI6Im9haWFwcF9zeW50aGV0aWMiLCJzdWIiOiJzeW50aGV0aWMtcGVyc29uIiwiaWF0IjoxNzkzMzAxNTc5LCJleHAiOjE3OTMzMDE0ODksIm5vbmNlIjoic3ludGhldGljLW5vbmNlIn0.E1-9rMluzUmdVGY1c1KaqpKIdyoDMquT_CcCezlhYctzlhtnyUa_5FmerZ92RPdRNB3OJzKUlfRKJRtLXf-F0KbSLMlCv4NGm6UdgLAWFOKwW8Ok6kbE-ucro50JKY9ypgBnQlDa0GpKG6WT1pU4HmFx7n0n9bY6tx-SbrqVS5urrK1UQ8I3UNNqNXwn_ETqQHGxtHrAxh0YZjpdpTwI9_jVkJPPdtUcJokm7vrI3AUd-2UXYGG1U11XSRwlfCqlByiicWN82PRdiSgekQ64GtkoljK8GtELlBcaFnNLTQlUH_xd9suCzdoTsm9UYu6YG31sXUJ8tH5K5ZbUhU-diA",
+      "expected": {
+        "code": "identity_validation_failed"
+      }
+    },
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2F1dGgub3BlbmFpLmNvbSIsImF1ZCI6Im9haWFwcF9zeW50aGV0aWMiLCJzdWIiOiJzeW50aGV0aWMtcGVyc29uIiwiaWF0IjoxNzkzMzAxNjY5LCJleHAiOjE3OTMzMDIxNzksIm5vbmNlIjoic3ludGhldGljLW5vbmNlIn0.mhkXTf7ZgbVXM3p5Bls_s02LYgN1XK-_Vnbu608f68ASCtHaMrzVmpBW6kLDrmYyqZKA69sSJCjhpD7w6uaPhhKqrGdtKLNrGWKSPPLnffCgafT4yDNa8tixVBmlqH5lL3oRT8vuwDZjFNs0QmPK_lsZ3NUOo7fkW8iDj_XoWy5dp-tFhxhCoAJcJqtBkjgT5LmS4f9z6fU-TMgajJQOpFX6dfAe2PasIzVu8REAeyR67Vdn98rI3bea8i94A6-4saGzCsWMZGxCoLVXgzPHyo-i0djT8zSUedtUSv4_ERyY_c2xK47d6PKsqLBA7Ks-KyeXYFJeWIAAiA3peaU2iQ",
+      "expected": {
+        "code": "identity_validation_failed"
+      }
+    },
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2F1dGgub3BlbmFpLmNvbSIsImF1ZCI6Im9haWFwcF9zeW50aGV0aWMiLCJzdWIiOiJzeW50aGV0aWMtcGVyc29uIiwiaWF0IjoxNzkzMzAxNTc5LCJleHAiOjE3OTMzMDIxNzksIm5vbmNlIjoic3ludGhldGljLW5vbmNlIiwibmJmIjoxNzkzMzAxNjY5fQ.UDs9BR_rlJULuioDcgPXuYjxCmQaehXxv9pDvcZQxdSAQFWesWUXPrZEHvLpnD32Kq9uAWw0Lfr6N43zc52hofDLfv7Ydurz293_byp_y9TcoDJS_jkLafJN4I-eMpkSslpLUQ2agSQzQsjije8_TJyeLBWm4eUnrMcCiyUkc_HZ5mjoZhrVeQaPKgLwMgUMB-xRgIrT98dMAfQnw29ahTNRnfJR0zSAjrNyAkUBRg_xoydjHWSE4p216edZG8bAHP6QpBbN2445uQJk2xn-7NzNHxlL_JpDPpGeGKIcs8xxtQrMRy9LDT9MgN7FhjjuCGZfeol2lh7Z94x-yyQuYg",
+      "expected": {
+        "code": "identity_validation_failed"
+      }
+    },
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2F1dGgub3BlbmFpLmNvbSIsImF1ZCI6WyJvYWlhcHBfc3ludGhldGljIiwic2Vjb25kIl0sInN1YiI6InN5bnRoZXRpYy1wZXJzb24iLCJpYXQiOjE3OTMzMDE1NzksImV4cCI6MTc5MzMwMjE3OSwibm9uY2UiOiJzeW50aGV0aWMtbm9uY2UifQ.U2TyCIF5RZXQNUvbJTriA4s_pQPHTM5eyGtMpODPku_yNaNny-DX-hRKFrGVhl2VUkPgHBUS4yxXFdTdl-sndEGrbLvqdr4NdpZLOn0JNTYu1uOTF3iB-QBXSUKOa8Z30YT82hNzGSjW6xQ0YMRT9ahcKONUVNpIHgituSdluemsQfTkdeKS9gkQ8WuaIESdss42HUuzXM_JJ6pWxV-y915dTjvJePoD0CUhe9103lI41LPAIlrvgYtCqNoIuamlohvcSoERBp-aVbVOAvUYSYPslJ_Vnxt7fICuEdywYvD24dnp4po4Ra5IhpfiHGGKWy5C-SUZxz18G8dDOuVbVw",
+      "expected": {
+        "code": "identity_validation_failed"
+      }
+    },
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2F1dGgub3BlbmFpLmNvbSIsImF1ZCI6WyJvYWlhcHBfc3ludGhldGljIiwic2Vjb25kIl0sInN1YiI6InN5bnRoZXRpYy1wZXJzb24iLCJpYXQiOjE3OTMzMDE1NzksImV4cCI6MTc5MzMwMjE3OSwibm9uY2UiOiJzeW50aGV0aWMtbm9uY2UiLCJhenAiOiJvYWlhcHBfc3ludGhldGljIn0.ofmiRwiKfN_3iILLgVQHyI-MtzcNblyt0DUJM90VYJtvmzpWkhTiFZIks5xdWGGe0tDzyFVF3aFjcTdPgErfMUDxF-tAKyAG6jg6q06mWkWPop8r7ol6vjkxbVNVo5N82CPLXXY6jAyGY9gwXRklFtQtwUNoZ9nww--HIBAEvWzDDSNrz6lODm6JbGMw71FdUaQiMuXJDyz4WE14x62AoevTdv3EtdRfXPoU92sM0qyCk8tWAFY6cNyDHoz61vMsxYXF3D_89itDS3d1nbJnKy8A52JbNKsYeN4dHOQvhlSvvpb95MK_b-eAINgoG89e_TV6cVpaVwN5rMTXZYvclA",
+      "expected": {
+        "claims": {
+          "iss": "https://auth.openai.com",
+          "aud": [
+            "oaiapp_synthetic",
+            "second"
+          ],
+          "sub": "synthetic-person",
+          "iat": 1793301579,
+          "exp": 1793302179,
+          "nonce": "synthetic-nonce",
+          "azp": "oaiapp_synthetic"
+        }
+      }
+    },
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2F1dGgub3BlbmFpLmNvbSIsImF1ZCI6Im9haWFwcF9zeW50aGV0aWMiLCJzdWIiOiJzeW50aGV0aWMtcGVyc29uIiwiaWF0IjoxNzkzMzAxNTc5LCJleHAiOjE3OTMzMDIxNzksIm5vbmNlIjoic3ludGhldGljLW5vbmNlIiwiYXpwIjoid3JvbmcifQ.OQuHciu_4Pt7FRT4a2dlODjHcUFZ79amR-C2kAmKNiqTjnWwFW8-fgHh6y3CCklf34sKYVFy9Y95dSp19JRy7V02wj3WPVbXsXxZyA7Rl_cJ-kzlEWxCl5hhl8Co7xRLAMe1Y3_0vC7kg5TN0-9Y3Iw-R_NtjJ9pWstDLMgFUK8htYWlH4OZMh7LWaTK0_q_rtWVWEOMvvWcdndE0kZtMM0X4SJCzBGK7d4MawbNXzhsAiho-Cy4NDi2-lea2zu9vEo288po0kFK4mFglDzRDKA6BhpraBPC1Z7un79xDjAh0j34xTXLKN80cRzDJM41OrqFJgLPUXqguqRkNHLG7A",
+      "expected": {
+        "code": "identity_validation_failed"
+      }
+    },
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2F1dGgub3BlbmFpLmNvbSIsImF1ZCI6Im9haWFwcF9zeW50aGV0aWMiLCJzdWIiOiJzeW50aGV0aWMtcGVyc29uIiwiaWF0IjoiMTc5MzMwMTU3OSIsImV4cCI6IjE3OTMzMDIxNzkiLCJub25jZSI6InN5bnRoZXRpYy1ub25jZSJ9.EvRkXG3otPsK3GzuBRBm0vNCSIo9AYuUZ6Yv-1_ZweJ_gDpB7cp_JdUFfw3QjJLGrrmhhTqso6ujFs6iP5uJR-vvbZli3rPBqaEsHeJtwifzHwYzdF8LH2RvbVkuvDUs1sz8-hjClM2J1W4wUwK567MLBSifjICSxRvfI5x_ri65tKwb3b15-RHxUOaJ27JZIoetWkaygzud6wcWbyqSdBOL-VtZYK6Q1mP6WPbzSa0OCW-wsNDiUhg9K_PeCv2niEkqV2OCrU3wkiT0RHRf1CmAFqkEBrDb8ZFKZZrCAz601-21ZdjcX1Nk_WkLrUZmloiOAKrsuK1_8tusdCZL7Q",
+      "expected": {
+        "claims": {
+          "iss": "https://auth.openai.com",
+          "aud": "oaiapp_synthetic",
+          "sub": "synthetic-person",
+          "iat": "1793301579",
+          "exp": "1793302179",
+          "nonce": "synthetic-nonce"
+        }
+      }
+    }
+  ],
+  "requests": [
+    {
+      "input": {
+        "model": "synthetic",
+        "input": "你好 🌿"
+      },
+      "expected": {
+        "body": {
+          "model": "synthetic",
+          "input": [
+            {
+              "role": "user",
+              "content": "你好 🌿"
+            }
+          ],
+          "instructions": "",
+          "stream": true,
+          "store": false
+        }
+      }
+    },
+    {
+      "input": {
+        "model": "synthetic",
+        "input": "test",
+        "store": 0
+      },
+      "expected": {
+        "body": {
+          "model": "synthetic",
+          "input": [
+            {
+              "role": "user",
+              "content": "test"
+            }
+          ],
+          "instructions": "",
+          "stream": true,
+          "store": false
+        }
+      }
+    },
+    {
+      "input": {
+        "model": "synthetic",
+        "input": "test",
+        "stream": true
+      },
+      "expected": {
+        "body": {
+          "model": "synthetic",
+          "input": [
+            {
+              "role": "user",
+              "content": "test"
+            }
+          ],
+          "instructions": "",
+          "stream": true,
+          "store": false
+        }
+      }
+    },
+    {
+      "input": {
+        "model": "synthetic",
+        "input": "test",
+        "tools": []
+      },
+      "expected": {
+        "code": "unsupported_parameter",
+        "status": 400
+      }
+    },
+    {
+      "input": {
+        "model": "synthetic",
+        "input": "test",
+        "store": true
+      },
+      "expected": {
+        "code": "storage_not_supported",
+        "status": 400
+      }
+    },
+    {
+      "input": {
+        "model": "synthetic",
+        "input": [
+          {
+            "role": "developer",
+            "content": "test",
+            "type": "message"
+          }
+        ]
+      },
+      "expected": {
+        "body": {
+          "model": "synthetic",
+          "input": [
+            {
+              "role": "developer",
+              "content": "test"
+            }
+          ],
+          "instructions": "",
+          "stream": true,
+          "store": false
+        }
+      }
+    },
+    {
+      "input": {
+        "model": "synthetic",
+        "input": [
+          {
+            "role": "system",
+            "content": "test"
+          }
+        ]
+      },
+      "expected": {
+        "code": "text_only",
+        "status": 400
+      }
+    },
+    {
+      "input": {
+        "model": "synthetic",
+        "input": "test",
+        "stream": 1
+      },
+      "expected": {
+        "code": "invalid_stream",
+        "status": 400
+      }
+    },
+    {
+      "input": {
+        "model": "synthetic",
+        "input": []
+      },
+      "expected": {
+        "code": "invalid_input",
+        "status": 400
+      }
+    },
+    {
+      "input": {
+        "model": "synthetic",
+        "input": "test",
+        "instructions": null
+      },
+      "expected": {
+        "code": "invalid_instructions",
+        "status": 400
+      }
+    }
+  ]
+}

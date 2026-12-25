@@ -1,0 +1,44 @@
+{
+  "note": "Synthetic values only. Unicode case checks Python escaping parity, not valid current account ID input. No real encrypted credentials included.",
+  "vault_default_entropy": "VideoPublisher.PersonalLocalAI.v1",
+  "application_vectors": [
+    {
+      "case": "unowned",
+      "owner": null,
+      "client_id": "synthetic-handoff.apps.googleusercontent.com",
+      "entropy_text": "VideoPublisher.GoogleApplication.v1|synthetic-handoff.apps.googleusercontent.com|null",
+      "entropy_hex": "566964656f5075626c69736865722e476f6f676c654170706c69636174696f6e2e76317c73796e7468657469632d68616e646f66662e617070732e676f6f676c6575736572636f6e74656e742e636f6d7c6e756c6c",
+      "entropy_base64": "VmlkZW9QdWJsaXNoZXIuR29vZ2xlQXBwbGljYXRpb24udjF8c3ludGhldGljLWhhbmRvZmYuYXBwcy5nb29nbGV1c2VyY29udGVudC5jb218bnVsbA==",
+      "profile_json": null,
+      "profile_key": null
+    },
+    {
+      "case": "owned",
+      "owner": {
+        "origin": "https://accounts.example.invalid",
+        "product_id": "publisher",
+        "account_id": "demo-owner"
+      },
+      "client_id": "synthetic-handoff.apps.googleusercontent.com",
+      "entropy_text": "VideoPublisher.GoogleApplication.v1|synthetic-handoff.apps.googleusercontent.com|{\"account_id\": \"demo-owner\", \"origin\": \"https://accounts.example.invalid\", \"product_id\": \"publisher\"}",
+      "entropy_hex": "566964656f5075626c69736865722e476f6f676c654170706c69636174696f6e2e76317c73796e7468657469632d68616e646f66662e617070732e676f6f676c6575736572636f6e74656e742e636f6d7c7b226163636f756e745f6964223a202264656d6f2d6f776e6572222c20226f726967696e223a202268747470733a2f2f6163636f756e74732e6578616d706c652e696e76616c6964222c202270726f647563745f6964223a20227075626c6973686572227d",
+      "entropy_base64": "VmlkZW9QdWJsaXNoZXIuR29vZ2xlQXBwbGljYXRpb24udjF8c3ludGhldGljLWhhbmRvZmYuYXBwcy5nb29nbGV1c2VyY29udGVudC5jb218eyJhY2NvdW50X2lkIjogImRlbW8tb3duZXIiLCAib3JpZ2luIjogImh0dHBzOi8vYWNjb3VudHMuZXhhbXBsZS5pbnZhbGlkIiwgInByb2R1Y3RfaWQiOiAicHVibGlzaGVyIn0=",
+      "profile_json": "[\"https://accounts.example.invalid\",\"publisher\",\"demo-owner\"]",
+      "profile_key": "5356de981c6951e5a81f04de499c22aa5b4b71042d80527f276438fe4c26236f"
+    },
+    {
+      "case": "serializer-unicode-only",
+      "owner": {
+        "origin": "https://accounts.example.invalid",
+        "product_id": "publisher",
+        "account_id": "客户样例"
+      },
+      "client_id": "synthetic-handoff.apps.googleusercontent.com",
+      "entropy_text": "VideoPublisher.GoogleApplication.v1|synthetic-handoff.apps.googleusercontent.com|{\"account_id\": \"\\u5ba2\\u6237\\u6837\\u4f8b\", \"origin\": \"https://accounts.example.invalid\", \"product_id\": \"publisher\"}",
+      "entropy_hex": "566964656f5075626c69736865722e476f6f676c654170706c69636174696f6e2e76317c73796e7468657469632d68616e646f66662e617070732e676f6f676c6575736572636f6e74656e742e636f6d7c7b226163636f756e745f6964223a20225c75356261325c75363233375c75363833375c7534663862222c20226f726967696e223a202268747470733a2f2f6163636f756e74732e6578616d706c652e696e76616c6964222c202270726f647563745f6964223a20227075626c6973686572227d",
+      "entropy_base64": "VmlkZW9QdWJsaXNoZXIuR29vZ2xlQXBwbGljYXRpb24udjF8c3ludGhldGljLWhhbmRvZmYuYXBwcy5nb29nbGV1c2VyY29udGVudC5jb218eyJhY2NvdW50X2lkIjogIlx1NWJhMlx1NjIzN1x1NjgzN1x1NGY4YiIsICJvcmlnaW4iOiAiaHR0cHM6Ly9hY2NvdW50cy5leGFtcGxlLmludmFsaWQiLCAicHJvZHVjdF9pZCI6ICJwdWJsaXNoZXIifQ==",
+      "profile_json": "[\"https://accounts.example.invalid\",\"publisher\",\"\\u5ba2\\u6237\\u6837\\u4f8b\"]",
+      "profile_key": "0aa6c8696172f7c452e4640cd269e700ff61bf692286d3680842fab6b67791c5"
+    }
+  ]
+}

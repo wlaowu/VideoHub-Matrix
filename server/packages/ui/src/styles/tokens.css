@@ -1,0 +1,231 @@
+:root {
+  color-scheme: light;
+  --font-family-cjk: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei';
+  --font-family-ui:
+    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
+    system-ui, sans-serif;
+  --font-family-display:
+    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
+    sans-serif;
+  --font-family-numeric:
+    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
+    system-ui, sans-serif;
+  --font-family-mono:
+    'Fira Code', 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', Consolas, 'SFMono-Regular',
+    var(--font-family-cjk), monospace;
+  --font-family-brand:
+    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
+    sans-serif;
+  --font-family-chrome:
+    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
+    system-ui, sans-serif;
+  --font-features-ui: 'calt' 0, 'liga' 0;
+  --font-features-numeric: 'tnum' 1, 'zero' 0;
+  --font-features-code: 'tnum' 1, 'zero' 0;
+  --font-size-caption: 11.5px;
+  --font-size-small: 12.5px;
+  --font-size-body: 13px;
+  --font-size-section: 14.5px;
+  --font-size-title: 18.5px;
+  --font-size-metric: 22px;
+  --font-size-display: 28px;
+  --workspace-max-width: 1680px;
+
+  --page: #f4f6fa;
+  --card: #ffffff;
+  --surface: #edf1f7;
+  --surface-muted: #f8fafd;
+  --tray-background: #eef2f8;
+  --tray-border: transparent;
+  --text: #1c2331;
+  --muted: #5c667a;
+  --text-secondary: #334155;
+  --border: #e4e9f2;
+  --accent: #0e7857;
+  --accent-hover: #0a5e44;
+  --accent-soft: #e6f6f0;
+  --primary-background: #0e7857;
+  --primary-hover-background: #0b6347;
+  --primary-gradient: linear-gradient(180deg, #16946c 0%, #0c6a4c 100%);
+  --primary-hover-gradient: linear-gradient(180deg, #1aa075 0%, #0e7353 100%);
+  --on-primary: #ffffff;
+
+  --selection-background: var(--accent-soft);
+  --selection-text: var(--accent);
+  --icon-background: var(--accent-soft);
+  --icon-foreground: var(--accent);
+  --section-header-background: #f8fbfa;
+
+  --success: #066949;
+  --success-soft: #e7f8f0;
+  --success-border: rgba(16, 185, 129, 0.24);
+  --warning: #a95c09;
+  --warning-soft: #fffbeb;
+  --warning-border: rgba(245, 158, 11, 0.26);
+  --danger: #b42318;
+  --danger-soft: #fef2f2;
+  --danger-border: rgba(220, 38, 38, 0.22);
+  --on-danger: #ffffff;
+
+  --navigation-surface: #0b1c18;
+  --navigation-hover: rgba(255, 255, 255, 0.06);
+  --navigation-active: rgba(22, 163, 118, 0.22);
+  --navigation-text: #b5cbc3;
+  --navigation-active-text: #ffffff;
+
+  --focus: #0e7857;
+  --page-background: var(--page);
+  --topbar: rgba(255, 255, 255, 0.94);
+  --table-header: #f8fafd;
+  --table-header-border: #e4e9f2;
+  --table-header-ink: #526075;
+  --table-footer: #fafbfd;
+  --control-border: #cfd7e6;
+  --control-background: #ffffff;
+  --filter-background: #f4f6fb;
+  --filter-border: #e3e8f2;
+  --button-background: #ffffff;
+  --button-hover-background: #f6f8fc;
+  --secondary-background: #ffffff;
+  --secondary-hover-background: #f6f8fc;
+  --secondary-text: #1c2331;
+  --secondary-border: rgba(15, 23, 42, 0.09);
+  --segmented-active-background: #ffffff;
+  --segmented-active-text: #1c2331;
+
+  --chart-featured-background: var(--card);
+  --chart-grid: color-mix(in srgb, var(--border) 70%, transparent);
+  --history-background: linear-gradient(120deg, var(--accent-soft), var(--surface));
+  --navigation-background: var(--navigation-surface);
+  --navigation-active-background: var(--navigation-active);
+  --feature-warm: #e8f0e9;
+  --feature-cool: #edf3f6;
+  --media-surface: #182027;
+  --media-text: #ffffff;
+  --media-muted: #dce3eb;
+  --switch-off: #cfd8d3;
+  --switch-on: #16654e;
+  --switch-thumb: #ffffff;
+  --metric-accent-background: var(--accent-soft);
+  --metric-accent-text: var(--text);
+  --metric-accent-border: color-mix(in srgb, var(--accent) 22%, var(--border));
+  --metric-accent-icon: var(--accent);
+  --metric-accent-value: var(--accent);
+  --metric-accent-muted: var(--accent);
+
+  --brand-surface: #15392c;
+  --brand-text: #f4f8f6;
+  --brand-muted: #c2d5cb;
+  --brand-detail: #98c4ad;
+  --brand-line: #355849;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.026), 0 4px 14px -6px rgba(15, 23, 42, 0.036);
+  --shadow-popup: 0 4px 12px rgba(15, 23, 42, 0.07), 0 18px 40px -8px rgba(10, 34, 26, 0.14);
+  --shadow-modal: 0 8px 24px rgba(15, 23, 42, 0.1), 0 28px 68px -10px rgba(8, 28, 21, 0.22);
+  --modal-backdrop: rgba(15, 23, 42, 0.48);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 28px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --motion-fast: 140ms;
+  --motion-feedback: 150ms;
+  --motion-panel: 220ms;
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --control-height: 34px;
+  --control-height-large: 40px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0b1311;
+  --card: #111c19;
+  --surface: #172622;
+  --surface-muted: rgba(255, 255, 255, 0.026);
+  --tray-background: rgba(255, 255, 255, 0.045);
+  --tray-border: transparent;
+  --text: #eef5f2;
+  --muted: #93aba2;
+  --text-secondary: #cbd5e1;
+  --border: rgba(210, 250, 234, 0.082);
+  --accent: #6ee7b7;
+  --accent-hover: #a7f3d0;
+  --accent-soft: rgba(16, 185, 129, 0.16);
+  --primary-background: #139269;
+  --primary-hover-background: #18a577;
+  --primary-gradient: linear-gradient(180deg, #1cb381 0%, #0d825c 100%);
+  --primary-hover-gradient: linear-gradient(180deg, #21bf8b 0%, #108e65 100%);
+  --on-primary: #ffffff;
+
+  --selection-background: #1b382e;
+  --selection-text: #86efac;
+  --icon-background: #1a2e27;
+  --icon-foreground: #7ce4bc;
+  --section-header-background: #15211d;
+
+  --success: #6ee7b7;
+  --success-soft: rgba(16, 185, 129, 0.14);
+  --success-border: rgba(52, 211, 153, 0.3);
+  --warning: #fcd34d;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --warning-border: rgba(251, 191, 36, 0.3);
+  --danger: #fca5a5;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(248, 113, 113, 0.32);
+  --on-danger: #ffffff;
+
+  --navigation-surface: #101916;
+  --navigation-hover: #182621;
+  --navigation-active: #1a3329;
+  --navigation-text: #a5b8b0;
+  --navigation-active-text: #e2f5ec;
+
+  --focus: #6ee7b7;
+  --page-background: var(--page);
+  --topbar: rgba(14, 23, 20, 0.92);
+  --table-header: rgba(255, 255, 255, 0.028);
+  --table-header-border: rgba(255, 255, 255, 0.075);
+  --table-header-ink: #94a3b8;
+  --table-footer: rgba(255, 255, 255, 0.016);
+  --control-border: rgba(220, 245, 234, 0.13);
+  --control-background: rgba(255, 255, 255, 0.04);
+  --filter-background: rgba(255, 255, 255, 0.042);
+  --filter-border: rgba(255, 255, 255, 0.09);
+  --button-background: rgba(255, 255, 255, 0.055);
+  --button-hover-background: rgba(255, 255, 255, 0.09);
+  --secondary-background: rgba(255, 255, 255, 0.055);
+  --secondary-hover-background: rgba(255, 255, 255, 0.09);
+  --secondary-text: var(--text);
+  --secondary-border: rgba(220, 245, 234, 0.11);
+  --segmented-active-background: rgba(16, 185, 129, 0.2);
+  --segmented-active-text: #f0fdf4;
+
+  --chart-featured-background: var(--card);
+  --history-background: var(--surface);
+  --navigation-background: var(--navigation-surface);
+  --navigation-active-background: var(--navigation-active);
+  --feature-warm: #1d2824;
+  --feature-cool: #1a2528;
+  --switch-off: #334941;
+  --switch-on: #208767;
+  --switch-thumb: #ffffff;
+  --metric-accent-background: var(--card);
+  --metric-accent-text: var(--text);
+  --metric-accent-border: #2f4a40;
+  --metric-accent-icon: var(--accent);
+  --metric-accent-value: var(--text);
+  --metric-accent-muted: var(--muted);
+  --brand-surface: #12261e;
+
+  --shadow-card:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 6px 20px -6px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(210, 250, 234, 0.075);
+  --shadow-popup: 0 18px 44px -8px rgba(0, 0, 0, 0.6), 0 4px 12px -2px rgba(0, 0, 0, 0.38);
+  --shadow-modal: 0 32px 72px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(210, 255, 235, 0.075);
+  --modal-backdrop: rgba(3, 9, 7, 0.64);
+}

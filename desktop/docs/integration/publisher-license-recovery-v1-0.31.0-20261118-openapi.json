@@ -1,0 +1,452 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Publisher 原授权设备恢复",
+    "version": "1.0.0",
+    "description": "专用验证码绑定原授权修订及目标安装。确认后其他 Publisher 设备会话失效；原期限及其他产品保留。operationId 支持响应丢失回读。"
+  },
+  "paths": {
+    "/api/v5/products/publisher/license/status": {
+      "get": {
+        "operationId": "recoveryStatus",
+        "security": [
+          {
+            "productSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "恢复授权状态；确认后使用原登录接口建立本机会话。原授权期限不变。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败；不得自动激活新文件或延长期限。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/products/publisher/license/recovery/code": {
+      "post": {
+        "operationId": "recoveryCode",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecoveryCodeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "恢复授权状态；确认后使用原登录接口建立本机会话。原授权期限不变。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCode"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败；不得自动激活新文件或延长期限。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/products/publisher/license/recovery/confirm": {
+      "post": {
+        "operationId": "recoveryConfirm",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecoveryConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "恢复授权状态；确认后使用原登录接口建立本机会话。原授权期限不变。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryConfirmed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败；不得自动激活新文件或延长期限。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "productSession": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "RecoveryCodeRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "installationId": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "platform": {
+            "type": "string",
+            "const": "windows"
+          },
+          "appVersion": {
+            "type": "string",
+            "pattern": "^\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}(?:-[A-Za-z0-9.-]{1,32})?$"
+          }
+        },
+        "required": ["email", "password", "installationId", "platform", "appVersion"],
+        "additionalProperties": false
+      },
+      "RecoveryConfirmRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "installationId": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "platform": {
+            "type": "string",
+            "const": "windows"
+          },
+          "appVersion": {
+            "type": "string",
+            "pattern": "^\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}(?:-[A-Za-z0-9.-]{1,32})?$"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "operationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "installationId",
+          "platform",
+          "appVersion",
+          "revision",
+          "operationId",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "RecoveryStatus": {
+        "type": "object",
+        "properties": {
+          "protocolVersion": {
+            "type": "number",
+            "const": 5
+          },
+          "productsVersion": {
+            "type": "number",
+            "const": 1
+          },
+          "recoveryVersion": {
+            "type": "number",
+            "const": 1
+          },
+          "profile": {
+            "type": "string",
+            "enum": ["staging", "production"]
+          },
+          "requestId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "accountId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "sessionId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "available",
+                  "operator",
+                  "registered",
+                  "expired",
+                  "suspended",
+                  "revoked",
+                  "device_mismatch",
+                  "unmanaged"
+                ]
+              },
+              "expiresAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "recoveryAvailable": {
+                "type": "boolean"
+              }
+            },
+            "required": ["accountId", "sessionId", "reason", "expiresAt", "recoveryAvailable"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "protocolVersion",
+          "productsVersion",
+          "recoveryVersion",
+          "profile",
+          "requestId",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "RecoveryCode": {
+        "type": "object",
+        "properties": {
+          "protocolVersion": {
+            "type": "number",
+            "const": 5
+          },
+          "productsVersion": {
+            "type": "number",
+            "const": 1
+          },
+          "recoveryVersion": {
+            "type": "number",
+            "const": 1
+          },
+          "profile": {
+            "type": "string",
+            "enum": ["staging", "production"]
+          },
+          "requestId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "expiresAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "delivery": {
+                "type": "string",
+                "enum": ["email", "development-inbox"]
+              },
+              "retryAfterSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3600
+              }
+            },
+            "required": ["revision", "expiresAt", "delivery", "retryAfterSeconds"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "protocolVersion",
+          "productsVersion",
+          "recoveryVersion",
+          "profile",
+          "requestId",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "RecoveryConfirmed": {
+        "type": "object",
+        "properties": {
+          "protocolVersion": {
+            "type": "number",
+            "const": 5
+          },
+          "productsVersion": {
+            "type": "number",
+            "const": 1
+          },
+          "recoveryVersion": {
+            "type": "number",
+            "const": 1
+          },
+          "profile": {
+            "type": "string",
+            "enum": ["staging", "production"]
+          },
+          "requestId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "accountId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "productId": {
+                "type": "string",
+                "const": "publisher"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["restored", "already_restored"]
+              },
+              "expiresAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["accountId", "productId", "status", "expiresAt"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "protocolVersion",
+          "productsVersion",
+          "recoveryVersion",
+          "profile",
+          "requestId",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "protocolVersion": {
+            "type": "number",
+            "const": 5
+          },
+          "productsVersion": {
+            "type": "number",
+            "const": 1
+          },
+          "profile": {
+            "type": "string",
+            "enum": ["staging", "production"]
+          },
+          "requestId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{0,79}$"
+          },
+          "error": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": ["protocolVersion", "productsVersion", "profile", "requestId", "code", "error"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

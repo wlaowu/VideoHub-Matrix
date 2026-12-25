@@ -1,0 +1,162 @@
+.ui-metric-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  color: var(--text);
+}
+.ui-metric-card dt,
+.ui-metric-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-small);
+  color: var(--muted);
+}
+.ui-metric-interactive {
+  align-items: stretch;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+.ui-metric-interactive:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.ui-metric-hint {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: var(--font-size-caption);
+}
+.ui-metric-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--icon-foreground);
+  background: var(--icon-background);
+}
+.ui-metric-card dd {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin: 0;
+}
+.ui-metric-value {
+  display: block;
+  margin: var(--space-3) 0 var(--space-2);
+  font-family: var(--font-family-numeric);
+  font-size: var(--font-size-metric);
+  font-weight: 650;
+  line-height: 1.28;
+  letter-spacing: -0.028em;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: var(--font-features-numeric);
+  text-rendering: geometricPrecision;
+  overflow-wrap: anywhere;
+}
+.ui-metric-card dd small {
+  margin-inline: var(--space-1);
+  font-size: var(--font-size-small);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: inherit;
+}
+.ui-metric-placeholder {
+  font-size: 22px;
+  letter-spacing: 0;
+}
+.ui-metric-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  color: var(--muted);
+}
+.ui-metric-footer p {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: 1.6;
+}
+.ui-metric-footer:has(.ui-button) {
+  display: grid;
+  justify-content: stretch;
+}
+.ui-metric-footer > .ui-button {
+  justify-self: start;
+}
+.ui-metric-accent {
+  color: var(--metric-accent-text);
+  background: var(--metric-accent-background);
+  border-color: var(--metric-accent-border);
+}
+.ui-metric-accent dt {
+  color: var(--metric-accent-text);
+}
+.ui-metric-accent .ui-metric-value {
+  color: var(--metric-accent-value);
+}
+.ui-metric-accent .ui-metric-footer {
+  color: var(--metric-accent-muted);
+}
+.ui-metric-accent .ui-metric-icon {
+  color: var(--metric-accent-icon);
+  background: color-mix(in srgb, var(--metric-accent-icon) 12%, transparent);
+}
+.ui-metric-warning .ui-metric-icon {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+.ui-metric-card.ui-metric-inline {
+  padding: 20px 24px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ui-metric-card.ui-metric-compact {
+  padding: 8px 16px;
+}
+.ui-metric-compact .ui-metric-value {
+  margin: 4px 0 0;
+  font-size: 24px;
+  letter-spacing: -0.5px;
+}
+.ui-metric-compact dt,
+.ui-metric-compact .ui-metric-label {
+  font-size: 12px;
+}
+.ui-metric-card.ui-metric-inline:first-child {
+  padding-left: 0;
+}
+.ui-metric-card.ui-metric-inline:last-child {
+  border-right: 0;
+}
+@media (max-width: 760px) {
+  .ui-metric-footer {
+    flex-wrap: wrap;
+  }
+  .ui-metric-card {
+    padding: var(--space-4);
+  }
+  .ui-metric-card dt {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+}
+
+/* Grid metrics own their spacing through the parent, including after wrapping. */
+.ui-metric-card.ui-metric-plain {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}

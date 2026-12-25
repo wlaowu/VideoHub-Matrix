@@ -1,0 +1,698 @@
+{
+  "version": 2,
+  "cases": [
+    {
+      "name": "enhancements-0",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-1",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": true,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": true,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-2",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": true,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": true,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-3",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": true,
+        "writeIntro": true,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": true,
+        "intro": true,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-4",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": true,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": true
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-5",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": true,
+        "writeIntro": false,
+        "suggestTags": true,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": true,
+        "intro": false,
+        "tags": true
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-6",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": true,
+        "suggestTags": true,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": true,
+        "tags": true
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-7",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": true,
+        "writeIntro": true,
+        "suggestTags": true,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": true,
+        "intro": true,
+        "tags": true
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "known-empty",
+      "input": {
+        "title": "山野故事",
+        "description": "",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "promo-only",
+      "input": {
+        "title": "山野故事",
+        "description": "来源剧场欢迎订阅！",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场欢迎订阅！",
+              "action": "removed",
+              "reason": "来源频道订阅宣传"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "uncertain-name",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": true,
+          "findings": [
+            {
+              "field": "body",
+              "original": "人物",
+              "action": "review",
+              "reason": "人物可能与作者同名，请确认"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "unreported-rewrite",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "无依据改写",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "invented-span",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "不存在的片段",
+              "action": "removed",
+              "reason": "推广"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "missing-keywords",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": []
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "invented-keyword",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情", "新关键词"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "hidden-review",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "人物",
+              "action": "review",
+              "reason": "可能是作者"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "disabled-tag-enhancement-cannot-invent-tags",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": ["新标签"],
+          "keywords": ["剧情"]
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "unreported-keyword-removal",
+      "input": {
+        "title": "山野故事",
+        "description": "人物回到故乡，与家人共同解决生活中的困难。",
+        "keywords": ["剧情"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物回到故乡，与家人共同解决生活中的困难。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": false
+    }
+  ]
+}

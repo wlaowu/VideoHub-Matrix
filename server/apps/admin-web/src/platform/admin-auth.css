@@ -1,0 +1,412 @@
+/* Full-bleed cinema frame. The poster remains visible without GPU support. */
+:root:has(.story-session-loading, .vb-auth-page) {
+  scrollbar-gutter: auto;
+}
+
+.vb-auth-page {
+  --vb-ink: #112e28;
+  --vb-icon: #416158;
+  --vb-icon-active: #076448;
+  --vb-placeholder: #38574e;
+  --vb-lens-bg: linear-gradient(150deg, #fffef6a6, #fcfff778);
+  --vb-lens-rim: #ffffff5e;
+  --vb-group-focus-border: #0e7857;
+  --vb-group-invalid-border: #c14239;
+  --vb-hairline: #224d4136;
+  --vb-submit-bg: linear-gradient(#108262, #066349);
+  --vb-submit-hover-bg: #075e46;
+  --vb-error-bg: #fff2ee;
+  --vb-error-border: #efb8ad;
+  --vb-error-text: #992419;
+  background: #dfebe4;
+  color: var(--vb-ink);
+}
+
+:root[data-theme='dark'] .vb-auth-page {
+  --vb-ink: #f5fffc;
+  --vb-icon: #c0e1dc;
+  --vb-icon-active: #87efd1;
+  --vb-placeholder: #deefeb;
+  --vb-lens-bg: linear-gradient(150deg, #15424870, #09283286);
+  --vb-lens-rim: #c8f4ef24;
+  --vb-group-focus-border: #97f4da;
+  --vb-group-invalid-border: #ffa49e;
+  --vb-hairline: #d5fff331;
+  --vb-submit-bg: linear-gradient(#0e8063, #09664f);
+  --vb-submit-hover-bg: #087858;
+  --vb-error-bg: #482725;
+  --vb-error-border: #a96960;
+  --vb-error-text: #ffe6df;
+  background: #041b20;
+}
+
+.vb-auth-root {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+  padding: 60px 20px;
+}
+
+.vb-atrium-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.vb-atrium-backdrop :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vb-login-tools {
+  position: absolute;
+  top: max(20px, env(safe-area-inset-top));
+  right: max(24px, env(safe-area-inset-right));
+  display: flex;
+  gap: 6px;
+}
+.vb-auth-page [data-slot='button'].vb-chrome-theme {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--vb-lens-rim);
+  background: var(--vb-lens-bg);
+  color: var(--vb-ink);
+  box-shadow: 0 3px 14px #021e2712;
+  backdrop-filter: blur(12px);
+}
+.vb-auth-page [data-slot='button'].vb-chrome-theme:hover {
+  color: var(--vb-icon-active);
+  transform: translateY(-1px);
+}
+.vb-auth-page [data-slot='card'].vb-crystal-lens {
+  width: min(100%, 376px);
+  box-sizing: border-box;
+  gap: 16px;
+  padding: 36px 32px 32px;
+  border: 1px solid var(--vb-lens-rim);
+  border-radius: 24px;
+  background: var(--vb-lens-bg);
+  color: var(--vb-ink);
+  box-shadow: 0 16px 56px -18px #021e242b;
+  backdrop-filter: blur(22px) saturate(108%);
+}
+
+.vb-auth-page [data-slot='card-header'].vb-login-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 15px;
+  padding: 0;
+}
+
+.vb-brand-emblem {
+  width: 42px;
+  height: 42px;
+}
+.vb-auth-page [data-slot='card-title'].vb-login-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--vb-ink);
+}
+.vb-brand-subtitle .brand-wordmark-svg {
+  --wordmark-ink: var(--vb-ink);
+  --wordmark-accent-start: #149f76;
+  --wordmark-accent-end: var(--vb-icon-active);
+  height: 20px;
+}
+.vb-auth-page [data-slot='card-description'].vb-brand-subtitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.vb-auth-page [data-slot='card-content'].vb-login-content {
+  padding: 0;
+}
+
+/* Credentials */
+.vb-login-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+
+/* Keep the fields on the same glass surface as the wordmark. */
+.vb-glass-group {
+  display: grid;
+  gap: 4px;
+}
+
+/* Hide Field's inline <small> hint since unified <Alert> Notice displays validation cleanly above */
+.vb-field-slot.ui-field {
+  gap: 0;
+}
+
+.vb-field-slot.ui-field > small {
+  display: none;
+}
+
+.vb-auth-page [data-slot='input-group'].vb-input-row {
+  height: 48px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 1px solid var(--vb-hairline);
+  transition: border-color 180ms ease;
+}
+
+.vb-auth-page [data-slot='input-group'].vb-input-row:focus-within {
+  border-color: var(--vb-group-focus-border);
+  box-shadow: 0 1px var(--vb-group-focus-border);
+}
+
+.vb-auth-page [data-slot='input-group'].vb-input-row:has([aria-invalid='true']) {
+  border-color: var(--vb-group-invalid-border);
+  box-shadow: 0 1px var(--vb-group-invalid-border);
+}
+
+.vb-auth-page [data-slot='input-group-addon'].vb-input-addon {
+  padding-left: 4px;
+  padding-right: 2px;
+  color: var(--vb-icon);
+  transition: color 180ms ease;
+}
+
+.vb-auth-page [data-slot='input-group'].vb-input-row:focus-within .vb-input-addon {
+  color: var(--vb-icon-active);
+}
+
+.vb-auth-page [data-slot='input-group-addon'].vb-input-addon-end {
+  padding-right: 0;
+}
+
+.vb-auth-page [data-slot='input-group-control'].vb-shadcn-input {
+  height: 100%;
+  min-height: 0;
+  padding-inline: 9px;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--vb-ink);
+  font-size: 14px;
+  line-height: 1.4;
+  caret-color: var(--vb-icon-active);
+}
+
+.vb-auth-page [data-slot='input-group-control'].vb-shadcn-input::placeholder {
+  color: var(--vb-placeholder);
+  opacity: 1;
+}
+
+.vb-auth-page [data-slot='input-group-control'].vb-shadcn-input:-webkit-autofill,
+.vb-auth-page [data-slot='input-group-control'].vb-shadcn-input:autofill {
+  caret-color: var(--vb-ink);
+  -webkit-text-fill-color: var(--vb-ink);
+  transition:
+    background-color 600000s 0s,
+    color 600000s 0s;
+}
+
+.vb-auth-page [data-slot='button'].vb-eye-button {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--vb-icon);
+}
+
+.vb-auth-page [data-slot='button'].vb-eye-button:hover:not(:disabled) {
+  color: var(--vb-ink);
+  background: rgba(128, 180, 158, 0.16);
+}
+
+/* Inline login feedback */
+.vb-login-form .ui-notice.ui-notice-error {
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--vb-error-bg);
+  border: 1px solid var(--vb-error-border);
+  color: var(--vb-error-text);
+  font-size: 13px;
+  line-height: 1.45;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.vb-login-form .ui-notice.ui-notice-error > svg {
+  flex-shrink: 0;
+  color: var(--vb-error-icon, currentColor);
+}
+
+.vb-capslock-hint {
+  margin: -4px 0 0;
+  padding-left: 4px;
+  font-size: 12px;
+  color: #8a5b10;
+}
+
+:root[data-theme='dark'] .vb-capslock-hint {
+  color: #f3d085;
+}
+
+.vb-auth-page [data-slot='button'].vb-submit-button {
+  width: 100%;
+  height: 44px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--vb-submit-bg);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 6px 14px -5px #05684d61;
+}
+.vb-auth-page [data-slot='button'].vb-submit-button:hover:not(:disabled) {
+  background: var(--vb-submit-hover-bg);
+}
+.vb-auth-page
+  [data-slot='button']:is(.vb-chrome-theme, .vb-eye-button, .vb-submit-button):focus-visible {
+  outline: 2px solid var(--vb-icon-active);
+  outline-offset: 2px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .vb-atrium-backdrop :is(img, canvas) {
+    object-position: 18% center;
+  }
+  .vb-auth-root {
+    padding-bottom: max(36px, 16svh);
+  }
+}
+@media (max-width: 480px), (max-height: 590px) {
+  .vb-auth-root {
+    padding: 68px 16px 24px;
+  }
+  .vb-login-tools {
+    top: max(14px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+  }
+  .vb-auth-page [data-slot='card'].vb-crystal-lens {
+    padding: 26px 22px 24px;
+    border-radius: 20px;
+    gap: 14px;
+  }
+}
+@media (max-width: 480px) and (min-height: 720px) {
+  .vb-auth-root {
+    padding-bottom: 19svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vb-auth-page *,
+  .vb-auth-page *::before,
+  .vb-auth-page *::after {
+    transition: none !important;
+  }
+}
+
+/* Low-power fallback for browsers without WebGL. */
+.vb-mist {
+  position: absolute;
+  inset: 40% -20% 25%;
+  background:
+    radial-gradient(ellipse 30% 16% at 30% 68%, #fff4, transparent),
+    radial-gradient(ellipse 24% 24% at 67% 48%, #dbfff93d, transparent);
+  --vb-motion: valley-drift 6s ease-in-out infinite alternate;
+}
+@keyframes valley-drift {
+  from {
+    transform: translateX(-15%);
+    opacity: 0.55;
+  }
+  to {
+    transform: translateX(15%);
+    opacity: 1;
+  }
+}
+
+/* A separate flight path keeps the mountain pass alive when the near flock leaves. */
+.vb-ridge-flight,
+.vb-flight {
+  overflow: visible;
+  position: absolute;
+  fill: #253933;
+}
+.vb-ridge-flight {
+  width: clamp(230px, 24vw, 680px);
+  left: 80%;
+  top: 25%;
+  transform: translate(-50%, -50%);
+  opacity: 0.83;
+}
+.vb-flight {
+  top: 15%;
+  left: 0;
+  width: clamp(165px, 17vw, 340px);
+  --vb-motion: vb-cross-sky 20s linear -6.5s infinite;
+}
+:root[data-theme='dark'] :is(.vb-flight, .vb-ridge-flight) {
+  fill: #d6eee9;
+}
+@media (max-aspect-ratio: 1/1) {
+  .vb-ridge-flight {
+    top: 17%;
+    left: 71%;
+  }
+  .vb-flight {
+    top: 8%;
+  }
+}
+/* The shared reduce-motion reset uses !important. Start paused for that preference,
+   but still allow explicit playback and freeze each layer at its current frame. */
+@layer legacy {
+  .vb-atrium-backdrop :is(.vb-mist, .vb-flight) {
+    animation: var(--vb-motion) !important;
+  }
+  .vb-atrium-backdrop[data-running='false'] :is(.vb-mist, .vb-flight) {
+    animation-play-state: paused !important;
+  }
+}
+@keyframes vb-cross-sky {
+  0% {
+    transform: translate(104vw, 10vh) scale(0.76);
+    opacity: 0;
+  }
+  12% {
+    transform: translate(87vw, 4vh) scale(0.84);
+    opacity: 0.57;
+  }
+  38% {
+    transform: translate(54vw, -5vh) scale(1);
+    opacity: 0.83;
+  }
+  64% {
+    transform: translate(20vw, 2vh) scale(0.85);
+    opacity: 0.65;
+  }
+  92%,
+  100% {
+    transform: translate(-110%, 0) scale(0.52);
+    opacity: 0;
+  }
+}

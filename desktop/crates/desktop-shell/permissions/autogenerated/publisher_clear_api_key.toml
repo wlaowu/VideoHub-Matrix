@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-publisher-clear-api-key"
+description = "Enables the publisher_clear_api_key command without any pre-configured scope."
+commands.allow = ["publisher_clear_api_key"]
+
+[[permission]]
+identifier = "deny-publisher-clear-api-key"
+description = "Denies the publisher_clear_api_key command without any pre-configured scope."
+commands.deny = ["publisher_clear_api_key"]

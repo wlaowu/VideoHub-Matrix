@@ -1,0 +1,23 @@
+.operations-page {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.operations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(248px, 100%), 1fr));
+  gap: 20px 16px;
+  margin: 0;
+  padding: 16px 18px;
+  font-variant-numeric: tabular-nums;
+}
+.operations-grid dt {
+  font-size: var(--font-size-small);
+  color: var(--muted-foreground, inherit);
+}
+.operations-grid dd {
+  margin: 6px 0 0;
+  font-weight: 540;
+  overflow-wrap: anywhere;
+}

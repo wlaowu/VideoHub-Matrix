@@ -1,0 +1,56 @@
+.certificate-overview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 14px 18px;
+  border-inline-start: 3px solid var(--accent);
+}
+.certificate-overview > div:first-child,
+.certificate-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.certificate-overview h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-section);
+  text-wrap: balance;
+}
+.certificate-overview span,
+.certificate-facts dt {
+  color: var(--muted);
+  font-size: var(--font-size-small);
+}
+.certificate-overview strong {
+  font-size: 24px;
+  font-weight: 600;
+}
+.certificate-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.certificate-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 14px;
+  margin: 0 0 14px;
+}
+.certificate-facts dd {
+  overflow-wrap: anywhere;
+  margin: 4px 0 0;
+}
+.certificate-identities {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 12px;
+}
+@media (max-width: 840px) {
+  .certificate-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

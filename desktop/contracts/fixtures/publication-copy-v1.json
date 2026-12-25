@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "profile": {
+    "template": "欢迎来到{频道名称}\n更多内容 {频道链接}",
+    "fixed_tags": ["我的剧场"],
+    "tag_target": 15,
+    "ai_title": false,
+    "ai_intro": false,
+    "ai_tags": false
+  },
+  "input": {
+    "source_id": "fixture-video",
+    "title": "重生后逆襲的故事 #旧标签",
+    "facts": "合成剧情资料供合同验证。",
+    "genre": "live_action",
+    "channel_id": "UC1234567890123456789012",
+    "channel_name": "我的剧场"
+  },
+  "content": {
+    "title": "重生后逆襲的故事",
+    "body": "重生后逆襲的故事\n\n欢迎来到我的剧场\n更多内容 https://www.youtube.com/channel/UC1234567890123456789012",
+    "hashtags": ["我的剧场", "短剧", "真人短剧", "重生", "逆袭"]
+  },
+  "description": "重生后逆襲的故事\n\n欢迎来到我的剧场\n更多内容 https://www.youtube.com/channel/UC1234567890123456789012\n\n#我的剧场 #短剧 #真人短剧 #重生 #逆袭"
+}

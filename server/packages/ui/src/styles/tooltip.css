@@ -1,0 +1,30 @@
+.ui-tooltip,
+.ui-chart-tooltip {
+  z-index: 100;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow-popup);
+  font-family: var(--font-family-ui);
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.ui-tooltip {
+  max-width: min(360px, calc(100vw - 24px), var(--radix-tooltip-content-available-width));
+  max-height: min(360px, var(--radix-tooltip-content-available-height));
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+[data-ui-tooltip-trigger='text']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-import-videos"
+description = "Enables the import_videos command without any pre-configured scope."
+commands.allow = ["import_videos"]
+
+[[permission]]
+identifier = "deny-import-videos"
+description = "Denies the import_videos command without any pre-configured scope."
+commands.deny = ["import_videos"]

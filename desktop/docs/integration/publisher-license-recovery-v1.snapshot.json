@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "file": "publisher-license-recovery-v1-0.31.0-20261118-openapi.json",
+  "sha256": "8ddbc0fb085945ae80dd4846da95c2cceb359c0ea6863f8e9253a354c59d01ed",
+  "providerPath": "packages/business-contracts/publisher-license-recovery-v1-openapi.json",
+  "providerHead": "b19aba7bb033471edd136bdf574986f7686d93f3",
+  "providerDirty": false,
+  "expectedProfile": "production",
+  "fixture": "../../contracts/fixtures/license-recovery-v1.json",
+  "fixtureSha256": "202f17470b3e630e5ba74ab8f3335fedd9dbc3bebb2e1c2c31fdc56b15486993"
+}

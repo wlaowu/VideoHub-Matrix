@@ -1,0 +1,111 @@
+{
+  "baseline": "0.22.0",
+  "globalContract": "RESOURCE-CATALOG-20261103-local-source-contract",
+  "videos": {
+    "protocolVersion": 5,
+    "resourceLibraryVersion": 1,
+    "profile": "staging",
+    "serverTime": "2026-11-03T00:00:00.000Z",
+    "validUntil": "2026-11-08T04:00:00.000Z",
+    "data": {
+      "items": [
+        {
+          "id": "AAAAAAAAAAA",
+          "channelId": "UCAAAAAAAAAAAAAAAAAAAAAA",
+          "channelTitle": "合成影像频道",
+          "title": "来源原标题",
+          "description": "这是隔离验收使用的合成描述。\n不读取用户任务或真实媒体。",
+          "thumbnail": null,
+          "url": "https://www.youtube.com/watch?v=AAAAAAAAAAA",
+          "durationSeconds": 1200,
+          "viewCount": "12345678901234567890",
+          "publishedAt": "2026-10-20T04:00:00.000Z",
+          "language": "zh",
+          "fetchedAt": "2026-11-01T04:00:00.000Z",
+          "curatedTitle": "山野影像 · 合成资源",
+          "genre": "live_action",
+          "catalogPublishedAt": "2026-11-01T05:00:00.000Z",
+          "firstIngestedAt": "2026-11-01T04:00:00.000Z",
+          "expiresAt": "2026-11-08T04:00:00.000Z"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 1
+    }
+  },
+  "video": {
+    "protocolVersion": 5,
+    "resourceLibraryVersion": 1,
+    "profile": "staging",
+    "data": {
+      "items": [
+        {
+          "id": "AAAAAAAAAAA",
+          "channelId": "UCAAAAAAAAAAAAAAAAAAAAAA",
+          "channelTitle": "合成影像频道",
+          "title": "来源原标题",
+          "description": "这是隔离验收使用的合成描述。\n不读取用户任务或真实媒体。",
+          "thumbnail": null,
+          "url": "https://www.youtube.com/watch?v=AAAAAAAAAAA",
+          "durationSeconds": 1200,
+          "viewCount": "12345678901234567890",
+          "publishedAt": "2026-10-20T04:00:00.000Z",
+          "language": "zh",
+          "fetchedAt": "2026-11-01T04:00:00.000Z",
+          "curatedTitle": "山野影像 · 合成资源",
+          "genre": "live_action"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 1
+    }
+  },
+  "channel": {
+    "protocolVersion": 5,
+    "resourceLibraryVersion": 1,
+    "profile": "staging",
+    "data": {
+      "items": [
+        {
+          "id": "UCAAAAAAAAAAAAAAAAAAAAAA",
+          "title": "合成影像频道",
+          "description": "合成频道资料",
+          "thumbnail": null,
+          "url": "https://www.youtube.com/channel/UCAAAAAAAAAAAAAAAAAAAAAA",
+          "subscriberCount": null,
+          "videoCount": "12345678901234567890",
+          "fetchedAt": "2026-11-01T04:00:00.000Z",
+          "publishedCount": 2
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 1
+    }
+  },
+  "channels": {
+    "protocolVersion": 5,
+    "resourceLibraryVersion": 1,
+    "profile": "staging",
+    "data": {
+      "items": [
+        {
+          "id": "UCAAAAAAAAAAAAAAAAAAAAAA",
+          "title": "合成影像频道",
+          "description": "合成频道资料",
+          "thumbnail": null,
+          "url": "https://www.youtube.com/channel/UCAAAAAAAAAAAAAAAAAAAAAA",
+          "subscriberCount": null,
+          "videoCount": "12345678901234567890",
+          "fetchedAt": "2026-11-01T04:00:00.000Z",
+          "publishedCount": 2
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 1
+    }
+  }
+}

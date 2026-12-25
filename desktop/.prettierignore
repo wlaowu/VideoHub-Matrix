@@ -1,0 +1,46 @@
+node_modules
+target
+dist
+dist-local-ai
+artifacts
+test-results
+playwright-report
+crates/desktop-shell/gen
+package-lock.json
+Cargo.lock
+
+docs/handoffs/source-manifest.json
+docs/migration/origin-baseline.json
+contracts/fixtures/publisher-compatibility.json
+contracts/fixtures/image-compatibility.json
+contracts/fixtures/branding-compatibility.json
+contracts/fixtures/local-ai-compatibility.json
+contracts/fixtures/platform-epoch.json
+contracts/fixtures/platform-epoch-python312.json
+contracts/fixtures/pending-cover-python312.json
+tools/cache
+tools/licenses
+/publisher-config.json
+/local-ai-settings.json
+.env
+.env.*
+!.env.example
+
+# Frozen upstream font declarations, licensing and manifest.
+apps/shared/font-kit
+
+# Received upstream exports retain exact bytes. tests/publisher-openapi.test.mjs
+# verifies the SHA256 identities recorded in publisher-openapi-snapshots.json.
+docs/integration/publisher-billing-v1-0.28.0-openapi.json
+docs/integration/publisher-billing-v1-material-modes-20261107-openapi.json
+docs/integration/publisher-billing-v1-release-20261107-openapi.json
+
+# Frozen historical CRLF/mixed baseline project ledger documents (* -text in desktop/.gitattributes):
+# docs/project/daily/README.md (CRLF, blob=8064be2f98d7634ffae9bd8558157018a3e9475c, sha256=c2cf9091ad3190de96f076e1feec457676e8eb2f8a57370a848f2dae67ead77b)
+# docs/project/daily/2026-12/2026-12-09.md (mixed, blob=f7c5c3c22487ba6e2efb7e3d735fff14bf760624, sha256=3a9f0ee49f436af29aed13cae0bd76d20f506ed4dbc177767af3b5760cf92881)
+# docs/project/tasks.md (mixed, blob=3f8fbecb5de1ba534951b8e207b04c633c8de28b, sha256=ca9db9b4719eb9a28e6c45e336a03ec4903d53cf2589918b7a94e54cb920833c)
+# docs/worklog/WORK-20261208-youtube-access.md (mixed, blob=590b24b435aea721d9d2f2dcdb185948956d7d49, sha256=d466b8c291028ed8437b7a0cbe243eec917bb57efbec02268d8a78e04e656f32)
+docs/project/daily/README.md
+docs/project/daily/2026-12/2026-12-09.md
+docs/project/tasks.md
+docs/worklog/WORK-20261208-youtube-access.md

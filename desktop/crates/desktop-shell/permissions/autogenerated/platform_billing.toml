@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-platform-billing"
+description = "Enables the platform_billing command without any pre-configured scope."
+commands.allow = ["platform_billing"]
+
+[[permission]]
+identifier = "deny-platform-billing"
+description = "Denies the platform_billing command without any pre-configured scope."
+commands.deny = ["platform_billing"]

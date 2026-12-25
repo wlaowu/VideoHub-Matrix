@@ -1,0 +1,184 @@
+.progress-track {
+  height: 8px;
+  border-radius: 8px;
+  background: var(--border);
+  overflow: hidden;
+}
+.progress-track > span {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 300ms ease-out;
+}
+.progress-track[data-state='warning'] > span {
+  background: var(--warning);
+}
+.progress-track[data-state='running'] > span {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 80%, var(--text)),
+    var(--accent)
+  );
+}
+.progress-track[data-state='running'] > span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 25%,
+    color-mix(in srgb, var(--on-primary) 35%, transparent) 50%,
+    transparent 75%
+  );
+  transform: translateX(-100%);
+  animation: progress-flow 2.4s ease-in-out infinite;
+}
+.progress-track[data-state='failed'] > span {
+  background: var(--danger);
+}
+.progress-track[data-state='paused'] > span,
+.progress-track[data-state='cancelled'] > span,
+.progress-track[data-state='stopping'] > span {
+  background: var(--muted);
+}
+.progress-track[data-state='ready'] > span,
+.progress-track[data-state='completed'] > span {
+  background: var(--success);
+}
+.material-progress {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.material-progress > .progress-track {
+  height: 8px;
+}
+.material-progress-count {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--card);
+}
+.material-progress-count b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.task-status-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.task-status-dot.running {
+  background: var(--accent);
+}
+.task-status-dot.completed {
+  background: var(--success);
+}
+.task-status-dot.failed {
+  background: var(--danger);
+}
+.task-activity {
+  margin: 10px 0 8px;
+  color: var(--muted);
+  font-size: var(--font-size-small);
+  line-height: 1.7;
+}
+.material-delivery-list {
+  margin-top: 12px;
+  font-size: var(--font-size-small);
+}
+.material-delivery-list summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+.material-delivery-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+.material-delivery-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.material-delivery-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.material-delivery-state.ready {
+  color: var(--success);
+}
+.video-progress {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.video-progress .progress-meta {
+  align-items: center;
+  margin: 0 0 12px;
+}
+.video-progress h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: var(--text);
+}
+.video-progress h3 > svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.video-progress > .progress-track {
+  margin-top: 14px;
+}
+.video-progress-detail > span:last-child {
+  font-weight: 600;
+  color: var(--accent);
+}
+.task-heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.task-result-entry {
+  white-space: nowrap;
+}
+@keyframes progress-flow {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (max-width: 760px) {
+  .material-progress {
+    padding: 14px;
+  }
+  .task-heading-actions {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-track > span {
+    transition: none;
+  }
+  .progress-track[data-state='running'] > span::after {
+    animation: none;
+    display: none;
+  }
+}

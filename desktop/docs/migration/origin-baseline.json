@@ -1,0 +1,951 @@
+{
+  "date": "2026-10-30",
+  "origin": "F:\\video-publisher-desktop-origin",
+  "source_snapshot": {
+    "format": 1,
+    "project": "video-publisher-desktop",
+    "snapshotTime": "2026-10-29T22:52:43.607362+08:00",
+    "headCommit": "77221d0332794272e54e77b4b50da3f6e216a1ea",
+    "branch": "dev",
+    "workingTreeChanges": [
+      "desktop/DEVELOPMENT.md",
+      "desktop/main.py",
+      "desktop/publisher/bridge.py",
+      "desktop/publisher/channel_branding.py",
+      "desktop/publisher/material_process.py",
+      "desktop/publisher/platform_account.py",
+      "desktop/publisher/store.py",
+      "desktop/test_platform_account.py",
+      "desktop/test_ui.cjs",
+      "desktop/ui/account.js",
+      "desktop/ui/app.js",
+      "desktop/ui/index.html"
+    ],
+    "containsCurrentWorkingTree": true,
+    "excludedSensitivePaths": [],
+    "excludedIgnoredAndGitData": true,
+    "files": [
+      {
+        "path": ".gitignore",
+        "bytes": 424,
+        "sha256": "4705ee5fc96ea92dd9b13dd2c383295bcf8ea18007b4abe8199e0caca57aee2b"
+      },
+      {
+        "path": "AGENTS.md",
+        "bytes": 2292,
+        "sha256": "151ee77bbb0ed20bf60723cfc0a1f399957ccf6f87ff69d6305ba0d6c5026471"
+      },
+      {
+        "path": "README.md",
+        "bytes": 8089,
+        "sha256": "c3e62e3c59dfea8ebda142d946c6341119d99b1ece3d2181ddd9dbdf8de69600"
+      },
+      {
+        "path": "desktop/.gitignore",
+        "bytes": 78,
+        "sha256": "108a0e82071ec1fa922e2f6bbb5c77f9245e9c293ecf2bc83973b7f5dc5c88d9"
+      },
+      {
+        "path": "desktop/DEVELOPMENT.md",
+        "bytes": 9564,
+        "sha256": "8f3e561357b630f6e162931c3734b4e26c383aad9c3930f97f8610aae84cd25b"
+      },
+      {
+        "path": "desktop/VideoPublisher.spec",
+        "bytes": 1589,
+        "sha256": "924cabb3434ce1f084f4879b9cd26635d47f9e035ffbb2398dee6a0a9dcd3871"
+      },
+      {
+        "path": "desktop/app.manifest",
+        "bytes": 1058,
+        "sha256": "e8b085ef47a00d0da61edf6e446c422dd9e1349fab4d0b746dfeac75b19a072a"
+      },
+      {
+        "path": "desktop/configure_release.py",
+        "bytes": 1273,
+        "sha256": "9d2b0215913df2e9338b577a1b73ccb2c26fb9b3baa858bb6974aec56ed5e8ca"
+      },
+      {
+        "path": "desktop/create_test_media.py",
+        "bytes": 608,
+        "sha256": "7db8a202443a10160c3ba048a45c659c6b2c97707b338f44f05ee6839ae4602c"
+      },
+      {
+        "path": "desktop/main.py",
+        "bytes": 2872,
+        "sha256": "242d617c06d4b1e6cb8ac9e53c3ca42f201083df6e13ef2381fd447971c0f678"
+      },
+      {
+        "path": "desktop/package-lock.json",
+        "bytes": 21874,
+        "sha256": "1a7769d571e36a5fc11682b6ae8f92dfb54ee9ee745e2cd3284c7624480471ea"
+      },
+      {
+        "path": "desktop/package.json",
+        "bytes": 175,
+        "sha256": "ef5d6ac27a3f7a255e1bbbe01ea8f34113578bb13f9a01d59bb13218a3d3033c"
+      },
+      {
+        "path": "desktop/package_release.py",
+        "bytes": 2932,
+        "sha256": "93d22bc631f285ac9f8eb7dacbd592eb884f09c2d7340dbeee00edecae4cea7e"
+      },
+      {
+        "path": "desktop/publisher/__init__.py",
+        "bytes": 50,
+        "sha256": "7b4a314d563fc4ca5d50e8654300dff7d93a360851a2da59a1241dd175936ae1"
+      },
+      {
+        "path": "desktop/publisher/ai_health.py",
+        "bytes": 5320,
+        "sha256": "a4d3177d801d840b96c58b474df45f5650dea9dc9b5c841b33a75c5ff4ddf632"
+      },
+      {
+        "path": "desktop/publisher/bridge.py",
+        "bytes": 33926,
+        "sha256": "2c0e9ee270fac7bfc6372614d3d7f56aa1bbd3e5ec41ef5d1f49fc9b51b6f7c1"
+      },
+      {
+        "path": "desktop/publisher/channel_branding.py",
+        "bytes": 12301,
+        "sha256": "f911443407c7b5fe708529d93770a88433e93f79773013715e139d6356b80d6b"
+      },
+      {
+        "path": "desktop/publisher/diagnostics.py",
+        "bytes": 4062,
+        "sha256": "0695f253a7e9f41300b64a0907ccb6ec047843c068a79a0c7b1059f27ed38e0c"
+      },
+      {
+        "path": "desktop/publisher/google_pool.py",
+        "bytes": 5803,
+        "sha256": "1696af907b0e6474d1a5f141ed07f7b56d13420525b1aa79a6451c2fcad0ef4d"
+      },
+      {
+        "path": "desktop/publisher/material_process.py",
+        "bytes": 4861,
+        "sha256": "8622bebf4d85999872b3c31e3d582510d6c3f8cce17b81ad430ed865291506e1"
+      },
+      {
+        "path": "desktop/publisher/platform_account.py",
+        "bytes": 20250,
+        "sha256": "fe748a8326afba9fbcae11a9a3157fd5e2ac88d3bea37d041cc35fda3459eee0"
+      },
+      {
+        "path": "desktop/publisher/providers.py",
+        "bytes": 19696,
+        "sha256": "cdad99312d9f28062355710ba907895d0c6b905319a53c8c5367e60e325d460c"
+      },
+      {
+        "path": "desktop/publisher/status_reporter.py",
+        "bytes": 6311,
+        "sha256": "0900f280708e1fd3ee6a20b9cc06b960a05d8cca4109b6b96f9ef28ded693924"
+      },
+      {
+        "path": "desktop/publisher/store.py",
+        "bytes": 7525,
+        "sha256": "79d87d061b091a822fd60cac78989b1cb4e5f2ca980df24cb940c01ebf0efa5e"
+      },
+      {
+        "path": "desktop/publisher/worker.py",
+        "bytes": 10321,
+        "sha256": "02cb2ffbe6399cebe4dcc2d99c06fe7e5d03869ed85689207fd9b9a341cfcb05"
+      },
+      {
+        "path": "desktop/publisher/youtube.py",
+        "bytes": 32683,
+        "sha256": "bf7820cce8fa906cb1d98b4303f4a795dcc191195ba2c10c8c54125235b2fee2"
+      },
+      {
+        "path": "desktop/requirements.lock.txt",
+        "bytes": 510,
+        "sha256": "f74da5f8547f3e5dedd745e472728b468805c7e454087b28dae27866d2926ac8"
+      },
+      {
+        "path": "desktop/requirements.txt",
+        "bytes": 148,
+        "sha256": "dc2ab817ddef8dc8573f1aa99dfaf8619c1c6478abe5f629a734c5576eddd363"
+      },
+      {
+        "path": "desktop/test_ai_health.py",
+        "bytes": 6111,
+        "sha256": "79dbd0bcf92794eceae4c5ed99bd6d88b85e8503846d2c8b64ffcf8d0e2de635"
+      },
+      {
+        "path": "desktop/test_ai_service.py",
+        "bytes": 11062,
+        "sha256": "de16580abfdb2cd3865c6144cd77e6b1de364004a3f7481193e6da1a51431943"
+      },
+      {
+        "path": "desktop/test_app.py",
+        "bytes": 11069,
+        "sha256": "4a22798aecb49f373688f03ed81101c5a15dbd22ebcb666edc0971f94388e908"
+      },
+      {
+        "path": "desktop/test_channel_branding.py",
+        "bytes": 5865,
+        "sha256": "1deef2cf9811077b7305fb2722d0aa418f49a49df22e631271ecf1041e91d5ba"
+      },
+      {
+        "path": "desktop/test_channel_scan.py",
+        "bytes": 3278,
+        "sha256": "0ab7c632dbedd6695d280a20968a03dd39db1c698178ebb4e6c34e7b8a32dfb5"
+      },
+      {
+        "path": "desktop/test_download_quality.py",
+        "bytes": 1443,
+        "sha256": "3edbfbf3db976848d6aa22dc7c8f8bba37fd9c77b5bbd13e812734be3f6baf4e"
+      },
+      {
+        "path": "desktop/test_google_authorization.py",
+        "bytes": 4728,
+        "sha256": "38b2a13f9dec9e66df3afe1583e994357b02fea99f972909d59362663becfec5"
+      },
+      {
+        "path": "desktop/test_google_pool.py",
+        "bytes": 9741,
+        "sha256": "1ef13c5f8442bb03764ef72a40823fafe39ff8626617e8c2fa9fc6c8a0575e2b"
+      },
+      {
+        "path": "desktop/test_inventory.py",
+        "bytes": 5342,
+        "sha256": "0e1a739d6c4d141f271b61388ba798d200641ccd6327b101bd002d3a149d08e3"
+      },
+      {
+        "path": "desktop/test_material_process.py",
+        "bytes": 5805,
+        "sha256": "004063d07163aa8e05148c8e430b6e3c24f31dd76764d37a9db41f0fc3484c7a"
+      },
+      {
+        "path": "desktop/test_platform_account.py",
+        "bytes": 15692,
+        "sha256": "721125450fa07d186a5da504a7132c37c81a4acebb809aaa4b059d840fdfce1a"
+      },
+      {
+        "path": "desktop/test_ui.cjs",
+        "bytes": 21084,
+        "sha256": "18306ed8e38d54b5123cc07b8a923cc43790ad42f16f90d368a465f2acfec1e8"
+      },
+      {
+        "path": "desktop/test_workflow.py",
+        "bytes": 10806,
+        "sha256": "50848eb756368b23ca63fa6663b8264655f80eafcfac41be85322fbdcc826221"
+      },
+      {
+        "path": "desktop/ui/account.js",
+        "bytes": 6341,
+        "sha256": "676b76faf902c04df4d40032744568f2a4ba0d9743b378c4554724146d4b19fa"
+      },
+      {
+        "path": "desktop/ui/app.js",
+        "bytes": 16235,
+        "sha256": "a6442a4b498f0d7d6079d8c5296f153cb63b8699fe344875f1491782fcb49f3f"
+      },
+      {
+        "path": "desktop/ui/branding.js",
+        "bytes": 2509,
+        "sha256": "c051799c9cb5773fcc6826282bb4da8aa57812858558c29fa43b58ec6aa81f7d"
+      },
+      {
+        "path": "desktop/ui/index.html",
+        "bytes": 17814,
+        "sha256": "fd5e3937b0c2084efe3fb35fc68d7219c7db9a446b4915e85ba28713a882d7b7"
+      },
+      {
+        "path": "desktop/ui/style.css",
+        "bytes": 11212,
+        "sha256": "c4225ebff437a205dbbadee7fded593abeb71d06efedd3c4c4e527e8d367df62"
+      },
+      {
+        "path": "desktop/ui/workflow.css",
+        "bytes": 3456,
+        "sha256": "63022a64b1c295783c782f9b9d3f00483c5544a71713bdfd338e0eda0ce6973f"
+      },
+      {
+        "path": "desktop/ui/workflow.js",
+        "bytes": 18945,
+        "sha256": "99b5d6185c37d4d64605fb7911591ffdbc4f90185ec9b35fced3c0c97e165093"
+      },
+      {
+        "path": "desktop/使用说明.txt",
+        "bytes": 10722,
+        "sha256": "93374e91df0f17f7933a0f10885991d1dda73410837988f86b3d1cef5551922b"
+      },
+      {
+        "path": "docs/PRD.md",
+        "bytes": 24348,
+        "sha256": "0d6937cc546f80a8ec49f3dbd494f93338e0390b780a7395eb38f3c187f2a64e"
+      },
+      {
+        "path": "docs/product-decisions.md",
+        "bytes": 6690,
+        "sha256": "bca2647de1a854ce01214752edafb9d6f48632d46ba1ce87314d7f61be10e02e"
+      },
+      {
+        "path": "local-ai-service/.gitignore",
+        "bytes": 51,
+        "sha256": "943a0a0b4bc07300320b3c64d9463a74306d5c8c356b0f60b1359ebac2fccd4e"
+      },
+      {
+        "path": "local-ai-service/README.md",
+        "bytes": 8818,
+        "sha256": "79536559add7ef5ce99074be63210a23c905994521ce940fbef6bb421613d031"
+      },
+      {
+        "path": "local-ai-service/call_local.py",
+        "bytes": 2412,
+        "sha256": "16f91482f9601810306e9577bc2e98cbb8deca9c0c8ee80ad862b49e391e4214"
+      },
+      {
+        "path": "local-ai-service/launch.py",
+        "bytes": 1812,
+        "sha256": "87e5893a33f8d8a26adf6af3ed0bd3d68bc98c3132f9a79cc09412c57692a347"
+      },
+      {
+        "path": "local-ai-service/local_ai/__init__.py",
+        "bytes": 56,
+        "sha256": "28f7903eb42151d08a8cbaa326a80e2b6b4ac08c191bfd0961642573f9dcf98e"
+      },
+      {
+        "path": "local-ai-service/local_ai/codex_client.py",
+        "bytes": 8850,
+        "sha256": "1cc2e8c24bf271ac570a91898f3d58c6b0f730bf47d7a9623623c6028b3213ff"
+      },
+      {
+        "path": "local-ai-service/local_ai/images.py",
+        "bytes": 5995,
+        "sha256": "9776831413bc9045de9e2d4b7308acde41aca8085728fd3c45e9c051876845b9"
+      },
+      {
+        "path": "local-ai-service/local_ai/provider.py",
+        "bytes": 23651,
+        "sha256": "9a2e87c237c153609f0b06aab2ce3f6f09d20e3d88d5107719f83b8a189eeae6"
+      },
+      {
+        "path": "local-ai-service/local_ai/security.py",
+        "bytes": 3878,
+        "sha256": "b4f531d598a9e171b1216deddf357a041afeadfbfba2194093711013cf0ebf20"
+      },
+      {
+        "path": "local-ai-service/local_ai/server.py",
+        "bytes": 17496,
+        "sha256": "bfabf9be0cbad613c3c6f1297f9a2dbf8c299f619c4762c32883fe31fd81d3ca"
+      },
+      {
+        "path": "local-ai-service/local_ai/static/app.js",
+        "bytes": 5788,
+        "sha256": "f3abecc8d3a30728e68ac82fa88d26b5d6f43879d5e3aacca8b91abf6bfc2272"
+      },
+      {
+        "path": "local-ai-service/local_ai/static/index.html",
+        "bytes": 3249,
+        "sha256": "443831bbab93fa96f6b61beca7c2b5b7ab1a34e7cf8d2daf53e26a6f4006031e"
+      },
+      {
+        "path": "local-ai-service/local_ai/static/style.css",
+        "bytes": 5068,
+        "sha256": "6c131c48b73eac4738f20bbfad75c7533aa91ef46136c5dff509af945f202e3e"
+      },
+      {
+        "path": "local-ai-service/requirements.lock.txt",
+        "bytes": 177,
+        "sha256": "922948186c7c806b3b7d7c60376cb364b5ecc31e3e667ebce65f4d07fc61343f"
+      },
+      {
+        "path": "local-ai-service/requirements.txt",
+        "bytes": 58,
+        "sha256": "475b5d80cae6d54b66039844fcf68ae7d43e196b8808d9fc89e32ce293714999"
+      },
+      {
+        "path": "local-ai-service/settings.example.json",
+        "bytes": 61,
+        "sha256": "c52754ca03acd0605069966d645095c227a43c9ab8a4e1e99ec876c08a80996b"
+      },
+      {
+        "path": "local-ai-service/test_codex_client.py",
+        "bytes": 4348,
+        "sha256": "df1440b853ffb8fff329e85410cc61019afa94580b43997d35591a6c83429983"
+      },
+      {
+        "path": "local-ai-service/test_images.py",
+        "bytes": 5904,
+        "sha256": "64234e76805a1ea28c15ec712f6bde031dd49f9364bb05daa7aeb43baad80979"
+      },
+      {
+        "path": "local-ai-service/test_local_ai.py",
+        "bytes": 17036,
+        "sha256": "bab3e1bc2010afe280b3d9339594e422eb47bdb41b81e9798e759ce51e7e3c17"
+      },
+      {
+        "path": "local-ai-service/打开本机AI.cmd",
+        "bytes": 63,
+        "sha256": "bc7a8e729917cb1681060608ef4401844383c35d5d0cfd1c1918848118a54445"
+      }
+    ]
+  },
+  "target_before": [
+    {
+      "path": ".gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "0394282195d612535959a88aee7866b66cd8f2e38b34a0682725a1ff29cab095"
+    },
+    {
+      "path": ".prettierignore",
+      "sha256": "63cea9eccd7c137356c268dccb1b4545c25f9a68642141b59b98cd8a499da191"
+    },
+    {
+      "path": ".prettierrc.json",
+      "sha256": "bee066ed0657df6cc85fe4861d37559f4691d649d97a981335a062aa20d31324"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "ea6a62883e81a295ae4362e51a19975d525f7fe5aefaec02b03949c639578cdb"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "6903ef42eabc2b839bad94717b2506e914df692f56ef6de686c5c0dbcb49bd6b"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256": "849a845ced62081f2e12b7d107cbb6f6178551c3ec6ea1f85550f4bc07b43a3f"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ff45b06d34617d3a7f51fdb9913010b22601391361fa461c78e8db7a9d01cf8a"
+    },
+    {
+      "path": "apps/web/index.html",
+      "sha256": "f72a56567f6964e66fa87d48c1a6ad3d1552a565e449370c2ab9e82de87fc35d"
+    },
+    {
+      "path": "apps/web/src/App.tsx",
+      "sha256": "c3ab052e613abb2ff99cdc7a028f020b6d256c3216afe66f96bd30c2862f867f"
+    },
+    {
+      "path": "apps/web/src/api/settings.ts",
+      "sha256": "464012c428e11c025d9666c93bdc3951e0ddb8a54f7224881f8923135555a4b7"
+    },
+    {
+      "path": "apps/web/src/components/ErrorBoundary.tsx",
+      "sha256": "160a9ec24e927c2e2c90450c7a6a88c3da672736ebecab01f80910ae8509c9cc"
+    },
+    {
+      "path": "apps/web/src/components/Home.tsx",
+      "sha256": "0cc585e5dda6c660817023d8022876257476fdf816fb57ad5eb02319e735e089"
+    },
+    {
+      "path": "apps/web/src/components/SettingsPanel.tsx",
+      "sha256": "788439214e23be15a372e23674d947846f654b4d3f9bab9bc25130ebdb031f35"
+    },
+    {
+      "path": "apps/web/src/hooks/useCloseGuard.ts",
+      "sha256": "545b445c6310d8d755c738ac11c6c1e7ea81bd7e82f1550d87bf8bf57f52dc73"
+    },
+    {
+      "path": "apps/web/src/hooks/useSettings.ts",
+      "sha256": "78e3cb4a1cd41272cb75fa1e2ea5d35a856483cb7422aad8a0ac6c05108baa45"
+    },
+    {
+      "path": "apps/web/src/hooks/useTheme.ts",
+      "sha256": "5a1a9bc2ed114564a662ab480319841f53ba5b1a411baddfab5b2dc71066210f"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "3e8dfacb7023666a4d7d71feeb26cee952922252d4bcf2a073b3ebb6278cd514"
+    },
+    {
+      "path": "apps/web/src/styles.css",
+      "sha256": "aaa9d06734fa61c64d21326742c41e110ffb3dc7f70fb826c08bb9ceb201b852"
+    },
+    {
+      "path": "apps/web/tsconfig.json",
+      "sha256": "5acba57d55d236abe37acb99ca668eca59771efad3ca188d12dede678bf5a4ee"
+    },
+    {
+      "path": "apps/web/vite.config.ts",
+      "sha256": "05d943c1c5934474375e6becc1d460e999ab7c3f3442bfd1c330e309d4d34d55"
+    },
+    {
+      "path": "contracts/settings.ts",
+      "sha256": "465556935da2cd657e75bd767ba2b557c459d9f8984cf1720c446ec53c171a92"
+    },
+    {
+      "path": "crates/app-core/Cargo.toml",
+      "sha256": "2af17177f8dad8039f807732f102f1ad15aab75c9347badaf735af3918fe8afb"
+    },
+    {
+      "path": "crates/app-core/src/lib.rs",
+      "sha256": "1e55d1467894103b1b6d784c6db6607706b7b15b7a369144dcc8b3825219521d"
+    },
+    {
+      "path": "crates/app-core/src/settings/mod.rs",
+      "sha256": "6c018f5fc3beea29da950c7129c080ca2e4933081586da109a371e41b60b68b7"
+    },
+    {
+      "path": "crates/app-core/src/settings/model.rs",
+      "sha256": "299343f3acaadb1747e815e98280186441ece96ba6e06ec51fea17be5c356952"
+    },
+    {
+      "path": "crates/app-core/src/settings/store.rs",
+      "sha256": "9677b3e9bbf7658330ecb7889016dde25c4844b60c5690a7f6b2d74b3d17e501"
+    },
+    {
+      "path": "crates/desktop-shell/Cargo.toml",
+      "sha256": "3cef85e1412b8f570d919e6b5e9261e800635a68aa33f47dd9caf90e1b6bd44f"
+    },
+    {
+      "path": "crates/desktop-shell/build.rs",
+      "sha256": "abf2a02d614bdfa2f647d49f8e825030c132d6d58af18a0713923adc97479262"
+    },
+    {
+      "path": "crates/desktop-shell/capabilities/main.json",
+      "sha256": "e553adef79d1e8c1b90877acd0f32c78966316e4afbfa0dad40d5c9011f204d5"
+    },
+    {
+      "path": "crates/desktop-shell/icons/128x128.png",
+      "sha256": "ee615990eb17c7e486b0fa606ef905e226718bc7a280e293b2669a73202cf19d"
+    },
+    {
+      "path": "crates/desktop-shell/icons/128x128@2x.png",
+      "sha256": "d89e4a45b014506d8712f3cb76fa5572fa725fc269e5997a175659235215c356"
+    },
+    {
+      "path": "crates/desktop-shell/icons/32x32.png",
+      "sha256": "edfdd2cb2a74a14df71a764012908e945845ee78d6cc112e2a5d9495445f752c"
+    },
+    {
+      "path": "crates/desktop-shell/icons/64x64.png",
+      "sha256": "3eea0dda47f3bbb7cb8f162fb01c8af8537beb75bf87a179434494b1b107af8a"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square107x107Logo.png",
+      "sha256": "dca4f604be2a4c9eb7f88b179c725ee73457039e6fa9d73b29b652d1ac632813"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square142x142Logo.png",
+      "sha256": "b74ec5b371185d432e33a48792877f3826ad5c5b021521fa0ae7863dcd91c316"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square150x150Logo.png",
+      "sha256": "6660e4e007790007958ee0df02a365642184633d5b524a27c885a4fc4da90d2a"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square284x284Logo.png",
+      "sha256": "a4175fb6ffbe5e4a5be553860a9a26515adf5bb12837d80a2a44bf8af41ad233"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square30x30Logo.png",
+      "sha256": "fe4536d5b3c3ead53b102c720e97c36fb4f41adbaa81ec15966ed955be3ce6ba"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square310x310Logo.png",
+      "sha256": "15430921d6755bbbb90d106b5a57595643e78c71bc214fbbf96b0d8e64ea59ae"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square44x44Logo.png",
+      "sha256": "7abb41ac793a2dbdaa8e1caa8ef6fb9500764793d06e6a136547350e78790b22"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square71x71Logo.png",
+      "sha256": "7991ab9c153e279b87ea80220e0fe8609156d7d55c87afb41424f7f5e22f75bb"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square89x89Logo.png",
+      "sha256": "1de4d1db40be9f97457f6748269e5c24aed56634b0e8145cbdec78ac05b05ecf"
+    },
+    {
+      "path": "crates/desktop-shell/icons/StoreLogo.png",
+      "sha256": "92231215f23b722a1a1e4c58ab8bb38f914af2eb682e370025608dcaac7948aa"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "sha256": "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-hdpi/ic_launcher.png",
+      "sha256": "2cd7866a8360d830f674f38e3abd9fb6f26a72205c5d18ed8053b3b324d8e6b8"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-hdpi/ic_launcher_foreground.png",
+      "sha256": "ab6cb4fe809ab310d131263d0d96adfdeece5b601fda91ea88582ce9aa8df276"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-hdpi/ic_launcher_round.png",
+      "sha256": "a5d15214812aad47686b5c550875cebee38a7ebe027ebc0ce4c5a1250ce7f7bc"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-mdpi/ic_launcher.png",
+      "sha256": "a9e5c931f3b237fd0c875d07b454cb97f2b7771da71e16c21f4073d72a275123"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-mdpi/ic_launcher_foreground.png",
+      "sha256": "02ba7fc89b41a7c63c8f7ca89c506794b57097b6aa28097c09be1bcbdff0daed"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-mdpi/ic_launcher_round.png",
+      "sha256": "027d28be226609845190fbd029f35288d9a1a0d3cd47d19bd3497a59fc04b591"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xhdpi/ic_launcher.png",
+      "sha256": "3612ae4b12550106a08bf8aa614b330e7c5f030559a78792f6fed51e67ca68a1"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xhdpi/ic_launcher_foreground.png",
+      "sha256": "5b5fbf44f253be95215104820ed8c9d34e20bb1faf68e2ccb677160f15ef322b"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xhdpi/ic_launcher_round.png",
+      "sha256": "e3fc009a33803b9f178e0ad77def372e07808f75cf4fb157f8007b2ff305193c"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xxhdpi/ic_launcher.png",
+      "sha256": "7720ced24b4714725aea37b17a6c5e4238d90141ad1f8b5e5b8422d96b95dca0"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xxhdpi/ic_launcher_foreground.png",
+      "sha256": "62f999ae9d504f099cefcbab84faeb4c55aeb7da9e6802b7c8f7646fe7145842"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xxhdpi/ic_launcher_round.png",
+      "sha256": "edca69492fe17b3f969884a91f304ee2ebd62f880e7feb24219827dda7427888"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xxxhdpi/ic_launcher.png",
+      "sha256": "3acbdb4cdba5a360032184758e480e5dbca1e5e069fa609b8ebd3ee097979d09"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xxxhdpi/ic_launcher_foreground.png",
+      "sha256": "71b90395e440eead73c4ebc318c1876df3d6977a3e0c76862f3f97b812a64130"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xxxhdpi/ic_launcher_round.png",
+      "sha256": "0d932a77888b4a3511ef8c9c1abaf397f4376c0ccdd6cec1ecb254f9bb6835ca"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/values/ic_launcher_background.xml",
+      "sha256": "b1c42868a1777ed1cf61108b506ffc91d0a826318d8516e36cf8f76fab8c4ced"
+    },
+    {
+      "path": "crates/desktop-shell/icons/icon.icns",
+      "sha256": "c75168134066b681a764e4b8f6c33ad0f9d328ac9e0d05cb2dfdbf04405fcd66"
+    },
+    {
+      "path": "crates/desktop-shell/icons/icon.ico",
+      "sha256": "7a8363a0045be40bda93c7c0e17d462384fadf5b12367ccf4edce80062ec5e56"
+    },
+    {
+      "path": "crates/desktop-shell/icons/icon.png",
+      "sha256": "bbe9ba1c768ba322209eda59b86959810d0729c3eab70a9566a193964722816a"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-20x20@1x.png",
+      "sha256": "f8f3ad1c94592f5bb0942f620036a86125987bc88591799aca842b82aa9c62f9"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-20x20@2x-1.png",
+      "sha256": "9cd6c7d9b2924a845da699c549e26a0c2d8b386c00deb5a0d20b613ac7eff850"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-20x20@2x.png",
+      "sha256": "9cd6c7d9b2924a845da699c549e26a0c2d8b386c00deb5a0d20b613ac7eff850"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-20x20@3x.png",
+      "sha256": "446e2852bd3f0c65863b78d3e2a4a00e72f5cb427da177e18592fc142df8ef1d"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-29x29@1x.png",
+      "sha256": "f6f8ef0a8a11d7903b05b3a91cc1b14770a565f9c33d0eb7dcb75aae59fa92e9"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-29x29@2x-1.png",
+      "sha256": "08b2012c685311ad51645e6803ec0a1d8d67ac74e3fe57524b92c91435375824"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-29x29@2x.png",
+      "sha256": "08b2012c685311ad51645e6803ec0a1d8d67ac74e3fe57524b92c91435375824"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-29x29@3x.png",
+      "sha256": "71573881f8ebf27fd87966b3b53ede7abf9707411594e92a497c2377a4ec7255"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-40x40@1x.png",
+      "sha256": "9cd6c7d9b2924a845da699c549e26a0c2d8b386c00deb5a0d20b613ac7eff850"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-40x40@2x-1.png",
+      "sha256": "a2ed8a35d6bf99baa497fa345dc96ef0370502f784667a5ebdfc2de8d3ddaa48"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-40x40@2x.png",
+      "sha256": "a2ed8a35d6bf99baa497fa345dc96ef0370502f784667a5ebdfc2de8d3ddaa48"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-40x40@3x.png",
+      "sha256": "bd1877d344b6b244e73fa10d6757e045b47cfda77ce979977e5c8cf9d16081d2"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-512@2x.png",
+      "sha256": "7325a72ea9ae9ff710f172312286bc4b6273f5337944770a797d38440fc8f683"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-60x60@2x.png",
+      "sha256": "bd1877d344b6b244e73fa10d6757e045b47cfda77ce979977e5c8cf9d16081d2"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-60x60@3x.png",
+      "sha256": "581df5e9b2779f83f13e084f43223c97fdf7ba9537902d2d0122b8b72e31b568"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-76x76@1x.png",
+      "sha256": "b3de48efc038e301a66da42d1c3dd5eb417a9c1577ad71ee57ffc5913b161118"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-76x76@2x.png",
+      "sha256": "d5338dfd37eb04e07ff3dc38f832ddf35485c25857a16a12cf4efaee7b3caf3a"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-83.5x83.5@2x.png",
+      "sha256": "917b853f87b51c4970c8aa11d16e1ed9e5665a62a095a33be55e064453d9f91b"
+    },
+    {
+      "path": "crates/desktop-shell/icons/source.svg",
+      "sha256": "7776a1251e85164c5b1910a08cad43502d516f600456b2e6e1bd97cb6f26d586"
+    },
+    {
+      "path": "crates/desktop-shell/permissions/autogenerated/load_settings.toml",
+      "sha256": "921dfe960cb245241d62fbe7338f1f7fc8faee8aa825a27cbfef74e07ac3f035"
+    },
+    {
+      "path": "crates/desktop-shell/permissions/autogenerated/save_settings.toml",
+      "sha256": "c2f15c2f70819c74bcb7bfe20c7429f079ef2bc8fbad9da5e355aa1d2a5688e3"
+    },
+    {
+      "path": "crates/desktop-shell/src/commands.rs",
+      "sha256": "a3a52699275cb5578ddf7f5717114eb18f2e3f59495dd86548892569456d445a"
+    },
+    {
+      "path": "crates/desktop-shell/src/diagnostics.rs",
+      "sha256": "2ffffe4f195d60e354a9d33bf015bee8fb0d956e51a0dc23a59c7cfed6b5de6d"
+    },
+    {
+      "path": "crates/desktop-shell/src/main.rs",
+      "sha256": "00fd6565de815c9217fe4178fa7689d65cef11fc6a86b08e21abe41c8789c547"
+    },
+    {
+      "path": "crates/desktop-shell/src/single_instance.rs",
+      "sha256": "0a75f1635d47e0054656f9f4da4ddbe83aaea308e6cbec7b018682c8a49b37ff"
+    },
+    {
+      "path": "crates/desktop-shell/tauri.conf.json",
+      "sha256": "92ab334381b12d9737d19273c01a3bcf58427d29de742b1dbfed0310beb346c9"
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "33d2b371766985bfc173e12ad702c792cc557f7939c3018cb0a05d17f41f6a71"
+    },
+    {
+      "path": "docs/adr/README.md",
+      "sha256": "36f2e951a9ae6215aebd21aa6640f414ee9fd08314e2103e2e4c1cbb5c11344b"
+    },
+    {
+      "path": "docs/adr/TEMPLATE.md",
+      "sha256": "ba1627b88d42a95ac78ff0f3d198e32fa5d56536b8fe4e8b4945a14facb6ae1c"
+    },
+    {
+      "path": "docs/architecture.md",
+      "sha256": "46c343e0c82b302a7f4971b477eb8e9ce92196e52091cc361dfb54ba373eedc2"
+    },
+    {
+      "path": "docs/bugs/BUG-0001-template-tooling.md",
+      "sha256": "9be124a05649b71004b5f414b8242632dde001046a68d169c959cfcd32f30fbb"
+    },
+    {
+      "path": "docs/bugs/README.md",
+      "sha256": "392341e52319a1ebaaba460df28e40bb27e70fea27fa14b2d380eb17a7a28904"
+    },
+    {
+      "path": "docs/bugs/TEMPLATE.md",
+      "sha256": "be6857452d86f103719568b70ee21871152451eb4b8f061763790464103305d8"
+    },
+    {
+      "path": "docs/bugs/prevention.md",
+      "sha256": "35d8b68d7aa8a71499061b38fc07e3139e42846bc3ecefdc187955d2aa04cfee"
+    },
+    {
+      "path": "docs/development.md",
+      "sha256": "bb7eda9fc318aae8fe1c687a1030c26103431cc9a3ad7221af20c0170a0cbb3b"
+    },
+    {
+      "path": "docs/features/README.md",
+      "sha256": "9a883956a0f5ec6e51be0d76f4b712bfd654a9df5d7ac870fb814263a18a8d98"
+    },
+    {
+      "path": "docs/features/TEMPLATE.md",
+      "sha256": "fd80981bcd2bb15071cd6daadc3dbd807d43b2de9f3a4c400649650b9b351c16"
+    },
+    {
+      "path": "docs/fixtures/README.md",
+      "sha256": "d160e20d33ad17e71ead7bee4b4a86e0734157e8d5cc7c22765669725134c23c"
+    },
+    {
+      "path": "docs/fixtures/TEMPLATE.md",
+      "sha256": "e090be62623febe89dd86ea394b06272f55faade0f4fac5ad34de8273c7b1e87"
+    },
+    {
+      "path": "docs/handoffs/DELIVERY.md",
+      "sha256": "0e3ed0eeac05ed428a70491fbbb2a515d790098bb008ce75dda784cf894f9e5e"
+    },
+    {
+      "path": "docs/handoffs/START-HERE.md",
+      "sha256": "da68d675a9dca90a6280324c5e27dc5b5083fd90878e5cb2437316ecf7839cb6"
+    },
+    {
+      "path": "docs/handoffs/agents-mapping.md",
+      "sha256": "6d86cc5cce678664ca2673da6d7a6ae5d155251a7eae23be2bca915395ec22ab"
+    },
+    {
+      "path": "docs/handoffs/source-manifest.json",
+      "sha256": "b69cf50765e67076b49dfa11064f1079e97e23f146c9ae471522bb90312bd436"
+    },
+    {
+      "path": "docs/handoffs/source-provenance.json",
+      "sha256": "3e795f6fc80786f2e1087c9d795e74421aa93d1c2116bc6ae504cd4817dd5436"
+    },
+    {
+      "path": "docs/integration/README.md",
+      "sha256": "22ad0ae732620364b6a52d88a57f983eef52aa16ded0003fe261a9a2e8334a7d"
+    },
+    {
+      "path": "docs/integration/TEMPLATE.md",
+      "sha256": "b2205356e997e5752f4540db8a38135056c37a27e28207cc65c0746be98b315d"
+    },
+    {
+      "path": "docs/integration/collaboration.md",
+      "sha256": "f3c80ab2478c10d599dddc170f65d2a19d94fe133195fd43cbb3dfcd195d9e54"
+    },
+    {
+      "path": "docs/migration/new-project.md",
+      "sha256": "14b5291179bbf51ce2f3c4e4b7c63bbadcf257ae89e3d792ed732f7010234c35"
+    },
+    {
+      "path": "docs/product/README.md",
+      "sha256": "5586d220354454c96e5222f4d0b6b98b142082d9954e1487e85315fea9304cee"
+    },
+    {
+      "path": "docs/product/TEMPLATE.md",
+      "sha256": "a20788246a6cafcf973695172c7256a72b6394ec92b50dedfd6148957b6b9f05"
+    },
+    {
+      "path": "docs/project/README.md",
+      "sha256": "c7f19d6cba2afe93d071c983a36e7f46e69852553f012237885fa0c15077e4b4"
+    },
+    {
+      "path": "docs/project/daily/2026-10/2026-10-29.md",
+      "sha256": "f14d9cdb0b7b5a7dfbfe832991682095ba701394a949bbb34e678103268ec0ef"
+    },
+    {
+      "path": "docs/project/daily/README.md",
+      "sha256": "fb19b500a436852e969dc9fc01639319c4e02b13e0908a42236190286a8ee4ec"
+    },
+    {
+      "path": "docs/project/daily/TEMPLATE.md",
+      "sha256": "993c2672d86f30b390306d27caedc4a81468a261c681feee7b789e76e056e20d"
+    },
+    {
+      "path": "docs/project/tasks.md",
+      "sha256": "a0016f7598013397f7d7d85e4d08926d36916344a7231cd01cf90f0ca9268d0c"
+    },
+    {
+      "path": "docs/rust-development.md",
+      "sha256": "b199ada6153b13688df8221f8b097f73e75d447e105f2f603eee873e0c1f36f1"
+    },
+    {
+      "path": "docs/ui-guidelines.md",
+      "sha256": "42626fc9243365cafad5a763b9b53ee0c522dbeecfa8f08328fbed85f0ecd188"
+    },
+    {
+      "path": "docs/updates/README.md",
+      "sha256": "eef83248d066868eaf87f112919d21a416f7837a8db58f42ed10163efdc2b61e"
+    },
+    {
+      "path": "docs/verification/BASELINE.md",
+      "sha256": "352c7e6587be1bc82cc6878e1db576ee46a5f7215ccca501fe5a3ffba83d6b0a"
+    },
+    {
+      "path": "docs/verification/README.md",
+      "sha256": "30621ebb61a7e2146c681d06bcfc6516ebb19cd07dea85d6748ede78c5807f0d"
+    },
+    {
+      "path": "docs/verification/TEMPLATE.md",
+      "sha256": "8f8a92017ebe0dac57a813f58604349ec837ef797499c028c96a3d388ea54fd2"
+    },
+    {
+      "path": "docs/worklog/README.md",
+      "sha256": "3aa41cdf2ec3c2ead91ec9e169b7645b1463845fb818afcc76787ed3e3045e82"
+    },
+    {
+      "path": "docs/worklog/TEMPLATE.md",
+      "sha256": "1279b0acafc0e30343d192917906929fed49135fecaec099baca933048d14017"
+    },
+    {
+      "path": "docs/worklog/WORK-20261029-starter-handoff.md",
+      "sha256": "3888529286600ad36df6566f4e806b2987584a2a9f90a07b51553a82e7c0d706"
+    },
+    {
+      "path": "engineering-standards.md",
+      "sha256": "9202fb53c6e2962038e6e407ad2e1de17d09ecfee2ac5c6930bb148d2c7c0db2"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "2a77bf9be47af65955f43b3815efb2d931be46d5e97b8fa63c6aacbd64509b42"
+    },
+    {
+      "path": "package.json",
+      "sha256": "aa4fd54d4b13695ff582d573f4cd62f19004cbbfddfe9ed4954768319853f7cd"
+    },
+    {
+      "path": "playwright.config.ts",
+      "sha256": "32777b4f59e0b95c52a9e1803df7f7957dc5ba04b2c91313833a94ef1b7a3b8f"
+    },
+    {
+      "path": "scripts/cargo.mjs",
+      "sha256": "7c97e8e54a99b5904bc51a2c34b4af3e07c924fb9f62b2673a0cb9d51c3d3670"
+    },
+    {
+      "path": "scripts/check-docs.mjs",
+      "sha256": "08c0b39cee9e85c29ab1d086a3da0572b8eb5599fd67fec6cc36327fb32b9cc0"
+    },
+    {
+      "path": "scripts/desktop.mjs",
+      "sha256": "5582241a41b1c426b028e5b84ee1d52f3062939774b615073412f26fe8138801"
+    },
+    {
+      "path": "scripts/environment.mjs",
+      "sha256": "84478496cadeb7a159c1474981ba36602765e49b5afea6cf801da9e3281ad509"
+    },
+    {
+      "path": "scripts/test-ui.mjs",
+      "sha256": "55659ca4f2727b7037724e8af15f056fb16ff5429e56b4ee963930a4085e7ed0"
+    },
+    {
+      "path": "tests/contract.test.mjs",
+      "sha256": "158790605c8d4d1a546834fea406d15a669ee9c994c80519112a9fab4a03c5ae"
+    },
+    {
+      "path": "tests/environment.test.mjs",
+      "sha256": "c488b8b4d7f8bc330bdad0ff20468ac6311a2cd6bb83489a4754a735cf5a15d7"
+    },
+    {
+      "path": "tests/fixtures/settings.json",
+      "sha256": "6c3867e56ea8f76393acfe19f8190494594adeac92fb02fb24fe5083508171a2"
+    },
+    {
+      "path": "tests/ui/settings.spec.ts",
+      "sha256": "0dc795454def21837db5d1e8677878a74244c8f2ac06dffcd0991a9fab679551"
+    }
+  ]
+}

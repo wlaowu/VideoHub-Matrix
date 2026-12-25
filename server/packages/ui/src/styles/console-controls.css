@@ -1,0 +1,152 @@
+/* Public control appearance must survive the console's Tailwind utility layer. */
+.console-input-group {
+  border-radius: var(--radius-control);
+}
+.ui-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: start;
+  gap: 2px;
+  padding: 2.5px;
+  background: var(--tray-background);
+  border: 0;
+  border-radius: 8px;
+}
+.ui-segmented > .ui-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10.5px;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.ui-segmented > .ui-button:hover:not(:disabled) {
+  color: var(--text);
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+}
+.ui-segmented > .ui-button[aria-pressed='true'] {
+  background: var(--segmented-active-background, var(--card));
+  color: var(--segmented-active-text, var(--text));
+  font-weight: 600;
+  box-shadow:
+    0 1px 2.5px rgba(15, 23, 42, 0.06),
+    0 0 0 1px rgba(15, 23, 42, 0.04);
+}
+.ui-segmented.ui-segmented-line {
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  align-self: stretch;
+}
+.ui-segmented.ui-segmented-line > .ui-button {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+:root[data-theme='dark'] .ui-segmented.ui-segmented-line > .ui-button {
+  color: #94a3b8;
+}
+.ui-segmented.ui-segmented-line > .ui-button:first-child {
+  padding-inline-start: 0;
+}
+.ui-segmented.ui-segmented-line > .ui-button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+}
+.ui-segmented.ui-segmented-line > .ui-button[aria-pressed='true'],
+.ui-segmented.ui-segmented-line > .ui-button[aria-pressed='true']:hover:not(:disabled) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font-weight: 600;
+}
+.ui-segmented.ui-segmented-line > .ui-button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+}
+.ui-segmented.ui-segmented-line > .ui-button:first-child[aria-pressed='true']::after {
+  left: 0;
+}
+.ui-segmented-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 18px;
+  padding: 0 2.5px;
+  border-radius: 5px;
+  background: transparent;
+  color: color-mix(in srgb, var(--muted) 74%, transparent);
+  font-size: 11px;
+  font-weight: 520;
+  font-variant-numeric: tabular-nums;
+}
+.ui-segmented > .ui-button[data-nonzero='true']:not([aria-pressed='true']) .ui-segmented-count {
+  padding: 0 5px;
+  background: #eff3f2;
+  color: #475569;
+}
+:root[data-theme='dark']
+  .ui-segmented
+  > .ui-button[data-nonzero='true']:not([aria-pressed='true'])
+  .ui-segmented-count {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+.ui-segmented > .ui-button[aria-pressed='true'] .ui-segmented-count {
+  padding: 0 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 640;
+}
+.ui-segmented
+  > .ui-button[data-tone='attention'][data-nonzero='true']:not([aria-pressed='true'])
+  .ui-segmented-count {
+  padding: 0 5px;
+  background: #fff3d6;
+  color: #b45309;
+  font-weight: 640;
+}
+:root[data-theme='dark']
+  .ui-segmented
+  > .ui-button[data-tone='attention'][data-nonzero='true']:not([aria-pressed='true'])
+  .ui-segmented-count {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+.ui-button[aria-busy='true'] svg:not(.ui-spinner) {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .ui-button-icon {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+}

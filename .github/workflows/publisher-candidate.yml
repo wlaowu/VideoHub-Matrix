@@ -1,0 +1,157 @@
+name: Publisher signed candidate
+on:
+  push:
+    branches: [codex/publisher-online-updates]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/publisher-candidate.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Installer dependencies
+        type: choice
+        options: [online, offline]
+        default: online
+      verified_run:
+        description: Optional original run with successful engineering gates for identical source
+        type: string
+        default: ''
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: publisher-candidate
+  cancel-in-progress: false
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/codex/publisher-online-updates'
+    runs-on: windows-2025
+    timeout-minutes: 120
+    environment: publisher-candidate
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.18.0
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Verify original engineering receipt
+        id: receipt
+        if: github.event_name == 'workflow_dispatch' && inputs.verified_run != ''
+        working-directory: .
+        env:
+          ORIGINAL_RUN: ${{ inputs.verified_run }}
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          @'
+          import { execFileSync } from 'node:child_process';
+          import { appendFileSync } from 'node:fs';
+          const id = process.env.ORIGINAL_RUN;
+          if (!/^\d+$/.test(id)) throw Error('Invalid original run');
+          const repository = process.env.GITHUB_REPOSITORY;
+          const headers = { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' };
+          async function read(apiPath) {
+            const response = await fetch(`https://api.github.com/repos/${repository}/${apiPath}`, { headers });
+            if (!response.ok) throw Error('Original receipt unavailable');
+            return response.json();
+          }
+          const run = await read(`actions/runs/${id}`);
+          const attempt = Number(run.run_attempt ?? 1);
+          const trustedBranch = run.head_branch === 'codex/publisher-online-updates';
+          const trustedEvent = run.event === 'workflow_dispatch' || run.event === 'push';
+          if (!trustedBranch || !trustedEvent || !Number.isInteger(attempt) || attempt < 1 || run.head_repository?.full_name !== repository || run.path !== '.github/workflows/publisher-candidate.yml' || !/^[a-f0-9]{40}$/.test(run.head_sha)) throw Error('Untrusted original run');
+          execFileSync('git', ['cat-file', '-e', `${run.head_sha}:desktop/package.json`], { stdio: 'ignore' });
+          const { jobs } = await read(`actions/runs/${id}/attempts/${attempt}/jobs?per_page=100`);
+          const candidates = jobs.filter(job => job.name === 'candidate');
+          if (candidates.length !== 1 || !candidates[0].steps.some(step => step.name === 'Engineering gates' && step.conclusion === 'success')) throw Error('Original engineering gates have not passed');
+          const rawDiff = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z', run.head_sha, process.env.GITHUB_SHA, '--'], { encoding: 'utf8' });
+          const changes = rawDiff.split('\0').filter(Boolean);
+          const nonGateDocOnly = /^desktop\/(?:docs\/(?!(?:integration|migration|evidence)\/).+|README\.md$)$/;
+          if (changes.some(name => !nonGateDocOnly.test(name))) throw Error('Validated application, workflow, or test inputs changed');
+          appendFileSync(process.env.GITHUB_OUTPUT, `verified=true\nsource_ref=${run.head_sha}\noriginal_attempt=${attempt}\n`);
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Reusing successful engineering gates from run ${id} attempt ${attempt} for exact application source ${run.head_sha} (triggered from ${process.env.GITHUB_SHA}).\n`);
+          '@ | node --input-type=module -
+          if ($LASTEXITCODE -ne 0) { throw 'Original engineering receipt rejected' }
+      - name: Verify trigger documentation links before reusing validated source
+        if: steps.receipt.outputs.verified == 'true'
+        run: npm.cmd run check:docs
+      - name: Check out the verified application source
+        if: steps.receipt.outputs.verified == 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ steps.receipt.outputs.source_ref }}
+      - run: npm.cmd ci
+      - name: Prepare verified runtime tools and test browser
+        shell: pwsh
+        run: |
+          node scripts/prepare-tools.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Media tools unavailable' }
+          node scripts/prepare-codex.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Codex launcher unavailable' }
+          npx.cmd playwright install chromium
+          if ($LASTEXITCODE -ne 0) { throw 'Test browser unavailable' }
+      - name: Rust toolchain
+        run: rustup toolchain install 1.98.1 --profile minimal --component rustfmt,clippy
+      - run: rustup default 1.98.1
+      - name: Engineering gates
+        if: steps.receipt.outputs.verified != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($task in @('format:check','format:rust:check','build:web','build:ai','check:rust','lint:rust','test','test:rust','check:docs','test:ui')) {
+            if ($task -eq 'test:ui') {
+              # Renew the browser between complete, disjoint shards. Long-lived
+              # Edge instances on Windows runners can exhaust network buffers.
+              foreach ($shard in 1..4) {
+                npm.cmd run test:ui -- --shard="$shard/4" --output="test-results/shard-$shard"
+                if ($LASTEXITCODE -ne 0) { throw "Gate failed test:ui shard $shard" }
+              }
+            } else {
+              npm.cmd run $task
+              if ($LASTEXITCODE -ne 0) { throw "Gate failed $task" }
+            }
+          }
+      - name: Build version-bound signed candidate
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          PACKAGE_MODE: ${{ inputs.mode || 'online' }}
+        shell: pwsh
+        run: |
+          npm.cmd run package:windows -- --$env:PACKAGE_MODE
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate failed' }
+          $latest = Get-ChildItem artifacts/packages -Filter receipt.json -Recurse | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+          if (-not $latest -or -not (Test-Path (Join-Path $latest.Directory.FullName 'latest.json'))) { throw 'Signed updater manifest latest.json is missing' }
+          "PACKAGE_DIR=$($latest.Directory.FullName)" >> $env:GITHUB_ENV
+      - name: Publish immutable candidate
+        env:
+          PUBLISHER_RELEASE_SSH_KEY: ${{ secrets.PUBLISHER_RELEASE_SSH_KEY }}
+          PUBLISHER_RELEASE_KNOWN_HOSTS: ${{ secrets.PUBLISHER_RELEASE_KNOWN_HOSTS }}
+        shell: pwsh
+        run: |
+          node scripts/release-publish.mjs candidate "$env:PACKAGE_DIR"
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate publication failed' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: publisher-signed-candidate
+          retention-days: 30
+          compression-level: 0
+          path: |
+            ${{ env.PACKAGE_DIR }}/*.exe
+            ${{ env.PACKAGE_DIR }}/*.sig
+            ${{ env.PACKAGE_DIR }}/*.json
+            ${{ env.PACKAGE_DIR }}/SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: publisher-verification
+          retention-days: 14
+          path: |
+            desktop/test-results/**
+            desktop/artifacts/cargo/**

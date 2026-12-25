@@ -1,0 +1,1 @@
+Render the English title exactly once with the supplied spelling, case, hyphens and apostrophes. Shape clear word silhouettes. Keep spaces open. Never stack individual letters.

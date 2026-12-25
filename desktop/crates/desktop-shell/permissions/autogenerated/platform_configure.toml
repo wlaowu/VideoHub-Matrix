@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-platform-configure"
+description = "Enables the platform_configure command without any pre-configured scope."
+commands.allow = ["platform_configure"]
+
+[[permission]]
+identifier = "deny-platform-configure"
+description = "Denies the platform_configure command without any pre-configured scope."
+commands.deny = ["platform_configure"]

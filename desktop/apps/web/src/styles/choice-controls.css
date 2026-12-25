@@ -1,0 +1,336 @@
+.ui-select-control,
+.ui-date-picker,
+.ui-model-input {
+  min-width: 0;
+  width: 100%;
+  font-size: 14px;
+}
+.ui-select-trigger {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 12px;
+  border-color: var(--control-border);
+  font-weight: 400;
+  text-align: left;
+  line-height: 1.45;
+}
+.ui-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-select-chevron {
+  flex: 0 0 auto;
+  color: var(--muted);
+  transition: transform 150ms;
+}
+.ui-select-trigger[aria-expanded='true'] .ui-select-chevron {
+  transform: rotate(180deg);
+}
+.ui-select-trigger[data-focus-visible],
+.ui-select-control[data-open] .ui-select-trigger,
+.ui-date-input[data-focus-within] {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+.ui-select-control[data-invalid] .ui-select-trigger,
+.ui-date-picker[data-invalid] .ui-date-input {
+  border-color: var(--error);
+}
+.ui-choice-popup {
+  z-index: 100;
+  min-width: var(
+    --radix-select-trigger-width,
+    var(--radix-popover-trigger-width, var(--trigger-width, 0px))
+  );
+  max-width: min(460px, calc(100vw - 24px));
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--menu-shadow);
+  font-size: 14px;
+  line-height: 1.5;
+  outline: none;
+  isolation: isolate;
+}
+.ui-choice-list {
+  max-height: 320px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  outline: none;
+  scrollbar-width: thin;
+}
+.ui-choice-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: default;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.ui-choice-option > svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.ui-choice-option:is([data-selected], [data-state='checked']) {
+  color: var(--accent);
+  font-weight: 500;
+  background: var(--selected);
+}
+.ui-choice-option:is([data-focused], [data-highlighted], :focus-visible) {
+  background: var(--subtle);
+  box-shadow: inset 0 0 0 1px var(--selected-border);
+}
+.ui-choice-option[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ui-control-action {
+  min-height: 30px;
+  width: 30px;
+  flex: 0 0 30px;
+  padding: 5px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--muted);
+  background: transparent;
+  box-shadow: none;
+}
+.ui-date-picker > label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.ui-date-input.ui-input {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 5px 3px 10px;
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+}
+.ui-date-segments {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ui-date-segment {
+  padding: 2px 1px;
+  border-radius: 3px;
+  outline: none;
+  caret-color: transparent;
+}
+.ui-date-segment[data-placeholder] {
+  color: var(--muted);
+}
+.ui-date-segment:focus {
+  color: var(--accent);
+  background: var(--selected);
+}
+.ui-date-picker[data-disabled] .ui-date-input {
+  opacity: 0.48;
+  background: var(--subtle);
+}
+.ui-calendar-popup {
+  min-width: 292px;
+}
+.ui-calendar-dialog {
+  padding: 14px;
+  outline: none;
+}
+.ui-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.ui-calendar-header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ui-calendar table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+.ui-calendar th {
+  padding: 4px 0 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: center;
+}
+.ui-calendar td {
+  padding: 0;
+  border: 0;
+}
+.ui-calendar-day {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+}
+.ui-calendar-day[data-outside-month] {
+  color: var(--muted);
+  opacity: 0.5;
+}
+.ui-calendar-day:is([data-hovered], :hover:not(:disabled)) {
+  background: var(--subtle);
+}
+.ui-calendar-day[data-today] {
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--selected-border);
+}
+.ui-calendar-day[data-selected] {
+  color: var(--accent-text);
+  background: var(--primary);
+  opacity: 1;
+}
+.ui-calendar-day:is([data-focus-visible], :focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ui-calendar-day[data-disabled] {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.ui-calendar-footer {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.ui-calendar-footer button {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--accent);
+  border: 0;
+  box-shadow: none;
+}
+.ui-model-group,
+.ui-number-input {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+.ui-model-group > input {
+  padding-right: 40px;
+}
+.ui-model-group > button {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+}
+.ui-number-input > input {
+  appearance: textfield;
+  padding-right: 65px;
+  font-variant-numeric: tabular-nums;
+}
+.ui-number-input > input::-webkit-inner-spin-button,
+.ui-number-input > input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.ui-number-actions {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: flex;
+  gap: 1px;
+}
+.ui-number-actions > button {
+  min-height: 30px;
+  width: 26px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  border-radius: 4px;
+}
+input:is([type='checkbox'], [type='radio']):not(.ui-toggle > input):not(.sync-switch > input) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 17px;
+  height: 17px;
+  min-height: 17px;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 17px;
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  background: var(--surface);
+  vertical-align: middle;
+  cursor: pointer;
+}
+input[type='radio']:not(.ui-toggle > input):not(.sync-switch > input) {
+  border-radius: 50%;
+}
+input:is([type='checkbox'], [type='radio']):not(.ui-toggle > input):not(
+    .sync-switch > input
+  ):checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+input:is([type='checkbox'], [type='radio'])::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  transform: scale(0);
+  background: var(--accent-text);
+}
+input[type='checkbox']:checked::before {
+  width: 9px;
+  height: 5px;
+  border: solid var(--accent-text);
+  border-width: 0 0 2px 2px;
+  background: transparent;
+  transform: translateY(-1px) rotate(-45deg);
+}
+input[type='radio']:checked::before {
+  border-radius: 50%;
+  transform: scale(1);
+}
+input[type='checkbox']:indeterminate {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+input[type='checkbox']:indeterminate::before {
+  width: 9px;
+  height: 2px;
+  transform: scale(1);
+}
+input:is([type='checkbox'], [type='radio']):disabled:not(.ui-toggle > input):not(
+    .sync-switch > input
+  ) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-select-chevron {
+    transition: none;
+  }
+}

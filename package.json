@@ -1,0 +1,23 @@
+{
+  "name": "videohub",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.18.0"
+  },
+  "scripts": {
+    "install:all": "node scripts/delegate.mjs install:all",
+    "install:server": "node scripts/delegate.mjs install:server",
+    "install:desktop": "node scripts/delegate.mjs install:desktop",
+    "dev:release2:server": "node scripts/dev-release2.mjs",
+    "dev:release2:full": "node scripts/dev-release2.mjs --with-desktop",
+    "build:server": "node scripts/delegate.mjs build:server",
+    "build:desktop:web": "node scripts/delegate.mjs build:desktop:web",
+    "test:server": "node scripts/delegate.mjs test:server",
+    "test:desktop": "node scripts/delegate.mjs test:desktop",
+    "format:check": "npm --prefix server run format:check",
+    "boundaries:check": "npm --prefix server run boundaries:check",
+    "check:contracts": "node scripts/check-shared-contracts.mjs",
+    "check:all": "node scripts/check-shared-contracts.mjs && node scripts/delegate.mjs test:desktop && node scripts/delegate.mjs test:server"
+  }
+}

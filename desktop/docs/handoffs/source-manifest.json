@@ -1,0 +1,707 @@
+{
+  "project": "video-publisher-desktop",
+  "date": "2026-10-29",
+  "scope": "source-only; excludes dependencies/build outputs/evidence and this manifest",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 130,
+      "sha256": "0394282195d612535959a88aee7866b66cd8f2e38b34a0682725a1ff29cab095"
+    },
+    {
+      "path": ".prettierignore",
+      "bytes": 156,
+      "sha256": "63cea9eccd7c137356c268dccb1b4545c25f9a68642141b59b98cd8a499da191"
+    },
+    {
+      "path": ".prettierrc.json",
+      "bytes": 106,
+      "sha256": "bee066ed0657df6cc85fe4861d37559f4691d649d97a981335a062aa20d31324"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 10518,
+      "sha256": "ea6a62883e81a295ae4362e51a19975d525f7fe5aefaec02b03949c639578cdb"
+    },
+    {
+      "path": "apps/web/index.html",
+      "bytes": 305,
+      "sha256": "f72a56567f6964e66fa87d48c1a6ad3d1552a565e449370c2ab9e82de87fc35d"
+    },
+    {
+      "path": "apps/web/src/api/settings.ts",
+      "bytes": 1082,
+      "sha256": "464012c428e11c025d9666c93bdc3951e0ddb8a54f7224881f8923135555a4b7"
+    },
+    {
+      "path": "apps/web/src/App.tsx",
+      "bytes": 3410,
+      "sha256": "c3ab052e613abb2ff99cdc7a028f020b6d256c3216afe66f96bd30c2862f867f"
+    },
+    {
+      "path": "apps/web/src/components/ErrorBoundary.tsx",
+      "bytes": 697,
+      "sha256": "160a9ec24e927c2e2c90450c7a6a88c3da672736ebecab01f80910ae8509c9cc"
+    },
+    {
+      "path": "apps/web/src/components/Home.tsx",
+      "bytes": 1027,
+      "sha256": "0cc585e5dda6c660817023d8022876257476fdf816fb57ad5eb02319e735e089"
+    },
+    {
+      "path": "apps/web/src/components/SettingsPanel.tsx",
+      "bytes": 3710,
+      "sha256": "788439214e23be15a372e23674d947846f654b4d3f9bab9bc25130ebdb031f35"
+    },
+    {
+      "path": "apps/web/src/hooks/useCloseGuard.ts",
+      "bytes": 916,
+      "sha256": "545b445c6310d8d755c738ac11c6c1e7ea81bd7e82f1550d87bf8bf57f52dc73"
+    },
+    {
+      "path": "apps/web/src/hooks/useSettings.ts",
+      "bytes": 2087,
+      "sha256": "78e3cb4a1cd41272cb75fa1e2ea5d35a856483cb7422aad8a0ac6c05108baa45"
+    },
+    {
+      "path": "apps/web/src/hooks/useTheme.ts",
+      "bytes": 531,
+      "sha256": "5a1a9bc2ed114564a662ab480319841f53ba5b1a411baddfab5b2dc71066210f"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "bytes": 419,
+      "sha256": "3e8dfacb7023666a4d7d71feeb26cee952922252d4bcf2a073b3ebb6278cd514"
+    },
+    {
+      "path": "apps/web/src/styles.css",
+      "bytes": 5034,
+      "sha256": "aaa9d06734fa61c64d21326742c41e110ffb3dc7f70fb826c08bb9ceb201b852"
+    },
+    {
+      "path": "apps/web/tsconfig.json",
+      "bytes": 349,
+      "sha256": "5acba57d55d236abe37acb99ca668eca59771efad3ca188d12dede678bf5a4ee"
+    },
+    {
+      "path": "apps/web/vite.config.ts",
+      "bytes": 299,
+      "sha256": "05d943c1c5934474375e6becc1d460e999ab7c3f3442bfd1c330e309d4d34d55"
+    },
+    {
+      "path": "Cargo.lock",
+      "bytes": 105268,
+      "sha256": "6903ef42eabc2b839bad94717b2506e914df692f56ef6de686c5c0dbcb49bd6b"
+    },
+    {
+      "path": "Cargo.toml",
+      "bytes": 151,
+      "sha256": "849a845ced62081f2e12b7d107cbb6f6178551c3ec6ea1f85550f4bc07b43a3f"
+    },
+    {
+      "path": "contracts/settings.ts",
+      "bytes": 502,
+      "sha256": "465556935da2cd657e75bd767ba2b557c459d9f8984cf1720c446ec53c171a92"
+    },
+    {
+      "path": "crates/app-core/Cargo.toml",
+      "bytes": 172,
+      "sha256": "2af17177f8dad8039f807732f102f1ad15aab75c9347badaf735af3918fe8afb"
+    },
+    {
+      "path": "crates/app-core/src/lib.rs",
+      "bytes": 18,
+      "sha256": "1e55d1467894103b1b6d784c6db6607706b7b15b7a369144dcc8b3825219521d"
+    },
+    {
+      "path": "crates/app-core/src/settings/mod.rs",
+      "bytes": 87,
+      "sha256": "6c018f5fc3beea29da950c7129c080ca2e4933081586da109a371e41b60b68b7"
+    },
+    {
+      "path": "crates/app-core/src/settings/model.rs",
+      "bytes": 1654,
+      "sha256": "299343f3acaadb1747e815e98280186441ece96ba6e06ec51fea17be5c356952"
+    },
+    {
+      "path": "crates/app-core/src/settings/store.rs",
+      "bytes": 4297,
+      "sha256": "9677b3e9bbf7658330ecb7889016dde25c4844b60c5690a7f6b2d74b3d17e501"
+    },
+    {
+      "path": "crates/desktop-shell/build.rs",
+      "bytes": 235,
+      "sha256": "abf2a02d614bdfa2f647d49f8e825030c132d6d58af18a0713923adc97479262"
+    },
+    {
+      "path": "crates/desktop-shell/capabilities/main.json",
+      "bytes": 318,
+      "sha256": "e553adef79d1e8c1b90877acd0f32c78966316e4afbfa0dad40d5c9011f204d5"
+    },
+    {
+      "path": "crates/desktop-shell/Cargo.toml",
+      "bytes": 546,
+      "sha256": "3cef85e1412b8f570d919e6b5e9261e800635a68aa33f47dd9caf90e1b6bd44f"
+    },
+    {
+      "path": "crates/desktop-shell/icons/128x128.png",
+      "bytes": 1075,
+      "sha256": "ee615990eb17c7e486b0fa606ef905e226718bc7a280e293b2669a73202cf19d"
+    },
+    {
+      "path": "crates/desktop-shell/icons/128x128@2x.png",
+      "bytes": 2153,
+      "sha256": "d89e4a45b014506d8712f3cb76fa5572fa725fc269e5997a175659235215c356"
+    },
+    {
+      "path": "crates/desktop-shell/icons/32x32.png",
+      "bytes": 465,
+      "sha256": "edfdd2cb2a74a14df71a764012908e945845ee78d6cc112e2a5d9495445f752c"
+    },
+    {
+      "path": "crates/desktop-shell/icons/64x64.png",
+      "bytes": 625,
+      "sha256": "3eea0dda47f3bbb7cb8f162fb01c8af8537beb75bf87a179434494b1b107af8a"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "bytes": 261,
+      "sha256": "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-hdpi/ic_launcher_foreground.png",
+      "bytes": 1452,
+      "sha256": "ab6cb4fe809ab310d131263d0d96adfdeece5b601fda91ea88582ce9aa8df276"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-hdpi/ic_launcher_round.png",
+      "bytes": 1024,
+      "sha256": "a5d15214812aad47686b5c550875cebee38a7ebe027ebc0ce4c5a1250ce7f7bc"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-hdpi/ic_launcher.png",
+      "bytes": 1474,
+      "sha256": "2cd7866a8360d830f674f38e3abd9fb6f26a72205c5d18ed8053b3b324d8e6b8"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-mdpi/ic_launcher_foreground.png",
+      "bytes": 981,
+      "sha256": "02ba7fc89b41a7c63c8f7ca89c506794b57097b6aa28097c09be1bcbdff0daed"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-mdpi/ic_launcher_round.png",
+      "bytes": 927,
+      "sha256": "027d28be226609845190fbd029f35288d9a1a0d3cd47d19bd3497a59fc04b591"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-mdpi/ic_launcher.png",
+      "bytes": 1349,
+      "sha256": "a9e5c931f3b237fd0c875d07b454cb97f2b7771da71e16c21f4073d72a275123"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xhdpi/ic_launcher_foreground.png",
+      "bytes": 1936,
+      "sha256": "5b5fbf44f253be95215104820ed8c9d34e20bb1faf68e2ccb677160f15ef322b"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xhdpi/ic_launcher_round.png",
+      "bytes": 1311,
+      "sha256": "e3fc009a33803b9f178e0ad77def372e07808f75cf4fb157f8007b2ff305193c"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xhdpi/ic_launcher.png",
+      "bytes": 2249,
+      "sha256": "3612ae4b12550106a08bf8aa614b330e7c5f030559a78792f6fed51e67ca68a1"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xxhdpi/ic_launcher_foreground.png",
+      "bytes": 2772,
+      "sha256": "62f999ae9d504f099cefcbab84faeb4c55aeb7da9e6802b7c8f7646fe7145842"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xxhdpi/ic_launcher_round.png",
+      "bytes": 1841,
+      "sha256": "edca69492fe17b3f969884a91f304ee2ebd62f880e7feb24219827dda7427888"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xxhdpi/ic_launcher.png",
+      "bytes": 2841,
+      "sha256": "7720ced24b4714725aea37b17a6c5e4238d90141ad1f8b5e5b8422d96b95dca0"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xxxhdpi/ic_launcher_foreground.png",
+      "bytes": 3748,
+      "sha256": "71b90395e440eead73c4ebc318c1876df3d6977a3e0c76862f3f97b812a64130"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xxxhdpi/ic_launcher_round.png",
+      "bytes": 2049,
+      "sha256": "0d932a77888b4a3511ef8c9c1abaf397f4376c0ccdd6cec1ecb254f9bb6835ca"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/mipmap-xxxhdpi/ic_launcher.png",
+      "bytes": 4103,
+      "sha256": "3acbdb4cdba5a360032184758e480e5dbca1e5e069fa609b8ebd3ee097979d09"
+    },
+    {
+      "path": "crates/desktop-shell/icons/android/values/ic_launcher_background.xml",
+      "bytes": 118,
+      "sha256": "b1c42868a1777ed1cf61108b506ffc91d0a826318d8516e36cf8f76fab8c4ced"
+    },
+    {
+      "path": "crates/desktop-shell/icons/icon.icns",
+      "bytes": 29586,
+      "sha256": "c75168134066b681a764e4b8f6c33ad0f9d328ac9e0d05cb2dfdbf04405fcd66"
+    },
+    {
+      "path": "crates/desktop-shell/icons/icon.ico",
+      "bytes": 5129,
+      "sha256": "7a8363a0045be40bda93c7c0e17d462384fadf5b12367ccf4edce80062ec5e56"
+    },
+    {
+      "path": "crates/desktop-shell/icons/icon.png",
+      "bytes": 4580,
+      "sha256": "bbe9ba1c768ba322209eda59b86959810d0729c3eab70a9566a193964722816a"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-20x20@1x.png",
+      "bytes": 306,
+      "sha256": "f8f3ad1c94592f5bb0942f620036a86125987bc88591799aca842b82aa9c62f9"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-20x20@2x-1.png",
+      "bytes": 507,
+      "sha256": "9cd6c7d9b2924a845da699c549e26a0c2d8b386c00deb5a0d20b613ac7eff850"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-20x20@2x.png",
+      "bytes": 507,
+      "sha256": "9cd6c7d9b2924a845da699c549e26a0c2d8b386c00deb5a0d20b613ac7eff850"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-20x20@3x.png",
+      "bytes": 586,
+      "sha256": "446e2852bd3f0c65863b78d3e2a4a00e72f5cb427da177e18592fc142df8ef1d"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-29x29@1x.png",
+      "bytes": 374,
+      "sha256": "f6f8ef0a8a11d7903b05b3a91cc1b14770a565f9c33d0eb7dcb75aae59fa92e9"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-29x29@2x-1.png",
+      "bytes": 683,
+      "sha256": "08b2012c685311ad51645e6803ec0a1d8d67ac74e3fe57524b92c91435375824"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-29x29@2x.png",
+      "bytes": 683,
+      "sha256": "08b2012c685311ad51645e6803ec0a1d8d67ac74e3fe57524b92c91435375824"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-29x29@3x.png",
+      "bytes": 875,
+      "sha256": "71573881f8ebf27fd87966b3b53ede7abf9707411594e92a497c2377a4ec7255"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-40x40@1x.png",
+      "bytes": 507,
+      "sha256": "9cd6c7d9b2924a845da699c549e26a0c2d8b386c00deb5a0d20b613ac7eff850"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-40x40@2x-1.png",
+      "bytes": 778,
+      "sha256": "a2ed8a35d6bf99baa497fa345dc96ef0370502f784667a5ebdfc2de8d3ddaa48"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-40x40@2x.png",
+      "bytes": 778,
+      "sha256": "a2ed8a35d6bf99baa497fa345dc96ef0370502f784667a5ebdfc2de8d3ddaa48"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-40x40@3x.png",
+      "bytes": 1221,
+      "sha256": "bd1877d344b6b244e73fa10d6757e045b47cfda77ce979977e5c8cf9d16081d2"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-512@2x.png",
+      "bytes": 11349,
+      "sha256": "7325a72ea9ae9ff710f172312286bc4b6273f5337944770a797d38440fc8f683"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-60x60@2x.png",
+      "bytes": 1221,
+      "sha256": "bd1877d344b6b244e73fa10d6757e045b47cfda77ce979977e5c8cf9d16081d2"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-60x60@3x.png",
+      "bytes": 1573,
+      "sha256": "581df5e9b2779f83f13e084f43223c97fdf7ba9537902d2d0122b8b72e31b568"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-76x76@1x.png",
+      "bytes": 698,
+      "sha256": "b3de48efc038e301a66da42d1c3dd5eb417a9c1577ad71ee57ffc5913b161118"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-76x76@2x.png",
+      "bytes": 1326,
+      "sha256": "d5338dfd37eb04e07ff3dc38f832ddf35485c25857a16a12cf4efaee7b3caf3a"
+    },
+    {
+      "path": "crates/desktop-shell/icons/ios/AppIcon-83.5x83.5@2x.png",
+      "bytes": 1489,
+      "sha256": "917b853f87b51c4970c8aa11d16e1ed9e5665a62a095a33be55e064453d9f91b"
+    },
+    {
+      "path": "crates/desktop-shell/icons/source.svg",
+      "bytes": 240,
+      "sha256": "7776a1251e85164c5b1910a08cad43502d516f600456b2e6e1bd97cb6f26d586"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square107x107Logo.png",
+      "bytes": 940,
+      "sha256": "dca4f604be2a4c9eb7f88b179c725ee73457039e6fa9d73b29b652d1ac632813"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square142x142Logo.png",
+      "bytes": 1287,
+      "sha256": "b74ec5b371185d432e33a48792877f3826ad5c5b021521fa0ae7863dcd91c316"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square150x150Logo.png",
+      "bytes": 1361,
+      "sha256": "6660e4e007790007958ee0df02a365642184633d5b524a27c885a4fc4da90d2a"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square284x284Logo.png",
+      "bytes": 2473,
+      "sha256": "a4175fb6ffbe5e4a5be553860a9a26515adf5bb12837d80a2a44bf8af41ad233"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square30x30Logo.png",
+      "bytes": 448,
+      "sha256": "fe4536d5b3c3ead53b102c720e97c36fb4f41adbaa81ec15966ed955be3ce6ba"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square310x310Logo.png",
+      "bytes": 2650,
+      "sha256": "15430921d6755bbbb90d106b5a57595643e78c71bc214fbbf96b0d8e64ea59ae"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square44x44Logo.png",
+      "bytes": 476,
+      "sha256": "7abb41ac793a2dbdaa8e1caa8ef6fb9500764793d06e6a136547350e78790b22"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square71x71Logo.png",
+      "bytes": 680,
+      "sha256": "7991ab9c153e279b87ea80220e0fe8609156d7d55c87afb41424f7f5e22f75bb"
+    },
+    {
+      "path": "crates/desktop-shell/icons/Square89x89Logo.png",
+      "bytes": 788,
+      "sha256": "1de4d1db40be9f97457f6748269e5c24aed56634b0e8145cbdec78ac05b05ecf"
+    },
+    {
+      "path": "crates/desktop-shell/icons/StoreLogo.png",
+      "bytes": 590,
+      "sha256": "92231215f23b722a1a1e4c58ab8bb38f914af2eb682e370025608dcaac7948aa"
+    },
+    {
+      "path": "crates/desktop-shell/permissions/autogenerated/load_settings.toml",
+      "bytes": 378,
+      "sha256": "921dfe960cb245241d62fbe7338f1f7fc8faee8aa825a27cbfef74e07ac3f035"
+    },
+    {
+      "path": "crates/desktop-shell/permissions/autogenerated/save_settings.toml",
+      "bytes": 378,
+      "sha256": "c2f15c2f70819c74bcb7bfe20c7429f079ef2bc8fbad9da5e355aa1d2a5688e3"
+    },
+    {
+      "path": "crates/desktop-shell/src/commands.rs",
+      "bytes": 1378,
+      "sha256": "a3a52699275cb5578ddf7f5717114eb18f2e3f59495dd86548892569456d445a"
+    },
+    {
+      "path": "crates/desktop-shell/src/diagnostics.rs",
+      "bytes": 1517,
+      "sha256": "2ffffe4f195d60e354a9d33bf015bee8fb0d956e51a0dc23a59c7cfed6b5de6d"
+    },
+    {
+      "path": "crates/desktop-shell/src/main.rs",
+      "bytes": 1095,
+      "sha256": "00fd6565de815c9217fe4178fa7689d65cef11fc6a86b08e21abe41c8789c547"
+    },
+    {
+      "path": "crates/desktop-shell/src/single_instance.rs",
+      "bytes": 3183,
+      "sha256": "0a75f1635d47e0054656f9f4da4ddbe83aaea308e6cbec7b018682c8a49b37ff"
+    },
+    {
+      "path": "crates/desktop-shell/tauri.conf.json",
+      "bytes": 1204,
+      "sha256": "92ab334381b12d9737d19273c01a3bcf58427d29de742b1dbfed0310beb346c9"
+    },
+    {
+      "path": "docs/adr/README.md",
+      "bytes": 185,
+      "sha256": "36f2e951a9ae6215aebd21aa6640f414ee9fd08314e2103e2e4c1cbb5c11344b"
+    },
+    {
+      "path": "docs/adr/TEMPLATE.md",
+      "bytes": 294,
+      "sha256": "ba1627b88d42a95ac78ff0f3d198e32fa5d56536b8fe4e8b4945a14facb6ae1c"
+    },
+    {
+      "path": "docs/architecture.md",
+      "bytes": 1971,
+      "sha256": "46c343e0c82b302a7f4971b477eb8e9ce92196e52091cc361dfb54ba373eedc2"
+    },
+    {
+      "path": "docs/bugs/BUG-0001-template-tooling.md",
+      "bytes": 979,
+      "sha256": "9be124a05649b71004b5f414b8242632dde001046a68d169c959cfcd32f30fbb"
+    },
+    {
+      "path": "docs/bugs/prevention.md",
+      "bytes": 5859,
+      "sha256": "35d8b68d7aa8a71499061b38fc07e3139e42846bc3ecefdc187955d2aa04cfee"
+    },
+    {
+      "path": "docs/bugs/README.md",
+      "bytes": 329,
+      "sha256": "392341e52319a1ebaaba460df28e40bb27e70fea27fa14b2d380eb17a7a28904"
+    },
+    {
+      "path": "docs/bugs/TEMPLATE.md",
+      "bytes": 321,
+      "sha256": "be6857452d86f103719568b70ee21871152451eb4b8f061763790464103305d8"
+    },
+    {
+      "path": "docs/development.md",
+      "bytes": 1947,
+      "sha256": "bb7eda9fc318aae8fe1c687a1030c26103431cc9a3ad7221af20c0170a0cbb3b"
+    },
+    {
+      "path": "docs/features/README.md",
+      "bytes": 213,
+      "sha256": "9a883956a0f5ec6e51be0d76f4b712bfd654a9df5d7ac870fb814263a18a8d98"
+    },
+    {
+      "path": "docs/features/TEMPLATE.md",
+      "bytes": 337,
+      "sha256": "fd80981bcd2bb15071cd6daadc3dbd807d43b2de9f3a4c400649650b9b351c16"
+    },
+    {
+      "path": "docs/fixtures/README.md",
+      "bytes": 202,
+      "sha256": "d160e20d33ad17e71ead7bee4b4a86e0734157e8d5cc7c22765669725134c23c"
+    },
+    {
+      "path": "docs/fixtures/TEMPLATE.md",
+      "bytes": 325,
+      "sha256": "e090be62623febe89dd86ea394b06272f55faade0f4fac5ad34de8273c7b1e87"
+    },
+    {
+      "path": "docs/handoffs/agents-mapping.md",
+      "bytes": 3191,
+      "sha256": "6d86cc5cce678664ca2673da6d7a6ae5d155251a7eae23be2bca915395ec22ab"
+    },
+    {
+      "path": "docs/handoffs/DELIVERY.md",
+      "bytes": 1140,
+      "sha256": "0e3ed0eeac05ed428a70491fbbb2a515d790098bb008ce75dda784cf894f9e5e"
+    },
+    {
+      "path": "docs/handoffs/source-provenance.json",
+      "bytes": 4145,
+      "sha256": "3e795f6fc80786f2e1087c9d795e74421aa93d1c2116bc6ae504cd4817dd5436"
+    },
+    {
+      "path": "docs/handoffs/START-HERE.md",
+      "bytes": 1869,
+      "sha256": "da68d675a9dca90a6280324c5e27dc5b5083fd90878e5cb2437316ecf7839cb6"
+    },
+    {
+      "path": "docs/integration/collaboration.md",
+      "bytes": 722,
+      "sha256": "f3c80ab2478c10d599dddc170f65d2a19d94fe133195fd43cbb3dfcd195d9e54"
+    },
+    {
+      "path": "docs/integration/README.md",
+      "bytes": 208,
+      "sha256": "22ad0ae732620364b6a52d88a57f983eef52aa16ded0003fe261a9a2e8334a7d"
+    },
+    {
+      "path": "docs/integration/TEMPLATE.md",
+      "bytes": 351,
+      "sha256": "b2205356e997e5752f4540db8a38135056c37a27e28207cc65c0746be98b315d"
+    },
+    {
+      "path": "docs/migration/new-project.md",
+      "bytes": 1200,
+      "sha256": "14b5291179bbf51ce2f3c4e4b7c63bbadcf257ae89e3d792ed732f7010234c35"
+    },
+    {
+      "path": "docs/product/README.md",
+      "bytes": 256,
+      "sha256": "5586d220354454c96e5222f4d0b6b98b142082d9954e1487e85315fea9304cee"
+    },
+    {
+      "path": "docs/product/TEMPLATE.md",
+      "bytes": 318,
+      "sha256": "a20788246a6cafcf973695172c7256a72b6394ec92b50dedfd6148957b6b9f05"
+    },
+    {
+      "path": "docs/project/daily/2026-10/2026-10-29.md",
+      "bytes": 696,
+      "sha256": "f14d9cdb0b7b5a7dfbfe832991682095ba701394a949bbb34e678103268ec0ef"
+    },
+    {
+      "path": "docs/project/daily/README.md",
+      "bytes": 235,
+      "sha256": "fb19b500a436852e969dc9fc01639319c4e02b13e0908a42236190286a8ee4ec"
+    },
+    {
+      "path": "docs/project/daily/TEMPLATE.md",
+      "bytes": 379,
+      "sha256": "993c2672d86f30b390306d27caedc4a81468a261c681feee7b789e76e056e20d"
+    },
+    {
+      "path": "docs/project/README.md",
+      "bytes": 528,
+      "sha256": "c7f19d6cba2afe93d071c983a36e7f46e69852553f012237885fa0c15077e4b4"
+    },
+    {
+      "path": "docs/project/tasks.md",
+      "bytes": 861,
+      "sha256": "a0016f7598013397f7d7d85e4d08926d36916344a7231cd01cf90f0ca9268d0c"
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 1924,
+      "sha256": "33d2b371766985bfc173e12ad702c792cc557f7939c3018cb0a05d17f41f6a71"
+    },
+    {
+      "path": "docs/rust-development.md",
+      "bytes": 859,
+      "sha256": "b199ada6153b13688df8221f8b097f73e75d447e105f2f603eee873e0c1f36f1"
+    },
+    {
+      "path": "docs/ui-guidelines.md",
+      "bytes": 1150,
+      "sha256": "42626fc9243365cafad5a763b9b53ee0c522dbeecfa8f08328fbed85f0ecd188"
+    },
+    {
+      "path": "docs/updates/README.md",
+      "bytes": 684,
+      "sha256": "eef83248d066868eaf87f112919d21a416f7837a8db58f42ed10163efdc2b61e"
+    },
+    {
+      "path": "docs/verification/BASELINE.md",
+      "bytes": 3681,
+      "sha256": "352c7e6587be1bc82cc6878e1db576ee46a5f7215ccca501fe5a3ffba83d6b0a"
+    },
+    {
+      "path": "docs/verification/README.md",
+      "bytes": 210,
+      "sha256": "30621ebb61a7e2146c681d06bcfc6516ebb19cd07dea85d6748ede78c5807f0d"
+    },
+    {
+      "path": "docs/verification/TEMPLATE.md",
+      "bytes": 340,
+      "sha256": "8f8a92017ebe0dac57a813f58604349ec837ef797499c028c96a3d388ea54fd2"
+    },
+    {
+      "path": "docs/worklog/README.md",
+      "bytes": 270,
+      "sha256": "3aa41cdf2ec3c2ead91ec9e169b7645b1463845fb818afcc76787ed3e3045e82"
+    },
+    {
+      "path": "docs/worklog/TEMPLATE.md",
+      "bytes": 345,
+      "sha256": "1279b0acafc0e30343d192917906929fed49135fecaec099baca933048d14017"
+    },
+    {
+      "path": "docs/worklog/WORK-20261029-starter-handoff.md",
+      "bytes": 1977,
+      "sha256": "3888529286600ad36df6566f4e806b2987584a2a9f90a07b51553a82e7c0d706"
+    },
+    {
+      "path": "engineering-standards.md",
+      "bytes": 1994,
+      "sha256": "9202fb53c6e2962038e6e407ad2e1de17d09ecfee2ac5c6930bb148d2c7c0db2"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 39983,
+      "sha256": "2a77bf9be47af65955f43b3815efb2d931be46d5e97b8fa63c6aacbd64509b42"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1526,
+      "sha256": "aa4fd54d4b13695ff582d573f4cd62f19004cbbfddfe9ed4954768319853f7cd"
+    },
+    {
+      "path": "playwright.config.ts",
+      "bytes": 364,
+      "sha256": "32777b4f59e0b95c52a9e1803df7f7957dc5ba04b2c91313833a94ef1b7a3b8f"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1664,
+      "sha256": "ff45b06d34617d3a7f51fdb9913010b22601391361fa461c78e8db7a9d01cf8a"
+    },
+    {
+      "path": "scripts/cargo.mjs",
+      "bytes": 202,
+      "sha256": "7c97e8e54a99b5904bc51a2c34b4af3e07c924fb9f62b2673a0cb9d51c3d3670"
+    },
+    {
+      "path": "scripts/check-docs.mjs",
+      "bytes": 1333,
+      "sha256": "08c0b39cee9e85c29ab1d086a3da0572b8eb5599fd67fec6cc36327fb32b9cc0"
+    },
+    {
+      "path": "scripts/desktop.mjs",
+      "bytes": 555,
+      "sha256": "5582241a41b1c426b028e5b84ee1d52f3062939774b615073412f26fe8138801"
+    },
+    {
+      "path": "scripts/environment.mjs",
+      "bytes": 2004,
+      "sha256": "84478496cadeb7a159c1474981ba36602765e49b5afea6cf801da9e3281ad509"
+    },
+    {
+      "path": "scripts/test-ui.mjs",
+      "bytes": 420,
+      "sha256": "55659ca4f2727b7037724e8af15f056fb16ff5429e56b4ee963930a4085e7ed0"
+    },
+    {
+      "path": "tests/contract.test.mjs",
+      "bytes": 466,
+      "sha256": "158790605c8d4d1a546834fea406d15a669ee9c994c80519112a9fab4a03c5ae"
+    },
+    {
+      "path": "tests/environment.test.mjs",
+      "bytes": 1188,
+      "sha256": "c488b8b4d7f8bc330bdad0ff20468ac6311a2cd6bb83489a4754a735cf5a15d7"
+    },
+    {
+      "path": "tests/fixtures/settings.json",
+      "bytes": 751,
+      "sha256": "6c3867e56ea8f76393acfe19f8190494594adeac92fb02fb24fe5083508171a2"
+    },
+    {
+      "path": "tests/ui/settings.spec.ts",
+      "bytes": 3335,
+      "sha256": "0dc795454def21837db5d1e8677878a74244c8f2ac06dffcd0991a9fab679551"
+    }
+  ]
+}

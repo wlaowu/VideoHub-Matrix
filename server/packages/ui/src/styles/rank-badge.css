@@ -1,0 +1,47 @@
+.ui-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
+}
+.ui-rank-badge[data-podium='1'] {
+  color: #80550c;
+  background: #fff3cd;
+  border-color: #e9cf8b;
+}
+.ui-rank-badge[data-podium='2'] {
+  color: #465d70;
+  background: #edf2f6;
+  border-color: #c9d4de;
+}
+.ui-rank-badge[data-podium='3'] {
+  color: #824729;
+  background: #f8eade;
+  border-color: #e1c3ab;
+}
+[data-theme='dark'] .ui-rank-badge[data-podium='1'] {
+  color: #f7d888;
+  background: #514123;
+  border-color: #8b7140;
+}
+[data-theme='dark'] .ui-rank-badge[data-podium='2'] {
+  color: #d5e2ed;
+  background: #37434d;
+  border-color: #637789;
+}
+[data-theme='dark'] .ui-rank-badge[data-podium='3'] {
+  color: #f2c7a7;
+  background: #513d32;
+  border-color: #8e6a51;
+}

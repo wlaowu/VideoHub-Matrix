@@ -1,0 +1,9 @@
+* text=auto eol=lf
+# Preserve the exact historical SQL fixture; its SHA256 is checked by migration tests.
+tests/fixtures/resource-library-schema26.sql -text whitespace=-blank-at-eol
+tests/fixtures/postgresql-restore/*.sql -text whitespace=-blank-at-eol
+packages/ui/src/assets/fonts/*/OFL.txt -text whitespace=-blank-at-eol
+*.sh text eol=lf
+vendor/** -text linguist-vendored=true
+runtime/** -text
+docs/adopted-files.json -text

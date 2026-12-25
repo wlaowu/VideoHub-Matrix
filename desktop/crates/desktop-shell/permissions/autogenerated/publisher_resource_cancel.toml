@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-publisher-resource-cancel"
+description = "Enables the publisher_resource_cancel command without any pre-configured scope."
+commands.allow = ["publisher_resource_cancel"]
+
+[[permission]]
+identifier = "deny-publisher-resource-cancel"
+description = "Denies the publisher_resource_cancel command without any pre-configured scope."
+commands.deny = ["publisher_resource_cancel"]

@@ -1,0 +1,10 @@
+[workspace]
+members = ["crates/app-core", "crates/desktop-shell"]
+resolver = "3"
+
+[profile.dev]
+debug = 1
+
+[profile.release]
+strip = true
+lto = "thin"

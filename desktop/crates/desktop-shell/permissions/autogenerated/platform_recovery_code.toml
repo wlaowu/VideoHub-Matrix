@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-platform-recovery-code"
+description = "Enables the platform_recovery_code command without any pre-configured scope."
+commands.allow = ["platform_recovery_code"]
+
+[[permission]]
+identifier = "deny-platform-recovery-code"
+description = "Denies the platform_recovery_code command without any pre-configured scope."
+commands.deny = ["platform_recovery_code"]

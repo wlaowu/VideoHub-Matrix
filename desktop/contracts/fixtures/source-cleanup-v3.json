@@ -1,0 +1,1567 @@
+{
+  "version": 3,
+  "cases": [
+    {
+      "name": "enhancements-0",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-1",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": true,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": true,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-2",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": true,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": true,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-3",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": true,
+        "writeIntro": true,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": true,
+        "intro": true,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-4",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": true,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": true
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-5",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": true,
+        "writeIntro": false,
+        "suggestTags": true,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": true,
+        "intro": false,
+        "tags": true
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-6",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": true,
+        "suggestTags": true,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": true,
+        "tags": true
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "enhancements-7",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": true,
+        "writeIntro": true,
+        "suggestTags": true,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": true,
+        "intro": true,
+        "tags": true
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "source-homepage",
+      "input": {
+        "title": "山野故事",
+        "description": "频道主页 https://www.youtube.com/channel/UC9999999999999999999999",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": "https://www.youtube.com/channel/UC9999999999999999999999",
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "频道主页 https://www.youtube.com/channel/UC1234567890123456789012",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "https://www.youtube.com/channel/UC9999999999999999999999",
+              "action": "replaced",
+              "replacement": "https://www.youtube.com/channel/UC1234567890123456789012",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "generic-own-channel",
+      "input": {
+        "title": "山野故事",
+        "description": "欢迎订阅我们频道。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "我们频道",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "traditional-promotion",
+      "input": {
+        "title": "山野故事",
+        "description": "歡迎訂閱來源劇場。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "來源劇場",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "歡迎訂閱自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "來源劇場",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "english-promotion",
+      "input": {
+        "title": "山野故事",
+        "description": "Subscribe to Source Studio.",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "Source Studio",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "Subscribe to 自己的剧场.",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "Source Studio",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "inline-source-tag",
+      "input": {
+        "title": "山野故事",
+        "description": "#来源剧场 #剧情",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "#自己的剧场 #剧情",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "#来源剧场",
+              "action": "replaced",
+              "replacement": "#自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "source-keyword",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": ["剧情", "来源剧场"],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": ["剧情", "自己的剧场"]
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            },
+            {
+              "field": "keywords",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "no-promotion",
+      "input": {
+        "title": "山野故事",
+        "description": "人物在故乡与家人重新相遇。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "人物在故乡与家人重新相遇。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "known-empty",
+      "input": {
+        "title": "山野故事",
+        "description": "",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "same-source-target",
+      "input": {
+        "title": "山野故事",
+        "description": "欢迎订阅自己的剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "自己的剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": []
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "promo-only-empty-result",
+      "input": {
+        "title": "山野故事",
+        "description": "广告请联系推广号",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "广告请联系推广号",
+              "action": "removed",
+              "reason": "删除联系方式宣传"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "character-name-review",
+      "input": {
+        "title": "山野故事",
+        "description": "来源剧场是故事中的人物姓名。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "来源剧场是故事中的人物姓名。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": true,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "review",
+              "reason": "作者与人物可能同名，保留核对"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "wrong-target",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅错误频道。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "错误频道",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "missing-replacement",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "invented-span",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "输入没有的频道",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "copyright-replacement",
+      "input": {
+        "title": "山野故事",
+        "description": "来源剧场独家正版授权。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "自己的剧场独家正版授权。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "character-replacement",
+      "input": {
+        "title": "山野故事",
+        "description": "来源剧场是人物姓名。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "自己的剧场是人物姓名。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "overlap",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            },
+            {
+              "field": "body",
+              "original": "欢迎订阅来源剧场。",
+              "action": "removed",
+              "reason": "重叠删除"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "repeated-span",
+      "input": {
+        "title": "山野故事",
+        "description": "欢迎订阅来源剧场，支持来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "欢迎订阅自己的剧场，支持自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "unreported-edit",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "全新编造的故事。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "wrong-version",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 4,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "new-keyword",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": ["新品牌"]
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "new-tag-disabled",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": ["无来源标签"],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "unknown-link",
+      "input": {
+        "title": "山野故事",
+        "description": "https://example.invalid/advertisement",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "https://www.youtube.com/channel/UC1234567890123456789012",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "https://example.invalid/advertisement",
+              "action": "replaced",
+              "replacement": "https://www.youtube.com/channel/UC1234567890123456789012",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "hidden-review",
+      "input": {
+        "title": "山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅来源剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "review",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "title-promotion",
+      "input": {
+        "title": "欢迎订阅来源剧场 · 山野故事",
+        "description": "故事开始于故乡。\n欢迎订阅来源剧场。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源剧场",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "欢迎订阅自己的剧场 · 山野故事",
+          "body": "故事开始于故乡。\n欢迎订阅自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            },
+            {
+              "field": "title",
+              "original": "来源剧场",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "uploader-promotion",
+      "input": {
+        "title": "山野故事",
+        "description": "欢迎关注旅行阿远。",
+        "keywords": [],
+        "sourceId": "AAAAAAAAAAA",
+        "resourceId": "AAAAAAAAAAA",
+        "sourceChannel": "来源频道",
+        "sourceChannelUrl": null,
+        "targetChannel": "自己的剧场",
+        "targetChannelId": "UC1234567890123456789012",
+        "facts": "人物回到故乡后与家人共同解决生活中的困难，逐步修复彼此的关系，最终决定留下生活。",
+        "rewriteTitle": false,
+        "writeIntro": false,
+        "suggestTags": false,
+        "tagTarget": 15,
+        "sourceIdentity": {
+          "channel_id": null,
+          "uploader": "旅行阿远",
+          "uploader_id": null,
+          "uploader_url": null
+        }
+      },
+      "options": {
+        "title": false,
+        "intro": false,
+        "tags": false
+      },
+      "result": {
+        "content": {
+          "title": "山野故事",
+          "body": "欢迎关注自己的剧场。",
+          "hashtags": [],
+          "keywords": []
+        },
+        "report": {
+          "version": 3,
+          "needs_review": false,
+          "findings": [
+            {
+              "field": "body",
+              "original": "旅行阿远",
+              "action": "replaced",
+              "replacement": "自己的剧场",
+              "reason": "普通频道订阅引导替换为任务目标频道"
+            }
+          ]
+        }
+      },
+      "valid": true
+    }
+  ]
+}

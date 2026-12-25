@@ -1,0 +1,184 @@
+.yt-auth-main[data-mode='login'] .yt-auth-shell:has(> .login-update-page) {
+  width: min(100%, 340px);
+}
+.login-update-page {
+  text-align: center;
+  font-family: InterVariable, var(--font-family-ui);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.login-update-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(90px, 26vh, 128px);
+  background: radial-gradient(ellipse closest-side, #477bff24, transparent);
+}
+.login-update-art > svg:first-child {
+  position: absolute;
+  width: 100%;
+}
+.login-update-art img {
+  z-index: 1;
+  filter: drop-shadow(0 9px 11px rgb(20 66 200 / 23%));
+}
+.login-update-art > svg:last-child {
+  position: absolute;
+  z-index: 2;
+  transform: translate(30px, 29px);
+  background: var(--success);
+  border-radius: 50%;
+  padding: 3px;
+  color: var(--yt-auth-input-bg);
+  box-shadow: 0 0 0 3px var(--yt-auth-input-bg);
+}
+.login-update-page h1 {
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 21px;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+  margin: 6px 0 9px;
+}
+.login-update-versions,
+.login-update-actions,
+.login-update-verified,
+.login-update-speed,
+.login-update-amount {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+.login-update-versions {
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 500;
+  gap: 10px;
+}
+.login-update-versions > span {
+  padding-left: 8px;
+}
+.login-update-versions > svg {
+  color: var(--yt-auth-placeholder);
+}
+.login-update-versions strong {
+  border-radius: 6px;
+  padding: 0 8px;
+  background: var(--yt-auth-accent-soft);
+  color: var(--accent);
+  font-weight: 620;
+}
+.login-update-transfer {
+  margin: clamp(18px, 5vh, 28px) 6px 0;
+}
+.login-update-amount,
+.login-update-speed {
+  justify-content: space-between;
+  align-items: baseline;
+}
+.login-update-amount strong {
+  font-size: 26px;
+  font-weight: 640;
+  line-height: 1.2;
+  color: var(--accent);
+  letter-spacing: -0.035em;
+}
+.login-update-transfer progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  border: 0;
+  margin: 10px 0 0;
+  border-radius: 10px;
+  overflow: hidden;
+  accent-color: var(--accent);
+}
+@media (forced-colors: none) {
+  .login-update-transfer progress:not([value]) {
+    appearance: none;
+    background: var(--yt-auth-accent-soft);
+  }
+  .login-update-transfer progress:not([value])::-webkit-progress-bar {
+    background: repeating-linear-gradient(115deg, var(--accent) 0 7px, transparent 7px 12px);
+    opacity: 0.65;
+  }
+  .login-update-transfer progress[value] {
+    appearance: none;
+  }
+  .login-update-transfer progress[value]::-webkit-progress-bar {
+    background: color-mix(in srgb, var(--accent) 13%, var(--yt-auth-input-bg));
+  }
+  .login-update-transfer progress[value]::-webkit-progress-value {
+    background: linear-gradient(90deg, #2a4ad7, #476bf6 65%, #3ab5ff);
+    border-radius: 10px;
+  }
+}
+.login-update-transfer p {
+  line-height: 1.55;
+  margin: 10px 0 0;
+}
+.login-update-transfer [role='alert'] {
+  color: var(--error);
+}
+.login-update-verified {
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--success);
+}
+.login-update-safety {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  margin: 24px 0 0;
+}
+.login-update-actions:empty {
+  display: none;
+}
+.login-update-actions {
+  min-height: 36px;
+  margin-top: clamp(20px, 6vh, 32px);
+  gap: 14px;
+}
+.login-update-actions .ui-button {
+  min-width: 112px;
+  height: 36px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+@media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  .login-update-transfer progress:not([value])::-webkit-progress-bar {
+    width: 42%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #2a4ad7, #476bf6 65%, #3ab5ff);
+    opacity: 1;
+    animation: update-working 1.35s ease-in-out infinite alternate;
+  }
+}
+@keyframes update-working {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(138%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login-update-art img {
+    animation: update-arrive 0.45s ease-out;
+  }
+}
+@keyframes update-arrive {
+  from {
+    transform: translateY(-8px) scale(0.94);
+  }
+}

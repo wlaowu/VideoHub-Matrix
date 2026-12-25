@@ -1,0 +1,130 @@
+{
+  "apiVersion": "0.23.0",
+  "resourceCacheVersion": 1,
+  "page": {
+    "protocolVersion": 5,
+    "profile": "staging",
+    "resourceLibraryVersion": 1,
+    "data": {
+      "items": [
+        {
+          "id": "RK000000000",
+          "channelId": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "channelTitle": "榜单合成频道",
+          "title": "短剧 全集 0",
+          "description": "榜单合成资料",
+          "thumbnail": null,
+          "url": "https://www.youtube.com/watch?v=RK000000000",
+          "durationSeconds": 1800,
+          "viewCount": "1000",
+          "publishedAt": "2026-11-01T20:00:00.000Z",
+          "language": "zh",
+          "fetchedAt": "2026-11-01T20:00:00.000Z",
+          "curatedTitle": null,
+          "genre": "live_action",
+          "catalogPublishedAt": "2026-11-02T20:00:00.000Z",
+          "firstIngestedAt": "2026-11-02T20:00:00.000Z",
+          "expiresAt": "2026-11-09T20:00:00.000Z"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 1
+    },
+    "resourceCacheVersion": 1,
+    "requestId": "3db42274-93b0-44a5-aa2f-4396cdafb55a",
+    "namespace": "v1:ca70c71791f00377b648c8c9d9c13b7b98d79b6a58b51b15db0fdd5f83eaa6a7",
+    "pageVersion": "499275acf676bb3e0ead07a2ca57aae3c0b7ced3ac3bed287eec4f98cb4a9aa6",
+    "catalogVersion": "3",
+    "serverTime": "2026-11-02T20:00:00.000Z",
+    "freshForMs": 60000,
+    "maxStaleAgeMs": 300000,
+    "authorizationValidUntil": "2026-11-09T20:00:00.000Z",
+    "validUntil": "2026-11-09T20:00:00.000Z"
+  },
+  "unchanged": {
+    "protocolVersion": 5,
+    "profile": "staging",
+    "resourceLibraryVersion": 1,
+    "resourceCacheVersion": 1,
+    "requestId": "d976b86a-19e9-467a-bf0a-7353a0128d1b",
+    "namespace": "v1:ca70c71791f00377b648c8c9d9c13b7b98d79b6a58b51b15db0fdd5f83eaa6a7",
+    "pageVersion": "499275acf676bb3e0ead07a2ca57aae3c0b7ced3ac3bed287eec4f98cb4a9aa6",
+    "catalogVersion": "3",
+    "serverTime": "2026-11-02T20:00:00.000Z",
+    "freshForMs": 60000,
+    "maxStaleAgeMs": 300000,
+    "authorizationValidUntil": "2026-11-09T20:00:00.000Z",
+    "validUntil": "2026-11-09T20:00:00.000Z",
+    "changed": false,
+    "unavailableIds": [],
+    "visibleItems": [
+      {
+        "id": "RK000000000",
+        "expiresAt": "2026-11-09T20:00:00.000Z"
+      }
+    ]
+  },
+  "changed": {
+    "protocolVersion": 5,
+    "profile": "staging",
+    "resourceLibraryVersion": 1,
+    "resourceCacheVersion": 1,
+    "requestId": "b8413a24-0292-405c-9ff3-a3e53e5a2706",
+    "namespace": "v1:ca70c71791f00377b648c8c9d9c13b7b98d79b6a58b51b15db0fdd5f83eaa6a7",
+    "pageVersion": "49c7411c417cef42e8db0acfb8c14aed16a0dc9903520e70ac76fc07a979ad4e",
+    "catalogVersion": "3",
+    "serverTime": "2026-11-02T20:00:00.000Z",
+    "freshForMs": 60000,
+    "maxStaleAgeMs": 300000,
+    "authorizationValidUntil": "2026-11-09T20:00:00.000Z",
+    "validUntil": "2026-11-09T20:00:00.000Z",
+    "changed": true,
+    "unavailableIds": [],
+    "visibleItems": [
+      {
+        "id": "RK000000000",
+        "expiresAt": "2026-11-09T20:00:00.000Z"
+      }
+    ]
+  },
+  "unavailable": {
+    "protocolVersion": 5,
+    "profile": "staging",
+    "resourceLibraryVersion": 1,
+    "resourceCacheVersion": 1,
+    "requestId": "4c890430-e5c3-41cf-a55d-89f12dcb6d1b",
+    "namespace": "v1:ca70c71791f00377b648c8c9d9c13b7b98d79b6a58b51b15db0fdd5f83eaa6a7",
+    "pageVersion": "b58ba6c7385a14be3a502dd948ab32fe66e93ecff2ae7027519c944fefad2806",
+    "catalogVersion": "3",
+    "serverTime": "2026-11-02T20:00:00.000Z",
+    "freshForMs": 60000,
+    "maxStaleAgeMs": 300000,
+    "authorizationValidUntil": "2026-11-09T20:00:00.000Z",
+    "validUntil": null,
+    "changed": true,
+    "unavailableIds": ["RK000000000"],
+    "visibleItems": []
+  },
+  "empty": {
+    "protocolVersion": 5,
+    "profile": "staging",
+    "resourceLibraryVersion": 1,
+    "data": {
+      "items": [],
+      "page": 1,
+      "pageSize": 20,
+      "total": 0
+    },
+    "resourceCacheVersion": 1,
+    "requestId": "dd172ce6-fb47-46f0-97db-1f9ae146b6d6",
+    "namespace": "v1:ca70c71791f00377b648c8c9d9c13b7b98d79b6a58b51b15db0fdd5f83eaa6a7",
+    "pageVersion": "b58ba6c7385a14be3a502dd948ab32fe66e93ecff2ae7027519c944fefad2806",
+    "catalogVersion": "3",
+    "serverTime": "2026-11-02T20:00:00.000Z",
+    "freshForMs": 60000,
+    "maxStaleAgeMs": 300000,
+    "authorizationValidUntil": "2026-11-09T20:00:00.000Z",
+    "validUntil": null
+  }
+}

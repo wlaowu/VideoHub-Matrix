@@ -1,0 +1,8 @@
+# Host nginx and the application must see the same content-addressed files.
+services:
+  app:
+    environment:
+      YOUTUBE_RELEASE_DIR: /var/lib/videohub/installers
+      YOUTUBE_UPDATE_PUBKEY: ${YOUTUBE_UPDATE_PUBKEY:?set dedicated Tauri public key}
+    volumes:
+      - /var/lib/videohub/installers:/var/lib/videohub/installers:rw

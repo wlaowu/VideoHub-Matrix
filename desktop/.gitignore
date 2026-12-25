@@ -1,0 +1,16 @@
+node_modules/
+target/
+dist/
+dist-local-ai/
+artifacts/
+test-results/
+playwright-report/
+.env
+.env.*
+!.env.example
+crates/desktop-shell/gen/
+*.log
+tools/cache/
+/publisher-config.json
+/local-ai-settings.json
+/tmp/
