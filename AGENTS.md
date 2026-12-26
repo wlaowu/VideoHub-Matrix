@@ -12,6 +12,8 @@
 
 ## 3. 技术分工
 
+工作站仅供内部使用，按矩阵和设备证明登记，独立核验会话与当前分配。不引入商业激活、按设备收费或数量限制。禁用设备须持续生效，重新登记不能绕过禁用。
+
 - Windows 工作站使用 Rust、Tauri、React 和 TypeScript，负责本地下载、分剧、合成、质检、创作及交付。优先复用已核验文件，兼容轨道尽量直接复制。
 - 自托管 Postiz 是 Web 和服务端的二开基础。Next.js 管理界面，NestJS 核权与执行业务，Prisma 访问 PostgreSQL，Redis 管临时状态，Temporal 负责编排。3.0 不引入 n8n。
 - 目标流程由客户端直传成片和最终封面到私有 R2，业务服务不转发大文件。Workers 分段传输真实长视频仍待验证。Pi 计划独立运行，通过受控 API 或工具决策与编排，底层能力由业务模块实现。首版所有模型调用（含 Pi 推理）只经 PowerTokens，禁止绕行其他中转或直连上游厂商。工作站凭有效期 24 小时、自动续期的工作站令牌直连 PowerTokens。PowerTokens 受理前向 Matrix 服务端逐笔核验业务原单和当前权限。服务端负责预算和原单对账，不转发工作站模型请求与结果。实现状态查[工程记录](docs/项目交接.md#验证进度)。
@@ -49,7 +51,7 @@
 - 按[运行与质量规范](docs/06-开发规范/README.md)确认执行资格、恢复、日志、安全与资源约束。双端快速复查用 `npm run check:quality`。T04、T05 的[隔离示范](docs/06-开发规范/通用开发规范/自动检查规范.md#4-跨端示范)单独执行，不能代替业务验收。
 - 双端业务开发按[工程规范](docs/06-开发规范/README.md)定位实现。先确认状态归属和公开入口，再决定扩展、拆分或复用。改动模块依赖时在两端依赖齐备的 Linux 工作树运行 `npm run check:architecture`，另审运行时装配、事务和恢复路径。
 - 仓根和桌面用 npm，服务端由仓内固定的 pnpm 工具链管理，各端保留锁文件并独立打包。命令和前提查[仓根说明](README.md)与[命令清单](package.json)。目录、忽略或换行规则变更运行 `npm run check:workspace`。
-- 客户端 API 或共享夹具变更在同一分支同步两端，运行 `npm run check:contracts`，保持[七组本地文件](scripts/check-shared-contracts.mjs)逐字节一致。按[通信规范](docs/06-开发规范/通用开发规范/API与通信规范.md)另测请求、响应、错误和兼容行为。模型、配置模板或服务端工具变化时，在 Linux x64 安装服务端依赖后运行 `npm run check:data`。实际数据库约束与文件恢复另验。
+- 客户端 API 或共享夹具变更在同一分支同步两端，运行 `npm run check:contracts`，保持[九组本地文件](scripts/check-shared-contracts.mjs)逐字节一致。按[通信规范](docs/06-开发规范/通用开发规范/API与通信规范.md)另测请求、响应、错误和兼容行为。模型、配置模板或服务端工具变化时，在 Linux x64 安装服务端依赖后运行 `npm run check:data`。实际数据库约束与文件恢复另验。
 - 界面开发先用[开发前清单](docs/06-开发规范/UI设计规范/README.md)明确对象、交互和验收，再查[组件目录](scripts/ui/catalog.json)。按[组件开发规范](docs/06-开发规范/UI设计规范/组件开发规范.md)从本端唯一入口导入，优先扩展现有变体，页面只组合与布局。同步目录、行为测试和真实组件示例，运行 `npm run check:ui` 与 `npm run test:ui`。
 - 按[产品设计总纲](docs/06-开发规范/UI设计规范/产品设计总纲.md)统一品牌、术语、状态依据、数据口径和安全要求。两端独立实现组件与主题，禁止跨端导入。[桌面电光蓝](docs/06-开发规范/UI设计规范/桌面端-Plan-B.md)用紧凑高密度，[管理台翡翠曜石](docs/06-开发规范/UI设计规范/管理台-Plan-B.md)用适中密度。离线字体、可访问性和真实状态按[UI 质量验收](docs/06-开发规范/UI设计规范/UI质量验收规范.md)分端核验。
 - Linux 负责 Node、前端和隔离的 PostgreSQL 验证。Windows 原生工作树独立安装依赖，验证 MSVC 与 WebView2。NSIS 安装升级另验。按影响选择[桌面](docs/06-开发规范/桌面端/verification.md)和[服务端](docs/06-开发规范/服务端/verification.md)本地检查。GitHub Actions 已开启，按[触发范围](docs/06-开发规范/Git协作规范.md#检查边界)区分本地验证、未触发和线上结果。

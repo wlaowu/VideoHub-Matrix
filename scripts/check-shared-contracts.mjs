@@ -8,6 +8,14 @@ const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 
 const pairs = [
   [
+    'desktop/contracts/fixtures/workstation-v1.json',
+    'server/contracts/fixtures/workstation-v1.json',
+  ],
+  [
+    'desktop/contracts/fixtures/powertokens-v1.json',
+    'server/contracts/fixtures/powertokens-v1.json',
+  ],
+  [
     'desktop/contracts/fixtures/ai-text-formats-v1.json',
     'server/contracts/fixtures/ai-text-formats-v1.json',
   ],

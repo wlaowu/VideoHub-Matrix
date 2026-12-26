@@ -4,7 +4,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { MatrixStorageModule } from '../storage';
 
-type StationSession = { accountId: string; workstationId: string; sessionId: string };
+type StationSession = { organizationId: string; workstationId: string; sessionId: string };
 type Creator = { platform: string; creatorUid: string };
 type Tx = Prisma.TransactionClient;
 
@@ -23,62 +23,49 @@ function validCreator(key: Creator) {
   );
 }
 
-// All callers are server adapters. Account, card and device proofs are verified upstream.
-// No client-supplied name, hardware string or Web membership is a proof of identity.
-async function lockAccount(tx: Tx, accountId: string, operation: 'access' | 'logout' = 'access') {
-  if (!accountId) throw new ForbiddenException();
+// The adapter authenticates the operator and device. Never trust a display name.
+// Serialize registration, transfer and protected writes within the same matrix.
+async function lockOrganization(tx: Tx, organizationId: string) {
+  if (!organizationId) throw new ForbiddenException();
   const rows = await tx.$queryRaw<
     { id: string }[]
-  >`SELECT id FROM "MatrixCollectionAccount" WHERE id=${accountId} FOR UPDATE`;
+  >`SELECT id FROM "Organization" WHERE id=${organizationId} AND "deletedAt" IS NULL FOR UPDATE`;
   if (!rows.length) throw new ForbiddenException();
-  const account = await tx.matrixCollectionAccount.findFirst({
-    where: {
-      id: accountId,
-      organization: { deletedAt: null },
-      // An expired card must still allow the matching session to be cleared before renewal.
-      ...(operation === 'logout' ? {} : { expiresAt: { gt: new Date() } }),
-    },
-  });
-  if (!account) throw new ForbiddenException();
-  return account;
 }
 
 @Injectable()
 export class MatrixDevices {
   constructor(private readonly db: PrismaService) {}
 
-  activate(accountId: string, cardRef: string, identityRef: string) {
+  register(organizationId: string, identityRef: string) {
     return this.db.$transaction(async (tx) => {
-      const account = await lockAccount(tx, accountId);
-      if (!cardRef || !identityRef?.trim() || account.cardRef !== cardRef)
+      await lockOrganization(tx, organizationId);
+      if (typeof identityRef !== 'string' || !identityRef || identityRef.trim() !== identityRef)
         throw new ForbiddenException();
-      const key = { accountId, identityRef };
+      const key = { organizationId, identityRef };
       const existing = await tx.matrixWorkstation.findUnique({
-        where: { accountId_identityRef: key },
+        where: { organizationId_identityRef: key },
       });
-      if (!existing || existing.revokedAt) {
-        const used = await tx.matrixWorkstation.count({ where: { accountId, revokedAt: null } });
-        if (used >= account.capacity) throw new ConflictException('工作站名额已满');
-      }
+      if (existing?.disabledAt) throw new ForbiddenException();
       const sessionId = randomUUID();
       const station = await tx.matrixWorkstation.upsert({
-        where: { accountId_identityRef: key },
+        where: { organizationId_identityRef: key },
         create: { ...key, sessionId },
         update: { sessionId, revokedAt: null },
       });
-      return { accountId, workstationId: station.id, sessionId };
+      return { organizationId, workstationId: station.id, sessionId };
     });
   }
 
   async logout(session: StationSession) {
-    if (!session.accountId || !session.workstationId || !session.sessionId)
+    if (!session.organizationId || !session.workstationId || !session.sessionId)
       throw new ForbiddenException();
     await this.db.$transaction(async (tx) => {
-      await lockAccount(tx, session.accountId, 'logout');
+      await lockOrganization(tx, session.organizationId);
       await tx.matrixWorkstation.updateMany({
         where: {
           id: session.workstationId,
-          accountId: session.accountId,
+          organizationId: session.organizationId,
           sessionId: session.sessionId,
         },
         data: { sessionId: null },
@@ -86,35 +73,70 @@ export class MatrixDevices {
     });
   }
 
-  revoke(accountId: string, workstationId: string) {
+  revoke(organizationId: string, workstationId: string) {
+    return this.invalidate(organizationId, workstationId, 'unbind');
+  }
+
+  disable(organizationId: string, workstationId: string) {
+    return this.invalidate(organizationId, workstationId, 'disable');
+  }
+
+  // Clearing a block never restores a session or a released assignment.
+  enable(organizationId: string, workstationId: string) {
     return this.db.$transaction(async (tx) => {
-      await lockAccount(tx, accountId);
+      await lockOrganization(tx, organizationId);
+      if (!workstationId) throw new ForbiddenException();
+      const updated = await tx.matrixWorkstation.updateMany({
+        where: { id: workstationId, organizationId, disabledAt: { not: null } },
+        data: { disabledAt: null },
+      });
+      if (!updated.count) throw new ForbiddenException();
+    });
+  }
+
+  private invalidate(organizationId: string, workstationId: string, action: 'unbind' | 'disable') {
+    return this.db.$transaction(async (tx) => {
+      await lockOrganization(tx, organizationId);
       if (!workstationId) throw new ForbiddenException();
       const now = new Date();
       const updated = await tx.matrixWorkstation.updateMany({
-        where: { id: workstationId, accountId, revokedAt: null },
-        data: { sessionId: null, revokedAt: now },
+        where: {
+          id: workstationId,
+          organizationId,
+          disabledAt: null,
+          ...(action === 'unbind' ? { revokedAt: null } : {}),
+        },
+        data: {
+          sessionId: null,
+          revokedAt: now,
+          ...(action === 'disable' ? { disabledAt: now } : {}),
+        },
       });
       if (!updated.count) throw new ForbiddenException();
       await tx.matrixAssignment.updateMany({
-        where: { accountId, workstationId, releasedAt: null },
+        where: { organizationId, workstationId, releasedAt: null },
         data: { releasedAt: now },
       });
     });
   }
 
   // Transfers keep the creator record and replace only the current assignment.
-  assign(accountId: string, key: Creator, workstationId: string, expectedAssignmentId?: string) {
+  assign(
+    organizationId: string,
+    key: Creator,
+    workstationId: string,
+    expectedAssignmentId?: string,
+  ) {
     return this.db.$transaction(async (tx) => {
       if (!workstationId || !validCreator(key)) throw new ForbiddenException();
-      await lockAccount(tx, accountId);
+      await lockOrganization(tx, organizationId);
       const station = await tx.matrixWorkstation.findFirst({
-        where: { id: workstationId, accountId, revokedAt: null },
+        where: { id: workstationId, organizationId, revokedAt: null, disabledAt: null },
       });
       if (!station) throw new ForbiddenException();
-      const creator = { accountId, platform: key.platform, creatorUid: key.creatorUid };
+      const creator = { organizationId, platform: key.platform, creatorUid: key.creatorUid };
       const existing = await tx.matrixAssignment.findUnique({
-        where: { accountId_platform_creatorUid: creator },
+        where: { organizationId_platform_creatorUid: creator },
       });
       if (!existing) {
         if (expectedAssignmentId) throw new ConflictException();
@@ -138,16 +160,16 @@ export class MatrixDevices {
     write: (tx: Tx, creator: Creator) => Promise<T>,
   ) {
     return this.db.$transaction(async (tx) => {
-      await lockAccount(tx, session.accountId);
+      await lockOrganization(tx, session.organizationId);
       if (!assignmentId || !session.sessionId || !session.workstationId)
         throw new ForbiddenException();
       const creator = await tx.matrixAssignment.findFirst({
         where: {
-          accountId: session.accountId,
+          organizationId: session.organizationId,
           workstationId: session.workstationId,
           assignmentId,
           releasedAt: null,
-          workstation: { sessionId: session.sessionId, revokedAt: null },
+          workstation: { sessionId: session.sessionId, revokedAt: null, disabledAt: null },
         },
         select: { platform: true, creatorUid: true },
       });

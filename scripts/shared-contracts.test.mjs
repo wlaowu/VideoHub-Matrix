@@ -22,6 +22,8 @@ const names = [
   'source-cleanup-projection-v1',
   'source-cleanup-v2',
   'source-cleanup-v3',
+  'workstation-v1',
+  'powertokens-v1',
 ];
 
 function sandbox(t) {
@@ -50,7 +52,7 @@ function sandbox(t) {
   return { run, pairs, root };
 }
 
-test('each of the seven pairs rejects byte drift even for equivalent JSON', (t) => {
+test('each registered pair rejects byte drift even for equivalent JSON', (t) => {
   const { run, pairs } = sandbox(t);
   assert.equal(run().status, 0);
   for (const [i, [, file]] of pairs.entries()) {

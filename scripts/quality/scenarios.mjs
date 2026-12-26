@@ -104,24 +104,13 @@ function verifyRestoredIds(ids) {
 // the S3 service; counters and the receipt ledger replace unimplemented effects.
 export async function verifyScenarios(db, devices) {
   const ids = await prepareIds(db);
-  const account = await db.matrixCollectionAccount.create({
-    data: {
-      organization: { create: { name: 'T05 probe' } },
-      capacity: 2,
-      cardRef: 't05-card',
-      expiresAt: new Date(Date.now() + 3600000),
-    },
-  });
-  const activate = (id) => devices.activate(account.id, account.cardRef, id);
-  const old = await activate('old');
-  const next = await activate('next');
+  const org = await db.organization.create({ data: { name: 'T05 probe' } });
+  const register = (id) => devices.register(org.id, id);
+  const old = await register('old');
+  const next = await register('next');
   const author = { platform: 'douyin', creatorUid: '0001234567890123456789' };
-  const assignment = await devices.assign(account.id, author, old.workstationId);
-  const other = await devices.assign(
-    account.id,
-    { ...author, creatorUid: '009' },
-    old.workstationId,
-  );
+  const assignment = await devices.assign(org.id, author, old.workstationId);
+  const other = await devices.assign(org.id, { ...author, creatorUid: '009' }, old.workstationId);
   const gate = (actor, task, write) => devices.withAssignment(actor, task.assignmentId, write);
   await db.$executeRaw`CREATE TABLE probe_request (
     request_id text PRIMARY KEY, assignment_id text NOT NULL, work_id text NOT NULL, receipt text
@@ -131,12 +120,7 @@ export async function verifyScenarios(db, devices) {
     await tx.$executeRaw`INSERT INTO probe_request VALUES ('R17', ${assignment.assignmentId}, ${ids[0]}, NULL)`;
   });
 
-  const moved = await devices.assign(
-    account.id,
-    author,
-    next.workstationId,
-    assignment.assignmentId,
-  );
+  const moved = await devices.assign(org.id, author, next.workstationId, assignment.assignmentId);
   assert.notEqual(moved.assignmentId, assignment.assignmentId);
   const recovered = verifyRestoredIds(ids);
   assert.equal(recovered, ids[0]);
@@ -150,12 +134,9 @@ export async function verifyScenarios(db, devices) {
     await assert.rejects(perform(old, assignment, operation), { status: 403 });
   }
   await assert.rejects(perform(old, moved, 'use-new-assignment'), { status: 403 });
-  await assert.rejects(
-    devices.assign(account.id, author, old.workstationId, assignment.assignmentId),
-    {
-      status: 409,
-    },
-  );
+  await assert.rejects(devices.assign(org.id, author, old.workstationId, assignment.assignmentId), {
+    status: 409,
+  });
   assert.deepEqual(effects, []);
 
   // A trusted receipt can only complete the original probe record. No old-device
@@ -178,14 +159,14 @@ export async function verifyScenarios(db, devices) {
   ]);
   await perform(old, other, 'other-continued');
   await perform(next, moved, 'new-owner');
-  await devices.revoke(account.id, old.workstationId);
+  await devices.revoke(org.id, old.workstationId);
   await assert.rejects(perform(old, other, 'revoked'), { status: 403 });
-  const renewed = await activate('old');
+  const renewed = await register('old');
   await assert.rejects(perform(renewed, other, 'released'), { status: 403 });
   await assert.rejects(perform(renewed, assignment, 'transferred'), { status: 403 });
   await perform(next, moved, 'new-owner-still-valid');
   assert.deepEqual(effects, ['other-continued', 'new-owner', 'new-owner-still-valid']);
   console.log(
-    'PASS · T05 · stale writes blocked, original receipt deduplicated, other work preserved, revoke and reactivation verified',
+    'PASS · T05 · stale writes blocked, original receipt deduplicated, other work preserved, revoke and re-registration verified',
   );
 }

@@ -48,7 +48,7 @@ model Organization {
   webhooks            Webhooks[]
   oauthApp            OAuthApp[]
   oauthAuthorizations OAuthAuthorization[]
-  collectionAccount MatrixCollectionAccount?
+  workstations        MatrixWorkstation[]
 
   @@index([apiKey])
   @@index([streakSince])
@@ -2003,39 +2003,30 @@ model MatrixGrantRequest {
   @@index([expiresAt])
 }
 
-model MatrixCollectionAccount {
-  id             String              @id @default(uuid())
-  organizationId String              @unique
-  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  cardRef        String              @unique
-  capacity       Int                 @default(1)
-  expiresAt      DateTime
-  stations       MatrixWorkstation[]
-}
-
 model MatrixWorkstation {
   id             String             @id @default(uuid())
-  accountId      String
-  account        MatrixCollectionAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   identityRef    String
   sessionId      String?
   revokedAt      DateTime?
+  disabledAt     DateTime?
   assignments    MatrixAssignment[]
 
-  @@unique([accountId, identityRef])
-  @@unique([accountId, id])
-  @@index([accountId, revokedAt])
+  @@unique([organizationId, identityRef])
+  @@unique([organizationId, id])
+  @@index([organizationId, revokedAt])
 }
 
 model MatrixAssignment {
   id             String            @id @default(uuid())
-  accountId      String
+  organizationId String
   platform       String
   creatorUid     String
   workstationId  String
-  workstation    MatrixWorkstation @relation(fields: [accountId, workstationId], references: [accountId, id], onDelete: Restrict)
+  workstation    MatrixWorkstation @relation(fields: [organizationId, workstationId], references: [organizationId, id], onDelete: Restrict)
   assignmentId   String            @unique @default(uuid())
   releasedAt     DateTime?
 
-  @@unique([accountId, platform, creatorUid])
+  @@unique([organizationId, platform, creatorUid])
 }

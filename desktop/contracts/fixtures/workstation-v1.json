@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "organizationId": "matrix-a",
+  "identityRef": "verified-device-a",
+  "station": {
+    "workstationId": "station-a",
+    "sessionId": "session-2"
+  },
+  "assignment": {
+    "assignmentId": "assignment-7",
+    "platform": "douyin",
+    "creatorUid": "0012345678901234567890123456789"
+  },
+  "moved": {
+    "assignmentId": "assignment-8",
+    "workstationId": "station-b"
+  },
+  "errors": [
+    {
+      "status": 401,
+      "code": "SESSION_INVALID"
+    },
+    {
+      "status": 403,
+      "code": "STATION_DENIED"
+    },
+    {
+      "status": 409,
+      "code": "ASSIGNMENT_CHANGED"
+    },
+    {
+      "status": 503,
+      "code": "AUTH_UNAVAILABLE"
+    }
+  ]
+}

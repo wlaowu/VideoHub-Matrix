@@ -125,7 +125,7 @@ function AccessForms({ orgName, channels, reload }: Props) {
               创建运营账号
             </Button>
           </div>
-          <p>首次登录须改密。创建账号不会分配频道或占用工作站名额。</p>
+          <p>首次登录须改密。创建账号不会自动授予频道权限或分配采集任务。</p>
         </form>
         <div className="flex min-w-0 flex-col gap-2">
           <Select

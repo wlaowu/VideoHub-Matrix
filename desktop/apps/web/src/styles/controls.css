@@ -647,6 +647,7 @@ dialog .dialog-content :is(p, li, dd, code) {
     border: 1px solid CanvasText;
   }
   .ui-filter-button[aria-pressed='true'],
+  .ui-pagination [aria-current='page'],
   .ui-row-button[aria-current] {
     text-decoration: underline;
   }

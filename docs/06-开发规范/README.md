@@ -60,7 +60,7 @@ Linux x64 或 WSL 使用 Node.js 24.x（至少 24.18.0）。首次按[仓根说�
 | 新增模块、移动文件、改变导入或 Rust 依赖 | `npm run check:architecture`                                       | 实际装配、双向依赖、运行时加载、失败回滚                                                                                    |
 | 只改服务端                               | `npm run boundaries:check`                                         | `npm run test:server` 及[服务端按影响验证](服务端/verification.md)                                                          |
 | 只改桌面                                 | `npm run test:desktop`，涉及 Rust 时加 `npm run check:rust`        | [桌面验证](桌面端/verification.md)和[安全与恢复](桌面端/invariants.md)。原生能力在 Windows 运行 `npm.cmd run check:windows` |
-| 两端接口或夹具                           | `npm run check:contracts`                                          | 七组样例检查路径、UTF-8 JSON 和字节。独立解析、权限、版本冲突、回执重放另测                                                 |
+| 两端接口或夹具                           | `npm run check:contracts`                                          | 九组样例检查路径、UTF-8 JSON 和字节。独立解析、权限、版本冲突、回执重放另测                                                 |
 | Prisma 模型、配置模板、服务端工具        | `npm run check:data`                                               | Linux x64 安装服务端依赖后运行。模型迁移、真实数据库约束、凭据和服务连通性另验                                              |
 | 工作站文件、SQLite 或交付                | `npm run check:rust`                                               | 临时工作区模拟损坏或替换，按目标操作系统验证文件安全，云端结果另验                                                          |
 | 文档和工程配置                           | `npm run check:docs`，涉及工作区规则时加 `npm run check:workspace` | 链接能定位到当前实现，示例与实际命令一致                                                                                    |

@@ -1,6 +1,6 @@
 # VideoHub Matrix 3.0 架构演示
 
-[打开 20 页离线演示](index.html) · [PowerPoint 与演讲者备注](VideoHub-Matrix-3.0.pptx) · [带书签的 PDF](VideoHub-Matrix-3.0.pdf) · [可编辑 draw.io](源图/VideoHub-Matrix-3.0.drawio) · [37 页技术图册](../05-技术架构/index.html)
+[打开 20 页离线演示](index.html) · [PowerPoint 与演讲者备注](VideoHub-Matrix-3.0.pptx) · [带书签的 PDF](VideoHub-Matrix-3.0.pdf) · [可编辑 draw.io](源图/VideoHub-Matrix-3.0.drawio) · [38 页技术图册](../05-技术架构/index.html)
 
 **一部 60 集短剧，怎样只发布一次？** 用一部已获授权的示例剧 D17，跟到素材清单 M2、频道 A 的原发布单 R1，再查 YouTube 视频 Y1。每页讲一个决定，图中给出动作和条件，页脚留一个问题。四段讲稿解释依据和异常处理，涉及实现细节时可直达对应技术图。
 

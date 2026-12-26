@@ -1,6 +1,6 @@
 # VideoHub Matrix 3.0 技术架构全景
 
-**[打开 37 页技术图册](index.html)** · [可编辑 PPTX](VideoHub-Matrix-技术架构.pptx) · [投屏 PDF](VideoHub-Matrix-技术架构.pdf) · [编辑 draw.io 源图](图/VideoHub-Matrix-3.0.drawio) · [全文技术手册](技术手册.html) · [20 页架构演示](../03-架构演示/index.html) · [组件与版本清单](组件与版本清单.md) · [六阶段统一方案](../01-六阶段方案/VideoHub-六阶段统一方案.md)
+**[打开 38 页技术图册](index.html)** · [可编辑 PPTX](VideoHub-Matrix-技术架构.pptx) · [投屏 PDF](VideoHub-Matrix-技术架构.pdf) · [编辑 draw.io 源图](图/VideoHub-Matrix-3.0.drawio) · [全文技术手册](技术手册.html) · [20 页架构演示](../03-架构演示/index.html) · [组件与版本清单](组件与版本清单.md) · [六阶段统一方案](../01-六阶段方案/VideoHub-六阶段统一方案.md)
 
 ## 给技术团队讲解
 
@@ -21,6 +21,7 @@
 | 换人、抢片与漏投如何避免重复执行     | [23 换负责人后，旧回调能改动哪个频道](index.html#map-channel) → [24 频道轮转与并发占用](index.html#map-schedule) → [25 原单、事务事件与 Temporal](index.html#map-temporal)                                                                        |
 | 谁先传、从哪一字节继续、何时能清理   | [26 两个频道排队，谁先得到上传位置](index.html#map-queue) → [27 边缘分段传输与断点查询](index.html#map-transfer) → [28 最后一块超时后，什么时候允许再发](index.html#map-response) → [29 公开核验与清理时钟](index.html#map-publish)               |
 | 错过公开、处理失败和紧急暂停如何分流 | [30 16:00 恢复后，三笔错过的排期放哪里](index.html#map-slip) → [31 处理失败，原单和替补单怎么分开](index.html#map-failed) → [32 19:30 紧急暂停，还会在 20:00 公开吗](index.html#map-pause) → [33 发布异常、暂停与补位](index.html#map-exceptions) |
+| 工作站续期后怎样避免重复扣费         | [38 PowerTokens 工作站会话与逐笔核验](index.html#map-tokens) · [协议与异常](数据模型与跨端协议.md#powertokens-跨端协议-v1)                                                                                                                        |
 | 主机丢失后如何恢复和验收             | [34 遥测、告警与故障定位](index.html#map-ops) → [35 异机备份与隔离恢复](index.html#map-restore) → [36 三条交付路径与回退边界](index.html#map-build) → [37 评审结论与验证顺序](index.html#map-gates)                                               |
 
 ## 现有工程和试点边界

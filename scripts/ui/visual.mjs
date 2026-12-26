@@ -315,6 +315,17 @@ async function verify(browser, target, widths, themes, skin) {
         await document.fonts.ready;
       });
       await checkInitialState(page, target);
+      assert.equal(
+        await page.evaluate(() => matchMedia('(forced-colors: active)').matches),
+        theme === 'forced',
+        name + ' 浏览器强制配色状态不符',
+      );
+      if (theme === 'forced' && target === 'desktop') {
+        await expect(pager(page, 'standard').locator('[aria-current="page"]')).toHaveCSS(
+          'text-decoration-line',
+          'underline',
+        );
+      }
       if (theme !== 'forced') await audit(page, name);
       const appearance = await capture(page, name);
       assert.ok(

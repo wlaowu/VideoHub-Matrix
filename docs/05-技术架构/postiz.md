@@ -34,7 +34,7 @@
 
 **授权边界**　频道归矩阵所有。交接保留频道 ID、平台凭据、原排期和暂停标志。当前 Web 交接没有 Google 核验结果，原授权已失效则保持失效，其余标为待核验。服务内部按发起会话、请求、频道 ID、权限范围及版本核验，回调有效期暂定 10 分钟。授予、复核与设备操作均未开放 HTTP 入口。真实 Google OAuth、凭据加密与刷新适配、上传执行前的原单复核另行接入。
 
-**采集工作站**　[工作站服务](../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts)以已核验的采集账号、卡密引用和设备身份引用为前提，按账号加锁处理名额。退出保留名额，解绑只释放目标设备并挂起其旧分配。卡密到期后停止受保护操作，组织仍有效时允许清除本人匹配的会话。续期不会恢复已退出的会话，迟到的退出请求也不能清除新会话。转派保留博主记录，替换分配编号，受保护写入在同一事务中核对授权期限、设备会话与当前分配。尚未对接桌面凭据、签名或真实任务。
+**采集工作站**　[工作站服务](../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts)要求上游先核验矩阵权限和设备证明。按矩阵分别核对工作站身份、会话与分配。退出仅清除匹配会话，解绑释放目标设备的分配，禁用还须持续拒绝重新登记。转派保持博主记录，替换分配编号。受保护写入与核权在同一事务中执行。桌面凭据、设备证明和真实任务尚未接通。
 
 **历史日历兼容**　[只读查询](../../server/libraries/nestjs-libraries/src/database/prisma/posts/posts.read.repository.ts)把空、零或负间隔视为单次记录。日历按查询起止时刻筛选，包含两端。列表沿用状态、时间与频道过滤，分页与总数共用条件。两者均向前端返回空的重复间隔，数据库保留原值。正间隔只在日历内展开。此处理不创建新排期，也不授予重复发布资格。
 
@@ -50,7 +50,7 @@
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | [Web 日历](../../server/apps/frontend/src/components/launches/calendar.tsx)、[上传 UI](../../server/apps/frontend/src/components/media/new.uploader.tsx)                                                | 发布编辑、日历、筛选与 Uppy。上游界面视频上限为 1000 MiB                  | 管理员与运营共用一个管理台。频道、组、交接、当地日额度、任务异常、素材版本单独呈现。长成片从桌面直传私有桶      |
 | [NestJS 入口](../../server/apps/backend/src/main.ts)、[认证服务](../../server/apps/backend/src/services/auth/auth.service.ts)、[中间件](../../server/apps/backend/src/services/auth/auth.middleware.ts) | Cookie、会话、组织与权限入口、请求校验                                    | 收紧注册和组织创建分支。仅管理员建号，运营首次改密。管理写请求核实会话、Origin、CSRF 和当前权限，拒绝旧交接请求 |
-| [平台绑定](../../server/apps/backend/src/api/routes/integrations.controller.ts)、[Redis 适配](../../server/libraries/nestjs-libraries/src/redis/redis.service.ts)                                       | OAuth 状态与校验码临时绑定组织。未配置 REDIS_URL 时适配器可使用进程内模拟 | 绑定实际 YouTube 频道 ID，区分运营权限、Google 授权与工作站卡密。多实例必须使用真实共享状态，授权不明暂停新上传 |
+| [平台绑定](../../server/apps/backend/src/api/routes/integrations.controller.ts)、[Redis 适配](../../server/libraries/nestjs-libraries/src/redis/redis.service.ts)                                       | OAuth 状态与校验码临时绑定组织。未配置 REDIS_URL 时适配器可使用进程内模拟 | 绑定实际 YouTube 频道 ID，区分运营权限、Google 授权与工作站身份。多实例必须使用真实共享状态，授权不明暂停新上传 |
 | [排期仓储](../../server/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts)、[业务服务](../../server/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts)       | 组织帖子、草稿、发布与工作流启动                                          | 上游候选状态包含草稿。Matrix 以频道当地日期计额，草稿不占位。持久化和启动失败分别恢复，手动与批量走相同排期事务 |
 | [通知仓储](../../server/libraries/nestjs-libraries/src/database/prisma/notifications/notifications.repository.ts)                                                                                       | 组织通知与用户上次阅读时间                                                | 先按当前可见频道过滤再分页和计数。事件去重、每人逐条已读、交接后重算权限。通知失败只补通知                      |
 | [队列注册](../../server/libraries/nestjs-libraries/src/temporal/temporal.module.ts)、[发布工作流](../../server/apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts)                  | main 队列处理流程，各平台队列处理活动。工作流含定时等待                   | 改成提前入队、私密上传、定时回读、实际公开核验与延迟清理。自动化、邮件和其他提供方入口先清点再限定              |
@@ -85,5 +85,5 @@
 
 ## 后续开发边界
 
-- 从 [Web 入口](../../server/apps/frontend/)、[API](../../server/apps/backend/)、[任务编排](../../server/apps/orchestrator/) 进入对应应用。桌面 [七组契约夹具](../../server/contracts/fixtures/) 单独保留，字节一致只验证样例，桌面账号接口仍需实现与联调。
+- 从 [Web 入口](../../server/apps/frontend/)、[API](../../server/apps/backend/)、[任务编排](../../server/apps/orchestrator/) 进入对应应用。桌面 [九组契约夹具](../../server/contracts/fixtures/) 单独保留，字节一致只验证样例，桌面账号接口仍需实现与联调。
 - 沿用六阶段业务方案。真实 Google 频道授权、共享片库、排期规则、R2 和 Workers 发布与回执核验属于后续改造。当前接入验证不使用真实频道、付费服务或生产配置。

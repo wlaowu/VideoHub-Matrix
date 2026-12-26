@@ -24,7 +24,10 @@
       ]
     ],
     "section": "全局与部署",
-    "topics": ["case", "system"],
+    "topics": [
+      "case",
+      "system"
+    ],
     "check": "工作站断网、两人同时排期、平台回包丢失时，哪一份记录能决定下一步？"
   },
   {
@@ -46,17 +49,24 @@
         "交付边界",
         "成片与封面直达私有 R2。标题与简介进入业务库。缺一项只补该项。匹配回执签发后，工作站可以离线。"
       ],
-      ["云端继续", "已入库的剧经许可、归属与时段检查后才排期。上传成功和实际公开有独立证据。"]
+      [
+        "云端继续",
+        "已入库的剧经许可、归属与时段检查后才排期。上传成功和实际公开有独立证据。"
+      ]
     ],
     "section": "全局与部署",
-    "topics": ["flow", "localflow", "cloudflow"],
+    "topics": [
+      "flow",
+      "localflow",
+      "cloudflow"
+    ],
     "check": "如果成片已经存入 R2，但标题与审核版本不一致，能否删除本地文件？"
   },
   {
     "id": "topology",
     "title": "三条路径，谁发指令、谁传视频、谁确认结果？",
     "stage": "目标拓扑 · 尚未部署",
-    "lead": "工作站原生运行，Linux 单机试点建议使用 Docker Compose。公网仅开放受控 HTTPS，内部端口按角色隔离。",
+    "lead": "Windows 工作站直连 PowerTokens 与 R2。Linux 单机建议用 Docker Compose，公网仅开放受控 HTTPS。",
     "guide": "overview",
     "notes": [
       [
@@ -77,7 +87,11 @@
       ]
     ],
     "section": "全局与部署",
-    "topics": ["system", "network", "auth"],
+    "topics": [
+      "system",
+      "network",
+      "auth"
+    ],
     "check": "若 Windows 在入库后离线，哪段传输仍能继续？哪一层需要长期保存发布状态？"
   },
   {
@@ -105,7 +119,10 @@
       ]
     ],
     "section": "应用与数据",
-    "topics": ["windows", "ipc"],
+    "topics": [
+      "windows",
+      "ipc"
+    ],
     "check": "模拟任务暂停后重启，应该自动继续吗？旧窗口持有的实例号还能否写入？"
   },
   {
@@ -133,7 +150,11 @@
       ]
     ],
     "section": "应用与数据",
-    "topics": ["postiz", "auth", "channel"],
+    "topics": [
+      "postiz",
+      "auth",
+      "channel"
+    ],
     "check": "负责人交接后，旧页面和此前发起的 Google 授权回调还能覆盖当前频道吗？"
   },
   {
@@ -161,7 +182,10 @@
       ]
     ],
     "section": "应用与数据",
-    "topics": ["stores", "schema"],
+    "topics": [
+      "stores",
+      "schema"
+    ],
     "check": "若工作流列表查不到 R1，或者 Redis 中没有授权键，能否认定这部剧从未上传？"
   },
   {
@@ -189,19 +213,22 @@
       ]
     ],
     "section": "应用与数据",
-    "topics": ["temporal", "creative"],
+    "topics": [
+      "temporal",
+      "creative"
+    ],
     "check": "若原单已提交、工作流已启动，唯独确认消息丢失，恢复后应补什么？"
   },
   {
     "id": "source",
     "title": "两台工作站发现同一博主，谁可以付费？",
     "stage": "阶段 01 · 采集",
-    "lead": "同一矩阵按平台和 UID 合并博主。手工触发、定时和重复发现共用当前轮次，平台长 ID 按原文传递。",
+    "lead": "工作站按矩阵和设备证明登记。转派更新分配编号，禁用后不能重新登记。平台长 ID 按原文传递。",
     "guide": "media",
     "notes": [
       [
         "合并发现",
-        "关键词、指定博主、同类推荐和热榜保留各自来源。只浏览不领取。服务端原子地检查已有归属、活动轮次和执行者。"
+        "关键词、指定博主、同类推荐和热榜保留各自来源。只浏览不领取。服务端原子地检查已有归属、活动轮次和执行者。同机登记复用身份，管理员禁用后阻止重登。"
       ],
       [
         "费用原单",
@@ -217,7 +244,11 @@
       ]
     ],
     "section": "采集与制作",
-    "topics": ["source", "assignment", "cursor"],
+    "topics": [
+      "source",
+      "assignment",
+      "cursor"
+    ],
     "check": "A7 的付费结果在转派给 A8 后才返回。能否再付一次费用，或者让 A7 继续清理？"
   },
   {
@@ -245,7 +276,11 @@
       ]
     ],
     "section": "采集与制作",
-    "topics": ["group", "timer", "localflow"],
+    "topics": [
+      "group",
+      "timer",
+      "localflow"
+    ],
     "check": "如果末集发布已经满 15 天，但第 3 集仍有歧义，能否直接合成并宣称全集？"
   },
   {
@@ -273,19 +308,22 @@
       ]
     ],
     "section": "采集与制作",
-    "topics": ["media", "group"],
+    "topics": [
+      "media",
+      "group"
+    ],
     "check": "调换第 2、3 集后总时长和包数都不变，怎样检出错误顺序？"
   },
   {
     "id": "creative",
     "title": "重做一张封面，会不会重复生成文案？",
     "stage": "阶段 03 · 费用推演",
-    "lead": "无匹配中文频道时，文案和生图均为零调用。候选只决定字形与受众，不预占频道。",
+    "lead": "无中文候选时零调用。工作站直连 PowerTokens，复用 24 小时令牌，费用按原单核验。",
     "guide": "media",
     "notes": [
       [
-        "前置条件",
-        "复核授权、题材和字形。剧情证据不够时才按授权取前中后小图。结局在文案请求中一并判断，不确定时只描述已有剧情。"
+        "工作站直连",
+        "频道匹配后登记原单并预留费用。工作站凭 24 小时令牌直连 PowerTokens，到期前自动续期。每笔向 Matrix 核验，续期不重置次数。"
       ],
       [
         "分开计数",
@@ -301,7 +339,11 @@
       ]
     ],
     "section": "采集与制作",
-    "topics": ["creative", "bill"],
+    "topics": [
+      "creative",
+      "bill",
+      "tokens"
+    ],
     "check": "P2 已经执行，响应却丢失。换一台工作站后，如何避免重复付费？"
   },
   {
@@ -329,7 +371,10 @@
       ]
     ],
     "section": "交付与排期",
-    "topics": ["receipt", "cloudflow"],
+    "topics": [
+      "receipt",
+      "cloudflow"
+    ],
     "check": "合并分片后掉线，重连发现对象已存在。怎样证明传的是本次成片，而且服务端已确认入库？"
   },
   {
@@ -357,7 +402,11 @@
       ]
     ],
     "section": "交付与排期",
-    "topics": ["race", "receipt", "timer"],
+    "topics": [
+      "race",
+      "receipt",
+      "timer"
+    ],
     "check": "如果 M2 的回执在 V3 文件出现后才到达，哪些文件仍归 M2？"
   },
   {
@@ -375,14 +424,20 @@
         "顺序轮转",
         "从 A 开始每轮每个合格频道只取一部。数字代表新剧的入库顺序，时间相同时按稳定剧 ID 升序。"
       ],
-      ["记录位置", "A 取走第十部后为 4、3、3。保存轮转位置，下次从 B 开始检查。缺额不累计到次日。"],
+      [
+        "记录位置",
+        "A 取走第十部后为 4、3、3。保存轮转位置，下次从 B 开始检查。缺额不累计到次日。"
+      ],
       [
         "并发冲突",
         "手动、自动和批量共用一个事务入口。按矩阵和稳定剧锁定唯一归属，同时预留许可、时段与原发布单。失败方不扣次数，另选一部。"
       ]
     ],
     "section": "交付与排期",
-    "topics": ["schedule", "channel"],
+    "topics": [
+      "schedule",
+      "channel"
+    ],
     "check": "手动排期与批量任务同时选中 D17，如何保证只有一个频道占用，另一方不扣许可次数？"
   },
   {
@@ -410,7 +465,11 @@
       ]
     ],
     "section": "发布与恢复",
-    "topics": ["queue", "transfer", "response"],
+    "topics": [
+      "queue",
+      "transfer",
+      "response"
+    ],
     "check": "分块为 16 MiB，第二块发送超时。平台只确认收到 21 MiB，下一次从哪个字节继续？"
   },
   {
@@ -438,7 +497,11 @@
       ]
     ],
     "section": "发布与恢复",
-    "topics": ["publish", "response", "slip"],
+    "topics": [
+      "publish",
+      "response",
+      "slip"
+    ],
     "check": "若 20:00 查到视频仍为私密，应该沿用原定时、顺延原单，还是继续核对？"
   },
   {
@@ -466,7 +529,12 @@
       ]
     ],
     "section": "发布与恢复",
-    "topics": ["failed", "pause", "exceptions", "response"],
+    "topics": [
+      "failed",
+      "pause",
+      "exceptions",
+      "response"
+    ],
     "check": "19:30 紧急暂停后，平台迟到一条定时成功回执。值班人员能否承诺视频不会在 20:00 公开？"
   },
   {
@@ -494,7 +562,11 @@
       ]
     ],
     "section": "运维与验收",
-    "topics": ["ops", "restore", "publish"],
+    "topics": [
+      "ops",
+      "restore",
+      "publish"
+    ],
     "check": "如果工作流历史显示待上传，YouTube 却已有 Y1，谁负责核对？哪些任务必须继续隔离？"
   },
   {
@@ -506,7 +578,7 @@
     "notes": [
       [
         "共同基线",
-        "记录源码版本、锁文件、依赖与构建环境。七组共享夹具逐字节比较。工程检查通过后仍需对业务契约验证成功与失败分支。"
+        "记录源码版本、锁文件、依赖与构建环境。九组共享夹具逐字节比较。工程检查通过后仍需对业务契约验证成功与失败分支。"
       ],
       [
         "桌面端",
@@ -522,7 +594,11 @@
       ]
     ],
     "section": "运维与验收",
-    "topics": ["build", "network", "restore"],
+    "topics": [
+      "build",
+      "network",
+      "restore"
+    ],
     "check": "上一版服务能否读取新表结构并继续执行旧工作流？如果不能，怎样避免重复上传？"
   },
   {
@@ -550,7 +626,11 @@
       ]
     ],
     "section": "运维与验收",
-    "topics": ["gates", "case", "build"],
+    "topics": [
+      "gates",
+      "case",
+      "build"
+    ],
     "check": "模拟中连续丢失两次回执，系统能否证明没有重复扣费、误删素材或重复上传？"
   }
 ]

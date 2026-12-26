@@ -137,14 +137,6 @@ try {
   const channels = app.get(MatrixChannels);
   const org = await db.organization.create({ data: { name: '演示矩阵' } });
   const other = await db.organization.create({ data: { name: '另一矩阵' } });
-  const account = await db.matrixCollectionAccount.create({
-    data: {
-      organizationId: org.id,
-      cardRef: 'fixture-card-ref',
-      expiresAt: new Date(Date.now() + 3600000),
-      capacity: 2,
-    },
-  });
   const initial = secret(),
     replacement = secret();
   const seed = async (email, role, organizationId = org.id) =>
@@ -444,31 +436,45 @@ try {
   }
   assert.deepEqual(listed, ['before', 'zero', 'single', 'negative', 'after']);
   console.log('PASS · 日历按权限和范围展开周期，非正间隔只展示原定时刻，列表总数与分页一致');
-  const activate = (identity) => devices.activate(account.id, account.cardRef, identity);
-  await assert.rejects(devices.activate(account.id, 'wrong', 'A'), { status: 403 });
-  const first = await activate('A');
-  await assert.rejects(devices.revoke(account.id, undefined), { status: 403 });
-  await assert.rejects(devices.logout({ accountId: account.id }), { status: 403 });
-  const race = await Promise.allSettled([activate('B'), activate('C')]);
-  assert.equal(race.filter((r) => r.status === 'fulfilled').length, 1);
-  assert.equal(race.find((r) => r.status === 'rejected').reason.status, 409);
-  const second = race.find((r) => r.status === 'fulfilled').value;
-  const retry = await activate('A');
-  assert.equal(retry.workstationId, first.workstationId);
-  assert.equal(await db.matrixWorkstation.count(), 2);
+  // Only trusted adapters can supply a verified organization and identity.
+  const register = (identity) => devices.register(org.id, identity);
+  for (const invalid of [undefined, '', '  ', ' A ', 1]) {
+    await assert.rejects(register(invalid), { status: 403 });
+  }
+  await assert.rejects(devices.register('missing', 'A'), { status: 403 });
+  const first = await register('A');
+  await assert.rejects(devices.revoke(org.id, undefined), { status: 403 });
+  await assert.rejects(devices.logout({ organizationId: org.id }), { status: 403 });
+  const race = await Promise.allSettled([register('B'), register('C')]);
+  assert.equal(race.filter((r) => r.status === 'fulfilled').length, 2, '不同工作站可并发登记');
+  const second = race[0].value;
+  assert.notEqual(second.workstationId, race[1].value.workstationId);
+  const parallel = await Promise.all([register('A'), register('A')]);
+  assert.ok(parallel.every((s) => s.workstationId === first.workstationId));
+  const row = await db.matrixWorkstation.findUniqueOrThrow({ where: { id: first.workstationId } });
+  const retry = parallel.find((s) => s.sessionId === row.sessionId);
+  const stale = parallel.find((s) => s.sessionId !== row.sessionId);
+  assert.ok(retry && stale);
+  assert.equal(await db.matrixWorkstation.count({ where: { organizationId: org.id } }), 3);
+  const remote = await devices.register(other.id, 'A');
+  assert.notEqual(remote.workstationId, first.workstationId);
+  await assert.rejects(devices.disable(other.id, first.workstationId), { status: 403 });
   const key = { platform: 'douyin', creatorUid: '0012345678901234567890123456789' };
   const countBefore = await db.matrixAssignment.count();
   for (const creatorUid of [9007199254740992, '7.1234567890123E+18', '123e18', ' 0123 ']) {
-    await assert.rejects(devices.assign(account.id, { ...key, creatorUid }, first.workstationId), {
+    await assert.rejects(devices.assign(org.id, { ...key, creatorUid }, first.workstationId), {
       status: 403,
     });
   }
   assert.equal(await db.matrixAssignment.count(), countBefore);
   const assign = (station, previous) =>
-    devices.assign(account.id, key, station.workstationId, previous);
+    devices.assign(org.id, key, station.workstationId, previous);
+  await assert.rejects(assign(remote), { status: 403 });
   const original = await assign(first);
   const check = (session, task) =>
     devices.withAssignment(session, task.assignmentId, async (_, creator) => creator);
+  await assert.rejects(check(remote, original), { status: 403 });
+  await assert.rejects(check(stale, original), { status: 403 });
   await assert.rejects(check(first, original), { status: 403 });
   assert.deepEqual(await check(retry, original), key);
   const moved = await assign(second, original.assignmentId);
@@ -477,49 +483,53 @@ try {
   await assert.rejects(check(retry, original), { status: 403 });
   await assert.rejects(assign(retry, original.assignmentId), { status: 409 });
   await devices.logout(retry);
-  await assert.rejects(activate('D'), { status: 409 });
-  const again = await activate('A');
-  const pending = await devices.assign(
-    account.id,
-    { ...key, creatorUid: '009' },
-    again.workstationId,
-  );
-  await devices.revoke(account.id, first.workstationId);
+  await assert.rejects(check(retry, original), { status: 403 });
+  const again = await register('A');
+  const pending = await devices.assign(org.id, { ...key, creatorUid: '009' }, again.workstationId);
+  await devices.revoke(org.id, first.workstationId);
   await assert.rejects(check(again, pending), { status: 403 });
-  const back = await activate('A');
+  const back = await register('A');
   await assert.rejects(check(back, pending), { status: 403 });
   assert.deepEqual(await check(second, moved), key);
   const retainedCreator = { ...key, creatorUid: '010' };
-  const backTask = await devices.assign(account.id, retainedCreator, back.workstationId);
+  const backTask = await devices.assign(org.id, retainedCreator, back.workstationId);
   assert.deepEqual(await check(back, backTask), retainedCreator);
-  await db.matrixCollectionAccount.update({
-    where: { id: account.id },
-    data: { expiresAt: new Date(0) },
-  });
-  await assert.rejects(check(second, moved), { status: 403 });
-  await assert.rejects(activate('A'), { status: 403 });
-  console.log('PASS · 最后名额并发、同机复用、转派、解绑、到期、长 UID');
-  await assert.rejects(assign(back, moved.assignmentId), { status: 403 });
-  await assert.rejects(devices.revoke(account.id, second.workstationId), { status: 403 });
   await devices.logout(back);
   await devices.logout(back);
-  await assert.rejects(check(second, moved), { status: 403 });
-  await db.matrixCollectionAccount.update({
-    where: { id: account.id },
-    data: { expiresAt: new Date(Date.now() + 3600000) },
-  });
   await assert.rejects(check(back, backTask), { status: 403 });
-  await assert.rejects(activate('D'), { status: 409 });
-  assert.deepEqual(await check(second, moved), key);
-  const signedIn = await activate('A');
+  const signedIn = await register('A');
   assert.equal(signedIn.workstationId, back.workstationId);
   await devices.logout(back);
   assert.deepEqual(await check(signedIn, backTask), retainedCreator);
   await db.organization.update({ where: { id: org.id }, data: { deletedAt: new Date() } });
   await assert.rejects(devices.logout(signedIn), { status: 403 });
+  await assert.rejects(register('A'), { status: 403 });
+  await assert.rejects(check(second, moved), { status: 403 });
+  await assert.rejects(assign(signedIn, moved.assignmentId), { status: 403 });
+  await assert.rejects(devices.revoke(org.id, second.workstationId), { status: 403 });
   await db.organization.update({ where: { id: org.id }, data: { deletedAt: null } });
   assert.deepEqual(await check(signedIn, backTask), retainedCreator);
-  console.log('PASS · 卡密到期仍能退出，续期保留名额与归属，旧会话和迟到退出均不影响新会话');
+  await devices.disable(org.id, signedIn.workstationId);
+  await assert.rejects(register('A'), { status: 403 });
+  await assert.rejects(check(signedIn, backTask), { status: 403 });
+  await assert.rejects(assign(signedIn, moved.assignmentId), { status: 403 });
+  await assert.rejects(devices.enable(other.id, signedIn.workstationId), { status: 403 });
+  await assert.rejects(devices.revoke(org.id, signedIn.workstationId), { status: 403 });
+  await assert.rejects(register('A'), { status: 403 });
+  assert.deepEqual(await check(second, moved), key);
+  await devices.enable(org.id, signedIn.workstationId);
+  await assert.rejects(check(signedIn, backTask), { status: 403 });
+  await assert.rejects(assign(signedIn, moved.assignmentId), { status: 403 });
+  const restored = await register('A');
+  assert.equal(restored.workstationId, signedIn.workstationId);
+  await assert.rejects(check(restored, backTask), { status: 403 });
+  await devices.revoke(org.id, restored.workstationId);
+  await devices.disable(org.id, restored.workstationId);
+  await assert.rejects(register('A'), { status: 403 });
+  assert.deepEqual(await check(second, moved), key);
+  console.log(
+    'PASS · T01/T05 并发登记、矩阵隔离、转派、解绑、持续禁用与重新验证、迟到退出、长 UID',
+  );
   if (process.argv.includes('--scenarios')) {
     const { verifyScenarios } = await import('../../scripts/quality/scenarios.mjs');
     await verifyScenarios(db, devices);

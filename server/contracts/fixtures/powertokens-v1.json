@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "grant": {
+    "workstationId": "station-a",
+    "issuedAt": "2026-12-26T00:00:00Z",
+    "expiresAt": "2026-12-27T00:00:00Z",
+    "generation": 1
+  },
+  "renewed": {
+    "issuedAt": "2026-12-26T23:30:00Z",
+    "expiresAt": "2026-12-27T23:30:00Z",
+    "generation": 2
+  },
+  "order": {
+    "orderId": "order-9",
+    "assignmentId": "assignment-7",
+    "revision": "v2",
+    "operation": "cover",
+    "model": "fixture-image",
+    "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "maxMicroCny": "50000"
+  },
+  "verify": {
+    "orderId": "order-9",
+    "relayRequestId": "relay-31",
+    "model": "fixture-image",
+    "operation": "cover",
+    "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "maxMicroCny": "50000"
+  },
+  "decision": {
+    "orderId": "order-9",
+    "relayRequestId": "relay-31",
+    "decision": "ALLOW_ONCE"
+  },
+  "receipt": {
+    "orderId": "order-9",
+    "relayRequestId": "relay-31",
+    "execution": "SUCCEEDED",
+    "billing": "CHARGED",
+    "actualMicroCny": "35000",
+    "resultDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "recoverable": false
+  },
+  "cases": [
+    {
+      "when": "same order after renewal",
+      "decision": "LOOKUP_ONLY"
+    },
+    {
+      "when": "changed input",
+      "status": 409,
+      "code": "ORDER_CONFLICT"
+    },
+    {
+      "when": "expired model token",
+      "status": 401,
+      "code": "TOKEN_EXPIRED"
+    },
+    {
+      "when": "transferred assignment",
+      "status": 409,
+      "code": "ASSIGNMENT_CHANGED"
+    },
+    {
+      "when": "disabled device",
+      "status": 403,
+      "code": "STATION_DENIED"
+    },
+    {
+      "when": "insufficient budget",
+      "status": 403,
+      "code": "BUDGET_DENIED"
+    },
+    {
+      "when": "verification timeout",
+      "status": 503,
+      "code": "AUTH_UNAVAILABLE",
+      "decision": "LOOKUP_ONLY"
+    }
+  ]
+}
