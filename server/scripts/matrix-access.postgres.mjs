@@ -10,8 +10,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const require = createRequire(import.meta.url);
+const fixture = require('../contracts/fixtures/workstation-v1.json');
 const root = fileURLToPath(new URL('../', import.meta.url));
 const secret = () => randomBytes(24).toString('hex');
 const listen = createServer().listen(0, '127.0.0.1');
@@ -442,24 +444,27 @@ try {
     await assert.rejects(register(invalid), { status: 403 });
   }
   await assert.rejects(devices.register('missing', 'A'), { status: 403 });
-  const first = await register('A');
+  assert.equal(fixture.version, 1);
+  const registerA = () => register(fixture.identityRef);
+  const first = await registerA();
   await assert.rejects(devices.revoke(org.id, undefined), { status: 403 });
   await assert.rejects(devices.logout({ organizationId: org.id }), { status: 403 });
   const race = await Promise.allSettled([register('B'), register('C')]);
   assert.equal(race.filter((r) => r.status === 'fulfilled').length, 2, '不同工作站可并发登记');
   const second = race[0].value;
   assert.notEqual(second.workstationId, race[1].value.workstationId);
-  const parallel = await Promise.all([register('A'), register('A')]);
+  const parallel = await Promise.all([registerA(), registerA()]);
   assert.ok(parallel.every((s) => s.workstationId === first.workstationId));
   const row = await db.matrixWorkstation.findUniqueOrThrow({ where: { id: first.workstationId } });
   const retry = parallel.find((s) => s.sessionId === row.sessionId);
   const stale = parallel.find((s) => s.sessionId !== row.sessionId);
   assert.ok(retry && stale);
   assert.equal(await db.matrixWorkstation.count({ where: { organizationId: org.id } }), 3);
-  const remote = await devices.register(other.id, 'A');
+  const remote = await devices.register(other.id, fixture.identityRef);
   assert.notEqual(remote.workstationId, first.workstationId);
   await assert.rejects(devices.disable(other.id, first.workstationId), { status: 403 });
-  const key = { platform: 'douyin', creatorUid: '0012345678901234567890123456789' };
+  const { platform, creatorUid } = fixture.assignment;
+  const key = { platform, creatorUid };
   const countBefore = await db.matrixAssignment.count();
   for (const creatorUid of [9007199254740992, '7.1234567890123E+18', '123e18', ' 0123 ']) {
     await assert.rejects(devices.assign(org.id, { ...key, creatorUid }, first.workstationId), {
@@ -471,64 +476,127 @@ try {
     devices.assign(org.id, key, station.workstationId, previous);
   await assert.rejects(assign(remote), { status: 403 });
   const original = await assign(first);
+  const read = (session, task) => devices.readAssignment(session, task.assignmentId);
+  const deny = async (session, task, status) => {
+    await assert.rejects(read(session, task), {
+      status,
+      response: fixture.errors.find((error) => error.status === status),
+    });
+    // Preserve the existing write API's uniform 403 and prove the callback never ran.
+    let called = false;
+    await assert.rejects(
+      devices.withAssignment(session, task.assignmentId, async () => {
+        called = true;
+      }),
+      { status: 403 },
+    );
+    assert.equal(called, false);
+  };
+  const expected = { assignmentId: original.assignmentId, ...key };
+  assert.deepEqual(await read(retry, original), expected);
+  assert.deepEqual(await read(retry, original), expected);
   const check = (session, task) =>
     devices.withAssignment(session, task.assignmentId, async (_, creator) => creator);
-  await assert.rejects(check(remote, original), { status: 403 });
-  await assert.rejects(check(stale, original), { status: 403 });
-  await assert.rejects(check(first, original), { status: 403 });
+  await deny({ organizationId: org.id }, original, 403);
+  await deny({ ...retry, organizationId: other.id }, original, 403);
+  await deny({ ...retry, workstationId: remote.workstationId }, original, 403);
+  await deny({ ...retry, sessionId: undefined }, original, 401);
+  await deny(remote, original, 409);
+  await deny(second, original, 409);
+  await deny(retry, { assignmentId: 'unknown' }, 409);
+  await deny(retry, { assignmentId: undefined }, 409);
+  await deny(retry, { assignmentId: { equals: original.assignmentId } }, 409);
+  await deny({ ...retry, sessionId: { not: null } }, original, 401);
+  await deny(stale, original, 401);
+  await deny(first, original, 401);
+  const afterRead = await db.matrixWorkstation.findUniqueOrThrow({
+    where: { id: retry.workstationId },
+  });
+  assert.ok(isDeepStrictEqual(afterRead, row), '复核和拒绝均不改变工作站或会话');
+  assert.deepEqual(
+    await db.matrixAssignment.findUniqueOrThrow({ where: { id: original.id } }),
+    original,
+  );
   assert.deepEqual(await check(retry, original), key);
+  const otherCreator = { ...key, creatorUid: '008' };
+  const unaffected = await devices.assign(org.id, otherCreator, retry.workstationId);
   const moved = await assign(second, original.assignmentId);
   assert.equal(original.id, moved.id);
   assert.notEqual(original.assignmentId, moved.assignmentId);
-  await assert.rejects(check(retry, original), { status: 403 });
+  await deny(retry, original, 409);
+  await deny(retry, moved, 409);
+  assert.deepEqual(await check(retry, unaffected), otherCreator);
+  assert.deepEqual(await read(second, moved), { assignmentId: moved.assignmentId, ...key });
   await assert.rejects(assign(retry, original.assignmentId), { status: 409 });
   await devices.logout(retry);
-  await assert.rejects(check(retry, original), { status: 403 });
-  const again = await register('A');
+  await deny(retry, original, 401);
+  const again = await registerA();
   const pending = await devices.assign(org.id, { ...key, creatorUid: '009' }, again.workstationId);
+  assert.deepEqual(await read(again, pending), {
+    assignmentId: pending.assignmentId,
+    ...key,
+    creatorUid: '009',
+  });
   await devices.revoke(org.id, first.workstationId);
-  await assert.rejects(check(again, pending), { status: 403 });
-  const back = await register('A');
-  await assert.rejects(check(back, pending), { status: 403 });
+  await deny(again, pending, 403);
+  const back = await registerA();
+  await deny(back, pending, 409);
   assert.deepEqual(await check(second, moved), key);
   const retainedCreator = { ...key, creatorUid: '010' };
   const backTask = await devices.assign(org.id, retainedCreator, back.workstationId);
   assert.deepEqual(await check(back, backTask), retainedCreator);
   await devices.logout(back);
   await devices.logout(back);
-  await assert.rejects(check(back, backTask), { status: 403 });
-  const signedIn = await register('A');
+  await deny(back, backTask, 401);
+  const signedIn = await registerA();
   assert.equal(signedIn.workstationId, back.workstationId);
   await devices.logout(back);
   assert.deepEqual(await check(signedIn, backTask), retainedCreator);
   await db.organization.update({ where: { id: org.id }, data: { deletedAt: new Date() } });
   await assert.rejects(devices.logout(signedIn), { status: 403 });
-  await assert.rejects(register('A'), { status: 403 });
-  await assert.rejects(check(second, moved), { status: 403 });
+  await assert.rejects(registerA(), { status: 403 });
+  await deny(second, moved, 403);
   await assert.rejects(assign(signedIn, moved.assignmentId), { status: 403 });
   await assert.rejects(devices.revoke(org.id, second.workstationId), { status: 403 });
   await db.organization.update({ where: { id: org.id }, data: { deletedAt: null } });
   assert.deepEqual(await check(signedIn, backTask), retainedCreator);
+  assert.deepEqual(await read(signedIn, backTask), {
+    assignmentId: backTask.assignmentId,
+    ...retainedCreator,
+  });
   await devices.disable(org.id, signedIn.workstationId);
-  await assert.rejects(register('A'), { status: 403 });
-  await assert.rejects(check(signedIn, backTask), { status: 403 });
+  await assert.rejects(registerA(), { status: 403 });
+  await deny(signedIn, backTask, 403);
   await assert.rejects(assign(signedIn, moved.assignmentId), { status: 403 });
   await assert.rejects(devices.enable(other.id, signedIn.workstationId), { status: 403 });
   await assert.rejects(devices.revoke(org.id, signedIn.workstationId), { status: 403 });
-  await assert.rejects(register('A'), { status: 403 });
+  await assert.rejects(registerA(), { status: 403 });
   assert.deepEqual(await check(second, moved), key);
   await devices.enable(org.id, signedIn.workstationId);
-  await assert.rejects(check(signedIn, backTask), { status: 403 });
+  await deny(signedIn, backTask, 403);
   await assert.rejects(assign(signedIn, moved.assignmentId), { status: 403 });
-  const restored = await register('A');
+  const restored = await registerA();
   assert.equal(restored.workstationId, signedIn.workstationId);
-  await assert.rejects(check(restored, backTask), { status: 403 });
+  await deny(restored, backTask, 409);
+  const renewedTask = await devices.assign(
+    org.id,
+    retainedCreator,
+    restored.workstationId,
+    backTask.assignmentId,
+  );
+  assert.notEqual(renewedTask.assignmentId, backTask.assignmentId);
+  await deny(restored, backTask, 409);
+  assert.deepEqual(await read(restored, renewedTask), {
+    assignmentId: renewedTask.assignmentId,
+    ...retainedCreator,
+  });
+  assert.deepEqual(await check(restored, renewedTask), retainedCreator);
   await devices.revoke(org.id, restored.workstationId);
   await devices.disable(org.id, restored.workstationId);
-  await assert.rejects(register('A'), { status: 403 });
+  await assert.rejects(registerA(), { status: 403 });
   assert.deepEqual(await check(second, moved), key);
   console.log(
-    'PASS · T01/T05 并发登记、矩阵隔离、转派、解绑、持续禁用与重新验证、迟到退出、长 UID',
+    'PASS · T01/T04/T05/T45 分项 · 并发登记、矩阵隔离、长 UID 重读、转派、解绑、持续禁用、退出与重新验证',
   );
   if (process.argv.includes('--scenarios')) {
     const { verifyScenarios } = await import('../../scripts/quality/scenarios.mjs');
