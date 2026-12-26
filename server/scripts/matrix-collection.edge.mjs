@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { test, after } from 'node:test';
 import { api, database, domain, prisma, schema, wire } from './matrix-collection.fixture.mjs';
 
-await database();
+const { redis } = await database();
 prisma('db', 'push', '--skip-generate', '--schema', schema);
 const { app, db, call, devices } = await api();
 after(() => app.close());
@@ -550,4 +550,59 @@ test('V5 不透明字符串中的 U+0000 经 JSONB、摘要、重放和续页原
     position: nextPosition,
   });
   await receipt(a, v5Receipt(second, { ...first, page: '3' }), 409);
+});
+
+test('A4-09 跨矩阵同号遇 Redis 超时，仅本站有意图时可查缺并按原文恢复一次', async () => {
+  const A = await setup();
+  const D = await setup();
+  const request = discovery.authorize.request;
+  const { requestId } = request;
+  const original = await authorize(A.a, request);
+  await receipt(A.a, bind({ ...terminal.request, items: v5.page.items }, original));
+  const originalPage = await read(A.a, requestId);
+  assert.equal(originalPage.decision, 'REUSE');
+  const denied = { version: 1, code: 'STATION_DENIED' };
+  for (const actor of [A.b, D.a]) assert.deepEqual(await read(actor, requestId, 403), denied);
+
+  redis('CLIENT', 'PAUSE', '4000', 'ALL');
+  try {
+    const failed = await Promise.all([request, D.request].map((q) => authorize(D.a, q, 503)));
+    for (const response of failed)
+      assert.deepEqual(response, { version: 1, code: 'LIMIT_UNAVAILABLE' });
+  } finally {
+    redis('CLIENT', 'UNPAUSE');
+  }
+  const where = { organizationId: D.org.id, workstationId: D.a.workstationId, requestId };
+  assert.equal(await db.matrixSourceIntent.count({ where }), 1);
+  assert.equal(await db.matrixSourceRequest.count({ where }), 0);
+  assert.equal(await db.matrixSourceAttempt.count({ where }), 0);
+
+  const current = await D.register('a');
+  assert.equal((await read(D.a, requestId, 401)).code, 'SESSION_INVALID');
+  assert.deepEqual(await read({ ...current, identityRef: 'b' }, requestId, 403), denied);
+  assert.deepEqual(await read(D.b, requestId, 403), denied);
+  await devices.assign(D.org.id, D.request.params, D.b.workstationId, D.request.assignmentId);
+  assert.equal((await authorize(current, D.request, 409)).code, 'ASSIGNMENT_CHANGED');
+  assert.deepEqual(await read(current, requestId, missing.status), missing.response);
+  const changed = { ...request, params: { ...request.params, query: 'changed' } };
+  assert.equal((await authorize(current, changed, 409)).code, 'REQUEST_CONFLICT');
+  assert.deepEqual(await read(current, requestId, missing.status), missing.response);
+
+  const race = await Promise.all([authorize(current, request, 0), authorize(current, request, 0)]);
+  assert.deepEqual(race.map((r) => r.status).sort(), [200, 201]);
+  const grant = race.find((r) => r.status === 201).value;
+  assert.equal(grant.decision, 'GRANTED');
+  assert.notEqual(grant.orderId, original.orderId);
+  const waiting = { version: 1, orderId: grant.orderId, decision: 'WAIT' };
+  assert.deepEqual(race.find((r) => r.status === 200).value, waiting);
+  assert.deepEqual(await read(current, requestId), waiting);
+  assert.deepEqual(await authorize(current, request, 200), waiting);
+  assert.deepEqual(await read(D.b, requestId, 403), denied);
+  assert.equal((await attempt(grant)).reserved, 2000n);
+  assert.deepEqual(await read(A.a, requestId), originalPage);
+  assert.deepEqual(await authorize(A.a, request, 200), originalPage);
+  for (const organizationId of [A.org.id, D.org.id]) {
+    assert.equal(await db.matrixSourceOrder.count({ where: { organizationId } }), 1);
+    assert.equal(await db.matrixSourceAttempt.count({ where: { organizationId } }), 1);
+  }
 });
