@@ -1,0 +1,18 @@
+import { MatrixStorageModule } from '../storage';
+import { MatrixRecoveryModule } from '../recovery';
+import { SourceBilling } from './billing';
+import { SourceRecovery } from './recovery';
+import { Module } from '@nestjs/common';
+import { MatrixDevicesModule } from '../devices';
+import { MatrixCreators } from './creators';
+import { MatrixOrders } from './orders';
+import { MatrixReceipts } from './receipts';
+import { SourceLimits } from './limits';
+export { MatrixCreators, MatrixOrders, MatrixReceipts, SourceRecovery, SourceBilling };
+const services = [MatrixCreators, MatrixOrders, MatrixReceipts, SourceRecovery, SourceBilling];
+@Module({
+  imports: [MatrixDevicesModule, MatrixStorageModule, MatrixRecoveryModule],
+  providers: [...services, SourceLimits],
+  exports: services,
+})
+export class MatrixCollectionModule {}

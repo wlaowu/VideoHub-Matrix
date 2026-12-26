@@ -1,3 +1,7 @@
+import { MatrixCollectionModule } from '@gitroom/nestjs-libraries/matrix/collection';
+import { CollectionController } from './collection.controller';
+import { WorkstationController } from './workstation.controller';
+import { DeviceAdapter, deviceIdentity } from './workstation.adapter';
 import { MatrixMembersModule } from '@gitroom/nestjs-libraries/matrix/members';
 import { MatrixChannelsModule } from '@gitroom/nestjs-libraries/matrix/channels';
 import { MatrixDevicesModule } from '@gitroom/nestjs-libraries/matrix/devices';
@@ -17,12 +21,16 @@ import { SessionController } from './session.controller';
     MatrixMembersModule,
     MatrixChannelsModule,
     MatrixDevicesModule,
+    MatrixCollectionModule,
     MatrixRecoveryModule,
     MatrixSessionModule,
     MatrixCalendarModule,
     MatrixNotificationsModule,
   ],
+  providers: [DeviceAdapter, deviceIdentity],
   controllers: [
+    WorkstationController,
+    CollectionController,
     AccessController,
     RootController,
     SessionController,

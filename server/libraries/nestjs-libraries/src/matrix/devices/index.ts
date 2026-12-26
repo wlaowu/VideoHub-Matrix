@@ -11,6 +11,7 @@ import { PrismaService } from '../../database/prisma/prisma.service';
 import { MatrixStorageModule } from '../storage';
 
 type StationSession = { organizationId: string; workstationId: string; sessionId: string };
+export type DeviceContext = StationSession & { identityRef: string };
 type Creator = { platform: string; creatorUid: string };
 type Tx = Prisma.TransactionClient;
 
@@ -51,6 +52,10 @@ class AssignmentReadError extends HttpException {
     const status = readStatus[code];
     super({ status, code }, status);
   }
+}
+
+function hasProof(session: StationSession): session is DeviceContext {
+  return !!session && 'identityRef' in session;
 }
 
 function validId(id: string) {
@@ -100,19 +105,81 @@ export class MatrixDevices {
     });
   }
 
+  // A connection supplies a verified identity AND the original session reference.
+  // All mutations below keep the organization lock until the write commits.
+  withDevice<T>(actor: DeviceContext, work: (tx: Tx) => Promise<T>) {
+    return this.db.$transaction(async (tx) => {
+      const { organizationId, workstationId, identityRef, sessionId } = actor;
+      if (![organizationId, workstationId, identityRef].every(validId))
+        throw new ForbiddenException();
+      await lockOrganization(tx, organizationId);
+      const station = await tx.matrixWorkstation.findFirst({
+        where: {
+          id: workstationId,
+          organizationId,
+          identityRef,
+          disabledAt: null,
+          revokedAt: null,
+        },
+        select: { sessionId: true },
+      });
+      if (!station) throw new ForbiddenException();
+      if (!validId(sessionId) || station.sessionId !== sessionId)
+        throw new AssignmentReadError('SESSION_INVALID');
+      return work(tx);
+    });
+  }
+
+  private async activeAssignment(
+    tx: Tx,
+    { organizationId, workstationId }: StationSession,
+    assignmentId: string,
+  ) {
+    if (!validId(assignmentId)) throw new AssignmentReadError('ASSIGNMENT_CHANGED');
+    const row = await tx.matrixAssignment.findFirst({
+      where: { organizationId, workstationId, assignmentId, releasedAt: null },
+      select: { assignmentId: true, platform: true, creatorUid: true },
+    });
+    if (!row) throw new AssignmentReadError('ASSIGNMENT_CHANGED');
+    return row;
+  }
+
+  sync(actor: DeviceContext, assignmentId?: string) {
+    return this.withDevice(actor, async (tx) => {
+      const { workstationId, sessionId } = actor;
+      const assignment =
+        assignmentId === undefined
+          ? undefined
+          : await this.activeAssignment(tx, actor, assignmentId);
+      await tx.matrixWorkstation.update({
+        where: { id: workstationId },
+        data: { lastSeenAt: new Date() },
+      });
+      return { workstationId, sessionId, ...(assignment ? { assignment } : {}) };
+    });
+  }
+
+  logoutDevice(actor: DeviceContext) {
+    return this.withDevice(actor, (tx) => this.clearSession(tx, actor));
+  }
+
+  private clearSession(tx: Tx, session: StationSession) {
+    return tx.matrixWorkstation.updateMany({
+      where: {
+        id: session.workstationId,
+        organizationId: session.organizationId,
+        sessionId: session.sessionId,
+      },
+      data: { sessionId: null },
+    });
+  }
+
   async logout(session: StationSession) {
     if (!session.organizationId || !session.workstationId || !session.sessionId)
       throw new ForbiddenException();
     await this.db.$transaction(async (tx) => {
       await lockOrganization(tx, session.organizationId);
-      await tx.matrixWorkstation.updateMany({
-        where: {
-          id: session.workstationId,
-          organizationId: session.organizationId,
-          sessionId: session.sessionId,
-        },
-        data: { sessionId: null },
-      });
+      await this.clearSession(tx, session);
     });
   }
 
@@ -177,21 +244,38 @@ export class MatrixDevices {
         where: { id: workstationId, organizationId, revokedAt: null, disabledAt: null },
       });
       if (!station) throw new ForbiddenException();
-      const creator = { organizationId, platform: key.platform, creatorUid: key.creatorUid };
-      const existing = await tx.matrixAssignment.findUnique({
-        where: { organizationId_platform_creatorUid: creator },
-      });
-      if (!existing) {
-        if (expectedAssignmentId) throw new ConflictException();
-        return tx.matrixAssignment.create({ data: { ...creator, workstationId } });
-      }
-      if (!expectedAssignmentId && existing.workstationId === workstationId && !existing.releasedAt)
-        return existing;
-      if (existing.assignmentId !== expectedAssignmentId) throw new ConflictException();
-      return tx.matrixAssignment.update({
-        where: { id: existing.id, assignmentId: expectedAssignmentId },
-        data: { assignmentId: randomUUID(), workstationId, releasedAt: null },
-      });
+      return this.assignLocked(tx, organizationId, key, workstationId, expectedAssignmentId);
+    });
+  }
+
+  // Only for a claim already authorized by withDevice. Never transfer a live assignment.
+  async claimLocked(tx: Tx, organizationId: string, key: Creator, workstationId: string) {
+    return this.assignLocked(tx, organizationId, key, workstationId, undefined, true);
+  }
+
+  private async assignLocked(
+    tx: Tx,
+    organizationId: string,
+    key: Creator,
+    workstationId: string,
+    expectedAssignmentId?: string,
+    claim = false,
+  ) {
+    const creator = { organizationId, platform: key.platform, creatorUid: key.creatorUid };
+    const existing = await tx.matrixAssignment.findUnique({
+      where: { organizationId_platform_creatorUid: creator },
+    });
+    if (!existing) {
+      if (expectedAssignmentId) throw new ConflictException();
+      return tx.matrixAssignment.create({ data: { ...creator, workstationId } });
+    }
+    if (!expectedAssignmentId && existing.workstationId === workstationId && !existing.releasedAt)
+      return existing;
+    if (claim && existing.releasedAt) expectedAssignmentId = existing.assignmentId;
+    if (existing.assignmentId !== expectedAssignmentId) throw new ConflictException();
+    return tx.matrixAssignment.update({
+      where: { id: existing.id, assignmentId: expectedAssignmentId },
+      data: { assignmentId: randomUUID(), workstationId, releasedAt: null },
     });
   }
 
@@ -222,6 +306,7 @@ export class MatrixDevices {
 
   // Discovery has no assignment yet. The caller must still verify discovery scope and budget.
   withStation<T>(session: StationSession, write: (tx: Tx) => Promise<T>) {
+    if (hasProof(session)) return this.withDevice(session, write);
     return this.db.$transaction(async (tx) => {
       if (
         !validId(session?.organizationId) ||
@@ -252,6 +337,10 @@ export class MatrixDevices {
     assignmentId: string,
     write: (tx: Tx, creator: Creator) => Promise<T>,
   ) {
+    if (hasProof(session))
+      return this.withDevice(session, async (tx) =>
+        write(tx, await this.activeAssignment(tx, session, assignmentId)),
+      );
     return this.db.$transaction(async (tx) => {
       const creator = await currentCreator(tx, session, assignmentId);
       if (!creator) throw new ForbiddenException();
