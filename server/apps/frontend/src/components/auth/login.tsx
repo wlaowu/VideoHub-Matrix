@@ -1,0 +1,98 @@
+'use client';
+
+import { useForm, SubmitHandler, FormProvider } from 'react-hook-form';
+import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
+import { useMemo, useState } from 'react';
+import { classValidatorResolver } from '@hookform/resolvers/class-validator';
+import { LoginUserDto } from '@gitroom/nestjs-libraries/dtos/auth/login.user.dto';
+import { useT } from '@gitroom/react/translation/get.transation.service.client';
+type Inputs = {
+  email: string;
+  password: string;
+  providerToken: '';
+  provider: 'LOCAL';
+};
+export function Login() {
+  const t = useT();
+  const [loading, setLoading] = useState(false);
+  const resolver = useMemo(() => {
+    return classValidatorResolver(LoginUserDto);
+  }, []);
+  const form = useForm<Inputs>({
+    resolver,
+    defaultValues: {
+      providerToken: '',
+      provider: 'LOCAL',
+    },
+  });
+  const fetchData = useFetch();
+  const onSubmit: SubmitHandler<Inputs> = async (data) => {
+    setLoading(true);
+    try {
+      const login = await fetchData('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: data.email,
+          password: data.password,
+          provider: 'LOCAL',
+        }),
+      });
+      if (!login.ok) {
+        form.setError('email', {
+          message: t(
+            'sign_in_failed',
+            'Sign in failed. Check your credentials and access.'
+          ),
+        });
+      }
+    } catch {
+      form.setError('email', {
+        message: t('network_error', 'Connection failed. Please try again.'),
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <FormProvider {...form}>
+      <form className="flex-1 flex" onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="flex flex-col flex-1">
+          <div>
+            <h1 className="text-[40px] font-[500] -tracking-[0.8px] text-start">
+              {t('sign_in', 'Sign In')}
+            </h1>
+          </div>
+          <div className="flex flex-col mt-[24px]">
+            <div className="flex flex-col gap-[12px]">
+              <div className="text-textColor">
+                <Input
+                  label="Email"
+                  translationKey="label_email"
+                  {...form.register('email')}
+                  type="email"
+                  placeholder={t('email_address', 'Email Address')}
+                />
+                <Input
+                  label="Password"
+                  translationKey="label_password"
+                  {...form.register('password')}
+                  autoComplete="current-password"
+                  type="password"
+                  placeholder={t('label_password', 'Password')}
+                />
+              </div>
+              <div className="text-center mt-6">
+                <div className="w-full flex">
+                  <Button type="submit" className="flex-1" loading={loading}>
+                    {t('sign_in_1', 'Sign in')}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </FormProvider>
+  );
+}

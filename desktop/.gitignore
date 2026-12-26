@@ -1,10 +1,10 @@
 node_modules/
-target/
+/target/
 dist/
 dist-local-ai/
-artifacts/
-test-results/
-playwright-report/
+/artifacts/
+/test-results/
+/playwright-report/
 .env
 .env.*
 !.env.example

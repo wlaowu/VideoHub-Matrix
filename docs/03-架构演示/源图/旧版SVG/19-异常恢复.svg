@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">发生中断，先判断平台已经做了什么</title><desc id="d">每个分支都沿用原单。暂停、权限、对象或版本发生变化时，先暂停新操作，再核对远端事实。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">异常恢复</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#E6EEFF"/>
+<text x="1211.5" y="58" fill="#2055CA" font-size="19" font-weight="700" text-anchor="middle">目标设计</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">19 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">发生中断，先判断平台已经做了什么</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">每个分支都沿用原单。暂停、权限、对象或版本发生变化时，先暂停新操作，再核对远端事实。</text>
+<text x="57" y="243" fill="#465C77" font-size="22" font-weight="700" text-anchor="start">现场证据</text>
+<text x="427" y="243" fill="#465C77" font-size="22" font-weight="700" text-anchor="start">下一步</text>
+<text x="935" y="243" fill="#465C77" font-size="22" font-weight="700" text-anchor="start">停止或放行条件</text>
+<rect x="56" y="267" width="287" height="87" rx="12" fill="#FFF0DD"/>
+<text x="199.5" y="318.5" fill="#A94A11" font-size="24" font-weight="700" text-anchor="middle">会话回执不明</text>
+<polyline points="346,310 391,310" fill="none" stroke="#A94A11" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="399,310 388.0,316.6 388.0,303.4" fill="#A94A11"/>
+<text x="427" y="301" fill="#142845" font-size="22" font-weight="700" text-anchor="start">查询原会话的确认位置</text>
+<text x="427" y="338" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">确认后从下一字节续传</text>
+<polyline points="846,310 895,310" fill="none" stroke="#A94A11" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="903,310 892.0,316.6 892.0,303.4" fill="#A94A11"/>
+<text x="935" y="301" fill="#A94A11" font-size="22" font-weight="700" text-anchor="start">仍不明 → Pi 只读核对 → 人工</text>
+<text x="935" y="338" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">不另开会话，不认领相似视频</text>
+<polyline points="421,364 1383,364" fill="none" stroke="#D4E0ED" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="376" width="287" height="87" rx="12" fill="#DCF5EE"/>
+<text x="199.5" y="427.5" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">已有视频 ID</text>
+<polyline points="346,419 391,419" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="399,419 388.0,425.6 388.0,412.4" fill="#006E63"/>
+<text x="427" y="410" fill="#142845" font-size="22" font-weight="700" text-anchor="start">只核处理、封面、定时与公开</text>
+<text x="427" y="447" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">封面临时失败只重试原图</text>
+<polyline points="846,419 895,419" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="903,419 892.0,425.6 892.0,412.4" fill="#006E63"/>
+<text x="935" y="410" fill="#006E63" font-size="22" font-weight="700" text-anchor="start">确认自动封面可用且允许发布</text>
+<text x="935" y="447" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">才可降级，并标记封面来源</text>
+<polyline points="421,473 1383,473" fill="none" stroke="#D4E0ED" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="485" width="287" height="87" rx="12" fill="#FDECF0"/>
+<text x="199.5" y="536.5" fill="#AC3452" font-size="24" font-weight="700" text-anchor="middle">处理明确 failed</text>
+<polyline points="346,528 391,528" fill="none" stroke="#AC3452" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="399,528 388.0,534.6 388.0,521.4" fill="#AC3452"/>
+<text x="427" y="519" fill="#142845" font-size="22" font-weight="700" text-anchor="start">保留成片、归属与许可预留</text>
+<text x="427" y="556" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">不重传、不顺延、不结算</text>
+<polyline points="846,528 895,528" fill="none" stroke="#AC3452" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="903,528 892.0,534.6 892.0,521.4" fill="#AC3452"/>
+<text x="935" y="519" fill="#AC3452" font-size="22" font-weight="700" text-anchor="start">确认未公开且无有效定时才让位</text>
+<text x="935" y="556" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">同频道当天未来最多另补一部</text>
+<polyline points="421,582 1383,582" fill="none" stroke="#D4E0ED" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="594" width="287" height="87" rx="12" fill="#EEEAFC"/>
+<text x="199.5" y="645.5" fill="#6244AC" font-size="24" font-weight="700" text-anchor="middle">紧急暂停</text>
+<polyline points="346,637 391,637" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="399,637 388.0,643.6 388.0,630.4" fill="#6244AC"/>
+<text x="427" y="628" fill="#142845" font-size="22" font-weight="700" text-anchor="start">停止新自动排期、上传与定时</text>
+<text x="427" y="665" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">逐条尝试撤销本系统定时</text>
+<polyline points="846,637 895,637" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="903,637 892.0,643.6 892.0,630.4" fill="#6244AC"/>
+<text x="935" y="628" fill="#6244AC" font-size="22" font-weight="700" text-anchor="start">未确认仍有可能公开</text>
+<text x="935" y="665" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">持续回读，通知当前有权限的人员</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">上传续传默认最多 3 次，封面额外重试最多 3 次。独立计数，首次分别另算。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">T67–T69、T89–T113</text>
+</svg>

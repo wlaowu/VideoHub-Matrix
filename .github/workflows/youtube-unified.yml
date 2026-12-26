@@ -1,7 +1,7 @@
-name: Unified Node server
+name: Postiz workspace
 on:
   push:
-    branches: ['feat/monorepo-release-2.0', 'release-2.0']
+    branches: ['main']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -9,25 +9,29 @@ permissions:
 jobs:
   server:
     runs-on: ubuntu-24.04
-    container: postgres:17.11-bookworm
-    services:
-      database:
-        image: postgres:17.11-bookworm
-        env:
-          POSTGRES_PASSWORD: ci-fixture
-        options: >-
-          --health-cmd pg_isready --health-interval 2s
-          --health-timeout 3s --health-retries 15
-    env:
-      YOUTUBE_TEST_DATABASE_URL: postgresql://postgres:ci-fixture@database:5432/postgres
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 24.x
           cache: npm
-          cache-dependency-path: server/package-lock.json
+          cache-dependency-path: scripts/postiz-tools/package-lock.json
+      - name: Verify Git and editor workspace boundaries
+        run: npm run check:workspace
       - run: npm run install:server
-      - run: npx --no-install playwright install --with-deps chromium
-        working-directory: server
+      - run: npm run install:desktop
+      - name: Check component boundaries and browser previews
+        run: npm run test:ui
+        env:
+          UI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - name: Save UI screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ui-visual
+          path: artifacts/ui-visual/
+          retention-days: 7
+          if-no-files-found: ignore
       - run: npm run test:server

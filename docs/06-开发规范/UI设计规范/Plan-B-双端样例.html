@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-view="desk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>入库与改期 · VideoHub Matrix 设计样例</title>
+    <link rel="stylesheet" href="../../../desktop/apps/shared/font-kit/styles/fonts.css" />
+    <style>
+      /* 离线评审页。两个场景是独立快照，不读取或写入产品数据。 */
+      :root {
+        color-scheme: light;
+        --ink: #1c2331;
+        --sub: #526075;
+        --paper: #f4f6fa;
+        --surface: #fff;
+        --header: #f8fafd;
+        --line: #e4e9f2;
+        --accent: #2f54eb;
+        --wash: #edf2ff;
+        --hover: #f5f8ff;
+        --warning: #865900;
+        --ok: #0f7656;
+        --gap: 14px;
+        --gutter: clamp(16px, 2vw, 32px);
+        --shadow: 0 3px 10px -5px rgb(24 42 80 / 10%);
+        font:
+          400 13px/1.55 'Fira Code',
+          InterVariable,
+          'Noto Sans SC',
+          'Microsoft YaHei UI',
+          'PingFang SC',
+          sans-serif;
+        font-synthesis: none;
+        font-variant-numeric: tabular-nums;
+        font-variant-ligatures: none;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      [data-view='web'] {
+        --accent: #0e7857;
+        --error: #ad3434;
+        --paper: #f3f7f6;
+        --wash: #e5f5ed;
+        --hover: #f3faf6;
+        --line: #dbe6e1;
+        --header: #f7faf9;
+        --gap: 20px;
+        font-size: 14px;
+      }
+      [data-theme='dark'] {
+        color-scheme: dark;
+        --ink: #f1f5f9;
+        --sub: #a6b3cc;
+        --paper: #0d121d;
+        --surface: #151b29;
+        --header: #111622;
+        --line: #2a354d;
+        --accent: #97aeff;
+        --wash: #222f52;
+        --hover: #1b253b;
+        --warning: #fcd34d;
+        --ok: #6ee7b7;
+        --shadow: none;
+      }
+      [data-theme='dark'][data-view='web'] {
+        --accent: #6ee7b7;
+        --error: #ffaca8;
+        --paper: #0b1715;
+        --surface: #10241f;
+        --header: #10201d;
+        --line: #28423b;
+        --sub: #aec6be;
+        --wash: #183d33;
+        --hover: #132e27;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      dl,
+      dd {
+        margin: 0;
+      }
+      body {
+        min-height: 100dvh;
+      }
+      [data-theme='light'][data-view='desk'] body {
+        background:
+          linear-gradient(
+            to bottom,
+            transparent,
+            var(--paper) 190px calc(100% - 130px),
+            transparent
+          ),
+          radial-gradient(#718ac135 0.8px, transparent 1.1px) 0 0/10px 10px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 0;
+        min-width: 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 32px;
+        padding: 0 10px;
+        border-radius: 7px;
+        font-weight: 500;
+      }
+      button:hover,
+      select:hover {
+        color: var(--accent);
+        background: var(--hover);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      button[aria-pressed='true'] {
+        color: var(--accent);
+        background: var(--wash);
+        font-weight: 600;
+      }
+      svg {
+        flex: none;
+        display: block;
+      }
+      .icon {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .bar,
+      .group,
+      .heading,
+      .tools,
+      .title,
+      .cover,
+      .filter,
+      .state,
+      .meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .bar,
+      .heading,
+      .tools,
+      .title {
+        justify-content: space-between;
+      }
+      .bar,
+      .heading,
+      .tools,
+      .group {
+        flex-wrap: wrap;
+      }
+      .bar {
+        min-height: 60px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        padding: 10px var(--gutter);
+        font-size: 13px;
+      }
+      .brand {
+        font-size: 16px;
+        letter-spacing: -0.04em;
+        font-weight: 600;
+      }
+      .bar small {
+        color: var(--sub);
+        font-size: 12px;
+      }
+      .brandmark {
+        flex: none;
+      }
+      .switch {
+        gap: 3px;
+      }
+      .review {
+        color: var(--sub);
+        font-size: 12.5px;
+      }
+      select {
+        height: 32px;
+        border: 1px solid var(--sub);
+        padding: 0 6px;
+        background: var(--surface);
+        border-radius: 7px;
+        color: var(--ink);
+      }
+      .mode {
+        padding: 0;
+        width: 32px;
+      }
+      main {
+        padding: 22px var(--gutter) 32px;
+      }
+      .heading {
+        margin-bottom: var(--gap);
+      }
+      h1,
+      h2,
+      h3 {
+        font-weight: 600;
+        line-height: 1.45;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: 18.5px;
+      }
+      [data-view='web'] h1 {
+        font-size: 24px;
+      }
+      .heading p,
+      .muted,
+      .meta {
+        font-size: 0.95rem;
+        color: var(--sub);
+      }
+      .heading p {
+        margin-top: 4px;
+      }
+      .meta {
+        gap: 7px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(336px, 30vw, 448px);
+        gap: var(--gap);
+        align-items: start;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+      }
+      .tools {
+        padding: 0 16px;
+        min-height: 51px;
+        gap: 4px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .filter {
+        gap: 20px;
+      }
+      .filter button {
+        border-radius: 0;
+        min-height: 50px;
+        padding: 0;
+        font-size: 0.97rem;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+      }
+      .filter [aria-pressed='true'] {
+        border-color: currentColor;
+        background: transparent;
+      }
+      .filter span {
+        font-size: 0.9rem;
+      }
+      #calendarMode {
+        margin-inline-start: auto;
+        gap: 2px;
+      }
+      input {
+        width: clamp(150px, 15vw, 260px);
+        height: 31px;
+        font-size: 0.95rem;
+        padding: 4px 10px;
+        border: 1px solid #7c88a1;
+        border-radius: 7px;
+      }
+      [data-view='web'] input {
+        height: 34px;
+      }
+      input::placeholder {
+        color: var(--sub);
+      }
+      table {
+        border-collapse: collapse;
+        text-align: left;
+        width: 100%;
+        table-layout: fixed;
+      }
+      th,
+      td {
+        padding: 9px 16px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+      }
+      th {
+        font-size: 11.5px;
+        font-weight: 580;
+        background: var(--header);
+        color: var(--sub);
+        height: 36px;
+        padding-block: 5px;
+      }
+      [data-view='web'] th {
+        font-size: 13px;
+      }
+      th:first-child {
+        width: 39%;
+      }
+      th:last-child {
+        width: 23%;
+      }
+      td {
+        height: 66px;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      tbody tr {
+        cursor: pointer;
+      }
+      tbody tr:not(.selected):hover {
+        background: var(--hover);
+      }
+      tr.selected {
+        background: var(--wash);
+      }
+      tr.selected td:first-child {
+        box-shadow: inset 3px 0 var(--accent);
+      }
+      .cover {
+        padding: 0;
+        text-align: left;
+        font-weight: 550;
+        justify-content: flex-start;
+        border-radius: 4px;
+      }
+      .cover:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        background: transparent;
+      }
+      .cover[aria-current='true'] {
+        color: var(--accent);
+      }
+      td small,
+      #day small {
+        display: block;
+        margin-top: 2px;
+        font-size: 0.88rem;
+        color: var(--sub);
+        font-weight: 400;
+      }
+      .time {
+        white-space: nowrap;
+        font-size: 0.95rem;
+      }
+      [data-view='web'] th:first-child {
+        width: 33%;
+      }
+      [data-view='web'] th:last-child {
+        width: 21%;
+      }
+      .thumb {
+        width: 64px;
+        height: 36px;
+        border-radius: 5px;
+        background: #233048;
+      }
+      .state {
+        gap: 7px;
+        font-size: 0.96rem;
+        font-weight: 500;
+      }
+      .scheduled {
+        color: var(--sub);
+      }
+      .attention {
+        color: var(--warning);
+      }
+      .failed {
+        color: var(--error);
+      }
+      #day {
+        list-style: none;
+        padding: 12px 16px;
+        margin: 0;
+      }
+      #day button {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        gap: 0;
+        width: 100%;
+        padding: 4px 0;
+        text-align: left;
+      }
+      .slot {
+        align-self: stretch;
+        position: relative;
+        padding-top: 11px;
+      }
+      .slot::before {
+        content: '';
+        position: absolute;
+        top: 22px;
+        right: 12px;
+        height: calc(100% + 8px);
+        border-left: 1px solid var(--line);
+      }
+      li:last-child .slot::before {
+        display: none;
+      }
+      .slot::after {
+        content: '';
+        position: absolute;
+        top: 18px;
+        right: 8px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 1px solid var(--sub);
+      }
+      [aria-current='true'] .slot::after {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .entry {
+        padding: 10px 12px;
+        display: grid;
+        grid-template-columns: auto 1fr 1fr minmax(92px, 18%);
+        align-items: center;
+        gap: 10px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+      }
+      [aria-current='true'] .entry {
+        background: var(--wash);
+        border-color: var(--accent);
+      }
+      .entry:has(.failed) {
+        border-color: var(--error);
+      }
+      .entry .local {
+        color: var(--sub);
+        font-weight: 400;
+      }
+      .success {
+        color: var(--ok);
+      }
+      .active {
+        color: var(--accent);
+      }
+      .summary {
+        border-top: 1px solid var(--line);
+        color: var(--sub);
+        padding: 12px 16px;
+        font-size: 0.93rem;
+      }
+      .empty {
+        text-align: center;
+        padding: 42px 16px;
+      }
+      .empty button,
+      .back {
+        color: var(--accent);
+        margin-top: 8px;
+      }
+      .art {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16/9;
+        border-radius: 11px 11px 0 0;
+        background: #233048;
+      }
+      .info {
+        padding: 16px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      .title .state {
+        flex: none;
+      }
+      .message {
+        margin-block: 8px 15px;
+        line-height: 1.7;
+        text-wrap: pretty;
+      }
+      .info dl {
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+        font-size: 0.96rem;
+      }
+      .info dl div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 5px 0;
+      }
+      dt {
+        color: var(--sub);
+        flex: none;
+      }
+      dd {
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        margin-top: 10px;
+        padding-top: 8px;
+        font-size: 0.96rem;
+      }
+      summary {
+        color: var(--accent);
+        cursor: pointer;
+        padding: 6px 0;
+        font-weight: 500;
+      }
+      details p {
+        color: var(--sub);
+        margin: 5px 0;
+        overflow-wrap: anywhere;
+      }
+      .back {
+        display: none;
+      }
+      .skip {
+        position: absolute;
+        top: -80px;
+        color: var(--accent);
+        padding: 8px;
+        background: var(--surface);
+      }
+      .skip:focus {
+        top: 6px;
+        left: 6px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (min-width: 1600px) {
+        main,
+        .bar {
+          padding-inline: max(var(--gutter), calc(50vw - 900px));
+        }
+        .layout {
+          grid-template-columns: minmax(0, 1fr) 448px;
+        }
+        th:first-child {
+          width: 32%;
+        }
+        th:last-child {
+          width: 17%;
+        }
+      }
+      @media (max-width: 1120px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #detail {
+          display: grid;
+          grid-template-columns: minmax(250px, 36%) 1fr;
+          align-items: start;
+          scroll-margin: 16px;
+        }
+        .art {
+          border-radius: 11px 0 11px 0;
+        }
+        .back {
+          display: inline-flex;
+        }
+        .bar {
+          gap: 8px;
+        }
+      }
+      @media (max-width: 820px) {
+        .switch {
+          order: 1;
+          width: 100%;
+        }
+      }
+      @media (max-width: 700px) {
+        .bar {
+          align-items: center;
+        }
+        .review {
+          gap: 6px;
+        }
+        .heading {
+          align-items: flex-start;
+          gap: 6px;
+        }
+        .bar small,
+        .optional {
+          display: none;
+        }
+        main {
+          padding-block: 14px;
+        }
+        th,
+        td {
+          padding-inline: 10px;
+        }
+        th:first-child,
+        [data-view='web'] th:first-child {
+          width: auto;
+        }
+        th:nth-child(2) {
+          width: 28%;
+        }
+        th:last-child,
+        [data-view='web'] th:last-child {
+          width: 112px;
+        }
+        .tools {
+          padding: 0 10px 10px;
+        }
+        .filter {
+          gap: 14px;
+        }
+        input {
+          width: 100%;
+        }
+        #detail {
+          display: block;
+        }
+        .art {
+          border-radius: 11px 11px 0 0;
+        }
+        .cover {
+          gap: 6px;
+          flex-wrap: wrap;
+        }
+        .thumb {
+          width: 48px;
+          height: 27px;
+        }
+        #day {
+          padding: 6px 10px;
+        }
+        .entry {
+          grid-template-columns: auto 1fr auto;
+          padding: 8px 10px;
+          gap: 4px 8px;
+        }
+        .entry .local {
+          grid-column: 2 / -1;
+        }
+        .entry .state {
+          grid-column: 3;
+          grid-row: 1;
+        }
+      }
+      @media (max-width: 430px) {
+        .bar,
+        .switch {
+          gap: 4px;
+        }
+        th,
+        td {
+          padding-inline: 6px;
+        }
+        th:nth-child(2) {
+          width: 81px;
+        }
+        th:last-child,
+        [data-view='web'] th:last-child {
+          width: 102px;
+        }
+        td .state {
+          gap: 4px;
+        }
+        .time {
+          font-size: 12.5px;
+        }
+        .cover {
+          gap: 4px;
+        }
+        .info dl div {
+          flex-wrap: wrap;
+          gap: 4px;
+        }
+      }
+      @media (max-width: 380px) {
+        .entry {
+          grid-template-columns: auto 1fr;
+        }
+        .entry .local,
+        .entry .state {
+          grid-column: 1 / -1;
+          grid-row: auto;
+        }
+      }
+      @media (forced-colors: active) {
+        [data-theme='light'][data-view='desk'] body {
+          background: Canvas;
+        }
+        .filter button {
+          border-color: Canvas;
+        }
+        .filter [aria-pressed='true'] {
+          border-color: Highlight;
+        }
+        button[aria-pressed='true'],
+        button[aria-current='true'] {
+          text-decoration: underline;
+        }
+        :focus-visible {
+          outline-color: Highlight;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <symbol id="screen" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="13" rx="2" />
+        <path d="M8 21h8m-4 0v-4" />
+      </symbol>
+      <symbol id="calendar" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="3" />
+        <path d="M3 10h18M8 3v4m8-4v4M8 15h3" />
+      </symbol>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z" />
+      </symbol>
+      <symbol id="clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol id="file-search" viewBox="0 0 24 24">
+        <path d="M10 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8l5 5v2M14 3v5h5" />
+        <circle cx="14" cy="15" r="4" />
+        <path d="m17 18 4 4" />
+      </symbol>
+      <symbol id="calendar-question" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="3" />
+        <path d="M3 9h18M8 3v4m8-4v4M10 13a2.1 2 0 1 1 3 2l-1 1m0 2h.01" />
+      </symbol>
+      <symbol id="waveform" viewBox="0 0 24 24">
+        <path d="M3 10v4M7.5 7v10M12 3v18M16.5 6v12M21 10v4" />
+      </symbol>
+      <symbol id="circle-check" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8 12 3 3 5-6" />
+      </symbol>
+      <symbol id="circle-alert" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v6m0 4h.01" />
+      </symbol>
+      <symbol id="monitor-check" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="13" rx="2" />
+        <path d="m9 10 2 2 4-4M8 21h8m-4 0v-4" />
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+      </symbol>
+      <!-- 原创示意封面，供列表和详情辨认同一剧目。 -->
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+          <stop stop-color="#3585ac" />
+          <stop offset=".52" stop-color="#f7d2a0" />
+          <stop offset=".7" stop-color="#ff996a" />
+        </linearGradient>
+        <linearGradient id="sea" x2="0" y2="1">
+          <stop stop-color="#80b9b8" />
+          <stop offset="1" stop-color="#07426b" />
+        </linearGradient>
+        <linearGradient id="dusk" x2="0" y2="1">
+          <stop stop-color="#343761" />
+          <stop offset=".7" stop-color="#fd9878" />
+        </linearGradient>
+        <pattern id="glow" width="9" height="13" patternUnits="userSpaceOnUse">
+          <rect x="2" y="3" width="3" height="6" fill="#facca1" />
+        </pattern>
+        <path id="gull" d="M0 0q6-2 10 3q3-6 11-6q-9 2-11 9Q6 1 0 0" fill="#233f51" />
+        <path id="fir" d="M0 0l-7 18h4l-8 14h5l-9 16h30L6 32h5L3 18h4Z" />
+      </defs>
+      <symbol id="shore" viewBox="0 0 400 225">
+        <rect width="400" height="225" fill="url(#sky)" />
+        <path
+          fill="#fff2d0"
+          opacity=".55"
+          d="M0 67l58-7 25 4 78 5H0m400-26l-35 5-50-3-67 9h152M108 87l-47 6h125Z"
+        />
+        <circle cx="145" cy="111" r="28" fill="#fff1c5" />
+        <path
+          fill="#837782"
+          d="M0 101l23 8 31-2 41 14 22 2 34 16H0m400-36l-105 27-59-6-56 13h220"
+        />
+        <path fill="#365c72" d="M0 110l27 10 27-1 45 15H0" />
+        <path fill="url(#sea)" d="M0 134h400v91H0z" />
+        <path
+          fill="#ffcf93"
+          d="M108 134h85l-69 5 44 1-12 3-47 1 31 3 41 2-62 4 23-4-42-4 39-3zm15 24 30-3 26 1-19 3zm-14 6h46l10 2-73 1zm11 12 40-3 38 1-29 3zm-25 7 59-1-30 2z"
+        />
+        <path
+          d="M0 154l65 2m-18 16 45 1m92-12 65-3m-77 29 51 1M5 190l109 3m-25 14 116-2"
+          fill="none"
+          stroke="#9dcfcc"
+          stroke-width="1.5"
+        />
+        <use href="#gull" x="192" y="65" />
+        <use href="#gull" transform="translate(220 53) scale(.7)" />
+        <path d="M302 60l-94 35 101-26" fill="#fff2ba" opacity=".46" />
+        <path d="M294 134l7-65h13l8 65" fill="#fff1da" />
+        <path d="M309 69h6l7 65h-13" fill="#b7b7b6" />
+        <path d="M298 92h20l2 16h-24" fill="#c94d36" />
+        <path
+          d="M298 69h19m-16-2v-9h13v9m-16-10 10-6 10 6zM307 52v-8m0 71v8"
+          stroke="#233d52"
+          stroke-width="3"
+        />
+        <path d="M303 60h9v7h-9" fill="#fff9ac" />
+        <path d="M321 133v-16h33v17" fill="#ffe7c6" />
+        <path d="M316 118l7-9h28l10 9m-30 4h5v9h-5" fill="#873a32" />
+        <path d="M400 108l-34 12-10 10-42-2-43 10-23 18-25 3 53 9 124-3" fill="#23465a" />
+        <path d="M400 127l-46 8-30 12-9 17-56 15-32 26-95 20h268" fill="#133349" />
+        <path
+          d="M400 144l-42 15-10 13-33 2-52 29-80 22h217M0 177l26 9 36 5 9 11 62 23H0"
+          fill="#0a253d"
+        />
+      </symbol>
+      <symbol id="peak" viewBox="0 0 400 225">
+        <rect width="400" height="225" fill="#f6cd96" />
+        <circle cx="252" cy="77" r="42" fill="#ffebbe" />
+        <path fill="#ae7057" d="M0 149L96 40l21 31 33-14 77 70 46-11 87-63 40 13v159H0" />
+        <path fill="#fff0d0" d="M53 88L96 40l21 31 33-14 51 47-53-30-3 19-20-10-12 12-17-28z" />
+        <path fill="#894336" d="M0 95l63 47 69-13 71 42 71-33 36 14 90-34v107H0" />
+        <path fill="#422c32" d="M0 149l193 46 130-19 77-47v96H0" />
+        <g fill="#302432">
+          <use href="#fir" transform="translate(52 76) scale(2.8)" />
+          <use href="#fir" transform="translate(95 125) scale(1.7)" />
+          <use href="#fir" transform="translate(341 132) scale(1.6)" />
+        </g>
+      </symbol>
+      <symbol id="city" viewBox="0 0 400 225">
+        <rect width="400" height="225" fill="url(#dusk)" />
+        <circle cx="100" cy="85" r="32" fill="#ffe4ad" />
+        <path fill="#684965" d="M0 91h37v42h36v-16h45v21h65V83h55v35h23V62h59v34h80v129H0" />
+        <path
+          id="blocks"
+          fill="#222440"
+          d="M0 112h52v47h70v-18h22V51h35v109h34v-28h41v67h55V28h48v106h43v91H0"
+        />
+        <path
+          d="M0 111h52v46h66v38h48m131-48h103v30"
+          fill="none"
+          stroke="#ffbc75"
+          stroke-width="3"
+        />
+        <path d="M154 60h12v84h-12m163-98h29v75h-29" fill="url(#glow)" />
+      </symbol>
+      <symbol id="moonlit" viewBox="0 0 400 225">
+        <rect width="400" height="225" fill="#1a4561" />
+        <circle cx="289" cy="86" r="51" fill="#f3e4bd" />
+        <path fill="#38808a" d="M0 55l98 38 47-6 39 29 30-16 66 29 120-30v126H0" />
+        <path fill="#235663" d="M0 118l80-12 43 24 66 19 118-9 93-35v120H0" />
+        <path fill="#0a283f" d="M0 165l66-18 115 41 51-12 97-9 71-28v86H0" />
+        <path fill="#101d2c" d="M34 124q57 1 94-27 36 25 94 27l-21 11H55zm25 15h139v55H59z" />
+        <path fill="#e59951" d="M70 147h17v26H70m26-26h17v26H96m43-26h17v26h-17m27-26h17v26h-17" />
+      </symbol>
+      <symbol id="station" viewBox="0 0 400 225">
+        <rect width="400" height="225" fill="#9fc4b4" />
+        <path fill="#537968" d="M0 94l87-53 87 40 40-13 75 34 111-49v172H0" />
+        <path d="M0 24l400 45M0 42l400 36M273 19v152M40 0v147" stroke="#203944" stroke-width="4" />
+        <path fill="#ffe1a7" d="M0 93h309l34 18 16 53H0" />
+        <path fill="#263b46" d="M0 106h320l17 24H0" />
+        <path d="M0 146h345" stroke="#bd552e" stroke-width="10" />
+        <path
+          d="M53 103v31m60-31v31m60-31v31m57-31v31m60-31v31"
+          stroke="#ffe1a7"
+          stroke-width="8"
+        />
+        <path fill="#182d35" d="M0 168l400-12v69H0" />
+      </symbol>
+    </svg>
+    <a href="#list" class="skip">跳至剧目列表</a>
+    <header class="bar">
+      <div class="group">
+        <img
+          class="brandmark"
+          src="../../../desktop/crates/desktop-shell/icons/source.svg"
+          width="32"
+          height="32"
+          alt=""
+        />
+        <span class="brand" translate="no">VideoHub Matrix</span><small>离线样例</small>
+      </div>
+      <div class="group switch" role="group" aria-label="切换业务场景">
+        <button id="desk" aria-pressed="true">
+          <svg class="icon" aria-hidden="true"><use href="#screen" /></svg>桌面工作站
+        </button>
+        <button id="web" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#calendar" /></svg>Web 管理台
+        </button>
+      </div>
+      <div class="review group">
+        <label for="example">《潮汐来信》模拟结果</label>
+        <select id="example" name="example">
+          <option value="waiting">等待确认</option>
+          <option value="confirmed">已确认</option>
+          <option value="unchanged" id="unchanged" disabled hidden>改期未生效</option>
+        </select>
+        <button class="mode" id="theme" aria-label="切换到深色">
+          <svg class="icon" aria-hidden="true"><use href="#moon" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <h1 id="heading"></h1>
+          <p id="scope"></p>
+        </div>
+        <div class="meta" id="context"></div>
+      </div>
+      <div class="layout">
+        <section class="panel" aria-labelledby="heading" id="list" tabindex="-1">
+          <div class="tools">
+            <div class="filter" role="group" aria-label="按状态筛选">
+              <button id="all" aria-pressed="true">全部 <span></span></button>
+              <button id="pending" aria-pressed="false">待核对 <span></span></button>
+            </div>
+            <div class="group" id="calendarMode" role="group" aria-label="日历视图" hidden>
+              <button id="dayView" aria-pressed="false">日</button>
+              <button id="listView" aria-pressed="true">列表</button>
+            </div>
+            <input
+              type="search"
+              name="title"
+              id="search"
+              placeholder="搜索剧名…"
+              aria-label="搜索剧名"
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </div>
+          <ol id="day" aria-label="上海时间排期" hidden></ol>
+          <table id="table" aria-labelledby="heading">
+            <thead>
+              <tr>
+                <th scope="col">剧目</th>
+                <th scope="col" id="metric"></th>
+                <th scope="col" class="optional" id="time"></th>
+                <th scope="col" id="state"></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="empty" id="empty" hidden>
+            <p id="reason"></p>
+            <button id="clear">显示全部剧目</button>
+          </div>
+          <div class="summary" id="summary" role="status"></div>
+        </section>
+        <aside id="detail" class="panel" aria-label="选中剧目详情" tabindex="-1"></aside>
+      </div>
+      <p class="muted" style="margin-top: 16px">
+        离线演示使用虚构数据。切换「模拟结果」可对照《潮汐来信》的入库或改期结果。两端展示不同日期的快照。
+      </p>
+      <noscript>请启用 JavaScript 查看离线样例。</noscript>
+    </main>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const root = document.documentElement;
+      const example = byId('example');
+      const search = byId('search');
+      const shows = [
+        {
+          name: '潮汐来信',
+          art: 'shore',
+          version: 3,
+          length: '48:16',
+          updated: '16:42',
+          channel: '海岸剧场',
+          hour: 12,
+        },
+        {
+          name: '长风过雪山',
+          art: 'peak',
+          version: 1,
+          length: '57:40',
+          updated: '16:36',
+          channel: '拾光放映室',
+          hour: 14,
+        },
+        {
+          name: '晚班便利店',
+          art: 'city',
+          version: 2,
+          length: '36:08',
+          updated: '16:28',
+          channel: '城市微剧',
+          hour: 16,
+        },
+        {
+          name: '照月楼',
+          art: 'moonlit',
+          version: 1,
+          length: '52:33',
+          updated: '16:15',
+          channel: '云上古风',
+          hour: 18,
+        },
+        {
+          name: '南方慢车',
+          art: 'station',
+          version: 2,
+          length: '42:19',
+          updated: '16:08',
+          channel: '海岸剧场',
+          hour: 20,
+        },
+      ];
+      let web = false,
+        showDay = false,
+        selected = 0,
+        onlyPending = false;
+      const icon = (id) => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
+      const cover = (show, style) =>
+        `<svg class="${style}" width="64" height="36" viewBox="0 0 400 225" aria-hidden="true"><use href="#${show.art}"/></svg>`;
+      const item = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+      const number = (value) => `<span translate="no">${value}</span>`;
+      // 这一天的排期从上海 12 月 27 日中午开始。用同一个时刻计算两地日期。
+      const formatter = (timeZone) =>
+        new Intl.DateTimeFormat('zh-CN', {
+          timeZone,
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        });
+      const shanghai = formatter('Asia/Shanghai');
+      const losAngeles = formatter('America/Los_Angeles');
+      const slot = (current, next) =>
+        `<span class="time">${number(current)}</span>` +
+        (next ? `<small>拟改 ${number(next.slice(-5))}</small>` : '');
+      function snapshot(show, index) {
+        const waiting = index === 0 && example.value === 'waiting';
+        const unchanged = web && index === 0 && example.value === 'unchanged';
+        const sending = index === 1 && !web;
+        let [state, tone, symbol] = web
+          ? ['已定时', 'scheduled', 'clock']
+          : ['已入库', 'success', 'circle-check'];
+        if (waiting)
+          [state, tone, symbol] = web
+            ? ['改期待核对', 'attention', 'calendar-question']
+            : ['回执待核对', 'attention', 'file-search'];
+        if (unchanged) [state, tone, symbol] = ['改期未生效', 'failed', 'circle-alert'];
+        if (sending) [state, tone, symbol] = ['上传中', 'active', 'waveform'];
+        const status = `<span class="state ${tone}">${icon(symbol)}${state}</span>`;
+        const base = { show, index, waiting, sending, state, status };
+        if (!web) {
+          const time = index === 0 && !waiting ? '16:43' : show.updated;
+          return {
+            ...base,
+            time,
+            value: number(sending ? '3 / 4' : '4 / 4'),
+            secondary: number(time),
+            summary: '成片 v' + show.version,
+          };
+        }
+        const original = Date.UTC(2026, 11, 27, show.hour - 8);
+        const target = original + 3600000;
+        const actual = index === 0 && example.value === 'confirmed' ? target : original;
+        const time = shanghai.format(actual);
+        const local = losAngeles.format(actual);
+        const next = waiting ? shanghai.format(target) : '';
+        const nextLocal = waiting ? losAngeles.format(target) : '';
+        return {
+          ...base,
+          unchanged,
+          time,
+          local,
+          next,
+          nextLocal,
+          summary: show.channel,
+          value: slot(time.slice(-5), next),
+          secondary: slot(local, nextLocal),
+        };
+      }
+      function localInfo(row) {
+        const { show, waiting, sending, time } = row;
+        const message = waiting
+          ? '四项素材已提交。工作站正在核对原交付单，已保留本地文件，无需再次上传。'
+          : sending
+            ? '封面、标题和简介已提交。成片正在上传，仍需核验四项内容和版本。'
+            : '云端已核对同一版本的四项素材并返回入库回执。入库不会自动占用频道。';
+        const files =
+          waiting || sending
+            ? '已保留'
+            : row.index === 0
+              ? '正在核对文件归属与引用'
+              : '已清理任务独占文件';
+        const receipt = waiting ? '待核对' : sending ? '尚未签发' : '已匹配';
+        return `<p class="message">${message}</p><dl>
+        ${item('成片', number('v' + show.version + ' · ' + show.length))}
+        ${item('入库回执', receipt)}
+        ${item('本地文件', files)}
+      </dl><details><summary>查看交付记录</summary>
+        <p>交付单 ${number('DL-20261225-03' + (18 - row.index))}</p>
+        <p>${number(time)}　${sending ? '成片上传中，已提交其余三项。' : waiting ? '已提交成片、封面、标题和简介，正在查询入库结果。' : '交付清单与入库回执匹配。'}</p>
+      </details>`;
+      }
+      function scheduleInfo(row) {
+        const { show, waiting, unchanged, time, local, next, nextLocal } = row;
+        const message = waiting
+          ? 'YouTube 尚未确认改期。原定时仍可能生效，请勿再次提交。'
+          : unchanged
+            ? '已核对 YouTube 原视频，平台仍按原时间定时。'
+            : (row.index === 0 ? '已改期。' : '') +
+              '已从 YouTube 读回定时。视频仍为私密，实际公开后再核验发布结果。';
+        const result = waiting
+          ? '正在核对原视频的定时。'
+          : unchanged
+            ? '平台返回的时间仍为 12:00。'
+            : '平台定时与计划一致。';
+        const times = (current, proposed) =>
+          number(current) + (proposed ? ' → 拟改 ' + number(proposed.slice(-5)) : '');
+        return `<p class="message">${message}</p><dl>
+        ${item('频道', show.channel)}
+        ${item('上海 UTC+8', times(time, next))}
+        ${item('洛杉矶 UTC−8', times(local, nextLocal))}
+        ${row.index === 0 ? item('调整范围', '仅此视频，其他排期不变') : ''}
+        ${item('封面来源', '自定义封面')}
+      </dl><details><summary>查看发布记录</summary>
+        <p>发布单 ${number('PB-20261227-12' + (10 + row.index))}</p>
+        <p>${row.index === 0 ? '原定上海时间 12:00，申请改至 13:00。' : '已核对频道和原视频。'}${result}</p>
+      </details>`;
+      }
+      function dayCard(r) {
+        return `<li><button data-row="${r.index}" aria-controls="detail" aria-current="${r.index === selected}">
+          <span class="slot">${r.value}</span>
+          <span class="entry">
+            ${cover(r.show, 'thumb')}<span>${r.show.name}<small>${r.summary}</small></span>
+            <span class="local">洛杉矶 ${r.secondary}</span>${r.status}
+          </span>
+        </button></li>`;
+      }
+      function listRow(r) {
+        return `<tr class="${r.index === selected ? 'selected' : ''}">
+          <td><button class="cover" data-row="${r.index}" aria-controls="detail" aria-current="${r.index === selected}">
+            ${cover(r.show, 'thumb')}<span>${r.show.name}<small>${r.summary}</small></span>
+          </button></td>
+          <td>${r.value}</td><td class="optional">${r.secondary}</td><td>${r.status}</td>
+        </tr>`;
+      }
+      function render() {
+        const rows = shows.map(snapshot);
+        const matches = rows.filter(
+          (r) => (!onlyPending || r.waiting) && r.show.name.includes(search.value.trim()),
+        );
+        const current = matches.find((r) => r.index === selected) ?? matches[0];
+        if (current) selected = current.index;
+        byId('all').setAttribute('aria-pressed', String(!onlyPending));
+        byId('pending').setAttribute('aria-pressed', String(onlyPending));
+        byId('dayView').setAttribute('aria-pressed', String(showDay));
+        byId('listView').setAttribute('aria-pressed', String(!showDay));
+        byId('all').firstElementChild.textContent = rows.length;
+        byId('pending').firstElementChild.textContent = rows.filter((r) => r.waiting).length;
+        // 模版只渲染上方常量。搜索文字仅用于过滤，不插入 HTML。
+        byId('day').hidden = !showDay || !current;
+        byId('table').hidden = showDay;
+        byId('day').innerHTML = showDay ? matches.map(dayCard).join('') : '';
+        byId('rows').innerHTML = showDay ? '' : matches.map(listRow).join('');
+        byId('empty').hidden = !!current;
+        const resolved = onlyPending && !rows.some((r) => r.waiting);
+        byId('reason').textContent = resolved ? '目前没有待核对的剧目' : '当前筛选下没有匹配的剧名';
+        byId('summary').textContent = current
+          ? `共 ${matches.length} 部　《${current.show.name}》${current.state}`
+          : resolved
+            ? `《${rows[0].show.name}》${rows[0].state}，已移出待核对列表。`
+            : '共 0 部';
+        const keepOpen =
+          current &&
+          byId('detail').dataset.record === web + ':' + selected &&
+          byId('detail').querySelector('details[open]');
+        byId('detail').dataset.record = web + ':' + selected;
+        byId('detail').hidden = !current;
+        byId('detail').innerHTML = current
+          ? `
+        ${cover(current.show, 'art')}
+        <div class="info"><div class="title"><h2>${current.show.name}</h2>${current.status}</div>
+          ${web ? scheduleInfo(current) : localInfo(current)}
+          <button class="back">${showDay ? '返回日视图' : '返回剧目列表'}</button>
+        </div>`
+          : '';
+        if (keepOpen) byId('detail').querySelector('details').open = true;
+      }
+      function reset() {
+        onlyPending = false;
+        selected = 0;
+        search.value = '';
+        render();
+      }
+      function switchView(isWeb) {
+        web = isWeb;
+        showDay = false;
+        root.dataset.view = web ? 'web' : 'desk';
+        byId('desk').setAttribute('aria-pressed', String(!web));
+        byId('web').setAttribute('aria-pressed', String(web));
+        byId('heading').textContent = web ? '发布日历' : '入库任务';
+        byId('calendarMode').hidden = !web;
+        byId('unchanged').hidden = !web;
+        byId('unchanged').disabled = !web;
+        byId('scope').textContent = web
+          ? '2026 年 12 月 27 日 · 上海 UTC+8'
+          : '工作站 03　2026 年 12 月 25 日';
+        byId('context').innerHTML = web
+          ? icon('clock') + '频道额度按洛杉矶当地日期计算'
+          : `<span class="state success">${icon('monitor-check')}本机后台已连接</span>`;
+        byId('metric').textContent = web ? '上海时间' : '已提交素材';
+        byId('time').textContent = web ? '洛杉矶时间' : '最近更新';
+        byId('state').textContent = web ? '发布状态' : '入库状态';
+        example.value = 'waiting';
+        reset();
+      }
+      byId('desk').onclick = () => {
+        if (web) switchView(false);
+      };
+      byId('web').onclick = () => {
+        if (!web) switchView(true);
+      };
+      byId('dayView').onclick = () => {
+        showDay = true;
+        render();
+      };
+      byId('listView').onclick = () => {
+        showDay = false;
+        render();
+      };
+      byId('theme').onclick = () => {
+        const dark = root.dataset.theme !== 'dark';
+        root.dataset.theme = dark ? 'dark' : 'light';
+        byId('theme').setAttribute('aria-label', dark ? '切换到浅色' : '切换到深色');
+        byId('theme').innerHTML = icon(dark ? 'sun' : 'moon');
+      };
+      byId('all').onclick = () => {
+        onlyPending = false;
+        render();
+      };
+      byId('pending').onclick = () => {
+        onlyPending = true;
+        render();
+      };
+      byId('clear').onclick = () => {
+        reset();
+        search.focus();
+      };
+      example.onchange = render;
+      search.oninput = render;
+      const activeButton = () => byId('list').querySelector('[aria-current="true"]');
+      byId('list').onclick = (event) => {
+        const button =
+          event.target.closest('button[data-row]') ??
+          event.target.closest('tr')?.querySelector('button[data-row]');
+        if (!button) return;
+        selected = Number(button.dataset.row);
+        render();
+        if (matchMedia('(max-width:1120px)').matches) {
+          byId('detail').focus({ preventScroll: true });
+          byId('detail').scrollIntoView({ block: 'start' });
+        } else activeButton().focus({ preventScroll: true });
+      };
+      byId('detail').onclick = (event) => {
+        if (event.target.closest('.back')) activeButton().focus();
+      };
+      switchView(false);
+    </script>
+  </body>
+</html>

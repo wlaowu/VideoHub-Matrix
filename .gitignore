@@ -1,5 +1,48 @@
 .DS_Store
 Thumbs.db
+
+# Dependencies, generated builds and local test output
+node_modules/
+.pnpm-store/
+dist/
+.next/
+.cache/
+coverage/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+*.log
+
+# Machine-local tool state at the workspace root only
+/.agents/
+/.aws/
+/.codex/
+
+# Local credentials and Cloudflare development state
+.env
+.env.*
+!.env.example
+/server/matrix.env
+/server/matrix.env.*
+!/server/matrix.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local workspaces and evidence. Keep uploads in source route names visible.
 /.data/
 /artifacts/
 /tmp/
+/test-results/
+/playwright-report/
+/server/docker-data/
+/server/uploads/
+/server/test-results/
+/server/playwright-report/
+/server/artifacts/
+/server/.data/

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">两段上传，各自保存一套恢复凭据</title><desc id="d">R2 的分片编号与 YouTube 的字节范围互相独立。边缘传输只处理当前授权范围，原会话归发布单。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">云端传输</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#FFF0DD"/>
+<text x="1211.5" y="58" fill="#A94A11" font-size="19" font-weight="700" text-anchor="middle">专项待验证</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">08 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">两段上传，各自保存一套恢复凭据</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">R2 的分片编号与 YouTube 的字节范围互相独立。边缘传输只处理当前授权范围，原会话归发布单。</text>
+<rect x="56" y="245" width="271" height="99" rx="12" fill="#2055CA"/>
+<text x="191.5" y="289.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">工作站</text>
+<text x="191.5" y="321.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">有序成片与最终封面</text>
+<polyline points="329,295 398,295" fill="none" stroke="#2055CA" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="406,295 395.0,301.6 395.0,288.4" fill="#2055CA"/>
+<rect x="408" y="245" width="271" height="99" rx="12" fill="#006E63"/>
+<text x="543.5" y="289.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">私有 R2</text>
+<text x="543.5" y="321.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">分片合并与完整校验</text>
+<polyline points="681,295 750,295" fill="none" stroke="#006E63" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="758,295 747.0,301.6 747.0,288.4" fill="#006E63"/>
+<rect x="760" y="245" width="271" height="99" rx="12" fill="#A94A11"/>
+<text x="895.5" y="289.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">Workers</text>
+<text x="895.5" y="321.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">按范围读，分段发送</text>
+<polyline points="1033,295 1102,295" fill="none" stroke="#A94A11" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1110,295 1099.0,301.6 1099.0,288.4" fill="#A94A11"/>
+<rect x="1112" y="245" width="271" height="99" rx="12" fill="#6244AC"/>
+<text x="1247.5" y="289.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">YouTube</text>
+<text x="1247.5" y="321.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">确认区间或视频 ID</text>
+<rect x="56" y="392" width="645" height="220" rx="12" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<text x="85" y="438" fill="#2055CA" font-size="24" font-weight="700" text-anchor="start">交付单 · 工作站 → R2</text>
+<circle cx="93" cy="482" r="5" fill="#2055CA"/>
+<text x="113" y="489" fill="#142845" font-size="21" font-weight="400" text-anchor="start">对象键、交付版本、上传 ID、片号和 ETag</text>
+<circle cx="93" cy="527" r="5" fill="#2055CA"/>
+<text x="113" y="534" fill="#142845" font-size="21" font-weight="400" text-anchor="start">断线列出已存分片，合并结果未知先查对象</text>
+<circle cx="93" cy="572" r="5" fill="#2055CA"/>
+<text x="113" y="579" fill="#142845" font-size="21" font-weight="400" text-anchor="start">分片 ETag 不能替代整文件摘要</text>
+<rect x="738" y="392" width="645" height="220" rx="12" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<text x="767" y="438" fill="#006E63" font-size="24" font-weight="700" text-anchor="start">发布单 · R2 → YouTube</text>
+<circle cx="775" cy="482" r="5" fill="#006E63"/>
+<text x="795" y="489" fill="#142845" font-size="21" font-weight="400" text-anchor="start">执行编号、原会话、已确认范围与视频 ID</text>
+<circle cx="775" cy="527" r="5" fill="#006E63"/>
+<text x="795" y="534" fill="#142845" font-size="21" font-weight="400" text-anchor="start">重启先查原会话，只从确认的下一字节继续</text>
+<circle cx="775" cy="572" r="5" fill="#006E63"/>
+<text x="795" y="579" fill="#142845" font-size="21" font-weight="400" text-anchor="start">末段回执丢失不另开会话，结果不明暂停</text>
+<rect x="56" y="638" width="1328" height="59" rx="9" fill="#FFF0DD"/>
+<text x="720" y="676" fill="#A94A11" font-size="22" font-weight="700" text-anchor="middle">实测项目　　内存与 CPU　/　子请求和连接　/　会话保护　/　跨调用断点　/　吞吐与费用</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">服务端只传控制信息和回执。长视频能力、摘要核验成本和 YouTube 配额需分开验证。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">Cloudflare R2 / Workers　·　YouTube API</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">从锁文件到上线，中间还有哪些检查？</title><desc id="d">当前仓根提供 Linux 与 Windows 验证工作流。生产镜像、数据库迁移、签名和发布仍需单独准备并获授权。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">构建与交付</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#E6EEFF"/>
+<text x="1211.5" y="58" fill="#2055CA" font-size="19" font-weight="700" text-anchor="middle">工程与建议</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">10 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">从锁文件到上线，中间还有哪些检查？</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">当前仓根提供 Linux 与 Windows 验证工作流。生产镜像、数据库迁移、签名和发布仍需单独准备并获授权。</text>
+<rect x="56" y="230" width="240" height="126" rx="12" fill="#2055CA"/>
+<text x="176.0" y="301.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">Windows</text>
+<polyline points="300,293 360,293" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="368,293 357.0,299.6 357.0,286.4" fill="#2055CA"/>
+<text x="393" y="259" fill="#142845" font-size="22" font-weight="700" text-anchor="start">npm ci</text>
+<text x="393" y="300" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">Cargo --locked</text>
+<text x="393" y="337" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">MSVC 与 WebView2</text>
+<polyline points="791,293 881,293" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="889,293 878.0,299.6 878.0,286.4" fill="#2055CA"/>
+<text x="916" y="259" fill="#2055CA" font-size="22" font-weight="700" text-anchor="start">构建与单测</text>
+<text x="916" y="300" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">进程恢复、托盘与重连</text>
+<text x="916" y="337" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">NSIS、签名与更新待验</text>
+<polyline points="385,369 1384,369" fill="none" stroke="#D4E0ED" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="388" width="240" height="126" rx="12" fill="#006E63"/>
+<text x="176.0" y="459.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">Linux</text>
+<polyline points="300,451 360,451" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="368,451 357.0,457.6 357.0,444.4" fill="#006E63"/>
+<text x="393" y="417" fill="#142845" font-size="22" font-weight="700" text-anchor="start">pnpm 冻结安装</text>
+<text x="393" y="458" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">Prisma 生成客户端</text>
+<text x="393" y="495" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">Next.js 与 NestJS 构建</text>
+<polyline points="791,451 881,451" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="889,451 878.0,457.6 878.0,444.4" fill="#006E63"/>
+<text x="916" y="417" fill="#006E63" font-size="22" font-weight="700" text-anchor="start">固定镜像摘要</text>
+<text x="916" y="458" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">单列数据库迁移与回滚</text>
+<text x="916" y="495" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">验证在途工作流兼容性</text>
+<polyline points="385,527 1384,527" fill="none" stroke="#D4E0ED" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="546" width="240" height="126" rx="12" fill="#6244AC"/>
+<text x="176.0" y="617.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">Cloudflare</text>
+<polyline points="300,609 360,609" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="368,609 357.0,615.6 357.0,602.4" fill="#6244AC"/>
+<text x="393" y="575" fill="#142845" font-size="22" font-weight="700" text-anchor="start">Worker 独立构建</text>
+<text x="393" y="616" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">最小权限 R2 绑定</text>
+<text x="393" y="653" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">凭据按环境隔离</text>
+<polyline points="791,609 881,609" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="889,609 878.0,615.6 878.0,602.4" fill="#6244AC"/>
+<text x="916" y="575" fill="#6244AC" font-size="22" font-weight="700" text-anchor="start">模拟故障后再联调</text>
+<text x="916" y="616" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">灰度核对偏移与回执</text>
+<text x="916" y="653" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">回滚保留原会话</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">上游 latest 镜像不会自动包含本仓改动。禁用随进程启动推库，旧项目签名与更新通道停用。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">工程工作流　·　生产尚未部署</text>
+</svg>

@@ -1,0 +1,1502 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>技术架构图册 · VideoHub Matrix 3.0</title>
+    <!--license-->
+    <style>
+      :root {
+        --ink: #102641;
+        --sub: #526882;
+        --rail: #d5dfea;
+        --blue: #1a5bd5;
+        --soft: #ecf3ff;
+        --sans:
+          Inter, 'Segoe UI', Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+        --mono: Consolas, 'SFMono-Regular', monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        color: var(--ink);
+        font: 14px/1.45 var(--sans);
+        background: #fff;
+        overflow: hidden;
+      }
+      a,
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        border: 0;
+        border-radius: 6px;
+        text-decoration: none;
+        white-space: nowrap;
+        background: none;
+        padding: 0 11px;
+        min-height: 35px;
+        font-weight: 550;
+      }
+      button:hover,
+      a:hover {
+        background: var(--soft);
+        color: var(--blue);
+      }
+      :focus-visible {
+        outline: 3px solid #3f99f5;
+        outline-offset: 2px;
+      }
+      button:disabled {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+      .ic {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      header,
+      footer,
+      .heading,
+      .tools,
+      .line,
+      .pages,
+      .identity,
+      nav,
+      .group {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        background: #10233c;
+        color: white;
+        padding: 0 1.7vw;
+        min-height: 55px;
+        gap: 10px;
+      }
+      .identity {
+        gap: 9px;
+        letter-spacing: -0.4px;
+        font-size: 17px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .identity small {
+        font: 600 11px var(--mono);
+        color: #86e2da;
+        letter-spacing: 0.5px;
+        margin: 2px 0 0 -3px;
+      }
+      header a,
+      header button {
+        font-size: 13px;
+        color: #dbe6f7;
+      }
+      header a:hover,
+      header button:hover {
+        background: #ffffff16;
+        color: white;
+      }
+      header .ic {
+        width: 17px;
+      }
+      nav {
+        gap: 8px;
+        align-self: stretch;
+        margin-left: 1vw;
+      }
+      nav button {
+        height: 100%;
+        position: relative;
+        border-radius: 0;
+        padding: 0 14px;
+        letter-spacing: 0.04em;
+      }
+      nav button[aria-current] {
+        color: white;
+        font-weight: 700;
+      }
+      nav button[aria-current]:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 12px;
+        right: 12px;
+        height: 3px;
+        background: #65dacf;
+        border-radius: 2px;
+      }
+      .push {
+        margin-left: auto;
+      }
+      .bar {
+        width: 1px;
+        height: 18px;
+        background: var(--rail);
+        margin: 0 6px;
+      }
+      header .bar {
+        background: #ffffff33;
+      }
+      #find {
+        background: #ffffff0c;
+        border: 1px solid #ffffff28;
+        margin-right: 5px;
+      }
+      #find:hover {
+        background: #ffffff20;
+      }
+      kbd {
+        font: 12px var(--mono);
+        color: inherit;
+        padding: 2px 5px;
+        border: 1px solid #cdd9e8;
+        border-radius: 4px;
+      }
+      header kbd {
+        border-color: #ffffff38;
+        color: #c9d8eb;
+        font-size: 11px;
+      }
+      .heading {
+        gap: 18px;
+        padding: 13px 2vw 12px;
+        min-height: 79px;
+        border-bottom: 1px solid var(--rail);
+      }
+      #folio {
+        font: 500 30px var(--mono);
+        line-height: 37px;
+        letter-spacing: -2px;
+        color: var(--blue);
+        padding-right: 17px;
+        border-right: 1px solid var(--rail);
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(20px, 1.55vw, 30px);
+        line-height: 1.33;
+        letter-spacing: 0.01em;
+      }
+      #stage {
+        font-size: 12px;
+        color: #784107;
+        background: #fdf5e7;
+        padding: 3px 8px;
+        font-weight: 600;
+        margin-left: 14px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+      #stage.confirmed {
+        color: #006b5a;
+        background: #e3f6f0;
+      }
+      #lead {
+        color: var(--sub);
+        margin-top: 4px;
+        font-size: clamp(13px, 0.91vw, 17px);
+      }
+      .tools {
+        border: 1px solid var(--rail);
+        padding: 2px;
+        gap: 2px;
+        border-radius: 8px;
+      }
+      .tools button {
+        min-height: 31px;
+        padding: 0 7px;
+      }
+      #scale {
+        font: 600 13px var(--mono);
+        min-width: 54px;
+      }
+      main {
+        flex: auto;
+        min-height: 0;
+        display: flex;
+        position: relative;
+      }
+      #canvas {
+        flex: auto;
+        min-width: 0;
+        background-color: #f2f6fb;
+        background-image: radial-gradient(#d9e3ef 0.85px, transparent 1px);
+        background-size: 16px 16px;
+        position: relative;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+      }
+      #paper {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform-origin: center;
+        background: #fff;
+        box-shadow:
+          0 0 0 1px #122c5118,
+          0 4px 16px #1834540b;
+        border-radius: 5px;
+      }
+      #paper > svg {
+        display: none;
+      }
+      #paper > svg.active {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      [data-meta-title] {
+        cursor: pointer;
+        outline: none;
+        --tone: #1a5bd5;
+      }
+      [data-meta-title]:is(:hover, :focus-visible, .pick) > g[data-cell-id]:first-of-type rect,
+      [data-meta-title]:is(:hover, :focus-visible, .pick) > g[data-cell-id] rect:first-child {
+        stroke: var(--tone) !important;
+        stroke-width: 2.5px;
+      }
+      [data-meta-title]:is(:hover, :focus-visible, .pick) {
+        filter: drop-shadow(0 2px 3.5px #122b5038);
+      }
+      [data-meta-phase] {
+        transition: opacity 0.2s;
+      }
+      [data-meta-phase].dim:not(:hover, :focus-visible, .pick) {
+        opacity: 0.26;
+      }
+      aside {
+        width: clamp(295px, 22vw, 380px);
+        flex: none;
+        padding: 22px;
+        background: white;
+        border-left: 1px solid var(--rail);
+        overflow: auto;
+      }
+      aside .line {
+        justify-content: space-between;
+        color: var(--sub);
+        font-size: 13px;
+      }
+      aside h2 {
+        font-size: 22px;
+        margin: 17px 0 12px;
+        overflow-wrap: anywhere;
+      }
+      aside p {
+        color: #354a63;
+        font-size: 16px;
+        line-height: 1.85;
+        margin-bottom: 16px;
+      }
+      aside a {
+        color: var(--blue);
+        font-size: 14px;
+        padding: 0;
+      }
+      #steps {
+        display: grid;
+        gap: 8px;
+        margin: 15px 0 18px;
+      }
+      #steps button,
+      #related button {
+        justify-content: flex-start;
+        white-space: normal;
+        text-align: left;
+        height: auto;
+        padding: 8px 10px;
+        gap: 12px;
+      }
+      #steps button {
+        min-height: 43px;
+        background: #f4f7fc;
+      }
+      #steps button[aria-current] {
+        color: white;
+        background: var(--blue);
+      }
+      #steps b,
+      #related b {
+        font: 13px var(--mono);
+        opacity: 0.82;
+      }
+      #related {
+        display: grid;
+        gap: 3px;
+      }
+      #detail {
+        border-top: 1px solid var(--rail);
+        margin-top: 6px;
+        padding-top: 18px;
+      }
+      #hint {
+        font-size: 12px;
+        color: var(--sub);
+        line-height: 1.6;
+      }
+      footer {
+        border-top: 1px solid var(--rail);
+        min-height: 61px;
+        padding: 0 1.7vw;
+        gap: 9px;
+        position: relative;
+      }
+      #progress {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0 1.25vw;
+        flex: auto;
+      }
+      #progress button {
+        flex: 1;
+        padding: 0;
+        position: relative;
+        min-width: 3px;
+      }
+      #progress button.gap {
+        margin-left: 6px;
+      }
+      #progress button:before {
+        content: '';
+        height: 5px;
+        border-radius: 1px;
+        background: #d6e0ee;
+        width: 100%;
+      }
+      #progress button.past:before {
+        background: #8aaeed;
+      }
+      #progress button:is(:hover, [aria-current]):before {
+        background: var(--blue);
+        height: 8px;
+      }
+      #contents {
+        border: 1px solid var(--rail);
+      }
+      #walk {
+        color: var(--blue);
+        background: var(--soft);
+      }
+      #walk[aria-pressed='true'],
+      #next {
+        background: var(--blue);
+        color: white;
+      }
+      #next:hover {
+        background: #184ab0;
+      }
+      #count {
+        width: 78px;
+        text-align: center;
+        font: 14px var(--mono);
+        color: #415774;
+      }
+      #next,
+      #prev {
+        min-width: 82px;
+      }
+      dialog {
+        border: none;
+        border-radius: 14px;
+        padding: 0;
+        width: min(730px, 93vw);
+        max-height: 84dvh;
+        color: var(--ink);
+        box-shadow: 0 25px 80px #07193633;
+      }
+      dialog::backdrop {
+        background: #0d223a75;
+        backdrop-filter: blur(3px);
+      }
+      dialog .line {
+        padding: 16px 18px;
+        gap: 12px;
+        border-bottom: 1px solid var(--rail);
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        background: white;
+        font-size: 17px;
+        outline: 0 !important;
+      }
+      #results {
+        max-height: 60dvh;
+        overflow: auto;
+        padding: 10px;
+      }
+      #results h2 {
+        font: 600 13px var(--sans);
+        color: var(--sub);
+        margin: 15px 12px 7px;
+      }
+      #results button {
+        display: flex;
+        width: 100%;
+        text-align: left;
+        justify-content: flex-start;
+        gap: 13px;
+        padding: 11px 13px;
+        white-space: normal;
+      }
+      #results b {
+        color: var(--blue);
+        font: 14px var(--mono);
+      }
+      #results small {
+        color: var(--sub);
+        margin-left: auto;
+      }
+      #results [aria-current] {
+        background: var(--soft);
+        color: var(--blue);
+      }
+      #results p {
+        padding: 28px 18px;
+        color: var(--sub);
+      }
+      #keys {
+        padding: 12px 22px 16px;
+        border-top: 1px solid var(--rail);
+        font-size: 12px;
+        color: var(--sub);
+      }
+      #prints,
+      #mobile {
+        display: none;
+      }
+      #detail button {
+        background: var(--blue);
+        color: white;
+        margin: 0 0 14px;
+        padding: 0 14px;
+      }
+      #walk:hover,
+      #detail button:hover {
+        background: #164fc0;
+        color: white;
+      }
+      #related:empty {
+        display: none;
+      }
+      #related strong {
+        font-size: 12px;
+        color: var(--sub);
+        margin-top: 6px;
+      }
+      #related button {
+        color: var(--blue);
+        background: var(--soft);
+        margin: 2px 0 6px;
+      }
+
+      @media (max-width: 710px) and (min-height: 531px) {
+        main {
+          flex-direction: column;
+        }
+        body:not(.focused) main:not(:has(aside:not([hidden]))) #mobile {
+          display: block;
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+          padding: 14px 17px;
+          background: #fff;
+          border-top: 1px solid var(--rail);
+        }
+        body:not(.focused) main:not(.zoomed) #canvas {
+          flex: 0 0 min(51vw, 46dvh);
+        }
+        body:not(.focused) main.zoomed #mobile,
+        main:has(aside:not([hidden])) #mobile {
+          display: none;
+        }
+        body:not(.focused) main #canvas {
+          flex: 1;
+        }
+        body:not(.focused) main aside {
+          position: static;
+          flex: 1 1 auto;
+          min-height: 0;
+          max-height: none;
+        }
+        body:not(.focused) main.zoomed aside {
+          max-height: 38%;
+        }
+        #mobile strong {
+          color: var(--blue);
+          font-size: 13px;
+          letter-spacing: 0.02em;
+        }
+        #mobile h2 {
+          font-size: 15px;
+          margin: 14px 0 5px;
+        }
+        #mobile p {
+          font-size: 14px;
+          color: #405671;
+          line-height: 1.65;
+          margin-top: 4px;
+        }
+        #mobile a {
+          color: var(--blue);
+          padding: 0 10px 0 0;
+          margin-top: 14px;
+        }
+      }
+      @media (max-width: 369px) {
+        .identity small {
+          display: none;
+        }
+        header .ic {
+          width: 14px;
+        }
+        #manual .ic {
+          display: none;
+        }
+        header button,
+        header a {
+          padding: 0 6px;
+        }
+        .tools button {
+          padding: 0 4px;
+        }
+        .identity svg {
+          width: 22px;
+        }
+      }
+
+      body.focused :is(header, .heading, footer) {
+        display: none;
+      }
+      #leave {
+        display: none;
+      }
+      body.focused #leave {
+        display: flex;
+        position: fixed;
+        right: 1vw;
+        bottom: 1vh;
+        background: #10233c;
+        color: white;
+        opacity: 0.55;
+        z-index: 4;
+      }
+      body.focused #leave:hover {
+        opacity: 1;
+      }
+      @media (max-width: 1410px) {
+        nav {
+          gap: 0;
+          margin-left: 0;
+        }
+        nav button {
+          padding: 0 9px;
+        }
+        header {
+          gap: 10px;
+        }
+        header kbd {
+          display: none;
+        }
+      }
+      @media (max-width: 1260px) {
+        nav {
+          display: none;
+        }
+        #lead {
+          font-size: 12px;
+        }
+        .heading {
+          gap: 12px;
+        }
+        .tools button {
+          padding: 0 5px;
+        }
+      }
+      @media (max-width: 890px) {
+        #progress,
+        #lead,
+        .aux {
+          display: none;
+        }
+        .heading {
+          min-height: 58px;
+          padding: 7px 2vw;
+        }
+        header {
+          min-height: 46px;
+        }
+        .identity {
+          font-size: 15px;
+        }
+        footer {
+          min-height: 50px;
+        }
+        #prev {
+          margin-left: auto;
+        }
+        #folio {
+          font-size: 23px;
+          padding-right: 10px;
+        }
+        #stage {
+          margin-left: 8px;
+        }
+        .tools button {
+          padding: 0 6px;
+        }
+        #count {
+          width: 64px;
+        }
+        .ic {
+          width: 16px;
+          height: 16px;
+        }
+        #keys {
+          display: none;
+        }
+      }
+      @media (max-width: 710px) {
+        .secondary,
+        #folio,
+        #stage,
+        .tools .bar,
+        #scale {
+          display: none;
+        }
+        header {
+          gap: 4px;
+        }
+        header button,
+        header a {
+          padding: 0 7px;
+        }
+        .heading {
+          gap: 4px;
+          padding: 5px 10px;
+        }
+        h1 {
+          font-size: 16px;
+        }
+        .identity {
+          font-size: 14px;
+          gap: 6px;
+        }
+        #prev,
+        #next {
+          min-width: 36px;
+        }
+        footer {
+          gap: 4px;
+        }
+        .bar {
+          display: none;
+        }
+        footer button,
+        footer a {
+          padding: 0 8px;
+          font-size: 13px;
+        }
+        .tools {
+          border: none;
+        }
+        aside {
+          position: absolute;
+          inset: auto 0 0 0;
+          width: 100%;
+          max-height: 52%;
+          border-top: 1px solid var(--rail);
+          padding: 12px 15px;
+        }
+        aside h2 {
+          margin: 6px 0;
+          font-size: 16px;
+        }
+        aside p {
+          font-size: 14px;
+        }
+        #steps {
+          grid-template-columns: 1fr 1fr;
+          gap: 3px;
+          margin: 3px 0;
+        }
+        #steps button {
+          min-height: 34px;
+          font-size: 12px;
+        }
+        #detail {
+          padding-top: 8px;
+        }
+        #count {
+          font-size: 12px;
+        }
+      }
+      @media (max-height: 530px) {
+        header {
+          display: none;
+        }
+        .heading,
+        footer {
+          min-height: 41px;
+          padding: 1px 10px;
+        }
+        #lead,
+        #folio {
+          display: none;
+        }
+        h1 {
+          font-size: 16px;
+        }
+        aside {
+          max-height: 100%;
+          position: static;
+          width: 265px;
+          padding: 10px 13px;
+        }
+        #steps {
+          grid-template-columns: 1fr 1fr;
+          gap: 4px;
+        }
+        #steps button {
+          gap: 6px;
+          font-size: 12px;
+        }
+        aside h2 {
+          font-size: 17px;
+          margin: 5px 0;
+        }
+        aside p {
+          font-size: 14px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      @page {
+        size: 1920px 1080px;
+        margin: 0;
+      }
+      @media print {
+        body {
+          height: auto;
+          display: block;
+          overflow: visible;
+          print-color-adjust: exact;
+        }
+        body > *:not(#prints) {
+          display: none !important;
+        }
+        #prints {
+          display: block;
+        }
+        .sheet {
+          height: 1080px;
+          break-after: page;
+          padding: 0 58px;
+          display: grid;
+          grid-template-rows: 126px 861px 93px;
+        }
+        .sheet:last-child {
+          break-after: auto;
+        }
+        .sheet h1 {
+          font-size: 36px;
+        }
+        .sheet p {
+          font-size: 19px;
+          color: var(--sub);
+          margin-top: 6px;
+        }
+        .sheet strong {
+          color: var(--blue);
+          font-size: 18px;
+        }
+        .sheet small {
+          font: 20px var(--mono);
+          color: var(--sub);
+          margin-left: auto;
+        }
+        .sheet .end {
+          font-size: 20px;
+          color: var(--ink);
+          gap: 35px;
+          border-top: 1px solid var(--rail);
+        }
+        .sheet .end strong {
+          white-space: nowrap;
+        }
+        .sheet .end b {
+          color: var(--blue);
+          font-size: 17px;
+        }
+        .sheet > svg {
+          width: 1801px;
+          height: 861px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="identity">
+        <svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 4H12L20 18L16 26Z" fill="#5693ff" />
+          <path d="M16 27L21 17L15 5L30 16Z" fill="#6be7d7" />
+          <path d="M3 11L12 27H3Z" fill="white" /></svg
+        >VideoHub Matrix <small>3.0</small>
+      </div>
+      <nav aria-label="章节"></nav>
+      <div class="push group">
+        <button id="find" aria-label="搜索组件和图页">
+          <i data-i="find"></i><span class="secondary">搜索组件</span><kbd>Ctrl K</kbd>
+        </button>
+        <a href="技术手册.html" id="manual" title="阅读当前章节的技术手册"
+          ><i data-i="book"></i>技术手册</a
+        >
+        <a href="依赖索引.html" class="aux">依赖索引</a>
+        <span class="bar"></span>
+        <a
+          href="图/VideoHub-Matrix-3.0.drawio"
+          class="secondary"
+          download
+          title="在 draw.io 打开可编辑源图"
+          ><i data-i="download"></i>draw.io</a
+        >
+        <a href="VideoHub-Matrix-技术架构.pdf" class="aux">PDF</a>
+        <a href="VideoHub-Matrix-技术架构.pptx" class="secondary" download>PPTX</a>
+        <button id="full" aria-label="全屏演示" title="全屏演示 F"><i data-i="screen"></i></button>
+      </div>
+    </header>
+    <div class="heading">
+      <span id="folio"></span>
+      <div aria-live="polite">
+        <div class="line">
+          <h1></h1>
+          <span id="stage"></span>
+        </div>
+        <p id="lead"></p>
+      </div>
+      <div class="tools push">
+        <button id="minus" title="缩小 −" aria-label="缩小"><i data-i="minus"></i></button>
+        <button id="scale" title="还原 0" aria-label="重置缩放">100%</button>
+        <button id="plus" title="放大 +" aria-label="放大"><i data-i="plus"></i></button>
+        <div class="bar"></div>
+        <button id="fit" title="适应画布 0" aria-label="适应画布"><i data-i="fit"></i></button>
+        <button id="zen" title="仅显示图纸 Z" aria-label="仅显示图纸"><i data-i="zen"></i></button>
+      </div>
+    </div>
+    <main>
+      <div id="canvas">
+        <div id="paper"><!--diagrams--></div>
+      </div>
+      <section id="mobile" aria-label="本页讲稿"></section>
+      <aside hidden aria-label="讲解与节点详情">
+        <div class="line">
+          <strong id="type"></strong
+          ><button id="closePanel" aria-label="关闭侧栏" title="关闭 Esc">
+            <i data-i="close"></i>
+          </button>
+        </div>
+        <h2 id="head"></h2>
+        <div id="steps"></div>
+        <div id="detail" aria-live="polite"></div>
+        <div id="related"></div>
+        <a id="reading" href="技术手册.html">阅读技术章节 <i data-i="link"></i></a>
+      </aside>
+    </main>
+    <footer>
+      <button id="contents" title="目录 G"><i data-i="list"></i>目录</button>
+      <button id="walk" aria-pressed="false" title="逐步讲解 S">
+        <i data-i="play"></i>逐步讲解
+      </button>
+      <span id="hint" class="aux">点组件看详情 · 滚轮缩放 · 拖动平移</span>
+      <div id="progress"></div>
+      <button id="prev" aria-label="上一页" title="上一页 ←">
+        <i data-i="left"></i><span class="secondary">上一页</span>
+      </button>
+      <span id="count"></span>
+      <button id="next" aria-label="下一页" title="下一页 →">
+        <span class="secondary">下一页</span><i data-i="right"></i>
+      </button>
+    </footer>
+    <button id="leave"><i data-i="close"></i>退出图纸模式</button>
+    <dialog aria-label="图册目录和搜索">
+      <div class="line">
+        <i data-i="find"></i
+        ><input
+          type="search"
+          aria-label="搜索图页、组件或协议"
+          placeholder="搜索图页、组件或协议，例如 PostgreSQL"
+          autocomplete="off"
+        /><button id="dismiss" aria-label="关闭目录"><i data-i="close"></i></button>
+      </div>
+      <div id="results"></div>
+      <div id="keys">
+        <kbd>←</kbd> <kbd>→</kbd> 翻页　 <kbd>S</kbd> 讲解　 <kbd>空格</kbd> 下一步　
+        <kbd>F</kbd> 全屏　 <kbd>Z</kbd> 图纸模式　 <kbd>0</kbd> 复位　 <kbd>Esc</kbd> 关闭
+      </div>
+    </dialog>
+    <div id="prints"></div>
+    <script type="application/json" id="chapters">
+      <!--chapters-->
+    </script>
+    <script>
+      const paths = {
+        find: 'M17 17l4 4M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0',
+        book: 'M12 6Q7 3 2 5v15q5-2 10 0 5-2 10 0V5q-5-2-10 1v14',
+        screen: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5',
+        download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+        plus: 'M4 12h16M12 4v16',
+        minus: 'M4 12h16',
+        fit: 'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6M8 8h8v8H8Z',
+        zen: 'M14 4h6v6m0-6-7 7M4 14v6h6m-6 0 7-7',
+        close: 'M5 5l14 14M19 5 5 19',
+        link: 'M6 18 18 6H8m10 0v10',
+        list: 'M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1',
+        play: 'M6 3 20 12 6 21Z',
+        left: 'm15 5-7 7 7 7',
+        right: 'm9 5 7 7-7 7',
+      };
+      const $ = (s) => document.querySelector(s),
+        all = (s, root = document) => [...root.querySelectorAll(s)],
+        num = (n) => String(n).padStart(2, '0');
+      for (const n of all('[data-i]'))
+        n.outerHTML =
+          '<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+          paths[n.dataset.i] +
+          '"/></svg>';
+      const chapters = JSON.parse($('#chapters').textContent),
+        pages = all('#paper > svg'),
+        sections = {
+          0: '案例推演',
+          3: '系统架构',
+          12: '采集与生产',
+          20: '交付与排期',
+          25: '发布与恢复',
+          33: '运维与验收',
+        };
+      const paper = $('#paper'),
+        canvas = $('#canvas'),
+        panel = $('aside'),
+        dialog = $('dialog'),
+        input = $('input'),
+        list = $('#results');
+      const nodes = pages.map((page) => all('[data-meta-title]', page));
+      let idx = 0,
+        step = -1,
+        picked = null,
+        zoom = 1,
+        x = 0,
+        y = 0,
+        fitW = 0,
+        fitH = 0;
+      function add(p, tag, label = '', fn) {
+        const el = document.createElement(tag);
+        el.textContent = label;
+        if (fn) el.onclick = fn;
+        p.append(el);
+        return el;
+      }
+      function mark(el, active) {
+        if (active) el.setAttribute('aria-current', 'true');
+        else el.removeAttribute('aria-current');
+      }
+      const groups = Object.keys(sections).map(Number);
+      for (const start of groups) add($('nav'), 'button', sections[start], () => go(start));
+      chapters.forEach((ch, i) => {
+        const b = add($('#progress'), 'button', '', () => go(i));
+        b.title = num(i + 1) + '  ' + ch.title;
+        b.setAttribute('aria-label', b.title);
+        if (i && sections[i]) b.className = 'gap';
+        nodes[i].forEach((n) => {
+          n.setAttribute('role', 'button');
+          n.setAttribute('tabindex', '0');
+          n.setAttribute('aria-label', n.dataset.metaTitle);
+          n.style.setProperty('--tone', n.dataset.metaTone);
+          n.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              e.stopPropagation();
+              inspect(n);
+            }
+          });
+        });
+      });
+      function paint() {
+        const bound = (v, w) => Math.max(-w, Math.min(w, v));
+        x = bound(x, Math.max(0, (fitW * zoom - canvas.clientWidth) / 2 + 12));
+        y = bound(y, Math.max(0, (fitH * zoom - canvas.clientHeight) / 2 + 12));
+        $('main').classList.toggle('zoomed', zoom > 1);
+        paper.style.transform =
+          'translate(-50%,-50%) translate(' + x + 'px,' + y + 'px) scale(' + zoom + ')';
+        canvas.style.cursor = zoom > 1 ? 'grab' : 'default';
+        $('#scale').textContent = Math.round(zoom * 100) + '%';
+        $('#plus').disabled = zoom >= 6;
+        $('#minus').disabled = zoom <= 1;
+      }
+      function size() {
+        const pad = canvas.clientWidth < 720 ? 10 : 24;
+        fitW = Math.max(
+          1,
+          Math.min(canvas.clientWidth - pad, ((canvas.clientHeight - pad) * 1801) / 861),
+        );
+        fitH = (fitW * 861) / 1801;
+        paper.style.width = fitW + 'px';
+        paper.style.height = fitH + 'px';
+        paint();
+      }
+      new ResizeObserver(size).observe(canvas);
+      function reset() {
+        x = y = 0;
+        zoom = 1;
+        size();
+      }
+      function scale(n, cx = 0, cy = 0) {
+        const target = Math.min(6, Math.max(1, n)),
+          k = target / zoom;
+        x = cx + (x - cx) * k;
+        y = cy + (y - cy) * k;
+        zoom = target;
+        if (n <= 1) reset();
+        else paint();
+      }
+      function focusNode(n) {
+        size();
+        const box = n.getBBox();
+        zoom = Math.min(3, Math.max(1.5, 730 / Math.max(box.width, 180)));
+        x = fitW * zoom * (0.5 - (box.x + box.width / 2) / 1801);
+        y = fitH * zoom * (0.5 - (box.y + box.height / 2) / 861);
+        paint();
+      }
+      function clear() {
+        if (picked) picked.classList.remove('pick');
+        picked = null;
+        step = -1;
+        panel.hidden = true;
+        for (const n of all('.dim', paper)) n.classList.remove('dim');
+        $('#walk').setAttribute('aria-pressed', 'false');
+        $('#related').replaceChildren();
+        $('#steps').replaceChildren();
+        $('#detail').replaceChildren();
+      }
+      function go(to, target, keep = false) {
+        if (to < 0 || to >= pages.length) return;
+        const guided = step >= 0;
+        clear();
+        idx = to;
+        const ch = chapters[idx];
+        if (!keep && location.hash !== '#map-' + ch.id) location.hash = 'map-' + ch.id;
+        pages.forEach((p, j) => p.classList.toggle('active', j === idx));
+        $('h1').textContent = ch.title;
+        $('#stage').textContent = ch.stage;
+        $('#stage').classList.toggle('confirmed', /验证|实测|基准/.test(ch.stage));
+        $('#lead').textContent = ch.lead;
+        $('#folio').textContent = num(idx + 1);
+        $('#count').textContent = num(idx + 1) + ' / ' + pages.length;
+        document.title = ch.title + ' · 技术架构图册 · VideoHub Matrix 3.0';
+        $('#reading').href = $('#manual').href = '技术手册.html#' + ch.guide;
+        all('nav button').forEach((b, j) =>
+          mark(b, idx >= groups[j] && idx < (groups[j + 1] ?? pages.length)),
+        );
+        all('#progress button').forEach((b, j) => {
+          mark(b, j === idx);
+          b.classList.toggle('past', j < idx);
+        });
+        const brief = $('#mobile');
+        brief.replaceChildren();
+        add(brief, 'strong', ch.stage + '  /  ' + num(idx + 1) + '    ·    双指缩放查看细节');
+        add(brief, 'p', ch.lead);
+        ch.notes.forEach(([t, v], j) => {
+          add(brief, 'h2', num(j + 1) + '　' + t);
+          add(brief, 'p', v);
+        });
+        add(brief, 'h2', '评审提问');
+        add(brief, 'p', ch.check);
+        add(brief, 'a', 'PPTX').href = 'VideoHub-Matrix-技术架构.pptx';
+        add(brief, 'a', '下载图册 PDF').href = 'VideoHub-Matrix-技术架构.pdf';
+        const edit = add(brief, 'a', '编辑源图');
+        edit.href = '图/VideoHub-Matrix-3.0.drawio';
+        edit.download = '';
+        brief.scrollTop = 0;
+        $('#prev').disabled = !idx;
+        $('#next').disabled = idx === pages.length - 1;
+        if (target) {
+          inspect(target);
+          focusNode(target);
+        } else {
+          if (guided) guide(0);
+          reset();
+        }
+      }
+      function route(init = false) {
+        const hash = location.hash.slice(1);
+        if (
+          /^(overview|catalog|deploy|modules|desktop|server|data|media|delivery|ops|risks)(-\d+)?$/.test(
+            hash,
+          )
+        ) {
+          location.replace('技术手册.html#' + hash);
+          return;
+        }
+        const to = Math.max(
+          0,
+          chapters.findIndex((c) => 'map-' + c.id === hash),
+        );
+        if (init || to !== idx) go(to, null, true);
+      }
+      function inspect(n) {
+        clear();
+        picked = n;
+        panel.scrollTop = 0;
+        n.classList.add('pick');
+        panel.hidden = false;
+        $('#type').textContent = '节点说明   /   图 ' + num(idx + 1);
+        $('#head').textContent = n.dataset.metaTitle;
+        add($('#detail'), 'p', n.dataset.metaDetail);
+        const rel = $('#related');
+        const routes = {
+          case: ['assignment', 'media', 'race', 'queue', 'response', 'publish'],
+          system: {
+            ui: 'windows',
+            shell: 'ipc',
+            rust: 'windows',
+            core: 'media',
+            sqlite: 'stores',
+            ff: 'media',
+            files: 'receipt',
+            nginx: 'network',
+            web: 'postiz',
+            api: 'postiz',
+            admin: 'channel',
+            orchestrator: 'temporal',
+            temporal: 'temporal',
+            pg: 'schema',
+            redis: 'stores',
+            history: 'stores',
+            pi: 'creative',
+            tikhub: 'source',
+            model: 'bill',
+            google: 'auth',
+            yt: 'publish',
+            worker: 'transfer',
+            r2: 'receipt',
+            prom: 'ops',
+            graf: 'ops',
+            alert: 'ops',
+            log: 'ops',
+            backup: 'restore',
+          },
+          flow: ['source', 'group', 'creative', 'receipt', 'schedule', 'publish'],
+        };
+        const key = chapters[idx].id,
+          route = routes[key],
+          local = n.dataset.cellId.slice(key.length + 1);
+        const topic = Array.isArray(route) ? route[Number(local.slice(1))] : route?.[local];
+        const jump = chapters.findIndex((c) => c.id === topic);
+        if (jump >= 0) {
+          add(rel, 'strong', '展开本环节');
+          const link = add(rel, 'button', '', () => go(jump));
+          add(link, 'b', num(jump + 1));
+          add(link, 'span', chapters[jump].title + ' ↗');
+        }
+        const same = nodes
+          .flat()
+          .filter((t) => t !== n && t.dataset.metaTitle === n.dataset.metaTitle);
+        if (same.length) add(rel, 'strong', '同名节点');
+        for (const t of same.slice(0, 4)) {
+          const i = pages.indexOf(t.closest('svg'));
+          const b = add(rel, 'button', '', () => go(i, t));
+          add(b, 'b', num(i + 1));
+          add(b, 'span', chapters[i].title);
+        }
+      }
+      function guide(s) {
+        clear();
+        step = s;
+        panel.hidden = false;
+        panel.scrollTop = 0;
+        const ch = chapters[idx];
+        $('#walk').setAttribute('aria-pressed', 'true');
+        $('#type').textContent = '逐步讲解   /   ' + (s + 1) + '  ·  4';
+        $('#head').textContent = ch.title;
+        ch.notes.forEach(([label], j) => {
+          const b = add($('#steps'), 'button', '', () => guide(j));
+          mark(b, j === s);
+          add(b, 'b', num(j + 1));
+          add(b, 'span', label);
+        });
+        add($('#detail'), 'p', ch.notes[s][1]);
+        if (s === 3) add($('#detail'), 'p', '评审提问　' + ch.check);
+        const tagged = all('[data-meta-phase]', pages[idx]),
+          live = tagged.filter((n) => n.dataset.metaPhase.includes(s + 1));
+        if (live.length) for (const n of tagged) n.classList.toggle('dim', !live.includes(n));
+        add(
+          $('#detail'),
+          'button',
+          s < 3 ? '下一步  →' : idx + 1 === pages.length ? '结束讲解' : '下一页  →',
+          advance,
+        );
+      }
+      function advance() {
+        if (step < 0 || step < 3) guide(step + 1);
+        else if (idx + 1 < pages.length) go(idx + 1);
+        else clear();
+      }
+      function walk() {
+        if (step >= 0) clear();
+        else {
+          reset();
+          guide(0);
+        }
+      }
+      function results() {
+        list.replaceChildren();
+        const q = input.value.trim().toLowerCase();
+        function row(i, txt, sub, node) {
+          const b = add(list, 'button', '', () => {
+            dialog.close();
+            go(i, node);
+          });
+          add(b, 'b', num(i + 1));
+          add(b, 'span', txt);
+          add(b, 'small', sub);
+          mark(b, !q && i === idx);
+        }
+        chapters.forEach((ch, i) => {
+          if (!q && sections[i]) add(list, 'h2', sections[i]);
+          if (
+            !q ||
+            [ch.title, ch.lead, ch.stage, num(i + 1), ...ch.notes.flat()]
+              .join(' ')
+              .toLowerCase()
+              .includes(q)
+          )
+            row(i, ch.title, ch.stage);
+          if (q) {
+            let hits = 0;
+            for (const n of nodes[i])
+              if ((n.textContent + ' ' + n.dataset.metaDetail).toLowerCase().includes(q)) {
+                row(i, n.dataset.metaTitle, ch.title, n);
+                hits++;
+              }
+            if (
+              !hits &&
+              pages[i].textContent.toLowerCase().includes(q) &&
+              !ch.title.toLowerCase().includes(q) &&
+              !all('button', list).some((b) => b.firstChild.textContent === num(i + 1))
+            )
+              row(i, ch.title, '图中文字');
+          }
+        });
+        if (!list.childElementCount)
+          add(list, 'p', '没有匹配项。可试试“上传”“PostgreSQL”或“原单”。');
+        list.scrollTop = 0;
+        if (!q) list.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+      }
+      function openMenu() {
+        dialog.showModal();
+        input.value = '';
+        results();
+        input.focus();
+      }
+      $('#dismiss').onclick = () => dialog.close();
+      $('#contents').onclick = $('#find').onclick = openMenu;
+      input.oninput = results;
+      input.onkeydown = (e) => {
+        if (e.key === 'Enter') list.querySelector('button')?.click();
+        if (e.key === 'ArrowDown') list.querySelector('button')?.focus();
+      };
+      dialog.onclick = (e) => {
+        if (e.target === dialog) dialog.close();
+      };
+      async function full() {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch {
+          document.body.classList.toggle('focused');
+        }
+      }
+      $('#full').onclick = full;
+      $('#zen').onclick = $('#leave').onclick = () => {
+        clear();
+        document.body.classList.toggle('focused');
+        reset();
+      };
+      $('#next').onclick = () => go(idx + 1);
+      $('#prev').onclick = () => go(idx - 1);
+      $('#walk').onclick = walk;
+      $('#closePanel').onclick = clear;
+      $('#fit').onclick = $('#scale').onclick = reset;
+      $('#minus').onclick = () => scale(zoom / 1.3);
+      $('#plus').onclick = () => scale(zoom * 1.3);
+      function center(e) {
+        const r = canvas.getBoundingClientRect();
+        return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2];
+      }
+      canvas.onwheel = (e) => {
+        e.preventDefault();
+        scale(zoom * (e.deltaY > 0 ? 1 / 1.15 : 1.15), ...center(e));
+      };
+      canvas.ondblclick = (e) => {
+        if (!e.target.closest('[data-meta-title]')) scale(zoom === 1 ? 2 : 1, ...center(e));
+      };
+      const points = new Map();
+      let moved = false,
+        first = null;
+      const distance = () => {
+        const [p, q] = points.values();
+        return Math.hypot(q[0] - p[0], q[1] - p[1]);
+      };
+      canvas.onpointerdown = (e) => {
+        if (e.button !== 0) return;
+        if (!points.size) {
+          first = e.target.closest('[data-meta-title]');
+          moved = false;
+        }
+        points.set(e.pointerId, center(e));
+        canvas.setPointerCapture(e.pointerId);
+        if (points.size > 1) moved = true;
+      };
+      canvas.onpointermove = (e) => {
+        const prev = points.get(e.pointerId);
+        if (!prev) return;
+        const current = center(e),
+          dx = current[0] - prev[0],
+          dy = current[1] - prev[1];
+        if (points.size === 2) {
+          const d = distance();
+          points.set(e.pointerId, current);
+          const [p, q] = points.values();
+          if (d > 0) scale((zoom * distance()) / d, (q[0] + p[0]) / 2, (p[1] + q[1]) / 2);
+        } else if (moved || Math.hypot(dx, dy) > 4) {
+          moved = true;
+          points.set(e.pointerId, current);
+          if (zoom > 1) {
+            x += dx;
+            y += dy;
+            paint();
+            canvas.style.cursor = 'grabbing';
+          }
+        }
+      };
+      canvas.onpointerup = (e) => {
+        if (!points.delete(e.pointerId)) return;
+        if (!points.size && !moved) {
+          if (first) inspect(first);
+          else if (picked) clear();
+        }
+        paint();
+      };
+      canvas.onpointercancel = canvas.onlostpointercapture = (e) => points.delete(e.pointerId);
+      window.onkeydown = (e) => {
+        if (dialog.open || e.altKey) return;
+        const k = e.key.toLowerCase();
+        if (e.ctrlKey || e.metaKey) {
+          if (k === 'k') {
+            e.preventDefault();
+            openMenu();
+          }
+          return;
+        }
+        if (k === ' ' && e.target.closest('button,a') && step < 0) return;
+        const actions = {
+          arrowright: () => go(idx + 1),
+          pagedown: () => go(idx + 1),
+          arrowleft: () => go(idx - 1),
+          pageup: () => go(idx - 1),
+          home: () => go(0),
+          end: () => go(pages.length - 1),
+          g: openMenu,
+          '/': openMenu,
+          f: full,
+          z: () => $('#zen').click(),
+          s: walk,
+          ' ': advance,
+          0: reset,
+          '+': () => scale(zoom * 1.3),
+          '=': () => scale(zoom * 1.3),
+          '-': () => scale(zoom / 1.3),
+          escape: () => {
+            if (!panel.hidden) clear();
+            else if (document.body.classList.contains('focused')) $('#leave').click();
+            else reset();
+          },
+        };
+        if (actions[k]) {
+          e.preventDefault();
+          actions[k]();
+        }
+      };
+      function printLayout() {
+        const print = $('#prints');
+        if (print.childElementCount) return;
+        pages.forEach((svg, i) => {
+          const ch = chapters[i],
+            sheet = add(print, 'section');
+          sheet.className = 'sheet';
+          const top = add(sheet, 'div');
+          top.className = 'line';
+          const heading = add(top, 'div');
+          add(heading, 'h1', num(i + 1) + '　' + ch.title);
+          add(heading, 'p', ch.lead);
+          add(
+            top,
+            'small',
+            'VIDEOHUB  MATRIX   /   3.0       ' + num(i + 1) + ' / ' + pages.length,
+          );
+          const copy = svg.cloneNode(true);
+          for (const n of all('.dim,.pick', copy)) n.classList.remove('dim', 'pick');
+          for (const n of all('[id]', copy)) n.id = 'print-' + n.id;
+          for (const u of all('use', copy)) {
+            u.setAttribute('href', '#print-' + u.getAttribute('href').slice(1));
+            u.removeAttributeNS('http://www.w3.org/1999/xlink', 'href');
+          }
+          sheet.append(copy);
+          const end = add(sheet, 'div');
+          end.className = 'line end';
+          add(end, 'strong', ch.stage);
+          add(end, 'span', '评审提问　' + ch.check);
+        });
+      }
+      window.onbeforeprint = printLayout;
+      window.onafterprint = () => $('#prints').replaceChildren();
+      window.onhashchange = () => route();
+      route(true);
+    </script>
+  </body>
+</html>

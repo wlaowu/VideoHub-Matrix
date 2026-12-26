@@ -1,6 +1,10 @@
 [workspace]
-members = ["crates/app-core", "crates/desktop-shell"]
+members = ["crates/app-core", "crates/desktop-shell", "crates/desktop-daemon"]
 resolver = "3"
+
+[workspace.package]
+version = "3.0.0-dev.1"
+publish = false
 
 [profile.dev]
 debug = 1

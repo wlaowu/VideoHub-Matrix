@@ -149,6 +149,7 @@ export function ConfirmationDialog({
   return (
     <Dialog
       open
+      modal
       onOpenChange={(nextOpen) => {
         if (!nextOpen && !busy) cancel();
       }}
@@ -156,6 +157,7 @@ export function ConfirmationDialog({
       <DialogContent
         ref={setDialogRefs}
         className={className}
+        aria-modal="true"
         aria-busy={busy || undefined}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -197,7 +199,6 @@ export function ConfirmationDialog({
             </span>
           )}
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription className="sr-only">{title}</DialogDescription>
           {showClose && (
             <Button
               type="button"
@@ -212,7 +213,9 @@ export function ConfirmationDialog({
             </Button>
           )}
         </DialogHeader>
-        <div className="dialog-content">{children}</div>
+        <DialogDescription asChild>
+          <div className="dialog-content">{children}</div>
+        </DialogDescription>
         <DialogFooter>
           <Button type="button" variant="secondary" disabled={busy} onClick={cancel}>
             {cancelLabel}

@@ -1,23 +1,15 @@
 [package]
-name = "VideoBuddy-YouTube-core"
-version = "0.1.0"
+name = "videohub-matrix-core"
+version.workspace = true
+publish.workspace = true
 edition = "2024"
-
-[lib]
-name = "videobuddy_youtube_core"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tempfile = "3"
-rusqlite = { version = "0.41", features = ["bundled", "backup"] }
-sha2 = "0.10"
-uuid = { version = "1", features = ["v4"] }
-url = "2"
-base64 = "0.22"
-time = { version = "0.3", features = ["parsing", "formatting"] }
-getrandom = "0.4"
-ring = "=0.17.14"
-subtle = "=2.6.1"
-regex = "=1.13.1"
-semver = "1"
+rusqlite = { version = "0.41.1", features = ["bundled"] }
+thiserror = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }

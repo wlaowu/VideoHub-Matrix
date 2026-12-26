@@ -54,9 +54,15 @@ export function StatusLabel({
   );
 }
 
-export function LoadingState({ label = '正在读取…' }: { label?: string }) {
+export function LoadingState({
+  label = '正在读取…',
+  centered = false,
+}: {
+  label?: string;
+  centered?: boolean;
+}) {
   return (
-    <div className="ui-loading" role="status" aria-busy="true">
+    <div className="ui-loading" data-centered={centered} role="status" aria-busy="true">
       <LoaderCircle size={20} className="ui-spin" aria-hidden="true" />
       <span>{label}</span>
     </div>

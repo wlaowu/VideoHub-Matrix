@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">Windows 制作，Linux 调度，Cloudflare 传输</title><desc id="d">首版部署建议　·　Linux 单机用 Docker Compose 组织服务。桌面原生运行，云端 Worker 只处理获授权的分段。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">完整技术架构</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#E6EEFF"/>
+<text x="1211.5" y="58" fill="#2055CA" font-size="19" font-weight="700" text-anchor="middle">目标拓扑</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">01 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">Windows 制作，Linux 调度，Cloudflare 传输</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">首版部署建议　·　Linux 单机用 Docker Compose 组织服务。桌面原生运行，云端 Worker 只处理获授权的分段。</text>
+<rect x="56" y="218" width="298" height="424" rx="12" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<rect x="56" y="218" width="298" height="53" rx="8" fill="#2055CA"/>
+<text x="205.0" y="253" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="middle">Windows 工作站</text>
+<rect x="417" y="218" width="606" height="424" rx="12" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<rect x="417" y="218" width="606" height="53" rx="8" fill="#006E63"/>
+<text x="720.0" y="253" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="middle">Linux · Docker Compose</text>
+<rect x="1085" y="218" width="299" height="424" rx="12" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<rect x="1085" y="218" width="299" height="53" rx="8" fill="#6244AC"/>
+<text x="1234.5" y="253" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="middle">托管与外部服务</text>
+<rect x="72" y="290" width="266" height="81" rx="12" fill="#E6EEFF"/>
+<text x="205.0" y="325.5" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">React / TypeScript</text>
+<text x="205.0" y="357.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">Tauri 2 · WebView2</text>
+<rect x="72" y="391" width="266" height="81" rx="12" fill="#E6EEFF"/>
+<text x="205.0" y="426.5" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">Rust / Tokio</text>
+<text x="205.0" y="458.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">独立进程 · SQLite</text>
+<rect x="72" y="492" width="266" height="81" rx="12" fill="#E6EEFF"/>
+<text x="205.0" y="527.5" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">本地文件系统</text>
+<text x="205.0" y="559.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">FFprobe · FFmpeg 待接</text>
+<polyline points="205,372 205,381" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="205,389 198.4,378.0 211.6,378.0" fill="#2055CA"/>
+<polyline points="205,473 205,482" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="205,490 198.4,479.0 211.6,479.0" fill="#2055CA"/>
+<rect x="434" y="290" width="260" height="81" rx="12" fill="#DCF5EE"/>
+<text x="564.0" y="325.5" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">Nginx · HTTPS</text>
+<text x="564.0" y="357.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">浏览器 → Next.js</text>
+<rect x="747" y="290" width="258" height="81" rx="12" fill="#006E63"/>
+<text x="876.0" y="325.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">NestJS API</text>
+<text x="876.0" y="357.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">鉴权 · Prisma · 原单</text>
+<polyline points="695,330 737,330" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="745,330 734.0,336.6 734.0,323.4" fill="#006E63"/>
+<rect x="434" y="402" width="260" height="81" rx="12" fill="#DCF5EE"/>
+<text x="564.0" y="437.5" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<text x="564.0" y="469.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">业务数据与片库索引</text>
+<rect x="747" y="402" width="258" height="81" rx="12" fill="#DCF5EE"/>
+<text x="876.0" y="437.5" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">Redis</text>
+<text x="876.0" y="469.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">授权临时态与限流</text>
+<rect x="434" y="515" width="260" height="81" rx="12" fill="#142845"/>
+<text x="564.0" y="550.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">Temporal</text>
+<text x="564.0" y="582.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">编排进程与服务</text>
+<rect x="747" y="515" width="258" height="81" rx="12" fill="#EAF1F7"/>
+<text x="876.0" y="550.5" fill="#142845" font-size="24" font-weight="700" text-anchor="middle">独立 PostgreSQL</text>
+<text x="876.0" y="582.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">历史库与可见性库</text>
+<polyline points="695,555 737,555" fill="none" stroke="#142845" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="745,555 734.0,561.6 734.0,548.4" fill="#142845"/>
+<polyline points="770,372 770,385 565,385 565,392" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="565,400 558.4,389.0 571.6,389.0" fill="#006E63"/>
+<polyline points="876,372 876,392" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="876,400 869.4,389.0 882.6,389.0" fill="#006E63"/>
+<polyline points="991,372 991,385 1014,385 1014,500 566,500 566,505" fill="none" stroke="#142845" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="566,513 559.4,502.0 572.6,502.0" fill="#142845"/>
+<polyline points="338,433 386,433 386,331 424,331" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="432,331 421.0,337.6 421.0,324.4" fill="#2055CA"/>
+<text x="382" y="306" fill="#2055CA" font-size="17" font-weight="700" text-anchor="middle">API</text>
+<rect x="1101" y="290" width="267" height="81" rx="12" fill="#EEEAFC"/>
+<text x="1234.5" y="325.5" fill="#6244AC" font-size="24" font-weight="700" text-anchor="middle">外部接口</text>
+<text x="1234.5" y="357.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">TikHub · AI · Google</text>
+<rect x="1101" y="390" width="267" height="63" rx="12" fill="#EEEAFC"/>
+<text x="1234.5" y="416.5" fill="#6244AC" font-size="24" font-weight="700" text-anchor="middle">YouTube</text>
+<text x="1234.5" y="448.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">处理、定时与公开</text>
+<rect x="1101" y="476" width="267" height="63" rx="12" fill="#FFF0DD"/>
+<text x="1234.5" y="502.5" fill="#A94A11" font-size="24" font-weight="700" text-anchor="middle">Workers</text>
+<text x="1234.5" y="534.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">分段转传 · 待实测</text>
+<rect x="1101" y="561" width="267" height="66" rx="12" fill="#DCF5EE"/>
+<text x="1234.5" y="589.0" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">私有 R2</text>
+<text x="1234.5" y="621.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">成片与最终封面</text>
+<polyline points="1006,330 1091,330" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1099,330 1088.0,336.6 1088.0,323.4" fill="#6244AC"/>
+<polyline points="1234,475 1234,462" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1234,454 1240.6,465.0 1227.4,465.0" fill="#6244AC"/>
+<polyline points="1234,560 1234,548" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1234,540 1240.6,551.0 1227.4,551.0" fill="#6244AC"/>
+<polyline points="1006,354 1054,354 1054,507 1091,507" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<polygon points="1099,507 1088.0,513.6 1088.0,500.4" fill="#6244AC"/>
+<polyline points="205,574 205,621 1072,621 1072,594 1091,594" fill="none" stroke="#2055CA" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1099,594 1088.0,600.6 1088.0,587.4" fill="#2055CA"/>
+<rect x="490" y="602" width="462" height="37" rx="4" fill="#FFFFFF"/>
+<text x="721" y="628" fill="#2055CA" font-size="20" font-weight="700" text-anchor="middle">工作站直传 R2，媒体不经过业务服务器</text>
+<rect x="56" y="659" width="1328" height="47" rx="8" fill="#142845"/>
+<text x="720" y="690" fill="#FFFFFF" font-size="21" font-weight="700" text-anchor="middle">运维建议　　Prometheus 指标　/　Grafana 看板　/　脱敏日志　/　异机加密备份　/　恢复演练</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">Pi 拟独立运行，经受控工具接入。Matrix 3.0 不引入 n8n。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">应用已接入　·　部署方案待验证</text>
+</svg>

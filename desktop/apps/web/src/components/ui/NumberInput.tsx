@@ -6,10 +6,12 @@ import { cn } from './primitives/utils';
 
 export function NumberInput({
   onValueChange,
+  density,
   className = '',
   ...props
 }: Omit<ComponentProps<'input'>, 'type' | 'ref' | 'onChange'> & {
   onValueChange: (value: string) => void;
+  density?: 'default' | 'compact';
 }) {
   const input = useRef<HTMLInputElement>(null);
   const step = (direction: number) => {
@@ -21,7 +23,7 @@ export function NumberInput({
     node.focus();
   };
   return (
-    <div className="ui-number-input">
+    <div className="ui-number-input" data-density={density}>
       <Input
         {...props}
         ref={input}

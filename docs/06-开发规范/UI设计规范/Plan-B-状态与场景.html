@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>状态与六阶段场景 · VideoHub Matrix</title>
+    <link rel="stylesheet" href="../../../desktop/apps/shared/font-kit/styles/fonts.css" />
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #f4f6fa;
+        --surface: #fff;
+        --soft: #f7f9fc;
+        --line: #e0e6ef;
+        --ink: #1c2331;
+        --muted: #525f74;
+        --brand: #2f54eb;
+        --on: #fff;
+        --active: #edf2ff;
+        --green: #0d7554;
+        --blue: #2f54eb;
+        --amber: #875700;
+        --red: #b22b35;
+        --violet: #5a49b0;
+        --orange: #a4420e;
+        font:
+          400 13px/1.6 InterVariable,
+          'Noto Sans SC',
+          'Microsoft YaHei UI',
+          sans-serif;
+        font-synthesis: none;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+        background: var(--page);
+      }
+      [data-theme='dark'] {
+        color-scheme: dark;
+        --page: #0d121d;
+        --surface: #151b29;
+        --line: #2c374a;
+        --soft: #111726;
+        --ink: #f1f5f9;
+        --muted: #afbed3;
+        --active: #223055;
+        --brand: #9aaeff;
+        --on: #111c38;
+        --green: #6ee7b7;
+        --blue: #a7b9ff;
+        --amber: #ffd27b;
+        --red: #ffaca8;
+        --violet: #c5b5ff;
+        --orange: #ffb784;
+      }
+      [data-theme='contrast'] {
+        color-scheme: dark;
+        --page: #03152b;
+        --surface: #082545;
+        --line: #86a8cd;
+        --soft: #051c37;
+        --ink: white;
+        --muted: #d1e6ff;
+        --active: #133e69;
+        --brand: #9ce2ff;
+        --on: #03152b;
+        --green: #8affd4;
+        --blue: #9ce2ff;
+        --amber: #ffe38a;
+        --red: #ffc5bf;
+        --violet: #e0d3ff;
+        --orange: #ffd5a4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      dl,
+      dt,
+      dd {
+        margin: 0;
+      }
+      button,
+      select,
+      a {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button {
+        padding: 0;
+        background: none;
+        text-align: left;
+        border: 0;
+      }
+      a {
+        text-underline-offset: 4px;
+        color: var(--brand);
+      }
+      :focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+      }
+      svg {
+        display: block;
+        flex: none;
+        width: 17px;
+        height: 17px;
+      }
+      .wrap {
+        max-width: 1456px;
+        padding-inline: clamp(16px, 3.4vw, 48px);
+        margin: auto;
+      }
+      header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+      header .wrap,
+      .brand,
+      .switch,
+      .actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      header .wrap {
+        min-height: 60px;
+        padding-block: 10px;
+        justify-content: space-between;
+      }
+      .brand {
+        font-size: 16px;
+        font-weight: 670;
+        letter-spacing: -0.03em;
+      }
+      .brand small {
+        border-left: 1px solid var(--line);
+        padding-left: 13px;
+        margin-left: 4px;
+        font-size: 12px;
+        letter-spacing: 0;
+        color: var(--muted);
+        font-weight: 450;
+      }
+      .switch,
+      select {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        min-height: 33px;
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-size: 12.5px;
+        gap: 6px;
+      }
+      .switch:hover,
+      select:hover {
+        border-color: var(--muted);
+      }
+      .switch[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--surface);
+      }
+      .switch svg {
+        width: 15px;
+      }
+      main.wrap {
+        padding-block: 24px 36px;
+      }
+      .intro {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+      }
+      h1 {
+        font-size: 23px;
+        letter-spacing: -0.03em;
+        font-weight: 650;
+      }
+      .intro p {
+        margin-top: 3px;
+        color: var(--muted);
+      }
+      .intro a {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        text-decoration: none;
+        font-weight: 550;
+      }
+      .intro a:hover {
+        text-decoration: underline;
+      }
+      nav {
+        display: flex;
+        gap: 6px 22px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--line);
+        margin: 16px 0;
+      }
+      nav button {
+        padding: 8px 0 10px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      nav button[aria-pressed='true'] {
+        box-shadow: inset 0 -2px currentColor;
+        color: var(--brand);
+        font-weight: 650;
+      }
+      nav button:hover {
+        color: var(--ink);
+      }
+      [data-gray='true'] #preview {
+        filter: grayscale(1);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(314px, 29vw, 388px);
+        gap: 16px;
+        align-items: stretch;
+      }
+      section,
+      aside {
+        border-radius: 12px;
+        background: var(--surface);
+        box-shadow:
+          0 0 0 1px var(--line),
+          0 3px 10px -6px #10245220;
+        min-width: 0;
+      }
+      .sectionHead,
+      .legendHead {
+        padding: 14px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        justify-content: space-between;
+        align-items: center;
+      }
+      h2 {
+        font-size: 15px;
+        font-weight: 630;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .labels,
+      .record {
+        display: grid;
+        width: 100%;
+        align-items: center;
+        grid-template-columns: minmax(148px, 0.95fr) 136px minmax(140px, 1fr) 19px;
+        gap: 12px;
+        padding-inline: 18px;
+      }
+      .labels {
+        font-size: 12px;
+        color: var(--muted);
+        background: var(--soft);
+        height: 35px;
+      }
+      .record {
+        position: relative;
+        min-height: 64px;
+        padding-block: 10px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+      }
+      .record:last-child {
+        border-radius: 0 0 12px 12px;
+      }
+      .record:hover,
+      .legend button:hover {
+        background: var(--soft);
+      }
+      .record[aria-pressed='true'] {
+        background: var(--active);
+        box-shadow: inset 3px 0 var(--brand);
+      }
+      .record:focus-visible {
+        outline-offset: -3px;
+      }
+      .record[aria-pressed='true'] > svg,
+      .record[aria-pressed='true'] b {
+        color: var(--brand);
+      }
+      .record b {
+        display: block;
+        font-weight: 600;
+      }
+      .record small {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .record > svg {
+        color: var(--muted);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 620;
+        white-space: nowrap;
+        color: var(--tone);
+        background: color-mix(in srgb, var(--tone) 9%, var(--surface));
+        border-radius: 7px;
+        min-height: 27px;
+        padding: 3px 9px;
+        justify-self: start;
+      }
+      .badge svg {
+        width: 16px;
+        height: 16px;
+      }
+      .live .badge {
+        background: var(--blue);
+        color: var(--on);
+      }
+      .bar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        color: var(--tone);
+        font:
+          600 12px/1.55 'Fira Code',
+          monospace;
+      }
+      .track {
+        flex: 1;
+        background: color-mix(in srgb, var(--muted) 15%, var(--surface));
+        overflow: hidden;
+        border-radius: 3px;
+        height: 6px;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: var(--tone);
+        border-radius: inherit;
+      }
+      .detail {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        scroll-margin-top: 14px;
+      }
+      .detailTop {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 16px;
+      }
+      .symbol {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+        color: var(--tone);
+        background: color-mix(in srgb, var(--tone) 10%, var(--surface));
+      }
+      .symbol svg {
+        width: 30px;
+        height: 30px;
+      }
+      .detailTop h2 {
+        font-size: 17px;
+      }
+      dt {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 12px 0 3px;
+      }
+      dt:first-child {
+        margin-top: 0;
+      }
+      dd {
+        line-height: 1.65;
+        text-wrap: pretty;
+      }
+      .detail .rule {
+        margin-top: auto;
+        background: var(--soft);
+        border-radius: 8px;
+        padding: 11px 13px;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      #back {
+        display: none;
+      }
+      .catalog {
+        margin-top: 18px;
+      }
+      .legendHead {
+        border-bottom: 1px solid var(--line);
+      }
+      .legend {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+        padding: 10px;
+      }
+      .legend button {
+        padding: 10px;
+        display: flex;
+        gap: 10px;
+        border-radius: 9px;
+        align-items: center;
+        min-width: 0;
+      }
+      .legend button[aria-pressed='true'] {
+        background: var(--active);
+        box-shadow: inset 0 0 0 1px var(--brand);
+      }
+      .legend b,
+      .legend small {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .legend b {
+        font-weight: 600;
+      }
+      .legend small {
+        font-size: 11.5px;
+        color: var(--muted);
+        line-height: 1.5;
+        margin-top: 1px;
+      }
+      .legend .symbol {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+      }
+      .legend svg {
+        width: 20px;
+        height: 20px;
+      }
+      footer {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 16px;
+      }
+      @media (max-width: 1100px) {
+        .legend {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .labels,
+        .record {
+          grid-template-columns: minmax(128px, 1fr) 120px minmax(118px, 1fr) 16px;
+          gap: 8px;
+          padding-inline: 13px;
+        }
+      }
+      @media (max-width: 935px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .legend {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        #back {
+          display: inline-flex;
+          align-self: start;
+        }
+        nav {
+          gap: 0 18px;
+        }
+        .detail {
+          gap: 12px;
+        }
+      }
+      @media (max-width: 650px) {
+        .brand small {
+          display: none;
+        }
+        .legend {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 3px;
+          padding: 6px;
+        }
+        .legend button {
+          padding: 8px 5px;
+          gap: 7px;
+        }
+        .labels {
+          display: none;
+        }
+        .record {
+          grid-template-columns: 1fr auto 16px;
+          gap: 6px 8px;
+        }
+        .record > :nth-child(3) {
+          grid-column: 1/3;
+          grid-row: 2;
+          font-size: 12px;
+        }
+        .record > svg {
+          grid-column: 3;
+          grid-row: 1/3;
+        }
+        .actions {
+          gap: 6px;
+        }
+        .sectionHead,
+        .legendHead {
+          padding: 12px 14px;
+        }
+        nav {
+          margin: 12px 0;
+          gap: 0 16px;
+        }
+        nav button {
+          font-size: 13px;
+        }
+        h1 {
+          font-size: 20px;
+        }
+        main.wrap {
+          padding-block: 15px;
+        }
+      }
+      @media (max-width: 390px) {
+        .legend .symbol {
+          width: 28px;
+          height: 32px;
+        }
+        .legend small {
+          font-size: 11px;
+        }
+        .legend button {
+          gap: 5px;
+        }
+        .badge {
+          padding-inline: 6px;
+        }
+        .record {
+          padding-inline: 10px;
+        }
+        .brand {
+          font-size: 14px;
+        }
+      }
+      @media (forced-colors: active) {
+        section,
+        aside,
+        .badge,
+        .symbol,
+        .switch,
+        select {
+          border: 1px solid CanvasText;
+        }
+        button[aria-pressed='true'] {
+          text-decoration: underline;
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+        .track {
+          background: Canvas;
+          outline: 1px solid CanvasText;
+        }
+        .track i {
+          background: Highlight;
+        }
+        .live .badge {
+          background: Highlight;
+          color: HighlightText;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <img
+            src="../../../desktop/crates/desktop-shell/icons/source.svg"
+            alt=""
+            width="32"
+            height="32"
+          /><span translate="no">VideoHub Matrix</span><small>Plan B 设计图鉴</small>
+        </div>
+        <div class="actions">
+          <button class="switch" id="gray" aria-pressed="false">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" /></svg
+            >灰度检查
+          </button>
+          <select id="theme" aria-label="预览主题">
+            <option value="light">浅色柔和</option>
+            <option value="dark">深色曜石</option>
+            <option value="contrast">深海蓝高对比</option>
+          </select>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>状态与六阶段场景</h1>
+          <p>选择一个业务场景，点选记录查看判断依据。打开灰度检查，试试只凭轮廓和文字识别状态。</p>
+        </div>
+        <a href="./Plan-B-双端样例.html"
+          >体验入库与改期
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14m-6-6 6 6-6 6" /></svg
+        ></a>
+      </div>
+      <nav id="scenes" aria-label="选择业务场景"></nav>
+      <div id="preview">
+        <div class="grid">
+          <section aria-labelledby="title">
+            <div class="sectionHead">
+              <h2 id="title"></h2>
+              <span class="hint" id="scope"></span>
+            </div>
+            <div class="labels" aria-hidden="true">
+              <span>对象</span><span>当前状态</span><span id="valueTitle"></span>
+            </div>
+            <div id="rows"></div>
+          </section>
+          <aside class="detail" id="details" tabIndex="-1" aria-label="状态说明">
+            <div id="heading" aria-live="polite" aria-atomic="true"></div>
+            <dl>
+              <dt>判断依据</dt>
+              <dd id="evidence"></dd>
+              <dt>接下来怎么做</dt>
+              <dd id="action"></dd>
+            </dl>
+            <div class="rule" id="rule"></div>
+            <button class="switch" id="back">返回选中记录</button>
+          </aside>
+        </div>
+        <section class="catalog" aria-labelledby="library">
+          <div class="legendHead">
+            <h2 id="library">全系统状态图标</h2>
+            <span class="hint">选择图标，跳到对应场景</span>
+          </div>
+          <div class="legend" id="legend"></div>
+        </section>
+      </div>
+      <footer>离线设计样例 · 所有记录均为演示数据。页面只切换示例，不发起采集、付费或发布。</footer>
+    </main>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const shapes = {
+        queue: '<path d="M5 3h14M5 21h14M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4M9 7h6m-6 11h6"/>',
+        live: '<path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-8v6"/>',
+        pause: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6" stroke-width="2.8"/>',
+        ok: '<path d="M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M6 12l4.5 4.5L18 9l-1.6-1.6-5.9 5.9-2.9-2.9Z" fill="currentColor" fill-rule="evenodd" stroke="none"/>',
+        wait: '<circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-2 2-2"/>',
+        check:
+          '<path d="M12 21H5V3h10l4 4v4M14 3v5h5M8 9h2m-2 4h2"/><circle cx="16.5" cy="16" r="3.8"/><path d="m19.5 19 2.5 2.5"/>',
+        review:
+          '<path d="M10.4 4a1.9 1.9 0 0 1 3.2 0L22 18.5a1.8 1.8 0 0 1-1.6 2.5H3.6A1.8 1.8 0 0 1 2 18.5Z M12 9v4m0 4h.01"/>',
+        fail: '<circle cx="12" cy="12" r="9.5"/><path d="m9 9 6 6m-6 0 6-6"/>',
+        draft: '<path d="M18 9V4H4v16h6m-3-9h4M7 8h6m-1 13 1-4 7-7 3 3-7 7-4 1Zm6-9 3 3"/>',
+        clock: '<circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/>',
+        publish:
+          '<path d="M12 21A9 9 0 1 1 21 11M12 3c-5 4-5 14 0 18m0-18q4 3 3.5 9M3 12h14m-3 6 3 3 5-6"/>',
+        lock: '<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M7 10V7a5 5 0 1 1 10 0v3m-5 4v3"/>',
+        offline:
+          '<path d="M3 3l18 18M8 11l-4 4a3 3 0 0 0 5 5l3-3m-6-4 5 5M13 5l2-2m2 6 3-3m-9 1 6 6 4-4-6-6z"/>',
+        move: '<path d="M10 21H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3M7 3v4m10-4v4M3 10h17m-6 5a3 3 0 1 1 4 3l-1 1m0 3h.01"/>',
+        arrow: '<path d="m9 6 6 6-6 6"/>',
+      };
+      const icon = (name) =>
+        '<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+        shapes[name] +
+        '</svg>';
+      const states = {
+        live: ['执行中', 'blue', '已有处理进度'],
+        queue: ['排队中', 'muted', '等待执行位置'],
+        pause: ['已暂停', 'amber', '进度已保留'],
+        ok: ['已完成', 'green', '当前步骤确认'],
+        wait: ['等待条件', 'muted', '说明恢复条件'],
+        check: ['待核对', 'amber', '先查原单'],
+        move: ['改期待核对', 'amber', '保留原定时'],
+        review: ['需处理', 'orange', '定位具体问题'],
+        fail: ['明确失败', 'red', '给出失败依据'],
+        offline: ['离线', 'muted', '快照只读'],
+        draft: ['草稿', 'muted', '尚未占用'],
+        lock: ['已占用', 'muted', '按权限展示'],
+        clock: ['已定时', 'violet', '已回读平台'],
+        publish: ['已发布', 'green', '已核验公开'],
+      };
+      // 每条记录依次给出对象、补充信息、图标、状态词、可见事实、依据和后续动作。
+      const scenes = [
+        [
+          '工作站四态',
+          '模拟任务',
+          '桌面工作站 · 分集处理',
+          '分集进度',
+          '进度只代表当前任务。完成图标不能替代入库回执或平台公开记录。',
+          [
+            [
+              '任务 01',
+              '本机分集处理',
+              'ok',
+              '已完成',
+              [60, 60],
+              '后台确认全部 60 集处理完毕。',
+              '可以查看完整任务编号。已完成的任务不再提供暂停或继续。',
+            ],
+            [
+              '任务 02',
+              '本机分集处理',
+              'live',
+              '执行中',
+              [3, 180],
+              '完整队列中首个运行任务，后台已确认 3 集。蓝色波形突出当前执行位置。',
+              '查看剩余 177 集，或暂停本任务。筛选和翻页不会改变执行顺序。',
+            ],
+            [
+              '任务 03',
+              '本机分集处理',
+              'queue',
+              '排队中',
+              [0, 180],
+              '前方有 1 个任务占用执行位置。尚未确认完成任何一集。',
+              '轮到后自动开始。有需要时可暂停这一条，其他任务继续。',
+            ],
+            [
+              '任务 04',
+              '本机分集处理',
+              'pause',
+              '已暂停',
+              [27, 180],
+              '后台确认暂停，原任务保留了 27 集进度。',
+              '选择继续后，任务按原队列顺序处理。保留原编号。',
+            ],
+          ],
+        ],
+        [
+          '发现与采集',
+          '博主与采集任务',
+          '桌面与管理台 · 授权范围',
+          '最近确认',
+          '浏览博主不自动领取。设备分配、选剧范围、收费原单分别核对。',
+          [
+            [
+              '海风短剧社',
+              '目录与下载',
+              'live',
+              '下载中',
+              '12 / 30 条',
+              '本轮只选择了 30 条作品，已核对 12 个本地文件。',
+              '查看单集结果。未选中的作品不计为失败。',
+            ],
+            [
+              '山野影像',
+              '半自动选剧',
+              'review',
+              '待选剧',
+              '3 部候选',
+              '目录读取完成，半自动任务尚未确认选剧范围。',
+              '查看候选剧和未分组作品，按剧或整组确认。',
+            ],
+            [
+              '目录查询',
+              '付费请求',
+              'check',
+              '计费待核对',
+              '已登记原请求',
+              '请求已登记，尚未取得计费结果。',
+              '核对原请求与费用记录。避免切换接口造成重复计费。',
+            ],
+            [
+              '采集工作站',
+              '连接异常',
+              'offline',
+              '已断开',
+              '上次快照',
+              '当前设备与后台失去连接，表中保留上次确认的记录。',
+              '只读查看历史。重新连接并核实当前分配后再操作。',
+            ],
+          ],
+        ],
+        [
+          '合成与质检',
+          '分集与成片',
+          '桌面 · 剧详情',
+          '检查结果',
+          '原集序、接缝和媒体证据共同决定质检结果。总时长一致不能证明顺序正确。',
+          [
+            [
+              '潮汐来信',
+              '分集清单',
+              'review',
+              '关键集待补',
+              '缺第 12 集',
+              '第 11 集与第 13 集之间缺少关键剧情。',
+              '定位缺口与授权范围，补集后生成新版本。只暂停该剧。',
+            ],
+            [
+              '长风过雪山',
+              '目录跟踪',
+              'wait',
+              '连载跟踪',
+              '距上次更新 6 天',
+              '按最新已知正片的原发布时间计时。',
+              '满 15 天仍无更新时按已知分集完结，另行核查是否收齐。',
+            ],
+            [
+              '晚班便利店',
+              '接缝检查',
+              'live',
+              '质检中',
+              '13 / 23 处',
+              '合成已结束，接缝尚未全部检查。',
+              '查看已完成的检查点，等待本版质检结果。',
+            ],
+            [
+              '南方慢车',
+              '成片版本 02',
+              'ok',
+              '质检通过',
+              '集序与接缝已核',
+              '当前成片版本符合质检要求。',
+              '核对频道条件和许可后进入创作。保留旧版本检查记录。',
+            ],
+          ],
+        ],
+        [
+          '文案与封面',
+          '创作与复审',
+          '桌面 · 版本与费用',
+          '本版记录',
+          '标题、简介、封面各最多生成 3 次，含首次。只重做未通过的项目，复审单独记录。',
+          [
+            [
+              '潮汐来信',
+              '简体中文',
+              'wait',
+              '等待频道',
+              '付费调用 0 次',
+              '尚无符合许可与字形要求的可用频道。',
+              '保留成片并释放位置。频道可用后重查条件。',
+            ],
+            [
+              '长风过雪山',
+              '标题与简介',
+              'ok',
+              '文案通过',
+              '各生成 1 次',
+              '本版标题与简介已通过自动审核。',
+              '继续检查本版封面，保留已通过的文案。',
+            ],
+            [
+              '晚班便利店',
+              '封面候选 02',
+              'live',
+              '复审中',
+              '已生成 2 / 3 次',
+              '审核当前候选在 320×180 缩略图中的构图和文字。',
+              '等待复审，不扣生成次数。确认不合格后仅重做封面。',
+            ],
+            [
+              '南方慢车',
+              '生成请求',
+              'check',
+              '结果待核对',
+              '次数已预留',
+              '发送后没有收到明确回执。',
+              '核对原请求，保留已用次数，不切换模型重发。',
+            ],
+          ],
+        ],
+        [
+          '入库与片库',
+          '同版清单与回执',
+          '桌面与管理台 · 交付',
+          '已确认内容',
+          '四项同版并取得匹配回执后才可入库。本机清理还须逐项核对文件身份和引用。',
+          [
+            [
+              '潮汐来信',
+              '版本 03',
+              'check',
+              '回执待核对',
+              '4 / 4 项已提交',
+              '四项素材均已提交，仍未收到匹配的入库回执。',
+              '保留本地文件，核对原单。无需重复上传。',
+            ],
+            [
+              '长风过雪山',
+              '版本 02',
+              'live',
+              '上传中',
+              '2 / 4 项已提交',
+              '标题、简介已提交，成片和封面仍在传输。',
+              '按确认的进度续传缺项，避免重复提交整单。',
+            ],
+            [
+              '晚班便利店',
+              '版本 01',
+              'ok',
+              '已入库',
+              '同版回执已核对',
+              '成片、封面、标题和简介已匹配同一清单。',
+              '核对文件归属，只清理独占下载与生成文件，保留导入原件。',
+            ],
+            [
+              '南方慢车',
+              '共享片库',
+              'lock',
+              '已占用',
+              '当前不可选',
+              '已由其他频道占用，当前账号无权查看该频道详情。',
+              '从可选片单中移除。详情和通知均不透露频道与负责人。',
+            ],
+          ],
+        ],
+        [
+          '频道与排期',
+          '发布日历',
+          '管理台 · 频道当地时间',
+          '频道计划',
+          '按频道当地日期计额。跨时区同时展示两地日期，改期确认前保留原时间与拟改时间。',
+          [
+            [
+              '潮汐来信',
+              '海岸剧场',
+              'move',
+              '改期待核对',
+              '20:00 → 拟改 21:00',
+              '洛杉矶 12 月 26 日 20:00 对应上海 12 月 27 日 12:00。平台尚未确认新时间。',
+              '原定时仍可能生效。回读原视频，确认后移动卡片。',
+            ],
+            [
+              '长风过雪山',
+              '拾光放映室',
+              'draft',
+              '草稿',
+              '拟于 12/27 18:00',
+              '仅保存可编辑内容，尚未正式排期。',
+              '可调整时间，不占用剧、名额和许可。',
+            ],
+            [
+              '晚班便利店',
+              '城市微剧',
+              'clock',
+              '已定时',
+              '12/27 20:00',
+              '平台回读确认频道、视频和定时时刻。',
+              '保留原定时。到点后核验实际公开结果。',
+            ],
+            [
+              '照月楼',
+              '听风剧场',
+              'pause',
+              '普通暂停',
+              '保留 2 条定时',
+              '已停止新排期、新上传与新定时。',
+              '列出仍可能按时公开的两部剧。需撤销时逐条核对紧急暂停结果。',
+            ],
+          ],
+        ],
+        [
+          '发布与恢复',
+          '发布单与异常',
+          '管理台 · 平台核验',
+          '平台结果',
+          '平台接受请求、定时成功和实际公开分开记录。站内通知的已读状态不改变处理结果。',
+          [
+            [
+              '潮汐来信',
+              '海岸剧场',
+              'publish',
+              '已发布',
+              '实际公开 20:00',
+              '频道和视频匹配、平台处理成功、封面就绪且已实际公开。',
+              '保留真实时间。首次完整核验满 60 分钟后复查版本与引用，再决定能否清理对应 R2 成片。',
+            ],
+            [
+              '长风过雪山',
+              '拾光放映室',
+              'fail',
+              '处理失败',
+              '平台确认失败',
+              '原视频的处理结果明确为失败。',
+              '保留成片、原单和许可预留。原单不重传、不顺延、不结算。',
+            ],
+            [
+              '晚班便利店',
+              '城市微剧',
+              'check',
+              '撤销待核对',
+              '仍可能公开',
+              '紧急暂停已生效，原视频的定时撤销尚未确认。',
+              '仍可能公开，请到 YouTube Studio 核对。逐条确认结果。',
+            ],
+            [
+              '照月楼',
+              '听风剧场',
+              'review',
+              '授权失效',
+              '新上传已暂停',
+              '平台授权已失效。现有请求和视频仍需核查。',
+              '由有权人员重新授权，核对原单。恢复授权不会自动解除人工暂停。',
+            ],
+          ],
+        ],
+      ];
+      let current = 0;
+      let selection = 1;
+      const paint = (state) => '--tone:var(--' + states[state][1] + ')';
+      const symbol = (state) =>
+        '<span class="symbol" style="' + paint(state) + '">' + icon(state) + '</span>';
+      const stageButtons = scenes.map(([title], i) => {
+        const button = document.createElement('button');
+        button.textContent = title;
+        button.addEventListener('click', () => show(i, i === 0 ? 1 : 0));
+        el('scenes').append(button);
+        return button;
+      });
+      const legend = Object.keys(states).map((state) => {
+        const button = document.createElement('button');
+        button.innerHTML =
+          symbol(state) +
+          '<span><b>' +
+          states[state][0] +
+          '</b><small>' +
+          states[state][2] +
+          '</small></span>';
+        button.onclick = () => {
+          const stage = scenes.findIndex((scene) => scene[5].some((row) => row[2] === state));
+          show(
+            stage,
+            scenes[stage][5].findIndex((row) => row[2] === state),
+          );
+          el('rows').children[selection].focus();
+        };
+        el('legend').append(button);
+        return [state, button];
+      });
+      function pick(index, open = false) {
+        selection = index;
+        const [object, context, state, label, value, fact, action] = scenes[current][5][index];
+        Array.from(el('rows').children).forEach((b, i) =>
+          b.setAttribute('aria-pressed', i === index),
+        );
+        legend.forEach(([key, b]) => b.setAttribute('aria-pressed', key === state));
+        el('heading').innerHTML =
+          '<div class="detailTop">' +
+          symbol(state) +
+          '<div><h2>' +
+          label +
+          '</h2><div class="hint">' +
+          object +
+          ' · ' +
+          context +
+          '</div></div></div>';
+        el('evidence').textContent = fact;
+        el('action').textContent = action;
+        el('rule').textContent = scenes[current][4];
+        if (open && matchMedia('(max-width:935px)').matches) {
+          el('details').focus();
+          el('details').scrollIntoView({ block: 'start' });
+        }
+      }
+      function show(index, item) {
+        current = index;
+        stageButtons.forEach((b, i) => b.setAttribute('aria-pressed', i === index));
+        const [, title, scope, valueTitle, , rows] = scenes[index];
+        el('title').textContent = title;
+        el('scope').textContent = scope;
+        el('valueTitle').textContent = valueTitle;
+        el('rows').replaceChildren();
+        rows.forEach(([object, context, state, label, value], i) => {
+          const row = document.createElement('button');
+          row.className = 'record ' + state;
+          row.style.cssText = paint(state);
+          const number = Array.isArray(value)
+            ? '<span class="bar"><span class="track" aria-hidden="true"><i style="width:' +
+              (value[0] * 100) / value[1] +
+              '%"></i></span>' +
+              value.join(' / ') +
+              ' 集</span>'
+            : '<span>' + value + '</span>';
+          row.innerHTML =
+            '<span><b>' +
+            object +
+            '</b><small>' +
+            context +
+            '</small></span><span class="badge">' +
+            icon(state) +
+            label +
+            '</span>' +
+            number +
+            icon('arrow');
+          row.onclick = () => pick(i, true);
+          el('rows').append(row);
+        });
+        pick(item);
+      }
+      el('theme').onchange = (event) =>
+        (document.documentElement.dataset.theme = event.target.value);
+      el('gray').onclick = (event) => {
+        const on = event.currentTarget.getAttribute('aria-pressed') !== 'true';
+        event.currentTarget.setAttribute('aria-pressed', on);
+        document.documentElement.dataset.gray = on;
+      };
+      el('back').onclick = () => el('rows').children[selection].focus();
+      show(0, 1);
+    </script>
+  </body>
+</html>

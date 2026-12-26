@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">三套应用共同处理一张发布单</title><desc id="d">保留自托管 Postiz 的组织、授权与日历入口。频道隔离、片库交付和发布结算由 Matrix 补齐。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">服务端与管理台</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#DCF5EE"/>
+<text x="1211.5" y="58" fill="#006E63" font-size="19" font-weight="700" text-anchor="middle">已接入上游</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">05 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">三套应用共同处理一张发布单</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">保留自托管 Postiz 的组织、授权与日历入口。频道隔离、片库交付和发布结算由 Matrix 补齐。</text>
+<text x="58" y="246" fill="#142845" font-size="25" font-weight="700" text-anchor="start">运行单元</text>
+<text x="228" y="246" fill="#465C77" font-size="19" font-weight="400" text-anchor="start">Postiz 现有入口</text>
+<text x="461" y="246" fill="#142845" font-size="25" font-weight="700" text-anchor="start">可复用能力</text>
+<text x="631" y="246" fill="#465C77" font-size="19" font-weight="400" text-anchor="start">已接入源码</text>
+<text x="936" y="246" fill="#142845" font-size="25" font-weight="700" text-anchor="start">Matrix 改造</text>
+<text x="1106" y="246" fill="#465C77" font-size="19" font-weight="400" text-anchor="start">尚待实施</text>
+<rect x="56" y="272" width="312" height="95" rx="12" fill="#142845"/>
+<text x="212.0" y="314.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">Next.js</text>
+<text x="212.0" y="346.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">frontend</text>
+<polyline points="373,320 429,320" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="437,320 426.0,326.6 426.0,313.4" fill="#2055CA"/>
+<text x="462" y="309" fill="#142845" font-size="22" font-weight="700" text-anchor="start">组织、频道授权、日历与铃铛</text>
+<text x="462" y="347" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">共享组件和多种日历视图</text>
+<polyline points="855,320 910,320" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="918,320 907.0,326.6 907.0,313.4" fill="#006E63"/>
+<text x="936" y="309" fill="#006E63" font-size="22" font-weight="700" text-anchor="start">按当前频道权限过滤后再分页</text>
+<text x="936" y="347" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">交接、占用提示、逐人逐条已读</text>
+<polyline points="453,375 1383,375" fill="none" stroke="#D4E0ED" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="387" width="312" height="95" rx="12" fill="#142845"/>
+<text x="212.0" y="429.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">NestJS</text>
+<text x="212.0" y="461.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">backend</text>
+<polyline points="373,435 429,435" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="437,435 426.0,441.6 426.0,428.4" fill="#2055CA"/>
+<text x="462" y="424" fill="#142845" font-size="22" font-weight="700" text-anchor="start">会话、帖子、媒体和平台适配</text>
+<text x="462" y="462" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">Prisma 数据访问与 API 校验</text>
+<polyline points="855,435 910,435" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="918,435 907.0,441.6 907.0,428.4" fill="#006E63"/>
+<text x="936" y="424" fill="#006E63" font-size="22" font-weight="700" text-anchor="start">统一手动、批量、自动、Pi 入口</text>
+<text x="936" y="462" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">同一事务保存占用、预留与待发送事件</text>
+<polyline points="453,490 1383,490" fill="none" stroke="#D4E0ED" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="502" width="312" height="95" rx="12" fill="#142845"/>
+<text x="212.0" y="544.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">Temporal</text>
+<text x="212.0" y="576.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">orchestrator</text>
+<polyline points="373,550 429,550" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="437,550 426.0,556.6 426.0,543.4" fill="#2055CA"/>
+<text x="462" y="539" fill="#142845" font-size="22" font-weight="700" text-anchor="start">工作流、活动、等待和信号</text>
+<text x="462" y="577" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">可衔接现有授权与发布适配器</text>
+<polyline points="855,550 910,550" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="918,550 907.0,556.6 907.0,543.4" fill="#006E63"/>
+<text x="936" y="539" fill="#006E63" font-size="22" font-weight="700" text-anchor="start">提前入队，私密上传后设置定时</text>
+<text x="936" y="577" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">回读平台结果，按原单恢复并清理</text>
+<rect x="56" y="630" width="1328" height="67" rx="9" fill="#DCF5EE"/>
+<text x="720" y="673" fill="#006E63" font-size="22" font-weight="700" text-anchor="middle">PostgreSQL 持久化业务状态　　/　　Redis 支持临时状态　　/　　Temporal 负责到期唤醒</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">原生工作流到点发帖，Matrix 需要提前准备并按时核验公开结果。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">Postiz 326cae9　·　T44–T88、T109–T113</text>
+</svg>

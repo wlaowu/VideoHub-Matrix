@@ -1,0 +1,257 @@
+.workstation {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.workstation-width {
+  max-width: 1664px;
+  margin-inline: auto;
+  padding-inline: var(--content-gutter);
+}
+.workstation-bar {
+  background: var(--topbar);
+  border-bottom: 1px solid var(--border);
+}
+.workstation-bar > div,
+.workstation-brand,
+.job-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.workstation-bar > div {
+  min-height: 48px;
+  padding-block: 6px;
+  gap: 6px 14px;
+}
+.workstation-brand {
+  margin-right: auto;
+  font-family: InterVariable, var(--font-family-ui);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.workstation main {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--content-block-space);
+}
+.workstation .page-header {
+  margin: 0;
+}
+.workstation .page-header-copy {
+  flex-basis: 360px;
+}
+.workstation .page-header-actions {
+  max-width: 100%;
+}
+.workstation h1 {
+  font-size: 18.5px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.workstation h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+.job-form label {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.job-count {
+  width: 120px;
+}
+.job-connection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+}
+.job-connection > svg {
+  color: var(--muted);
+}
+.job-connection > div {
+  flex: 1 1 240px;
+}
+.job-connection p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.job-workspace {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 29vw, 400px);
+  gap: 14px;
+}
+.job-tools,
+.job-details header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  padding: 0 16px;
+  min-height: 45px;
+  border-bottom: 1px solid var(--border);
+}
+.job-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 1.5vw, 24px);
+}
+.job-search {
+  width: clamp(160px, 15vw, 228px);
+  margin-block: 6px;
+}
+.job-list {
+  overflow: auto;
+}
+.job-column-task {
+  width: min(25vw, 340px);
+}
+.job-column-state {
+  width: clamp(112px, 9vw, 144px);
+}
+.job-column-action {
+  width: 106px;
+}
+.job-details {
+  scroll-margin-top: 14px;
+}
+.job-back {
+  display: none;
+}
+.job-summary,
+.job-identity {
+  padding: 16px;
+}
+.job-metric,
+.job-identity > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.job-metric > div {
+  display: grid;
+  gap: 4px;
+}
+.job-metric > div:last-child {
+  text-align: right;
+}
+.job-metric strong {
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--text);
+}
+.job-episodes {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+  margin-top: 14px;
+}
+.job-episodes span {
+  background: color-mix(in srgb, var(--muted) 15%, var(--surface));
+  height: 10px;
+  border-radius: 2px;
+}
+.job-episodes span[data-done='true'] {
+  background: var(--accent);
+}
+.job-caption {
+  color: var(--muted);
+  font-size: 11.5px;
+  margin-top: 6px;
+}
+.job-summary p {
+  margin: 14px 0 0;
+  line-height: 1.6;
+}
+.job-identity {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.job-identity > div > span:first-child {
+  margin-right: auto;
+}
+.job-identity > span {
+  display: block;
+  font: 12px/1.65 var(--font-family-mono);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+@media (max-width: 959px) {
+  .job-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .job-back {
+    display: inline-flex;
+  }
+}
+@media (max-width: 1099px) {
+  .job-column-task {
+    width: 40%;
+  }
+  .job-column-state {
+    width: 98px;
+  }
+  .job-column-action {
+    width: 88px;
+  }
+}
+@media (max-width: 650px) {
+  .workstation-bar > div {
+    gap: 6px;
+  }
+  .workstation-brand {
+    font-size: 13px;
+  }
+  .job-tools {
+    padding: 0 9px;
+  }
+  .job-filters {
+    gap: 0 10px;
+  }
+  .job-search {
+    width: 100%;
+    order: -1;
+    margin-bottom: 0;
+  }
+  .job-column-task {
+    width: auto;
+  }
+  .job-column-state {
+    width: 88px;
+  }
+  .job-column-progress {
+    width: 100px;
+  }
+  .job-table {
+    min-width: 362px;
+  }
+}
+@media (max-width: 539px) {
+  .workstation-brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (forced-colors: active) {
+  .job-episodes span {
+    border: 1px solid CanvasText;
+  }
+  .job-episodes span[data-done='true'] {
+    background: Highlight;
+  }
+}

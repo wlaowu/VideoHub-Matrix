@@ -1,1 +1,0 @@
-Render the following English title exactly once. Preserve spelling, capitalization, hyphens and apostrophes. Give each word a distinct silhouette. Keep letters joined only within a word. Never stack individual letters.

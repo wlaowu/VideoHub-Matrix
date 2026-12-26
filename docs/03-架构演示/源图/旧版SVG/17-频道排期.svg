@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">三个频道分十部剧，下一轮从 B 开始</title><desc id="d">示例中每个频道当地当日有 5 个空位，10 部剧都满足条件，没有待顺延的原单。编号按入库顺序排列。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">频道排期</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#E6EEFF"/>
+<text x="1211.5" y="58" fill="#2055CA" font-size="19" font-weight="700" text-anchor="middle">目标设计</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">17 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">三个频道分十部剧，下一轮从 B 开始</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">示例中每个频道当地当日有 5 个空位，10 部剧都满足条件，没有待顺延的原单。编号按入库顺序排列。</text>
+<rect x="56" y="227" width="308" height="72" rx="12" fill="#E6EEFF"/>
+<text x="210.0" y="271.0" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">先补可顺延原单</text>
+<polyline points="365,263 386,263" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="394,263 383.0,269.6 383.0,256.4" fill="#2055CA"/>
+<rect x="396" y="227" width="308" height="72" rx="12" fill="#E6EEFF"/>
+<text x="550.0" y="271.0" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">严格匹配许可与频道</text>
+<polyline points="705,263 726,263" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="734,263 723.0,269.6 723.0,256.4" fill="#2055CA"/>
+<rect x="736" y="227" width="308" height="72" rx="12" fill="#E6EEFF"/>
+<text x="890.0" y="271.0" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">按入库顺序轮流选</text>
+<polyline points="1045,263 1066,263" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1074,263 1063.0,269.6 1063.0,256.4" fill="#2055CA"/>
+<rect x="1076" y="227" width="308" height="72" rx="12" fill="#006E63"/>
+<text x="1230.0" y="271.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">事务内锁定频道与时段</text>
+<circle cx="95" cy="389" r="26" fill="#2055CA"/>
+<text x="95" y="396" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">A</text>
+<text x="146" y="397" fill="#142845" font-size="23" font-weight="700" text-anchor="start">频道 A</text>
+<rect x="249" y="358" width="111" height="62" rx="8" fill="#E6EEFF"/>
+<text x="304" y="398" fill="#2055CA" font-size="26" font-weight="700" text-anchor="middle">01</text>
+<rect x="377" y="358" width="111" height="62" rx="8" fill="#E6EEFF"/>
+<text x="432" y="398" fill="#2055CA" font-size="26" font-weight="700" text-anchor="middle">04</text>
+<rect x="505" y="358" width="111" height="62" rx="8" fill="#E6EEFF"/>
+<text x="560" y="398" fill="#2055CA" font-size="26" font-weight="700" text-anchor="middle">07</text>
+<rect x="633" y="358" width="111" height="62" rx="8" fill="#E6EEFF"/>
+<text x="688" y="398" fill="#2055CA" font-size="26" font-weight="700" text-anchor="middle">10</text>
+<rect x="761" y="358" width="111" height="62" rx="8" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<text x="816" y="397" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">空位</text>
+<text x="944" y="398" fill="#2055CA" font-size="23" font-weight="700" text-anchor="end">4 / 5</text>
+<circle cx="95" cy="490" r="26" fill="#006E63"/>
+<text x="95" y="497" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">B</text>
+<text x="146" y="498" fill="#142845" font-size="23" font-weight="700" text-anchor="start">频道 B</text>
+<rect x="249" y="459" width="111" height="62" rx="8" fill="#DCF5EE"/>
+<text x="304" y="499" fill="#006E63" font-size="26" font-weight="700" text-anchor="middle">02</text>
+<rect x="377" y="459" width="111" height="62" rx="8" fill="#DCF5EE"/>
+<text x="432" y="499" fill="#006E63" font-size="26" font-weight="700" text-anchor="middle">05</text>
+<rect x="505" y="459" width="111" height="62" rx="8" fill="#DCF5EE"/>
+<text x="560" y="499" fill="#006E63" font-size="26" font-weight="700" text-anchor="middle">08</text>
+<rect x="633" y="459" width="111" height="62" rx="8" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<text x="688" y="498" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">空位</text>
+<rect x="761" y="459" width="111" height="62" rx="8" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<text x="816" y="498" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">空位</text>
+<text x="944" y="499" fill="#006E63" font-size="23" font-weight="700" text-anchor="end">3 / 5</text>
+<circle cx="95" cy="591" r="26" fill="#6244AC"/>
+<text x="95" y="598" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">C</text>
+<text x="146" y="599" fill="#142845" font-size="23" font-weight="700" text-anchor="start">频道 C</text>
+<rect x="249" y="560" width="111" height="62" rx="8" fill="#EEEAFC"/>
+<text x="304" y="600" fill="#6244AC" font-size="26" font-weight="700" text-anchor="middle">03</text>
+<rect x="377" y="560" width="111" height="62" rx="8" fill="#EEEAFC"/>
+<text x="432" y="600" fill="#6244AC" font-size="26" font-weight="700" text-anchor="middle">06</text>
+<rect x="505" y="560" width="111" height="62" rx="8" fill="#EEEAFC"/>
+<text x="560" y="600" fill="#6244AC" font-size="26" font-weight="700" text-anchor="middle">09</text>
+<rect x="633" y="560" width="111" height="62" rx="8" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<text x="688" y="599" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">空位</text>
+<rect x="761" y="560" width="111" height="62" rx="8" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<text x="816" y="599" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">空位</text>
+<text x="944" y="600" fill="#6244AC" font-size="23" font-weight="700" text-anchor="end">3 / 5</text>
+<rect x="1001" y="346" width="383" height="298" rx="14" fill="#142845"/>
+<text x="1034" y="393" fill="#98F1DF" font-size="20" font-weight="700" text-anchor="start">下一轮</text>
+<text x="1033" y="450" fill="#FFFFFF" font-size="37" font-weight="700" text-anchor="start">B → C → A</text>
+<text x="1034" y="505" fill="#FFFFFF" font-size="21" font-weight="400" text-anchor="start">持久化轮转位置。</text>
+<text x="1034" y="548" fill="#FFFFFF" font-size="21" font-weight="400" text-anchor="start">同刻按稳定剧 ID 升序。</text>
+<text x="1034" y="591" fill="#FFFFFF" font-size="21" font-weight="400" text-anchor="start">不放宽条件，缺额不结转。</text>
+<text x="62" y="684" fill="#142845" font-size="22" font-weight="700" text-anchor="start">一剧只归一个频道。排期成功同时预留许可，草稿不占位，分组不授予权限。</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">并发选中同一部剧时，仅胜出者落单。另一频道重新选取合格剧。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">T37–T41、T52–T66、T79–T88</text>
+</svg>

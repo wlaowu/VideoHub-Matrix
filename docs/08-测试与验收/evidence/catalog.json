@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "entries": {
+    "artifacts/PM-20261225-004/reference/desktop/crates/app-core/src/publisher/google/mod.rs": {
+      "kind": "file",
+      "bytes": 17996,
+      "sha256": "bc43215d227a9132ee4795ed3781fa22e2751c73e5ff681d0f65bdd4df9d25d8"
+    },
+    "artifacts/PM-20261225-004/reference/desktop/crates/app-core/src/publisher/google/tests.rs": {
+      "kind": "file",
+      "bytes": 68585,
+      "sha256": "d660bd66766463a92b5e8dc958efaabe1deca2c298cd8d39fbe231fc3206748d"
+    },
+    "artifacts/PM-20261225-004/reference/desktop/crates/app-core/src/publisher/google/tests/authorization_tests.rs": {
+      "kind": "file",
+      "bytes": 20496,
+      "sha256": "5c38ae9d832796b10cd854c6660a87733f70850d1181ca7e245ebbe07b377bb9"
+    },
+    "artifacts/PM-20261225-004/reference/desktop/crates/app-core/src/publisher/google/tests/upload_reconciliation.rs": {
+      "kind": "file",
+      "bytes": 25185,
+      "sha256": "6da50924fd3b0c2eec9dbad639bfb01212875177afd521b4c7db4cedb12bd529"
+    },
+    "artifacts/PM-20261225-004/reference/desktop/crates/app-core/src/publisher/google/upload.rs": {
+      "kind": "file",
+      "bytes": 42039,
+      "sha256": "a4dee7d46556c943745a54ebb5ff0e40235cd35820179d17e2a4002960d99e5a"
+    },
+    "artifacts/PM-20261225-004/reference/desktop/crates/app-core/src/publisher/model.rs": {
+      "kind": "file",
+      "bytes": 22816,
+      "sha256": "0818d2c1d8c9b052df001645f5529291fc526614b12d2afc2d38fbff83a11fcd"
+    },
+    "artifacts/PM-20261225-004/reference/desktop/crates/app-core/src/publisher/store/deletion.rs": {
+      "kind": "file",
+      "bytes": 17547,
+      "sha256": "82c2068f5fe3fb3695bd80a9b6c92be57a94e253dbe022520a866bf2de98ed39"
+    },
+    "artifacts/PM-20261225-004/reference/desktop/crates/app-core/src/publisher/store/upload_recovery.rs": {
+      "kind": "file",
+      "bytes": 30959,
+      "sha256": "ba9dff9270a44082d867627edb95351e746633d03d15090df58cf81ebcb17b85"
+    },
+    "artifacts/PM-20261225-005/VideoHub-Matrix-GitHub-Research.md": {
+      "kind": "file",
+      "bytes": 21988,
+      "sha256": "136c488dc9c543592434feba27d7c46829300a67afd2f1ba38b9f27c182cdfa0"
+    }
+  }
+}

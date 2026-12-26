@@ -12,5 +12,5 @@
     "types": ["vite/client"],
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "../../contracts"]
+  "include": ["src"]
 }

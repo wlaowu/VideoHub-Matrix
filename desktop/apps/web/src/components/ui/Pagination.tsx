@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useLayoutEffect, useRef } from 'react';
 import { Button, IconButton } from './Button';
 
 /** The caller owns page state, filtering and data requests. */
@@ -23,6 +24,23 @@ export function Pagination({
   disabled?: boolean;
   onChange: (page: number) => void;
 }) {
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const currentButton = useRef<HTMLButtonElement | null>(null);
+  function navigate(button: HTMLButtonElement, target: number) {
+    trigger.current = button.ownerDocument.activeElement === button ? button : null;
+    onChange(target);
+  }
+  useLayoutEffect(() => {
+    const button = trigger.current;
+    if (!button || disabled) return;
+    trigger.current = null;
+    // Native buttons lose focus when disabled at a boundary. Leave other controls alone.
+    const { activeElement, body } = button.ownerDocument;
+    if (activeElement !== button && activeElement !== body) return;
+    if (button.disabled || !button.isConnected)
+      currentButton.current?.focus({ preventScroll: true });
+    else if (activeElement === body) button.focus({ preventScroll: true });
+  }, [page, disabled, hasNextPage, total]);
   if (
     !Number.isSafeInteger(pageSize) ||
     pageSize < 1 ||
@@ -38,16 +56,20 @@ export function Pagination({
     throw new RangeError('Pagination requires a valid rendered item count');
   if (total === undefined && itemCount === undefined)
     throw new RangeError('Cursor pagination requires the rendered item count');
+  if (itemOffset !== undefined && (!Number.isSafeInteger(itemOffset) || itemOffset < 0))
+    throw new RangeError('Pagination requires a nonnegative item offset');
   const last = total === undefined ? page : Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(page, last);
   const pages =
-    total === undefined
-      ? [current]
-      : last <= 7
-        ? Array.from({ length: last }, (_, index) => index + 1)
-        : [...new Set([1, current - 1, current, current + 1, last])]
-            .filter((value) => value >= 1 && value <= last)
-            .sort((a, b) => a - b);
+    total === 0
+      ? []
+      : total === undefined
+        ? [current]
+        : last <= 7
+          ? Array.from({ length: last }, (_, index) => index + 1)
+          : [...new Set([1, current - 1, current, current + 1, last])]
+              .filter((value) => value >= 1 && value <= last)
+              .sort((a, b) => a - b);
   const firstItem = (itemOffset ?? (current - 1) * pageSize) + 1;
   return (
     <nav className="ui-pagination" aria-label={`${label}分页`}>
@@ -66,7 +88,7 @@ export function Pagination({
         <IconButton
           label={`上一页${label}`}
           disabled={disabled || current === 1 || total === 0}
-          onClick={() => onChange(current - 1)}
+          onClick={(event) => navigate(event.currentTarget, current - 1)}
         >
           <ChevronLeft size={16} aria-hidden="true" />
         </IconButton>
@@ -74,12 +96,13 @@ export function Pagination({
           <span className="ui-pagination-page" key={value}>
             {index > 0 && value - pages[index - 1] > 1 && <span aria-hidden="true">…</span>}
             <Button
+              ref={value === current ? currentButton : undefined}
               variant={value === current ? 'primary' : 'ghost'}
               aria-label={`第 ${value} 页${label}`}
               aria-current={value === current ? 'page' : undefined}
               disabled={disabled || total === 0}
-              onClick={() => {
-                if (value !== current) onChange(value);
+              onClick={(event) => {
+                if (value !== current) navigate(event.currentTarget, value);
               }}
             >
               {value}
@@ -91,7 +114,7 @@ export function Pagination({
           disabled={
             disabled || (total === undefined ? !hasNextPage : current === last) || total === 0
           }
-          onClick={() => onChange(current + 1)}
+          onClick={(event) => navigate(event.currentTarget, current + 1)}
         >
           <ChevronRight size={16} aria-hidden="true" />
         </IconButton>

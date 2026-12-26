@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">先验证跨端交付，再放大生产规模</title><desc id="d">截至 2026-12-25，工作站模拟任务与 Postiz 工程底座有验证记录。113 项业务用例均待执行。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">交付现状与验证顺序</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#EEEAFC"/>
+<text x="1211.5" y="58" fill="#6244AC" font-size="19" font-weight="700" text-anchor="middle">实施建议</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">20 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">先验证跨端交付，再放大生产规模</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">截至 2026-12-25，工作站模拟任务与 Postiz 工程底座有验证记录。113 项业务用例均待执行。</text>
+<rect x="56" y="230" width="647" height="180" rx="12" fill="#E6EEFF"/>
+<circle cx="94" cy="270" r="13" fill="#2055CA"/>
+<polyline points="88,270 93,275 101,265" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="124" y="279" fill="#2055CA" font-size="26" font-weight="700" text-anchor="start">桌面工程已测</text>
+<text x="84" y="333" fill="#142845" font-size="23" font-weight="700" text-anchor="start">独立 Rust 后台、SQLite 与模拟恢复</text>
+<text x="84" y="377" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">原生 WebView2 关窗、真实断电与媒体处理待验</text>
+<rect x="737" y="230" width="647" height="180" rx="12" fill="#DCF5EE"/>
+<circle cx="775" cy="270" r="13" fill="#006E63"/>
+<polyline points="769,270 774,275 782,265" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="805" y="279" fill="#006E63" font-size="26" font-weight="700" text-anchor="start">服务端工程已测</text>
+<text x="765" y="333" fill="#142845" font-size="23" font-weight="700" text-anchor="start">管理端、API 与编排服务已构建</text>
+<text x="765" y="377" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">矩阵鉴权、四项入库、排期与公开结算尚未实施</text>
+<text x="56" y="475" fill="#142845" font-size="25" font-weight="700" text-anchor="start">建议的验证顺序</text>
+<rect x="56" y="510" width="301" height="73" rx="12" fill="#2055CA"/>
+<text x="206.5" y="554.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">身份和分配</text>
+<text x="207" y="627" fill="#142845" font-size="21" font-weight="400" text-anchor="middle">旧机提交被拒</text>
+<text x="207" y="664" fill="#142845" font-size="21" font-weight="400" text-anchor="middle">同一任务不重复付费</text>
+<polyline points="358,546 387,546" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="395,546 384.0,552.6 384.0,539.4" fill="#2055CA"/>
+<rect x="398" y="510" width="301" height="73" rx="12" fill="#2055CA"/>
+<text x="548.5" y="554.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">本地生产</text>
+<text x="549" y="627" fill="#142845" font-size="21" font-weight="400" text-anchor="middle">授权样片跑通</text>
+<text x="549" y="664" fill="#142845" font-size="21" font-weight="400" text-anchor="middle">补集、质检、单项重做</text>
+<polyline points="700,546 729,546" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="737,546 726.0,552.6 726.0,539.4" fill="#2055CA"/>
+<rect x="740" y="510" width="301" height="73" rx="12" fill="#006E63"/>
+<text x="890.5" y="554.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">同版入库</text>
+<text x="891" y="627" fill="#142845" font-size="21" font-weight="400" text-anchor="middle">断点与回执丢失</text>
+<text x="891" y="664" fill="#142845" font-size="21" font-weight="400" text-anchor="middle">只清任务独占文件</text>
+<polyline points="1042,546 1071,546" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1079,546 1068.0,552.6 1068.0,539.4" fill="#2055CA"/>
+<rect x="1082" y="510" width="301" height="73" rx="12" fill="#006E63"/>
+<text x="1232.5" y="554.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">排期与恢复</text>
+<text x="1233" y="627" fill="#142845" font-size="21" font-weight="400" text-anchor="middle">并发抢占只落一单</text>
+<text x="1233" y="664" fill="#142845" font-size="21" font-weight="400" text-anchor="middle">丢回执不重复上传</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">并行验证 Workers 长视频与对象摘要。获得专项授权后，再做真实平台联调。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">工程验收 009 / 012　·　T01–T113</text>
+</svg>

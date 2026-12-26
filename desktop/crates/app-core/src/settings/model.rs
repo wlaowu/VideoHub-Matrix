@@ -32,8 +32,14 @@ impl Settings {
         if self.schema_version != 1 {
             return Err("unsupported settings schema");
         }
-        let name = self.workspace_name.trim();
-        if name.is_empty() || name.chars().count() > 40 || name.chars().any(char::is_control) {
+        // ECMAScript trim also treats the byte-order mark as whitespace.
+        let name = self
+            .workspace_name
+            .trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
+        if name.is_empty()
+            || name.chars().count() > 40
+            || self.workspace_name.chars().any(char::is_control)
+        {
             return Err("invalid workspace name");
         }
         Ok(())
@@ -54,7 +60,7 @@ mod tests {
         for case in cases.as_array().unwrap() {
             let valid = serde_json::from_value::<Settings>(case["value"].clone())
                 .is_ok_and(|settings| settings.validate().is_ok());
-            assert_eq!(valid, case["valid"].as_bool().unwrap());
+            assert_eq!(valid, case["valid"].as_bool().unwrap(), "{case}");
         }
     }
 }

@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'"
+  />
+  <title>VideoHub Matrix · 项目文档</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 1110px;
+      padding: 0 32px 54px;
+      background: #f5f7fa;
+      color: #13223a;
+      font:
+        15px/1.6 'Microsoft YaHei',
+        sans-serif;
+    }
+    a {
+      color: #125a82;
+      text-decoration: none;
+    }
+    a:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #448aff;
+      outline-offset: 3px;
+    }
+    a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    header,
+    nav,
+    .links,
+    .row,
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    header {
+      justify-content: space-between;
+      padding: 23px 0;
+    }
+    header strong {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font:
+        700 20px Arial,
+        sans-serif;
+      letter-spacing: -0.6px;
+    }
+    header strong:before {
+      content: '';
+      background: linear-gradient(140deg, #4b9dfb, #2445cf);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 100%,
+        0 100%,
+        0 0,
+        34% 25%,
+        34% 75%,
+        77% 50%,
+        34% 25%,
+        0 0
+      );
+    }
+    nav {
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: #445575;
+    }
+    main {
+      background: linear-gradient(115deg, #101e39 0%, #153962 74%, #145763);
+      color: white;
+      padding: 32px 38px 35px;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    main > * {
+      position: relative;
+      margin: 0;
+    }
+    main svg {
+      position: absolute;
+      right: -8px;
+      top: 2px;
+      width: 32%;
+      height: 100%;
+      opacity: 0.8;
+    }
+    small {
+      color: #86e5d1;
+      font-size: 13px;
+      letter-spacing: 0.7px;
+    }
+    h1 {
+      font-size: clamp(25px, 4vw, 34px);
+      line-height: 1.4;
+      padding: 8px 0;
+    }
+    main p {
+      color: #d6e3f7;
+      font-size: 15px;
+      max-width: 68%;
+    }
+    .links {
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 23px;
+    }
+    .links a {
+      font-size: 14px;
+      font-weight: bold;
+      color: #fff;
+      border: 1px solid #ffffff57;
+      padding: 8px 15px;
+      border-radius: 8px;
+      background: #ffffff08;
+    }
+    .links a:first-child {
+      background: #a7f3dd;
+      color: #10374a;
+      border-color: #a7f3dd;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 18px;
+      margin: 18px 0;
+    }
+    article,
+    details {
+      background: #fff;
+      border: 1px solid #dae3ed;
+      border-radius: 14px;
+      padding: 18px 24px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+    .row {
+      border-top: 1px solid #edf1f6;
+      min-height: 47px;
+      color: #192e4c;
+      gap: 12px;
+    }
+    .row:hover {
+      color: #125a82;
+    }
+    .row:after {
+      content: '↗';
+      color: #637b9c;
+      font: 15px Arial;
+    }
+    #phase .row::after {
+      content: none;
+    }
+    .topic {
+      flex: 1;
+      color: inherit;
+    }
+    .original {
+      font-size: 13px;
+      color: #55657d;
+    }
+    .row span {
+      flex: 1;
+    }
+    em {
+      color: #126d64;
+      font: 600 13px monospace;
+    }
+    .row i {
+      color: #55657d;
+      font-size: 13px;
+      font-style: normal;
+    }
+    .foot {
+      border-top: 1px solid #edf1f6;
+      padding-top: 14px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+    aside {
+      color: #52637d;
+      font-size: 13px;
+      margin: 8px 0 15px;
+    }
+    details {
+      margin: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+      justify-content: space-between;
+      font-weight: bold;
+      list-style: none;
+    }
+    summary:after {
+      content: '＋';
+      font-size: 18px;
+      color: #137166;
+    }
+    details[open] > summary:after {
+      content: '−';
+    }
+    details a {
+      display: inline-block;
+      margin-right: 18px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px;
+      text-align: left;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #e2eaf3;
+      padding: 8px;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    th {
+      background: #edf5f8;
+    }
+    th:nth-child(2) {
+      width: 108px;
+    }
+    th:nth-child(3) {
+      width: 66px;
+    }
+    footer {
+      font-size: 13px;
+      color: #5c6e88;
+      padding-top: 9px;
+    }
+    #architecture {
+      margin: 18px 0;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      border-left: 5px solid #176c68;
+    }
+    #architecture h2 {
+      margin: 0 0 3px;
+    }
+    #architecture small {
+      color: #49647d;
+      font-size: 14px;
+    }
+    #architecture div:last-child {
+      display: flex;
+      gap: 10px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    #architecture a {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    #architecture a:first-child {
+      color: white;
+      border-radius: 6px;
+      background: #2055ca;
+      padding: 8px 14px;
+    }
+    @media (max-width: 780px) {
+      body {
+        padding: 0 16px 30px;
+      }
+      section {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      nav {
+        gap: 12px;
+      }
+      header strong {
+        font-size: 17px;
+      }
+      main {
+        padding: 22px;
+      }
+      main svg {
+        display: none;
+      }
+      main p {
+        max-width: 100%;
+      }
+      article,
+      details {
+        padding: 16px;
+      }
+      th:nth-child(2),
+      td:nth-child(2),
+      th:nth-child(3),
+      td:nth-child(3) {
+        display: none;
+      }
+      header {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+    }
+    @media (max-width: 450px) {
+      nav {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px 8px;
+      }
+      nav a {
+        padding: 6px 0;
+      }
+    }
+  </style>
+  <header>
+    <strong>VideoHub Matrix</strong>
+    <nav aria-label="文档导航">
+      <a href="项目交接.md">项目交接</a>
+      <a href="07-开发任务/tasks.md">任务台账</a>
+      <a href="#phase">六阶段</a>
+      <a href="#research">专题研究</a>
+      <a href="#engineering">开发与验收</a>
+      <a href="#past">历史资料</a>
+    </nav>
+  </header>
+  <main>
+    <svg aria-hidden="true" viewBox="0 0 300 220" fill="none" stroke="#9ce4e7" stroke-width="1.25">
+      <path opacity=".3" d="M5 102 158 13 319 106M0 166 152 253 322 155M154 110V0" />
+      <g stroke-linejoin="round">
+        <path fill="#147b84" d="M42 134 153 73 266 134 153 195Z" />
+        <path fill="#18598a" d="M42 101 153 40 266 101 153 162Z" />
+        <path fill="#1e486a" d="M42 68 153 7 266 68 153 129Z" />
+        <path fill="#92efd8" d="M127 44 198 70 127 93Z" />
+      </g>
+      <path stroke-dasharray="3 4" d="M42 68V134M153 129V195M266 68V134" />
+    </svg>
+    <small>首版需求基准　·　2026 年 12 月 25 日</small>
+    <h1>六阶段统一方案</h1>
+    <p>从发现博主到云端发布，查阅各阶段要求、四个开源项目的参考实现和 113 项待验收用例。</p>
+    <div class="links">
+      <a href="01-六阶段方案/VideoHub-六阶段统一方案.html">交互版　→</a>
+      <a href="01-六阶段方案/VideoHub-六阶段统一方案.md">方案原稿 MD</a>
+      <a href="01-六阶段方案/VideoHub-六阶段统一方案.pdf">阅读 PDF</a>
+      <a href="01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx">验收表 XLSX</a>
+      <a href="01-六阶段方案/依据/六阶段架构.svg">架构图</a>
+    </div>
+  </main>
+  <article id="architecture">
+    <div>
+      <h2>Matrix 3.0 技术架构</h2>
+      <small>桌面与 Web　/　部署与网络　/　数据库与索引　/　云端传输　/　运维</small>
+    </div>
+    <div>
+      <a href="05-技术架构/index.html">37 页技术图册 →</a>
+      <a href="05-技术架构/VideoHub-Matrix-技术架构.pptx">技术 PPTX</a>
+      <a href="05-技术架构/VideoHub-Matrix-技术架构.pdf">技术 PDF</a>
+      <a href="05-技术架构/技术手册.html">技术手册</a>
+      <a href="05-技术架构/依赖索引.html">组件索引</a>
+      <a href="03-架构演示/index.html">20 页全流程演示</a>
+      <a href="03-架构演示/VideoHub-Matrix-3.0.pdf">演示 PDF</a>
+      <a href="03-架构演示/VideoHub-Matrix-3.0.pptx">演示 PPTX</a>
+      <a href="03-架构演示/源图/VideoHub-Matrix-3.0.drawio">演示 draw.io</a>
+    </div>
+  </article>
+  <section>
+    <article id="phase">
+      <h2>分阶段查阅</h2>
+      <div class="row">
+        <em>01</em
+        ><a class="topic" href="01-六阶段方案/VideoHub-六阶段统一方案.html#s1">发现博主与采集分集</a
+        ><a
+          class="original"
+          href="01-六阶段方案/依据/VideoHub-Phase1.md"
+          aria-label="第 1 阶段 Markdown 原稿"
+          >原稿 MD</a
+        >
+      </div>
+      <div class="row">
+        <em>02</em
+        ><a class="topic" href="01-六阶段方案/VideoHub-六阶段统一方案.html#s2">分剧、合成与质检</a
+        ><a
+          class="original"
+          href="01-六阶段方案/依据/VideoHub-Phase2.md"
+          aria-label="第 2 阶段 Markdown 原稿"
+          >原稿 MD</a
+        >
+      </div>
+      <div class="row">
+        <em>03</em
+        ><a class="topic" href="01-六阶段方案/VideoHub-六阶段统一方案.html#s3">中文文案与海报</a
+        ><a
+          class="original"
+          href="01-六阶段方案/依据/VideoHub-Phase3.md"
+          aria-label="第 3 阶段 Markdown 原稿"
+          >原稿 MD</a
+        >
+      </div>
+      <div class="row">
+        <em>04</em
+        ><a class="topic" href="01-六阶段方案/VideoHub-六阶段统一方案.html#s4">自动入库与共享片库</a
+        ><a
+          class="original"
+          href="01-六阶段方案/依据/VideoHub-Phase4.md"
+          aria-label="第 4 阶段 Markdown 原稿"
+          >原稿 MD</a
+        >
+      </div>
+      <div class="row">
+        <em>05</em
+        ><a class="topic" href="01-六阶段方案/VideoHub-六阶段统一方案.html#s5">频道归属与发布排期</a
+        ><a
+          class="original"
+          href="01-六阶段方案/依据/VideoHub-Phase5.md"
+          aria-label="第 5 阶段 Markdown 原稿"
+          >原稿 MD</a
+        >
+      </div>
+      <div class="row">
+        <em>06</em
+        ><a class="topic" href="01-六阶段方案/VideoHub-六阶段统一方案.html#s6">云端发布与异常恢复</a
+        ><a
+          class="original"
+          href="01-六阶段方案/依据/VideoHub-Phase6.md"
+          aria-label="第 6 阶段 Markdown 原稿"
+          >原稿 MD</a
+        >
+      </div>
+      <div class="foot">
+        <a href="01-六阶段方案/依据/VideoHub-矩阵开发方案-20261225.html">原开发方案</a
+        ><a href="01-六阶段方案/依据/VideoHub-验收清单-20261225.xlsx">原验收表</a
+        ><a href="01-六阶段方案/依据/VideoHub-方案审查-20261225.pdf">审查记录</a>
+      </div>
+    </article>
+    <article id="research">
+      <h2>专题研究</h2>
+      <a class="row" href="02-专题研究/Postiz-Architecture.html"
+        ><span>Postiz</span><i>服务端与管理端</i></a
+      >
+      <a class="row" href="02-专题研究/VideoHub-Spacedrive-Windows-20261225.html"
+        ><span>Spacedrive</span><i>本地文件管理</i></a
+      >
+      <a class="row" href="02-专题研究/VideoHub-Trigger-20261225.html"
+        ><span>Trigger.dev</span><i>调度与恢复</i></a
+      >
+      <a class="row" href="02-专题研究/VideoHub-Cap-20261225.html"
+        ><span>Cap</span><i>上传与回执</i></a
+      >
+      <a class="row" href="01-六阶段方案/依据/VideoHub-R2-Workers-可行性复核-20261225.html"
+        ><span>R2 与 Workers</span><i>发布可行性</i></a
+      >
+      <a class="row" href="02-专题研究/VideoHub-第三阶段剧情取材对照-20261225.html"
+        ><span>剧情取材对照</span><i>创作样本</i></a
+      >
+      <div class="foot">
+        <a href="01-六阶段方案/依据/VideoHub-TikHub-Douyin-APIs.md">TikHub 接口</a
+        ><a href="01-六阶段方案/依据/VideoHub-Phase2-Grouping-94871878180.pdf">分剧样本</a
+        ><a href="01-六阶段方案/依据/VideoHub-第二阶段开源选型与实测-20261225.md">合成实测</a>
+      </div>
+    </article>
+  </section>
+  <section id="engineering" aria-label="开发与验收">
+    <article>
+      <h2>架构与开发规范</h2>
+      <a class="row" href="06-开发规范/README.md"
+        ><span>双端工程规范</span><i>开发、运行与质量检查</i></a
+      >
+      <a class="row" href="05-技术架构/项目目录与模块边界.md"
+        ><span>项目目录与模块边界</span><i>开发入口</i></a
+      >
+      <a class="row" href="05-技术架构/Desktop.md"
+        ><span>桌面工作站架构</span><i>模块、后台与恢复</i></a
+      >
+      <a class="row" href="05-技术架构/postiz.md"><span>Postiz 接入说明</span><i>来源与构建</i></a>
+      <a class="row" href="09-部署与运维/本地联调.md"><span>本地联调</span><i>服务与健康检查</i></a>
+      <a class="row" href="06-开发规范/桌面端/invariants.md"
+        ><span>桌面安全与恢复</span><i>身份与文件</i></a
+      >
+      <a class="row" href="06-开发规范/UI设计规范/README.md"
+        ><span>UI 开发前清单</span><i>设计决策与交付检查</i></a
+      >
+      <a class="row" href="06-开发规范/UI设计规范/产品设计总纲.md"
+        ><span>产品设计总纲</span><i>共通语义与双端分工</i></a
+      >
+      <a class="row" href="06-开发规范/UI设计规范/UI质量验收规范.md"
+        ><span>UI 质量验收</span><i>桌面与管理台分别验证</i></a
+      >
+      <a class="row" href="06-开发规范/UI设计规范/通用交互与数据规范.md"
+        ><span>通用交互与数据规范</span><i>状态、操作与恢复</i></a
+      >
+      <a class="row" href="06-开发规范/UI设计规范/Plan-B-全系统设计方案.md"
+        ><span>全系统 UI 设计方案</span><i>页面与实施顺序</i></a
+      >
+      <a class="row" href="06-开发规范/UI设计规范/组件开发规范.md"
+        ><span>组件开发规范</span><i>公共入口与展示中心</i></a
+      >
+      <a class="row" href="06-开发规范/UI设计规范/Plan-B-状态与场景.html"
+        ><span>状态与六阶段图鉴</span><i>图标与灰度预览</i></a
+      >
+      <a class="row" href="06-开发规范/UI设计规范/桌面端-Plan-B.md"
+        ><span>桌面端 UI</span><i>电光蓝</i></a
+      >
+      <a class="row" href="06-开发规范/UI设计规范/管理台-Plan-B.md"
+        ><span>管理台 UI</span><i>翡翠曜石</i></a
+      >
+      <a class="row" href="06-开发规范/UI设计规范/Plan-B-双端样例.html"
+        ><span>Plan B 双端样例</span><i>入库与改期</i></a
+      >
+    </article>
+    <article>
+      <h2>任务与工程验收</h2>
+      <a class="row" href="08-测试与验收/VER-20261226-readiness.md"
+        ><span>开发前复核与待办</span><i>双端与服务联调</i></a
+      >
+      <a class="row" href="08-测试与验收/VER-20261225-workspace.md"
+        ><span>工程基线审计</span><i>PM · 013</i></a
+      >
+      <a class="row" href="06-开发规范/workflow.md"><span>登记与追溯</span><i>任务与证据</i></a>
+      <a class="row" href="06-开发规范/桌面端/verification.md"
+        ><span>桌面端验证</span><i>Web 与原生</i></a
+      >
+      <a class="row" href="06-开发规范/服务端/verification.md"
+        ><span>服务端验证</span><i>构建与离线测试</i></a
+      >
+      <a class="row" href="08-测试与验收/VER-20261225-skeleton.md"
+        ><span>桌面骨架验收</span><i>PM · 004</i></a
+      >
+      <a class="row" href="08-测试与验收/VER-20261225-postiz.md"
+        ><span>Postiz 接入验收</span><i>PM · 009</i></a
+      >
+      <a class="row" href="08-测试与验收/VER-20261225-desktop.md"
+        ><span>工作站验证进度</span><i>PM · 012</i></a
+      >
+    </article>
+  </section>
+  <details id="past">
+    <summary>历史架构演示　·　26 页详版与 23 页初稿</summary>
+    <aside>这两版用于回顾早期设计。首版开发请以六阶段统一方案为准。</aside>
+    <h2>26页详版</h2>
+    <a href="03-架构演示/26页详版/VideoHub-Live.html">离线演示</a
+    ><a href="03-架构演示/26页详版/VideoHub-Matrix.pptx">演示文稿</a
+    ><a href="03-架构演示/26页详版/VideoHub-Matrix.pdf">PDF</a
+    ><a href="03-架构演示/26页详版/VideoHub-Guide.pdf">讲解手册</a
+    ><a href="03-架构演示/26页详版/VideoHub-Architecture.png">架构总图</a
+    ><a href="03-架构演示/26页详版/源图/SVG/">SVG 源图</a
+    ><a href="03-架构演示/26页详版/源图/PNG/">PNG 源图</a
+    ><a href="03-架构演示/26页详版/VideoHub-Core.pptx">核心四页</a>
+    <h2>23页初稿</h2>
+    <a href="03-架构演示/23页初稿/VideoHub-Live.html">离线演示</a
+    ><a href="03-架构演示/23页初稿/VideoHub-Matrix.pptx">演示文稿</a
+    ><a href="03-架构演示/23页初稿/VideoHub-Matrix.pdf">PDF</a
+    ><a href="03-架构演示/23页初稿/VideoHub-Guide.pdf">讲解手册</a
+    ><a href="03-架构演示/23页初稿/VideoHub-Architecture.png">架构总图</a
+    ><a href="03-架构演示/23页初稿/源图/SVG/">SVG 源图</a
+    ><a href="03-架构演示/23页初稿/源图/PNG/">PNG 源图</a>
+  </details>
+  <details>
+    <summary>44 个 ZIP 的用途与去向</summary>
+    <aside>
+      35 个改稿前快照和 4 个交付合集已归档。2 个图包展开到两版演示的“源图”目录。3
+      个技术验证包展开到本机项目的 artifacts/PM-20261225-010/研究附件/。完整原件备份在同级目录，名为
+      VideoHub-Matrix-20261223-original.zip。
+    </aside>
+    <table>
+      <thead>
+        <tr>
+          <th>原文件</th>
+          <th>修改时间</th>
+          <th>文件数</th>
+          <th>用途</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>VideoHub-Matrix-20261223.zip</td>
+          <td>12-23 17:26</td>
+          <td>10</td>
+          <td>23 页初稿演示合集</td>
+        </tr>
+        <tr>
+          <td>Architecture-v2/VideoHub-Architecture-v2.zip</td>
+          <td>12-23 18:35</td>
+          <td>12</td>
+          <td>26 页详版演示合集</td>
+        </tr>
+        <tr>
+          <td>VideoHub-开发方案-20261225.zip</td>
+          <td>12-25 20:06</td>
+          <td>18</td>
+          <td>分分阶段查阅、附件和验收表</td>
+        </tr>
+        <tr>
+          <td>VideoHub-Matrix-六阶段整合-20261225.zip</td>
+          <td>12-25 20:21</td>
+          <td>30</td>
+          <td>六阶段统一版</td>
+        </tr>
+        <tr>
+          <td>VideoHub-Diagrams.zip</td>
+          <td>12-23 17:26</td>
+          <td>48</td>
+          <td>23页初稿的 SVG、PNG 和许可</td>
+        </tr>
+        <tr>
+          <td>Architecture-v2/VideoHub-Diagrams.zip</td>
+          <td>12-23 18:35</td>
+          <td>54</td>
+          <td>26页详版的 SVG、PNG 和许可</td>
+        </tr>
+        <tr>
+          <td>VideoHub-R2-Workers-可行性复核-20261225.zip</td>
+          <td>12-25 17:26</td>
+          <td>8</td>
+          <td>分段传输模拟脚本、参数与结果</td>
+        </tr>
+        <tr>
+          <td>VideoHub-Spacedrive-Windows-20261225.zip</td>
+          <td>12-25 18:37</td>
+          <td>17</td>
+          <td>Windows 文件监听验证工程与记录</td>
+        </tr>
+        <tr>
+          <td>VideoHub-Trigger-Cap-20261225.zip</td>
+          <td>12-25 18:56</td>
+          <td>32</td>
+          <td>调度与上传测试、锁文件和结果</td>
+        </tr>
+        <tr>
+          <td>VideoHub-复审前原稿-20261225.zip</td>
+          <td>12-25 14:33</td>
+          <td>11</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-开源选型合并前-20261225.zip</td>
+          <td>12-25 15:19</td>
+          <td>13</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-合成策略定稿前-20261225.zip</td>
+          <td>12-25 15:52</td>
+          <td>14</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-甜宠模板调整前-20261225.zip</td>
+          <td>12-25 16:05</td>
+          <td>15</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-自动审核调整前-20261225.zip</td>
+          <td>12-25 16:14</td>
+          <td>15</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-封面择优调整前-20261225.zip</td>
+          <td>12-25 16:23</td>
+          <td>15</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-生成次数统一前-20261225.zip</td>
+          <td>12-25 16:28</td>
+          <td>15</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-创作异常方案调整前-20261225.zip</td>
+          <td>12-25 16:31</td>
+          <td>15</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-自动入库确认前-20261225.zip</td>
+          <td>12-25 16:37</td>
+          <td>15</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-片库分类确认前-20261225.zip</td>
+          <td>12-25 16:41</td>
+          <td>16</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-发布复核原件-一剧一频道确认前-20261225.zip</td>
+          <td>12-25 17:26</td>
+          <td>2</td>
+          <td>旧版云端发布报告和模拟包</td>
+        </tr>
+        <tr>
+          <td>VideoHub-一剧一频道确认前-20261225.zip</td>
+          <td>12-25 17:26</td>
+          <td>16</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-素材保留确认前-20261225.zip</td>
+          <td>12-25 17:40</td>
+          <td>16</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-共享片库确认前-20261225.zip</td>
+          <td>12-25 17:51</td>
+          <td>16</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-运营人员自助授权确认前-20261225.zip</td>
+          <td>12-25 17:53</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-运营账号创建规则确认前-20261225.zip</td>
+          <td>12-25 17:54</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-频道交接确认前-20261225.zip</td>
+          <td>12-25 18:00</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-频道分组确认前-20261225.zip</td>
+          <td>12-25 18:02</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-频道继承确认前-20261225.zip</td>
+          <td>12-25 18:04</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-频道转组确认前-20261225.zip</td>
+          <td>12-25 18:09</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-频道排期与顺延确认前-20261225.zip</td>
+          <td>12-25 19:08</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-提前3小时上传确认前-20261225.zip</td>
+          <td>12-25 19:11</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-两种频道暂停方式确认前-20261225.zip</td>
+          <td>12-25 19:15</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-Postiz日历确认前-20261225.zip</td>
+          <td>12-25 19:19</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-自动选剧严格匹配确认前-20261225.zip</td>
+          <td>12-25 19:26</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-Postiz二开评估前-20261225.zip</td>
+          <td>12-25 19:33</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-按入库时间选剧确认前-20261225.zip</td>
+          <td>12-25 19:36</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-五阶段需求基准确认前-20261225.zip</td>
+          <td>12-25 19:38</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-上传续传确认前-20261225.zip</td>
+          <td>12-25 19:42</td>
+          <td>17</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-上传回执核对确认前-20261225.zip</td>
+          <td>12-25 19:43</td>
+          <td>18</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-自动封面确认前-20261225.zip</td>
+          <td>12-25 19:46</td>
+          <td>18</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-转码失败补选确认前-20261225.zip</td>
+          <td>12-25 19:50</td>
+          <td>18</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-发布调度配置确认前-20261225.zip</td>
+          <td>12-25 19:58</td>
+          <td>18</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-异常通知确认前-20261225.zip</td>
+          <td>12-25 20:01</td>
+          <td>18</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+        <tr>
+          <td>VideoHub-六阶段范围确认前-20261225.zip</td>
+          <td>12-25 20:06</td>
+          <td>18</td>
+          <td>改动前的方案和验收资料</td>
+        </tr>
+      </tbody>
+    </table>
+  </details>
+  <details>
+    <summary>如何更新文档</summary>
+    <p>
+      从 Windows 快捷方式进入 docs，直接编辑“01-六阶段方案”里的 Markdown
+      原稿和“阶段与源码验收对照.xlsx”。Windows 与 WSL 打开的是同一份文件，保存后刷新即可。
+    </p>
+    <p>
+      工程文档按主题放入 05 到 09 目录。任务进度写入台账，重要决定和待办写入项目交接。
+      移动文档后同步更新本页和完整索引，在仓根运行 <code>npm run check:docs</code> 检查链接。
+    </p>
+    <aside>
+      交互版、PDF 和演示文稿保留导出时的内容。需要对外演示时再重新导出，平时无需复制文件或打 ZIP。
+    </aside>
+  </details>
+  <footer>
+    本地文档　/　<a href="README.md">完整索引</a>　·　<a href="08-测试与验收/evidence/catalog.json"
+      >历史证据索引</a
+    >　·　<a href="04-归档说明/README.md">原件恢复方法</a>
+  </footer>
+</html>

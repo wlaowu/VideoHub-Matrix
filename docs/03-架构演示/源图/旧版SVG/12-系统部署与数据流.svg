@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">控制请求和视频文件走哪条路？</title><desc id="d">浏览器和智能体调用业务接口。大文件从工作站直达私有存储，云端传输能力仍需实测。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">系统部署与数据流</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#E6EEFF"/>
+<text x="1211.5" y="58" fill="#2055CA" font-size="19" font-weight="700" text-anchor="middle">目标架构</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">12 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">控制请求和视频文件走哪条路？</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">浏览器和智能体调用业务接口。大文件从工作站直达私有存储，云端传输能力仍需实测。</text>
+<polyline points="690,220 729,220" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="737,220 726.0,226.6 726.0,213.4" fill="#2055CA"/>
+<text x="749" y="227" fill="#465C77" font-size="19" font-weight="400" text-anchor="start">控制请求</text>
+<polyline points="890,220 929,220" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="937,220 926.0,226.6 926.0,213.4" fill="#006E63"/>
+<text x="949" y="227" fill="#465C77" font-size="19" font-weight="400" text-anchor="start">媒体字节</text>
+<polyline points="1090,220 1129,220" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<polygon points="1137,220 1126.0,226.6 1126.0,213.4" fill="#6244AC"/>
+<text x="1149" y="227" fill="#465C77" font-size="19" font-weight="400" text-anchor="start">状态与回执</text>
+<rect x="56" y="251" width="315" height="430" rx="14" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<rect x="447" y="251" width="545" height="430" rx="14" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<rect x="1068" y="251" width="316" height="430" rx="14" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<text x="82" y="293" fill="#142845" font-size="24" font-weight="700" text-anchor="start">使用端</text>
+<text x="473" y="293" fill="#142845" font-size="24" font-weight="700" text-anchor="start">自托管 Postiz</text>
+<text x="1094" y="293" fill="#142845" font-size="24" font-weight="700" text-anchor="start">云端传输</text>
+<rect x="79" y="316" width="268" height="70" rx="12" fill="#E6EEFF"/>
+<text x="213.0" y="346.0" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">运营人员</text>
+<text x="213.0" y="378.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">Web 管理端</text>
+<rect x="79" y="412" width="268" height="70" rx="12" fill="#EEEAFC"/>
+<text x="213.0" y="442.0" fill="#6244AC" font-size="24" font-weight="700" text-anchor="middle">Pi 智能体</text>
+<text x="213.0" y="474.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">受控工具 · 待接入</text>
+<rect x="79" y="528" width="268" height="98" rx="12" fill="#2055CA"/>
+<text x="213.0" y="572.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">Windows 工作站</text>
+<text x="213.0" y="604.0" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">本地制作与审核</text>
+<rect x="471" y="316" width="212" height="70" rx="12" fill="#E6EEFF"/>
+<text x="577.0" y="346.0" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">Next.js</text>
+<text x="577.0" y="378.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">管理端</text>
+<rect x="766" y="316" width="202" height="166" rx="12" fill="#2055CA"/>
+<text x="867.0" y="394.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">NestJS API</text>
+<text x="867.0" y="426.0" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">权限与原单</text>
+<rect x="471" y="412" width="212" height="70" rx="12" fill="#EEEAFC"/>
+<text x="577.0" y="442.0" fill="#6244AC" font-size="24" font-weight="700" text-anchor="middle">工具接口</text>
+<text x="577.0" y="474.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">权限与预算</text>
+<rect x="473" y="543" width="225" height="72" rx="12" fill="#DCF5EE"/>
+<text x="585.5" y="574.0" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<text x="585.5" y="606.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">片库与发布单</text>
+<rect x="756" y="543" width="212" height="72" rx="12" fill="#DCF5EE"/>
+<text x="862.0" y="574.0" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">Temporal</text>
+<text x="862.0" y="606.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">流程与唤醒</text>
+<rect x="1092" y="316" width="268" height="70" rx="12" fill="#142845"/>
+<text x="1226.0" y="346.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">YouTube</text>
+<text x="1226.0" y="378.0" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">处理、定时与公开</text>
+<rect x="1092" y="425" width="268" height="79" rx="12" fill="#FFF0DD"/>
+<text x="1226.0" y="459.5" fill="#A94A11" font-size="24" font-weight="700" text-anchor="middle">Workers</text>
+<text x="1226.0" y="491.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">分段续传 · 待实测</text>
+<rect x="1092" y="548" width="268" height="73" rx="12" fill="#006E63"/>
+<text x="1226.0" y="579.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">私有 R2</text>
+<text x="1226.0" y="611.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">成片与封面</text>
+<polyline points="348,351 461,351" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="469,351 458.0,357.6 458.0,344.4" fill="#2055CA"/>
+<polyline points="685,351 756,351" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="764,351 753.0,357.6 753.0,344.4" fill="#2055CA"/>
+<polyline points="348,447 461,447" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="469,447 458.0,453.6 458.0,440.4" fill="#2055CA"/>
+<polyline points="685,447 756,447" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="764,447 753.0,453.6 753.0,440.4" fill="#2055CA"/>
+<polyline points="347,554 410,554 410,508 811,508 811,491" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="811,483 817.6,494.0 804.4,494.0" fill="#2055CA"/>
+<text x="468" y="532" fill="#2055CA" font-size="17" font-weight="400" text-anchor="start">分配、清单与文案</text>
+<polyline points="849,483 849,519 686,519 686,533" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="686,541 679.4,530.0 692.6,530.0" fill="#2055CA"/>
+<polyline points="901,483 901,533" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="901,541 894.4,530.0 907.6,530.0" fill="#2055CA"/>
+<polyline points="967,577 1030,577 1030,476 1082,476" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1090,476 1079.0,482.6 1079.0,469.4" fill="#2055CA"/>
+<polyline points="1090,441 977,441" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<polygon points="969,441 980.0,434.4 980.0,447.6" fill="#6244AC"/>
+<polyline points="1226,547 1226,513" fill="none" stroke="#006E63" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1226,505 1232.6,516.0 1219.4,516.0" fill="#006E63"/>
+<polyline points="1226,424 1226,395" fill="none" stroke="#006E63" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1226,387 1232.6,398.0 1219.4,398.0" fill="#006E63"/>
+<polyline points="214,627 214,659 1226,659 1226,631" fill="none" stroke="#006E63" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1226,623 1232.6,634.0 1219.4,634.0" fill="#006E63"/>
+<rect x="491" y="641" width="404" height="35" rx="5" fill="#FFFFFF"/>
+<text x="693" y="666" fill="#006E63" font-size="21" font-weight="700" text-anchor="middle">工作站直传成片与封面</text>
+<polyline points="766,395 384,395 384,594 357,594" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<polygon points="349,594 360.0,587.4 360.0,600.6" fill="#6244AC"/>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">PostgreSQL 保存业务事实。Redis 支持临时状态，不能单独证明已发布。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">阶段四、五、六　·　传输方向</text>
+</svg>

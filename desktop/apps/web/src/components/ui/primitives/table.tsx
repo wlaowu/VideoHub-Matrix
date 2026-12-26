@@ -1,11 +1,21 @@
 import * as React from 'react';
 import { cn } from './utils';
 
-function Table({ className, ...props }: React.ComponentProps<'table'>) {
+function Table({
+  className,
+  density,
+  ...props
+}: React.ComponentProps<'table'> & {
+  density?: 'default' | 'compact';
+}) {
   return (
     <table
       data-slot="table"
-      className={cn('w-full border-collapse text-sm', className)}
+      className={cn(
+        'w-full border-collapse text-sm',
+        density === 'compact' && 'ui-table-compact',
+        className,
+      )}
       {...props}
     />
   );

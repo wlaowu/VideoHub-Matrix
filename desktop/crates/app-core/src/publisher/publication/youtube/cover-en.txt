@@ -1,1 +1,0 @@
-Render the English title exactly once with the supplied spelling, case, hyphens and apostrophes. Use bold display lettering with clear word spacing and open counters. Never stack individual letters.

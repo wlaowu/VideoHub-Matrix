@@ -1,0 +1,17 @@
+[package]
+name = "videohub-matrix-daemon"
+version.workspace = true
+publish.workspace = true
+edition = "2024"
+
+[dependencies]
+videohub-matrix-core = { path = "../app-core" }
+tokio = { version = "1", features = ["rt", "macros", "time", "net", "io-util", "sync"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3"

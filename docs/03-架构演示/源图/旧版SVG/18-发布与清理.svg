@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">20:00 计划公开，最早何时能删成片？</title><desc id="d">示例采用频道当地时间。平台延迟了 5 分钟，20:05 才首次核验全部公开条件。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">发布与清理</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#FFF0DD"/>
+<text x="1211.5" y="58" fill="#A94A11" font-size="19" font-weight="700" text-anchor="middle">传输待实测</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">18 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">20:00 计划公开，最早何时能删成片？</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">示例采用频道当地时间。平台延迟了 5 分钟，20:05 才首次核验全部公开条件。</text>
+<rect x="157" y="238" width="560" height="51" rx="6" fill="#E6EEFF"/>
+<text x="438.0" y="272" fill="#2055CA" font-size="21" font-weight="700" text-anchor="middle">默认提前 3 小时</text>
+<rect x="721" y="238" width="278" height="51" rx="6" fill="#FFF0DD"/>
+<text x="861.0" y="272" fill="#A94A11" font-size="21" font-weight="700" text-anchor="middle">等待平台结果</text>
+<rect x="1003" y="238" width="279" height="51" rx="6" fill="#DCF5EE"/>
+<text x="1143.5" y="272" fill="#006E63" font-size="21" font-weight="700" text-anchor="middle">保留 60 分钟</text>
+<polyline points="173,394 412,394" fill="none" stroke="#2055CA" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="420,394 409.0,400.6 409.0,387.4" fill="#2055CA"/>
+<text x="158" y="351" fill="#2055CA" font-size="29" font-weight="700" text-anchor="middle">17:00</text>
+<circle cx="158" cy="394" r="15" fill="#FFFFFF" stroke="#2055CA" stroke-width="5"/>
+<circle cx="158" cy="394" r="6" fill="#2055CA"/>
+<text x="158" y="461" fill="#142845" font-size="24" font-weight="700" text-anchor="middle">提前入队</text>
+<text x="158" y="506" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">取得唯一执行权</text>
+<text x="158" y="542" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">私密上传原视频</text>
+<polyline points="454,394 693,394" fill="none" stroke="#2055CA" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="701,394 690.0,400.6 690.0,387.4" fill="#2055CA"/>
+<text x="439" y="351" fill="#2055CA" font-size="29" font-weight="700" text-anchor="middle">提前就绪</text>
+<circle cx="439" cy="394" r="15" fill="#FFFFFF" stroke="#2055CA" stroke-width="5"/>
+<circle cx="439" cy="394" r="6" fill="#2055CA"/>
+<text x="439" y="461" fill="#142845" font-size="24" font-weight="700" text-anchor="middle">设置定时</text>
+<text x="439" y="506" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">核实处理与封面</text>
+<text x="439" y="542" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">设置后回读平台</text>
+<polyline points="735,394 974,394" fill="none" stroke="#A94A11" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="982,394 971.0,400.6 971.0,387.4" fill="#A94A11"/>
+<text x="720" y="351" fill="#A94A11" font-size="29" font-weight="700" text-anchor="middle">20:00</text>
+<circle cx="720" cy="394" r="15" fill="#FFFFFF" stroke="#A94A11" stroke-width="5"/>
+<circle cx="720" cy="394" r="6" fill="#A94A11"/>
+<text x="720" y="461" fill="#142845" font-size="24" font-weight="700" text-anchor="middle">到点查询</text>
+<text x="720" y="506" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">尚未公开</text>
+<text x="720" y="542" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">保留对象，继续查</text>
+<polyline points="1016,394 1255,394" fill="none" stroke="#006E63" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1263,394 1252.0,400.6 1252.0,387.4" fill="#006E63"/>
+<text x="1001" y="351" fill="#006E63" font-size="29" font-weight="700" text-anchor="middle">20:05</text>
+<circle cx="1001" cy="394" r="15" fill="#FFFFFF" stroke="#006E63" stroke-width="5"/>
+<circle cx="1001" cy="394" r="6" fill="#006E63"/>
+<text x="1001" y="461" fill="#142845" font-size="24" font-weight="700" text-anchor="middle">首次核验成功</text>
+<text x="1001" y="506" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">结算一次</text>
+<text x="1001" y="542" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">记录首次确认时间</text>
+<text x="1282" y="351" fill="#006E63" font-size="29" font-weight="700" text-anchor="middle">21:05</text>
+<circle cx="1282" cy="394" r="15" fill="#FFFFFF" stroke="#006E63" stroke-width="5"/>
+<circle cx="1282" cy="394" r="6" fill="#006E63"/>
+<text x="1282" y="461" fill="#142845" font-size="24" font-weight="700" text-anchor="middle">最早清理</text>
+<text x="1282" y="506" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">再核对象与引用</text>
+<text x="1282" y="542" fill="#465C77" font-size="21" font-weight="400" text-anchor="middle">仅删对应 R2 成片</text>
+<rect x="56" y="596" width="1328" height="94" rx="12" fill="#DCF5EE"/>
+<text x="84" y="650" fill="#006E63" font-size="23" font-weight="700" text-anchor="start">必须全部满足</text>
+<circle cx="325" cy="643" r="13" fill="#006E63"/>
+<polyline points="319,643 324,648 332,638" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="350" y="650" fill="#142845" font-size="22" font-weight="700" text-anchor="start">频道和视频 ID 匹配</text>
+<circle cx="648" cy="643" r="13" fill="#006E63"/>
+<polyline points="642,643 647,648 655,638" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="673" y="650" fill="#142845" font-size="22" font-weight="700" text-anchor="start">处理成功</text>
+<circle cx="870" cy="643" r="13" fill="#006E63"/>
+<polyline points="864,643 869,648 877,638" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="895" y="650" fill="#142845" font-size="22" font-weight="700" text-anchor="start">封面就绪</text>
+<circle cx="1104" cy="643" r="13" fill="#006E63"/>
+<polyline points="1098,643 1103,648 1111,638" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1129" y="650" fill="#142845" font-size="22" font-weight="700" text-anchor="start">实际公开</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">计划时间、通知和上传完成都不能启动清理计时。最终封面、文案与防重记录长期保留。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">T42–T43、T63–T66、T95–T98</text>
+</svg>

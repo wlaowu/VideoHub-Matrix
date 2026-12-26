@@ -4,6 +4,29 @@
     "value": { "schemaVersion": 1, "workspaceName": "中文工作台", "theme": "dark" }
   },
   { "valid": true, "value": { "schemaVersion": 1, "workspaceName": "😀", "theme": "system" } },
+  {
+    "valid": true,
+    "value": {
+      "schemaVersion": 1,
+      "workspaceName": "\ufeff　123456789012345678901234567890123456789😀  ",
+      "theme": "system"
+    }
+  },
+  {
+    "valid": false,
+    "value": {
+      "schemaVersion": 1,
+      "workspaceName": "1234567890123456789012345678901234567890😀",
+      "theme": "system"
+    }
+  },
+  { "valid": false, "value": { "schemaVersion": 1, "workspaceName": "\nname", "theme": "light" } },
+  { "valid": false, "value": { "schemaVersion": 1, "workspaceName": "name\t", "theme": "light" } },
+  {
+    "valid": false,
+    "value": { "schemaVersion": 1, "workspaceName": "\u0085name", "theme": "light" }
+  },
+  { "valid": false, "value": { "schemaVersion": 1, "workspaceName": "\ufeff", "theme": "light" } },
   { "valid": false, "value": { "schemaVersion": 2, "workspaceName": "future", "theme": "light" } },
   { "valid": false, "value": { "schemaVersion": 1, "workspaceName": "   ", "theme": "light" } },
   { "valid": false, "value": { "schemaVersion": 1, "workspaceName": "name", "theme": "unknown" } },

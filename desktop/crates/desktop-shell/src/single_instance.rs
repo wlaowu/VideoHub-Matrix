@@ -1,47 +1,49 @@
-//! A machine-wide Windows guard, independent of account, data directory and install path.
+//! One machine-wide Windows guard per Matrix application identity.
 #[cfg(windows)]
 mod windows {
     use sha2::{Digest, Sha256};
-    use std::{io, ptr};
+    use std::{io, ptr, sync::LazyLock};
     use windows_sys::{
         Win32::{
             Foundation::{CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, HWND, LPARAM},
             System::Threading::CreateMutexW,
             UI::WindowsAndMessaging::{
-                EnumWindows, GetPropW, IsIconic, MB_ICONINFORMATION, MB_OK, MB_SETFOREGROUND,
-                MessageBoxW, SW_RESTORE, SetForegroundWindow, SetPropW, ShowWindow,
+                EnumWindows, GetPropW, IsIconic, IsWindowVisible, MB_ICONINFORMATION, MB_OK,
+                MB_SETFOREGROUND, MessageBoxW, SW_RESTORE, SW_SHOWNA, SetForegroundWindow,
+                SetPropW, ShowWindow,
             },
         },
         core::w,
     };
 
-    // All binaries of this product share this machine-wide name. Rename for each new product.
-    #[cfg(not(any(feature = "native-verification", feature = "qa-installation")))]
-    const NAME: *const u16 = DESKTOP_GUARD;
-    #[cfg(not(any(feature = "native-verification", feature = "qa-installation")))]
-    const WINDOW_PROPERTY: *const u16 = w!("VideoBuddyYouTube.Dev.Desktop.Instance.v1.Window");
-    const BUILD_PROPERTY: *const u16 = w!("VideoBuddyYouTube.Desktop.Instance.v1.Build");
-    #[cfg(not(feature = "qa-installation"))]
-    const DESKTOP_GUARD: *const u16 = w!("Global\\VideoBuddyYouTube.Dev.Desktop.Instance.v1");
-    #[cfg(not(feature = "qa-installation"))]
-    const LOCAL_AI_GUARD: *const u16 =
-        w!("Global\\VideoBuddyYouTube.Dev.Desktop.LocalAI.Instance.v1");
-    #[cfg(feature = "qa-installation")]
-    const DESKTOP_GUARD: *const u16 = w!("Global\\VideoBuddyYouTube.Product.Desktop.Instance.v1");
-    #[cfg(feature = "qa-installation")]
-    const LOCAL_AI_GUARD: *const u16 =
-        w!("Global\\VideoBuddyYouTube.Product.Desktop.LocalAI.Instance.v1");
-    #[cfg(all(feature = "qa-installation", not(feature = "native-verification")))]
-    const NAME: *const u16 = DESKTOP_GUARD;
-    #[cfg(all(feature = "qa-installation", not(feature = "native-verification")))]
-    const WINDOW_PROPERTY: *const u16 = w!("VideoBuddyYouTube.Product.Desktop.Instance.v1.Window");
-    // Acceptance builds require a validated isolated artifact directory and must
-    // neither activate nor prevent a running development instance.
-    #[cfg(feature = "native-verification")]
-    const NAME: *const u16 = w!("Global\\VideoBuddyYouTube.Desktop.NativeVerification.v1");
-    #[cfg(feature = "native-verification")]
-    const WINDOW_PROPERTY: *const u16 =
-        w!("VideoBuddyYouTube.Desktop.NativeVerification.v1.Window");
+    // Keep the NUL-terminated property names alive for every Win32 callback.
+    struct InstanceNames {
+        mutex: Vec<u16>,
+        window: Vec<u16>,
+        build: Vec<u16>,
+    }
+
+    impl InstanceNames {
+        fn new(identifier: &str) -> Self {
+            let prefix = format!("{identifier}.Instance.v1");
+            let wide = |s: String| s.encode_utf16().chain([0]).collect();
+            Self {
+                mutex: wide(format!("Global\\{prefix}")),
+                window: wide(format!("{prefix}.Window")),
+                build: wide(format!("{prefix}.Build")),
+            }
+        }
+    }
+
+    static NAMES: LazyLock<InstanceNames> =
+        LazyLock::new(|| InstanceNames::new(crate::APP_IDENTIFIER));
+
+    // The dev launcher may only restore an explicitly enabled workstation.
+    const WINDOW_KIND: usize = if cfg!(all(debug_assertions, feature = "workstation-lab")) {
+        2
+    } else {
+        1
+    };
 
     pub struct Guard(HANDLE);
     impl Drop for Guard {
@@ -75,21 +77,29 @@ mod windows {
         matching: bool,
     }
 
+    fn reveal(window: HWND) {
+        unsafe {
+            if IsIconic(window) != 0 {
+                ShowWindow(window, SW_RESTORE);
+            } else if IsWindowVisible(window) == 0 {
+                // Closing to the tray hides the window without minimizing it.
+                ShowWindow(window, SW_SHOWNA);
+            }
+        }
+    }
+
     unsafe extern "system" fn activate(window: HWND, context: LPARAM) -> i32 {
-        if !unsafe { GetPropW(window, WINDOW_PROPERTY) }.is_null() {
+        let kind = unsafe { GetPropW(window, NAMES.window.as_ptr()) } as usize;
+        if kind != 0 {
             let context = unsafe { &mut *(context as *mut WindowMatch) };
             context.found = true;
-            context.matching =
-                unsafe { GetPropW(window, BUILD_PROPERTY) } as usize == context.expected;
+            context.matching = kind == WINDOW_KIND
+                && unsafe { GetPropW(window, NAMES.build.as_ptr()) } as usize == context.expected;
             if !context.matching {
                 return 0;
             }
-            unsafe {
-                if IsIconic(window) != 0 {
-                    ShowWindow(window, SW_RESTORE);
-                }
-                SetForegroundWindow(window);
-            }
+            reveal(window);
+            unsafe { SetForegroundWindow(window) };
             return 0;
         }
         1
@@ -111,7 +121,7 @@ mod windows {
     }
 
     pub fn acquire() -> io::Result<Option<Guard>> {
-        if let Some(guard) = try_guard(NAME)? {
+        if let Some(guard) = try_guard(NAMES.mutex.as_ptr())? {
             return Ok(Some(guard));
         }
         let mut context = WindowMatch {
@@ -127,9 +137,9 @@ mod windows {
                 MessageBoxW(
                     ptr::null_mut(),
                     w!(
-                        "另一个版本或安装位置的 VideoHub 正在运行。请先暂停任务并正常退出原程序，再启动当前版本。"
+                        "另一个版本、模式或安装位置的 VideoHub Matrix 正在运行。请先正常退出原程序，再启动当前版本。"
                     ),
-                    w!("VideoHub · 版本占用"),
+                    w!("VideoHub Matrix · 版本占用"),
                     MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND,
                 );
             }
@@ -137,23 +147,14 @@ mod windows {
         Ok(None)
     }
 
-    pub fn acquire_local_ai() -> io::Result<Guard> {
-        try_guard(LOCAL_AI_GUARD)?.ok_or_else(|| {
-            io::Error::new(
-                io::ErrorKind::AlreadyExists,
-                "local AI or installer running",
-            )
-        })
-    }
-
     pub fn register_window(
         window: &tauri::WebviewWindow,
     ) -> Result<(), Box<dyn std::error::Error>> {
         let handle = window.hwnd()?.0;
-        if unsafe { SetPropW(handle, BUILD_PROPERTY, current_identity()? as HANDLE) } == 0 {
+        if unsafe { SetPropW(handle, NAMES.build.as_ptr(), current_identity()? as HANDLE) } == 0 {
             return Err(io::Error::last_os_error().into());
         }
-        if unsafe { SetPropW(handle, WINDOW_PROPERTY, 1usize as HANDLE) } == 0 {
+        if unsafe { SetPropW(handle, NAMES.window.as_ptr(), WINDOW_KIND as HANDLE) } == 0 {
             return Err(io::Error::last_os_error().into());
         }
         Ok(())
@@ -165,8 +166,39 @@ mod windows {
         use std::path::Path;
 
         #[test]
+        fn second_launch_reveals_a_window_hidden_to_the_tray() {
+            use windows_sys::Win32::UI::WindowsAndMessaging::{
+                CreateWindowExW, DestroyWindow, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
+            };
+            // A test-owned, non-activating window outside the visible desktop.
+            unsafe {
+                let window = CreateWindowExW(
+                    WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
+                    w!("STATIC"),
+                    ptr::null(),
+                    WS_POPUP,
+                    -32000,
+                    -32000,
+                    1,
+                    1,
+                    ptr::null_mut(),
+                    ptr::null_mut(),
+                    ptr::null_mut(),
+                    ptr::null(),
+                );
+                assert!(!window.is_null());
+                let hidden = IsWindowVisible(window) == 0 && IsIconic(window) == 0;
+                reveal(window);
+                let shown = IsWindowVisible(window) != 0;
+                assert_ne!(DestroyWindow(window), 0);
+                assert!(hidden);
+                assert!(shown);
+            }
+        }
+
+        #[test]
         fn second_launch_does_not_extend_the_owners_mutex_lifetime() {
-            let name: Vec<u16> = format!("Local\\VideoHub-Test-{}\0", uuid::Uuid::new_v4())
+            let name: Vec<u16> = format!("Local\\VideoHub-Matrix-Test-{}\0", uuid::Uuid::new_v4())
                 .encode_utf16()
                 .collect();
             let owner = try_guard(name.as_ptr()).unwrap().unwrap();
@@ -178,36 +210,68 @@ mod windows {
         }
 
         #[test]
+        fn launcher_and_native_window_share_the_active_profile_only() {
+            let id = if cfg!(debug_assertions) {
+                "app.videohub.matrix.dev"
+            } else {
+                "app.videohub.matrix"
+            };
+            let decode =
+                |name: &[u16]| String::from_utf16(name.strip_suffix(&[0]).unwrap()).unwrap();
+            assert_eq!(decode(&NAMES.mutex), format!("Global\\{id}.Instance.v1"));
+            assert_eq!(decode(&NAMES.window), format!("{id}.Instance.v1.Window"));
+            assert_eq!(decode(&NAMES.build), format!("{id}.Instance.v1.Build"));
+        }
+
+        #[test]
+        fn dev_and_release_guards_can_be_held_at_the_same_time() {
+            let id = format!("app.videohub.matrix.test-{}", uuid::Uuid::new_v4());
+            let release = InstanceNames::new(&id);
+            let dev = InstanceNames::new(&format!("{id}.dev"));
+            let _running = try_guard(release.mutex.as_ptr()).unwrap().unwrap();
+            let _developing = try_guard(dev.mutex.as_ptr()).unwrap().unwrap();
+            assert!(try_guard(dev.mutex.as_ptr()).unwrap().is_none());
+            assert!(try_guard(release.mutex.as_ptr()).unwrap().is_none());
+            assert_ne!(dev.window, release.window);
+            assert_ne!(dev.build, release.build);
+        }
+
+        #[test]
         fn same_windows_path_and_build_reuse_the_existing_window_identity() {
+            // This vector is also checked by the JS dev launcher.
+            let path = Path::new("F:/Apps/videohub-matrix.exe");
+            let alias = Path::new("f:\\apps\\VIDEOHUB-MATRIX.exe");
             assert_eq!(
-                build_identity(Path::new("F:/Apps/Publisher.exe"), "0.1.3", false),
-                build_identity(Path::new("f:\\apps\\PUBLISHER.exe"), "0.1.3", false)
+                build_identity(path, "3.0.0-dev.1", true),
+                1_818_512_472_634_247_837u64 as usize
+            );
+            assert_eq!(
+                build_identity(path, "3.0.0-dev.1", false),
+                build_identity(alias, "3.0.0-dev.1", false)
             );
         }
 
         #[test]
         fn other_installation_version_and_development_build_require_separate_launch() {
-            let installed = Path::new("F:/Apps/Publisher.exe");
-            let identity = build_identity(installed, "0.1.3", false);
+            let installed = Path::new("F:/Apps/videohub-matrix.exe");
+            let other = Path::new("F:/Other/videohub-matrix.exe");
+            let identity = build_identity(installed, "3.0.0-dev.1", false);
             assert_ne!(identity, 0);
-            assert_ne!(identity, build_identity(installed, "0.1.2", false));
-            assert_ne!(identity, build_identity(installed, "0.1.3", true));
-            assert_ne!(
-                identity,
-                build_identity(Path::new("F:/Other/Publisher.exe"), "0.1.3", false)
-            );
+            assert_ne!(identity, build_identity(installed, "3.0.0-dev.2", false));
+            assert_ne!(identity, build_identity(installed, "3.0.0-dev.1", true));
+            assert_ne!(identity, build_identity(other, "3.0.0-dev.1", false));
         }
     }
 }
 
 #[cfg(windows)]
-pub use windows::{acquire, acquire_local_ai, register_window};
+pub use windows::{acquire, register_window};
 
 #[cfg(not(windows))]
 pub fn acquire() -> std::io::Result<Option<()>> {
-    Err(std::io::Error::other("VideoHub requires Windows"))
+    Err(std::io::Error::other("VideoHub Matrix requires Windows"))
 }
 #[cfg(not(windows))]
 pub fn register_window(_: &tauri::WebviewWindow) -> Result<(), Box<dyn std::error::Error>> {
-    Err("VideoHub requires Windows".into())
+    Err("VideoHub Matrix requires Windows".into())
 }

@@ -1,7 +1,0 @@
-{
-  "schemaVersion": 1,
-  "identifier": "io.github.wlaowu.video-publisher-desktop",
-  "product": "publisher",
-  "endpoint": "https://videokit.live/publisher/desktop/updates/stable/latest.json",
-  "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDREQjI2RjQ2RTU1QTU0RDEKUldUUlZGcmxSbSt5VGU5ejNDN1JpQjYyUmxtRmwwRlk1YlZldVNubS9qaWdQalg5ZDRyU3RYLy8K"
-}

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">用稳定剧 ID 串起版本、回执和发布单</title><desc id="d">以下是业务关系建议。现有模拟任务库仅保存本地进度，云端模型还需结合 Prisma 迁移设计。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">数据与状态归属</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#EEEAFC"/>
+<text x="1211.5" y="58" fill="#6244AC" font-size="19" font-weight="700" text-anchor="middle">设计建议</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">15 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">用稳定剧 ID 串起版本、回执和发布单</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">以下是业务关系建议。现有模拟任务库仅保存本地进度，云端模型还需结合 Prisma 迁移设计。</text>
+<rect x="57" y="242" width="298" height="96" rx="12" fill="#2055CA"/>
+<text x="206.0" y="285.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">稳定剧 ID</text>
+<text x="206.0" y="317.0" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">同博主内沿用，合并留映射</text>
+<rect x="423" y="242" width="282" height="96" rx="12" fill="#E6EEFF"/>
+<text x="564.0" y="285.0" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">成片版本</text>
+<text x="564.0" y="317.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">有序分集与质检依据</text>
+<rect x="774" y="242" width="275" height="96" rx="12" fill="#E6EEFF"/>
+<text x="911.5" y="285.0" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">交付清单</text>
+<text x="911.5" y="317.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">四项摘要与审核版本</text>
+<rect x="1117" y="242" width="266" height="96" rx="12" fill="#006E63"/>
+<text x="1250.0" y="285.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">入库回执</text>
+<text x="1250.0" y="317.0" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">重复确认返回原回执</text>
+<polyline points="356,290 413,290" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="421,290 410.0,296.6 410.0,283.4" fill="#2055CA"/>
+<polyline points="706,290 764,290" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="772,290 761.0,296.6 761.0,283.4" fill="#2055CA"/>
+<polyline points="1050,290 1107,290" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1115,290 1104.0,296.6 1104.0,283.4" fill="#2055CA"/>
+<text x="388" y="270" fill="#465C77" font-size="17" font-weight="400" text-anchor="middle">多版</text>
+<text x="740" y="270" fill="#465C77" font-size="17" font-weight="400" text-anchor="middle">绑定</text>
+<text x="1083" y="270" fill="#465C77" font-size="17" font-weight="400" text-anchor="middle">核验</text>
+<polyline points="206,339 206,457 415,457" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="423,457 412.0,463.6 412.0,450.4" fill="#2055CA"/>
+<text x="225" y="436" fill="#2055CA" font-size="19" font-weight="700" text-anchor="start">矩阵 + 稳定剧 ID</text>
+<rect x="424" y="409" width="280" height="97" rx="12" fill="#DCF5EE"/>
+<text x="564.0" y="452.5" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">唯一频道归属</text>
+<text x="564.0" y="484.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">排期事务确定</text>
+<rect x="774" y="409" width="275" height="97" rx="12" fill="#DCF5EE"/>
+<text x="911.5" y="452.5" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">原发布单</text>
+<text x="911.5" y="484.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">频道、时段、许可预留</text>
+<polyline points="1250,339 1250,370 910,370 910,399" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="910,407 903.4,396.0 916.6,396.0" fill="#006E63"/>
+<text x="1095" y="396" fill="#006E63" font-size="18" font-weight="400" text-anchor="middle">引用已入库版本</text>
+<polyline points="705,457 764,457" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="772,457 761.0,463.6 761.0,450.4" fill="#006E63"/>
+<polyline points="1050,457 1107,457" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1115,457 1104.0,463.6 1104.0,450.4" fill="#006E63"/>
+<rect x="1117" y="409" width="266" height="97" rx="12" fill="#006E63"/>
+<text x="1250.0" y="452.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">平台视频 ID</text>
+<text x="1250.0" y="484.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">已取得时只补缺项</text>
+<rect x="57" y="555" width="1326" height="141" rx="14" fill="#142845"/>
+<text x="91" y="610" fill="#91E6D8" font-size="24" font-weight="700" text-anchor="start">工作站分配编号</text>
+<text x="91" y="657" fill="#FFFFFF" font-size="21" font-weight="400" text-anchor="start">转派后旧机失去执行资格</text>
+<text x="529" y="610" fill="#91E6D8" font-size="24" font-weight="700" text-anchor="start">执行编号与版本</text>
+<text x="529" y="657" fill="#FFFFFF" font-size="21" font-weight="400" text-anchor="start">拒绝迟到写入，重放沿用原单</text>
+<polyline points="495,584 495,668" fill="none" stroke="#46627D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="967" y="610" fill="#91E6D8" font-size="24" font-weight="700" text-anchor="start">上传会话与确认偏移</text>
+<text x="967" y="657" fill="#FFFFFF" font-size="21" font-weight="400" text-anchor="start">只认平台进度，断线后先查询</text>
+<polyline points="933,584 933,668" fill="none" stroke="#46627D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">补集、换封面、换工作站或重放工作流，都不能借机解除频道归属。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">T05、T34–T43、T89–T94</text>
+</svg>

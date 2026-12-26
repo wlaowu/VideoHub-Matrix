@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">Temporal、Cloudflare Workers 和 Pi 怎么分工？</title><desc id="d">同一个发布单可以被多次唤醒。每次执行都要检查权限、暂停、版本和原会话，避免重放外部操作。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">工作流与执行端</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#E6EEFF"/>
+<text x="1211.5" y="58" fill="#2055CA" font-size="19" font-weight="700" text-anchor="middle">目标分工</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">07 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">Temporal、Cloudflare Workers 和 Pi 怎么分工？</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">同一个发布单可以被多次唤醒。每次执行都要检查权限、暂停、版本和原会话，避免重放外部操作。</text>
+<rect x="56" y="235" width="293" height="99" rx="12" fill="#2055CA"/>
+<text x="202.5" y="279.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">NestJS API</text>
+<text x="202.5" y="311.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">业务规则与发布单</text>
+<rect x="422" y="235" width="294" height="99" rx="12" fill="#DCF5EE"/>
+<text x="569.0" y="279.5" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">业务 PostgreSQL</text>
+<text x="569.0" y="311.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">原单与待发送事件</text>
+<rect x="789" y="235" width="273" height="99" rx="12" fill="#EEEAFC"/>
+<text x="925.5" y="279.5" fill="#6244AC" font-size="24" font-weight="700" text-anchor="middle">Temporal 服务</text>
+<text x="925.5" y="311.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">定时、信号、重放</text>
+<rect x="1135" y="235" width="249" height="99" rx="12" fill="#EEEAFC"/>
+<text x="1259.5" y="279.5" fill="#6244AC" font-size="24" font-weight="700" text-anchor="middle">流程数据库</text>
+<text x="1259.5" y="311.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">历史和可见性</text>
+<polyline points="350,285 412,285" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="420,285 409.0,291.6 409.0,278.4" fill="#2055CA"/>
+<polyline points="717,285 779,285" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="787,285 776.0,291.6 776.0,278.4" fill="#2055CA"/>
+<polyline points="1063,285 1125,285" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1133,285 1122.0,291.6 1122.0,278.4" fill="#2055CA"/>
+<text x="754" y="264" fill="#2055CA" font-size="16" font-weight="700" text-anchor="middle">投递</text>
+<rect x="56" y="443" width="293" height="109" rx="12" fill="#E6EEFF"/>
+<text x="202.5" y="492.5" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">Pi 智能体</text>
+<text x="202.5" y="524.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">判断与审核 · 计划</text>
+<rect x="422" y="443" width="294" height="109" rx="12" fill="#FFF0DD"/>
+<text x="569.0" y="492.5" fill="#A94A11" font-size="24" font-weight="700" text-anchor="middle">Cloudflare Workers</text>
+<text x="569.0" y="524.5" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">按范围传输 · 待实测</text>
+<rect x="789" y="443" width="595" height="109" rx="12" fill="#142845"/>
+<text x="1086.5" y="492.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">Postiz 编排进程 · Node.js</text>
+<text x="1086.5" y="524.5" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="middle">Temporal SDK 消费任务，活动负责外部调用</text>
+<polyline points="203,442 203,344" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="203,336 209.6,347.0 196.4,347.0" fill="#2055CA"/>
+<text x="259" y="394" fill="#2055CA" font-size="19" font-weight="700" text-anchor="middle">受控工具</text>
+<polyline points="925,335 925,433" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="925,441 918.4,430.0 931.6,430.0" fill="#6244AC"/>
+<text x="1000" y="394" fill="#6244AC" font-size="19" font-weight="700" text-anchor="middle">工作流任务</text>
+<polyline points="788,497 726,497" fill="none" stroke="#A94A11" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="718,497 729.0,490.4 729.0,503.6" fill="#A94A11"/>
+<polyline points="568,442 568,379 365,379 365,315 358,315" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<polygon points="350,315 361.0,308.4 361.0,321.6" fill="#006E63"/>
+<text x="472" y="404" fill="#006E63" font-size="18" font-weight="700" text-anchor="middle">回传确认位置</text>
+<rect x="56" y="597" width="1328" height="95" rx="12" fill="#EAF1F7"/>
+<text x="83" y="637" fill="#2055CA" font-size="22" font-weight="700" text-anchor="start">本地后台</text>
+<text x="222" y="637" fill="#142845" font-size="21" font-weight="400" text-anchor="start">只执行分配给本机的工作。</text>
+<text x="685" y="637" fill="#6244AC" font-size="22" font-weight="700" text-anchor="start">云端编排</text>
+<text x="806" y="637" fill="#142845" font-size="21" font-weight="400" text-anchor="start">Temporal 负责持久调度，Matrix 3.0 不引入 n8n。</text>
+<text x="84" y="673" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">数据库事务先保存业务意图，投递失败时按原单补发。数据库连接不跨外部请求。</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">服务端编排进程与边缘传输程序分开扩容。增加进程数不能突破矩阵和频道并发限制。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">Temporal SDK　·　T103–T108</text>
+</svg>

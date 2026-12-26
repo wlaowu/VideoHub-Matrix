@@ -34,23 +34,41 @@ const pairs = [
   ],
 ];
 
-const sha256 = (relPath) =>
-  createHash('sha256')
-    .update(fs.readFileSync(path.join(repoRoot, relPath)))
-    .digest('hex');
-
-for (const [desktopPath, serverPath] of pairs) {
-  const desktopStat = fs.lstatSync(path.join(repoRoot, desktopPath));
-  const serverStat = fs.lstatSync(path.join(repoRoot, serverPath));
-  assert.ok(!desktopStat.isSymbolicLink(), `Symlink forbidden: ${desktopPath}`);
-  assert.ok(!serverStat.isSymbolicLink(), `Symlink forbidden: ${serverPath}`);
-  const dHash = sha256(desktopPath);
-  const sHash = sha256(serverPath);
-  assert.equal(
-    dHash,
-    sHash,
-    `Shared contract fixture drift between ${desktopPath} (${dHash}) and ${serverPath} (${sHash})`,
-  );
+function readFixture(relative) {
+  let current = repoRoot;
+  const parts = relative.split('/');
+  for (const [index, part] of parts.entries()) {
+    current = path.join(current, part);
+    const stat = fs.lstatSync(current);
+    assert.ok(!stat.isSymbolicLink(), `Symlink forbidden: ${relative}`);
+    if (index === parts.length - 1) {
+      assert.ok(stat.isFile(), `Expected regular file: ${relative}`);
+    } else {
+      assert.ok(stat.isDirectory(), `Expected directory: ${relative}`);
+    }
+  }
+  const bytes = fs.readFileSync(current);
+  try {
+    JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+  } catch {
+    // JSON.parse may include part of the input in its error message.
+    throw new Error(`Invalid UTF-8 JSON: ${relative}`);
+  }
+  return bytes;
 }
 
-console.log(`跨端共享契约夹具逐字节一致性检查通过：${pairs.length} 组。`);
+for (const [desktopPath, serverPath] of pairs) {
+  const desktop = readFixture(desktopPath);
+  const server = readFixture(serverPath);
+  if (!desktop.equals(server)) {
+    const describe = (file, bytes) => {
+      const hash = createHash('sha256').update(bytes).digest('hex');
+      return `${file} (${hash})`;
+    };
+    const left = describe(desktopPath, desktop);
+    const right = describe(serverPath, server);
+    throw new Error(`Shared contract fixture drift between ${left} and ${right}`);
+  }
+}
+
+console.log(`跨端共享契约夹具 UTF-8 JSON 与逐字节一致性检查通过：${pairs.length} 组。`);

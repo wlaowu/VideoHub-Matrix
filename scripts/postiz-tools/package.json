@@ -1,0 +1,11 @@
+{
+  "name": "videohub-postiz-tools",
+  "private": true,
+  "description": "Pinned Postiz CLI tools, isolated from the desktop and upstream workspaces",
+  "dependencies": {
+    "pnpm": "10.6.1"
+  },
+  "optionalDependencies": {
+    "node-linux-x64": "22.24.0"
+  }
+}

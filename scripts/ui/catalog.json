@@ -1,0 +1,106 @@
+{
+  "desktop": [
+    {
+      "title": "按钮与操作",
+      "names": ["Button", "IconButton", "PrimitiveButton", "Tooltip", "FilterButton"],
+      "use": "按钮、具名图标、提示和计数筛选。行内操作使用 row，紧凑布局使用 compact。"
+    },
+    {
+      "title": "搜索与字段",
+      "names": [
+        "SearchInput",
+        "Field",
+        "TextField",
+        "PasswordField",
+        "NumberField",
+        "NumberInput",
+        "TextArea",
+        "Input",
+        "Textarea",
+        "DateField"
+      ],
+      "use": "优先使用带标签与错误说明的字段。输入值、校验和草稿归调用方。"
+    },
+    {
+      "title": "选择与切换",
+      "names": [
+        "Select",
+        "SelectControl",
+        "Segmented",
+        "Toggle",
+        "Switch",
+        "SwitchInput",
+        "Checkbox",
+        "CheckboxInput",
+        "RadioGroup",
+        "RadioGroupItem",
+        "RadioInput"
+      ],
+      "use": "单选、组合框、开关和复选框使用各自的键盘行为。"
+    },
+    {
+      "title": "表格与分页",
+      "names": [
+        "Table",
+        "TableBody",
+        "TableCaption",
+        "TableCell",
+        "TableHead",
+        "TableHeader",
+        "TableRow",
+        "TableRowButton",
+        "Pagination"
+      ],
+      "use": "表格与翻页控件独立组合。已知总数、游标和窄容器共用分页组件。"
+    },
+    {
+      "title": "任务状态",
+      "names": ["TaskStatus", "TaskProgress"],
+      "use": "状态文字、轮廓、动效和进度填充共用语义。数据过期时降为中性。"
+    },
+    {
+      "title": "页面与反馈",
+      "names": [
+        "PageHeader",
+        "Card",
+        "Surface",
+        "RankBadge",
+        "EmptyState",
+        "LoadingState",
+        "Notice",
+        "StatusLabel",
+        "ConfirmationDialog"
+      ],
+      "use": "区分读取、无结果、错误和等待确认。危险操作交代影响并归还焦点。"
+    },
+    {
+      "title": "快捷菜单",
+      "names": [
+        "DropdownMenu",
+        "DropdownMenuContent",
+        "DropdownMenuItem",
+        "DropdownMenuLabel",
+        "DropdownMenuSeparator",
+        "DropdownMenuTrigger"
+      ],
+      "use": "次要动作放入菜单，保留名称、键盘导航和关闭后的焦点。"
+    }
+  ],
+  "web": [
+    {
+      "title": "表格与分页",
+      "names": ["Table", "Pagination"],
+      "use": "表格提供具名滚动区。素材库、发布列表和错误日志复用标准或紧凑分页，调用方换算接口页码。"
+    },
+    {
+      "title": "任务状态",
+      "names": ["TaskStatus"],
+      "use": "按当前阶段已确认的状态展示图形和本地化文字。过期时保留上次记录，不能由传输进度推断发布结果。"
+    },
+    {
+      "title": "表单与操作",
+      "names": ["Button", "Input", "Select"],
+      "use": "由 Matrix 入口适配 Postiz 表单。新区域可启用翡翠曜石外观，既有页面默认保留 Postiz 主题。"
+    }
+  ]
+}

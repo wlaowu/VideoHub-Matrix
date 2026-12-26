@@ -1,0 +1,46 @@
+name: Desktop QA
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+  workflow_dispatch:
+concurrency:
+  group: matrix-qa-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  desktop-qa:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.18.0
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Verify cross-domain shared contract byte parity
+        run: node ../scripts/check-shared-contracts.mjs
+      - run: npm.cmd ci
+      - name: Rust toolchain
+        run: rustup toolchain install 1.98.1 --profile minimal --component rustfmt,clippy
+      - name: Check desktop skeleton
+        shell: pwsh
+        env:
+          RUSTUP_TOOLCHAIN: 1.98.1
+        run: |
+          foreach ($task in @('format:check','format:rust:check','build:web','check:rust','lint:rust','check:workstation','test','test:rust','check:docs')) {
+            npm.cmd run $task
+            if ($LASTEXITCODE -ne 0) { throw "Gate failed $task" }
+          }
+      - name: Verify release daemon refuses the simulation workspace
+        env:
+          RUSTUP_TOOLCHAIN: 1.98.1
+        run: node scripts/cargo.mjs test --locked --release -p videohub-matrix-daemon --test entry

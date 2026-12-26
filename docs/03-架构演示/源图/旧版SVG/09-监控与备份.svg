@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">哪个信号能证明系统仍在正常生产？</title><desc id="d">检查进程、依赖和业务结果三个层次。建议按工作站、原请求、剧版本、发布单与执行编号关联记录。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">监控与备份</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#EEEAFC"/>
+<text x="1211.5" y="58" fill="#6244AC" font-size="19" font-weight="700" text-anchor="middle">运维建议</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">09 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">哪个信号能证明系统仍在正常生产？</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">检查进程、依赖和业务结果三个层次。建议按工作站、原请求、剧版本、发布单与执行编号关联记录。</text>
+<rect x="56" y="229" width="317" height="73" rx="12" fill="#2055CA"/>
+<text x="214.5" y="273.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">工作站</text>
+<text x="214" y="349" fill="#142845" font-size="22" font-weight="700" text-anchor="middle">磁盘与后台心跳</text>
+<text x="214" y="387" fill="#465C77" font-size="20" font-weight="400" text-anchor="middle">检查点、积压、版本</text>
+<polyline points="214,407 214,438" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="214,446 207.4,435.0 220.6,435.0" fill="#2055CA"/>
+<rect x="393" y="229" width="317" height="73" rx="12" fill="#006E63"/>
+<text x="551.5" y="273.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">应用与数据库</text>
+<text x="551" y="349" fill="#142845" font-size="22" font-weight="700" text-anchor="middle">HTTP 错误与延迟</text>
+<text x="551" y="387" fill="#465C77" font-size="20" font-weight="400" text-anchor="middle">连接池、锁、Redis 淘汰</text>
+<polyline points="551,407 551,438" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="551,446 544.4,435.0 557.6,435.0" fill="#006E63"/>
+<rect x="730" y="229" width="317" height="73" rx="12" fill="#6244AC"/>
+<text x="888.5" y="273.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">任务与传输</text>
+<text x="888" y="349" fill="#142845" font-size="22" font-weight="700" text-anchor="middle">最老等待时长</text>
+<text x="888" y="387" fill="#465C77" font-size="20" font-weight="400" text-anchor="middle">续传、回执、定时偏差</text>
+<polyline points="888,407 888,438" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="888,446 881.4,435.0 894.6,435.0" fill="#6244AC"/>
+<rect x="1067" y="229" width="317" height="73" rx="12" fill="#A94A11"/>
+<text x="1225.5" y="273.5" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">业务核对</text>
+<text x="1225" y="349" fill="#142845" font-size="22" font-weight="700" text-anchor="middle">未确认原单</text>
+<text x="1225" y="387" fill="#465C77" font-size="20" font-weight="400" text-anchor="middle">重复计费、越权、误删</text>
+<polyline points="1225,407 1225,438" fill="none" stroke="#A94A11" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1225,446 1218.4,435.0 1231.6,435.0" fill="#A94A11"/>
+<rect x="56" y="448" width="1328" height="85" rx="12" fill="#142845"/>
+<text x="720" y="499" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">Prometheus 采集指标　→　Grafana 查询　→　Alertmanager 通知值班人员　　/　　日志脱敏与轮转</text>
+<rect x="56" y="581" width="310" height="106" rx="12" fill="#DCF5EE"/>
+<text x="211.0" y="629.0" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">异机加密备份</text>
+<text x="211.0" y="661.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">业务库与工作流存储</text>
+<polyline points="367,634 385,634" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="393,634 382.0,640.6 382.0,627.4" fill="#006E63"/>
+<rect x="395" y="581" width="310" height="106" rx="12" fill="#DCF5EE"/>
+<text x="550.0" y="629.0" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">隔离恢复</text>
+<text x="550.0" y="661.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">禁外发、禁清理</text>
+<polyline points="706,634 724,634" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="732,634 721.0,640.6 721.0,627.4" fill="#006E63"/>
+<rect x="734" y="581" width="310" height="106" rx="12" fill="#DCF5EE"/>
+<text x="889.0" y="629.0" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">核对远端</text>
+<text x="889.0" y="661.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">视频与会话先查原单</text>
+<polyline points="1045,634 1063,634" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1071,634 1060.0,640.6 1060.0,627.4" fill="#006E63"/>
+<rect x="1073" y="581" width="310" height="106" rx="12" fill="#DCF5EE"/>
+<text x="1228.0" y="629.0" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">逐步恢复</text>
+<text x="1228.0" y="661.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">小范围放行再扩展</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">运维告警与业务通知分开。业务异常只在 Web 站内提醒当前有权限的人员。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">监控与恢复待建设　·　T109–T113</text>
+</svg>

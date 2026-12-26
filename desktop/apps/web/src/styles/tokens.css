@@ -239,217 +239,50 @@
     0 0 0 1px rgb(255 255 255 / 5.5%);
 }
 
-.desktop-workspace-frame {
-  --table-head: var(--surface-muted);
-  font-family: var(--font-family-ui);
-  font-optical-sizing: auto;
-  font-size: 16px;
-  font-weight: 450;
+/* Retain the dark native controls and layer the deep blue palette on top. */
+:root[data-theme='dark'][data-contrast='high'] {
+  --page: #03152b;
+  --canvas-bg: var(--page);
+  --surface: #082545;
+  --surface-muted: #051c37;
+  --subtle: #103456;
+  --text: #ffffff;
+  --muted: #d1e6ff;
+  --border: #86a8cd;
+  --control-border: #add4ff;
+  --accent: #9ce2ff;
+  --accent-hover: #cef0ff;
+  --selected: #133e69;
+  --selected-border: #79c7ff;
+  --row-hover: var(--subtle);
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-active: #76cdfd;
+  --accent-text: var(--page);
+  --primary-gradient: none;
+  --primary-hover-gradient: none;
+  --primary-shadow: none;
+  --error: #ffc5bf;
+  --error-bg: #511f30;
+  --success: #8affd4;
+  --success-bg: #053b36;
+  --warning: #ffe38a;
+  --warning-bg: #412e0b;
+  --info-text: var(--accent);
+  --info-bg: var(--subtle);
+  --info-border: var(--accent);
+  --ok-border: var(--success);
+  --warn-border: var(--warning);
+  --chip-bg: var(--subtle);
+  --chip-border: var(--border);
+  --input-border: var(--control-border);
+  --input-border-hover: var(--accent);
+  --card-shadow: 0 0 0 1px var(--border);
+  --focus-ring: 0 0 0 2px var(--accent);
 }
 
-:root[data-font='editorial'] {
-  --font-family-ui:
-    'Fira Code', 'Plus Jakarta Sans', 'InterVariable', 'Segoe UI Variable', var(--font-family-cjk),
-    system-ui, sans-serif;
-  --font-family-display:
-    'Fira Code', 'Plus Jakarta Sans', 'InterVariable', 'Segoe UI Variable', var(--font-family-cjk),
-    sans-serif;
-  --font-family-chrome:
-    'Fira Code', 'Plus Jakarta Sans', 'InterVariable', 'Segoe UI Variable', var(--font-family-cjk),
-    system-ui, sans-serif;
-}
-
-/* Plan B Optional Contrast Deep-Navy Left Sidebar in Light Mode */
-:root:not([data-theme='dark']) .desktop-workspace-frame[data-rail='contrast'] {
-  --sidebar: #0d1528;
-  --sidebar-gradient: linear-gradient(180deg, #0e1629 0%, #0b1120 100%);
-  --titlebar: #0a1020;
-  --titlebar-gradient: linear-gradient(180deg, #0b1120 0%, #090e1c 100%);
-  --sidebar-border: rgb(255 255 255 / 7.5%);
-  --sidebar-divider: rgb(255 255 255 / 8%);
-  --sidebar-brand: #ffffff;
-  --sidebar-text: #b3c0d8;
-  --sidebar-muted: #6c7c99;
-  --sidebar-hover: rgb(255 255 255 / 6%);
-  --sidebar-badge-bg: rgb(99 125 250 / 24%);
-  --sidebar-badge-text: #dbe4ff;
-  --wordmark-ink: #ffffff;
-  --wordmark-accent-start: #a3baff;
-  --wordmark-accent-end: #7190ff;
-  --sidebar-pro-bg: linear-gradient(135deg, rgb(116 143 252 / 28%) 0%, rgb(76 110 245 / 16%) 100%);
-  --sidebar-pro-shadow: inset 0 0 0 1px rgb(140 165 255 / 34%);
-  --sidebar-pro-border: rgb(116 143 252 / 32%);
-  --sidebar-pro-text: #cedaff;
-  --sidebar-card: #131e38;
-  --sidebar-card-border: rgb(255 255 255 / 10%);
-  --sidebar-card-hover: rgb(255 255 255 / 7%);
-  --nav-active: #1a294d;
-  --nav-active-gradient: linear-gradient(
-    180deg,
-    rgb(75 110 248 / 22%) 0%,
-    rgb(52 82 217 / 14%) 100%
-  );
-  --nav-active-text: #ffffff;
-  --nav-active-icon: #8ea5ff;
-  --nav-active-bar: #748ffc;
-  --nav-active-shadow: inset 0 1px 0 0 rgb(165 180 252 / 20%), 0 0 0 1px rgb(99 125 250 / 28%);
-  --sidebar-card-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 8%), 0 2px 8px rgb(0 0 0 / 26%),
-    0 0 0 1px rgb(255 255 255 / 10%);
-  --sidebar-ok-bg: rgb(16 185 129 / 15%);
-  --sidebar-ok-border: rgb(52 211 153 / 28%);
-  --sidebar-ok-text: #6ee7b7;
-}
-
-/* Plan B Micro-Crafted Surfaces & Split-Decimal Precision Typography */
-.vb-heading {
-  font-family: var(--font-family-display);
-  letter-spacing: -0.018em;
-}
-
-.vb-num {
-  font-family: var(--font-family-numeric);
-  font-variant-numeric: tabular-nums lining-nums;
-  font-feature-settings:
-    'tnum' 1,
-    'zero' 0;
-  text-rendering: geometricPrecision;
-  letter-spacing: -0.024em;
-}
-
-.vb-mono {
-  font-family: var(--font-family-mono);
-  font-variant-ligatures: none;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings:
-    'tnum' 1,
-    'zero' 0;
-  letter-spacing: -0.015em;
-}
-
-.vb-tray {
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  min-width: 0;
-}
-
-.vb-card {
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: var(--card-shadow);
-  min-width: 0;
-}
-
-.vb-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1.5px 7px;
-  border-radius: 6px;
-  background: var(--chip-bg);
-  border: 1px solid var(--chip-border);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.vb-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8.5px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.35;
-  white-space: nowrap;
-}
-
-.vb-pill[data-tone='ok'] {
-  background: var(--success-bg);
-  border: 1px solid var(--ok-border);
-  color: var(--success);
-}
-
-.vb-pill[data-tone='warn'] {
-  background: var(--warning-bg);
-  border: 1px solid var(--warn-border);
-  color: var(--warning);
-}
-
-.vb-pill[data-tone='info'] {
-  background: var(--info-bg);
-  border: 1px solid var(--info-border);
-  color: var(--info-text);
-}
-
-.vb-pill-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: currentColor;
-  flex-shrink: 0;
-}
-
-@keyframes vb-live-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(0.92);
-  }
-}
-
-.vb-live-dot {
-  animation: vb-live-pulse 2.2s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vb-live-dot {
-    animation: none;
-  }
-}
-
-.vb-split-num {
-  display: inline-flex;
-  align-items: baseline;
-  font-family: var(--font-family-numeric);
-  font-variant-numeric: tabular-nums lining-nums;
-  font-feature-settings:
-    'tnum' 1,
-    'zero' 0;
-  text-rendering: geometricPrecision;
-}
-
-.vb-num-prefix {
-  font-size: 0.62em;
-  font-weight: 550;
+:root[data-theme='dark'][data-contrast='high'] button.primary:disabled {
   color: var(--muted);
-  margin-right: 1px;
-  letter-spacing: 0;
-}
-
-.vb-num-int {
-  font-weight: 660;
-  letter-spacing: -0.028em;
-}
-
-.vb-num-dec {
-  font-size: 0.62em;
-  font-weight: 560;
-  color: var(--muted);
-  letter-spacing: -0.01em;
-}
-
-.vb-num-unit {
-  font-family: var(--font-family-ui);
-  font-size: 0.56em;
-  font-weight: 500;
-  color: var(--muted);
-  margin-left: 2.5px;
-  letter-spacing: 0;
+  border-color: var(--border);
+  background: var(--surface-muted);
 }

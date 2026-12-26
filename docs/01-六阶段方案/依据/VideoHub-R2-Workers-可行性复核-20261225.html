@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VideoHub · R2 与 Workers 云端发布可行性复核</title>
+<style>
+:root{font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;color:#182b40;background:#f1f5fa;--ink:#102747;--blue:#1352bc;--teal:#006a68}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1080px;padding:24px}header,section{padding:28px 34px;border-radius:17px;margin:0 0 16px;background:white;border:1px solid #dce4ef}header{background:#0e2545;color:white;padding:36px}h1,h2,h3,p{margin:0 0 12px}h1,h2,h3{line-height:1.45}h1{font-size:clamp(24px,4.7vw,38px)}h2{font-size:22px;color:var(--ink)}h3{font-size:17px;color:var(--teal);margin-top:18px}header small{display:block;letter-spacing:1.4px;color:#89e3d9;margin-bottom:15px;font-weight:600}header p{color:#d0e4ff;max-width:800px}p:last-child{margin-bottom:0}strong,a{color:var(--blue)}a{text-underline-offset:4px}code{overflow-wrap:anywhere;background:#eff5fd;border-radius:4px;padding:1px 5px;color:#183b72}ul,ol{margin:6px 0;padding-left:25px}li+li{margin-top:7px}.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:12px;margin:14px 0}.flow div{border:1px solid #c2d7f7;border-radius:10px;text-align:center;padding:16px 8px;background:#eff5ff;color:var(--ink)}.flow b{color:#1a5aba}.flow small{display:block;font-size:14px}.control div{background:#ecf9f6;border-color:#bfe2df}.control b{color:var(--teal)}.note,output{display:block;background:#f1f5fb;border-radius:10px;padding:14px 19px;margin:14px 0;font-size:15px}.note{border-left:4px solid #2962c4}.warn{background:#fff5df;color:#7d430a}label{font-size:14px;font-weight:600}input{width:100%;margin:5px 0 0;border:1px solid #a6bbd5;border-radius:8px;padding:9px 11px;font:inherit;color:var(--ink)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #dae4ef}th{background:#edf4fc}td:first-child{width:25%;font-weight:600}.hint,footer{font-size:14px;color:#536782;margin-top:13px}footer{text-align:center}a:focus-visible,input:focus-visible{outline:3px solid #1a66d4}.ref{display:grid;grid-template-columns:1fr 1fr;gap:9px 25px;font-size:15px}.ref a{display:inline-block;margin:0 9px 3px 0}
+@media(max-width:680px){body{padding:9px}header,section{padding:19px 16px}.flow{grid-template-columns:1fr;gap:2px}.flow b{text-align:center;transform:rotate(90deg)}.flow div{padding:8px}.grid{grid-template-columns:1fr 1fr}.ref{display:block}.ref div{margin:12px 0}td,th{font-size:14px;padding:8px 6px}h2{font-size:20px}code{font-size:13px}}
+@media print{body{padding:0;font-size:11pt;background:white}section,header{padding:12px 15px}header,header p,header small{background:white;color:#112844}tr,.flow,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}section{border:0}.ref{font-size:10pt}}
+</style></head><body>
+<header><small>VIDEOHUB　 /　 技术可行性复核　 /　 2026.12.25</small>
+<h1>可以用 Workers 把 R2 成片上传至 YouTube</h1><p>建议进入单频道私密试点。业务服务器不必中转视频，制作电脑在确认入库后可以关机。已完成公开文档核查与本地故障模拟，公网速度、真实频道授权、生产流量和处理成功率仍待验证。</p></header>
+<section><h2>01　谁负责传视频</h2>
+<div class="flow"><div><bdi>客户端 → 私有 R2</bdi><small>一次上传成片与封面</small></div><b>→</b><div>Cloudflare Worker<small>按范围读取，顺序发送</small></div><b>→</b><div>YouTube Data API<small>接收媒体，返回视频 ID</small></div></div>
+<div class="flow control"><div>VideoHub 服务端<small>频道、授权、排期和任务</small></div><b>→</b><div>任务队列<small>只传任务标识</small></div><b>→</b><div>Worker 回报服务端<small>进度、视频 ID 和状态</small></div></div>
+<p>上图两行是同一个发布任务的文件传输和指令传递。R2 不会主动上传。服务端仍需在线，持久保存任务进度、授权和回执，可复用现有 PostgreSQL。队列只负责唤起执行，首版可复用能可靠重投的现有任务队列。</p>
+<p class="note">入库只代表成片可用。进入 YouTube 上传队列前必须满足内容许可、频道授权、用户确认发布计划和配额要求。后台只执行已经获准的操作。</p></section>
+<section><h2>02　实际验证到哪一步</h2>
+<p>本地使用 Cloudflare 的 workerd 运行 Worker，Miniflare 模拟 R2，独立 HTTP 接收器模拟 YouTube 的续传协议。文件为程序生成的二进制数据，分段长度 16 MiB，末段按余量。接收器核验了字节范围、顺序、Content-Length 与最终 SHA-256。</p>
+<table><thead><tr><th>本地试验</th><th>观测结果</th></tr></thead><tbody>
+<tr><td>1 GiB + 12,345 字节</td><td>接收端保存第二段的前 5 MiB 后返回 503。重启 Worker 后查到已收 21 MiB，从该位置继续。最终文件摘要一致。</td></tr>
+<tr><td>2 GiB + 12,345 字节</td><td>在已收 21 MiB 时断开传输。重启 Worker 后恢复，共 129 次带数据的 PUT 和 3 次状态查询。最终 2,147,495,993 字节全部一致。</td></tr>
+<tr><td>最终回执丢失</td><td>接收端收完后断开连接。重新查询原会话，取得完成状态与模拟视频 ID。两次试验各只记录一次完成。</td></tr>
+<tr><td>同名源文件被替换</td><td>使用旧版本信息再次读取时，Worker 拒绝发送。没有把新旧文件拼在一起。</td></tr>
+</tbody></table>
+<p class="hint">实际重启的是本地 workerd，调度器和模拟接收端保持运行。未调用真实上传接口，未验证跨服务并发、OAuth、真实队列、R2 公网性能、YouTube 处理与版权检查。上述次数不等于 API 项目消耗的上传配额。</p></section>
+<section><h2>03　可靠上传的最小流程</h2>
+<ol>
+<li><strong>锁定任务。</strong>按已确认的一剧一频道规则，服务端在排期时以矩阵 ID 和稳定剧 ID 锁定唯一发布频道。Worker 发送前核对绑定频道及当前执行编号。换机、重投或结果未知时保留原频道，禁止改派重传。绑定用户确认的文案、视频摘要、R2 对象版本和权限。重复消息只能有一个执行者取得当前任务，旧执行者不得继续推进。</li>
+<li><strong>先创建私密上传会话。</strong>通过频道 OAuth 授权调用 <code>videos.insert</code>，明确设置 <code>private</code>。取得会话 URL 后先加密保存，再开始传文件。服务端可以只处理这次小型元数据请求。长期刷新凭据留在服务端，Worker 按需获取短期授权，会话地址和令牌不进日志或队列。</li>
+<li><strong>按段发送。</strong>Worker 对指定版本的 R2 对象做范围读取，通过 <code>FixedLengthStream</code> 发往已验证的 Google 上传地址。按同一会话顺序 PUT。除末段外保持固定长度，取 256 KiB 的整数倍。16 MiB 是本地试验值，可在新会话开始前调整。视频正文不经过业务服务器和任务队列。</li>
+<li><strong>以接收端为准。</strong>收到 <code>308</code> 后按响应的 Range 确定下一字节。超时、中断、令牌失效或服务异常，先核对任务和原会话，必要时刷新凭据、按退避策略查询进度。会话过期且结果不明时暂停核对。只有确认未完成、未重复且授权仍有效后才允许重建会话。</li>
+<li><strong>控制单次运行时间。</strong>Workers 每个隔离实例内存为 128 MB，可由多个请求共享。Queues 消费者单次最长 15 分钟，建议每次执行若干段，留足超时余量并逐段保存进度。每次提交进度时同时记录下一步待执行事项。未完成的由下一次任务接续。Queues 默认至少投递一次，必须允许重复消息。</li>
+<li><strong>上传完成后再决定公开。</strong>收到视频 ID 先保存。核对所属频道、处理状态、封面和可见性。封面失败只补封面。若要求公开前最后检查撤权，首版建议保留私密状态，由服务端到点复核后再公开。YouTube 原生 <code>publishAt</code> 只适用于私密且未公开过的视频，过期时间会立即公开。使用原生排期需另做撤销与对账。</li>
+</ol>
+<p class="note">本地实验只验证上传链路的一部分。数据库抢占、断点持久化、失效回执、队列重复投递和真正的频道授权都需要联调。不能承诺外部平台永远只创建一条记录。</p></section>
+<section><h2>04　按计划规模估算</h2><p>调整下面的数字即可在本地重算。默认示例采用十进制 GB 和 TB，假设每部只创建一次上传会话，不计失败、重传及其他系统共用的额度。</p>
+<div class="grid"><label>频道数<input id="nc" type="number" min="1" max="100000" step="1" value="10"></label><label>每频道每天上传量<input id="nv" type="number" min="1" max="10000" step="1" value="10"></label><label>平均每部 GB<input id="gb" type="number" min="0.01" max="256" step="0.01" value="2"></label><label>每天传输小时数<input id="hr" type="number" min="0.1" max="24" step="0.1" value="24"></label></div>
+<output id="calc" aria-live="polite">示例每天 100 部、200 GB。24 小时均摊需 18.52 Mbps，默认上传调用额度没有余量。</output>
+<script>
+const fields=Array.from(document.querySelectorAll('input')),out=document.getElementById('calc');
+function calc(){
+if(!fields.every(e=>e.value!==''&&e.validity.valid)){out.textContent='请填写有效正数，每天最多 24 小时。';return}
+const [c,n,g,h]=fields.map(e=>Number(e.value)),v=c*n,t=v*g;
+out.textContent='每天 '+v.toLocaleString('zh-CN')+' 部，合计 '+Number(t.toFixed(2)).toLocaleString('zh-CN')+' GB。传输期间至少需要平均 '+(t*8000/(3600*h)).toFixed(2)+' Mbps。按每项目每天默认 100 次上传调用估算，'+(v>100?'超过 '+(v-100)+' 次，需减量或申请扩额。':v===100?'正好用满，没有余量。':'余量 '+(100-v)+' 次。');
+out.classList.toggle('warn',v>=100)}
+fields.forEach(e=>e.addEventListener('input',calc));calc()
+</script>
+<p>每天 1 TB 需要全天平均约 92.6 Mbps 的有效吞吐。每部 2 GB 时约 500 部，上传调用需求约为默认额度的 5 倍。每部 10 GB 时约 100 部，同等流量下配额需求差异很大。以上都是所需速度，无法由本地测试推断实际速度。</p>
+<h3>费用与配额是两件事</h3>
+<ul><li>按核查日公开定价，R2 Standard 免出网流量费，Workers Paid 每月 5 美元起，不额外按带宽收费。仍有存储、读写、队列、请求和 CPU 费用。若选用低频存储，还应计算取回费。存储价格有调价公告，按实际订阅和账单日期核对。</li>
+<li>YouTube 默认每个 API 项目每天 100 次视频上传调用，同项目各频道共用，项目额度以 Google Cloud 控制台为准。频道另有跨桌面、移动端和 API 的 24 小时上传限制。超过 15 分钟要验证频道，单条按帮助中心 256 GB 或 12 小时中较小值规划。</li></ul></section>
+<section><h2>05　进入试点前的约束</h2>
+<p>普通频道可以逐频道取得 OAuth 离线授权。运营人员应能查看和调整具体片单、目标频道、标题、简介、可见性与排期，并明确同意上传。保留取消能力、上传合规提示及儿童内容设置。OAuth 连接本身不足以证明同意所有未来的上传。自动入库可继续无人干预。</p>
+<p>只处理具备相应许可的成片和音乐。跨频道批量重复发布、简单拼接后大量转载或批量生成高度相似内容仍可能触发平台规则。上传接口成功不代表通过版权、社区规范或获利审核。</p>
+<h3>建议先验收一个频道</h3>
+<ol><li>用独立测试环境、明确授权的测试片和可上传长视频的频道，先传小文件，再传实际典型体积的长片。明确指定私密，禁用定时和自动公开。</li><li>关闭制作电脑，测试队列重复消息、Worker 中断、凭据过期、最后响应丢失及封面失败。核对同一片只产生一个预期视频 ID，确认无串号、无误公开、无超范围读取。记录实际传输速率、处理耗时、队列花费和上传前后配额变化。</li><li>在业务服务器观测出入流量和请求体大小，确认无视频正文。只有明确达到目标吞吐、授权、成本和恢复要求后才扩大频道数。无法确定上传结果时暂停核对。</li></ol></section>
+<section><h2>官方资料</h2><div class="ref">
+<div><b>Cloudflare</b><br>
+<a href="https://developers.cloudflare.com/r2/api/workers/workers-api-reference/#ranged-reads">R2 范围读取</a>
+<a href="https://developers.cloudflare.com/workers/runtime-apis/request/#set-the-content-length-header">固定长度流</a>
+<a href="https://developers.cloudflare.com/workers/platform/limits/">Workers 运行限制</a>
+<a href="https://developers.cloudflare.com/queues/platform/limits/">队列时限</a>
+<a href="https://developers.cloudflare.com/queues/reference/delivery-guarantees/">重复投递</a>
+<a href="https://developers.cloudflare.com/r2/pricing/">R2 定价</a>
+<a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers 定价</a>
+<a href="https://developers.cloudflare.com/queues/platform/pricing/">队列定价</a></div>
+<div><b>YouTube 与 Google</b><br>
+<a href="https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol">续传协议</a>
+<a href="https://developers.google.com/youtube/v3/docs/videos/insert">视频上传</a>
+<a href="https://developers.google.com/youtube/v3/docs/videos#status.publishAt">原生排期</a>
+<a href="https://developers.google.com/youtube/v3/guides/auth/server-side-web-apps">OAuth 离线授权</a>
+<a href="https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits">项目配额</a>
+<a href="https://support.google.com/youtube/answer/10383400?hl=en">频道限额</a>
+<a href="https://support.google.com/youtube/answer/71673?hl=en">长视频限制</a>
+<a href="https://developers.google.com/youtube/terms/developer-policies">自动化与用户同意</a>
+<a href="https://developers.google.com/youtube/terms/required-minimum-functionality">上传界面要求</a>
+<a href="https://developers.google.com/youtube/terms/api-services-terms-of-service">上传告知</a>
+<a href="https://support.google.com/youtube/answer/2801973?hl=en">重复内容与滥用</a></div>
+</div></section>
+<footer>VideoHub 技术复核 · 本地模拟结果与方案建议 · 未上传真实视频</footer></body></html>

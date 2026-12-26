@@ -1,5 +1,5 @@
 {
-  "name": "videohub",
+  "name": "videohub-matrix-root",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,15 +9,29 @@
     "install:all": "node scripts/delegate.mjs install:all",
     "install:server": "node scripts/delegate.mjs install:server",
     "install:desktop": "node scripts/delegate.mjs install:desktop",
-    "dev:release2:server": "node scripts/dev-release2.mjs",
-    "dev:release2:full": "node scripts/dev-release2.mjs --with-desktop",
+    "dev:server": "node scripts/delegate.mjs dev:server",
+    "dev:desktop": "npm --prefix desktop run dev",
+    "dev:desktop:workstation": "npm --prefix desktop run dev:workstation",
+    "dev:desktop:web": "npm --prefix desktop run dev:web",
     "build:server": "node scripts/delegate.mjs build:server",
     "build:desktop:web": "node scripts/delegate.mjs build:desktop:web",
     "test:server": "node scripts/delegate.mjs test:server",
     "test:desktop": "node scripts/delegate.mjs test:desktop",
-    "format:check": "npm --prefix server run format:check",
-    "boundaries:check": "npm --prefix server run boundaries:check",
+    "format:check": "node scripts/delegate.mjs format:check",
+    "boundaries:check": "node scripts/delegate.mjs boundaries:check",
+    "check:architecture": "node scripts/delegate.mjs check:architecture",
     "check:contracts": "node scripts/check-shared-contracts.mjs",
-    "check:all": "node scripts/check-shared-contracts.mjs && node scripts/delegate.mjs test:desktop && node scripts/delegate.mjs test:server"
+    "check:data": "node scripts/delegate.mjs check:data",
+    "check:quality": "node scripts/delegate.mjs check:quality",
+    "test:scenarios": "node scripts/delegate.mjs test:scenarios",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:ui": "node scripts/ui/check.mjs",
+    "ui:gallery": "node scripts/ui/gallery.mjs",
+    "test:ui": "npm run check:ui && npm run ui:gallery && node scripts/ui/visual.mjs",
+    "check:workspace": "node --test scripts/workspace.test.mjs",
+    "check:all": "npm run build:desktop:web && npm run test:desktop && npm run test:server",
+    "check:rust": "node scripts/delegate.mjs check:rust",
+    "check:linux": "node scripts/delegate.mjs check:linux",
+    "check:windows": "node scripts/delegate.mjs check:windows"
   }
 }

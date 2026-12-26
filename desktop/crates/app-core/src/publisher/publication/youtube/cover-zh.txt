@@ -1,1 +1,0 @@
-Render the Traditional Chinese title exactly once. Keep every radical, digit and stroke distinct. Give each character a strong center of gravity and clear interior gaps. No simplified substitutions, translation or seal.

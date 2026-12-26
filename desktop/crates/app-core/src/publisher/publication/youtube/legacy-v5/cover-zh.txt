@@ -1,1 +1,0 @@
-Render the following Traditional Chinese title exactly once. Preserve every stroke, radical and digit. Keep characters separate even in brush lettering. Give a two-line reversal more weight on the second line. Do not simplify, translate or add a seal.

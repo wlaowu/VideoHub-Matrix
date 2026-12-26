@@ -1,0 +1,98 @@
+/* Opt in at a Matrix content boundary. Keep the surrounding Postiz palette intact. */
+[data-matrix-theme='emerald'] {
+  --matrix-canvas: #f4f8f6;
+  --matrix-surface: #fff;
+  --matrix-subtle: #f2f7f4;
+  --matrix-line: #dce7e1;
+  --matrix-text: #132b23;
+  --matrix-muted: #49635a;
+  --matrix-accent: #0e7857;
+  --matrix-on-accent: #fff;
+  --matrix-hover: #085e43;
+  --matrix-focus: #086548;
+  --matrix-highlight: #e1f5ec;
+  --matrix-control: #718b80;
+  color: var(--matrix-text);
+  background-color: var(--matrix-canvas);
+  color-scheme: light;
+}
+
+.dark [data-matrix-theme='emerald'] {
+  --matrix-canvas: #0b1712;
+  --matrix-surface: #13251e;
+  --matrix-subtle: #192f26;
+  --matrix-line: #30483e;
+  --matrix-text: #edfbf5;
+  --matrix-muted: #b2c8bd;
+  --matrix-accent: #10b981;
+  --matrix-on-accent: #10251c;
+  --matrix-hover: #40d69e;
+  --matrix-focus: #59e3af;
+  --matrix-highlight: #183f32;
+  --matrix-control: #80a393;
+  color-scheme: dark;
+}
+
+/* Existing calendar filters inherit these Postiz roles inside the opt-in region. */
+[data-matrix-theme='emerald'] {
+  --new-bgColor: var(--matrix-canvas);
+  --new-bgColorInner: var(--matrix-surface);
+  --new-border: var(--matrix-line);
+  --new-table-border: var(--matrix-line);
+  --new-table-header: var(--matrix-subtle);
+  --new-btn-text: var(--matrix-text);
+  --new-boxFocused: var(--matrix-highlight);
+  --new-textItemFocused: var(--matrix-focus);
+}
+
+/* Only the adapter controls pair this action color with its matching foreground. */
+[data-matrix-theme='emerald'] .matrix-pagination {
+  --color-forth: var(--matrix-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-matrix-theme='emerald'] :is(.matrix-field, [data-matrix-action]) {
+  border-radius: 8px;
+  min-height: 40px;
+  font-size: 14px;
+}
+
+[data-matrix-theme='emerald'] .matrix-field {
+  border-color: var(--matrix-control) !important;
+}
+
+[data-matrix-theme='emerald'] .matrix-field input::placeholder {
+  color: var(--matrix-muted) !important;
+}
+
+[data-matrix-theme='emerald'] [data-matrix-action] {
+  --color-custom45: var(--matrix-accent);
+  color: var(--matrix-on-accent);
+  background-color: var(--matrix-accent);
+  font-weight: 600;
+}
+
+[data-matrix-theme='emerald'] [data-matrix-action='secondary'] {
+  background-color: var(--matrix-surface);
+  color: var(--matrix-focus);
+  border: 1px solid var(--matrix-control);
+}
+
+[data-matrix-theme='emerald'] [data-matrix-action]:enabled:hover {
+  --color-custom45: var(--matrix-hover);
+  background-color: var(--matrix-hover);
+  color: var(--matrix-on-accent);
+}
+
+[data-matrix-theme='emerald']
+  .matrix-pagination[data-variant='standard']
+  button:is([aria-current], :enabled:hover) {
+  color: var(--matrix-on-accent);
+  background-color: var(--matrix-accent);
+}
+
+@media (forced-colors: active) {
+  [data-matrix-theme='emerald'] [data-matrix-action] {
+    border: 1px solid ButtonText;
+  }
+}

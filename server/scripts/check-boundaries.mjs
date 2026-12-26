@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { matrixBoundaryIssues } from './matrix-boundaries.mjs';
 
 const server = fileURLToPath(new URL('..', import.meta.url));
 const desktop = path.resolve(server, '../desktop');
@@ -8,7 +9,8 @@ const generated = new Set([
   'node_modules',
   'target',
   'dist',
-  'dist-local-ai',
+  '.next',
+  'coverage',
   'artifacts',
   'gen',
   'cache',
@@ -22,6 +24,7 @@ const retiredRoute =
   /(?:^|["'`=\s]|https?:\/\/[^\s/]+)\/youtube(?:\/(?:admin|api|register)\b|\/?["'`\s])/m;
 async function visit(dir, isServer) {
   for (const file of await readdir(dir, { withFileTypes: true })) {
+    if (/^\.env(?:\.|$)/.test(file.name)) continue;
     const full = path.join(dir, file.name);
     if (file.isDirectory()) {
       if (!generated.has(file.name)) await visit(full, isServer);
@@ -29,8 +32,10 @@ async function visit(dir, isServer) {
     }
     if (isServer && /\.go$|^go\.(?:mod|sum)$|\.sqlite\d*(?:-(?:wal|shm))?$/.test(file.name))
       issues.push(full);
-    if (!/\.(?:ts|tsx|mjs|js|jsx|rs|conf|ya?ml)$/.test(file.name)) continue;
+    const code = /\.[cm]?[jt]sx?$/.test(file.name);
+    if (!code && !/\.(?:rs|conf|ya?ml)$/.test(file.name)) continue;
     const source = await readFile(full, 'utf8');
+    if (isServer && code) issues.push(...matrixBoundaryIssues(path.relative(server, full), source));
     // Regression tests intentionally send requests to removed URLs and assert 404.
     const tests = isServer && path.relative(server, full).split(path.sep)[0] === 'tests';
     if (!tests && retiredRoute.test(source)) issues.push(full);

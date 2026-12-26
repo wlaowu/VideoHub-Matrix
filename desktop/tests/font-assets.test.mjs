@@ -38,13 +38,3 @@ test('offline font kit preserves original bytes licenses and Unicode declaration
   );
   assert.equal(declarations.filter((rule) => /unicode-range:/.test(rule)).length, 102);
 });
-
-test('standalone help ships the same Fira Code face and license without the desktop bundle', () => {
-  const help = new URL('../apps/web/public/help/', import.meta.url);
-  const fonts = new URL('../apps/shared/font-kit/assets/fonts/', import.meta.url);
-  const page = fs.readFileSync(new URL('google-oauth.html', help), 'utf8');
-  assert.match(page, /url\(['"]\.\/fira-code\/FiraCode-SemiBold\.woff2['"]\)/);
-  for (const file of ['fira-code/FiraCode-SemiBold.woff2', 'fira-code/OFL.txt']) {
-    assert.deepEqual(fs.readFileSync(new URL(file, help)), fs.readFileSync(new URL(file, fonts)));
-  }
-});

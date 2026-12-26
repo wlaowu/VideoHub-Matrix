@@ -1,0 +1,44 @@
+.region {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--matrix-line, var(--new-table-border));
+  border-radius: 8px;
+  color: var(--matrix-text, inherit);
+  background: var(--matrix-surface, transparent);
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: start;
+  font-size: 13px;
+}
+
+.table > thead {
+  background: var(--matrix-subtle, var(--new-bgColorInner));
+  color: var(--matrix-muted, color-mix(in srgb, currentColor 76%, transparent));
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.table > thead > tr,
+.table > tbody > tr:not(:last-child) {
+  border-bottom: 1px solid var(--matrix-line, var(--new-table-border));
+}
+
+.table :where(th, td) {
+  padding: 10px 6px;
+  vertical-align: top;
+  text-align: inherit;
+  overflow-wrap: anywhere;
+}
+
+.table :where(th, td):first-child {
+  padding-inline-start: 12px;
+}
+
+.table :where(th, td):last-child {
+  padding-inline-end: 12px;
+}

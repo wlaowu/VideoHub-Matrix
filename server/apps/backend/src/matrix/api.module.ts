@@ -1,0 +1,31 @@
+import { MatrixMembersModule } from '@gitroom/nestjs-libraries/matrix/members';
+import { MatrixChannelsModule } from '@gitroom/nestjs-libraries/matrix/channels';
+import { MatrixDevicesModule } from '@gitroom/nestjs-libraries/matrix/devices';
+import { AccessController } from './access.controller';
+import { Module } from '@nestjs/common';
+import { MatrixCalendarModule } from '@gitroom/nestjs-libraries/matrix/calendar';
+import { MatrixNotificationsModule } from '@gitroom/nestjs-libraries/matrix/notifications';
+import { MatrixSessionModule } from '@gitroom/nestjs-libraries/matrix/session';
+import { RootController } from '../api/routes/root.controller';
+import { CalendarController } from './calendar.controller';
+import { NotificationsController } from './notifications.controller';
+import { SessionController } from './session.controller';
+
+@Module({
+  imports: [
+    MatrixMembersModule,
+    MatrixChannelsModule,
+    MatrixDevicesModule,
+    MatrixSessionModule,
+    MatrixCalendarModule,
+    MatrixNotificationsModule,
+  ],
+  controllers: [
+    AccessController,
+    RootController,
+    SessionController,
+    CalendarController,
+    NotificationsController,
+  ],
+})
+export class MatrixApiModule {}

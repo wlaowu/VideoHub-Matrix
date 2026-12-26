@@ -98,9 +98,9 @@ const DialogContent = React.forwardRef<
   );
 });
 
-function DialogHeader({ className, ...props }: React.ComponentProps<'header'>) {
+function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <header
+    <div
       data-slot="dialog-header"
       className={cn('dialog-header mb-5 flex shrink-0 items-center gap-3', className)}
       {...props}
@@ -108,9 +108,9 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'header'>) {
   );
 }
 
-function DialogFooter({ className, ...props }: React.ComponentProps<'footer'>) {
+function DialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <footer
+    <div
       data-slot="dialog-footer"
       className={cn(
         'form-actions dialog-actions mt-6 flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--border)] pt-4',
@@ -141,7 +141,10 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn('dialog-description m-0 mb-5 text-sm text-[var(--muted)]', className)}
+      className={cn(
+        !props.asChild && 'dialog-description m-0 mb-5 text-sm text-[var(--muted)]',
+        className,
+      )}
       {...props}
     />
   );

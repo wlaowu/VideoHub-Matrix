@@ -1,0 +1,365 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+globalThis.AsyncLocalStorage = AsyncLocalStorage;
+// The component suite checks CSS separately. Node only needs the DOM behavior here.
+require.extensions['.css'] = () => {};
+const { NextRequest } = require('next/server');
+const { unstable_doesMiddlewareMatch } = require('next/experimental/testing/server');
+const root = fileURLToPath(new URL('../', import.meta.url));
+require('ts-node').register({
+  project: root + 'apps/frontend/tsconfig.json',
+  transpileOnly: true,
+  moduleTypes: { '**': 'cjs' },
+  compilerOptions: { module: 'CommonJS', jsx: 'react-jsx' },
+});
+require('tsconfig-paths').register({
+  baseUrl: root,
+  paths: require('../tsconfig.base.json').compilerOptions.paths,
+});
+
+const { proxy, config } = require('@gitroom/frontend/proxy');
+const origin = 'https://matrix.example.test';
+function request(path, signedIn = false) {
+  const url = new URL(path, origin).href;
+  assert.ok(unstable_doesMiddlewareMatch({ config, url }), path);
+  return proxy(new NextRequest(url, { headers: signedIn ? { cookie: 'auth=fixture' } : {} }));
+}
+
+test('未登录仍转 /auth，两个登录地址可达。登录后始终转入日历', async (t) => {
+  t.mock.property(process, 'env', { FRONTEND_URL: origin, IS_GENERAL: '' });
+  for (const path of ['/', '/launches?display=list']) {
+    assert.equal((await request(path)).headers.get('location'), origin + '/auth');
+  }
+  for (const signedIn of [false, true]) {
+    const redirect = await request('/auth/register?provider=GOOGLE', signedIn);
+    assert.equal(redirect.status, 307);
+    assert.equal(redirect.headers.get('location'), origin + '/auth/login');
+  }
+  for (const path of ['/auth', '/auth/login']) {
+    assert.equal((await request(path)).headers.get('x-middleware-next'), '1');
+    assert.equal((await request(path, true)).headers.get('location'), origin + '/launches');
+  }
+  assert.equal((await request('/', true)).headers.get('location'), origin + '/launches');
+  const calendar = await request('/launches?display=list&org=x&added=twitter', true);
+  assert.equal(calendar.headers.get('x-middleware-next'), '1');
+  assert.equal(calendar.headers.get('set-cookie'), null);
+  const logout = await request('/auth/logout', true);
+  assert.equal(logout.headers.get('location'), origin + '/auth/login');
+  assert.match(logout.headers.get('set-cookie'), /auth=;/);
+  for (const flag of ['true', 'false']) {
+    process.env.NOT_SECURED = flag;
+    const cleared = (await request('/auth/logout', true)).cookies.get('auth');
+    assert.equal(cleared.httpOnly, true);
+    assert.equal(cleared.secure, flag !== 'true');
+    assert.equal(cleared.maxAge, 0);
+  }
+});
+
+test('上游入口对匿名和已登录访问均关闭', async () => {
+  for (const path of [
+    '/agents',
+    '/agents/123',
+    '/analytics',
+    '/billing',
+    '/billing/lifetime',
+    '/plugs',
+    '/automations',
+    '/media',
+    '/third-party',
+    '/settings',
+    '/admin/stats',
+    '/oauth/authorize',
+    '/integrations/social/youtube',
+    '/integrations/social/x',
+    '/integrations/connect/token',
+    '/provider/add',
+    '/modal/default/all',
+    '/review-ask/yes',
+    '/p/post',
+    '/delete-account/confirm',
+    '/api/uploads/sample.mp4',
+    '/uploads/sample.mp4',
+    '/g.js',
+    '/f.js',
+    '/x.js',
+    '/l.js',
+    '/auth/forgot',
+    '/auth/activate/code',
+    '/launches/other',
+    '/new-upstream-page',
+  ]) {
+    for (const signedIn of [false, true]) {
+      assert.equal((await request(path, signedIn)).status, 404, path);
+    }
+  }
+});
+
+test('安装、构建和运行不抓取营销脚本，静态资源可达且没有上传路径转发', async () => {
+  const { scripts } = require('../apps/frontend/package.json');
+  for (const script of ['fetch-gtm', 'fetch-pixels']) {
+    assert.equal(scripts[script], 'node scripts/' + script + '.mjs');
+  }
+  for (const [name, command] of Object.entries(scripts)) {
+    if (!name.startsWith('fetch-')) assert.doesNotMatch(command, /fetch-(gtm|pixels)/);
+  }
+  for (const path of ['/_next/static/chunk.js', '/icons/platforms/youtube.svg', '/favicon.ico']) {
+    assert.equal(unstable_doesMiddlewareMatch({ config, url: origin + path }), false);
+  }
+  const { default: next } = await import('../apps/frontend/next.config.js');
+  assert.equal(next.redirects, undefined);
+  assert.equal(next.rewrites, undefined);
+  const [headers] = await next.headers();
+  assert.equal(headers.source, '/:path*');
+  assert.equal(
+    headers.headers.find((item) => item.key === 'Content-Security-Policy').value,
+    "frame-ancestors 'self'",
+  );
+});
+
+const { matrixRequest, isMatrixAdmin } = require('@gitroom/frontend/matrix/web');
+
+test('仅已有管理成员能继续加载工作区，登录和退出都携带 CSRF 头', async (t) => {
+  for (const role of ['ADMIN', 'SUPERADMIN']) {
+    assert.equal(isMatrixAdmin({ orgId: 'team', role }), true);
+  }
+  for (const user of [null, {}, { role: 'ADMIN' }, { orgId: 'team', role: 'USER' }]) {
+    assert.equal(isMatrixAdmin(user), false);
+  }
+  const { customFetch } = require('@gitroom/helpers/utils/custom.fetch.func');
+  const fetchMatrix = customFetch(
+    { baseUrl: origin, beforeRequest: matrixRequest },
+    undefined,
+    undefined,
+    false,
+  );
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push({ url, options });
+    return Response.json({});
+  });
+  for (const path of ['/auth/login', '/user/logout']) {
+    await fetchMatrix(path, { method: 'POST', body: '{}' });
+    const { url, options } = calls.at(-1);
+    assert.equal(url, origin + path);
+    assert.equal(options.headers['X-Matrix-CSRF'], '1');
+    assert.equal(options.headers['Content-Type'], 'application/json');
+    assert.equal(options.credentials, 'include');
+  }
+  await fetchMatrix('/posts/list?page=1');
+  assert.equal(calls.at(-1).options.credentials, 'include');
+  for (const path of ['/billing', '/copilot/chat', '/integrations/social/youtube', '/sets']) {
+    await assert.rejects(fetchMatrix(path), /Unavailable Matrix/);
+  }
+  await assert.rejects(fetchMatrix('/posts', { method: 'POST' }), /Unavailable Matrix/);
+  await assert.rejects(fetchMatrix('/posts/123/date', { method: 'PUT' }), /Unavailable Matrix/);
+  assert.equal(calls.length, 3);
+});
+
+test('频道、日历和列表仅展示 YouTube，首屏与翻页不请求未开放功能', async (t) => {
+  const { JSDOM } = require('jsdom');
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: origin + '/launches' });
+  globalThis.window = dom.window;
+  globalThis.document = dom.window.document;
+  globalThis.localStorage = window.localStorage;
+  globalThis.HTMLElement = window.HTMLElement;
+  globalThis.Node = window.Node;
+  window.matchMedia = () => ({ matches: false });
+  t.after(() => {
+    dom.window.close();
+    delete globalThis.window;
+    delete globalThis.document;
+    delete globalThis.localStorage;
+    delete globalThis.HTMLElement;
+    delete globalThis.Node;
+  });
+  const { render, cleanup, waitFor, fireEvent } = require('@testing-library/react');
+  const { createElement: h } = require('react');
+  const {
+    SearchParamsContext,
+  } = require('next/dist/shared/lib/hooks-client-context.shared-runtime');
+  const { FetchWrapperComponent } = require('@gitroom/helpers/utils/custom.fetch');
+  const { AppRouterContext } = require('next/dist/shared/lib/app-router-context.shared-runtime');
+  const { minifyPosts, minifyPostsList } = require('@gitroom/helpers/utils/posts.list.minify');
+  const channels = ['youtube', 'x', 'tiktok', 'youtube'].map((identifier, i) => ({
+    id: String(i),
+    identifier,
+    name: 'Channel ' + i,
+    time: [],
+  }));
+  const posts = channels.map(({ id, identifier }) => ({
+    id,
+    integration: { id, providerIdentifier: identifier },
+    publishDate: new Date(2026, 11, 25, 12).toISOString(),
+    content: 'Schedule ' + id,
+    state: 'DRAFT',
+    tags: [],
+  }));
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const target = new URL(url);
+    requests.push(target);
+    if (target.pathname === '/integrations/list') return Response.json({ integrations: channels });
+    if (target.pathname === '/posts') return Response.json(minifyPosts({ posts }));
+    if (target.pathname === '/posts/list') {
+      return Response.json(
+        minifyPostsList({ posts, total: 101, limit: 100, page: 0, hasMore: true }),
+      );
+    }
+    throw new Error('Unexpected endpoint ' + url);
+  });
+  const { default: Launches } = require('@gitroom/frontend/app/(app)/(site)/launches/page');
+  const params = new URLSearchParams('display=day&startDate=2026-12-25&endDate=2026-12-25');
+  // Observe the page without the request guard, so a hidden component trying
+  // to fetch a disabled endpoint is visible in the request list.
+  const view = render(
+    h(
+      FetchWrapperComponent,
+      { baseUrl: origin },
+      h(
+        AppRouterContext.Provider,
+        { value: {} },
+        h(SearchParamsContext.Provider, { value: params }, await Launches()),
+      ),
+    ),
+  );
+  try {
+    const item = await view.findByText('Schedule 0');
+    assert.ok(view.getByText('Schedule 3'));
+    assert.equal(view.queryByText(/^Schedule [12]$/), null);
+    assert.equal(view.container.querySelector('[draggable="true"]'), null);
+    assert.equal(view.container.querySelector('[data-tooltip-content="Search posts"]'), null);
+    assert.match(view.container.textContent, /Read only/);
+    fireEvent.click(item);
+    fireEvent.click(view.getByText('List'));
+    await view.findByText('Schedule 0');
+    assert.ok(view.getByText('Schedule 3'));
+    assert.equal(view.queryByText(/^Schedule [12]$/), null);
+    assert.match(view.getByRole('navigation').textContent, /1 of 2/);
+    fireEvent.click(view.getByRole('button', { name: 'Next' }));
+    await waitFor(() => assert.match(view.getByRole('navigation').textContent, /2 of 2/));
+    assert.equal(requests.at(-1).searchParams.get('page'), '1');
+    fireEvent.click(view.container.querySelector('[data-tooltip-content="Select Channels"]'));
+    assert.ok(view.getByText('Channel 3'));
+    assert.equal(view.queryByText(/^Channel [12]$/), null);
+    // The upstream checkbox is a div containing the check mark.
+    fireEvent.click(view.getByText('Channel 0').parentElement.querySelector('svg'));
+    await view.findByText('Schedule 3');
+    assert.equal(view.queryByText('Schedule 0'), null);
+    assert.equal(requests.at(-1).searchParams.get('page'), '0');
+    assert.equal(requests.at(-1).searchParams.get('integrations'), '3');
+    assert.deepEqual(
+      requests.map((item) => item.pathname),
+      ['/integrations/list', '/posts', '/posts/list', '/posts/list', '/posts/list'],
+    );
+  } finally {
+    cleanup();
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+});
+
+test('保留本地登录表单和日历菜单，忽略支付和 OAuth 等环境配置', async (t) => {
+  const { JSDOM } = require('jsdom');
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+    url: origin + '/auth?provider=GOOGLE&code=sample',
+  });
+  globalThis.window = dom.window;
+  globalThis.document = dom.window.document;
+  t.after(() => {
+    dom.window.close();
+    delete globalThis.window;
+    delete globalThis.document;
+  });
+  const { createElement: h } = require('react');
+  const { render, waitFor, renderHook, fireEvent, cleanup } = require('@testing-library/react');
+  const { useMenuItem } = require('@gitroom/frontend/components/layout/top.menu');
+  const { VariableContextComponent } = require('@gitroom/react/helpers/variable.context');
+  const { default: LayoutContext } = require('@gitroom/frontend/components/layout/layout.context');
+  const { default: Login } = require('@gitroom/frontend/app/(app)/auth/page');
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push({ url, options });
+    return new Response('Invalid login', { status: 400 });
+  });
+  const wrapper = ({ children }) =>
+    h(
+      VariableContextComponent,
+      {
+        backendUrl: origin,
+        isGeneral: true,
+        genericOauth: true,
+        billingEnabled: true,
+        automations: true,
+      },
+      h(LayoutContext, null, children),
+    );
+  try {
+    const menu = renderHook(() => useMenuItem(), { wrapper });
+    await waitFor(() =>
+      assert.deepEqual(
+        menu.result.current.all.map(({ path }) => path),
+        ['/launches'],
+      ),
+    );
+    const view = render(await Login(), { wrapper });
+    const email = await view.findByRole('textbox');
+    const password = view.container.querySelector('input[type=password]');
+    assert.ok(password);
+    assert.equal(view.getAllByRole('button').length, 1);
+    assert.equal(view.queryByRole('link'), null);
+    assert.equal(calls.length, 0);
+    fireEvent.change(email, { target: { value: 'admin@example.test' } });
+    fireEvent.change(password, { target: { value: 'fixture' } });
+    fireEvent.click(view.getByRole('button'));
+    await waitFor(() => assert.equal(calls.length, 1));
+    assert.equal(calls[0].url, origin + '/auth/login');
+    assert.equal(calls[0].options.headers['X-Matrix-CSRF'], '1');
+    assert.deepEqual(JSON.parse(calls[0].options.body), {
+      email: 'admin@example.test',
+      password: 'fixture',
+      provider: 'LOCAL',
+    });
+    await waitFor(() => assert.equal(email.getAttribute('aria-invalid'), 'true'));
+  } finally {
+    cleanup();
+  }
+});
+
+test('首次改密路由只给已登录用户，成员管理写入带 CSRF 且不能打开旧业务', async (t) => {
+  t.mock.property(process, 'env', { FRONTEND_URL: origin });
+  assert.equal((await request('/auth/change-password')).headers.get('location'), origin + '/auth');
+  assert.equal(
+    (await request('/auth/change-password', true)).headers.get('x-middleware-next'),
+    '1',
+  );
+  for (const path of [
+    '/user/change-password',
+    '/matrix/members',
+    '/matrix/channels/transfer',
+    '/matrix/members/disable',
+  ]) {
+    const req = await matrixRequest(path, { method: 'POST' });
+    assert.equal(req.headers['X-Matrix-CSRF'], '1');
+    assert.equal(req.credentials, 'include');
+  }
+  await assert.rejects(matrixRequest('/posts', { method: 'POST' }));
+});
+
+test('运营资格与管理员资格分开，改密前无权进入业务页面', async () => {
+  await assert.rejects(
+    matrixRequest('/matrix/channels/grant', { method: 'POST' }),
+    /Unavailable Matrix/,
+  );
+  const { isMatrixMember } = require('@gitroom/frontend/matrix/web');
+  assert.equal(isMatrixMember({ orgId: 'a', role: 'ADMIN' }), true);
+  assert.equal(isMatrixMember({ orgId: 'a', role: 'USER', matrixOperator: true }), true);
+  assert.equal(
+    isMatrixMember({ orgId: 'a', role: 'USER', matrixOperator: true, mustChangePassword: true }),
+    false,
+  );
+  assert.equal(isMatrixMember({ orgId: 'a', role: 'USER' }), false);
+});

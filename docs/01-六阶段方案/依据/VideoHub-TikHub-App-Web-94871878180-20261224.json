@@ -1,0 +1,1599 @@
+{
+  "note": "同一博主的两次首屏请求。匹配键为 id，old 为原本地清单序号，episode 为文本集号，mix_episode 为合集顺序，hit 为推荐词中含黄土暗线，addresses 仅记录各字段中不同 URL 数量。",
+  "app": {
+    "author": "94871878180",
+    "when": "2026-12-24T23:03:09+08:00",
+    "endpoint": "/api/v1/douyin/app/v3/fetch_user_post_videos",
+    "query": {
+      "max_cursor": 0,
+      "count": 20,
+      "sort_type": 0,
+      "channel": "normal"
+    },
+    "received": 20,
+    "more": true,
+    "cursor_present": true,
+    "rows": [
+      {
+        "rank": 1,
+        "id": "7722802266918440192",
+        "old": null,
+        "title": "15集丨深陷流沙，生死一线",
+        "desc": "15集丨深陷流沙，生死一线 #抖音精选 #AI #剧情 #好剧推荐",
+        "episode": 15,
+        "created": 1798105030,
+        "contains_field": true,
+        "words": [
+          "黄土暗线全集",
+          "生死一线",
+          "黄土暗线盗墓笔记结局",
+          "黄土暗线盗墓笔记原著",
+          "黄土暗线盗墓笔记评分",
+          "黄土暗线盗墓笔记演员表"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 264171,
+        "addresses": {
+          "play_addr_265": 4,
+          "download_addr": 4,
+          "play_addr_h264": 4,
+          "play_addr": 4
+        },
+        "bit_rate_addrs": 7,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "AI",
+          "剧情",
+          "好剧推荐"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 2,
+        "id": "7722432639809932571",
+        "old": null,
+        "title": "14集丨汉符现身 洪峰将至",
+        "desc": "14集丨汉符现身 洪峰将至 #抖音精选 #AI #剧情 #好剧推荐",
+        "episode": 14,
+        "created": 1798018968,
+        "contains_field": true,
+        "words": [
+          "西汉海昏侯墓",
+          "海昏侯墓被盗走了什么东西",
+          "北派盗墓笔记"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 263680,
+        "addresses": {
+          "download_addr": 4,
+          "play_addr_h264": 4,
+          "play_addr": 4,
+          "play_addr_265": 4
+        },
+        "bit_rate_addrs": 4,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "AI",
+          "剧情",
+          "好剧推荐"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 3,
+        "id": "7722058783278501139",
+        "old": null,
+        "title": "13集丨泄洪在即，险中夺宝",
+        "desc": "13集丨泄洪在即，险中夺宝 #抖音精选 #AI #剧情",
+        "episode": 13,
+        "created": 1797931921,
+        "contains_field": true,
+        "words": [
+          "黄土暗线更新时间",
+          "黄土暗线盗墓短剧",
+          "黄土暗线13集",
+          "北派",
+          "黄土暗线角色介绍",
+          "古墓捡漏"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 322449,
+        "addresses": {
+          "play_addr": 4,
+          "play_addr_265": 3,
+          "play_addr_h264": 4,
+          "download_addr": 4
+        },
+        "bit_rate_addrs": 3,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 4,
+        "id": "7721694369371278646",
+        "old": null,
+        "title": "12集丨河滩下的唐代古墓",
+        "desc": "12集丨河滩下的唐代古墓 #抖音精选 #剧情 #AI #好剧推荐",
+        "episode": 12,
+        "created": 1797847077,
+        "contains_field": true,
+        "words": [
+          "河滩下唐代古墓更新",
+          "黄土暗线主演",
+          "唐三彩制作工艺"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 326699,
+        "addresses": {
+          "play_addr_h264": 4,
+          "download_addr": 4,
+          "play_addr": 4,
+          "play_addr_265": 4
+        },
+        "bit_rate_addrs": 14,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "剧情",
+          "AI",
+          "好剧推荐"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 5,
+        "id": "7721345277432450314",
+        "old": null,
+        "title": "第11集丨井下流 沙帐外追兵",
+        "desc": "第11集丨井下流 沙帐外追兵 #抖音精选 #AI #剧情 #即梦AI创作者计划",
+        "episode": 11,
+        "created": 1797765806,
+        "contains_field": true,
+        "words": [
+          "井下流沙帐外追兵",
+          "黄土暗线短剧",
+          "黄土暗线全集剧情",
+          "黄土暗线观看平台",
+          "黄土暗线剧情介绍",
+          "黄土暗线第几集",
+          "黄土暗线主演阵容",
+          "北派盗墓笔记",
+          "胡军主演的盗墓剧",
+          "盗墓笔记同款电视剧"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 303105,
+        "addresses": {
+          "play_addr_265": 3,
+          "play_addr_h264": 4,
+          "play_addr": 4,
+          "download_addr": 4
+        },
+        "bit_rate_addrs": 7,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "AI",
+          "剧情",
+          "即梦AI创作者计划"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 6,
+        "id": "7720945545841282354",
+        "old": null,
+        "title": "10集丨大河滩下隐藏着一座唐代古墓",
+        "desc": "10集丨大河滩下隐藏着一座唐代古墓 #抖音精选 #好剧推荐 #AI #剧情 #即梦AI创作者成长计划",
+        "episode": 10,
+        "created": 1797672728,
+        "contains_field": true,
+        "words": [
+          "黄土暗线流沙墓",
+          "黄土暗线盗墓笔记",
+          "黄土暗线大河滩下古墓",
+          "黄土暗线短剧",
+          "黄土暗线主演阵容",
+          "唐朝墓穴探秘",
+          "黄土暗线完整剧情"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 378347,
+        "addresses": {
+          "play_addr": 4,
+          "play_addr_h264": 4,
+          "play_addr_265": 4,
+          "download_addr": 4
+        },
+        "bit_rate_addrs": 3,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情",
+          "即梦AI创作者成长计划"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 7,
+        "id": "7720222596221898003",
+        "old": null,
+        "title": "9集丨神秘古墓线索再现",
+        "desc": "9集丨神秘古墓线索再现 #抖音精选 #好剧推荐 #AI #剧情 #即梦AI创作者成长计划",
+        "episode": 9,
+        "created": 1797504402,
+        "contains_field": true,
+        "words": [
+          "渭水古渡"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 311360,
+        "addresses": {
+          "play_addr_h264": 4,
+          "play_addr": 4,
+          "download_addr": 4,
+          "play_addr_265": 4
+        },
+        "bit_rate_addrs": 3,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情",
+          "即梦AI创作者成长计划"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 8,
+        "id": "7719808709349641487",
+        "old": null,
+        "title": "8集丨村民发现了村里寡妇家中盗墓贼打的盗洞",
+        "desc": "8集丨村民发现了村里寡妇家中盗墓贼打的盗洞 #抖音精选 #好剧推荐 #AI #剧情",
+        "episode": 8,
+        "created": 1797415320,
+        "contains_field": true,
+        "words": [
+          "黄土暗线短剧",
+          "盗墓贼",
+          "黄土暗线全集"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 372331,
+        "addresses": {
+          "play_addr_h264": 4,
+          "download_addr": 4,
+          "play_addr": 4,
+          "play_addr_265": 4
+        },
+        "bit_rate_addrs": 3,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 9,
+        "id": "7719462190683606291",
+        "old": null,
+        "title": "7集丨村妇半夜智斗盗墓贼",
+        "desc": "7集丨村妇半夜智斗盗墓贼 #抖音精选 #好剧推荐 #AI #剧情",
+        "episode": 7,
+        "created": 1797327357,
+        "contains_field": true,
+        "words": [
+          "黄土暗线全集",
+          "黄土暗线完整剧情"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 307878,
+        "addresses": {
+          "play_addr_265": 3,
+          "play_addr": 4,
+          "download_addr": 3,
+          "play_addr_h264": 4
+        },
+        "bit_rate_addrs": 4,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 10,
+        "id": "7719086009467555091",
+        "old": 1,
+        "title": "6集丨棺椁夹层藏着硬货价值半条街",
+        "desc": "6集丨棺椁夹层藏着硬货价值半条街 #抖音精选 #好剧推荐 #AI #剧情",
+        "episode": 6,
+        "created": 1797239769,
+        "contains_field": true,
+        "words": [
+          "错金铜博山炉",
+          "黄土暗线在线观看",
+          "黄土暗线剧情介绍",
+          "黄土暗线演员表"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 300800,
+        "addresses": {
+          "play_addr_265": 4,
+          "download_addr": 4,
+          "play_addr_h264": 4,
+          "play_addr": 4
+        },
+        "bit_rate_addrs": 3,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 11,
+        "id": "7718364383113383195",
+        "old": 2,
+        "title": "5集丨西汉古墓被打开发现秘密",
+        "desc": "5集丨西汉古墓被打开发现秘密 #抖音精选 #好剧推荐 #AI#剧情",
+        "episode": 5,
+        "created": 1797071754,
+        "contains_field": true,
+        "words": [
+          "盗墓笔记同款墓穴",
+          "黄土暗线人物介绍",
+          "黄土暗线短剧",
+          "西汉古墓被盗",
+          "盗墓短剧",
+          "黄土暗线第几集",
+          "黄土暗线剧情介绍",
+          "黄土暗线主演阵容"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 266838,
+        "addresses": {
+          "play_addr_h264": 4,
+          "play_addr_265": 4,
+          "play_addr": 4,
+          "download_addr": 4
+        },
+        "bit_rate_addrs": 7,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 12,
+        "id": "7717987251124325659",
+        "old": 3,
+        "title": "4集丨古墓木门被打开暗藏杀机",
+        "desc": "4集丨古墓木门被打开暗藏杀机 #抖音精选 #好剧推荐 #AI #剧情",
+        "episode": 4,
+        "created": 1796983951,
+        "contains_field": true,
+        "words": [
+          "黄土暗线全集",
+          "黄土暗线短剧",
+          "盗墓短剧",
+          "黄土暗线女主角色",
+          "黄土暗线更新时间",
+          "古墓门被打开",
+          "黄土暗线看点"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 281238,
+        "addresses": {
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "download_addr": 4,
+          "play_addr": 3
+        },
+        "bit_rate_addrs": 3,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 13,
+        "id": "7717627137980714259",
+        "old": 4,
+        "title": "3集丨盗墓贼发现村子底下埋藏着一座西汉大墓",
+        "desc": "3集丨盗墓贼发现村子底下埋藏着一座西汉大墓 #抖音精选 #好剧推荐 #AI #剧情",
+        "episode": 3,
+        "created": 1796900103,
+        "contains_field": true,
+        "words": [
+          "盗墓贼发现西汉大墓",
+          "黄土暗线后续剧情",
+          "黄土暗线短剧",
+          "黄土暗线完整视频",
+          "黄土暗线盗墓剧情",
+          "西汉大墓剧情",
+          "西汉大墓真实存在吗"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 419648,
+        "addresses": {
+          "play_addr_h264": 4,
+          "play_addr_265": 4,
+          "download_addr": 4,
+          "play_addr": 4
+        },
+        "bit_rate_addrs": 3,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 14,
+        "id": "7714184000482446602",
+        "old": 5,
+        "title": "2集丨废砖窑下的古墓",
+        "desc": "2集丨废砖窑下的古墓 #抖音精选 #好剧推荐 #精彩片段 #AI #盗墓",
+        "episode": 2,
+        "created": 1796098458,
+        "contains_field": true,
+        "words": [
+          "废砖窑古墓详情",
+          "废砖窑古墓电视剧",
+          "废砖窑下的古墓短剧",
+          "废砖窑下的古墓剧情",
+          "废砖窑下的古墓后续",
+          "古墓发掘全过程下集",
+          "西汉陪葬坑详情",
+          "废砖窑下的古墓主演",
+          "西汉陪葬坑文物",
+          "古墓题材影视推荐",
+          "黄土暗线短剧全集"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 283734,
+        "addresses": {
+          "play_addr": 4,
+          "play_addr_265": 4,
+          "play_addr_h264": 4,
+          "download_addr": 3
+        },
+        "bit_rate_addrs": 3,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "精彩片段",
+          "AI",
+          "盗墓"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 15,
+        "id": "7713112224591580435",
+        "old": 6,
+        "title": "1集丨古董捡漏局中局",
+        "desc": "1集丨古董捡漏局中局 #抖音精选#精彩片段 #好剧推荐 #AI #古董",
+        "episode": 1,
+        "created": 1795856520,
+        "contains_field": true,
+        "words": [
+          "古董捡漏局中局"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 355243,
+        "addresses": {
+          "play_addr_265": 4,
+          "download_addr": 4,
+          "play_addr_h264": 4,
+          "play_addr": 4
+        },
+        "bit_rate_addrs": 7,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "精彩片段",
+          "好剧推荐",
+          "AI",
+          "古董"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 16,
+        "id": "7701543696688237851",
+        "old": 7,
+        "title": "4集丨盗墓团伙身后的靠山崩塌",
+        "desc": "4集丨盗墓团伙身后的靠山崩塌",
+        "episode": 4,
+        "created": 1793155382,
+        "contains_field": false,
+        "words": [],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 1428820,
+        "addresses": {
+          "play_addr_h264": 4,
+          "play_addr": 4,
+          "play_addr_265": 4,
+          "download_addr": 4
+        },
+        "bit_rate_addrs": 7,
+        "video_tag": true,
+        "tags": [],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 17,
+        "id": "7700413945462410538",
+        "old": 8,
+        "title": "2集丨离谱盗墓贼之离谱圈套",
+        "desc": "2集丨离谱盗墓贼之离谱圈套 #抖音精选 #好剧推荐",
+        "episode": 2,
+        "created": 1792892340,
+        "contains_field": true,
+        "words": [
+          "护宝寻踪雯雯生了穆建辉的孩子",
+          "宋瓷",
+          "刘树生",
+          "吕大临",
+          "文雯",
+          "护宝寻踪吕氏四贤",
+          "护宝寻踪人物介绍",
+          "护宝寻踪大结局",
+          "护宝寻踪全集",
+          "护宝寻踪在哪里看"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 2762219,
+        "addresses": {
+          "play_addr_265": 4,
+          "download_addr": 4,
+          "play_addr": 4,
+          "play_addr_h264": 4
+        },
+        "bit_rate_addrs": 9,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 18,
+        "id": "7700267228830141759",
+        "old": 9,
+        "title": "1集丨看一部少一部的盗墓佳作",
+        "desc": "1集丨看一部少一部的盗墓佳作 #抖音精选",
+        "episode": 1,
+        "created": 1792858182,
+        "contains_field": true,
+        "words": [
+          "护宝寻踪"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 2056949,
+        "addresses": {
+          "play_addr_265": 4,
+          "download_addr": 4,
+          "play_addr_h264": 3,
+          "play_addr": 3
+        },
+        "bit_rate_addrs": 9,
+        "video_tag": true,
+        "tags": [
+          "抖音精选"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 19,
+        "id": "7692042139659685158",
+        "old": 10,
+        "title": "仗还没打，将军为何就敢先跟皇帝讨赏？",
+        "desc": "仗还没打，将军为何就敢先跟皇帝讨赏？ #历史故事  #历史科普 #AI短剧 #即梦创作者成长计划",
+        "episode": null,
+        "created": 1790943133,
+        "contains_field": true,
+        "words": [
+          "王翦",
+          "讲历史故事",
+          "蒙恬大将军的历史故事",
+          "李信"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 183043,
+        "addresses": {
+          "play_addr_h264": 4,
+          "play_addr": 4,
+          "play_addr_265": 3,
+          "download_addr": 4
+        },
+        "bit_rate_addrs": 16,
+        "video_tag": true,
+        "tags": [
+          "历史故事",
+          "AI短剧",
+          "即梦创作者成长计划"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 20,
+        "id": "7690949536562400558",
+        "old": 11,
+        "title": "监控拍到我明天杀了她",
+        "desc": "监控拍到我明天杀了她 #即梦创作者成长计划 #AI创作浪潮计划",
+        "episode": null,
+        "created": 1790688740,
+        "contains_field": true,
+        "words": [
+          "监控视频"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 265600,
+        "addresses": {
+          "play_addr_h264": 4,
+          "play_addr_265": 3,
+          "play_addr": 4,
+          "download_addr": 4
+        },
+        "bit_rate_addrs": 3,
+        "video_tag": true,
+        "tags": [
+          "即梦创作者成长计划",
+          "AI创作浪潮计划"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      }
+    ]
+  },
+  "web": {
+    "author": "94871878180",
+    "when": "2026-12-24T23:03:20+08:00",
+    "endpoint": "/api/v1/douyin/web/fetch_user_post_videos",
+    "query": {
+      "max_cursor": 0,
+      "count": 20,
+      "filter_type": 0
+    },
+    "received": 20,
+    "more": true,
+    "cursor_present": true,
+    "rows": [
+      {
+        "rank": 1,
+        "id": "7720222596221898003",
+        "old": null,
+        "title": "9集丨神秘古墓线索再现",
+        "desc": "9集丨神秘古墓线索再现 #抖音精选 #好剧推荐 #AI #剧情 #即梦AI创作者成长计划",
+        "episode": 9,
+        "created": 1797504402,
+        "contains_field": true,
+        "words": [
+          "渭水古渡"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 311360,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3
+        },
+        "bit_rate_addrs": 57,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情",
+          "即梦AI创作者成长计划"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 2,
+        "id": "7719808709349641487",
+        "old": null,
+        "title": "8集丨村民发现了村里寡妇家中盗墓贼打的盗洞",
+        "desc": "8集丨村民发现了村里寡妇家中盗墓贼打的盗洞 #抖音精选 #好剧推荐 #AI #剧情",
+        "episode": 8,
+        "created": 1797415320,
+        "contains_field": true,
+        "words": [
+          "黄土暗线短剧",
+          "黄土暗线人物介绍",
+          "黄土暗线全集"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 372331,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3
+        },
+        "bit_rate_addrs": 69,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 3,
+        "id": "7719462190683606291",
+        "old": null,
+        "title": "7集丨村妇半夜智斗盗墓贼",
+        "desc": "7集丨村妇半夜智斗盗墓贼 #抖音精选 #好剧推荐 #AI #剧情",
+        "episode": 7,
+        "created": 1797327357,
+        "contains_field": true,
+        "words": [
+          "黄土暗线盗墓贼结局",
+          "黄土暗线全集",
+          "黄土暗线完整剧情"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 307878,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3
+        },
+        "bit_rate_addrs": 51,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 4,
+        "id": "7719086009467555091",
+        "old": 1,
+        "title": "6集丨棺椁夹层藏着硬货价值半条街",
+        "desc": "6集丨棺椁夹层藏着硬货价值半条街 #抖音精选 #好剧推荐 #AI #剧情",
+        "episode": 6,
+        "created": 1797239769,
+        "contains_field": true,
+        "words": [
+          "错金铜博山炉",
+          "黄土暗线在线观看",
+          "黄土暗线剧情介绍",
+          "黄土暗线演员表"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 300800,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 63,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 5,
+        "id": "7718364383113383195",
+        "old": 2,
+        "title": "5集丨西汉古墓被打开发现秘密",
+        "desc": "5集丨西汉古墓被打开发现秘密 #抖音精选 #好剧推荐 #AI#剧情",
+        "episode": 5,
+        "created": 1797071754,
+        "contains_field": true,
+        "words": [
+          "黄土暗线人物介绍",
+          "类似黄土暗线的剧",
+          "黄土暗线短剧",
+          "盗墓笔记同款墓穴",
+          "西汉古墓被盗",
+          "黄土暗线第几集",
+          "黄土暗线剧情介绍",
+          "黄土暗线主演阵容"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 266838,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 69,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 6,
+        "id": "7717987251124325659",
+        "old": 3,
+        "title": "4集丨古墓木门被打开暗藏杀机",
+        "desc": "4集丨古墓木门被打开暗藏杀机 #抖音精选 #好剧推荐 #AI #剧情",
+        "episode": 4,
+        "created": 1796983951,
+        "contains_field": true,
+        "words": [
+          "黄土暗线全集",
+          "黄土暗线短剧",
+          "盗墓短剧",
+          "黄土暗线女主角色",
+          "黄土暗线更新时间",
+          "古墓门被打开",
+          "黄土暗线看点"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 281238,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 63,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 7,
+        "id": "7717627137980714259",
+        "old": 4,
+        "title": "3集丨盗墓贼发现村子底下埋藏着一座西汉大墓",
+        "desc": "3集丨盗墓贼发现村子底下埋藏着一座西汉大墓 #抖音精选 #好剧推荐 #AI #剧情",
+        "episode": 3,
+        "created": 1796900103,
+        "contains_field": true,
+        "words": [
+          "盗墓贼发现西汉大墓",
+          "黄土暗线后续剧情",
+          "黄土暗线短剧",
+          "黄土暗线完整视频",
+          "黄土暗线盗墓剧情",
+          "西汉大墓剧情",
+          "西汉大墓真实存在吗"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 419648,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 69,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "AI",
+          "剧情"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 8,
+        "id": "7714184000482446602",
+        "old": 5,
+        "title": "2集丨废砖窑下的古墓",
+        "desc": "2集丨废砖窑下的古墓 #抖音精选 #好剧推荐 #精彩片段 #AI #盗墓",
+        "episode": 2,
+        "created": 1796098458,
+        "contains_field": true,
+        "words": [
+          "废砖窑古墓详情",
+          "黄土暗线短剧",
+          "废砖窑古墓电视剧",
+          "西汉陪葬坑文物",
+          "西汉陪葬坑详情",
+          "废砖窑下的古墓主演",
+          "废砖窑下的古墓剧情",
+          "古墓发掘全过程下集",
+          "废砖窑下的古墓后续",
+          "古墓题材电视剧"
+        ],
+        "hit": true,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 283734,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 63,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "精彩片段",
+          "AI",
+          "盗墓"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 9,
+        "id": "7713112224591580435",
+        "old": 6,
+        "title": "1集丨古董捡漏局中局",
+        "desc": "1集丨古董捡漏局中局 #抖音精选#精彩片段 #好剧推荐 #AI #古董",
+        "episode": 1,
+        "created": 1795856520,
+        "contains_field": true,
+        "words": [
+          "古玩地摊捡漏",
+          "古董局中局剧情",
+          "古董捡漏局中局"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 355243,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3
+        },
+        "bit_rate_addrs": 69,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "精彩片段",
+          "好剧推荐",
+          "AI",
+          "古董"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 10,
+        "id": "7701543696688237851",
+        "old": 7,
+        "title": "4集丨盗墓团伙身后的靠山崩塌",
+        "desc": "4集丨盗墓团伙身后的靠山崩塌",
+        "episode": 4,
+        "created": 1793155382,
+        "contains_field": true,
+        "words": [],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 1428820,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 63,
+        "video_tag": true,
+        "tags": [],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 11,
+        "id": "7700413945462410538",
+        "old": 8,
+        "title": "2集丨离谱盗墓贼之离谱圈套",
+        "desc": "2集丨离谱盗墓贼之离谱圈套 #抖音精选 #好剧推荐",
+        "episode": 2,
+        "created": 1792892340,
+        "contains_field": true,
+        "words": [
+          "吕大临",
+          "文雯",
+          "刘树生"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 2762219,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 66,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 12,
+        "id": "7700267228830141759",
+        "old": 9,
+        "title": "1集丨看一部少一部的盗墓佳作",
+        "desc": "1集丨看一部少一部的盗墓佳作 #抖音精选",
+        "episode": 1,
+        "created": 1792858182,
+        "contains_field": true,
+        "words": [
+          "护宝寻踪"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 2056949,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 63,
+        "video_tag": true,
+        "tags": [
+          "抖音精选"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 13,
+        "id": "7692042139659685158",
+        "old": 10,
+        "title": "仗还没打，将军为何就敢先跟皇帝讨赏？",
+        "desc": "仗还没打，将军为何就敢先跟皇帝讨赏？ #历史故事  #历史科普 #AI短剧 #即梦创作者成长计划",
+        "episode": null,
+        "created": 1790943133,
+        "contains_field": true,
+        "words": [
+          "王翦",
+          "蒙恬大将军的历史故事",
+          "讲历史故事",
+          "李信"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 183043,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 57,
+        "video_tag": true,
+        "tags": [
+          "历史故事",
+          "AI短剧",
+          "即梦创作者成长计划"
+        ],
+        "other_ep_fields": [
+          "series_paid_info",
+          "recommend_chapter_info"
+        ]
+      },
+      {
+        "rank": 14,
+        "id": "7690949536562400558",
+        "old": 11,
+        "title": "监控拍到我明天杀了她",
+        "desc": "监控拍到我明天杀了她 #即梦创作者成长计划 #AI创作浪潮计划",
+        "episode": null,
+        "created": 1790688740,
+        "contains_field": true,
+        "words": [
+          "监控视频"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 265600,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 66,
+        "video_tag": true,
+        "tags": [
+          "即梦创作者成长计划",
+          "AI创作浪潮计划"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 15,
+        "id": "7676332115037801763",
+        "old": 12,
+        "title": "10集丨500块的尾款改变所有人命运",
+        "desc": "10集丨500块的尾款改变所有人命运 #抖音精选",
+        "episode": 10,
+        "created": 1787285352,
+        "contains_field": true,
+        "words": [
+          "青岛往事满仓结局",
+          "青岛往事值得看吗",
+          "青岛往事剧情解析",
+          "青岛往事经典台词",
+          "青岛往事演员表",
+          "青岛往事古兰收尸",
+          "巩峥",
+          "王双宝",
+          "李超"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 1116186,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 63,
+        "video_tag": true,
+        "tags": [
+          "抖音精选"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 16,
+        "id": "7673886486151859508",
+        "old": 13,
+        "title": "苦命小乞丐逆袭成商界传奇人物",
+        "desc": "苦命小乞丐逆袭成商界传奇人物 #抖音精选",
+        "episode": null,
+        "created": 1786715939,
+        "contains_field": true,
+        "words": [
+          "青岛往事"
+        ],
+        "hit": false,
+        "mix_id": null,
+        "mix_name": "",
+        "mix_episode": null,
+        "series": false,
+        "duration": 1620605,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 75,
+        "video_tag": true,
+        "tags": [
+          "抖音精选"
+        ],
+        "other_ep_fields": [
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 17,
+        "id": "7668246697616657716",
+        "old": 14,
+        "title": "戚继光 一个被自己人嘲笑 却被历史封神的男人",
+        "desc": "戚继光 一个被自己人嘲笑 却被历史封神的男人 #大明 #历史 #英雄 #戚继光将军 #用AI打开人文新世界",
+        "episode": null,
+        "created": 1785402817,
+        "contains_field": true,
+        "words": [
+          "戚家军",
+          "戚继光个人简介",
+          "戚继光故里",
+          "抗倭英雄戚继光",
+          "戚继光哪里人",
+          "倭寇",
+          "戚继光抗倭战绩",
+          "戚继光抗倭历史评价"
+        ],
+        "hit": false,
+        "mix_id": "7663318703630452782",
+        "mix_name": "盗墓古董系列经典好剧",
+        "mix_episode": 5,
+        "series": false,
+        "duration": 148374,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3
+        },
+        "bit_rate_addrs": 69,
+        "video_tag": true,
+        "tags": [
+          "大明",
+          "历史",
+          "英雄",
+          "戚继光将军",
+          "用AI打开人文新世界"
+        ],
+        "other_ep_fields": [
+          "mix_info",
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 18,
+        "id": "7664891421807234319",
+        "old": 15,
+        "title": "废品站意外捡漏价值连城的宣德炉",
+        "desc": "废品站意外捡漏价值连城的宣德炉 #抖音精选 #好剧推荐 #古董 #捡漏 #宝物",
+        "episode": null,
+        "created": 1784621609,
+        "contains_field": true,
+        "words": [
+          "宣德炉后续",
+          "三足鼎立宣德炉",
+          "金水桥边",
+          "宣德炉当废品卖电视剧",
+          "古董捡漏",
+          "宣德炉值多少钱",
+          "宣德炉收藏价值",
+          "宣德炉真假辨别",
+          "牛成志",
+          "刘琳"
+        ],
+        "hit": false,
+        "mix_id": "7663318703630452782",
+        "mix_name": "盗墓古董系列经典好剧",
+        "mix_episode": 9,
+        "series": false,
+        "duration": 324331,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 75,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "古董",
+          "宝物"
+        ],
+        "other_ep_fields": [
+          "mix_info",
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 19,
+        "id": "7663899366653971753",
+        "old": 16,
+        "title": "古董捡漏套路之汝窑瓷碗",
+        "desc": "古董捡漏套路之汝窑瓷碗 #抖音精选 #好剧推荐 #古董 #捡漏 #宝藏",
+        "episode": null,
+        "created": 1784390641,
+        "contains_field": true,
+        "words": [
+          "骗装茴香豆的古董碗的电视剧",
+          "汝窑",
+          "崔志刚",
+          "民国古董剧推荐"
+        ],
+        "hit": false,
+        "mix_id": "7663318703630452782",
+        "mix_name": "盗墓古董系列经典好剧",
+        "mix_episode": 8,
+        "series": false,
+        "duration": 307499,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 63,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "古董",
+          "宝藏"
+        ],
+        "other_ep_fields": [
+          "mix_info",
+          "series_paid_info"
+        ]
+      },
+      {
+        "rank": 20,
+        "id": "7663048331320397075",
+        "old": 17,
+        "title": "2集丨古玩套路之真假赌局",
+        "desc": "2集丨古玩套路之真假赌局 #抖音精选 #好剧推荐 #古董 #捡漏 #宝藏",
+        "episode": 2,
+        "created": 1784192481,
+        "contains_field": true,
+        "words": [
+          "古董捡漏孙老板结局",
+          "紫玉金砂",
+          "古董捡漏电视剧",
+          "古董捡漏玉玺真假",
+          "古董捡漏故事",
+          "古董捡漏经典台词",
+          "紫砂壶古董",
+          "古董捡漏秦汉扮演者",
+          "古董捡漏原著小说",
+          "崇祯皇帝"
+        ],
+        "hit": false,
+        "mix_id": "7663318703630452782",
+        "mix_name": "盗墓古董系列经典好剧",
+        "mix_episode": 7,
+        "series": false,
+        "duration": 427136,
+        "addresses": {
+          "play_addr": 3,
+          "play_addr_265": 3,
+          "play_addr_h264": 3,
+          "misc_download_addrs": 0
+        },
+        "bit_rate_addrs": 75,
+        "video_tag": true,
+        "tags": [
+          "抖音精选",
+          "好剧推荐",
+          "古董",
+          "宝藏"
+        ],
+        "other_ep_fields": [
+          "mix_info",
+          "series_paid_info"
+        ]
+      }
+    ]
+  }
+}

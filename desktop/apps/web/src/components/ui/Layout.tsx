@@ -1,6 +1,14 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 import { Card as ShadcnCard, CardAction, CardContent, CardHeader } from './primitives/card';
 import { cn } from './primitives/utils';
+
+export function Surface({
+  flush = false,
+  className,
+  ...props
+}: ComponentProps<typeof ShadcnCard> & { flush?: boolean }) {
+  return <ShadcnCard {...props} className={cn('ui-card', flush && 'ui-card-flush', className)} />;
+}
 
 export function Card({
   title,
@@ -26,13 +34,9 @@ export function Card({
   const titleId = useId();
   const Heading = titleAs;
   return (
-    <ShadcnCard
-      className={cn(
-        'ui-card',
-        density === 'compact' && 'ui-card-compact',
-        flush && 'ui-card-flush',
-        className,
-      )}
+    <Surface
+      flush={flush}
+      className={cn(density === 'compact' && 'ui-card-compact', className)}
       aria-labelledby={titleId}
     >
       <CardHeader className="ui-card-heading">
@@ -55,7 +59,7 @@ export function Card({
         {actions && <CardAction className="form-actions">{actions}</CardAction>}
       </CardHeader>
       {flush ? children : <CardContent className="ui-card-body">{children}</CardContent>}
-    </ShadcnCard>
+    </Surface>
   );
 }
 

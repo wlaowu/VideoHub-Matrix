@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">拿到匹配的入库回执，才能清理本地副本</title><desc id="d">一份清单绑定成片、最终 AI 封面、标题和简介。对象与文案分别写入，各项都必须对应同版审核。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">四项交付时序</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#E6EEFF"/>
+<text x="1211.5" y="58" fill="#2055CA" font-size="19" font-weight="700" text-anchor="middle">目标设计</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">16 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">拿到匹配的入库回执，才能清理本地副本</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">一份清单绑定成片、最终 AI 封面、标题和简介。对象与文案分别写入，各项都必须对应同版审核。</text>
+<rect x="56" y="215" width="262" height="58" rx="8" fill="#2055CA"/>
+<text x="187" y="253" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="middle">工作站</text>
+<polyline points="187,275 187,680" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<rect x="407" y="215" width="262" height="58" rx="8" fill="#2055CA"/>
+<text x="538" y="253" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="middle">NestJS API</text>
+<polyline points="538,275 538,680" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<rect x="756" y="215" width="262" height="58" rx="8" fill="#006E63"/>
+<text x="887" y="253" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<polyline points="887,275 887,680" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<rect x="1122" y="215" width="262" height="58" rx="8" fill="#006E63"/>
+<text x="1253" y="253" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="middle">私有 R2</text>
+<polyline points="1253,275 1253,680" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<circle cx="187" cy="322" r="5" fill="#2055CA"/>
+<polyline points="187,322 530,322" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="538,322 527.0,328.6 527.0,315.4" fill="#2055CA"/>
+<rect x="246.5" y="298" width="232" height="47" rx="5" fill="#F7FAFD"/>
+<text x="362.5" y="329" fill="#2055CA" font-size="20" font-weight="700" text-anchor="middle">1　提交清单和文案</text>
+<circle cx="187" cy="389" r="5" fill="#006E63"/>
+<polyline points="187,389 1245,389" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1253,389 1242.0,395.6 1242.0,382.4" fill="#006E63"/>
+<rect x="499.0" y="365" width="442" height="47" rx="5" fill="#F7FAFD"/>
+<text x="720.0" y="396" fill="#006E63" font-size="20" font-weight="700" text-anchor="middle">2　成片与最终封面直传，保留分片回执</text>
+<circle cx="538" cy="456" r="5" fill="#2055CA"/>
+<polyline points="538,456 879,456" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="887,456 876.0,462.6 876.0,449.4" fill="#2055CA"/>
+<rect x="620.5" y="432" width="184" height="47" rx="5" fill="#F7FAFD"/>
+<text x="712.5" y="463" fill="#2055CA" font-size="20" font-weight="700" text-anchor="middle">3　存标题与简介</text>
+<circle cx="1253" cy="523" r="5" fill="#6244AC"/>
+<polyline points="1253,523 546,523" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<polygon points="538,523 549.0,516.4 549.0,529.6" fill="#6244AC"/>
+<rect x="710.5" y="499" width="370" height="47" rx="5" fill="#F7FAFD"/>
+<text x="895.5" y="530" fill="#6244AC" font-size="20" font-weight="700" text-anchor="middle">4　核验对象版本、长度与完整摘要</text>
+<circle cx="538" cy="590" r="5" fill="#006E63"/>
+<polyline points="538,590 879,590" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="887,590 876.0,596.6 876.0,583.4" fill="#006E63"/>
+<rect x="590.5" y="566" width="244" height="47" rx="5" fill="#F7FAFD"/>
+<text x="712.5" y="597" fill="#006E63" font-size="20" font-weight="700" text-anchor="middle">5　同版确认，保存回执</text>
+<circle cx="538" cy="657" r="5" fill="#6244AC"/>
+<polyline points="538,657 195,657" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<polygon points="187,657 198.0,650.4 198.0,663.6" fill="#6244AC"/>
+<rect x="249.0" y="633" width="227" height="47" rx="5" fill="#F7FAFD"/>
+<text x="362.5" y="664" fill="#6244AC" font-size="20" font-weight="700" text-anchor="middle">6　返回唯一入库回执</text>
+<rect x="957" y="558" width="426" height="129" rx="10" fill="#FFF0DD"/>
+<text x="982" y="595" fill="#A94A11" font-size="22" font-weight="700" text-anchor="start">回执丢失</text>
+<text x="982" y="632" fill="#142845" font-size="20" font-weight="400" text-anchor="start">原单查验，缺件才补。</text>
+<text x="982" y="663" fill="#142845" font-size="20" font-weight="400" text-anchor="start">保留导入、共享、已替换的文件。</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">入库不占频道、不扣发布次数。完整摘要的可信核验方式仍需实测。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">T33–T36、T41　·　逻辑时序</text>
+</svg>

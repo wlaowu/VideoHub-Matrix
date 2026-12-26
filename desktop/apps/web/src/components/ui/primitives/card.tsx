@@ -1,9 +1,13 @@
 import * as React from 'react';
 import { cn } from './utils';
 
-function Card({ className, ...props }: React.ComponentProps<'section'>) {
+function Card({
+  className,
+  as: Tag = 'section',
+  ...props
+}: React.ComponentProps<'section'> & { as?: 'section' | 'aside' }) {
   return (
-    <section
+    <Tag
       data-slot="card"
       className={cn(
         'min-w-0 rounded-[var(--radius-panel)] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]',

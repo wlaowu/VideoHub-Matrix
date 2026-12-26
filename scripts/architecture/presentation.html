@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>VideoHub Matrix 3.0 · 从片源到公开</title>
+    <!--license-->
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --bg: #0a1524;
+        --bar: #111f32;
+        --line: #293c52;
+        --text: #f0f6ff;
+        --soft: #b2c5db;
+        --blue: #95c3ff;
+        --green: #59e3cb;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.55 'Microsoft YaHei',
+          'PingFang SC',
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+      }
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        text-decoration: none;
+        border: none;
+        background: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 36px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      button:enabled:hover,
+      a:hover,
+      button[aria-pressed='true'] {
+        background: #243c56;
+        color: white;
+      }
+      :focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 1px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .i {
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+      }
+      header,
+      footer,
+      .pair,
+      nav,
+      .row {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      footer {
+        padding: 0 clamp(10px, 2vw, 40px);
+        background: var(--bar);
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--soft);
+        font-size: 14px;
+      }
+      header {
+        height: 54px;
+        border-bottom: 1px solid var(--line);
+      }
+      #brand {
+        color: white;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        gap: 11px;
+        white-space: nowrap;
+      }
+      #brand svg {
+        width: 24px;
+        height: 24px;
+      }
+      nav {
+        gap: clamp(0px, 0.7vw, 16px);
+        height: 100%;
+      }
+      nav button {
+        height: 100%;
+        position: relative;
+        border-radius: 0;
+      }
+      nav [aria-current] {
+        color: var(--green);
+        font-weight: bold;
+      }
+      nav [aria-current]::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 8px;
+        right: 8px;
+        height: 3px;
+        background: currentColor;
+      }
+      #resources {
+        background: #203753;
+        color: #d5e7ff;
+      }
+      main {
+        min-width: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        overflow: hidden;
+        position: relative;
+      }
+      #stage {
+        overflow: clip;
+        min-height: 0;
+        position: relative;
+        display: grid;
+        place-items: center;
+        container-type: size;
+        touch-action: pinch-zoom;
+        background:
+          radial-gradient(#263649 0.7px, transparent 0.9px) 50% 50%/17px 17px,
+          #091422;
+      }
+      #paper {
+        width: min(calc(100cqw - 32px), calc((100cqh - 28px) * 16 / 9));
+        aspect-ratio: 16/9;
+        transform-origin: center;
+        box-shadow: 0 12px 40px #01061270;
+        outline: 1px solid #334861;
+        background: white;
+      }
+      #paper > svg {
+        width: 100%;
+        height: 100%;
+        display: none;
+      }
+      #paper > svg.active {
+        display: block;
+      }
+      #paper [data-meta-title] {
+        cursor: pointer;
+        pointer-events: bounding-box;
+      }
+      #paper [data-meta-title]:hover,
+      #paper [data-meta-title]:focus-visible {
+        filter: drop-shadow(0 2px 5px #418bfa9c);
+        outline: 2px solid #5595ef;
+        outline-offset: 2px;
+      }
+      #paper .dim {
+        opacity: 0.24;
+      }
+      #stage.zoom #paper,
+      #stage.zoom [data-meta-title] {
+        cursor: grab;
+      }
+      #stage.dragging #paper,
+      #stage.dragging [data-meta-title] {
+        cursor: grabbing;
+        user-select: none;
+      }
+      aside {
+        width: clamp(325px, 25vw, 450px);
+        border-left: 1px solid var(--line);
+        background: #112238;
+        overflow-y: auto;
+        scrollbar-color: #48607c var(--bar);
+        padding: 0 20px 20px;
+      }
+      .row {
+        justify-content: space-between;
+        gap: 6px;
+      }
+      aside > .row {
+        padding: 11px 0 9px;
+        border-bottom: 1px solid var(--line);
+        position: sticky;
+        top: 0;
+        background: #112238;
+        z-index: 1;
+      }
+      aside b {
+        color: var(--green);
+      }
+      aside h2 {
+        font-size: 19px;
+        line-height: 1.5;
+        margin: 18px 0 10px;
+      }
+      #steps {
+        margin-top: 12px;
+      }
+      #steps button {
+        width: 100%;
+        align-items: flex-start;
+        justify-content: flex-start;
+        white-space: normal;
+        text-align: left;
+        padding: 10px 12px;
+        gap: 12px;
+        border-left: 3px solid transparent;
+      }
+      #steps button[aria-pressed='true'] {
+        border-color: var(--green);
+        background: #203b56;
+      }
+      #steps strong,
+      #count,
+      dialog small {
+        font:
+          600 14px/24px Consolas,
+          monospace;
+        color: var(--blue);
+      }
+      #steps p {
+        margin: 6px 0 3px;
+        font-size: 14px;
+        line-height: 1.8;
+        color: #d1e2f5;
+        overflow-wrap: anywhere;
+      }
+      #review {
+        margin: 14px 0;
+        padding: 14px 0;
+        border-block: 1px solid var(--line);
+        color: #d0def1;
+      }
+      #review b {
+        display: block;
+        margin-bottom: 5px;
+      }
+      #topics a {
+        display: flex;
+        white-space: normal;
+        justify-content: space-between;
+        color: var(--blue);
+        font-size: 14px;
+        padding: 6px 0;
+        gap: 12px;
+      }
+      #topics a::after {
+        content: '↗';
+        margin-right: 5px;
+      }
+      footer {
+        height: 58px;
+        gap: clamp(8px, 1.5vw, 24px);
+        border-top: 1px solid var(--line);
+      }
+      footer .pair {
+        gap: 4px;
+      }
+      #count {
+        font-size: 16px;
+        color: var(--text);
+        width: 84px;
+        white-space: nowrap;
+        text-align: center;
+      }
+      #prev,
+      #next {
+        background: #253e5b;
+        color: var(--text);
+      }
+      #progress {
+        display: flex;
+        flex: 1;
+        max-width: 720px;
+        align-items: center;
+        min-width: 0;
+      }
+      #progress a {
+        flex: 1;
+        padding: 0 2px;
+        min-width: 0;
+        height: 36px;
+      }
+      #progress .break {
+        margin-left: 7px;
+      }
+      #progress a::after {
+        content: '';
+        height: 4px;
+        border-radius: 2px;
+        width: 100%;
+        background: #425773;
+      }
+      #progress .done::after {
+        background: #86aadd;
+      }
+      #progress [aria-current]::after,
+      #progress a:hover::after {
+        height: 8px;
+        background: var(--green);
+      }
+      #fit {
+        font:
+          14px Consolas,
+          monospace;
+        min-width: 57px;
+      }
+      .split {
+        height: 20px;
+        width: 1px;
+        background: #3d536e;
+        margin: 0 6px;
+      }
+      #notes[aria-pressed='true'] {
+        color: var(--green);
+      }
+      dialog {
+        padding: 0;
+        background: #112238;
+        border: 1px solid #3e5672;
+        color: white;
+        max-height: 85dvh;
+        width: min(820px, 94vw);
+        border-radius: 14px;
+        box-shadow: 0 14px 72px #050b17bb;
+      }
+      dialog::backdrop {
+        background: #030d1cc9;
+      }
+      .dialogBody {
+        padding: 18px 24px 24px;
+      }
+      dialog h2 {
+        font-size: 21px;
+        margin: 0;
+      }
+      dialog .row {
+        margin-bottom: 16px;
+      }
+      dialog input {
+        width: 100%;
+        padding: 10px 14px;
+        background: #091625;
+        color: white;
+        border: 1px solid #506788;
+        border-radius: 7px;
+        font: inherit;
+      }
+      #results {
+        margin-top: 12px;
+        max-height: 51dvh;
+        overflow: auto;
+      }
+      #results button {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) 98px;
+        text-align: left;
+        width: 100%;
+        padding: 9px 12px;
+        white-space: normal;
+      }
+      #results [aria-current] {
+        background: #253e5b;
+        color: var(--green);
+      }
+      #results span:last-child {
+        font-size: 13px;
+        color: var(--soft);
+        text-align: right;
+      }
+      #files {
+        width: min(540px, 94vw);
+      }
+      #files a {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        padding: 12px 5px;
+        white-space: normal;
+      }
+      #files span {
+        color: var(--blue);
+        font-size: 14px;
+      }
+      .hint {
+        font-size: 13px;
+        color: var(--soft);
+        margin: 16px 0 0;
+        line-height: 1.9;
+      }
+      #exit {
+        display: none;
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 2;
+        color: white;
+        background: #112238cf;
+      }
+      body.focus {
+        grid-template-rows: minmax(0, 1fr);
+      }
+      .focus header {
+        display: none;
+      }
+      .focus footer {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 3;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .focus.moving footer,
+      .focus footer:has(:focus-visible) {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .focus #exit {
+        display: flex;
+        opacity: 0;
+      }
+      .focus #exit:hover,
+      .focus #exit:focus-visible,
+      .focus.moving #exit {
+        opacity: 1;
+      }
+      .focus #paper {
+        width: min(100cqw, calc(100cqh * 16 / 9));
+        outline: none;
+      }
+      #prints {
+        display: none;
+      }
+      @media (max-width: 1120px) {
+        nav {
+          gap: 0;
+        }
+        nav button {
+          padding-inline: 7px;
+          font-size: 13px;
+        }
+        #brand span {
+          display: none;
+        }
+      }
+      @media (max-width: 920px) {
+        nav {
+          display: none;
+        }
+        #brand span {
+          display: inline;
+        }
+        #progress,
+        .split {
+          display: none;
+        }
+        footer {
+          padding-inline: 7px;
+        }
+        footer .pair {
+          gap: 0;
+        }
+      }
+      @media (max-width: 700px), (max-height: 510px) {
+        header {
+          height: 46px;
+          padding-inline: 10px;
+        }
+        footer {
+          height: 48px;
+          padding-inline: 5px;
+        }
+        footer button {
+          padding: 5px 8px;
+        }
+        #count {
+          font-size: 14px;
+          width: 67px;
+        }
+        #brand {
+          font-size: 14px;
+        }
+        #brand span {
+          display: none;
+        }
+        #paper {
+          width: min(100cqw, calc(100cqh * 16 / 9));
+        }
+        #resources {
+          padding-inline: 8px;
+        }
+        aside {
+          width: 290px;
+          padding-inline: 13px;
+        }
+        #results button {
+          grid-template-columns: 27px minmax(0, 1fr);
+          padding: 8px;
+        }
+        #results span:last-child {
+          display: none;
+        }
+        .dialogBody {
+          padding: 14px;
+        }
+      }
+      @media (max-width: 700px) and (orientation: portrait), (max-width: 570px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: minmax(0, 1fr);
+        }
+        body.guiding main {
+          grid-template-rows: min(56.3vw, 44%) minmax(0, 1fr);
+        }
+        aside {
+          width: 100%;
+          border-left: 0;
+          border-top: 1px solid var(--line);
+          padding: 0 15px 16px;
+        }
+        aside > .row {
+          padding: 4px 0;
+        }
+        aside h2 {
+          font-size: 17px;
+          margin: 10px 0;
+        }
+        #notes span,
+        #contents span,
+        #fit,
+        .wide {
+          display: none;
+        }
+        footer {
+          gap: 2px;
+        }
+        footer button {
+          padding: 5px 7px;
+        }
+        #count {
+          width: 58px;
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 370px) {
+        #brand svg {
+          display: none;
+        }
+        #brand {
+          font-size: 13px;
+        }
+        #resources {
+          font-size: 13px;
+        }
+      }
+      @page {
+        size: 1920px 1080px;
+        margin: 0;
+      }
+      @media print {
+        body,
+        body.focus {
+          display: block;
+          margin: 0;
+          background: white;
+          height: auto;
+        }
+        body > :not(#prints) {
+          display: none !important;
+        }
+        #prints {
+          display: block;
+        }
+        .sheet {
+          position: relative;
+          width: 1920px;
+          height: 1080px;
+          overflow: hidden;
+          break-after: page;
+        }
+        .sheet:last-child {
+          break-after: auto;
+        }
+        .sheet svg {
+          display: block;
+          width: 100%;
+          height: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div id="brand" class="pair">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#8ebcff" d="M0 11h6v12H0zM9 6h6v17H9z" />
+          <path fill="#54e3c9" d="M18 1h6v22h-6z" /></svg
+        >VideoHub Matrix <span>3.0</span>
+      </div>
+      <nav aria-label="章节"></nav>
+      <div class="pair">
+        <a class="wide" href="../05-技术架构/index.html" target="_blank" rel="noopener"
+          >技术图册 ↗</a
+        ><button id="resources">
+          演示文件
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div id="stage">
+        <div id="paper"><!--diagrams--></div>
+        <button id="exit" title="退出放映 (Esc)">退出放映</button>
+      </div>
+      <aside aria-label="逐步讲解" hidden>
+        <div class="row">
+          <b id="stepLabel">逐步讲解</b
+          ><button id="closeGuide" aria-label="收起讲解">收起 ×</button>
+        </div>
+        <h2 id="question"></h2>
+        <div id="steps"></div>
+        <div id="review"><b>评审问题</b><span></span></div>
+        <div id="topics"></div>
+      </aside>
+    </main>
+    <footer>
+      <button id="contents" title="全部页面 (G)" aria-label="目录">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg
+        ><span>目录</span>
+      </button>
+      <div class="pair">
+        <button id="prev" aria-label="上一页" title="上一页 (←)">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+        </button>
+        <span id="count" aria-live="polite"></span>
+        <button id="next" aria-label="下一页" title="下一页 (→)">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+      </div>
+      <div id="progress" role="navigation" aria-label="跳转页码"></div>
+      <div class="pair">
+        <button id="notes" title="逐步讲解 (S)" aria-label="逐步讲解" aria-pressed="false">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h18v16H3zM14 4v16M6 9h5M6 13h3" /></svg
+          ><span>讲解</span>
+        </button>
+        <span class="split"></span>
+        <button id="minus" aria-label="缩小" title="缩小 (-)">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+        </button>
+        <button id="fit" title="适合窗口 (0)" aria-label="还原缩放">100%</button>
+        <button id="plus" aria-label="放大" title="放大 (+)">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>
+        </button>
+        <button id="full" aria-label="全屏放映" title="全屏放映 (F)">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" />
+          </svg>
+        </button>
+      </div>
+    </footer>
+    <dialog id="overview" aria-label="页面目录">
+      <div class="dialogBody">
+        <div class="row">
+          <h2>选择讲解页</h2>
+          <button aria-label="关闭目录">关闭 ×</button>
+        </div>
+        <input
+          type="search"
+          id="filter"
+          aria-label="搜索页面"
+          placeholder="按页码、问题、技术组件或讲稿搜索"
+        />
+        <div id="results"></div>
+        <p class="hint">
+          ← → 翻页　 1–4 分步讲解　 S 讲解开关　 G 目录　 F 全屏　 + / − 缩放　 0 复位
+        </p>
+      </div>
+    </dialog>
+    <dialog id="files" aria-label="演示文件">
+      <div class="dialogBody">
+        <div class="row">
+          <h2>演示文件</h2>
+          <button aria-label="关闭文件列表">关闭 ×</button>
+        </div>
+        <a href="VideoHub-Matrix-3.0.pptx" download
+          >PowerPoint 演示文稿<span>含演讲者备注 ↓</span></a
+        >
+        <a href="VideoHub-Matrix-3.0.pdf" target="_blank" rel="noopener"
+          >矢量 PDF<span>20 页 ↗</span></a
+        >
+        <a href="源图/VideoHub-Matrix-3.0.drawio" download>draw.io 源图<span>分层可编辑 ↓</span></a>
+        <a href="../05-技术架构/index.html" target="_blank" rel="noopener"
+          >技术图册<span>37 页 ↗</span></a
+        >
+        <a href="../05-技术架构/技术手册.html" target="_blank" rel="noopener"
+          >技术手册<span>按主题查阅 ↗</span></a
+        >
+        <a href="../05-技术架构/依赖索引.html" target="_blank" rel="noopener"
+          >组件索引<span>依赖与版本 ↗</span></a
+        >
+        <p class="hint">本页可独立离线放映。打开相关资料时，请保留项目文档的目录结构。</p>
+      </div>
+    </dialog>
+    <div id="prints"></div>
+    <script id="chapters" type="application/json">
+      <!--chapters-->
+    </script>
+    <script id="names" type="application/json">
+      <!--topicnames-->
+    </script>
+    <script>
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      function add(parent, tag, text = '') {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        parent.append(el);
+        return el;
+      }
+      const chapters = JSON.parse($('#chapters').textContent);
+      const names = JSON.parse($('#names').textContent);
+      const pages = all('#paper>svg');
+      const stage = $('#stage'),
+        paper = $('#paper'),
+        aside = $('aside'),
+        overview = $('#overview');
+      const number = (i) => String(i + 1).padStart(2, '0');
+      const href = (i) => '#p' + number(i);
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const small = matchMedia('(max-width:700px) and (orientation:portrait)');
+      let current = 0,
+        step = -1,
+        scale = 1,
+        dx = 0,
+        dy = 0;
+      function go(i) {
+        if (!pages[i]) return;
+        if (location.hash !== href(i)) location.hash = href(i);
+      }
+      function active(el, yes) {
+        if (yes) el.setAttribute('aria-current', 'page');
+        else el.removeAttribute('aria-current');
+      }
+      const searchText = chapters.map((ch, i) => {
+        const first = ch.section !== chapters[i - 1]?.section;
+        if (first) add($('nav'), 'button', ch.section).onclick = () => go(i);
+        const link = add($('#progress'), 'a');
+        link.href = href(i);
+        link.title = number(i) + '  ' + ch.title;
+        link.setAttribute('aria-label', link.title);
+        if (i && first) link.classList.add('break');
+        for (const node of all('[data-meta-title]', pages[i])) {
+          node.setAttribute('tabindex', '0');
+          node.setAttribute('role', 'button');
+          node.setAttribute('aria-label', node.dataset.metaTitle + '，查看讲解');
+        }
+        return [
+          number(i),
+          ch.section,
+          ch.title,
+          ch.stage,
+          ch.lead,
+          ch.check,
+          ...ch.notes.flat(),
+          pages[i].textContent,
+          ...ch.topics.map((id) => names[id]),
+        ]
+          .join(' ')
+          .toLowerCase();
+      });
+      function highlight(index) {
+        step = index;
+        for (const node of all('[data-meta-phase]', pages[current])) {
+          node.classList.toggle(
+            'dim',
+            index >= 0 && !node.dataset.metaPhase.includes(String(index + 1)),
+          );
+        }
+        $('#stepLabel').textContent = index < 0 ? '逐步讲解' : '讲解步骤　' + (index + 1) + ' / 4';
+        all('#steps button').forEach((el, i) => {
+          el.setAttribute('aria-pressed', String(index === i));
+          $('p', el).hidden = i !== index;
+        });
+      }
+      function guide(index) {
+        if (index >= 0) zoom(1);
+        aside.hidden = index < 0;
+        document.body.classList.toggle('guiding', index >= 0);
+        $('#notes').setAttribute('aria-pressed', String(index >= 0));
+        highlight(index);
+        if (index < 0) return;
+        const el = $('#steps').children[index];
+        const rect = el.getBoundingClientRect();
+        const panel = aside.getBoundingClientRect();
+        const top = $('aside .row').getBoundingClientRect().bottom + 6;
+        if (rect.top < top || rect.bottom > panel.bottom - 7) aside.scrollTop += rect.top - top;
+      }
+      function related(url, title) {
+        const a = add($('#topics'), 'a', title);
+        a.href = '../05-技术架构/' + url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+      function paint() {
+        current = Math.max(
+          0,
+          pages.findIndex((_, i) => href(i) === location.hash),
+        );
+        const ch = chapters[current];
+        document.title = number(current) + ' · ' + ch.title + ' | VideoHub Matrix 3.0';
+        pages.forEach((svg, i) => svg.classList.toggle('active', i === current));
+        all('nav button').forEach((el) => active(el, el.textContent === ch.section));
+        all('#progress a').forEach((a, i) => {
+          active(a, i === current);
+          a.classList.toggle('done', i < current);
+        });
+        $('#prev').disabled = !current;
+        $('#next').disabled = current === pages.length - 1;
+        $('#count').textContent = number(current) + ' / ' + pages.length;
+        $('#question').textContent = ch.title;
+        $('#review span').textContent = ch.check;
+        $('#steps').replaceChildren();
+        ch.notes.forEach(([title, body], i) => {
+          const button = add($('#steps'), 'button');
+          add(button, 'strong', number(i));
+          const copy = add(button, 'span', title);
+          add(copy, 'p', body);
+          button.onclick = () => guide(i);
+        });
+        $('#topics').replaceChildren();
+        add($('#topics'), 'b', '相关技术详图');
+        for (const id of ch.topics) related('index.html#map-' + id, names[id]);
+        related('技术手册.html#' + ch.guide, '阅读对应技术章节');
+        zoom(1);
+        aside.scrollTop = 0;
+        highlight(aside.hidden ? -1 : 0);
+      }
+      $('#notes').onclick = () => guide(step < 0 ? 0 : -1);
+      $('#closeGuide').onclick = () => {
+        guide(-1);
+        if (!document.body.classList.contains('focus')) $('#notes').focus();
+      };
+      $('#prev').onclick = () => go(current - 1);
+      $('#next').onclick = () => go(current + 1);
+      function filter() {
+        const query = $('#filter').value.trim().toLowerCase();
+        const list = $('#results');
+        list.replaceChildren();
+        chapters.forEach((ch, i) => {
+          if (!(/^\d{1,2}$/.test(query) ? Number(query) === i + 1 : searchText[i].includes(query)))
+            return;
+          const item = add(list, 'button');
+          add(item, 'small', number(i));
+          add(item, 'span', ch.title);
+          add(item, 'span', ch.section);
+          active(item, i === current);
+          item.onclick = () => {
+            overview.close();
+            go(i);
+          };
+        });
+        if (!list.children.length) add(list, 'p', '没有匹配的页面，请换一个关键词。');
+        list.scrollTop = 0;
+      }
+      $('#filter').oninput = filter;
+      $('#filter').onkeydown = (e) => {
+        if (e.isComposing) return;
+        if (e.key === 'Enter') $('#results button')?.click();
+        if (e.key === 'ArrowDown') $('#results button')?.focus();
+      };
+      $('#contents').onclick = () => {
+        $('#filter').value = '';
+        filter();
+        overview.showModal();
+        $('#filter').focus();
+        $('#results [aria-current]')?.scrollIntoView({ block: 'nearest' });
+      };
+      $('#resources').onclick = () => $('#files').showModal();
+      for (const dialog of all('dialog')) {
+        $('button', dialog).onclick = () => dialog.close();
+        dialog.onclick = (e) => {
+          if (e.target === dialog) dialog.close();
+        };
+      }
+      function move(x, y) {
+        const boundX = Math.max(0, (paper.offsetWidth * scale - stage.clientWidth) / 2);
+        const boundY = Math.max(0, (paper.offsetHeight * scale - stage.clientHeight) / 2);
+        dx = clamp(x, -boundX, boundX);
+        dy = clamp(y, -boundY, boundY);
+        paper.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
+      }
+      function zoom(value, x = 0, y = 0) {
+        const next = clamp(value, 1, 5);
+        const ratio = next / scale;
+        scale = next;
+        stage.classList.toggle('zoom', scale > 1);
+        $('#fit').textContent = Math.round(scale * 100) + '%';
+        $('#minus').disabled = scale === 1;
+        $('#plus').disabled = scale === 5;
+        move(x + (dx - x) * ratio, y + (dy - y) * ratio);
+      }
+      function scaleAt(value, e) {
+        const r = stage.getBoundingClientRect();
+        zoom(value, e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
+      }
+      new ResizeObserver(() => move(dx, dy)).observe(paper);
+      paper.addEventListener('focusin', (e) => {
+        if (scale <= 1 || !e.target.matches(':focus-visible')) return;
+        const rect = e.target.getBoundingClientRect();
+        const view = stage.getBoundingClientRect();
+        move(
+          dx + (view.left + view.right - rect.left - rect.right) / 2,
+          dy + (view.top + view.bottom - rect.top - rect.bottom) / 2,
+        );
+      });
+      $('#minus').onclick = () => zoom(scale - 0.5);
+      $('#plus').onclick = () => zoom(scale + 0.5);
+      $('#fit').onclick = () => zoom(1);
+      stage.addEventListener(
+        'wheel',
+        (e) => {
+          if (e.ctrlKey || e.metaKey || !e.deltaY) return;
+          e.preventDefault();
+          scaleAt(scale - Math.sign(e.deltaY) * 0.25, e);
+        },
+        { passive: false },
+      );
+      stage.ondblclick = (e) => {
+        if (!e.target.closest('[data-meta-title],button')) scaleAt(scale > 1 ? 1 : 2, e);
+      };
+      let drag = null,
+        moved = false;
+      stage.onpointerdown = (e) => {
+        if (e.button !== 0 || !e.isPrimary || e.target.closest('button')) return;
+        moved = false;
+        drag = { x: e.clientX, y: e.clientY, dx, dy, id: e.pointerId };
+      };
+      stage.onpointermove = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!e.buttons) return stage.onpointercancel();
+        const x = e.clientX - drag.x,
+          y = e.clientY - drag.y;
+        if (!moved && Math.hypot(x, y) > 6) {
+          moved = true;
+          stage.setPointerCapture(e.pointerId);
+          stage.classList.add('dragging');
+        }
+        if (moved && scale > 1) move(drag.dx + x, drag.dy + y);
+      };
+      stage.onpointerup = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const x = e.clientX - drag.x,
+          y = e.clientY - drag.y;
+        if (scale === 1 && Math.abs(x) > 54 && Math.abs(x) > Math.abs(y) * 1.4)
+          go(current - Math.sign(x));
+        drag = null;
+        stage.classList.remove('dragging');
+      };
+      stage.onpointercancel = () => {
+        drag = null;
+        stage.classList.remove('dragging');
+      };
+      paper.onclick = (e) => {
+        if (moved && e.detail) return;
+        const node = e.target.closest('[data-meta-title]');
+        if (node) guide(Number(node.dataset.metaPhase[0]) - 1);
+      };
+      let exitTimer;
+      function showExit() {
+        if (!document.body.classList.contains('focus')) return;
+        document.body.classList.add('moving');
+        clearTimeout(exitTimer);
+        exitTimer = setTimeout(() => document.body.classList.remove('moving'), 2200);
+      }
+      document.addEventListener('pointermove', showExit);
+      stage.addEventListener('pointerdown', showExit);
+      function focusMode(on) {
+        document.body.classList.toggle('focus', on);
+        $('#full').setAttribute('aria-label', on ? '退出放映' : '全屏放映');
+        $('#full').title = on ? '退出放映 (F)' : '全屏放映 (F)';
+        if (on) {
+          guide(-1);
+          showExit();
+        }
+        zoom(1);
+      }
+      async function full() {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+          return;
+        }
+        if (document.body.classList.contains('focus')) {
+          focusMode(false);
+          return;
+        }
+        focusMode(true);
+        try {
+          await document.documentElement.requestFullscreen();
+        } catch {
+          /* Keep the in-page presentation on restricted viewers. */
+        }
+      }
+      document.onfullscreenchange = () => focusMode(!!document.fullscreenElement);
+      $('#full').onclick = $('#exit').onclick = full;
+      window.onkeydown = (e) => {
+        if (e.altKey || e.isComposing || $('dialog[open]')) return;
+        const key = e.key.toLowerCase();
+        if (e.ctrlKey || e.metaKey) {
+          if (key === 'k') {
+            e.preventDefault();
+            $('#contents').click();
+          }
+          return;
+        }
+        const node = e.target.closest('[data-meta-title]');
+        if (node && (key === 'enter' || key === ' ')) {
+          e.preventDefault();
+          guide(Number(node.dataset.metaPhase[0]) - 1);
+          return;
+        }
+        if (scale > 1 && key.startsWith('arrow')) {
+          e.preventDefault();
+          move(
+            dx + (key === 'arrowleft' ? 80 : key === 'arrowright' ? -80 : 0),
+            dy + (key === 'arrowup' ? 80 : key === 'arrowdown' ? -80 : 0),
+          );
+          return;
+        }
+        if (key === ' ' && e.target.closest('button,a')) return;
+        const shortcuts = {
+          arrowleft: () => go(current - 1),
+          arrowright: () => go(current + 1),
+          pageup: () => go(current - 1),
+          pagedown: () => go(current + 1),
+          home: () => go(0),
+          end: () => go(pages.length - 1),
+          g: () => $('#contents').click(),
+          s: () => $('#notes').click(),
+          f: full,
+          0: () => zoom(1),
+          '+': () => zoom(scale + 0.5),
+          '=': () => zoom(scale + 0.5),
+          '-': () => zoom(scale - 0.5),
+          ' ': () => (step < 0 || step === 3 ? go(current + 1) : guide(step + 1)),
+          escape: () => {
+            if (scale > 1) zoom(1);
+            else if (step >= 0) $('#closeGuide').click();
+            else if (document.body.classList.contains('focus')) full();
+          },
+        };
+        if (/^[1-4]$/.test(key)) {
+          e.preventDefault();
+          guide(Number(key) - 1);
+        } else if (Object.hasOwn(shortcuts, key)) {
+          e.preventDefault();
+          shortcuts[key]();
+        }
+      };
+      function printLayout() {
+        const print = $('#prints');
+        if (print.childElementCount) return;
+        pages.forEach((svg, i) => {
+          const sheet = add(print, 'section');
+          sheet.className = 'sheet';
+          const copy = svg.cloneNode(true);
+          // Use the actual title cells as PDF bookmarks. The cover has two lines.
+          const heading = document.createElementNS(copy.namespaceURI, 'g');
+          heading.setAttribute('role', 'heading');
+          heading.setAttribute('aria-level', '1');
+          const title = chapters[i].title;
+          const cells = all('text', copy)
+            .filter((t) => t.textContent === title || (!i && title.includes(t.textContent)))
+            .map((t) => t.closest('[data-cell-id]'));
+          if (!cells.length || cells.map((el) => el.textContent).join('') !== title)
+            throw Error('画布标题与讲稿不一致 ' + number(i));
+          cells[0].before(heading);
+          heading.append(...cells);
+          for (const el of all('[id]', copy)) el.id = 'print-' + el.id;
+          for (const u of all('use', copy)) {
+            u.setAttribute('href', '#print-' + u.getAttribute('href').slice(1));
+            u.removeAttributeNS('http://www.w3.org/1999/xlink', 'href');
+          }
+          for (const el of all('[data-meta-title]', copy)) {
+            el.removeAttribute('role');
+            el.removeAttribute('tabindex');
+          }
+          sheet.append(copy);
+        });
+      }
+      window.onbeforeprint = printLayout;
+      window.onafterprint = () => $('#prints').replaceChildren();
+      window.onhashchange = paint;
+      paint();
+      if (small.matches) guide(0);
+    </script>
+  </body>
+</html>

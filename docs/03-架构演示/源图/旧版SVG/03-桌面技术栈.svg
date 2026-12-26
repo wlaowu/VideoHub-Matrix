@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">工作站原生安装，视频处理留在本机</title><desc id="d">当前调试工程使用 Windows MSVC 与 WebView2。运行时由 Rust 执行本地操作，Node.js 仅参与前端构建和开发。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">桌面技术栈</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#E6EEFF"/>
+<text x="1211.5" y="58" fill="#2055CA" font-size="19" font-weight="700" text-anchor="middle">源码与规划</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">03 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">工作站原生安装，视频处理留在本机</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">当前调试工程使用 Windows MSVC 与 WebView2。运行时由 Rust 执行本地操作，Node.js 仅参与前端构建和开发。</text>
+<rect x="56" y="219" width="1328" height="72" rx="7" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1"/>
+<rect x="56" y="219" width="154" height="72" rx="7" fill="#2055CA"/>
+<text x="133" y="263" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">界面</text>
+<text x="237" y="263" fill="#142845" font-size="21" font-weight="700" text-anchor="start">React 19.3 · TypeScript 7.1 · Vite 8.4</text>
+<text x="672" y="263" fill="#465C77" font-size="19" font-weight="400" text-anchor="start">Tailwind 4 · Radix · TanStack Query / Table · Zod 4</text>
+<rect x="1234" y="236" width="130" height="38" rx="7" fill="#E6EEFF"/>
+<text x="1299.0" y="262" fill="#2055CA" font-size="19" font-weight="700" text-anchor="middle">已接入</text>
+<rect x="56" y="300" width="1328" height="72" rx="7" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1"/>
+<rect x="56" y="300" width="154" height="72" rx="7" fill="#2055CA"/>
+<text x="133" y="344" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">系统外壳</text>
+<text x="237" y="344" fill="#142845" font-size="21" font-weight="700" text-anchor="start">Tauri 2.13 · WebView2</text>
+<text x="672" y="344" fill="#465C77" font-size="19" font-weight="400" text-anchor="start">窗口单实例、托盘、受限命令与命名管道</text>
+<rect x="1234" y="317" width="130" height="38" rx="7" fill="#E6EEFF"/>
+<text x="1299.0" y="343" fill="#2055CA" font-size="19" font-weight="700" text-anchor="middle">调试入口</text>
+<rect x="56" y="381" width="1328" height="72" rx="7" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1"/>
+<rect x="56" y="381" width="154" height="72" rx="7" fill="#006E63"/>
+<text x="133" y="425" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">任务后台</text>
+<text x="237" y="425" fill="#142845" font-size="21" font-weight="700" text-anchor="start">Rust 2024 · Tokio 1.53</text>
+<text x="672" y="425" fill="#465C77" font-size="19" font-weight="400" text-anchor="start">独立进程、文件锁、会话校验、重连快照</text>
+<rect x="1234" y="398" width="130" height="38" rx="7" fill="#DCF5EE"/>
+<text x="1299.0" y="424" fill="#006E63" font-size="19" font-weight="700" text-anchor="middle">模拟已测</text>
+<rect x="56" y="462" width="1328" height="72" rx="7" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1"/>
+<rect x="56" y="462" width="154" height="72" rx="7" fill="#006E63"/>
+<text x="133" y="506" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">本地保存</text>
+<text x="237" y="506" fill="#142845" font-size="21" font-weight="700" text-anchor="start">rusqlite 0.41 · SQLite · DPAPI</text>
+<text x="672" y="506" fill="#465C77" font-size="19" font-weight="400" text-anchor="start">事务提交任务进度，按当前 Windows 用户保护端点</text>
+<rect x="1234" y="479" width="130" height="38" rx="7" fill="#DCF5EE"/>
+<text x="1299.0" y="505" fill="#006E63" font-size="19" font-weight="700" text-anchor="middle">模拟已测</text>
+<rect x="56" y="543" width="1328" height="72" rx="7" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1"/>
+<rect x="56" y="543" width="154" height="72" rx="7" fill="#A94A11"/>
+<text x="133" y="587" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">生产工具</text>
+<text x="237" y="587" fill="#142845" font-size="21" font-weight="700" text-anchor="start">FFprobe · FFmpeg · R2 分片</text>
+<text x="672" y="587" fill="#465C77" font-size="19" font-weight="400" text-anchor="start">授权文件目录、断点、成片与封面直传</text>
+<rect x="1234" y="560" width="130" height="38" rx="7" fill="#FFF0DD"/>
+<text x="1299.0" y="586" fill="#A94A11" font-size="19" font-weight="700" text-anchor="middle">待实施</text>
+<rect x="56" y="624" width="1328" height="72" rx="7" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1"/>
+<rect x="56" y="624" width="154" height="72" rx="7" fill="#A94A11"/>
+<text x="133" y="668" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">安装与更新</text>
+<text x="237" y="668" fill="#142845" font-size="21" font-weight="700" text-anchor="start">NSIS · 签名 · 独立更新源</text>
+<text x="672" y="668" fill="#465C77" font-size="19" font-weight="400" text-anchor="start">先隔离产品身份、工作区和旧数据，再验干净安装</text>
+<rect x="1234" y="641" width="130" height="38" rx="7" fill="#FFF0DD"/>
+<text x="1299.0" y="667" fill="#A94A11" font-size="19" font-weight="700" text-anchor="middle">暂未启用</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">桌面不需要 Docker、PostgreSQL 或 Redis。模拟库只存任务计数，不能承载生产文件索引。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">desktop　·　锁文件快照</text>
+</svg>

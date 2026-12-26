@@ -1,9 +1,0 @@
-{
-  "domain": "example.com",
-  "lineage": "example.com",
-  "statusDirectory": "/var/lib/videobuddy-youtube/certificates/public",
-  "queueDirectory": "/var/lib/videobuddy-youtube/certificates/queue",
-  "stateDirectory": "/var/lib/videobuddy-youtube/certificates/private",
-  "appUid": 33,
-  "autoRenew": false
-}

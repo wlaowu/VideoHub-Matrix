@@ -1,6 +1,5 @@
 .ui-select-control,
-.ui-date-picker,
-.ui-model-input {
+.ui-date-picker {
   min-width: 0;
   width: 100%;
   font-size: 14px;
@@ -229,19 +228,10 @@
   border: 0;
   box-shadow: none;
 }
-.ui-model-group,
 .ui-number-input {
   position: relative;
   min-width: 0;
   width: 100%;
-}
-.ui-model-group > input {
-  padding-right: 40px;
-}
-.ui-model-group > button {
-  position: absolute;
-  right: 5px;
-  top: 5px;
 }
 .ui-number-input > input {
   appearance: textfield;
@@ -270,31 +260,6 @@
   color: var(--muted);
   border-radius: 4px;
 }
-input:is([type='checkbox'], [type='radio']):not(.ui-toggle > input):not(.sync-switch > input) {
-  appearance: none;
-  display: inline-grid;
-  place-content: center;
-  width: 17px;
-  height: 17px;
-  min-height: 17px;
-  padding: 0;
-  margin: 0;
-  flex: 0 0 17px;
-  border: 1px solid var(--control-border);
-  border-radius: 4px;
-  background: var(--surface);
-  vertical-align: middle;
-  cursor: pointer;
-}
-input[type='radio']:not(.ui-toggle > input):not(.sync-switch > input) {
-  border-radius: 50%;
-}
-input:is([type='checkbox'], [type='radio']):not(.ui-toggle > input):not(
-    .sync-switch > input
-  ):checked {
-  background: var(--primary);
-  border-color: var(--primary);
-}
 input:is([type='checkbox'], [type='radio'])::before {
   content: '';
   width: 8px;
@@ -322,12 +287,6 @@ input[type='checkbox']:indeterminate::before {
   width: 9px;
   height: 2px;
   transform: scale(1);
-}
-input:is([type='checkbox'], [type='radio']):disabled:not(.ui-toggle > input):not(
-    .sync-switch > input
-  ) {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-select-chevron {

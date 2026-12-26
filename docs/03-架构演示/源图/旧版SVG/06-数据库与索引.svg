@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">片库索引、工作流检索、临时状态分别放在哪里？</title><desc id="d">业务检索从 PostgreSQL 索引开始。上游 Elasticsearch 仅服务 Temporal 可见性，首版拟验证 SQL 可见性。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">数据库与索引</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#EEEAFC"/>
+<text x="1211.5" y="58" fill="#6244AC" font-size="19" font-weight="700" text-anchor="middle">选型建议</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">06 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">片库索引、工作流检索、临时状态分别放在哪里？</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">业务检索从 PostgreSQL 索引开始。上游 Elasticsearch 仅服务 Temporal 可见性，首版拟验证 SQL 可见性。</text>
+<rect x="56" y="222" width="233" height="84" rx="12" fill="#2055CA"/>
+<text x="172.5" y="272.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">本机任务</text>
+<polyline points="291,264 340,264" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="348,264 337.0,270.6 337.0,257.4" fill="#2055CA"/>
+<rect x="350" y="222" width="330" height="84" rx="12" fill="#E6EEFF"/>
+<text x="515.0" y="272.0" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">SQLite</text>
+<text x="730" y="252" fill="#142845" font-size="22" font-weight="700" text-anchor="start">已实现 tasks 表和任务 ID 唯一约束</text>
+<text x="730" y="289" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">建议按文件身份与引用增补本机索引</text>
+<rect x="56" y="319" width="233" height="84" rx="12" fill="#006E63"/>
+<text x="172.5" y="369.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">云端业务</text>
+<polyline points="291,361 340,361" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="348,361 337.0,367.6 337.0,354.4" fill="#006E63"/>
+<rect x="350" y="319" width="330" height="84" rx="12" fill="#DCF5EE"/>
+<text x="515.0" y="369.0" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">PostgreSQL 17</text>
+<text x="730" y="349" fill="#142845" font-size="22" font-weight="700" text-anchor="start">已有组织与平台连接，剧与发布单待建</text>
+<text x="730" y="386" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">拟加归属唯一约束、排期与入库顺序索引</text>
+<rect x="56" y="416" width="233" height="84" rx="12" fill="#A94A11"/>
+<text x="172.5" y="466.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">临时状态</text>
+<polyline points="291,458 340,458" fill="none" stroke="#A94A11" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="348,458 337.0,464.6 337.0,451.4" fill="#A94A11"/>
+<rect x="350" y="416" width="330" height="84" rx="12" fill="#FFF0DD"/>
+<text x="515.0" y="466.0" fill="#A94A11" font-size="24" font-weight="700" text-anchor="middle">Redis 7</text>
+<text x="730" y="446" fill="#142845" font-size="22" font-weight="700" text-anchor="start">上游已有授权临时态和请求限流</text>
+<text x="730" y="483" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">缓存丢失时重新核验，禁止据此恢复扣费</text>
+<rect x="56" y="513" width="233" height="84" rx="12" fill="#6244AC"/>
+<text x="172.5" y="563.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">流程历史</text>
+<polyline points="291,555 340,555" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="348,555 337.0,561.6 337.0,548.4" fill="#6244AC"/>
+<rect x="350" y="513" width="330" height="84" rx="12" fill="#EEEAFC"/>
+<text x="515.0" y="563.0" fill="#6244AC" font-size="24" font-weight="700" text-anchor="middle">Temporal 专用 PG</text>
+<text x="730" y="543" fill="#142845" font-size="22" font-weight="700" text-anchor="start">建议隔离历史库与可见性库</text>
+<text x="730" y="580" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">历史驱动工作流恢复，业务事实仍查业务库</text>
+<rect x="56" y="610" width="233" height="84" rx="12" fill="#142845"/>
+<text x="172.5" y="660.0" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">流程检索</text>
+<polyline points="291,652 340,652" fill="none" stroke="#142845" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="348,652 337.0,658.6 337.0,645.4" fill="#142845"/>
+<rect x="350" y="610" width="330" height="84" rx="12" fill="#EAF1F7"/>
+<text x="515.0" y="660.0" fill="#142845" font-size="24" font-weight="700" text-anchor="middle">Elasticsearch 7.17</text>
+<text x="730" y="640" fill="#142845" font-size="22" font-weight="700" text-anchor="start">上游示例启用，非片库搜索引擎</text>
+<text x="730" y="677" fill="#465C77" font-size="20" font-weight="400" text-anchor="start">切换 SQL 前验证检索、历史回放与重启</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">视频字节存私有 R2。业务库保存对象定位、摘要与回执，暂不另设全文或向量数据库。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">Postiz Compose　·　Prisma　·　SQLite</text>
+</svg>

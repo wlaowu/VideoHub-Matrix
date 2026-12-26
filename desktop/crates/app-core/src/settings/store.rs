@@ -7,13 +7,12 @@ pub struct SettingsStore {
 }
 
 impl SettingsStore {
-    pub fn with_maintenance<T>(&self, operation: impl FnOnce() -> T) -> io::Result<T> {
-        let _guard = self
-            .lock
+    fn lock(&self) -> io::Result<std::sync::MutexGuard<'_, ()>> {
+        self.lock
             .lock()
-            .map_err(|_| io::Error::other("settings lock poisoned"))?;
-        Ok(operation())
+            .map_err(|_| io::Error::other("settings lock poisoned"))
     }
+
     pub fn new(directory: PathBuf) -> Self {
         Self {
             directory,
@@ -22,10 +21,7 @@ impl SettingsStore {
     }
 
     pub fn load(&self) -> io::Result<Settings> {
-        let _guard = self
-            .lock
-            .lock()
-            .map_err(|_| io::Error::other("settings lock poisoned"))?;
+        let _guard = self.lock()?;
         self.load_unlocked()
     }
 
@@ -41,10 +37,7 @@ impl SettingsStore {
     }
 
     pub fn save(&self, settings: Settings) -> io::Result<Settings> {
-        let _guard = self
-            .lock
-            .lock()
-            .map_err(|_| io::Error::other("settings lock poisoned"))?;
+        let _guard = self.lock()?;
         settings.validate().map_err(io::Error::other)?;
         // A corrupted or future-version file must not be silently overwritten with defaults.
         self.load_unlocked()?;
@@ -52,10 +45,7 @@ impl SettingsStore {
     }
 
     pub fn save_theme(&self, theme: Theme) -> io::Result<Settings> {
-        let _guard = self
-            .lock
-            .lock()
-            .map_err(|_| io::Error::other("settings lock poisoned"))?;
+        let _guard = self.lock()?;
         let mut settings = self.load_unlocked()?;
         settings.theme = theme;
         self.persist_unlocked(settings)

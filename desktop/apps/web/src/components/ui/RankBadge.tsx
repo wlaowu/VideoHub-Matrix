@@ -1,7 +1,7 @@
 import { Trophy } from 'lucide-react';
 import '../../styles/rank-badge.css';
 
-/** Placement follows the platform resource gallery, independently of status labels. */
+/** 显示名次，前三名额外显示奖杯。 */
 export function RankBadge({ rank }: { rank: number }) {
   return (
     <span

@@ -70,6 +70,7 @@ export type SelectControlProps = Pick<
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   renderLabel?: (label: string) => ReactNode;
+  density?: 'default' | 'compact';
   popupClassName?: string;
 };
 
@@ -79,6 +80,7 @@ export function SelectControl({
   defaultValue,
   onValueChange,
   renderLabel,
+  density,
   popupClassName,
   disabled,
   required,
@@ -112,6 +114,7 @@ export function SelectControl({
   return (
     <div
       className="ui-select-control"
+      data-density={density}
       data-open={(open && !inactive) || undefined}
       data-invalid={isInvalid || undefined}
     >
@@ -158,6 +161,7 @@ export function SelectControl({
           </span>
         </SelectTrigger>
         <SelectContent
+          data-density={density}
           className={popupClassName}
           translate={props.translate}
           onCloseAutoFocus={(event) => {

@@ -1,8 +1,0 @@
-services:
-  app:
-    environment:
-      YOUTUBE_CERTIFICATE_STATUS_DIR: /run/youtube-certificates/status
-      YOUTUBE_CERTIFICATE_QUEUE_DIR: /run/youtube-certificates/queue
-    volumes:
-      - /var/lib/videobuddy-youtube/certificates/public:/run/youtube-certificates/status:ro
-      - /var/lib/videobuddy-youtube/certificates/queue:/run/youtube-certificates/queue:rw

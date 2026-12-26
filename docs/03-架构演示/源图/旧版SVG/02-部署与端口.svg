@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">哪些进程运行在哪里，哪些端口可以访问？</title><desc id="d">首版建议只开放受控 HTTPS 入口。示例端口来自源码，实际防火墙、证书与路由在部署前按环境核验。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">部署与端口</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#EEEAFC"/>
+<text x="1211.5" y="58" fill="#6244AC" font-size="19" font-weight="700" text-anchor="middle">部署建议</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">02 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">哪些进程运行在哪里，哪些端口可以访问？</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">首版建议只开放受控 HTTPS 入口。示例端口来自源码，实际防火墙、证书与路由在部署前按环境核验。</text>
+<rect x="56" y="226" width="298" height="100" rx="9" fill="#2055CA"/>
+<text x="79" y="266" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="start">工作站和浏览器</text>
+<text x="79" y="303" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="start">办公网或受控接入</text>
+<rect x="56" y="345" width="298" height="100" rx="9" fill="#006E63"/>
+<text x="79" y="385" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="start">Linux 应用网</text>
+<text x="79" y="422" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="start">同一版本分服务运行</text>
+<rect x="56" y="464" width="298" height="100" rx="9" fill="#6244AC"/>
+<text x="79" y="504" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="start">持久数据网</text>
+<text x="79" y="541" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="start">仅允许必要调用</text>
+<rect x="56" y="583" width="298" height="100" rx="9" fill="#A94A11"/>
+<text x="79" y="623" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="start">运维访问</text>
+<text x="79" y="660" fill="#FFFFFF" font-size="19" font-weight="400" text-anchor="start">仅管理网或本机</text>
+<rect x="391" y="226" width="307" height="100" rx="12" fill="#E6EEFF"/>
+<text x="544.5" y="271.0" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">Windows 原生</text>
+<text x="544.5" y="303.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">命名管道 · 无入站端口</text>
+<rect x="733" y="226" width="307" height="100" rx="12" fill="#E6EEFF"/>
+<text x="886.5" y="271.0" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">Nginx 443</text>
+<text x="886.5" y="303.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">TLS 终止与路由</text>
+<rect x="1075" y="226" width="307" height="100" rx="12" fill="#E6EEFF"/>
+<text x="1228.5" y="271.0" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">浏览器</text>
+<text x="1228.5" y="303.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">同源访问网页和 API</text>
+<rect x="391" y="345" width="307" height="100" rx="12" fill="#DCF5EE"/>
+<text x="544.5" y="390.0" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">Next.js 4200</text>
+<text x="544.5" y="422.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">页面 /</text>
+<rect x="733" y="345" width="307" height="100" rx="12" fill="#DCF5EE"/>
+<text x="886.5" y="390.0" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">NestJS 3000</text>
+<text x="886.5" y="422.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">业务 /api/</text>
+<rect x="1075" y="345" width="307" height="100" rx="12" fill="#DCF5EE"/>
+<text x="1228.5" y="390.0" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">编排进程 3002</text>
+<text x="1228.5" y="422.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">内部健康检查</text>
+<rect x="391" y="464" width="307" height="100" rx="12" fill="#EEEAFC"/>
+<text x="544.5" y="509.0" fill="#6244AC" font-size="24" font-weight="700" text-anchor="middle">业务 PG 5432</text>
+<text x="544.5" y="541.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">Prisma 独占业务角色</text>
+<rect x="733" y="464" width="307" height="100" rx="12" fill="#EEEAFC"/>
+<text x="886.5" y="509.0" fill="#6244AC" font-size="24" font-weight="700" text-anchor="middle">Redis 6379</text>
+<text x="886.5" y="541.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">限流与临时状态</text>
+<rect x="1075" y="464" width="307" height="100" rx="12" fill="#EEEAFC"/>
+<text x="1228.5" y="509.0" fill="#6244AC" font-size="24" font-weight="700" text-anchor="middle">Temporal 7233</text>
+<text x="1228.5" y="541.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">另连专用 PG 5432</text>
+<rect x="391" y="583" width="307" height="100" rx="12" fill="#FFF0DD"/>
+<text x="544.5" y="628.0" fill="#A94A11" font-size="24" font-weight="700" text-anchor="middle">Grafana</text>
+<text x="544.5" y="660.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">看板 · 建议引入</text>
+<rect x="733" y="583" width="307" height="100" rx="12" fill="#FFF0DD"/>
+<text x="886.5" y="628.0" fill="#A94A11" font-size="24" font-weight="700" text-anchor="middle">Temporal UI 8080</text>
+<text x="886.5" y="660.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">按需，限制访问</text>
+<rect x="1075" y="583" width="307" height="100" rx="12" fill="#FFF0DD"/>
+<text x="1228.5" y="628.0" fill="#A94A11" font-size="24" font-weight="700" text-anchor="middle">备份作业</text>
+<text x="1228.5" y="660.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">独立身份 · 异机副本</text>
+<polyline points="699,276 723,276" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="731,276 720.0,282.6 720.0,269.4" fill="#2055CA"/>
+<polyline points="1074,276 1050,276" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1042,276 1053.0,269.4 1053.0,282.6" fill="#2055CA"/>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">两个 5432 位于不同实例。3002 不接业务请求，数据库和诊断界面不向公网开放。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">上游端口与首版建议　·　未部署</text>
+</svg>

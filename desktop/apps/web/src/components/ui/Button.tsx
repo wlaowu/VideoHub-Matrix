@@ -5,7 +5,8 @@ import { cn } from './primitives/utils';
 import { Tooltip } from './Tooltip';
 
 export type ButtonProps = ComponentProps<'button'> & {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'row';
+  density?: 'default' | 'compact';
   busy?: boolean;
   busyLabel?: string;
 };
@@ -14,11 +15,13 @@ const variantMap = {
   primary: 'default',
   secondary: 'secondary',
   ghost: 'ghost',
+  row: 'ghost',
   danger: 'destructive',
 } as const;
 
 export function Button({
   variant = 'secondary',
+  density,
   busy = false,
   busyLabel = '正在处理…',
   disabled,
@@ -34,6 +37,7 @@ export function Button({
         {...props}
         type={type}
         variant={variantMap[variant]}
+        data-density={density}
         className={cn(
           'ui-button',
           `ui-button-${variant}`,

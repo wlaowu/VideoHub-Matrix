@@ -4,16 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { fontLicenses } from '../shared/font-assets.ts';
 import desktop from '../../crates/desktop-shell/tauri.conf.json' with { type: 'json' };
 
-const uiTest = process.env.VIDEO_PUBLISHER_UI_TEST === '1';
+const devUrl = new URL(desktop.build.devUrl);
 
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: './',
-  // Dev WebView2 and isolated UI tests must not invalidate each other's optimized imports.
-  cacheDir: fileURLToPath(
-    new URL(`../../node_modules/.vite/publisher-web-${uiTest ? 'test' : 'dev'}`, import.meta.url),
-  ),
-  server: { host: '127.0.0.1', port: 5197, strictPort: true, watch: uiTest ? null : undefined },
+  // NODE_ENV can be inherited from the developer's shell even during a build.
+  define: { __WORKSTATION_DEV_SERVER__: command === 'serve' && !isPreview },
+  server: { host: devUrl.hostname, port: Number(devUrl.port), strictPort: true },
   plugins: [
     tailwindcss(),
     fontLicenses(),
@@ -22,10 +20,9 @@ export default defineConfig({
       apply: 'serve',
       configureServer(server) {
         // External dev URLs must receive CSP from Vite as well as Tauri's asset configuration.
-        // Isolated UI tests use a separate loopback port, with the same image restrictions.
         const policy = desktop.app.security.devCsp.replaceAll(
-          '127.0.0.1:5197',
-          `127.0.0.1:${server.config.server.port}`,
+          devUrl.host,
+          `${devUrl.hostname}:${server.config.server.port}`,
         );
         server.middlewares.use((_request, response, next) => {
           response.setHeader('Content-Security-Policy', policy);
@@ -40,4 +37,4 @@ export default defineConfig({
     outDir: '../../dist',
     emptyOutDir: true,
   },
-});
+}));

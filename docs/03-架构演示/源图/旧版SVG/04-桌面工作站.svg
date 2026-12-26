@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="t">关闭窗口后，任务由谁继续执行？</title><desc id="d">调试工作站用独立进程保存模拟进度。默认入口不启动后台，浏览器预览也不能启动本机进程。</desc>
+<rect x="0" y="0" width="1440" height="810" rx="0" fill="#F7FAFD"/>
+<rect x="55" y="36" width="32" height="32" rx="7" fill="#2055CA"/>
+<polygon points="67,43 67,61 81,52" fill="#FFFFFF"/>
+<text x="101" y="60" fill="#142845" font-size="22" font-weight="700" text-anchor="start">VideoHub Matrix 3.0</text>
+<polyline points="346,42 346,64" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="369" y="60" fill="#465C77" font-size="21" font-weight="700" text-anchor="start">桌面工作站</text>
+<rect x="1129" y="32" width="165" height="38" rx="7" fill="#DCF5EE"/>
+<text x="1211.5" y="58" fill="#006E63" font-size="19" font-weight="700" text-anchor="middle">模拟已验证</text>
+<text x="1384" y="60" fill="#465C77" font-size="20" font-weight="700" text-anchor="end">04 / 20</text>
+<text x="54" y="132" fill="#142845" font-size="44" font-weight="700" text-anchor="start">关闭窗口后，任务由谁继续执行？</text>
+<text x="57" y="179" fill="#465C77" font-size="23" font-weight="400" text-anchor="start">调试工作站用独立进程保存模拟进度。默认入口不启动后台，浏览器预览也不能启动本机进程。</text>
+<rect x="56" y="230" width="355" height="347" rx="14" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<rect x="56" y="230" width="355" height="62" rx="10" fill="#2055CA"/>
+<text x="233.5" y="270" fill="#FFFFFF" font-size="25" font-weight="700" text-anchor="middle">窗口进程</text>
+<rect x="496" y="230" width="404" height="347" rx="14" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<rect x="496" y="230" width="404" height="62" rx="10" fill="#006E63"/>
+<text x="698.0" y="270" fill="#FFFFFF" font-size="25" font-weight="700" text-anchor="middle">独立后台进程</text>
+<rect x="977" y="230" width="407" height="347" rx="14" fill="#FFFFFF" stroke="#D4E0ED" stroke-width="1.5"/>
+<rect x="977" y="230" width="407" height="62" rx="10" fill="#6244AC"/>
+<text x="1180.5" y="270" fill="#FFFFFF" font-size="25" font-weight="700" text-anchor="middle">工作区数据</text>
+<text x="233" y="341" fill="#142845" font-size="25" font-weight="700" text-anchor="middle">React + TypeScript</text>
+<text x="233" y="376" fill="#465C77" font-size="20" font-weight="400" text-anchor="middle">Query 取快照，Table 展示</text>
+<text x="698" y="341" fill="#142845" font-size="25" font-weight="700" text-anchor="middle">desktop-daemon</text>
+<text x="698" y="376" fill="#465C77" font-size="20" font-weight="400" text-anchor="middle">Tokio 收取命令与驱动计时</text>
+<text x="1180" y="341" fill="#142845" font-size="25" font-weight="700" text-anchor="middle">SQLite</text>
+<text x="1180" y="376" fill="#465C77" font-size="20" font-weight="400" text-anchor="middle">事务保存任务与检查点</text>
+<rect x="78" y="422" width="310" height="106" rx="12" fill="#E6EEFF"/>
+<text x="233.0" y="470.0" fill="#2055CA" font-size="24" font-weight="700" text-anchor="middle">Tauri 2 / WebView2</text>
+<text x="233.0" y="502.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">检查窗口来源及命令</text>
+<rect x="521" y="422" width="354" height="106" rx="12" fill="#DCF5EE"/>
+<text x="698.0" y="470.0" fill="#006E63" font-size="24" font-weight="700" text-anchor="middle">app-core</text>
+<text x="698.0" y="502.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">校验输入 → 转换状态 → 落盘</text>
+<rect x="1001" y="422" width="359" height="106" rx="12" fill="#EEEAFC"/>
+<text x="1180.5" y="470.0" fill="#6244AC" font-size="24" font-weight="700" text-anchor="middle">文件锁与会话校验</text>
+<text x="1180.5" y="502.0" fill="#465C77" font-size="19" font-weight="400" text-anchor="middle">单写入 · Windows DPAPI</text>
+<polyline points="389,457 511,457" fill="none" stroke="#2055CA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="519,457 508.0,463.6 508.0,450.4" fill="#2055CA"/>
+<polyline points="519,493 397,493" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<polygon points="389,493 400.0,486.4 400.0,499.6" fill="#6244AC"/>
+<polyline points="876,457 991,457" fill="none" stroke="#006E63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="999,457 988.0,463.6 988.0,450.4" fill="#006E63"/>
+<polyline points="999,493 884,493" fill="none" stroke="#6244AC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<polygon points="876,493 887.0,486.4 887.0,499.6" fill="#6244AC"/>
+<text x="454" y="434" fill="#2055CA" font-size="18" font-weight="700" text-anchor="middle">IPC</text>
+<text x="938" y="434" fill="#006E63" font-size="18" font-weight="700" text-anchor="middle">事务</text>
+<rect x="56" y="611" width="1328" height="82" rx="10" fill="#142845"/>
+<text x="82" y="660" fill="#89EDDA" font-size="22" font-weight="700" text-anchor="start">实测记录</text>
+<text x="344" y="660" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="middle">2 / 14 关闭页面</text>
+<polyline points="458,653 502,653" fill="none" stroke="#89EDDA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="510,653 499.0,659.6 499.0,646.4" fill="#89EDDA"/>
+<text x="635" y="660" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="middle">7 / 14 重连</text>
+<polyline points="749,653 793,653" fill="none" stroke="#89EDDA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="801,653 790.0,659.6 790.0,646.4" fill="#89EDDA"/>
+<text x="941" y="660" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="middle">暂停后重启仍暂停</text>
+<polyline points="1055,653 1099,653" fill="none" stroke="#89EDDA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1107,653 1096.0,659.6 1096.0,646.4" fill="#89EDDA"/>
+<text x="1245" y="660" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="middle">14 / 14 仅一条</text>
+<polyline points="56,728 1384,728" fill="none" stroke="#D4E0ED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="757" width="6" height="23" rx="2" fill="#006E63"/>
+<text x="78" y="777" fill="#142845" font-size="22" font-weight="700" text-anchor="start">浏览器适配器连接真实 Rust 后台。原生托盘交互和实际断电另验。</text>
+<text x="1383" y="776" fill="#465C77" font-size="18" font-weight="400" text-anchor="end">PM-20261225-012　·　模拟任务</text>
+</svg>

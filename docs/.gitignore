@@ -1,0 +1,5 @@
+# Office and WPS lock files
+~$*
+.~lock.*#
+.~*.xlsx
+.~*.pptx

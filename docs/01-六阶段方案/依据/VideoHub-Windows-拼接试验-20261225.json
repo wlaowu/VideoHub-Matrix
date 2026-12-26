@@ -1,0 +1,782 @@
+{
+  "版本": "Windows FFmpeg 7.1 essentials",
+  "范围": "独立命令行对照，不是客户端验收结果。",
+  "六集错序对照": {
+    "expected": {
+      "sequence": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "DTS": 18,
+      "duration": 1907.66,
+      "packets": 57218,
+      "same_unordered": true,
+      "same_in_order": true,
+      "first_mismatch": null
+    },
+    "swap": {
+      "sequence": [
+        1,
+        3,
+        2,
+        4,
+        5,
+        6
+      ],
+      "DTS": 18,
+      "duration": 1907.66,
+      "packets": 57218,
+      "same_unordered": true,
+      "same_in_order": false,
+      "first_mismatch": 10657
+    }
+  },
+  "短测试片规格": "三段，每段 2 秒，25 帧每秒。正常顺序 1、2、3。目标 180×320，音频 48 kHz。",
+  "输入字段": [
+    "编码宽度",
+    "编码高度",
+    "旋转角度",
+    "采样率 Hz，null 表示缺音轨"
+  ],
+  "字段说明": {
+    "DTS": "时间戳倒退告警条数",
+    "source_frame_sizes": "输出文件实际解码画面尺寸和帧数，未为计数缩放",
+    "markers": "每秒一个样本，依次记录图中条数和左上角方向点是否存在",
+    "tone_Hz": "每段中间 0.5 秒用过零法测得的频率。缺音轨负例有无声区间。",
+    "decoded_audio_s": "测试音频经异步重采样解码的秒数，不能替代成片时长或口型核对",
+    "decoder_errors": "抽测日志包含 Error 的行数",
+    "packet_order": "视频包按实际送入顺序一致。仍须与独立的正确顺序比较。",
+    "exit": "FFmpeg 退出码。0 也可能有错误。"
+  },
+  "测试输入": {
+    "ea.mp4": [
+      180,
+      320,
+      0,
+      48000
+    ],
+    "eb.mp4": [
+      180,
+      320,
+      0,
+      48000
+    ],
+    "ec.mp4": [
+      180,
+      320,
+      0,
+      48000
+    ],
+    "small.mp4": [
+      90,
+      160,
+      0,
+      48000
+    ],
+    "rotate90.mp4": [
+      320,
+      180,
+      90,
+      48000
+    ],
+    "wide.mp4": [
+      320,
+      180,
+      0,
+      48000
+    ],
+    "hz.mp4": [
+      180,
+      320,
+      0,
+      44100
+    ],
+    "empty.mp4": [
+      180,
+      320,
+      0,
+      null
+    ]
+  },
+  "短片对照": {
+    "baseline": {
+      "exit": 0,
+      "DTS": 2,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        400,
+        800,
+        1200
+      ],
+      "decoded_audio_s": 6.08,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "baseline-all": {
+      "exit": 0,
+      "DTS": 0,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        398,
+        798,
+        1200
+      ],
+      "decoded_audio_s": 6.016,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "small-unsafe": {
+      "exit": 0,
+      "DTS": 2,
+      "source_frame_sizes": {
+        "180x320": 100,
+        "90x160": 50
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        400,
+        800,
+        1200
+      ],
+      "decoded_audio_s": 6.08,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "rotate-unsafe": {
+      "exit": 0,
+      "DTS": 2,
+      "source_frame_sizes": {
+        "180x320": 100,
+        "320x180": 50
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          false
+        ],
+        [
+          1,
+          false
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        400,
+        800,
+        1200
+      ],
+      "decoded_audio_s": 6.08,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "sampling-unsafe": {
+      "exit": 0,
+      "DTS": 8,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        400,
+        870,
+        1200
+      ],
+      "decoded_audio_s": 6.027,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "silent-unsafe": {
+      "exit": 0,
+      "DTS": 0,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        400,
+        0,
+        1200
+      ],
+      "decoded_audio_s": 6.027,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "landscape-unsafe": {
+      "exit": 0,
+      "DTS": 2,
+      "source_frame_sizes": {
+        "180x320": 100,
+        "320x180": 50
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        400,
+        800,
+        1200
+      ],
+      "decoded_audio_s": 6.08,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "small-fixed": {
+      "exit": 0,
+      "DTS": 2,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        400,
+        800,
+        1200
+      ],
+      "decoded_audio_s": 6.08,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "small-all": {
+      "exit": 0,
+      "DTS": 0,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        398,
+        798,
+        1200
+      ],
+      "decoded_audio_s": 6.016,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "small-hz-all": {
+      "exit": 0,
+      "DTS": 0,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        398,
+        798,
+        1198
+      ],
+      "decoded_audio_s": 6.016,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "rotate-fixed": {
+      "exit": 0,
+      "DTS": 2,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        400,
+        800,
+        1200
+      ],
+      "decoded_audio_s": 6.08,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "rotate-all": {
+      "exit": 0,
+      "DTS": 0,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        398,
+        798,
+        1200
+      ],
+      "decoded_audio_s": 6.016,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "rotate-hz-all": {
+      "exit": 0,
+      "DTS": 0,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        398,
+        798,
+        1198
+      ],
+      "decoded_audio_s": 6.016,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "sampling-fixed": {
+      "exit": 0,
+      "DTS": 0,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        398,
+        800,
+        1200
+      ],
+      "decoded_audio_s": 6.016,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "swap": {
+      "exit": 0,
+      "DTS": 2,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        400,
+        1200,
+        800
+      ],
+      "decoded_audio_s": 6.08,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    },
+    "repeat": {
+      "exit": 0,
+      "DTS": 2,
+      "source_frame_sizes": {
+        "180x320": 150
+      },
+      "markers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          2,
+          true
+        ]
+      ],
+      "tone_Hz": [
+        400,
+        800,
+        800
+      ],
+      "decoded_audio_s": 6.08,
+      "decoder_errors": 0,
+      "packets": 150,
+      "packet_order": true
+    }
+  }
+}

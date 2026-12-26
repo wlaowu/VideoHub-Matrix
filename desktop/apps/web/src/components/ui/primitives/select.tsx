@@ -18,7 +18,7 @@ function SelectValue({ ...props }: React.ComponentProps<typeof SelectPrimitive.V
 const SelectTrigger = React.forwardRef<
   HTMLButtonElement,
   React.ComponentProps<typeof SelectPrimitive.Trigger>
->(function SelectTrigger({ className, children, role = 'button', ...props }, ref) {
+>(function SelectTrigger({ className, children, ...props }, ref) {
   return (
     <SelectPrimitive.Trigger
       ref={ref}
@@ -28,7 +28,6 @@ const SelectTrigger = React.forwardRef<
         className,
       )}
       {...props}
-      role={role}
     >
       {children}
       <SelectPrimitive.Icon asChild>

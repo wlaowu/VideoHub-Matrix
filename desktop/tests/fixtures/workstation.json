@@ -1,0 +1,245 @@
+{
+  "commands": [
+    {
+      "valid": true,
+      "value": {
+        "type": "snapshot"
+      }
+    },
+    {
+      "valid": true,
+      "value": {
+        "type": "start",
+        "id": "demo-1",
+        "total": 60
+      }
+    },
+    {
+      "valid": true,
+      "value": {
+        "type": "pause",
+        "id": "demo-1",
+        "revision": 1
+      }
+    },
+    {
+      "valid": true,
+      "value": {
+        "type": "resume",
+        "id": "demo-1",
+        "revision": 2
+      }
+    },
+    {
+      "valid": true,
+      "value": {
+        "type": "shutdown"
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "type": "snapshot",
+        "path": "other"
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "type": "shutdown",
+        "force": true
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "type": "start",
+        "id": "bad/id",
+        "total": 60
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "type": "start",
+        "id": "demo-1",
+        "total": 601
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "type": "pause",
+        "id": "demo-1",
+        "revision": 0
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "type": "start",
+        "id": "demo",
+        "total": 1.5
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "type": "publish"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "valid": true,
+      "value": {
+        "version": 1,
+        "tasks": []
+      }
+    },
+    {
+      "valid": true,
+      "value": {
+        "version": 1,
+        "tasks": [
+          {
+            "id": "demo-1",
+            "status": "paused",
+            "completed": 2,
+            "total": 60,
+            "revision": 2
+          },
+          {
+            "id": "demo-2",
+            "status": "completed",
+            "completed": 1,
+            "total": 1,
+            "revision": 2
+          }
+        ]
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "version": 2,
+        "tasks": []
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "version": 1,
+        "tasks": [
+          {
+            "id": "demo-1",
+            "status": "completed",
+            "completed": 0,
+            "total": 60,
+            "revision": 2
+          }
+        ]
+      }
+    },
+    {
+      "valid": true,
+      "value": {
+        "version": 1,
+        "tasks": [
+          {
+            "id": "wait",
+            "status": "queued",
+            "ahead": 1,
+            "completed": 1,
+            "total": 4,
+            "revision": 3
+          },
+          {
+            "id": "active",
+            "status": "running",
+            "completed": 3,
+            "total": 4,
+            "revision": 1
+          }
+        ]
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "version": 1,
+        "tasks": [
+          {
+            "id": "wait",
+            "status": "queued",
+            "ahead": 1,
+            "completed": 1,
+            "total": 4,
+            "revision": 3
+          }
+        ]
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "version": 1,
+        "tasks": [
+          {
+            "id": "active",
+            "status": "running",
+            "completed": 3,
+            "total": 4,
+            "revision": 1
+          },
+          {
+            "id": "b",
+            "status": "running",
+            "completed": 3,
+            "total": 4,
+            "revision": 1
+          }
+        ]
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "version": 1,
+        "tasks": [
+          {
+            "id": "wait",
+            "status": "queued",
+            "ahead": 2,
+            "completed": 1,
+            "total": 4,
+            "revision": 3
+          },
+          {
+            "id": "active",
+            "status": "running",
+            "completed": 3,
+            "total": 4,
+            "revision": 1
+          }
+        ]
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "version": 1,
+        "tasks": [
+          {
+            "id": "active",
+            "status": "running",
+            "completed": 3,
+            "total": 4,
+            "revision": 1,
+            "ahead": 1
+          }
+        ]
+      }
+    }
+  ]
+}
