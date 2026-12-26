@@ -18,11 +18,11 @@
 | [server/](docs/05-技术架构/postiz.md)                               | 自托管 Postiz 二次开发。Next.js 管理台、NestJS API、Temporal 编排    |
 | [docs/](docs/README.md#日常维护)                                    | 统一维护原稿、开发规范与验收。Windows 快捷方式访问同一目录           |
 | [scripts/](scripts/)                                                | npm 命令委派、跨端检查、组件验证和文档导出                           |
-| [.github/](.github/workflows/) 与 [.vscode/](.vscode/settings.json) | 自动检查和共享工作区设置。本机配置、缓存与验收证据默认隐藏           |
+| [.github/](.github/workflows/) 与 [.vscode/](.vscode/settings.json) | 已停用的工作流与共享工作区设置。本机配置、缓存与验收证据默认隐藏           |
 
 ## 首次开发
 
-以下命令均在仓根运行。仓根与桌面建议使用 **Node.js 24.x（至少 24.18.0）** 和 npm，与 CI 一致。服务端在 Linux x64 使用[仓内工具](scripts/postiz-tools/package.json)提供的 Node.js 22.24.0 和 pnpm 10.6.1，不切换全局环境。
+仓库已禁用 GitHub Actions。检查在本地执行，以下命令均在仓根运行。仓根与桌面建议使用 **Node.js 24.x（至少 24.18.0）** 和 npm。服务端在 Linux x64 使用[仓内工具](scripts/postiz-tools/package.json)提供的 Node.js 22.24.0 和 pnpm 10.6.1，不切换全局环境。
 
 ### Linux x64 或 WSL
 
@@ -39,7 +39,7 @@ npm run check:all
 
 ### Windows 原生工作树
 
-使用独立的完整仓库工作树。契约和文档检查需要两端源码，只需安装桌面依赖。在本机安装 Node.js、MSVC、Rust 和 WebView2。准备 rustfmt 和 Clippy，工具链版本见[桌面工作流](.github/workflows/desktop-qa.yml)。不要从 WSL 复制依赖或 target 缓存。
+使用独立的完整仓库工作树。契约和文档检查需要两端源码，只需安装桌面依赖。在本机安装 Node.js、MSVC、Rust 和 WebView2。准备 rustfmt 和 Clippy，Rust 工具链使用 1.98.1。不要从 WSL 复制依赖或 target 缓存。
 
 ```powershell
 npm.cmd run install:desktop
