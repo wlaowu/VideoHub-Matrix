@@ -22,7 +22,7 @@
         <mxCell id="legend" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="方案 B    ·    职责已确认    /    真实接口待验证">
           <mxGeometry x="994" y="42" width="554" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="meta" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#47617F;spacing=0;" vertex="1" value="PM-20261226-020      /      T02、T05、T09–T11">
+        <mxCell id="meta" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#47617F;spacing=0;" vertex="1" value="PM-20261226-020 / 026      /      T02、T05、T09–T11">
           <mxGeometry x="990" y="83" width="558" height="30" as="geometry" />
         </mxCell>
         <mxCell id="desk-card" parent="base" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#EFF5FF;strokeColor=#B9D0FF;strokeWidth=1.6;html=0;" vertex="1" value="">
@@ -131,15 +131,15 @@
         <mxCell id="step6" parent="flow" edge="1" source="desk" target="api" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=0.7751479289940828;entryX=0.5;entryY=0.7751479289940828;exitPerimeter=0;entryPerimeter=0;strokeColor=#007D70;strokeWidth=2.6;endArrow=block;endFill=1;endSize=10;dashed=0;dashPattern=5 4;html=0;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="msg6" parent="step6" style="rounded=1;absoluteArcSize=1;arcSize=20;fillColor=#EBFAF5;strokeColor=#A1DFCD;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#007D70;spacing=0;" vertex="1" value="06   按原单上报结果">
-          <mxGeometry x="0" y="0" width="232" height="44" as="geometry" relative="1">
-            <mxPoint x="-116.0" y="-22" as="offset" />
+        <mxCell id="msg6" parent="step6" style="rounded=1;absoluteArcSize=1;arcSize=20;fillColor=#EBFAF5;strokeColor=#A1DFCD;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#007D70;spacing=0;" vertex="1" value="06   上报结果，由服务端估算">
+          <mxGeometry x="0" y="0" width="310" height="44" as="geometry" relative="1">
+            <mxPoint x="-155.0" y="-22" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="step7" parent="flow" edge="1" source="api" target="hub" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=0.9112426035502958;entryX=0.5;entryY=0.9112426035502958;exitPerimeter=0;entryPerimeter=0;strokeColor=#AD5308;strokeWidth=2.6;endArrow=block;endFill=1;endSize=10;dashed=1;dashPattern=5 4;html=0;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="msg7" parent="step7" style="rounded=1;absoluteArcSize=1;arcSize=20;fillColor=#FFF6EB;strokeColor=#FED4A6;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="07   核对费用 · 逐笔查询能力待验">
+        <mxCell id="msg7" parent="step7" style="rounded=1;absoluteArcSize=1;arcSize=20;fillColor=#FFF6EB;strokeColor=#FED4A6;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="07   定期核对账单 · 数据来源待验">
           <mxGeometry x="0" y="0" width="407" height="44" as="geometry" relative="1">
             <mxPoint x="-203.5" y="-22" as="offset" />
           </mxGeometry>
@@ -168,7 +168,7 @@
         <mxCell id="lim-title2" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=23;fontStyle=1;fontColor=#007D70;spacing=0;" vertex="1" value="费用保护">
           <mxGeometry x="1089" y="792" width="435" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="lim-desc2" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="结果不明先查原单，禁止换机重发。">
+        <mxCell id="lim-desc2" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="异常保留预算，账差不触发重复采集。">
           <mxGeometry x="1089" y="835" width="449" height="33" as="geometry" />
         </mxCell>
       </root>
