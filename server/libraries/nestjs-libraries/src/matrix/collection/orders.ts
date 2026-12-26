@@ -1,6 +1,6 @@
-import { requireContinuation, confirmedPage } from './pagination';
+import { requireContinuation, confirmedPage, loadCursor, storeCursor } from './pagination';
 import { recoveryLimits } from '../recovery';
-import type { MatrixSourceAttempt, MatrixSourceOrder as Order, Prisma } from '@prisma/client';
+import type { MatrixSourceAttempt, MatrixSourceOrder as Order } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import { type DeviceContext, MatrixDevices } from '../devices';
 import { assigned, policy } from './creators';
@@ -60,7 +60,7 @@ export async function status(tx: Tx, order: Order) {
   if (order.page || order.acceptedExecution) {
     const winner = await confirmedPage(tx, order);
     if (!winner) return { ...base, decision: 'REVIEW' };
-    const { items, hasMore, nextPosition } = order.page as Prisma.JsonObject;
+    const { items, hasMore, nextPosition } = loadCursor(order.page);
     return {
       ...base,
       decision: 'REUSE',
@@ -158,7 +158,7 @@ export class MatrixOrders {
             activeKey: queryKey,
             endpoint,
             params,
-            position,
+            position: storeCursor(position),
             batchId,
             policyVersion,
           },

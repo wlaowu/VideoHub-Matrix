@@ -423,3 +423,131 @@ test('V5 经 HTTP 连读到第 200 页，禁止越过上限', async () => {
     position = nextPosition;
   }
 });
+
+test('App 申请和回执只接受 1 到 256 位十进制游标并保留前导零', async () => {
+  const { a, request } = await setup();
+  const grant = await authorize(a, request);
+  const body = bind(assigned.receipt.request, grant);
+  for (const cursor of ['abc', '1.5', '+01', '１２', '', '1'.repeat(257), 1]) {
+    const position = { cursor };
+    await authorize(a, { ...request, requestId: 'bad-cursor', position }, 400);
+    await receipt(a, { ...body, nextPosition: position }, 400);
+  }
+  const position = { cursor: '0'.repeat(255) + '1' };
+  assert.deepEqual((await receipt(a, { ...body, nextPosition: position })).nextPosition, position);
+  await authorize(a, { ...request, requestId: 'exact-cursor', position });
+});
+
+const v5Receipt = (grant, nextPosition) =>
+  bind(
+    { ...assigned.receipt.request, ...v5.page, receiptId: 'page-' + grant.requestId, nextPosition },
+    grant,
+  );
+
+test('V5 首屏可用空标记，续页原样保存 300 字节 backtrace 并拒绝空标记', async () => {
+  const { a, b } = await setup();
+  const position = { ...v5.request.position, search_id: '', backtrace: '' };
+  const grant = await authorize(a, { ...v5.request, position });
+  const next = { ...v5.page.nextPosition, backtrace: '界'.repeat(100) };
+  for (const key of ['search_id', 'backtrace']) {
+    const empty = { ...next, [key]: '' };
+    await receipt(a, v5Receipt(grant, empty), 400);
+    await authorize(b, { ...v5.request, requestId: 'invalid-empty', position: empty }, 400);
+  }
+  const body = v5Receipt(grant, next);
+  assert.deepEqual((await receipt(a, body)).nextPosition, next);
+  assert.deepEqual((await read(a, grant.requestId)).nextPosition, next);
+  await authorize(b, { ...v5.request, requestId: 'continue', position: next });
+});
+
+test('V5 不透明字段按 UTF-8 字节计限，offset 按十进制原串校验', async () => {
+  const { a } = await setup();
+  const grant = await authorize(a, v5.request);
+  const next = {
+    offset: '0'.repeat(255) + '9',
+    search_id: ' ' + '中'.repeat(341),
+    backtrace: '🚀'.repeat(1023) + '+/= ',
+    page: '2',
+  };
+  for (const invalid of [
+    { offset: '12x' },
+    { offset: '' },
+    { offset: '0'.repeat(257) },
+    { offset: 1 },
+    { search_id: next.search_id + 'a' },
+    { backtrace: next.backtrace + 'b' },
+    { search_id: 1 },
+    { search_id: ['a', 'b'] },
+    { backtrace: '\ud800' },
+    { backtrace: null },
+  ]) {
+    const position = { ...next, ...invalid };
+    await receipt(a, v5Receipt(grant, position), 400);
+    await authorize(a, { ...v5.request, requestId: 'bad-position', position }, 400);
+  }
+  assert.deepEqual((await receipt(a, v5Receipt(grant, next))).nextPosition, next);
+  assert.deepEqual((await read(a, grant.requestId)).nextPosition, next);
+  await authorize(a, { ...v5.request, requestId: 'at-limit', position: next });
+});
+
+test('V5 同 offset 不同游标与回退 offset 可续读，跨工作站按完整三元组防止 A→B→A', async () => {
+  const { a, b, org } = await setup();
+  const first = v5.request.position;
+  const g1 = await authorize(a, v5.request);
+  const second = { ...first, backtrace: 'changed', page: '2' };
+  assert.deepEqual((await receipt(a, v5Receipt(g1, second))).nextPosition, second);
+  const g2 = await authorize(b, { ...v5.request, requestId: 'second', position: second });
+  for (const seen of [first, second]) {
+    const result = await receipt(b, v5Receipt(g2, { ...seen, page: '3' }), 409);
+    assert.equal(result.code, 'CURSOR_REPEATED');
+  }
+  assert.equal((await read(b, 'second')).decision, 'WAIT');
+  assert.equal((await attempt(g2)).reserved, 2000n);
+  assert.equal(await db.matrixSourceReceipt.count({ where: { organizationId: org.id } }), 1);
+  const third = { ...second, search_id: '00002', page: '3' };
+  await receipt(b, v5Receipt(g2, third));
+  const g3 = await authorize(a, { ...v5.request, requestId: 'third', position: third });
+  const fourth = { ...third, offset: '0000', page: '4' };
+  await receipt(a, v5Receipt(g3, fourth));
+  const g4 = await authorize(b, { ...v5.request, requestId: 'fourth', position: fourth });
+  await receipt(b, v5Receipt(g4, { ...first, page: '5' }), 409);
+  const fifth = { ...fourth, offset: '0', page: '5' };
+  await receipt(b, v5Receipt(g4, fifth));
+  assert.deepEqual((await read(b, 'fourth')).nextPosition, fifth);
+  const other = await authorize(a, {
+    ...v5.request,
+    params: { ...v5.request.params, query: 'independent' },
+    requestId: 'other-chain',
+  });
+  assert.deepEqual((await receipt(a, v5Receipt(other, second))).nextPosition, second);
+});
+
+test('V5 不透明字符串中的 U+0000 经 JSONB、摘要、重放和续页原样往返', async () => {
+  const { a } = await setup();
+  const first = { ...v5.request.position, search_id: 'a\0b' };
+  const grant = await authorize(a, { ...v5.request, position: first });
+  const nextPosition = { ...first, backtrace: '\0b\0', page: '2' };
+  const body = v5Receipt(grant, nextPosition);
+  const ack = await receipt(a, body);
+  assert.deepEqual(ack.nextPosition, nextPosition);
+  assert.deepEqual(await receipt(a, body), ack);
+  const canonical = {
+    hasMore: true,
+    items: body.items.map(({ creatorUid, platform, source }) => ({ creatorUid, platform, source })),
+    nextPosition: {
+      backtrace: nextPosition.backtrace,
+      offset: first.offset,
+      page: '2',
+      search_id: first.search_id,
+    },
+  };
+  const pageSha256 = createHash('sha256').update(JSON.stringify(canonical)).digest('hex');
+  assert.deepEqual(await find(a, body.receiptId), { ...ack, pageSha256 });
+  assert.deepEqual((await read(a, grant.requestId)).nextPosition, nextPosition);
+  const second = await authorize(a, {
+    ...v5.request,
+    requestId: 'page-two',
+    position: nextPosition,
+  });
+  await receipt(a, v5Receipt(second, { ...first, page: '3' }), 409);
+});

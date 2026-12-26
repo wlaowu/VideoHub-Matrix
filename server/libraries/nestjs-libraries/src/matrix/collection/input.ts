@@ -52,18 +52,28 @@ export function source(value: unknown) {
   check(['IMPORT', 'SEARCH', 'SIMILAR', 'HOT'].includes(label));
   return label;
 }
+// Preserve opaque cursor bytes without trimming. Lone surrogates are not valid UTF-8.
+function opaque(value: unknown, maxBytes: number, first: boolean) {
+  check(
+    typeof value === 'string' &&
+      (first || value.length > 0) &&
+      Buffer.byteLength(value, 'utf8') <= maxBytes &&
+      !/[\uD800-\uDFFF]/u.test(value),
+  );
+  return value;
+}
 export function position(value: unknown) {
   fields(value, ['cursor', 'offset', 'search_id', 'backtrace', 'page']);
   if ('cursor' in value) {
     check(Object.keys(value).length === 1);
-    return { cursor: text(value.cursor) };
+    return { cursor: digits(value.cursor) };
   }
   const page = digits(value.page);
   check(/^[1-9][0-9]{0,2}$/.test(page) && Number(page) <= 200);
   return {
     offset: digits(value.offset),
-    search_id: text(value.search_id),
-    backtrace: text(value.backtrace),
+    search_id: opaque(value.search_id, 1024, page === '1'),
+    backtrace: opaque(value.backtrace, 4096, page === '1'),
     page,
   };
 }

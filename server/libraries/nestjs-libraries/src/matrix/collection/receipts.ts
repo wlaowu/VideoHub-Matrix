@@ -1,4 +1,4 @@
-import { validateNext } from './pagination';
+import { validateNext, loadCursor, storeCursor } from './pagination';
 import { providerFault } from './alerts';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -34,7 +34,7 @@ export class MatrixReceipts {
       if (!row) fail(404, 'NOT_FOUND');
       if (row.attempt.workstationId !== actor.workstationId) fail(403, 'STATION_DENIED');
       return {
-        ...(row.confirmation as Prisma.JsonObject),
+        ...loadCursor(row.confirmation),
         ...(row.pageHash ? { pageSha256: row.pageHash } : {}),
       };
     });
@@ -53,7 +53,7 @@ export class MatrixReceipts {
         if (saved.attempt.workstationId !== workstationId) fail(403, 'STATION_DENIED');
         if (saved.inputHash !== inputHash)
           return conflict(tx, organizationId, receiptId, 'RECEIPT_CONFLICT', inputHash);
-        return saved.confirmation as Prisma.JsonObject;
+        return loadCursor(saved.confirmation);
       }
       const order = await tx.matrixSourceOrder.findFirst({
         where: { organizationId, id: orderId },
@@ -123,7 +123,7 @@ export class MatrixReceipts {
           if (active) {
             const accepted = await tx.matrixSourceOrder.updateMany({
               where: { organizationId, id: orderId, acceptedExecution: null },
-              data: { page, pageHash, acceptedExecution: executionId },
+              data: { page: storeCursor(page), pageHash, acceptedExecution: executionId },
             });
             if (accepted.count !== 1) fail(409, 'RECEIPT_CONFLICT');
             if (order.endpoint === discovery) {
@@ -165,8 +165,8 @@ export class MatrixReceipts {
           executionId,
           inputHash,
           pageHash,
-          evidence: body as Prisma.InputJsonObject,
-          confirmation,
+          evidence: storeCursor(body as Prisma.InputJsonObject),
+          confirmation: storeCursor(confirmation),
         },
       });
       return confirmation;
