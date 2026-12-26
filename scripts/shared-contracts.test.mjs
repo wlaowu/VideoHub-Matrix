@@ -149,3 +149,42 @@ test('A4 · shared station, assignment, discovery and recovery examples form con
     );
   }
 });
+
+test('A4 · both adapters share failure receipts, terminal pages, charged ACKs and V5 positions', () => {
+  const { assigned, edge, recovery } = JSON.parse(
+    readFileSync(
+      new URL('../desktop/contracts/fixtures/collection-v1.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  assert.ok(edge, 'A4 boundary samples required');
+  const { timeout, terminal, v5, charged, rateLimited, missing, invalid } = edge;
+  assert.equal(timeout.request.error, 'READ_TIMEOUT');
+  assert.equal(timeout.request.executionId, recovery.request.previousExecutionId);
+  assert.equal(timeout.response.billing, 'REVIEW');
+  assert.equal(timeout.response.result, 'ACK');
+  assert.equal(rateLimited.request.error, '429');
+  assert.ok(Number.isFinite(Date.parse(rateLimited.request.retryAt)));
+  for (const entry of [timeout, rateLimited, terminal]) {
+    assert.equal(entry.status, 200);
+    for (const k of ['receiptId', 'orderId', 'executionId'])
+      assert.equal(entry.request[k], entry.response[k]);
+    assert.equal('errorCode' in entry.request, false);
+  }
+  assert.equal(terminal.request.hasMore, false);
+  assert.equal(terminal.request.nextPosition, null);
+  assert.equal(terminal.response.nextPosition, null);
+  assert.equal(charged.billing, 'CHARGED');
+  assert.equal(charged.receiptId, assigned.receipt.request.receiptId);
+  assert.equal(missing.status, 404);
+  assert.equal(missing.response.code, 'NOT_FOUND');
+  const before = v5.request.position,
+    after = v5.page.nextPosition;
+  assert.equal(before.page, '1');
+  assert.equal(after.page, '2');
+  for (const k of ['offset', 'search_id', 'backtrace']) assert.equal(typeof before[k], 'string');
+  assert.equal(typeof invalid.numericPosition.page, 'number');
+  assert.equal(invalid.legacyTimeout.errorCode, 'READ_TIMEOUT');
+  assert.notEqual(invalid.terminalPosition.nextPosition, null);
+  assert.equal(invalid.terminalPosition.hasMore, false);
+});

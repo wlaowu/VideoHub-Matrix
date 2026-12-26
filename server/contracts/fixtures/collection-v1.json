@@ -406,5 +406,171 @@
       "recoveryNumber": 1
     },
     "noSend": ["WAIT", "REUSE", "REVIEW", "PAUSED", "RECOVERY_ELIGIBLE", "UNKNOWN"]
+  },
+  "edge": {
+    "timeout": {
+      "path": "collection/receipts",
+      "status": 200,
+      "request": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-timeout",
+        "requestId": "req-a",
+        "outcome": "UNKNOWN",
+        "error": "READ_TIMEOUT"
+      },
+      "response": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-timeout",
+        "result": "ACK",
+        "billing": "REVIEW"
+      }
+    },
+    "rateLimited": {
+      "path": "collection/receipts",
+      "status": 200,
+      "request": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-rate",
+        "requestId": "req-a",
+        "outcome": "UNKNOWN",
+        "error": "429",
+        "scope": "endpoint",
+        "retryAt": "2026-12-31T15:51:00.000Z"
+      },
+      "response": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-rate",
+        "result": "ACK",
+        "billing": "REVIEW"
+      }
+    },
+    "terminal": {
+      "path": "collection/receipts",
+      "request": {
+        "version": 1,
+        "requestId": "req-a",
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-end",
+        "outcome": "PAGE",
+        "providerRequestId": "mock-001",
+        "items": [
+          {
+            "workId": "00123456789012345678"
+          }
+        ],
+        "nextPosition": null,
+        "hasMore": false
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-end",
+        "result": "ACK",
+        "billing": "ESTIMATED",
+        "estimatedUsdMicros": "1800",
+        "nextPosition": null
+      }
+    },
+    "charged": {
+      "version": 1,
+      "orderId": "order-1",
+      "executionId": "exec-1",
+      "receiptId": "receipt-1",
+      "result": "ACK",
+      "billing": "CHARGED",
+      "estimatedUsdMicros": "1800",
+      "nextPosition": {
+        "cursor": "00030"
+      }
+    },
+    "missing": {
+      "status": 404,
+      "response": {
+        "version": 1,
+        "code": "NOT_FOUND"
+      }
+    },
+    "v5": {
+      "request": {
+        "version": 1,
+        "requestId": "req-discover-a",
+        "scope": "discovery",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.discovery.page",
+        "params": {
+          "platform": "douyin",
+          "query": "样例"
+        },
+        "position": {
+          "offset": "0001",
+          "search_id": "001122",
+          "backtrace": "opaque+001/=",
+          "page": "1"
+        }
+      },
+      "page": {
+        "items": [
+          {
+            "platform": "douyin",
+            "creatorUid": "00042",
+            "source": "SEARCH"
+          }
+        ],
+        "hasMore": true,
+        "nextPosition": {
+          "offset": "0011",
+          "search_id": "001122",
+          "backtrace": "opaque+001/=",
+          "page": "2"
+        }
+      }
+    },
+    "invalid": {
+      "numericPosition": {
+        "offset": "0001",
+        "search_id": "001122",
+        "backtrace": "opaque+001/=",
+        "page": 1
+      },
+      "legacyTimeout": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-timeout",
+        "requestId": "req-a",
+        "outcome": "UNKNOWN",
+        "errorCode": "READ_TIMEOUT"
+      },
+      "terminalPosition": {
+        "version": 1,
+        "requestId": "req-a",
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-end",
+        "outcome": "PAGE",
+        "providerRequestId": "mock-001",
+        "items": [
+          {
+            "workId": "00123456789012345678"
+          }
+        ],
+        "nextPosition": {
+          "cursor": "00030"
+        },
+        "hasMore": false
+      }
+    }
   }
 }
