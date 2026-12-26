@@ -1,0 +1,134 @@
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Redis } from 'ioredis';
+import type { MatrixSourceAccount as Account } from '@prisma/client';
+import { recoveryDay } from '../recovery';
+import { getApiConfig } from '../config';
+import { fail, type Tx } from './input';
+
+export async function lockAccount(tx: Tx, id: string) {
+  await tx.$queryRaw`SELECT id FROM "MatrixSourceAccount" WHERE id=${id} FOR UPDATE`;
+  return tx.matrixSourceAccount.findUniqueOrThrow({ where: { id } });
+}
+
+// Rate admission is provisional and outside the database transaction. A lost
+// permit can only slow new work. PostgreSQL rechecks committed attempts too.
+const buckets = `
+local now = redis.call('TIME')
+local window = now[1]
+for i=1,2 do
+  if tonumber(redis.call('GET', KEYS[i]..window) or 0) >= tonumber(ARGV[i]) then return 0 end
+end
+for i=1,2 do
+  redis.call('INCR', KEYS[i]..window)
+  redis.call('EXPIRE', KEYS[i]..window,2)
+end
+return 1`;
+export type Ticket = { accountId: string; endpoint: string; status: number; issued: number };
+@Injectable()
+export class SourceLimits implements OnModuleDestroy {
+  private redis?: Redis;
+  async take(account: Account, endpoint: string): Promise<Ticket> {
+    const prefix = 'matrix:collection:{' + account.id + '}:';
+    const ticket = { accountId: account.id, endpoint, status: 503, issued: Date.now() };
+    try {
+      if (!this.redis || this.redis.status === 'end') {
+        this.redis = new Redis(getApiConfig().redisUrl, {
+          lazyConnect: true,
+          maxRetriesPerRequest: 0,
+          retryStrategy: () => null,
+          connectTimeout: 800,
+          commandTimeout: 900,
+        });
+        this.redis.on('error', () => {
+          /* No connection details in logs. */
+        });
+      }
+      const ok = await this.redis.eval(
+        buckets,
+        2,
+        prefix,
+        prefix + endpoint + ':',
+        account.accountRate,
+        account.endpointRate,
+      );
+      ticket.status = ok === 1 ? 200 : 429;
+    } catch {
+      ticket.status = 503;
+    }
+    return ticket;
+  }
+  onModuleDestroy() {
+    this.redis?.disconnect();
+  }
+}
+
+export async function budget(tx: Tx, a: Account, endpoint: string) {
+  const now = new Date();
+  const budgetDate = recoveryDay(now),
+    budgetMonth = budgetDate.slice(0, 7);
+  if (
+    a.paused ||
+    !a.keyVersion ||
+    !a.upper ||
+    a.upper < BigInt(0) ||
+    a.price === null ||
+    a.price < BigInt(0) ||
+    a.price > a.upper
+  )
+    return 'POLICY';
+  const hold = await tx.matrixSourceAlert.findFirst({
+    where: {
+      accountId: a.id,
+      scope: { in: ['account', endpoint] },
+      blocking: true,
+      resolvedAt: null,
+      OR: [{ until: null }, { until: { gt: now } }],
+    },
+  });
+  if (hold?.reason === '429') fail(429, 'RATE_LIMITED');
+  if (hold) return hold.reason;
+  if (a.balance === null || a.balance < a.upper) return 'BALANCE';
+  const sum = async (
+    where: { budgetDate: string } | { budgetMonth: string } | { createdAt: { gte: Date } },
+  ) =>
+    (
+      await tx.matrixSourceAttempt.aggregate({
+        where: { accountId: a.id, ...where },
+        _sum: { occupied: true },
+      })
+    )._sum.occupied ?? BigInt(0);
+  // A provider balance is a snapshot, not a reusable allowance for every worker.
+  const sinceCheck = await sum({ createdAt: { gte: a.lastSuccess ?? new Date(0) } });
+  if (sinceCheck + a.upper > a.balance) return 'BALANCE';
+  if (a.daily !== null && (await sum({ budgetDate })) + a.upper > a.daily) return 'DAILY';
+  if (a.monthly !== null && (await sum({ budgetMonth })) + a.upper > a.monthly) return 'MONTHLY';
+  return { budgetDate, budgetMonth, now };
+}
+
+export async function admission(tx: Tx, a: Account, endpoint: string, ticket: Ticket) {
+  if (ticket.accountId !== a.id || ticket.endpoint !== endpoint) fail(409, 'POLICY_CHANGED');
+  const funds = await budget(tx, a, endpoint);
+  if (typeof funds === 'string') return funds;
+  const { now, budgetDate, budgetMonth } = funds;
+  if (ticket.status === 503 || Date.now() - ticket.issued > 1500) fail(503, 'LIMIT_UNAVAILABLE');
+  if (ticket.status === 429) fail(429, 'RATE_LIMITED');
+  const recent = { accountId: a.id, createdAt: { gt: new Date(now.getTime() - 1000) } };
+  if (
+    (await tx.matrixSourceAttempt.count({ where: recent })) >= a.accountRate ||
+    (await tx.matrixSourceAttempt.count({
+      where: { ...recent, request: { order: { endpoint } } },
+    })) >= a.endpointRate
+  )
+    fail(429, 'RATE_LIMITED');
+  return {
+    budgetDate,
+    budgetMonth,
+    accountId: a.id,
+    keyVersion: a.keyVersion,
+    upper: a.upper,
+    price: a.price,
+    reserved: a.upper,
+    occupied: a.upper,
+    createdAt: now,
+  };
+}
