@@ -165,6 +165,24 @@ impl Lab {
             .unwrap();
         serde_json::from_str(&s).unwrap()
     }
+    // A completed socket write does not imply a committed SQLite ACK.
+    async fn wait_reported(&self, execution: &str) {
+        timeout(Duration::from_secs(2), async {
+            while !self
+                .db()
+                .query_row(
+                    "SELECT reported FROM executions WHERE id=?",
+                    [execution],
+                    |row| row.get::<_, bool>(0),
+                )
+                .unwrap()
+            {
+                sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("receipt confirmation did not commit");
+    }
     async fn no_packet(&self) {
         assert!(
             timeout(Duration::from_millis(180), self.provider.accept())

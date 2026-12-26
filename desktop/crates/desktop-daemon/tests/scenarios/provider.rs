@@ -12,19 +12,8 @@ async fn read_timeout_rechecks_deadline_and_consumes_exactly_one_new_execution()
     let mut ack = sample["response"].clone();
     ack["receiptId"] = report.body["receiptId"].clone();
     report.reply(200, &ack).await;
-    timeout(Duration::from_secs(2), async {
-        while !lab
-            .db()
-            .query_row("SELECT reported FROM executions", [], |row| {
-                row.get::<_, bool>(0)
-            })
-            .unwrap()
-        {
-            sleep(Duration::from_millis(10)).await
-        }
-    })
-    .await
-    .unwrap();
+    lab.wait_reported(ack["executionId"].as_str().unwrap())
+        .await;
     drop(slow);
     drop(worker);
     assert_eq!(lab.position(), json!({"cursor":"0"}));
@@ -133,22 +122,54 @@ async fn upstream_faults_are_not_followed_or_retried() {
 
 #[tokio::test]
 async fn account_backoff_blocks_a_different_page_after_restart() {
+    restart_after_throttle(true).await;
+}
+
+#[tokio::test]
+async fn throttle_ack_interrupted_before_sqlite_commit_rechecks_receipt_first() {
+    restart_after_throttle(false).await;
+}
+
+async fn restart_after_throttle(committed: bool) {
     let mut lab = Lab::new("discovery").await;
     let worker = lab.launch().await;
     let w = lab.send().await;
     w.reply(429, &json!({})).await;
     let receipt = lab.next().await;
     let ack = json!({"version":1,"orderId":"order-d","executionId":"exec-d","receiptId":receipt.body["receiptId"],"result":"ACK","billing":"REVIEW"});
-    receipt.reply(200, &ack).await;
-    lab.no_packet().await;
-    drop(worker);
+    if committed {
+        receipt.reply(200, &ack).await;
+        lab.wait_reported("exec-d").await;
+        lab.no_packet().await;
+        drop(worker);
+    } else {
+        // Force the interruption between HTTP acknowledgement and SQLite commit.
+        let blocker = rusqlite::Connection::open(lab.path.join("collection.sqlite3")).unwrap();
+        blocker.execute_batch("BEGIN IMMEDIATE").unwrap();
+        receipt.reply(200, &ack).await;
+        lab.no_packet().await;
+        drop(worker);
+        blocker.execute_batch("ROLLBACK").unwrap();
+    }
     lab.config["nowMs"] = json!(59999);
     let mut other = lab.config["requests"][0].clone();
     other["position"]["cursor"] = json!("123");
     other["requestId"] = json!("another-query");
     other["params"]["query"] = json!("独立查询");
     lab.config["requests"] = json!([other]);
-    let _worker = lab.launch().await;
+    let worker = lab.launch().await;
+    let _worker = if !committed {
+        let receipt_id = ack["receiptId"].as_str().unwrap();
+        let lookup = lab.next().await;
+        lookup.check("GET", &format!("collection/receipts/{receipt_id}"));
+        lookup.reply(200, &ack).await;
+        lab.wait_reported("exec-d").await;
+        lab.no_packet().await;
+        drop(worker);
+        lab.launch().await
+    } else {
+        worker
+    };
     let query = lab.next().await;
     query.check("GET", "collection/requests/req-discover-a");
     query

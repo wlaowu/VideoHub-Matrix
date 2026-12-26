@@ -141,6 +141,8 @@ async fn exact_fixture_receipts_and_acks_cross_the_daemon_unchanged() {
         if request["outcome"] == "PAGE" {
             lab.committed(&request["nextPosition"]).await;
         } else {
+            lab.wait_reported(request["executionId"].as_str().unwrap())
+                .await;
             lab.no_packet().await;
             assert_eq!(lab.position(), json!({"cursor":"0"}));
             assert!(
