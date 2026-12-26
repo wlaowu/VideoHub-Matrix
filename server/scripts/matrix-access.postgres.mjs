@@ -601,6 +601,8 @@ try {
   if (process.argv.includes('--scenarios')) {
     const { verifyScenarios } = await import('../../scripts/quality/scenarios.mjs');
     await verifyScenarios(db, devices);
+    const { verifyRecovery } = await import('./matrix-recovery.postgres.mjs');
+    await verifyRecovery(app, db, devices, org, other);
   }
   if (process.argv.includes('--browser')) {
     const { verifyWeb } = await import('./matrix-access.browser.mjs');

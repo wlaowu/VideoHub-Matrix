@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "recovery": {
+    "limits": {
+      "waitMs": 300000,
+      "maxAdditionalAttempts": 1,
+      "maxOrderExtraUsdMicros": 10000,
+      "maxAccountDailyExtraUsdMicros": 1000000
+    },
+    "request": {
+      "version": 1,
+      "requestId": "req-recover",
+      "orderId": "order-1",
+      "previousExecutionId": "exec-1",
+      "reason": "READ_TIMEOUT"
+    },
+    "grant": {
+      "version": 1,
+      "requestId": "req-recover",
+      "orderId": "order-1",
+      "previousExecutionId": "exec-1",
+      "decision": "GRANTED",
+      "executionId": "exec-2",
+      "keyVersion": "k1",
+      "reservedUsdMicros": "2000",
+      "recoveryNumber": 1
+    },
+    "noSend": ["WAIT", "REUSE", "REVIEW", "PAUSED", "RECOVERY_ELIGIBLE", "UNKNOWN"]
+  }
+}

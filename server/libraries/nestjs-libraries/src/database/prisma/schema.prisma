@@ -49,6 +49,7 @@ model Organization {
   oauthApp            OAuthApp[]
   oauthAuthorizations OAuthAuthorization[]
   workstations        MatrixWorkstation[]
+  tikHubRecoveries    MatrixTikHubRecovery[]
 
   @@index([apiKey])
   @@index([streakSince])
@@ -2029,4 +2030,34 @@ model MatrixAssignment {
   releasedAt     DateTime?
 
   @@unique([organizationId, platform, creatorUid])
+}
+
+// Additional TikHub reads only. Never replace the original execution or its reservation.
+model MatrixTikHubRecovery {
+  organizationId      String
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  orderId             String
+  previousExecutionId String
+  executionId         String       @unique
+  requestId           String
+  workstationId       String
+  accountId           String
+  budgetDate          String
+  upperUsdMicros      Int
+  timedOutAt          DateTime
+  grantedAt           DateTime
+
+  @@id([organizationId, orderId])
+  @@unique([organizationId, previousExecutionId])
+  @@unique([organizationId, workstationId, requestId])
+  @@index([accountId, budgetDate])
+}
+
+// Shared across workstations, matrices and credential rotations for one billing account.
+model MatrixTikHubRecoveryDay {
+  accountId     String
+  budgetDate    String
+  usedUsdMicros Int
+
+  @@id([accountId, budgetDate])
 }

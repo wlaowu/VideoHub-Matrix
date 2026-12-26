@@ -92,4 +92,4 @@
 
 ## 5. 交付检查
 
-同一分支同步生产者、消费者、样例与文档。`npm run check:contracts` 对[九组共享夹具](../../../scripts/check-shared-contracts.mjs)检查路径、普通文件、UTF-8 JSON 和字节一致性。它不会按业务字段验证样例，也不覆盖所有新接口。新增协议必须补双端解析、旧新版本交叉、错误响应、重放与越权测试。涉及模型和配置时加 `npm run check:data`。记录哪些调用使用了模拟服务。
+同一分支同步生产者、消费者、样例与文档。`npm run check:contracts` 对[十组共享夹具](../../../scripts/check-shared-contracts.mjs)检查路径、普通文件、UTF-8 JSON 和字节一致性。它不会按业务字段验证样例，也不覆盖所有新接口。新增协议必须补双端解析、旧新版本交叉、错误响应、重放与越权测试。涉及模型和配置时加 `npm run check:data`。记录哪些调用使用了模拟服务。

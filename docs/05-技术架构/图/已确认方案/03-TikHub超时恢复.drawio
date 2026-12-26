@@ -19,10 +19,10 @@
         <mxCell id="title" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=43;fontStyle=1;fontColor=#102742;spacing=0;" vertex="1" value="TikHub 只读查询超时恢复">
           <mxGeometry x="74" y="60" width="1200" height="62" as="geometry" />
         </mxCell>
-        <mxCell id="legend" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="恢复方案 B    ·    已确认    /    上限参数待定">
+        <mxCell id="legend" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="方案 B    /    等待 5 分钟    /    每单最多补发 1 次">
           <mxGeometry x="994" y="42" width="554" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="meta" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#47617F;spacing=0;" vertex="1" value="PM-20261226-027      /      T09–T11">
+        <mxCell id="meta" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#47617F;spacing=0;" vertex="1" value="PM-20261226-028      /      T09–T11">
           <mxGeometry x="990" y="83" width="558" height="30" as="geometry" />
         </mxCell>
         <mxCell id="start" parent="base" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#EFF5FF;strokeColor=#ABC7FF;strokeWidth=1.6;html=0;" vertex="1" value="">
@@ -70,7 +70,7 @@
         <mxCell id="limittitle" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#7043B4;spacing=0;" vertex="1" value="03   服务端复核资格">
           <mxGeometry x="638" y="435" width="340" height="42" as="geometry" />
         </mxCell>
-        <mxCell id="limitsub" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="核验归属、限速、日月预算及补发上限">
+        <mxCell id="limitsub" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="核验归属、限速、日月预算及价格上界">
           <mxGeometry x="586" y="487" width="385" height="36" as="geometry" />
         </mxCell>
         <mxCell id="hold" parent="base" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#FFF6EB;strokeColor=#F3C893;strokeWidth=1.6;html=0;" vertex="1" value="">
@@ -106,7 +106,7 @@
         <mxCell id="sendtitle" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#2158CF;spacing=0;" vertex="1" value="04   原单内补发">
           <mxGeometry x="638" y="662" width="340" height="42" as="geometry" />
         </mxCell>
-        <mxCell id="sendsub" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="另留预算，取得新许可后直连同一接口">
+        <mxCell id="sendsub" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="额外预留每单 ≤ $0.01、账号每天 ≤ $1">
           <mxGeometry x="586" y="714" width="385" height="36" as="geometry" />
         </mxCell>
         <mxCell id="done" parent="base" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#EBFAF5;strokeColor=#A1DFCD;strokeWidth=1.6;html=0;" vertex="1" value="">
@@ -175,7 +175,7 @@
         <mxCell id="endtag" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#9CD8FF;spacing=0;" vertex="1" value="适用边界">
           <mxGeometry x="73" y="837" width="128" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="endtext" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=0;fontColor=#FFFFFF;spacing=0;" vertex="1" value="仅适用于 TikHub 只读采集。禁止 SDK 自动重试、换接口绕过限制，或把补发许可用于 AI、上传与发布。">
+        <mxCell id="endtext" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=0;fontColor=#FFFFFF;spacing=0;" vertex="1" value="仅限 TikHub 只读采集。凭新许可直连同一接口。禁止 SDK 自动重试、换接口绕过限制，或把补发许可用于 AI、上传与发布。">
           <mxGeometry x="213" y="837" width="1290" height="44" as="geometry" />
         </mxCell>
       </root>

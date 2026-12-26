@@ -1,3 +1,4 @@
+pub mod collection_recovery;
 pub mod diagnostic_events;
 pub mod reconnect;
 pub mod secure;

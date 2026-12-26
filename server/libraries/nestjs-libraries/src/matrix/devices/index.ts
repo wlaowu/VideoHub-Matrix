@@ -220,6 +220,31 @@ export class MatrixDevices {
     }
   }
 
+  // Discovery has no assignment yet. The caller must still verify discovery scope and budget.
+  withStation<T>(session: StationSession, write: (tx: Tx) => Promise<T>) {
+    return this.db.$transaction(async (tx) => {
+      if (
+        !validId(session?.organizationId) ||
+        !validId(session.workstationId) ||
+        !validId(session.sessionId)
+      )
+        throw new ForbiddenException();
+      await lockOrganization(tx, session.organizationId);
+      const station = await tx.matrixWorkstation.findFirst({
+        where: {
+          organizationId: session.organizationId,
+          id: session.workstationId,
+          sessionId: session.sessionId,
+          revokedAt: null,
+          disabledAt: null,
+        },
+        select: { id: true },
+      });
+      if (!station) throw new ForbiddenException();
+      return write(tx);
+    });
+  }
+
   // A protected database write executes under the same lock as the permission check.
   // Never perform external I/O inside this callback.
   withAssignment<T>(

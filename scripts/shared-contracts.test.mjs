@@ -24,6 +24,7 @@ const names = [
   'source-cleanup-v3',
   'workstation-v1',
   'powertokens-v1',
+  'collection-v1',
 ];
 
 function sandbox(t) {

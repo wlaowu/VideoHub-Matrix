@@ -10,7 +10,7 @@
 - `apps/frontend` 是 Next.js 管理台，`apps/backend` 是 NestJS API，`apps/orchestrator` 执行 Temporal 工作流与活动。共用领域规则和存储逻辑优先放入现有 `libraries/` 模块。复用上游功能前按六阶段方案核对权限、触发时间和完成条件。
 - 从 [API 装配](apps/backend/src/matrix/api.module.ts)和[编排装配](apps/orchestrator/src/app.module.ts)核实实际注册的能力，按[验收记录](../docs/07-开发任务/tasks.md)区分在研和已验证范围。新增能力显式登记，按[现有模块边界](../docs/05-技术架构/postiz.md)使用公开入口，不恢复上游整套业务路由、全局数据库模块或旧队列。
 - 数据模型以 [Prisma 定义](libraries/nestjs-libraries/src/database/prisma/schema.prisma)为入口。[历史 SQL 和快照](src/db/migrations/)保留原始字节，禁止加载或迁移到 Postiz。开发与验证使用隔离的 PostgreSQL、Redis、Temporal，不复用旧项目数据或密钥。安装、构建和默认检查不得自动写库、迁移、签名或发布。
-- 客户端契约与九组物化夹具由两端共同维护。按[通信规范](../docs/06-开发规范/通用开发规范/API与通信规范.md)另验身份、权限、错误响应和重放。改动[数据库](../docs/06-开发规范/通用开发规范/数据库开发规范.md)或[配置与依赖](../docs/06-开发规范/通用开发规范/配置与依赖规范.md)时运行 `npm run check:data`，已纳入 `test:server`。数据库约束、迁移和运行环境另验。
+- 客户端契约与十组物化夹具由两端共同维护。按[通信规范](../docs/06-开发规范/通用开发规范/API与通信规范.md)另验身份、权限、错误响应和重放。改动[数据库](../docs/06-开发规范/通用开发规范/数据库开发规范.md)或[配置与依赖](../docs/06-开发规范/通用开发规范/配置与依赖规范.md)时运行 `npm run check:data`，已纳入 `test:server`。数据库约束、迁移和运行环境另验。
 
 ## Matrix 接入约束
 

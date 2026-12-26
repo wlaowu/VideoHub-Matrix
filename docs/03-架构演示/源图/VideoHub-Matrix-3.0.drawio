@@ -5765,7 +5765,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </object>
-        <object id="delivery-contract" label="" title="九组共享夹具" detail="记录源码版本、锁文件、依赖与构建环境。九组共享夹具逐字节比较。工程检查通过后仍需对业务契约验证成功与失败分支。" phase="1" tone="#225FD1">
+        <object id="delivery-contract" label="" title="十组共享夹具" detail="记录源码版本、锁文件、依赖与构建环境。十组共享夹具逐字节比较。工程检查通过后仍需对业务契约验证成功与失败分支。" phase="1" tone="#225FD1">
           <mxCell parent="delivery-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="68" y="835" width="1784" height="89" as="geometry" />
           </mxCell>

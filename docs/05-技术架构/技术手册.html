@@ -679,8 +679,8 @@
 <tr>
 <td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.svg">03 · TikHub 超时恢复</a></td>
 <td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.drawio">draw.io</a></td>
-<td>2026-12-26 · PM-20261226-027 · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#tikhub-%E5%BC%82%E5%B8%B8%E6%81%A2%E5%A4%8D%E6%96%B9%E6%A1%88-b">异常恢复方案 B</a></td>
-<td>T09–T11 · 次数、费用、双回执与恢复待验</td>
+<td>2026-12-26 · PM-20261226-028 · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#tikhub-%E5%BC%82%E5%B8%B8%E6%81%A2%E5%A4%8D%E6%96%B9%E6%A1%88-b">异常恢复方案 B</a></td>
+<td>T09–T11 · 补发上限已隔离验证，双回执与完整恢复待验</td>
 </tr>
 </tbody></table></div>
 <p><a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E9%9C%80%E6%B1%82%E5%A4%8D%E6%A0%B8%E4%B8%8E%E5%8F%98%E6%9B%B4%E8%A7%84%E8%8C%83.md#%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%9E%B6%E6%9E%84%E5%9B%BE%E5%BD%92%E6%A1%A3">图稿归档规则</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">阶段与源码验收对照</a></p>
@@ -1379,7 +1379,7 @@
 </tr>
 <tr>
 <td><a href="../../desktop/contracts/">desktop/contracts</a> 和 <a href="../../server/contracts/fixtures/">server/contracts/fixtures</a></td>
-<td>跨端样例随各端打包。修改接口时同步验证调用方、提供方、失败响应与兼容性。九组共享夹具检查路径、UTF-8 JSON 和字节一致性。</td>
+<td>跨端样例随各端打包。修改接口时同步验证调用方、提供方、失败响应与兼容性。十组共享夹具检查路径、UTF-8 JSON 和字节一致性。</td>
 </tr>
 <tr>
 <td><a href="../../scripts/">scripts</a> 和 <a href="../../.github/workflows/">.github/workflows</a></td>
@@ -1756,7 +1756,7 @@ Pi 智能体（后续接入）───────────────┘
 </tbody></table></div>
 <p><strong>采集与费用管理。</strong> <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-reuse.md">A 批次第 02 轮底座专项审计</a>逐项追踪公共 API、MCP、Webhook、第三方服务、额度、限流和工作流。工作站接入沿用 Matrix 组织、设备与存储模块。普通 Postiz 组织 Key 无法证明设备身份。上游按调用异常退额会提前释放待核对预算。两者不能直接用于采集授权和扣费。</p>
 <h2 id="server-4">采集模块接入方案</h2>
-<p>PM-20261226-022 · A 批次第 02 轮建议。基于 <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-reuse.md">PM-021 的固定版本与实测反例</a>。以下是待实施位置，现有管理会话与设备服务并未提供采集 HTTP 接口。</p>
+<p>PM-20261226-022 · A 批次第 02 轮建议。基于 <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-reuse.md">PM-021 的固定版本与实测反例</a>。PM-20261226-028 已在 Matrix API 模块注册<a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">只读补发服务</a>，复用工作站事务和归属校验。补发记录和账号日额度已用临时 PostgreSQL 验证。以下接入仍须实现原单适配器与采集 HTTP 接口。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -1836,7 +1836,7 @@ Pi 智能体（后续接入）───────────────┘
 <p>按<a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">本地联调说明</a>核对 PostgreSQL、Redis、Temporal、服务地址、数据库初始化和健康检查。验证范围见<a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E6%9C%8D%E5%8A%A1%E7%AB%AF/verification.md">服务端验证</a>。</p>
 <h2 id="server-9">后续开发边界</h2>
 <ul>
-<li>从 <a href="../../server/apps/frontend/">Web 入口</a>、<a href="../../server/apps/backend/">API</a>、<a href="../../server/apps/orchestrator/">任务编排</a> 进入对应应用。桌面 <a href="../../server/contracts/fixtures/">九组契约夹具</a> 单独保留，字节一致只验证样例，桌面账号接口仍需实现与联调。</li>
+<li>从 <a href="../../server/apps/frontend/">Web 入口</a>、<a href="../../server/apps/backend/">API</a>、<a href="../../server/apps/orchestrator/">任务编排</a> 进入对应应用。桌面 <a href="../../server/contracts/fixtures/">十组契约夹具</a> 单独保留，字节一致只验证样例，桌面账号接口仍需实现与联调。</li>
 <li>沿用六阶段业务方案。真实 Google 频道授权、共享片库、排期规则、R2 和 Workers 发布与回执核验属于后续改造。当前接入验证不使用真实频道、付费服务或生产配置。</li>
 </ul>
 </article>
@@ -1934,7 +1934,7 @@ Pi 智能体（后续接入）───────────────┘
 </tbody></table></div>
 <p>先用脱敏的真实分布做查询计划检查，在隔离库看扫描行数、排序、写放大、锁等待和延迟分位。标题模糊查询确有瓶颈时评估 pg_trgm 和 GIN，先测中文短词、简繁及召回。只有关系索引无法满足明确需求时再比较专用搜索引擎。搜索副本永远不承担归属校验或许可扣减。</p>
 <h2 id="data-3">跨端操作与幂等</h2>
-<p><a href="#desktop">本机模拟 IPC</a>的后台请求为版本 2，任务快照为版本 1。桌面账号预留路径为 /api/account/v1/，当前 Postiz 未接入。以下为业务语义和最小证据，实际 HTTP 路由与字段尚未定稿。<a href="../../scripts/check-shared-contracts.mjs">九组共享夹具</a>核对路径、UTF-8 JSON 和字节一致性。新增协议按<a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E9%80%9A%E7%94%A8%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/API%E4%B8%8E%E9%80%9A%E4%BF%A1%E8%A7%84%E8%8C%83.md">通信规范</a>补双端正反例与兼容性验证。</p>
+<p><a href="#desktop">本机模拟 IPC</a>的后台请求为版本 2，任务快照为版本 1。桌面账号预留路径为 /api/account/v1/，当前 Postiz 未接入。以下为业务语义和最小证据，实际 HTTP 路由与字段尚未定稿。<a href="../../scripts/check-shared-contracts.mjs">十组共享夹具</a>核对路径、UTF-8 JSON 和字节一致性。新增协议按<a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E9%80%9A%E7%94%A8%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/API%E4%B8%8E%E9%80%9A%E4%BF%A1%E8%A7%84%E8%8C%83.md">通信规范</a>补双端正反例与兼容性验证。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2081,7 +2081,10 @@ Pi 智能体（后续接入）───────────────┘
 <td>首个符合当前权限和页身份的成功结果只确认一次。另一份结果仅补证，不覆盖游标。执行费用各记一次。再次超时且次数已尽时停止发送并合并告警，仍允许找回结果、对账和处理无关任务</td>
 </tr>
 </tbody></table></div>
-<p><strong>建议参数，尚未确认。</strong> 首轮模拟用服务端记录超时后等待 5 分钟，每原单最多额外 1 次，额外费用每原单最多 0.01 美元、每个共享 TikHub 账号每日最多 1 美元。账号上限独立于普通日月预算，即使普通预算不限也受约束。次数、等待截止和原单累计上界跨重启、转派、换 Key 和跨日保留。按授权时间计入账号当日补发上限，同一笔补发只在普通预算中计一次，附加上限只作约束。示例值不启用正式付费。</p>
+<p><strong>已确认的补发参数（PM-20261226-028）。</strong> 从服务端记录超时起等待 5 分钟，每原单最多额外 1 次，额外费用每原单最多 0.01 美元、每个共享 TikHub 账号每日最多 1 美元。账号上限独立于普通日月预算，即使普通预算不限也受约束。次数、等待截止和原单累计上界跨重启、转派、换 Key 和跨日保留。按授权时间计入账号当日补发上限，同一笔补发只在普通预算中计一次，附加上限只作约束。</p>
+<p><strong>实现范围。</strong> <a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">服务端</a>只接受原单、前次执行、申请号及版本和原因。以服务端时间判断 300000 毫秒边界，补发按价格上界而非估算值计入限额。每单限 10000 微美元，同一计费账号的所有工作站和矩阵每天合计限 1000000 微美元。当前实现按北京时间零点切日，正式接入前复核账期。补发额度按已签发许可累计，迟到回执不释放补发次数。</p>
+<p>在同一 PostgreSQL 事务内复核工作站及任务范围，要求 <code>RecoveryLedger</code> 锁定原单并读取查单证据。<code>MatrixTikHubRecoveryDay</code> 原子累计账号当日额度，普通预算预留及新执行登记成功后才写 <code>MatrixTikHubRecovery</code>。任一步失败回滚。正式原单适配器还须校验发现权限、原查询、暂停、限速和普通预算。当前使用隔离适配器验证，未迁移正式数据库。</p>
+<p><a href="../../desktop/crates/app-core/src/collection_recovery.rs">桌面端</a>只接受当前会话匹配的 201 GRANTED，核对新旧执行号、原单、申请、Key 版本和预留金额，在 SQLite 中先占用一次发送权。重复或重启后不再放行。调用方仍须在发送前复查归属、取消和已找回页。两端<a href="../../desktop/contracts/fixtures/collection-v1.json">共享样例</a>仅覆盖补发。采集 HTTP、实际发送和双回执合并仍待联调。</p>
 <p><strong>适用边界。</strong> 该例外不授予跨接口回退权。App V3 切 Web 仍限首屏服务故障、确认未发或未计费且预算允许。PowerTokens、文件下载、上传、发布与任何外部写操作均按各自规则恢复。</p>
 <h3>TikHub 费用方案 B</h3>
 <p>2026-12-26 · PM-20261226-026 已确认。图 01 的直连方式不变。Matrix 按原单管理预算，正常成功后自动记录预计费用，定期核对官方账单。PowerTokens 仍按独立规则处理。</p>
@@ -2170,7 +2173,7 @@ Pi 智能体（后续接入）───────────────┘
 <p>成片、最终 AI 封面分别核对不可混淆的对象键与版本、字节数和完整摘要。标题、简介按实际审核的 UTF-8 字节计算，不能在审核后自行改换行或空白。建议不可变对象键绑定交付版本，不能假定桶已启用某种版本机制。</p>
 <p>匹配回执只解锁本分配、本清单、本机任务独占文件的清理，包括生成草稿。导入、共享、同路径被替换及后补文件保留。对象缺失或回应超时先查原单，不重复生成。完整摘要的可信来源与大对象核验成本仍是联调前置问题。</p>
 <h2 id="data-8">采集原单协议草案</h2>
-<p>PM-20261226-022 · 候选 v1 · 待复核。沿用上文工作站 v1 和图 01 的分工。以下名称、路由、计价精度和时区是开发建议，尚无对应的 HTTP 实现、数据库变更或双端采集夹具。先用<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/05-A%E6%89%B9%E6%AC%A1%E8%81%94%E8%B0%83%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95.md">隔离场景</a>验证指定博主的模拟页。</p>
+<p>PM-20261226-022 · 候选 v1 · 待复核。沿用上文工作站 v1 和图 01 的分工。除上述补发控制和样例外，以下名称、路由、计价精度和时区仍待复核。尚无完整采集 HTTP 实现。先用<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/05-A%E6%89%B9%E6%AC%A1%E8%81%94%E8%B0%83%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95.md">隔离场景</a>验证指定博主的模拟页。</p>
 <h3>哪一台机器可以请求</h3>
 <ol>
 <li>启动、重连和定期同步只取本机有效的分配、策略版本、暂停原因和凭据版本。心跳只更新在线时间。离线不转派。正式接入建议由管理员确认首次配对，后台用设备证明换短期会话，后续自动登记和续接。本次只用进程内注入的可信测试身份，正式部署无此入口。设备证明的签发、撤销及 Windows DPAPI 托管另验。</li>
@@ -2740,7 +2743,7 @@ Pi 智能体（后续接入）───────────────┘
 <h2 id="ops-4">交付、升级与回滚</h2>
 <p><a href="index.html#map-build">图 36　三条交付路径与回退边界 ↗</a></p>
 <ol>
-<li><strong>工程基线</strong>　仓根 <a href="../../.github/workflows/desktop-qa.yml">Windows 工作流</a>和 <a href="../../.github/workflows/youtube-unified.yml">Linux 工作流</a>负责验证。安装使用各端锁文件，保留九组契约样例。确认源码、版本和许可，生产另生成镜像依赖清单、校验摘要并执行安全检查。</li>
+<li><strong>工程基线</strong>　仓根 <a href="../../.github/workflows/desktop-qa.yml">Windows 工作流</a>和 <a href="../../.github/workflows/youtube-unified.yml">Linux 工作流</a>负责验证。安装使用各端锁文件，保留十组契约样例。确认源码、版本和许可，生产另生成镜像依赖清单、校验摘要并执行安全检查。</li>
 <li><strong>兼容性</strong>　先在隔离库演练可向后兼容的新增字段和索引。检查现有 SQLite、API 客户端、Temporal 在途工作流回放和 Worker 协议。迁移独立执行，保留旧字段到兼容窗口结束。</li>
 <li><strong>上线前</strong>　确认批准范围、上一版本镜像和配置、可用备份、回滚条件、处理中的原单与平台定时。Windows 另验签名、NSIS、WebView2、干净安装与旧项目隔离。Workers 使用独立测试桶和环境绑定。</li>
 <li><strong>故障回滚</strong>　先停新副作用，保留会话并核对远端。数据库向后兼容时回退应用和配置。不可逆结构变化先评估前向修复或隔离还原。不能通过回滚数据库撤销已发生的扣费或公开视频。</li>

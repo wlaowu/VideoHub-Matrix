@@ -2,7 +2,7 @@
 
 页面改动先按[组件开发规范](../UI设计规范/组件开发规范.md)检查复用和布局。桌面测试包含组件边界和行为。两端依赖齐备时在仓根运行 `npm run test:ui` 验证真实组件，另用工作站实际窗口检查布局、焦点和断连恢复。
 
-在 Linux x64 仓根首次安装用 `npm run install:all`。运行 `npm run check:all`，覆盖桌面 Web 构建、格式、文档、骨架单测、项目边界、九组共享夹具及 Postiz 三个应用的构建和接入测试。仅验证桌面时用 `npm run install:desktop`、`npm run build:desktop:web` 和 `npm run test:desktop`。
+在 Linux x64 仓根首次安装用 `npm run install:all`。运行 `npm run check:all`，覆盖桌面 Web 构建、格式、文档、骨架单测、项目边界、十组共享夹具及 Postiz 三个应用的构建和接入测试。仅验证桌面时用 `npm run install:desktop`、`npm run build:desktop:web` 和 `npm run test:desktop`。
 
 ## 仓根验证入口
 
@@ -10,7 +10,7 @@
 | ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Linux x64 或 WSL | `npm run check:linux`       | 顺序运行 `check:workspace`、`check:all`、`check:rust` 和 `test:ui`。准备 Git 工作树、两端依赖、Rust、rustfmt、Clippy 和本机 Chromium 或 Chrome。                                                             |
 | 只验证核心和后台 | `npm run check:rust`        | 在仓根执行。检查 Rust 格式，运行核心与后台 Clippy、调试和发布配置测试。无需启动桌面窗口。                                                                                                                    |
-| Windows 原生     | `npm.cmd run check:windows` | 在独立目录先执行 `npm.cmd run install:desktop`，准备 MSVC、WebView2 及 Rust 1.98.1、rustfmt 和 Clippy。检查九组夹具、两种格式、Web 构建、默认与模拟特性的 Rust 工作区、Node 测试、文档和发布配置的后台入口。 |
+| Windows 原生     | `npm.cmd run check:windows` | 在独立目录先执行 `npm.cmd run install:desktop`，准备 MSVC、WebView2 及 Rust 1.98.1、rustfmt 和 Clippy。检查十组夹具、两种格式、Web 构建、默认与模拟特性的 Rust 工作区、Node 测试、文档和发布配置的后台入口。 |
 
 平台专用命令在错误平台会直接失败。Windows 自动检查不覆盖托盘人工操作、安装包或更新。浏览器检查可用 `CHROMIUM_PATH` 指定浏览器。
 

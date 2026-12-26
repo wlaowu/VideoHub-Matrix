@@ -58,7 +58,7 @@ npm.cmd run check:windows
 | `npm run check:quality`                              | 快速检查工作区、文档、数据、架构与服务端格式，需安装两端依赖                                                               |
 | `npm run test:scenarios`                             | [隔离示范](docs/06-开发规范/通用开发规范/自动检查规范.md#4-跨端示范)验证 T04、T05，单独运行                                |
 | `npm run check:architecture`                         | Linux x64 或 WSL 安装两端依赖后运行，检查服务端模块边界、桌面 IPC 与 Rust 直接依赖，无需构建应用                           |
-| `npm run check:docs` · `npm run check:contracts`     | 分别核对文档与历史证据、九组跨端夹具路径、UTF-8 JSON 和字节                                                                |
+| `npm run check:docs` · `npm run check:contracts`     | 分别核对文档与历史证据、十组跨端夹具路径、UTF-8 JSON 和字节                                                                |
 | `npm run build:desktop:web` · `npm run test:desktop` | 前者构建桌面 Web，后者运行桌面 Node 测试、文档与格式检查                                                                   |
 | `npm run check:data`                                 | Linux x64 或 WSL 安装服务端依赖后运行，离线检查契约及反例、工具版本、环境模板与 Prisma 模型。已纳入 `test:server`          |
 | `npm run build:server` · `npm run test:server`       | 前者构建三个应用，后者已包含该构建、契约、边界、格式、组件及离线接入测试                                                   |
