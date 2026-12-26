@@ -48,7 +48,7 @@
 | 缓存与限流       | Redis 7、ioredis、Throttler                                                    | 上游用于 OAuth 临时状态和限流。配置缺失可能走进程内模拟。不能作为唯一任务账本                                                                                 |
 | 编排             | Temporal Server、TypeScript SDK、NestJS 编排进程、任务队列                     | 已有上游工作流。矩阵并发与恢复待改。Matrix 3.0 已确认不引入 n8n。首版建议不另设 BullMQ、Kafka 或 RabbitMQ                                                     |
 | 工作流存储与索引 | 独立 PostgreSQL 16、Elasticsearch 7.17.27、Temporal UI / Admin Tools           | 上游示例用 ES 查询工作流。建议新环境先验证 PostgreSQL Visibility，验证通过后节省一套索引服务                                                                  |
-| 智能体和上游接口 | Pi 独立进程、受控工具、TikHub、文本与图像模型                                  | 待接入。工具核验权限与费用，模型和智能体分开。Postiz 自带的 AI SDK 不能代表 Pi 已落地                                                                         |
+| 智能体和上游接口 | Pi 独立进程、受控工具、TikHub、文本与图像模型                                  | 待接入。[工作站直连 PowerTokens](媒体生产与智能体.md#模型接入边界)，服务端核权对账。Pi 独立运行，Postiz 自带的 AI SDK 不能代表 Pi 已落地                      |
 | 对象存储         | Cloudflare R2、S3 兼容接口、分片、短期授权                                     | 上游有 R2 适配。Matrix [四项清单与唯一回执](数据模型与跨端协议.md)待实施。无需另设 MinIO、共享盘或公共视频 CDN                                                |
 | 发布传输         | Cloudflare Workers、YouTube Data API v3、可恢复上传                            | [目标链路](入库排期与发布恢复.md)。拟由边缘分段发送，真实长视频待验证。无桌面发布兜底                                                                         |
 | 监控与恢复       | Prometheus、Grafana、Alertmanager、脱敏日志、PostgreSQL 基础备份与 WAL         | [运维建议](运维监控与灾难恢复.md)。Sentry SDK 与 Spotlight 属上游可选项。没有已验收的监控或容灾部署                                                           |
