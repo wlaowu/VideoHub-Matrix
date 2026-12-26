@@ -1,4 +1,5 @@
 pub mod diagnostic_events;
+pub mod reconnect;
 pub mod secure;
 pub mod settings;
 pub mod simulation;
