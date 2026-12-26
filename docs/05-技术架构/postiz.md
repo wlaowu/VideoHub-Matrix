@@ -56,6 +56,8 @@
 | [队列注册](../../server/libraries/nestjs-libraries/src/temporal/temporal.module.ts)、[发布工作流](../../server/apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts)                  | main 队列处理流程，各平台队列处理活动。工作流含定时等待                   | 改成提前入队、私密上传、定时回读、实际公开核验与延迟清理。自动化、邮件和其他提供方入口先清点再限定              |
 | [YouTube 适配器](../../server/libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts)、[R2 适配器](../../server/libraries/nestjs-libraries/src/upload/r2.uploader.ts)                   | 原会话探测、分段传输、对象归属和文件头检查                                | 上游 youtubeProcessingStatus 的 ready 可能包含失败或超时。独立判断处理成功和实际公开。文件头不能证明四项完整性  |
 
+**采集与费用管理。** [第二批底座专项审计](../08-测试与验收/VER-20261226-collection-reuse.md)逐项追踪公共 API、MCP、Webhook、第三方服务、额度、限流和工作流。工作站接入沿用 Matrix 组织、设备与存储模块。普通 Postiz 组织 Key 无法证明设备身份。上游按调用异常退额会提前释放待核对预算。两者不能直接用于采集授权和扣费。
+
 ## 模块与权限怎样落地
 
 建议在现有 NestJS 共享库中分别组织成员与设备、片源与许可、创作与计费、交付与片库、频道与排期、发布与核对、通知与审计。控制器验证输入和身份，领域服务检查版本与不变量，仓储执行短事务。Temporal 活动和 Pi 工具调用同一用例，避免绕过权限。首版保留三个运行单元，暂不把每个领域拆成独立微服务。
