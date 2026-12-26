@@ -56,7 +56,22 @@
 | [队列注册](../../server/libraries/nestjs-libraries/src/temporal/temporal.module.ts)、[发布工作流](../../server/apps/orchestrator/src/workflows/post-workflows/post.workflow.v1.1.3.ts)                  | main 队列处理流程，各平台队列处理活动。工作流含定时等待                   | 改成提前入队、私密上传、定时回读、实际公开核验与延迟清理。自动化、邮件和其他提供方入口先清点再限定              |
 | [YouTube 适配器](../../server/libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts)、[R2 适配器](../../server/libraries/nestjs-libraries/src/upload/r2.uploader.ts)                   | 原会话探测、分段传输、对象归属和文件头检查                                | 上游 youtubeProcessingStatus 的 ready 可能包含失败或超时。独立判断处理成功和实际公开。文件头不能证明四项完整性  |
 
-**采集与费用管理。** [第二批底座专项审计](../08-测试与验收/VER-20261226-collection-reuse.md)逐项追踪公共 API、MCP、Webhook、第三方服务、额度、限流和工作流。工作站接入沿用 Matrix 组织、设备与存储模块。普通 Postiz 组织 Key 无法证明设备身份。上游按调用异常退额会提前释放待核对预算。两者不能直接用于采集授权和扣费。
+**采集与费用管理。** [A 批次第 02 轮底座专项审计](../08-测试与验收/VER-20261226-collection-reuse.md)逐项追踪公共 API、MCP、Webhook、第三方服务、额度、限流和工作流。工作站接入沿用 Matrix 组织、设备与存储模块。普通 Postiz 组织 Key 无法证明设备身份。上游按调用异常退额会提前释放待核对预算。两者不能直接用于采集授权和扣费。
+
+## 采集模块接入方案
+
+PM-20261226-022 · A 批次第 02 轮建议。基于 [PM-021 的固定版本与实测反例](../08-测试与验收/VER-20261226-collection-reuse.md)。以下是待实施位置，现有管理会话与设备服务并未提供采集 HTTP 接口。
+
+| 入口与调用方向                                                                                                   | 可以保留的能力                                                     | 要补的逻辑与限制                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [MatrixApiModule](../../server/apps/backend/src/matrix/api.module.ts) → 新增采集控制器                           | 沿用 NestJS 模块白名单、错误处理与组织边界                         | 单独挂载设备入口。管理写操作仍经成员角色、Cookie、Origin、JSON 和 Matrix CSRF 校验。设备调用单独验会话，不能使用组织 SUPERADMIN Key                                                                |
+| [MatrixDevices](../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts) → 采集服务                  | readAssignment 用于重连，withAssignment 用于已分配任务的事务内写入 | 发现前只验当前设备和策略。矩阵内公开可见的博主摘要和归属提示。重复添加是正常去重。添加时在同一事务检查当前会话和归属，不能先读后仅凭 workstationId 调 assign。复用事务上下文，避免嵌套抢同一组织锁 |
+| [MatrixStorageModule](../../server/libraries/nestjs-libraries/src/matrix/storage/index.ts) → Prisma → PostgreSQL | 复用连接、事务和现有组织关系，借鉴 reserveCredit 先预留            | 新增[采集原单与执行记录](数据模型与跨端协议.md#采集原单协议草案)。上游 useCredit 回调抛错自动退额，并发 chargeCredits 可能唯一键冲突，不能直接结算供应商费用                                       |
+| Redis → 账号和接口配额                                                                                           | 保留原有入口防滥用，复用 Redis 部署                                | 新增独立前缀和两层原子判定。限流失败不放行，补报不消耗新供应商额度。账本与等待截止持久化                                                                                                           |
+| [Matrix 通知](../../server/libraries/nestjs-libraries/src/matrix/notifications/) ← 采集异常                      | 复用管理员可见的站内通知                                           | 先在采集侧按账号、原因、范围合并，持久化影响数和恢复条件。模拟验证不启用发信。Temporal 当前只验证就绪，首轮不依赖新工作流                                                                          |
+| 桌面后台 → TikHub                                                                                                | 参考官方 REST 参数及错误分类                                       | 只向本地模拟服务发包。后端不代搜。上游第三方仓储和可能退回明文的加密路径不托管共享密钥。公共 API、MCP、Webhook 不参与此次授权、回执或核销                                                          |
+
+**验证顺序。** 先从隔离 HTTP 入口验证身份和拒绝路径，再用真实事务竞争同页与有限预算，最后接入双后台和独立模拟账单。依次核对[联调验收清单](../07-开发任务/01-片源发现与采集/05-A批次联调与验收清单.md)。保留 Postiz AGPLv3 许可及源码提供义务的部署前复核。
 
 ## 模块与权限怎样落地
 

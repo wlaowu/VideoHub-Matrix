@@ -1,8 +1,8 @@
-# 第二批开发前审计 · Postiz 复用与 TikHub 采集
+# A 批次第 02 轮开发前审计 · Postiz 复用与 TikHub 采集
 
 2026-12-26 · PM-20261226-021 · Matrix `develop` [a874de0](https://github.com/wlaowu/VideoHub-Matrix/tree/a874de02d70c4cf72a477036336342fcf18f8b5a) · [Postiz 来源清单](../../server/postiz.upstream.json) `326cae9e` · [第一阶段原稿](../01-六阶段方案/依据/VideoHub-Phase1.md) · [验收对照](../01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx)
 
-**可以准备第二批隔离开发。** 沿用 Postiz 的组织、数据库事务、管理会话、站内通知和现有 Matrix 工作站服务。首个演示只跑两台工作站对同一指定博主、同一目录页的一次模拟查询。开发前先约定原单与回执。真实设备证明、付费账本、桌面采集和正式供应商对账均未接通。
+**可以准备 A 批次第 02 轮隔离开发。** 沿用 Postiz 的组织、数据库事务、管理会话、站内通知和现有 Matrix 工作站服务。首个演示只跑两台工作站对同一指定博主、同一目录页的一次模拟查询。开发前先约定原单与回执。真实设备证明、付费账本、桌面采集和正式供应商对账均未接通。
 
 **本轮没有派工或改变需求。** 首版保持[一把共享采集 Key、服务端批准、桌面直连](../05-技术架构/数据模型与跨端协议.md#tikhub-工作站直连方案-b)。以下实现取舍是审计建议。隔离实验只说明当前可复现的行为，业务用例仍保留待执行状态。
 
@@ -25,7 +25,7 @@
 
 ## 二、API、MCP 和 Webhook
 
-| 路径                                                                                                                                                                                                                                                                 | 现有行为与可达性                                                                                                                                                                                                 | 第二批处理                                                                                                                                                                                          |
+| 路径                                                                                                                                                                                                                                                                 | 现有行为与可达性                                                                                                                                                                                                 | A 批次第 02 轮处理                                                                                                                                                                                  |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [后端启动](../../server/apps/backend/src/main.ts) → [AppModule](../../server/apps/backend/src/app.module.ts) → [MatrixApiModule](../../server/apps/backend/src/matrix/api.module.ts)                                                                                 | 现役入口加载成员、频道、设备、会话、日历、通知。设备服务已注册，但控制器列表没有工作站采集接口                                                                                                                   | 直接复用 [HTTP 校验](../../server/apps/backend/src/matrix/http.ts)、[管理入口](../../server/apps/backend/src/matrix/access.controller.ts)和模块边界。单独增加设备 Bearer 入口，先验证会话与设备证明 |
 | [PublicApiModule](../../server/apps/backend/src/public-api/public.api.module.ts) → [公共接口](../../server/apps/backend/src/public-api/routes/v1/public.integrations.controller.ts)                                                                                  | 保留源码，当前未挂载。`/public/v1` 面向组织、频道、帖子和媒体。[公共鉴权](../../server/apps/backend/src/services/auth/public.auth.middleware.ts)中普通组织 Key 路径默认角色为 `SUPERADMIN`，OAuth 路径取授权角色 | 参考版本路由和 DTO。禁止把 TikHub Key、组织 Key 或管理登录当作工作站凭证                                                                                                                            |
@@ -53,7 +53,7 @@
 
 - **入口保护已启用。** [AppModule](../../server/apps/backend/src/app.module.ts)使用 NestJS Throttler 6.5.0、Redis 存储 1.2.0，前缀 `matrix:api:`，配置为 60 秒 90 次。默认追踪客户端 IP 并结合处理器等生成计数键。[上游特定守卫](../../server/libraries/nestjs-libraries/src/throttler/throttler.provider.ts)另有组织和帖子规则，当前根模块没有切换到它。两者都无法单独约束多台工作站共用的 TikHub 账号。
 - **复用 Redis 服务，分开计算配额。** 管理入口保护继续生效。业务调用需同时满足共享账号与接口速率，原子判定，避免一边扣减后另一边拒绝。以[接口清单](../01-六阶段方案/依据/VideoHub-TikHub-Douyin-APIs.md)及运行时限制为准。测同 IP 多台设备和跨 IP 共用账号，防止入口误限或绕过共享限速。429 等待截止点需要能跨进程重启恢复，Redis 丢失时不能丢原单或开放无限额度。限流不可判定时暂停受影响的新请求，已有结果允许本地保存。
-- **调度边界。** [Temporal 装配](../../server/libraries/nestjs-libraries/src/temporal/matrix.module.ts)要求显式列出活动，[Worker](../../server/apps/orchestrator/src/app.module.ts)只装配[就绪工作流](../../server/apps/orchestrator/src/matrix/readiness.workflow.ts)。上游发布工作流有多套重试策略，不能直接承接付费读取。第二批不把每次许可封装成工作流，后续周期检查或长等待可复用连接和编排。不让云端代工作站发现。
+- **调度边界。** [Temporal 装配](../../server/libraries/nestjs-libraries/src/temporal/matrix.module.ts)要求显式列出活动，[Worker](../../server/apps/orchestrator/src/app.module.ts)只装配[就绪工作流](../../server/apps/orchestrator/src/matrix/readiness.workflow.ts)。上游发布工作流有多套重试策略，不能直接承接付费读取。A 批次第 02 轮不把每次许可封装成工作流，后续周期检查或长等待可复用连接和编排。不让云端代工作站发现。
 - **账号管理。** 复用[站内通知的读权限过滤](../../server/libraries/nestjs-libraries/src/matrix/notifications/index.ts)，另补同账号同原因同范围告警合并。按原稿每 10 分钟查余额，低于 10 美元预警、低于 3 美元严重，只显示最高级别。余额未知保留最后成功时间。402 只暂停受影响的余额调用，充值后分批恢复并再查预算与人工暂停。上述业务均未实现。
 
 ## 五、TikHub REST、SDK 和 MCP
@@ -103,7 +103,7 @@
 | 设备竞争与重连 | 同矩阵两台模拟工作站竞争含前导零的长 UID，同机重复申请，再凭旧分配号转移                                                                                                                                                  | 一台成功、一台 409。同机返回原分配。转移后旧机被拒，受保护写入回调执行 0 次。空分配不能走该路径                                             |
 | SDK 自动重试   | `TikHub(api_key="mock-only", base_url="https://sim.invalid", transport=httpx.MockTransport(handler))`，调用同步 `douyin_app_v3.fetch_user_post_videos`。禁用网络，替换等待函数，分别抛出 ReadTimeout 或返回固定 HTTP 状态 | 默认超时、429、500 各发送 3 次，401、402、403 各 1 次。传 `max_retries=0` 后六种输入各 1 次。异步路径只审源码，未实测                       |
 
-**实验范围。** 额度实验用 TypeScript 转译仓内两个订阅类，未装配上游完整订阅模块。以真实 Prisma Client 注入 `_transaction.model` 与 `_credits.model`，对超时场景只替代 `creditsLimit` 返回值和外部回调。工作站直接执行构建后的 MatrixDevices。SDK 取自 PyPI 的 `tikhub-2.2.0-py3-none-any.whl`，按发行清单核对 SHA-256（5f61293494e0b3713ee4eddcdfa89ad5e19fe2b839cc0d2852925ac8030e4f67）。上述探针是本轮独立实验，未作为仓内常驻测试。第二批须对实际入口重写断言，不能把上游冲突次数作为预期业务行为。
+**实验范围。** 额度实验用 TypeScript 转译仓内两个订阅类，未装配上游完整订阅模块。以真实 Prisma Client 注入 `_transaction.model` 与 `_credits.model`，对超时场景只替代 `creditsLimit` 返回值和外部回调。工作站直接执行构建后的 MatrixDevices。SDK 取自 PyPI 的 `tikhub-2.2.0-py3-none-any.whl`，按发行清单核对 SHA-256（5f61293494e0b3713ee4eddcdfa89ad5e19fe2b839cc0d2852925ac8030e4f67）。上述探针是本轮独立实验，未作为仓内常驻测试。A 批次第 02 轮须对实际入口重写断言，不能把上游冲突次数作为预期业务行为。
 
 ### 仓内回归
 
@@ -114,11 +114,11 @@
 | `npm run test:scenarios`                                                                                                  | 首次跨端子进程缺少 Cargo。加载本机离线 Rust 工具链后整套重跑通过，覆盖隔离库设备行为、T04 的 26 个作品 ID 与 3 个对照值、T05 的旧机隔离及探针回执                              |
 | 17 个 OpenAPI 定义与 SDK                                                                                                  | 对照每条 `paths` 的方法和路径与 SDK 同步方法内的 `_request`，17/17 相符，未发现这些操作声明 Webhook 或 Callback。未把价格、真实响应、真实计费、MCP 执行或 Webhook 投递计入验证 |
 
-## 第二批建议与退出条件
+## A 批次第 02 轮建议与退出条件
 
 1. **总控先定共享样例。** 统一发现前无 UID、已有分配、申请、复用、等待、原单查询和结果补报。约定同键同参、同键异参、执行者变更、金额精度和分页字段。明确预算周期时区与未决占用跨日如何核对。双端使用同版合成样例，不传正式凭据。
 2. **并行候选。** Server 负责 Matrix 受控入口、身份适配、事务、原单与预算、账号和接口限流。Desktop 负责后台持久化、模拟直连、长 ID、游标和重连补报。服务端不实现发现。先以已经核验的测试身份联调，正式设备证明另验。两端不能分别改写共享契约。
 3. **总控再跑 A4。** 两机同页只能发一次。模拟余额只够一笔时，不同页竞争也不能超支。第 30 页已落盘后丢上报，只补报。若上游结果不明，重启、换机、换 Key 后实际新增请求均为 0。迟到结果只关联原单。同一核销凭据反复提交一次生效，异参不得误报成功。另验禁用单机、共享 Key 失效、限流等待及无关本地任务持续运行。
 4. **交付边界。** 先验证 T01、T02、T04、T05、T09–T11 的相关分项，完整业务验收另行进行。指定博主的真实目录接通留在 C，完整四入口发现留在 D。未派工，未删除旧任务分支或工作树。
 
-后续从[第二批依赖](../07-开发任务/01-并行任务状态与依赖清单.md#第二批候选范围)和[付费原单清单](../07-开发任务/01-片源发现与采集/02-作品标识与付费原单清单.md)继续。
+后续从[A 批次第 02 轮依赖](../07-开发任务/01-并行任务状态与依赖清单.md#a-批次第-02-轮)和[付费原单清单](../07-开发任务/01-片源发现与采集/02-作品标识与付费原单清单.md)继续。
