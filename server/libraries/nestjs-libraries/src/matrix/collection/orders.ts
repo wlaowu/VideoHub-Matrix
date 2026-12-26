@@ -77,16 +77,21 @@ export async function status(tx: Tx, order: Order) {
   return { ...base, decision: latest.state === 'IN_FLIGHT' ? 'WAIT' : checkedTimeout(latest) };
 }
 export async function ownedRequest(tx: Tx, actor: DeviceContext, id: string) {
+  const where = { organizationId_workstationId_requestId: requestKey(actor, id) };
   const row = await tx.matrixSourceRequest.findUnique({
-    where: { organizationId_workstationId_requestId: requestKey(actor, id) },
+    where,
     include: { order: true },
   });
   if (!row) {
+    // Admission may have failed after this station committed its intent.
+    // Another station's matching ID must not change that local miss.
+    const intent = await tx.matrixSourceIntent.findUnique({ where, select: { requestId: true } });
     if (
-      await tx.matrixSourceRequest.findFirst({
+      !intent &&
+      (await tx.matrixSourceRequest.findFirst({
         where: { requestId: id },
         select: { requestId: true },
-      })
+      }))
     )
       fail(403, 'STATION_DENIED');
     fail(404, 'NOT_FOUND');
