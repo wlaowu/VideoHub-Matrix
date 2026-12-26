@@ -5,13 +5,16 @@ publish.workspace = true
 edition = "2024"
 
 [dependencies]
+reqwest = { version = "0.13.5", default-features = false }
 videohub-matrix-core = { path = "../app-core" }
+time = { version = "0.3.55", features = ["formatting", "macros", "parsing"] }
 tokio = { version = "1", features = ["rt", "macros", "time", "net", "io-util", "sync"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["raw_value"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
 uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
 tempfile = "3"
+rusqlite = { version = "0.41.1", features = ["bundled"] }
