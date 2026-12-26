@@ -52,7 +52,8 @@ npm.cmd run check:windows
 
 | 仓根命令                                             | 实际覆盖                                                                                                                   |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `npm run check:workspace`                            | Git 索引、忽略与换行规则、VS Code 过滤、平台分流                                                                           |
+| `npm run check:branch`                               | [日常分支核对](docs/06-开发规范/Git协作规范.md)，只读访问 origin，需 Git 登录                                              |
+| `npm run check:workspace`                            | Git 索引、忽略与换行规则、VS Code 过滤、平台分流、分支隔离测试                                                             |
 | `npm run check:quality`                              | 快速检查工作区、文档、数据、架构与服务端格式，需安装两端依赖                                                               |
 | `npm run test:scenarios`                             | [隔离示范](docs/06-开发规范/通用开发规范/自动检查规范.md#4-跨端示范)验证 T04、T05，单独运行                                |
 | `npm run check:architecture`                         | Linux x64 或 WSL 安装两端依赖后运行，检查服务端模块边界、桌面 IPC 与 Rust 直接依赖，无需构建应用                           |
