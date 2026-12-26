@@ -9,6 +9,15 @@ fn decimal(s: &str) -> bool {
     !s.is_empty() && s.len() <= 256 && s.bytes().all(|b| b.is_ascii_digit())
 }
 
+fn valid_query(query: &str) -> bool {
+    // Match ECMAScript trim without changing the frozen request or its key.
+    let whitespace = |c: char| c == '\u{feff}' || (c.is_whitespace() && c != '\u{85}');
+    !query.is_empty()
+        && query.len() <= 256
+        && query.trim_matches(whitespace) == query
+        && !query.bytes().any(|b| b < 0x20)
+}
+
 #[derive(Deserialize, Serialize, Clone, PartialEq, Eq)]
 #[serde(untagged, deny_unknown_fields)]
 pub enum Position {
@@ -81,9 +90,9 @@ impl Intent {
                     && i.params["creatorUid"].as_str().is_some_and(decimal)
                     && matches!(i.position, Position::App { .. })
             }
-            ("discovery", "mock.discovery.page", None) => i.params["query"]
-                .as_str()
-                .is_some_and(|q| !q.trim().is_empty() && q.len() <= 256),
+            ("discovery", "mock.discovery.page", None) => {
+                i.params["query"].as_str().is_some_and(valid_query)
+            }
             _ => false,
         };
         if !ok
@@ -142,7 +151,7 @@ impl Item {
                 intent.scope == "discovery"
                     && platform == "douyin"
                     && decimal(creator_uid)
-                    && valid_id(source)
+                    && matches!(source.as_str(), "IMPORT" | "SEARCH" | "SIMILAR" | "HOT")
             }
         }
     }
