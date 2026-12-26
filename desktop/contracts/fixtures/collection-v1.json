@@ -1,5 +1,385 @@
 {
   "version": 1,
+  "basePath": "/api/account/v1/",
+  "workstation": {
+    "register": {
+      "path": "workstations/register",
+      "request": {
+        "version": 1
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "workstationId": "station-a",
+        "sessionId": "session-2"
+      }
+    },
+    "heartbeat": {
+      "path": "workstations/sync",
+      "request": {
+        "version": 1
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "workstationId": "station-a",
+        "sessionId": "session-2"
+      }
+    },
+    "sync": {
+      "path": "workstations/sync",
+      "request": {
+        "version": 1,
+        "assignmentId": "assignment-7"
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "workstationId": "station-a",
+        "sessionId": "session-2",
+        "assignment": {
+          "assignmentId": "assignment-7",
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789"
+        }
+      }
+    },
+    "logout": {
+      "path": "workstations/logout",
+      "request": {
+        "version": 1
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "result": "LOGGED_OUT"
+      }
+    },
+    "errors": [
+      {
+        "status": 401,
+        "response": {
+          "version": 1,
+          "code": "SESSION_INVALID"
+        }
+      },
+      {
+        "status": 403,
+        "response": {
+          "version": 1,
+          "code": "STATION_DENIED"
+        }
+      },
+      {
+        "status": 409,
+        "response": {
+          "version": 1,
+          "code": "ASSIGNMENT_CHANGED"
+        }
+      },
+      {
+        "status": 503,
+        "response": {
+          "version": 1,
+          "code": "AUTH_UNAVAILABLE"
+        }
+      }
+    ]
+  },
+  "creators": {
+    "lookup": {
+      "path": "creators/lookup",
+      "request": {
+        "version": 1,
+        "creators": [
+          {
+            "platform": "douyin",
+            "creatorUid": "0012345678901234567890123456789"
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "creators": [
+          {
+            "platform": "douyin",
+            "creatorUid": "0012345678901234567890123456789",
+            "state": "OWNED_ELSEWHERE",
+            "workstationId": "station-a"
+          }
+        ]
+      }
+    },
+    "claim": {
+      "path": "creators/claim",
+      "request": {
+        "version": 1,
+        "platform": "douyin",
+        "creatorUid": "0012345678901234567890123456789",
+        "source": "IMPORT",
+        "batchId": "batch-1"
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "result": "OWNED_HERE",
+        "assignment": {
+          "assignmentId": "assignment-7",
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789"
+        }
+      }
+    },
+    "other": {
+      "version": 1,
+      "result": "OWNED_ELSEWHERE",
+      "workstationId": "station-a"
+    }
+  },
+  "assigned": {
+    "authorize": {
+      "path": "collection/authorize",
+      "request": {
+        "version": 1,
+        "requestId": "req-a",
+        "scope": "assigned",
+        "assignmentId": "assignment-7",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.creator.page",
+        "params": {
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789"
+        },
+        "position": {
+          "cursor": "0"
+        }
+      },
+      "status": 201,
+      "response": {
+        "version": 1,
+        "decision": "GRANTED",
+        "requestId": "req-a",
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "keyVersion": "k1",
+        "reservedUsdMicros": "2000"
+      }
+    },
+    "receipt": {
+      "path": "collection/receipts",
+      "request": {
+        "version": 1,
+        "requestId": "req-a",
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-1",
+        "outcome": "PAGE",
+        "providerRequestId": "mock-001",
+        "items": [
+          {
+            "workId": "00123456789012345678"
+          }
+        ],
+        "nextPosition": {
+          "cursor": "00030"
+        },
+        "hasMore": true
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-1",
+        "result": "ACK",
+        "billing": "ESTIMATED",
+        "estimatedUsdMicros": "1800",
+        "nextPosition": {
+          "cursor": "00030"
+        }
+      }
+    },
+    "pageSha256": "cf9632f51f46788948cf1c52368b6f6a231c10fcaf7bf7ca20e4dbcac04d8ec5",
+    "lookup": {
+      "path": "collection/requests/req-a",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "REUSE",
+        "orderId": "order-1",
+        "billing": "ESTIMATED",
+        "items": [
+          {
+            "workId": "00123456789012345678"
+          }
+        ],
+        "nextPosition": {
+          "cursor": "00030"
+        },
+        "hasMore": true
+      }
+    },
+    "receiptLookup": {
+      "path": "collection/receipts/receipt-1",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-1",
+        "result": "ACK",
+        "billing": "ESTIMATED",
+        "estimatedUsdMicros": "1800",
+        "nextPosition": {
+          "cursor": "00030"
+        },
+        "pageSha256": "cf9632f51f46788948cf1c52368b6f6a231c10fcaf7bf7ca20e4dbcac04d8ec5"
+      }
+    },
+    "evidenceOnly": {
+      "version": 1,
+      "orderId": "order-1",
+      "executionId": "exec-1",
+      "receiptId": "receipt-1",
+      "result": "EVIDENCE_ONLY"
+    }
+  },
+  "discovery": {
+    "authorize": {
+      "path": "collection/authorize",
+      "request": {
+        "version": 1,
+        "requestId": "req-discover-a",
+        "scope": "discovery",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.discovery.page",
+        "params": {
+          "platform": "douyin",
+          "query": "样例"
+        },
+        "position": {
+          "cursor": "0"
+        }
+      },
+      "status": 201,
+      "response": {
+        "version": 1,
+        "decision": "GRANTED",
+        "requestId": "req-discover-a",
+        "orderId": "order-d",
+        "executionId": "exec-d",
+        "keyVersion": "k1",
+        "reservedUsdMicros": "2000"
+      }
+    },
+    "concurrent": {
+      "path": "collection/authorize",
+      "request": {
+        "version": 1,
+        "requestId": "req-discover-b",
+        "scope": "discovery",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.discovery.page",
+        "params": {
+          "platform": "douyin",
+          "query": "样例"
+        },
+        "position": {
+          "cursor": "0"
+        }
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "WAIT",
+        "orderId": "order-d"
+      }
+    }
+  },
+  "noGrant": [
+    {
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "WAIT",
+        "orderId": "order-1"
+      }
+    },
+    {
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "REVIEW",
+        "orderId": "order-1"
+      }
+    },
+    {
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "PAUSED",
+        "orderId": "order-1"
+      }
+    },
+    {
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "RETRY_ALLOWED",
+        "orderId": "order-1"
+      }
+    },
+    {
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "RECOVERY_ELIGIBLE",
+        "orderId": "order-1"
+      }
+    },
+    {
+      "status": 409,
+      "response": {
+        "version": 1,
+        "code": "REQUEST_CONFLICT"
+      }
+    },
+    {
+      "status": 409,
+      "response": {
+        "version": 1,
+        "code": "RECEIPT_CONFLICT"
+      }
+    },
+    {
+      "status": 201,
+      "response": {
+        "version": 2,
+        "decision": "GRANTED",
+        "requestId": "req-a",
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "keyVersion": "k1",
+        "reservedUsdMicros": "2000"
+      }
+    },
+    {
+      "status": 201,
+      "response": {
+        "version": 1,
+        "decision": "GRANTED",
+        "requestId": "req-a",
+        "orderId": "order-1",
+        "executionId": "",
+        "keyVersion": "k1",
+        "reservedUsdMicros": "2000"
+      }
+    }
+  ],
   "recovery": {
     "limits": {
       "waitMs": 300000,

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   renameSync,
   rmSync,
   symlinkSync,
@@ -101,4 +103,49 @@ test('a directory cannot replace a regular contract file', (t) => {
   const result = run();
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Expected regular file/);
+});
+
+test('A4 · shared station, assignment, discovery and recovery examples form consistent traces', () => {
+  const load = (name) =>
+    JSON.parse(
+      readFileSync(
+        new URL('../desktop/contracts/fixtures/' + name + '-v1.json', import.meta.url),
+        'utf8',
+      ),
+    );
+  const station = load('workstation');
+  const { workstation, creators, assigned, discovery, noGrant, recovery } = load('collection');
+  assert.deepEqual(workstation.register.request, { version: 1 });
+  assert.deepEqual(workstation.sync.response.assignment, station.assignment);
+  assert.deepEqual(creators.claim.response.assignment, station.assignment);
+  assert.equal(workstation.heartbeat.response.sessionId, station.station.sessionId);
+  const { authorize, receipt, receiptLookup, pageSha256 } = assigned;
+  assert.equal(authorize.request.assignmentId, station.assignment.assignmentId);
+  assert.equal(authorize.request.params.creatorUid, station.assignment.creatorUid);
+  assert.equal(authorize.request.requestId, authorize.response.requestId);
+  for (const key of ['orderId', 'executionId']) {
+    assert.equal(authorize.response[key], receipt.request[key]);
+    assert.equal(receipt.request[key], receipt.response[key]);
+  }
+  assert.equal(recovery.request.previousExecutionId, authorize.response.executionId);
+  assert.equal(recovery.grant.orderId, authorize.response.orderId);
+  assert.equal(receiptLookup.response.pageSha256, pageSha256);
+  const { hasMore, items, nextPosition } = receipt.request;
+  const json = JSON.stringify({ hasMore, items, nextPosition });
+  assert.equal(createHash('sha256').update(json).digest('hex'), pageSha256);
+  assert.deepEqual(receipt.response.nextPosition, nextPosition);
+  const { concurrent } = discovery;
+  assert.equal(concurrent.response.orderId, discovery.authorize.response.orderId);
+  assert.equal(concurrent.response.decision, 'WAIT');
+  assert.equal('executionId' in concurrent.response, false);
+  assert.equal('assignmentId' in discovery.authorize.request, false);
+  assert.notEqual(concurrent.request.requestId, discovery.authorize.request.requestId);
+  for (const { status, response } of noGrant) {
+    assert.ok(
+      status !== 201 ||
+        response.version !== 1 ||
+        response.decision !== 'GRANTED' ||
+        !response.executionId,
+    );
+  }
 });
