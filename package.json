@@ -24,6 +24,7 @@
     "check:data": "node scripts/delegate.mjs check:data",
     "check:quality": "node scripts/delegate.mjs check:quality",
     "test:scenarios": "node scripts/delegate.mjs test:scenarios",
+    "test:collection": "node scripts/delegate.mjs test:collection",
     "session:titles": "node scripts/session-titles.mjs",
     "check:docs": "node scripts/check-docs.mjs && node scripts/session-titles.mjs --check",
     "check:ui": "node scripts/ui/check.mjs",

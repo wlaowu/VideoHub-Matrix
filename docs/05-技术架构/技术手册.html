@@ -1756,7 +1756,7 @@ Pi 智能体（后续接入）───────────────┘
 </tbody></table></div>
 <p><strong>采集与费用管理。</strong> <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-reuse.md">A 批次第 02 轮底座专项审计</a>逐项追踪公共 API、MCP、Webhook、第三方服务、额度、限流和工作流。工作站接入沿用 Matrix 组织、设备与存储模块。普通 Postiz 组织 Key 无法证明设备身份。上游按调用异常退额会提前释放待核对预算。两者不能直接用于采集授权和扣费。</p>
 <h2 id="server-4">采集模块接入方案</h2>
-<p>PM-20261226-022 · A 批次第 02 轮建议。基于 <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-reuse.md">PM-021 的固定版本与实测反例</a>。PM-20261226-028 已在 Matrix API 模块注册<a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">只读补发服务</a>，复用工作站事务和归属校验。补发记录和账号日额度已用临时 PostgreSQL 验证。以下接入仍须实现原单适配器与采集 HTTP 接口。</p>
+<p>PM-20261226-022 · A 批次第 02 轮建议。基于 <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-reuse.md">PM-021 的固定版本与实测反例</a>。PM-20261226-028 已在 Matrix API 模块注册<a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">只读补发服务</a>，复用工作站事务和归属校验。补发记录和账号日额度已用临时 PostgreSQL 验证。PM-023 已接入<a href="../../server/apps/backend/src/matrix/api.module.ts">工作站和采集控制器</a>与<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/index.ts">原单服务</a>。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-a4.md">隔离验收</a>使用可信测试连接，正式设备证明和外部供应商尚未接入。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2008,7 +2008,7 @@ Pi 智能体（后续接入）───────────────┘
 </tbody></table></div>
 <p>会话无效返回 401 SESSION_INVALID，禁用、无权或跨矩阵返回 403 STATION_DENIED。已验证身份的旧分配返回 409 ASSIGNMENT_CHANGED，不披露新负责人。核验不可用返回 503 AUTH_UNAVAILABLE。无法识别的版本、响应或错误一律暂停受影响操作并保留原任务。只读核验恢复后再判断是否可执行。</p>
 <h2 id="data-5">TikHub 工作站直连（方案 B）</h2>
-<p>已确认的分工见图 01。<a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#%E9%87%87%E9%9B%86%E5%8E%9F%E5%8D%95%E5%8D%8F%E8%AE%AE%E8%8D%89%E6%A1%88">采集原单协议草案</a>列出拟采用的字段、接口和失败处理，待开发前复核。</p>
+<p>已确认的分工见图 01。<a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#%E9%87%87%E9%9B%86%E5%8E%9F%E5%8D%95%E5%8D%8F%E8%AE%AE%E8%8D%89%E6%A1%88">采集原单协议草案</a>列出字段、接口和失败处理，模拟交付范围以 A4 记录为准。</p>
 <p><strong>已确认分工，未接入真实接口。</strong> Web 维护策略、黑名单、预算、工作站状态和人工转移入口。工作站自主执行发现、初筛、目录更新和取址。服务端不代理这些查询，也不维护独立的发现任务。账号余额检查是管理操作。</p>
 <p><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.svg">打开图 01 · TikHub 授权与直连</a> · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.drawio">编辑 draw.io 源图</a></p>
 <img src="图/已确认方案/01-TikHub授权与直连.svg" width="100%" alt="工作站向 Matrix 申请授权，直连 TikHub 获取数据并上报结果。共用一把采集 Key，逐笔费用核对待验。" />
@@ -2173,7 +2173,7 @@ Pi 智能体（后续接入）───────────────┘
 <p>成片、最终 AI 封面分别核对不可混淆的对象键与版本、字节数和完整摘要。标题、简介按实际审核的 UTF-8 字节计算，不能在审核后自行改换行或空白。建议不可变对象键绑定交付版本，不能假定桶已启用某种版本机制。</p>
 <p>匹配回执只解锁本分配、本清单、本机任务独占文件的清理，包括生成草稿。导入、共享、同路径被替换及后补文件保留。对象缺失或回应超时先查原单，不重复生成。完整摘要的可信来源与大对象核验成本仍是联调前置问题。</p>
 <h2 id="data-8">采集原单协议草案</h2>
-<p>PM-20261226-022 · 候选 v1 · 待复核。沿用上文工作站 v1 和图 01 的分工。除上述补发控制和样例外，以下名称、路由、计价精度和时区仍待复核。尚无完整采集 HTTP 实现。先用<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/05-A%E6%89%B9%E6%AC%A1%E8%81%94%E8%B0%83%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95.md">隔离场景</a>验证指定博主的模拟页。</p>
+<p>PM-20261226-022 · PM-029 已按<a href="../../server/contracts/fixtures/collection-v1.json">工作站与原单样例</a>完成<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-a4.md">A4 隔离验收</a>。已接入工作站登记与同步、博主查询与归属、原单与回执。下文仍包含目标能力，实际范围见验收记录。正式身份、真实价格和逐笔证据待核实。</p>
 <h3>哪一台机器可以请求</h3>
 <ol>
 <li>启动、重连和定期同步只取本机有效的分配、策略版本、暂停原因和凭据版本。心跳只更新在线时间。离线不转派。正式接入建议由管理员确认首次配对，后台用设备证明换短期会话，后续自动登记和续接。本次只用进程内注入的可信测试身份，正式部署无此入口。设备证明的签发、撤销及 Windows DPAPI 托管另验。</li>

@@ -90,6 +90,12 @@ const checkData = [
 ];
 
 const tasks = {
+  'test:collection': [
+    checkContracts,
+    pnpm('--filter', './apps/backend', 'run', 'build'),
+    cargo('build', '--locked', '-p', 'videohub-matrix-daemon'),
+    { cwd: '.', cmd: process.execPath, args: ['scripts/quality/collection-a4.mjs'] },
+  ],
   'install:all': [{ cwd: 'desktop', cmd: npmCommand, args: ['ci'] }, ...installServer],
   'install:server': installServer,
   'install:desktop': [{ cwd: 'desktop', cmd: npmCommand, args: ['ci'] }],

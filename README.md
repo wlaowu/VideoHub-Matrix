@@ -56,6 +56,7 @@ npm.cmd run check:windows
 | `npm run check:workspace`                            | Git 索引、忽略与换行规则、VS Code 过滤、平台分流、分支隔离测试                                                             |
 | `npm run session:titles` | 按总控登记顺序自动生成会话标题，见[会话登记](docs/07-开发任务/01-并行任务状态与依赖清单.md#会话编号登记) |
 | `npm run check:quality`                              | 快速检查工作区、文档、数据、架构与服务端格式，需安装两端依赖                                                               |
+| `npm run test:collection` | [A4 双端隔离联调](docs/08-测试与验收/VER-20261226-collection-a4.md)，需 Linux、本机 Docker 与预置镜像 |
 | `npm run test:scenarios`                             | [隔离示范](docs/06-开发规范/通用开发规范/自动检查规范.md#4-跨端示范)验证 T04、T05，单独运行                                |
 | `npm run check:architecture`                         | Linux x64 或 WSL 安装两端依赖后运行，检查服务端模块边界、桌面 IPC 与 Rust 直接依赖，无需构建应用                           |
 | `npm run check:docs` · `npm run check:contracts`     | 分别核对文档与历史证据、十组跨端夹具路径、UTF-8 JSON 和字节                                                                |
