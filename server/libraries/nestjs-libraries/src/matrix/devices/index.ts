@@ -1,4 +1,10 @@
-import { Injectable, Module, ConflictException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  Module,
+  ConflictException,
+  ForbiddenException,
+  HttpException,
+} from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma/prisma.service';
@@ -31,6 +37,43 @@ async function lockOrganization(tx: Tx, organizationId: string) {
     { id: string }[]
   >`SELECT id FROM "Organization" WHERE id=${organizationId} AND "deletedAt" IS NULL FOR UPDATE`;
   if (!rows.length) throw new ForbiddenException();
+}
+
+const readStatus = {
+  SESSION_INVALID: 401,
+  STATION_DENIED: 403,
+  ASSIGNMENT_CHANGED: 409,
+  AUTH_UNAVAILABLE: 503,
+};
+
+class AssignmentReadError extends HttpException {
+  constructor(code: keyof typeof readStatus) {
+    const status = readStatus[code];
+    super({ status, code }, status);
+  }
+}
+
+function validId(id: string) {
+  return typeof id === 'string' && id.length > 0;
+}
+
+// Both paths acquire their own lock and match all identity fields in the same query.
+async function currentCreator(tx: Tx, session: StationSession, assignmentId: string) {
+  if (!validId(session?.organizationId) || !validId(session.workstationId))
+    throw new ForbiddenException();
+  const { organizationId, workstationId, sessionId } = session;
+  await lockOrganization(tx, organizationId);
+  if (!validId(assignmentId) || !validId(sessionId)) return null;
+  return tx.matrixAssignment.findFirst({
+    where: {
+      organizationId,
+      workstationId,
+      assignmentId,
+      releasedAt: null,
+      workstation: { sessionId, revokedAt: null, disabledAt: null },
+    },
+    select: { platform: true, creatorUid: true },
+  });
 }
 
 @Injectable()
@@ -152,6 +195,31 @@ export class MatrixDevices {
     });
   }
 
+  // Only a trusted adapter may supply the authenticated station context.
+  async readAssignment(session: StationSession, assignmentId: string) {
+    try {
+      return await this.db.$transaction(async (tx) => {
+        const creator = await currentCreator(tx, session, assignmentId);
+        if (creator) return { assignmentId, ...creator };
+
+        // Classify a miss using only this station. Never look up another owner's assignment.
+        const { organizationId, workstationId, sessionId } = session;
+        const station = await tx.matrixWorkstation.findFirst({
+          where: { organizationId, id: workstationId, revokedAt: null, disabledAt: null },
+          select: { sessionId: true },
+        });
+        if (!station) throw new ForbiddenException();
+        if (!validId(sessionId) || station.sessionId !== sessionId)
+          throw new AssignmentReadError('SESSION_INVALID');
+        throw new AssignmentReadError('ASSIGNMENT_CHANGED');
+      });
+    } catch (error) {
+      if (error instanceof AssignmentReadError) throw error;
+      if (error instanceof ForbiddenException) throw new AssignmentReadError('STATION_DENIED');
+      throw new AssignmentReadError('AUTH_UNAVAILABLE');
+    }
+  }
+
   // A protected database write executes under the same lock as the permission check.
   // Never perform external I/O inside this callback.
   withAssignment<T>(
@@ -160,19 +228,7 @@ export class MatrixDevices {
     write: (tx: Tx, creator: Creator) => Promise<T>,
   ) {
     return this.db.$transaction(async (tx) => {
-      await lockOrganization(tx, session.organizationId);
-      if (!assignmentId || !session.sessionId || !session.workstationId)
-        throw new ForbiddenException();
-      const creator = await tx.matrixAssignment.findFirst({
-        where: {
-          organizationId: session.organizationId,
-          workstationId: session.workstationId,
-          assignmentId,
-          releasedAt: null,
-          workstation: { sessionId: session.sessionId, revokedAt: null, disabledAt: null },
-        },
-        select: { platform: true, creatorUid: true },
-      });
+      const creator = await currentCreator(tx, session, assignmentId);
       if (!creator) throw new ForbiddenException();
       return write(tx, creator);
     });
