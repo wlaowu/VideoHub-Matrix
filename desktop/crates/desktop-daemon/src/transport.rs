@@ -97,6 +97,11 @@ pub(super) struct Ownership {
 }
 
 impl Ownership {
+    #[cfg(debug_assertions)]
+    pub(super) fn is_fresh(&self) -> bool {
+        self.fresh.get()
+    }
+
     pub(super) fn open_store(&self) -> io::Result<TaskStore> {
         let database = self.root.join("simulation.sqlite3");
         // Only a successful directory creation grants a single attempt at

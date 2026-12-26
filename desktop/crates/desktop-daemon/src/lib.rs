@@ -1,6 +1,8 @@
 //! Local simulation. Only explicit connections may start a worker.
 //! All mutations are single-attempt, even when a reply is lost.
 mod client;
+#[cfg(debug_assertions)]
+mod collection;
 mod diagnostics;
 mod launch;
 pub use client::Client;
@@ -137,8 +139,24 @@ impl Pace {
 
 pub async fn serve(directory: &Path) -> io::Result<()> {
     let ownership = transport::claim(directory)?;
-    let mut store = ownership.open_store()?;
+    #[cfg(debug_assertions)]
+    let fresh = ownership.is_fresh();
+    let store = ownership.open_store()?;
     let endpoint = Endpoint::for_workspace(directory)?;
+    #[cfg(debug_assertions)]
+    if let Some(value) = std::env::var_os("VIDEOHUB_COLLECTION_LAB") {
+        let mut lab = collection::Station::open(directory, fresh, &endpoint.workspace_id, &value)?;
+        let result = tokio::select! {
+            result = serve_ipc(directory,store,endpoint) => result,
+            result = lab.run() => result,
+        };
+        lab.logout().await?;
+        return result;
+    }
+    serve_ipc(directory, store, endpoint).await
+}
+
+async fn serve_ipc(directory: &Path, mut store: TaskStore, endpoint: Endpoint) -> io::Result<()> {
     let mut log = diagnostics::Log::new(directory, &endpoint.instance_id);
     let initial = store.execute(Command::Snapshot).map_err(|error| {
         log.record("startup", error.code());

@@ -1,0 +1,416 @@
+use super::{Intent, Ledger, Page, Position, invalid, storage, valid_id};
+use crate::{collection_recovery::PendingRecovery, reconnect::Session};
+use rusqlite::{OptionalExtension, params};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::io;
+
+pub(super) const SCHEMA: &str = "
+CREATE TABLE other_owners(creator TEXT PRIMARY KEY, station TEXT NOT NULL) STRICT;
+CREATE TABLE jobs(
+ id TEXT PRIMARY KEY, intent TEXT NOT NULL, query_key TEXT UNIQUE NOT NULL,
+ position TEXT NOT NULL, started INTEGER NOT NULL DEFAULT 0,
+ order_id TEXT, recovery_id TEXT UNIQUE, page TEXT, evidence INTEGER NOT NULL DEFAULT 0
+) STRICT;
+CREATE TABLE executions(
+ id TEXT PRIMARY KEY, job TEXT NOT NULL REFERENCES jobs(id), order_id TEXT NOT NULL,
+ request TEXT NOT NULL UNIQUE, attempt INTEGER NOT NULL CHECK(attempt IN(0,1)),
+ key_version TEXT NOT NULL, sent INTEGER NOT NULL DEFAULT 0,
+ receipt TEXT, fault TEXT, deadline INTEGER, reported INTEGER NOT NULL DEFAULT 0,
+ UNIQUE(order_id,attempt), UNIQUE(job,attempt)
+) STRICT;";
+
+pub struct Job {
+    pub intent: Intent,
+    pub started: bool,
+    pub order: Option<String>,
+    pub execution: Option<String>,
+    pub receipt: Option<Value>,
+    pub deadline: Option<u64>,
+    pub reported: bool,
+    pub recovery: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Permit {
+    version: u8,
+    decision: String,
+    pub request_id: String,
+    pub order_id: String,
+    pub execution_id: String,
+    key_version: String,
+    reserved_usd_micros: String,
+    previous_execution_id: Option<String>,
+    recovery_number: Option<u8>,
+}
+
+impl Permit {
+    pub fn parse(bytes: &[u8], job: &Job, key: &str) -> io::Result<Self> {
+        if bytes.len() > 8192 || bytes.trim_ascii_start().first() != Some(&b'{') {
+            return Err(invalid());
+        }
+        let p: Self = serde_json::from_slice(bytes).map_err(|_| invalid())?;
+        let amount = p
+            .reserved_usd_micros
+            .parse::<u32>()
+            .map_err(|_| invalid())?;
+        if p.version != 1
+            || p.decision != "GRANTED"
+            || p.key_version != key
+            || !valid_id(key)
+            || !valid_id(&p.order_id)
+            || !valid_id(&p.execution_id)
+            || amount == 0
+            || amount.to_string() != p.reserved_usd_micros
+            || job.order.as_ref().is_some_and(|o| o != &p.order_id)
+        {
+            return Err(invalid());
+        }
+        if let Some(id) = &job.recovery {
+            if p.request_id != *id
+                || p.recovery_number != Some(1)
+                || p.previous_execution_id != job.execution
+                || job.execution.is_none()
+            {
+                return Err(invalid());
+            }
+        } else if p.request_id != job.intent.request_id
+            || p.previous_execution_id.is_some()
+            || p.recovery_number.is_some()
+            || job.execution.is_some()
+        {
+            return Err(invalid());
+        }
+        Ok(p)
+    }
+}
+
+fn one(changed: rusqlite::Result<usize>) -> io::Result<()> {
+    if changed.map_err(storage)? == 1 {
+        Ok(())
+    } else {
+        Err(invalid())
+    }
+}
+
+impl Ledger {
+    pub fn other_owner(&self, creator: &str, station: &str) -> io::Result<()> {
+        if !valid_id(station) {
+            return Err(invalid());
+        }
+        one(self.db.execute(
+            "INSERT INTO other_owners VALUES(?,?) ON CONFLICT(creator) DO UPDATE SET station=excluded.station",
+            [creator,station]))
+    }
+    // Local holds apply in addition to Matrix budget decisions. Never use
+    // elapsed time as permission to replay the operation that failed.
+    pub fn blocked(&self, key: &str, endpoint: &str, now: u64) -> io::Result<bool> {
+        self.db
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM executions e JOIN jobs j ON j.id=e.job WHERE
+              (fault IN ('429','RATE_LIMITED') AND deadline>? AND
+               (json_extract(receipt,'$.scope') IS NOT 'endpoint' OR json_extract(intent,'$.endpoint')=?))
+              OR (key_version=? AND fault IN ('401','402','403','KEY_INVALID','FORBIDDEN','BALANCE')))",
+                params![i64::try_from(now).map_err(|_| invalid())?,endpoint, key],
+                |r| r.get(0),
+            )
+            .map_err(storage)
+    }
+
+    pub fn add_assignment(&self, id: &str, creator: &str) -> io::Result<()> {
+        if !valid_id(id) || creator.is_empty() || !creator.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(invalid());
+        }
+        one(self.db.execute(
+            "INSERT INTO assignments(id,platform,creator) VALUES(?1,'douyin',?2)
+        ON CONFLICT(id) DO UPDATE SET ready=0 WHERE creator=?2 AND platform='douyin'",
+            [id, creator],
+        ))
+    }
+    pub fn enqueue(&self, intent: &Intent) -> io::Result<()> {
+        let value = json!(intent).to_string();
+        // A different batch/request for the same frozen page must resume the
+        // original record. A reused request ID with different bytes is invalid.
+        let existing: Option<String> = self
+            .db
+            .query_row(
+                "SELECT intent FROM jobs WHERE id=?",
+                [&intent.request_id],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(storage)?;
+        if let Some(previous) = existing {
+            return if value == previous {
+                Ok(())
+            } else {
+                Err(invalid())
+            };
+        }
+        self.db
+            .execute(
+                "INSERT INTO jobs(id,intent,query_key,position) VALUES(?1,?2,?3,?4)
+         ON CONFLICT(query_key) DO NOTHING",
+                params![
+                    intent.request_id,
+                    value,
+                    intent.key(),
+                    json!(intent.position).to_string()
+                ],
+            )
+            .map_err(storage)?;
+        Ok(())
+    }
+    pub fn pending(&self) -> io::Result<Vec<Job>> {
+        let mut stmt=self.db.prepare(
+            "SELECT j.id,j.intent,j.started,j.order_id,e.id,e.receipt,e.deadline,e.reported,j.recovery_id
+             FROM jobs j LEFT JOIN executions e ON e.job=j.id
+             AND e.attempt=(SELECT max(attempt) FROM executions WHERE job=j.id)
+             WHERE j.page IS NULL AND j.evidence=0 ORDER BY j.rowid"
+        ).map_err(storage)?;
+        let mut rows = stmt.query([]).map_err(storage)?;
+        let mut out = Vec::new();
+        while let Some(row) = rows.next().map_err(storage)? {
+            let intent = Intent::parse(&serde_json::from_str(
+                &row.get::<_, String>(1).map_err(storage)?,
+            )?)?;
+            if intent.request_id != row.get::<_, String>(0).map_err(storage)? {
+                return Err(invalid());
+            }
+            out.push(Job {
+                intent,
+                started: row.get(2).map_err(storage)?,
+                order: row.get(3).map_err(storage)?,
+                execution: row.get(4).map_err(storage)?,
+                receipt: row
+                    .get::<_, Option<String>>(5)
+                    .map_err(storage)?
+                    .map(|s| serde_json::from_str(&s))
+                    .transpose()?,
+                deadline: row
+                    .get::<_, Option<i64>>(6)
+                    .map_err(storage)?
+                    .map(u64::try_from)
+                    .transpose()
+                    .map_err(|_| invalid())?,
+                reported: row
+                    .get::<_, Option<bool>>(7)
+                    .map_err(storage)?
+                    .unwrap_or(false),
+                recovery: row.get(8).map_err(storage)?,
+            });
+        }
+        Ok(out)
+    }
+    pub fn allowed(&self, intent: &Intent) -> io::Result<bool> {
+        let Some(id) = &intent.assignment_id else {
+            return Ok(true);
+        };
+        Ok(self
+            .db
+            .query_row(
+                "SELECT ready FROM assignments WHERE id=? AND platform='douyin' AND creator=?",
+                params![id, intent.params["creatorUid"].as_str()],
+                |r| r.get::<_, bool>(0),
+            )
+            .optional()
+            .map_err(storage)?
+            == Some(true))
+    }
+    // A queued page is not authoritative. The preceding job in this read
+    // chain must have committed this exact continuation, including its mode.
+    pub fn can_start(&self, intent: &Intent) -> io::Result<bool> {
+        let previous: Option<(bool, String)> = self
+            .db
+            .query_row(
+                "SELECT page IS NOT NULL,position FROM jobs
+             WHERE started=1 AND json_extract(intent,'$.batchId')=?1
+               AND json_extract(intent,'$.endpoint')=?2
+               AND json_extract(intent,'$.params.creatorUid') IS ?3
+               AND json_extract(intent,'$.params.query') IS ?4
+             ORDER BY rowid DESC LIMIT 1",
+                params![
+                    intent.batch_id,
+                    intent.endpoint,
+                    intent.params["creatorUid"].as_str(),
+                    intent.params["query"].as_str()
+                ],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()
+            .map_err(storage)?;
+        match previous {
+            None => Ok(matches!(
+                intent.position,
+                Position::App { .. } | Position::V5 { page: 1, .. }
+            )),
+            Some((confirmed, position)) => Ok(
+                confirmed && serde_json::from_str::<Value>(&position)? == json!(intent.position)
+            ),
+        }
+    }
+
+    pub fn start(&self, job: &Job) -> io::Result<()> {
+        one(self.db.execute(
+            "UPDATE jobs SET started=1 WHERE id=? AND started=0 AND page IS NULL",
+            [&job.intent.request_id],
+        ))
+    }
+    pub fn remember(&self, job: &Job, order: &str) -> io::Result<()> {
+        if !valid_id(order) {
+            return Err(invalid());
+        }
+        one(self.db.execute(
+            "UPDATE jobs SET order_id=?1 WHERE id=?2
+             AND (order_id IS NULL OR order_id=?1) AND page IS NULL",
+            [order, &job.intent.request_id],
+        ))
+    }
+    pub fn recover(&self, job: &mut Job, id: String) -> io::Result<()> {
+        one(self.db.execute(
+            "UPDATE jobs SET recovery_id=? WHERE id=? AND recovery_id IS NULL
+             AND page IS NULL AND evidence=0",
+            params![id, job.intent.request_id],
+        ))?;
+        job.recovery = Some(id);
+        Ok(())
+    }
+    // A grant row is durable before the final network permission check. Never
+    // reconstruct the authority to send from a stored row after process loss.
+    pub fn grant(
+        &mut self,
+        job: &Job,
+        p: &Permit,
+        body: &[u8],
+        session: &Session,
+    ) -> io::Result<()> {
+        self.remember(job, &p.order_id)?;
+        if let Some(request) = &job.recovery {
+            let pending = PendingRecovery {
+                session: session.clone(),
+                order_id: p.order_id.clone(),
+                previous_execution_id: job.execution.clone().ok_or_else(invalid)?,
+                request_id: request.clone(),
+                key_version: p.key_version.clone(),
+            };
+            if pending
+                .claim(&mut self.db, session, 201, body)
+                .map_err(storage)?
+                .as_ref()
+                != Some(&p.execution_id)
+            {
+                return Err(invalid());
+            }
+        }
+        one(self.db.execute(
+            "INSERT INTO executions(id,job,order_id,request,attempt,key_version)
+             VALUES(?,?,?,?,?,?)",
+            params![
+                p.execution_id,
+                job.intent.request_id,
+                p.order_id,
+                p.request_id,
+                job.recovery.is_some(),
+                p.key_version
+            ],
+        ))
+    }
+    pub fn mark_sent(&self, job: &Job, p: &Permit) -> io::Result<()> {
+        if !self.allowed(&job.intent)? {
+            return Err(invalid());
+        }
+        one(self.db.execute(
+            "UPDATE executions SET sent=1 WHERE id=? AND request=? AND sent=0 AND receipt IS NULL
+            AND job IN(SELECT id FROM jobs WHERE id=? AND page IS NULL AND evidence=0)",
+            params![p.execution_id, p.request_id, job.intent.request_id],
+        ))
+    }
+    pub fn save_receipt(
+        &mut self,
+        p: &Permit,
+        body: &Value,
+        deadline: Option<u64>,
+        raw_position: Option<&Value>,
+    ) -> io::Result<()> {
+        let tx = self.db.transaction().map_err(storage)?;
+        if let Some(raw) = raw_position {
+            tx.execute_batch(
+                "CREATE TABLE IF NOT EXISTS provider_positions(
+                execution TEXT PRIMARY KEY REFERENCES executions(id),position TEXT NOT NULL
+            ) STRICT;",
+            )
+            .map_err(storage)?;
+            one(tx.execute(
+                "INSERT INTO provider_positions VALUES(?,?)",
+                params![p.execution_id, raw.to_string()],
+            ))?;
+        }
+        // Keep evidence, page and pending report in the same commit.
+        one(tx.execute(
+            "UPDATE executions SET receipt=?,fault=?,deadline=? WHERE id=? AND receipt IS NULL AND sent=1",
+            params![
+                body.to_string(),
+                body["error"].as_str(),
+                deadline
+                    .map(i64::try_from)
+                    .transpose()
+                    .map_err(|_| invalid())?,
+                p.execution_id
+            ],
+        ))?;
+        tx.commit().map_err(storage)
+    }
+    pub fn reported(&self, job: &Job) -> io::Result<()> {
+        one(self.db.execute(
+            "UPDATE executions SET reported=1 WHERE id=? AND receipt IS NOT NULL",
+            [&job.execution],
+        ))
+    }
+    pub fn evidence(&self, job: &Job) -> io::Result<()> {
+        one(self.db.execute(
+            "UPDATE jobs SET evidence=1 WHERE id=? AND page IS NULL",
+            [&job.intent.request_id],
+        ))
+    }
+    pub fn complete(&self, job: &Job, page: &Page) -> io::Result<()> {
+        if !self.allowed(&job.intent)? {
+            return Err(invalid());
+        }
+        let tx = self.db.unchecked_transaction().map_err(storage)?;
+        if let Some(next) = page.next() {
+            // V5's counter advances even if the provider cycles back to an
+            // earlier cursor. Compare the opaque tuple without that counter.
+            let visited_query = match next {
+                Position::App { .. } => {
+                    "SELECT EXISTS(SELECT 1 FROM jobs WHERE query_key=? AND started=1)"
+                }
+                Position::V5 { .. } => {
+                    "SELECT EXISTS(SELECT 1 FROM jobs WHERE started=1
+                    AND json_remove(query_key,'$[2].page')=json_remove(?1,'$[2].page'))"
+                }
+            };
+            let visited: bool = tx
+                .query_row(visited_query, [job.intent.key_at(next)], |r| r.get(0))
+                .map_err(storage)?;
+            if visited {
+                return Err(invalid());
+            }
+        }
+        one(tx.execute(
+            "UPDATE jobs SET page=?,position=? WHERE id=?
+             AND page IS NULL AND evidence=0 AND order_id IS NOT NULL",
+            params![
+                json!(page).to_string(),
+                json!(page.next()).to_string(),
+                job.intent.request_id
+            ],
+        ))?;
+        tx.execute(
+            "UPDATE executions SET reported=1 WHERE job=? AND receipt IS NOT NULL",
+            [&job.intent.request_id],
+        )
+        .map_err(storage)?;
+        tx.commit().map_err(storage)
+    }
+}
