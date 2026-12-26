@@ -119,3 +119,11 @@
 2. 在[逐页讲稿](图/讲解.json)中按图页顺序维护标题、状态、导语、手册锚点、四步讲稿与页脚评审问题。保存未压缩 XML。图标内嵌，浏览无需联网。
 3. 生成图册需要本机 draw.io Desktop、Chromium 和 server 工作区已安装的 Playwright。已验证 draw.io Desktop 33.0.9。用环境变量 DRAWIO_BIN 与 CHROMIUM 指定可执行文件。仓根运行 `node scripts/architecture/atlas.mjs`，输出图册首页和带书签的 PDF。使用 Python 3.11 以上及 python-pptx 1.0.2 运行 `python3 scripts/architecture/atlas-pptx.py` 导出 PowerPoint，品牌图标由本仓 server 的 sharp 从内嵌 SVG 转成透明 PNG，节点文字和图形保持可编辑。导出器支持本图册使用的矩形、菱形、分段连线、纯文本和内嵌 SVG。新增复杂图形或改变现有样式前，先核对导出器是否支持，并对照导出的 PPTX 检查。只更新手册时运行 `node scripts/architecture/build.mjs --guide-only`，保留 03 的导出物。再运行 `npm run check:docs`。
 4. 图标来源为 [SVG Logos](https://github.com/gilbarbara/logos) 和 [Simple Icons](https://github.com/simple-icons/simple-icons) 的 CC0 图集，以及 [Lucide](https://github.com/lucide-icons/lucide) 的 ISC 图集。对应 Iconify JSON 包版本依次为 1.2.21、1.2.107、1.2.169。图标用于识别技术产品，商标权归各自权利人。许可随[源图](图/VideoHub-Matrix-3.0.drawio)、HTML 和[许可说明](图/图标许可.txt)保留。
+
+## 已确认方案图
+
+| 编号与预览                                                      | 可编辑源图                                          | 确认记录与依据                                                                                   | 验收与待验项                                               |
+| --------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| [01 · TikHub 授权与直连](图/已确认方案/01-TikHub授权与直连.svg) | [draw.io](图/已确认方案/01-TikHub授权与直连.drawio) | 2026-12-26 · PM-20261226-018 · [工作站直连方案 B](数据模型与跨端协议.md#tikhub-工作站直连方案-b) | T02、T05、T09–T11 · 供应商受限凭据、独立撤销及逐笔核对待验 |
+
+[图稿归档规则](../06-开发规范/需求复核与变更规范.md#已确认架构图归档) · [阶段与源码验收对照](../01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx)

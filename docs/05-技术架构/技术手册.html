@@ -654,6 +654,24 @@
 <li>生成图册需要本机 draw.io Desktop、Chromium 和 server 工作区已安装的 Playwright。已验证 draw.io Desktop 33.0.9。用环境变量 DRAWIO_BIN 与 CHROMIUM 指定可执行文件。仓根运行 <code>node scripts/architecture/atlas.mjs</code>，输出图册首页和带书签的 PDF。使用 Python 3.11 以上及 python-pptx 1.0.2 运行 <code>python3 scripts/architecture/atlas-pptx.py</code> 导出 PowerPoint，品牌图标由本仓 server 的 sharp 从内嵌 SVG 转成透明 PNG，节点文字和图形保持可编辑。导出器支持本图册使用的矩形、菱形、分段连线、纯文本和内嵌 SVG。新增复杂图形或改变现有样式前，先核对导出器是否支持，并对照导出的 PPTX 检查。只更新手册时运行 <code>node scripts/architecture/build.mjs --guide-only</code>，保留 03 的导出物。再运行 <code>npm run check:docs</code>。</li>
 <li>图标来源为 <a href="https://github.com/gilbarbara/logos">SVG Logos</a> 和 <a href="https://github.com/simple-icons/simple-icons">Simple Icons</a> 的 CC0 图集，以及 <a href="https://github.com/lucide-icons/lucide">Lucide</a> 的 ISC 图集。对应 Iconify JSON 包版本依次为 1.2.21、1.2.107、1.2.169。图标用于识别技术产品，商标权归各自权利人。许可随<a href="%E5%9B%BE/VideoHub-Matrix-3.0.drawio">源图</a>、HTML 和<a href="%E5%9B%BE/%E5%9B%BE%E6%A0%87%E8%AE%B8%E5%8F%AF.txt">许可说明</a>保留。</li>
 </ol>
+<h2 id="overview-10">已确认方案图</h2>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>编号与预览</th>
+<th>可编辑源图</th>
+<th>确认记录与依据</th>
+<th>验收与待验项</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.svg">01 · TikHub 授权与直连</a></td>
+<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.drawio">draw.io</a></td>
+<td>2026-12-26 · PM-20261226-018 · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#tikhub-%E5%B7%A5%E4%BD%9C%E7%AB%99%E7%9B%B4%E8%BF%9E%E6%96%B9%E6%A1%88-b">工作站直连方案 B</a></td>
+<td>T02、T05、T09–T11 · 供应商受限凭据、独立撤销及逐笔核对待验</td>
+</tr>
+</tbody></table></div>
+<p><a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E9%9C%80%E6%B1%82%E5%A4%8D%E6%A0%B8%E4%B8%8E%E5%8F%98%E6%9B%B4%E8%A7%84%E8%8C%83.md#%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%9E%B6%E6%9E%84%E5%9B%BE%E5%BD%92%E6%A1%A3">图稿归档规则</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">阶段与源码验收对照</a></p>
 </article>
 <article id="catalog" data-label="组件与版本清单"><div class="meta">技术手册　/　02　·　组件与版本清单<a href="组件与版本清单.md">原稿 MD ↗</a></div><h1>组件、版本与启用范围</h1>
 <p><a href="%E4%BE%9D%E8%B5%96%E7%B4%A2%E5%BC%95.html">打开可筛选的依赖索引</a> · <a href="#overview">技术全景</a> · <a href="#deploy">端口与部署</a></p>
@@ -1936,6 +1954,10 @@ Pi 智能体（后续接入）───────────────┘
 <p>会话无效返回 401 SESSION_INVALID，禁用、无权或跨矩阵返回 403 STATION_DENIED。已验证身份的旧分配返回 409 ASSIGNMENT_CHANGED，不披露新负责人。核验不可用返回 503 AUTH_UNAVAILABLE。无法识别的版本、响应或错误一律暂停受影响操作并保留原任务。只读核验恢复后再判断是否可执行。</p>
 <h2 id="data-5">TikHub 工作站直连（方案 B）</h2>
 <p><strong>已确认分工，未接入真实接口。</strong> Web 维护策略、黑名单、预算、工作站状态和人工转移入口。工作站自主执行发现、初筛、目录更新和取址。服务端不代理这些查询，也不维护独立的发现任务。账号余额检查是管理操作。</p>
+<p><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.svg">打开图 01 · TikHub 授权与直连</a> · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.drawio">编辑 draw.io 源图</a></p>
+<img src="图/已确认方案/01-TikHub授权与直连.svg" width="100%" alt="工作站向 Matrix 申请授权，直连 TikHub 获取数据并上报结果。受限凭据和逐笔费用核对待验。" />
+
+<p>图中第 03、07 步的橙色虚线表示供应商能力待验。Matrix 可批准内部业务请求。只有 TikHub 认可的凭据才能用于第 04 步直连。未取得合规凭据时停止发送，费用不明时保留原单待核对。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
