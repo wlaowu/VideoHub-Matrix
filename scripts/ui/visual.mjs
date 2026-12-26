@@ -320,11 +320,14 @@ async function verify(browser, target, widths, themes, skin) {
         theme === 'forced',
         name + ' 浏览器强制配色状态不符',
       );
-      if (theme === 'forced' && target === 'desktop') {
-        await expect(pager(page, 'standard').locator('[aria-current="page"]')).toHaveCSS(
-          'text-decoration-line',
-          'underline',
-        );
+      if (theme === 'forced') {
+        const current = pager(page, 'standard').locator('[aria-current="page"]');
+        await expect(current).toHaveCSS('text-decoration-line', 'underline');
+        if (target === 'web') {
+          await expect(current).toHaveCSS('outline-style', 'solid');
+          await expect(current).toHaveCSS('outline-width', '2px');
+          await expect(current).toHaveCSS('outline-offset', '-4px');
+        }
       }
       if (theme !== 'forced') await audit(page, name);
       const appearance = await capture(page, name);
