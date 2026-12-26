@@ -34,13 +34,17 @@ function fixture(t) {
   const remote = join(cwd, 'origin.git');
   git('clone', '-q', '--bare', '.', remote);
   git('remote', 'add', 'origin', remote);
-  function check(status, message) {
-    const result = spawnSync(process.execPath, [script], { cwd, env, encoding: 'utf8' });
+  function check(status, message, args = [], directory = cwd) {
+    const result = spawnSync(process.execPath, [script, ...args], {
+      cwd: directory,
+      env,
+      encoding: 'utf8',
+    });
     const output = result.stdout + result.stderr;
     assert.equal(result.status, status, output);
     assert.match(output, message);
   }
-  return { git, remote, check };
+  return { git, remote, check, cwd };
 }
 
 test('develop reports sync and local commits, rejects a remote advance', (t) => {
@@ -100,4 +104,59 @@ test('does not suggest recreating an upstream removed from origin', (t) => {
   git('switch', '-q', '--track', 'origin/' + task(1));
   git('-C', remote, 'branch', '-d', task(1));
   check(1, /目标已不存在/);
+});
+
+test('control owns the primary develop checkout and task roles require their assigned worktree', (t) => {
+  const { git, check, cwd } = fixture(t);
+  const base = git('rev-parse', 'HEAD').trim();
+  const work = join(cwd, 'task workspace');
+  const args = ['--task', task(1), base];
+  check(0, /远端同步/, ['--control']);
+  check(1, /任务分支/, args);
+  git('worktree', 'add', '-q', '-b', task(1), work, base);
+  check(0, /尚未推送/, args, work);
+  check(1, /总控/, ['--control'], work);
+  check(1, /任务分支/, ['--task', task(2), base], work);
+  git('commit', '-q', '--allow-empty', '-m', 'new control commit');
+  check(1, /基线/, ['--task', task(1), git('rev-parse', 'HEAD').trim()], work);
+  git('-C', work, 'commit', '-q', '--allow-empty', '-m', 'task commit');
+  check(0, /尚未推送/, args, work);
+  check(1, /基线/, ['--task', task(1), git('-C', work, 'rev-parse', 'HEAD').trim()], work);
+});
+
+test('role checks reject a task in primary checkout and develop in a linked checkout', (t) => {
+  const { git, check, cwd } = fixture(t);
+  const base = git('rev-parse', 'HEAD').trim();
+  git('switch', '-q', '-c', task(1));
+  check(1, /独立工作树/, ['--task', task(1), base]);
+  const linked = join(cwd, 'linked');
+  git('worktree', 'add', '-q', linked, 'develop');
+  check(1, /总控/, ['--control'], linked);
+});
+
+test('malformed role arguments never fall back to a general inspection', (t) => {
+  const { check } = fixture(t);
+  for (const args of [
+    ['--task'],
+    ['--task', task(1), 'HEAD'],
+    ['--control', 'extra'],
+    ['--typo'],
+  ]) {
+    check(1, /参数/, args);
+  }
+});
+
+test('control checks capacity, name conflicts and synchronization before creating a worktree', (t) => {
+  const { git, remote, check } = fixture(t);
+  const prepare = ['--prepare', task(1)];
+  check(0, /远端同步/, prepare);
+  assert.equal(git('branch', '--list', task(1)), '');
+  git('-C', remote, 'branch', task(2));
+  check(1, /已占用/, ['--prepare', task(2)]);
+  git('commit', '-q', '--allow-empty', '-m', 'unpublished');
+  check(1, /先同步/, prepare);
+  git('branch', task(3));
+  check(1, /已满/, prepare);
+  check(1, /参数/, ['--prepare', 'main']);
+  assert.equal(git('branch', '--list', task(1)), '');
 });

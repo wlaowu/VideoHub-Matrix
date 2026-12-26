@@ -11,11 +11,37 @@ const git = (...args) =>
 const task = /^task\/PM-\d{8}-\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const permanent = ['main', 'develop'];
 
+// No arguments keeps the original read-only inventory available for diagnosis.
+function checkAssignment(current, args) {
+  if (!args.length) return {};
+  const [mode, branch, base] = args;
+  const linked =
+    git('rev-parse', '--absolute-git-dir') !==
+    git('rev-parse', '--path-format=absolute', '--git-common-dir');
+  const prepare = mode === '--prepare' && args.length === 2 && task.test(branch);
+  if ((mode === '--control' && args.length === 1) || prepare) {
+    if (linked || current !== 'develop') throw new Error('总控应在主工作树的 develop 分支');
+    return prepare ? { proposed: branch } : {};
+  }
+  if (
+    mode !== '--task' ||
+    args.length !== 3 ||
+    !task.test(branch) ||
+    !/^[a-f0-9]{40}$/.test(base)
+  ) {
+    throw new Error('参数应为 --control、--prepare <任务分支> 或 --task <任务分支> <完整基线 SHA>');
+  }
+  if (current !== branch) throw new Error('当前分支与任务书指定的任务分支不一致');
+  if (!linked) throw new Error('开发会话应使用独立工作树');
+  return { base };
+}
+
 function checkBranch() {
   const current = git('branch', '--show-current');
   if (current !== 'develop' && !task.test(current)) {
     throw new Error('当前分支不允许日常自动提交或推送');
   }
+  const { base, proposed } = checkAssignment(current, process.argv.slice(2));
   const origin = git('remote', 'get-url', '--all', 'origin');
   if (
     !origin ||
@@ -40,6 +66,21 @@ function checkBranch() {
     throw new Error('临时分支数量或命名不符合约定，请核对任务归属');
   }
   const head = git('rev-parse', 'HEAD');
+  if (proposed) {
+    if (extra.includes(proposed)) throw new Error('任务分支名已占用，请核对现有任务');
+    if (extra.length >= 2) throw new Error('临时分支名额已满');
+    if (head !== remote.get('develop')) throw new Error('创建工作树前请先同步 develop');
+  }
+  if (base) {
+    try {
+      git('merge-base', '--is-ancestor', base, head);
+      git('merge-base', '--is-ancestor', base, remote.get('develop'));
+    } catch {
+      throw new Error(
+        '无法确认任务基线同时属于当前分支和远端 develop 的历史，请先核对并获取最新提交',
+      );
+    }
+  }
   const upstream = git('for-each-ref', '--format=%(upstream)', 'refs/heads/' + current);
   if (upstream && upstream !== 'refs/remotes/origin/' + current) {
     throw new Error('跟踪分支与 origin 同名分支不一致');

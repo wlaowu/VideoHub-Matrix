@@ -18,11 +18,11 @@
 | [server/](docs/05-技术架构/postiz.md)                               | 自托管 Postiz 二次开发。Next.js 管理台、NestJS API、Temporal 编排    |
 | [docs/](docs/README.md#日常维护)                                    | 统一维护原稿、开发规范与验收。Windows 快捷方式访问同一目录           |
 | [scripts/](scripts/)                                                | npm 命令委派、跨端检查、组件验证和文档导出                           |
-| [.github/](.github/workflows/) 与 [.vscode/](.vscode/settings.json) | 已停用的工作流与共享工作区设置。本机配置、缓存与验收证据默认隐藏           |
+| [.github/](.github/workflows/) 与 [.vscode/](.vscode/settings.json) | GitHub Actions 工作流与共享工作区设置。本机配置、缓存与验收证据默认隐藏           |
 
 ## 首次开发
 
-仓库已禁用 GitHub Actions。检查在本地执行，以下命令均在仓根运行。仓根与桌面建议使用 **Node.js 24.x（至少 24.18.0）** 和 npm。服务端在 Linux x64 使用[仓内工具](scripts/postiz-tools/package.json)提供的 Node.js 22.24.0 和 pnpm 10.6.1，不切换全局环境。
+GitHub Actions 已开启，直接推送 develop 或任务分支不会触发 push 工作流。先按[角色与触发范围](docs/06-开发规范/Git协作规范.md#检查边界)完成本地验证。以下命令均在仓根运行。仓根与桌面建议使用 **Node.js 24.x（至少 24.18.0）** 和 npm。服务端在 Linux x64 使用[仓内工具](scripts/postiz-tools/package.json)提供的 Node.js 22.24.0 和 pnpm 10.6.1，不切换全局环境。
 
 ### Linux x64 或 WSL
 
@@ -52,7 +52,7 @@ npm.cmd run check:windows
 
 | 仓根命令                                             | 实际覆盖                                                                                                                   |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `npm run check:branch`                               | [日常分支核对](docs/06-开发规范/Git协作规范.md)，只读访问 origin，需 Git 登录                                              |
+| `npm run check:branch`                               | [日常分支核对](docs/06-开发规范/Git协作规范.md#检查边界)，总控加 `-- --control`，开发加 `-- --task <分支> <基线SHA>`                                              |
 | `npm run check:workspace`                            | Git 索引、忽略与换行规则、VS Code 过滤、平台分流、分支隔离测试                                                             |
 | `npm run check:quality`                              | 快速检查工作区、文档、数据、架构与服务端格式，需安装两端依赖                                                               |
 | `npm run test:scenarios`                             | [隔离示范](docs/06-开发规范/通用开发规范/自动检查规范.md#4-跨端示范)验证 T04、T05，单独运行                                |
