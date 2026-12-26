@@ -676,6 +676,12 @@
 <td>2026-12-26 · PM-20261226-025 · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#%E5%8D%9A%E4%B8%BB%E5%BA%93%E7%9A%84%E4%B8%89%E4%B8%AA%E5%85%A5%E5%8F%A3">三个博主入口</a></td>
 <td>T02、T03、T05 · 可见范围、并发去重和转派待验</td>
 </tr>
+<tr>
+<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.svg">03 · TikHub 超时恢复</a></td>
+<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.drawio">draw.io</a></td>
+<td>2026-12-26 · PM-20261226-027 · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#tikhub-%E5%BC%82%E5%B8%B8%E6%81%A2%E5%A4%8D%E6%96%B9%E6%A1%88-b">异常恢复方案 B</a></td>
+<td>T09–T11 · 次数、费用、双回执与恢复待验</td>
+</tr>
 </tbody></table></div>
 <p><a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E9%9C%80%E6%B1%82%E5%A4%8D%E6%A0%B8%E4%B8%8E%E5%8F%98%E6%9B%B4%E8%A7%84%E8%8C%83.md#%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%9E%B6%E6%9E%84%E5%9B%BE%E5%BD%92%E6%A1%A3">图稿归档规则</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">阶段与源码验收对照</a></p>
 </article>
@@ -2044,7 +2050,39 @@ Pi 智能体（后续接入）───────────────┘
 </tbody></table></div>
 <p><strong>减少重复核权。</strong> 工作站启动、重连和定期同步时核对当前归属。原会话、素材许可、任务与文件身份仍可信时，短时断网可继续本地分剧、合成和质检，不逐步请求服务器。新下载、付费、上传、入库和清理须联网复核。已知退出、禁用、转派、暂停或许可失效立即作用于相关操作。仅心跳超时不改变归属。首版不引入多重身份验证或复杂设备授权系统。</p>
 <p><strong>多密钥已确认。</strong> 2026-12-26 用户确认同一账号可在 <a href="https://user.tikhub.io/dashboard/api">TikHub 控制台</a>创建多把 API Key。列表提供权限范围、状态、过期时间及编辑、删除入口。官方 <a href="https://docs.tikhub.io/104396394d0.md">APIKeyData</a> 列出对应字段。<a href="https://docs.tikhub.io/186826050e0.md">用户信息示例</a>将密钥信息与账号余额分列。未使用正式凭据验证。</p>
-<p><strong>工作站身份与计费分开。</strong> 不为每台机器创建 Key。Matrix 用设备会话和原单识别调用方，在同一账号下统一限流、预留和核销。禁用某台机器时停止向它发放新许可，其他工作站照常执行。共享 Key 失效时所有工作站暂停新 TikHub 请求。更新凭据后先核对未决原单，不重复扣费。</p>
+<p><strong>工作站身份与计费分开。</strong> 不为每台机器创建 Key。Matrix 用设备会话和原单识别调用方，在同一账号下统一限流、预留和核销。禁用某台机器时停止向它发放新许可，其他工作站照常执行。共享 Key 失效时所有工作站暂停新 TikHub 请求。更新凭据后先核对原单，换 Key 不提供新的补发次数。</p>
+<h3>TikHub 异常恢复方案 B</h3>
+<p>2026-12-26 · PM-20261226-027 已确认。TikHub <strong>只读采集请求发出后超时</strong>，自动核对仍无可用结果且扣费不明时，允许在次数和费用双重限制内自动补发。供应商可能对两次都收费。Matrix 只让一个有效结果推进任务，按实际执行次数分别核对费用。<a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.svg">流程图 03</a> · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.drawio">draw.io 源图</a></p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>判断顺序</th>
+<th>服务端与工作站的动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 先找结果</td>
+<td>核对原单、桌面持久化页和待报回执，再查已取得且仍有效的官方免费缓存。只有链接可用且供应商明确免费时才读取。发现成功页就复用或补报，丢 Matrix 许可或 ACK 不属于供应商超时</td>
+</tr>
+<tr>
+<td>2. 核对前次执行</td>
+<td>证实未发或未计费时走普通恢复。仍在执行、官方限流、余额不足、权限异常、人工暂停或无法核验状态时不补发。已确认扣费但缺结果仍查原单，不借异常策略再付费</td>
+</tr>
+<tr>
+<td>3. 判断补发资格</td>
+<td>仅允许明确列入只读范围的原接口、原参数、原游标。原调用已在后台结束并记录超时，等待期到达后再次查结果。服务端复核最新会话、当前归属或发现权限、策略、账号及接口限速、余额、日月预算、补发次数和额外费用上限。未配置安全上限、价格上界未知或任一条件不满足均不发</td>
+</tr>
+<tr>
+<td>4. 在原单授权</td>
+<td>事务内锁定原单和账号，核对前次执行号，保留其预留，按本次价格上界再预留。原子登记补发次数、额外额度和新执行号。服务端只向获准者返回一次发送许可。竞争者查原单。客户端不得自行重放，禁用 SDK、HTTP 和队列自动重发</td>
+</tr>
+<tr>
+<td>5. 收齐或停止</td>
+<td>首个符合当前权限和页身份的成功结果只确认一次。另一份结果仅补证，不覆盖游标。执行费用各记一次。再次超时且次数已尽时停止发送并合并告警，仍允许找回结果、对账和处理无关任务</td>
+</tr>
+</tbody></table></div>
+<p><strong>建议参数，尚未确认。</strong> 首轮模拟用服务端记录超时后等待 5 分钟，每原单最多额外 1 次，额外费用每原单最多 0.01 美元、每个共享 TikHub 账号每日最多 1 美元。账号上限独立于普通日月预算，即使普通预算不限也受约束。次数、等待截止和原单累计上界跨重启、转派、换 Key 和跨日保留。按授权时间计入账号当日补发上限，同一笔补发只在普通预算中计一次，附加上限只作约束。示例值不启用正式付费。</p>
+<p><strong>适用边界。</strong> 该例外不授予跨接口回退权。App V3 切 Web 仍限首屏服务故障、确认未发或未计费且预算允许。PowerTokens、文件下载、上传、发布与任何外部写操作均按各自规则恢复。</p>
 <h3>TikHub 费用方案 B</h3>
 <p>2026-12-26 · PM-20261226-026 已确认。图 01 的直连方式不变。Matrix 按原单管理预算，正常成功后自动记录预计费用，定期核对官方账单。PowerTokens 仍按独立规则处理。</p>
 <div class="wide" tabindex="0"><table>
@@ -2068,7 +2106,7 @@ Pi 智能体（后续接入）───────────────┘
 <tr>
 <td>收包或扣费不明</td>
 <td>保留异常预留，查原单、落盘结果和可用缓存。不能推定成功或退款</td>
-<td>只暂停依赖该结果的操作。原响应找回后走同一成功回执，禁止盲重发</td>
+<td>只暂停依赖该结果的操作。找到原响应就补报，否则仅符合上文恢复条件的只读超时可限次限额补发</td>
 </tr>
 <tr>
 <td>只有账号汇总</td>
@@ -2213,7 +2251,7 @@ Pi 智能体（后续接入）───────────────┘
 <tr>
 <td>PostgreSQL · MatrixSourceOrder</td>
 <td>orderId、组织、账号、查询键、批次、复用轮次、页摘要、可复用条目、原始游标和结果状态。同查询键最多一张未决单</td>
-<td>用可空 activeKey 唯一约束拦截在途请求。异常未决保持非空。正常成功页与预计费用落库即可结束执行并清空该键，同轮次仍命中已存页。显式重扫记录新单及前单关联</td>
+<td>用可空 activeKey 唯一约束拦截在途请求。同一原单记录补发次数、额外占用及唯一成功执行号。无结果或尚有异常执行待核对时保持该键，已接收页优先复用，不因前次费用未知阻塞续页。全部处理完再清空，同轮次仍命中已存页。显式重扫记录新单及前单关联</td>
 </tr>
 <tr>
 <td>PostgreSQL · MatrixSourceRequest</td>
@@ -2223,7 +2261,7 @@ Pi 智能体（后续接入）───────────────┘
 <tr>
 <td>PostgreSQL · MatrixSourceAttempt</td>
 <td>executionId 唯一，原单与尝试序号联合唯一。发起机、会话代次、原分配、凭据版本、价格快照、预留上界、预计额、可空实际额、预算日/月、计费状态、retryAt、供应商请求号、证据引用、receiptId 和回执摘要</td>
-<td>每单同时最多一次未决执行。receiptId 在矩阵内唯一，同执行只能确认一份成功页。未知结果后收到可信补证时追加记录，不覆盖旧证据。原单锁下追加尝试，保留历史。计费变动附操作者、依据和时间</td>
+<td>每单同时最多一个有效发送许可，允许前次已超时但费用未决。记录前次执行号、补发原因及等待截止，同一前次执行至多产生一个后继。receiptId 在矩阵内唯一，同执行只能确认一份成功页。未知结果后收到可信补证时追加记录，不覆盖旧证据。原单锁下追加尝试，保留历史。计费变动附操作者、依据和时间</td>
 </tr>
 <tr>
 <td>PostgreSQL · 账号账单</td>
@@ -2241,7 +2279,7 @@ Pi 智能体（后续接入）───────────────┘
 <td>两层均通过才允许新执行。异常拒绝新放行，已登记的查询与补证仍可进行。重启按持久化截止时间恢复，冷启动保守等待一个限速窗口</td>
 </tr>
 </tbody></table></div>
-<p><strong>两个不同的键。</strong> requestId 对应某台机器的一次业务申请。查询键由服务端对组织、稳定计费账号、接口及版本、规范化实际参数和原生分页位置计算。按字段白名单补齐默认值、对象键排序，数组保序，原始标识与游标逐字保留。排除触发方式、机器、会话、分配、批次、Key 版本和重试次数。查未决单跨轮次，复用已完成页限获准轮次及有效范围。新轮次不得绕过未决单。切换接口需要原路径结论明确。不得接受任意 URL、客户端自报价或自行声明的权限。</p>
+<p><strong>两个不同的键。</strong> requestId 对应某台机器的一次业务申请。查询键由服务端对组织、稳定计费账号、接口及版本、规范化实际参数和原生分页位置计算。按字段白名单补齐默认值、对象键排序，数组保序，原始标识与游标逐字保留。排除触发方式、机器、会话、分配、批次、Key 版本和重试次数。查未决单跨轮次，复用已完成页限获准轮次及有效范围。新轮次不得绕过未决单。补发沿用同一查询键与 orderId。切换接口需要原路径结论明确。不得接受任意 URL、客户端自报价或自行声明的权限。</p>
 <p><strong>预算计算建议。</strong> 同一执行只取一个口径。无单笔实扣证明时，正常成功按保守上界占用，预计费用与预算上界分别展示，不重复预留。已有可信逐笔金额则用实扣替代。账号汇总仅用于对照，不能再叠加整张账单。若可比账单提示低估，先核对价格与余额，无法保证上界时暂停相应新许可。对账频率和账单来源待实测后确定，余额检查的十分钟间隔不等于账单周期。</p>
 <p><strong>一次预留。</strong> 先按固定顺序锁组织、账号和原单，事务内重验会话与分配，先查重再算额度。建议 UTC 存时刻，按固定矩阵时区取自然日和月的左闭右开区间，预留时固化周期。USD 百万分之一美元为一个单位，传十进制非负整数字符串，库用 BigInt。两个上限独立，null 不限，0 禁止正额新单。两个周期分别检查 <code>已确认实扣 + 仍按估计占用的金额 + 在途及异常预留 + 本次上界 ≤ 上限</code>。无可靠价格上界不放行。跨期补证回原周期，旧单不释放、不重开。若实扣超过预留，如实登记并暂停相关新许可，交管理员核对。限流可保守少发，不能用缓存余额替代事务。提交成功才回许可，事务内不访问供应商。</p>
 <h3>候选 HTTP 接口</h3>
@@ -2272,7 +2310,7 @@ Pi 智能体（后续接入）───────────────┘
 <tr>
 <td>POST collection/authorize</td>
 <td>requestId、范围、策略版本、批次、接口、参数与位置，已有归属附 assignmentId</td>
-<td>首次 201 GRANTED，唯一一次返回发送许可。已有单 200 WAIT、REUSE 或 REVIEW，均不可发上游。只有 REUSE 带经授权的页</td>
+<td>每个获批执行仅首次 201 GRANTED。已有单的 WAIT、REUSE、REVIEW 或补发资格均无发送权。只有 REUSE 带经授权的页</td>
 </tr>
 <tr>
 <td>GET collection/requests/{requestId}</td>
@@ -2338,11 +2376,33 @@ Pi 智能体（后续接入）───────────────┘
 }
 </code></pre>
 <p>发现变体改用 <code>scope=discovery</code>、<code>endpoint=mock.discovery.page</code> 和 <code>params={&quot;platform&quot;:&quot;douyin&quot;,&quot;query&quot;:&quot;样例&quot;}</code>，省略 assignmentId 和 UID。两机各自生成 requestId，另一方只得 WAIT 和同一 orderId。可复用时只回筛选后的最小页，禁止回传其他设备身份、缓存链接、签名地址或密钥。</p>
-<p><strong>查单与再次申请。</strong> WAIT 表示在途，按服务端建议间隔再查。REUSE 表示已取得可复用结果。REVIEW 表示发生异常且结果或扣费未明，不新发。正常 ESTIMATED 不进入 REVIEW。原执行已证实未发或未计费且没有可复用结果时，查单可返回 RETRY_ALLOWED。它本身没有发送权。用新 requestId 关联原 orderId 和前次 executionId，再走 authorize，服务端锁内确认前次已结束且仍无新执行，重新核权限、限流和预算。不得借此绕过未决单。PAUSED 只用于尚未发放许可的申请。</p>
+<p><strong>查单与再次申请。</strong> WAIT 表示在途，REUSE 表示结果可复用，REVIEW 表示待核对，PAUSED 表示暂停。均不授予发送权。正常 ESTIMATED 不进入 REVIEW。证实未发或未计费且无可用结果时可返回 RETRY_ALLOWED。只读超时经自动核对仍未明时，可按上文恢复方案返回 RECOVERY_ELIGIBLE。两种资格都须以新 requestId 关联原 orderId 和前次 executionId，再申请 authorize。只有新许可可发送。未知状态停止该操作。</p>
+<p><strong>候选补发报文。</strong> 下例是前述 exec-1 未返回成功页的另一条测试路径。不能接在成功 ACK 之后。服务端按原单恢复冻结的查询，客户端不能修改接口、页或费用。示例按每次 2000 微美元上界计算，原单合计占用 4000，额外预算只占 2000。</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: 1,
+  &quot;requestId&quot;: &quot;req-recover&quot;,
+  &quot;orderId&quot;: &quot;order-1&quot;,
+  &quot;previousExecutionId&quot;: &quot;exec-1&quot;,
+  &quot;reason&quot;: &quot;READ_TIMEOUT&quot;
+}
+</code></pre>
+<pre><code class="language-json">{
+  &quot;version&quot;: 1,
+  &quot;decision&quot;: &quot;GRANTED&quot;,
+  &quot;requestId&quot;: &quot;req-recover&quot;,
+  &quot;orderId&quot;: &quot;order-1&quot;,
+  &quot;executionId&quot;: &quot;exec-2&quot;,
+  &quot;previousExecutionId&quot;: &quot;exec-1&quot;,
+  &quot;keyVersion&quot;: &quot;k1&quot;,
+  &quot;reservedUsdMicros&quot;: &quot;2000&quot;,
+  &quot;recoveryNumber&quot;: 1
+}
+</code></pre>
+<p><strong>并发和迟到。</strong> 事务内再次检测是否已有结果、是否有新执行、前次是否属于该原单。重复申请只返回现状。若原页在补发之前恢复，撤销尚未发送的许可，只有确证未发才释放对应预留。若已经发出，两个执行分别核对。旧分配只能补证。不得因同页已确认而丢弃另一笔费用，也不得因前笔尚待核对而重复推进。</p>
 <p><strong>失败语义。</strong> 沿用工作站四类错误。另拟 400 INVALID_INPUT、409 REQUEST_CONFLICT、409 RECEIPT_CONFLICT、409 POLICY_CHANGED、413 PAGE_TOO_LARGE、429 RATE_LIMITED、503 LIMIT_UNAVAILABLE。预算耗尽或账号暂停返回 200 PAUSED 并附 reason，有确定时间才给 retryAt。未创建执行的暂停可在条件恢复后按原号复核。错误示例 <code>{&quot;version&quot;:1,&quot;code&quot;:&quot;ASSIGNMENT_CHANGED&quot;,&quot;requestId&quot;:&quot;req-a&quot;}</code>。未知字段中涉及身份、金额与执行权的写入一律拒绝。未知版本、状态或响应不完整时保持原单，不发送、不推进。供应商 401 与 Matrix 会话 401 分开处理。</p>
 <h3>收到结果和确认费用分开</h3>
 <ul>
-<li><strong>发送权</strong>仅属首次通过事务的调用。后台对 executionId 原子抢占，检查会话、分配快照和凭据版本仍匹配，禁用 HTTP 自动重试与重定向。丢许可、崩溃或转派不能再取一次许可。能证明未发送或未计费且无可复用结果，才由原单复核后产生新执行号。不能证明的保留待核对。</li>
+<li><strong>发送权</strong>仅属首次通过事务的调用。后台对 executionId 原子抢占，检查会话、分配快照和凭据版本仍匹配，禁用 HTTP 自动重试与重定向。丢许可、崩溃或转派本身不构成补发资格。只读超时例外必须重新通过原单核验，旧执行号不能再次发送。</li>
 <li><strong>页状态</strong>从等待到已接收或待核对。失败回执用 <code>outcome=UNKNOWN</code> 或 <code>ERROR</code>，附错误类别、可选官方请求号与等待截止，无成功页就不推进。已接收的页可按权限复用。旧分配的有效会话只允许向自己原执行补证，不能读取新分配或推进。补证不得覆盖既有成功结果。</li>
 <li><strong>费用状态</strong>建议用 RESERVED 表示已预留，正常成功时进入 ESTIMATED，异常未决保留 RESERVED 并标记 REVIEW。按 executionId 幂等记账，原 ACK 重放不再计费。可信逐笔证明或有凭据的人工核对可转为 CHARGED 或 RELEASED，优先于迟到的估算。冲突证据留待核对，不能改写原结果。只有汇总账单时无需人工逐笔确认正常成功单。</li>
 <li><strong>示例</strong>中预留上界为 2000 微美元，成功预计 1800，实际额未知。此时在途预留为 0，预算占用仍是 2000。若取得可靠逐笔实扣 1500 的凭据，预算占用改为 1500。若只收到账号合计 1500 的账单，不能据此改写任何单笔实扣。</li>
