@@ -252,7 +252,7 @@ Web 管理端沿用 [Postiz 发布日历](https://docs.postiz.com/general/calend
 
 | 环节 | Postiz 可复用的部分 | VideoHub 要保留或补齐的行为 |
 |---|---|---|
-| [第一阶段 · 片源采集](VideoHub-Phase1.md) | 运营管理界面可扩展 | 服务端通过 TikHub 发现博主、去重和分配任务。保留工作站授权、增量采集和客户端按许可下载 |
+| [第一阶段 · 片源采集](VideoHub-Phase1.md) | 运营管理界面可扩展 | 工作站自主发现，获准后直连 TikHub，按许可增量采集。服务端合并来源、确认归属和核对费用 |
 | [第二阶段 · 分剧与合成](VideoHub-Phase2.md) | 可接收最终成片 | 客户端按博主分剧、判断完结、合成和质检。保留原画幅和硬字幕，尽量减少转码 |
 | [第三阶段 · 中文文案与海报](VideoHub-Phase3.md) | 展示最终标题、简介和封面 | 客户端制作素材，Pi 协调审核。每项含首次最多生成 3 次，只重做未通过的项目，异常时保留已完成的结果 |
 | [第四阶段 · 共享片库](VideoHub-Phase4.md) | [媒体库](https://docs.postiz.com/general/media-library)和 [R2 存储支持](https://docs.postiz.com/self-host/configuration/uploads) | 桌面端直传私有 R2。按剧和交付版本验收，绑定许可与唯一发布归属。日历引用核验过的成片，避免重复上传 |

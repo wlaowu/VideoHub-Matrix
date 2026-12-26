@@ -790,7 +790,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="handoff-f0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="handoff-18" value="01   发现与采集">
           <mxGeometry x="79" y="14" width="377" height="52" as="geometry" />
         </mxCell>
-        <mxCell parent="handoff-f0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="handoff-19" value="博主去重，发放分配 A7">
+        <mxCell parent="handoff-f0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="handoff-19" value="工作站发现，云端登记 A7">
           <mxGeometry x="24" y="75" width="431" height="39" as="geometry" />
         </mxCell>
         <mxCell parent="handoff-f0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="handoff-20" value="已验证 50 集，只补 10 集">
@@ -1083,7 +1083,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="topology-client" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="topology-30" value="WebView2 · TypeScript">
           <mxGeometry x="68" y="49" width="237" height="32" as="geometry" />
         </mxCell>
-        <object id="topology-daemon" label="" title="独立 Rust 后台" detail="桌面经 443 主动接单。NestJS 按设备和成员核权，Prisma 访问业务库。Redis 管短期状态，Temporal 负责可靠等待。" phase="23" tone="#225FD1">
+        <object id="topology-daemon" label="" title="独立 Rust 后台" detail="桌面经 443 登记归属和费用。NestJS 按设备和成员核权，Prisma 访问业务库。Redis 管短期状态，Temporal 负责可靠等待。" phase="23" tone="#225FD1">
           <mxCell parent="topology-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="86" y="544" width="311" height="96" as="geometry" />
           </mxCell>
@@ -1185,7 +1185,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="topology-api" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="topology-54" value="API · 3000">
           <mxGeometry x="68" y="49" width="169" height="32" as="geometry" />
         </mxCell>
-        <object id="topology-redis" label="" title="Redis" detail="桌面经 443 主动接单。NestJS 按设备和成员核权，Prisma 访问业务库。Redis 管短期状态，Temporal 负责可靠等待。" phase="2" tone="#007963">
+        <object id="topology-redis" label="" title="Redis" detail="桌面经 443 登记归属和费用。NestJS 按设备和成员核权，Prisma 访问业务库。Redis 管短期状态，Temporal 负责可靠等待。" phase="2" tone="#007963">
           <mxCell parent="topology-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="803" y="544" width="239" height="96" as="geometry" />
           </mxCell>
@@ -1202,7 +1202,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="topology-redis" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="topology-58" value="临时态 · 6379">
           <mxGeometry x="68" y="49" width="165" height="32" as="geometry" />
         </mxCell>
-        <object id="topology-orchestrator" label="" title="编排进程" detail="桌面经 443 主动接单。NestJS 按设备和成员核权，Prisma 访问业务库。Redis 管短期状态，Temporal 负责可靠等待。" phase="234" tone="#7144B4">
+        <object id="topology-orchestrator" label="" title="编排进程" detail="桌面经 443 登记归属和费用。NestJS 按设备和成员核权，Prisma 访问业务库。Redis 管短期状态，Temporal 负责可靠等待。" phase="234" tone="#7144B4">
           <mxCell parent="topology-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1073" y="544" width="251" height="96" as="geometry" />
           </mxCell>
@@ -1219,7 +1219,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="topology-orchestrator" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="topology-62" value="Node.js SDK">
           <mxGeometry x="68" y="49" width="177" height="32" as="geometry" />
         </mxCell>
-        <object id="topology-db" label="" title="PostgreSQL" detail="桌面经 443 主动接单。NestJS 按设备和成员核权，Prisma 访问业务库。Redis 管短期状态，Temporal 负责可靠等待。" phase="24" tone="#007963">
+        <object id="topology-db" label="" title="PostgreSQL" detail="桌面经 443 登记归属和费用。NestJS 按设备和成员核权，Prisma 访问业务库。Redis 管短期状态，Temporal 负责可靠等待。" phase="24" tone="#007963">
           <mxCell parent="topology-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="530" y="706" width="243" height="96" as="geometry" />
           </mxCell>
@@ -1236,7 +1236,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="topology-db" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="topology-66" value="业务库 · 5432">
           <mxGeometry x="68" y="49" width="169" height="32" as="geometry" />
         </mxCell>
-        <object id="topology-tpg" label="" title="流程专库" detail="桌面经 443 主动接单。NestJS 按设备和成员核权，Prisma 访问业务库。Redis 管短期状态，Temporal 负责可靠等待。" phase="2" tone="#7144B4">
+        <object id="topology-tpg" label="" title="流程专库" detail="桌面经 443 登记归属和费用。NestJS 按设备和成员核权，Prisma 访问业务库。Redis 管短期状态，Temporal 负责可靠等待。" phase="2" tone="#7144B4">
           <mxCell parent="topology-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="803" y="706" width="239" height="96" as="geometry" />
           </mxCell>
@@ -1253,7 +1253,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="topology-tpg" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="topology-70" value="历史与检索">
           <mxGeometry x="68" y="49" width="165" height="32" as="geometry" />
         </mxCell>
-        <object id="topology-tm" label="" title="Temporal" detail="桌面经 443 主动接单。NestJS 按设备和成员核权，Prisma 访问业务库。Redis 管短期状态，Temporal 负责可靠等待。" phase="2" tone="#7144B4">
+        <object id="topology-tm" label="" title="Temporal" detail="桌面经 443 登记归属和费用。NestJS 按设备和成员核权，Prisma 访问业务库。Redis 管短期状态，Temporal 负责可靠等待。" phase="2" tone="#7144B4">
           <mxCell parent="topology-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1073" y="706" width="251" height="96" as="geometry" />
           </mxCell>
@@ -2386,7 +2386,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="source-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=52;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-10" value="两台工作站发现同一博主，谁可以付费？">
           <mxGeometry x="64" y="97" width="1780" height="84" as="geometry" />
         </mxCell>
-        <mxCell parent="source-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-11" value="工作站按矩阵和设备证明登记。转派更新分配编号，禁用后不能重新登记。平台长 ID 按原文传递。">
+        <mxCell parent="source-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-11" value="工作站自主发现，Matrix 合并来源并确认唯一归属。获准工作站直连 TikHub，按原单回报结果。">
           <mxGeometry x="68" y="194" width="1790" height="50" as="geometry" />
         </mxCell>
         <mxCell parent="1" vertex="1" style="rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#D4DFE9;strokeColor=none;strokeWidth=1.8;dashed=0;dashPattern=5 4;html=0;" id="source-12" value="">
@@ -2412,13 +2412,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="source-intake" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVGRDEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJtMjEgMjFsLTQuMzQtNC4zNCIvPjxjaXJjbGUgY3g9IjExIiBjeT0iMTEiIHI9IjgiLz48L2c+PC9zdmc+;html=0;strokeColor=none;fillColor=none;" id="source-17" value="">
           <mxGeometry x="20" y="30.5" width="50" height="50" as="geometry" />
         </mxCell>
-        <mxCell parent="source-intake" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-18" value="多入口发现">
+        <mxCell parent="source-intake" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-18" value="本机发现">
           <mxGeometry x="89" y="14.5" width="214" height="44" as="geometry" />
         </mxCell>
         <mxCell parent="source-intake" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-19" value="同一平台与 UID">
           <mxGeometry x="89" y="59.5" width="214" height="37" as="geometry" />
         </mxCell>
-        <object id="source-assign" label="" title="本轮分配 · A7" detail="关键词、指定博主、同类推荐和热榜保留各自来源。只浏览不领取。服务端原子地检查已有归属、活动轮次和执行者。" phase="1" tone="#225FD1">
+        <object id="source-assign" label="" title="本机归属 · A7" detail="关键词、指定博主、同类推荐和热榜保留各自来源。只浏览不领取。服务端原子地检查已有归属、活动轮次和执行者。" phase="1" tone="#225FD1">
           <mxCell parent="source-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="491" y="386" width="359" height="111" as="geometry" />
           </mxCell>
@@ -2429,13 +2429,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="source-assign" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVGRDEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNMTIgMTBhMiAyIDAgMCAwLTIgMmMwIDEuMDItLjEgMi41MS0uMjYgNE0xNCAxMy4xMmMwIDIuMzggMCA2LjM4LTEgOC44OG00LjI5LS45OGMuMTItLjYuNDMtMi4zLjUtMy4wMk0yIDEyYTEwIDEwIDAgMCAxIDE4LTZNMiAxNmguMDFtMTkuNzkgMGMuMi0yIC4xMzEtNS4zNTQgMC02Ii8+PHBhdGggZD0iTTUgMTkuNUM1LjUgMTggNiAxNSA2IDEyYTYgNiAwIDAgMSAuMzQtMm0yLjMxIDEyYy4yMS0uNjYuNDUtMS4zMi41Ny0yTTkgNi44YTYgNiAwIDAgMSA5IDUuMnYyIi8+PC9nPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="source-21" value="">
           <mxGeometry x="20" y="30.5" width="50" height="50" as="geometry" />
         </mxCell>
-        <mxCell parent="source-assign" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-22" value="本轮分配 · A7">
+        <mxCell parent="source-assign" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-22" value="云端登记 A7">
           <mxGeometry x="89" y="14.5" width="259" height="44" as="geometry" />
         </mxCell>
         <mxCell parent="source-assign" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-23" value="当前分配才可执行">
           <mxGeometry x="89" y="59.5" width="259" height="37" as="geometry" />
         </mxCell>
-        <object id="source-req" label="" title="费用原单 P3" detail="服务端统一调用 TikHub App V3，按账号预留费用，登记原请求 P3。只有首屏服务故障、确定未发出或未计费且预算允许才切换 Web。续页不换来源。" phase="2" tone="#007963">
+        <object id="source-req" label="" title="费用原单 P3" detail="服务端登记原单 P3 并预留费用，工作站直连 TikHub App V3。只有首屏服务故障、确定未发出或未计费且预算允许才切换 Web。续页不换来源。" phase="2" tone="#007963">
           <mxCell parent="source-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="960" y="386" width="342" height="111" as="geometry" />
           </mxCell>
@@ -2452,7 +2452,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="source-req" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-27" value="服务端按账号预留">
           <mxGeometry x="89" y="59.5" width="242" height="37" as="geometry" />
         </mxCell>
-        <object id="source-tikhub" label="" title="TikHub App V3" detail="服务端统一调用 TikHub App V3，按账号预留费用，登记原请求 P3。只有首屏服务故障、确定未发出或未计费且预算允许才切换 Web。续页不换来源。" phase="2" tone="#007963">
+        <object id="source-tikhub" label="" title="TikHub App V3" detail="服务端登记原单 P3 并预留费用，工作站直连 TikHub App V3。只有首屏服务故障、确定未发出或未计费且预算允许才切换 Web。续页不换来源。" phase="2" tone="#007963">
           <mxCell parent="source-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1420" y="386" width="427" height="111" as="geometry" />
           </mxCell>
@@ -2466,7 +2466,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="source-tikhub" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-30" value="TikHub App V3">
           <mxGeometry x="89" y="14.5" width="327" height="44" as="geometry" />
         </mxCell>
-        <mxCell parent="source-tikhub" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-31" value="服务端统一调用">
+        <mxCell parent="source-tikhub" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-31" value="工作站直连">
           <mxGeometry x="89" y="59.5" width="327" height="37" as="geometry" />
         </mxCell>
         <object id="source-32" label="" phase="1">
@@ -2509,7 +2509,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="1329.0" y="424.5" width="64" height="34" as="geometry" />
           </mxCell>
         </object>
-        <object id="source-40" label="请求" phase="2">
+        <object id="source-40" label="直连" phase="2">
           <mxCell parent="source-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;">
             <mxGeometry x="1329.0" y="423.5" width="64" height="36" as="geometry" />
           </mxCell>
@@ -5386,7 +5386,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#D4DFE9;strokeColor=none;strokeWidth=1.8;dashed=0;dashPattern=5 4;html=0;" id="recovery-34" value="">
           <mxGeometry x="70" y="487" width="1780" height="2" as="geometry" />
         </mxCell>
-        <object id="recovery-db" label="" title="19:55   恢复库" detail="异机保存加密基础备份和连续 WAL，工作流历史与可见性另备，密钥分开保管。隔离还原时停派单、停写入、停删除，禁止恢复过期授权。" phase="2" tone="#AA4B08">
+        <object id="recovery-db" label="" title="19:55   恢复库" detail="异机保存加密基础备份和连续 WAL，工作流历史与可见性另备，密钥分开保管。隔离还原时停登记、停写入、停删除，禁止恢复过期授权。" phase="2" tone="#AA4B08">
           <mxCell parent="recovery-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="68" y="546" width="463" height="127" as="geometry" />
           </mxCell>
@@ -5420,7 +5420,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="recovery-pub" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="recovery-42" value="频道 A 的 Y1 已按定时公开">
           <mxGeometry x="89" y="67.5" width="363" height="37" as="geometry" />
         </mxCell>
-        <object id="recovery-match" label="" title="隔离后逐单比对" detail="异机保存加密基础备份和连续 WAL，工作流历史与可见性另备，密钥分开保管。隔离还原时停派单、停写入、停删除，禁止恢复过期授权。" phase="23" tone="#7144B4">
+        <object id="recovery-match" label="" title="隔离后逐单比对" detail="异机保存加密基础备份和连续 WAL，工作流历史与可见性另备，密钥分开保管。隔离还原时停登记、停写入、停删除，禁止恢复过期授权。" phase="23" tone="#7144B4">
           <mxCell parent="recovery-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="717" y="596" width="480" height="248" as="geometry" />
           </mxCell>
@@ -5434,7 +5434,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="recovery-match" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="recovery-45" value="隔离后逐单比对">
           <mxGeometry x="79" y="14" width="385" height="52" as="geometry" />
         </mxCell>
-        <mxCell parent="recovery-match" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="recovery-46" value="冻结派单、写入与删除">
+        <mxCell parent="recovery-match" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="recovery-46" value="冻结登记、写入与删除">
           <mxGeometry x="24" y="75" width="439" height="39" as="geometry" />
         </mxCell>
         <mxCell parent="recovery-match" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="recovery-47" value="核对原单、频道、视频、对象">
