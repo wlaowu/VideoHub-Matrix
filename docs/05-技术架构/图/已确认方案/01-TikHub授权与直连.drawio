@@ -22,7 +22,7 @@
         <mxCell id="legend" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="方案 B    ·    职责已确认    /    真实接口待验证">
           <mxGeometry x="994" y="42" width="554" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="meta" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#47617F;spacing=0;" vertex="1" value="PM-20261226-018      /      T02、T05、T09–T11">
+        <mxCell id="meta" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#47617F;spacing=0;" vertex="1" value="PM-20261226-020      /      T02、T05、T09–T11">
           <mxGeometry x="990" y="83" width="558" height="30" as="geometry" />
         </mxCell>
         <mxCell id="desk-card" parent="base" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#EFF5FF;strokeColor=#B9D0FF;strokeWidth=1.6;html=0;" vertex="1" value="">
@@ -104,18 +104,18 @@
             <mxPoint x="-143.0" y="-22" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="step3" parent="flow" edge="1" source="api" target="desk" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=0.3668639053254438;entryX=0.5;entryY=0.3668639053254438;exitPerimeter=0;entryPerimeter=0;strokeColor=#AD5308;strokeWidth=2.6;endArrow=block;endFill=1;endSize=10;dashed=1;dashPattern=5 4;html=0;">
+        <mxCell id="step3" parent="flow" edge="1" source="api" target="desk" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=0.3668639053254438;entryX=0.5;entryY=0.3668639053254438;exitPerimeter=0;entryPerimeter=0;strokeColor=#007D70;strokeWidth=2.6;endArrow=block;endFill=1;endSize=10;dashed=0;dashPattern=5 4;html=0;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="msg3" parent="step3" style="rounded=1;absoluteArcSize=1;arcSize=20;fillColor=#FFF6EB;strokeColor=#FED4A6;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="03   授权，按需配发凭据（待验）">
-          <mxGeometry x="0" y="0" width="332" height="44" as="geometry" relative="1">
-            <mxPoint x="-166.0" y="-22" as="offset" />
+        <mxCell id="msg3" parent="step3" style="rounded=1;absoluteArcSize=1;arcSize=20;fillColor=#EBFAF5;strokeColor=#A1DFCD;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#007D70;spacing=0;" vertex="1" value="03   放行，按需同步共享 Key">
+          <mxGeometry x="0" y="0" width="308" height="44" as="geometry" relative="1">
+            <mxPoint x="-154.0" y="-22" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="step4" parent="flow" edge="1" source="desk" target="hub" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=0.5029585798816568;entryX=0.5;entryY=0.5029585798816568;exitPerimeter=0;entryPerimeter=0;strokeColor=#2158CF;strokeWidth=2.6;endArrow=block;endFill=1;endSize=10;dashed=0;dashPattern=5 4;html=0;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="msg4" parent="step4" style="rounded=1;absoluteArcSize=1;arcSize=20;fillColor=#EFF5FF;strokeColor=#BFDAFF;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#2158CF;spacing=0;" vertex="1" value="04   持供应商认可的凭据直接请求 TikHub">
+        <mxCell id="msg4" parent="step4" style="rounded=1;absoluteArcSize=1;arcSize=20;fillColor=#EFF5FF;strokeColor=#BFDAFF;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#2158CF;spacing=0;" vertex="1" value="04   使用同一把采集 Key 直连 TikHub">
           <mxGeometry x="0" y="0" width="508" height="44" as="geometry" relative="1">
             <mxPoint x="-254.0" y="-22" as="offset" />
           </mxGeometry>
@@ -150,16 +150,16 @@
         <mxCell id="lim-title0" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=23;fontStyle=1;fontColor=#2158CF;spacing=0;" vertex="1" value="授权边界">
           <mxGeometry x="73" y="792" width="435" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="lim-desc0" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="Matrix 的许可不能代替 TikHub 凭据。">
+        <mxCell id="lim-desc0" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="按工作站与原单授权，共享预算与限流。">
           <mxGeometry x="73" y="835" width="449" height="33" as="geometry" />
         </mxCell>
         <mxCell id="limit1" parent="base" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#FFF6EB;strokeColor=none;strokeWidth=1.6;html=0;" vertex="1" value="">
           <mxGeometry x="556" y="775" width="488" height="117" as="geometry" />
         </mxCell>
-        <mxCell id="lim-title1" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=23;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="凭据安全">
+        <mxCell id="lim-title1" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=23;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="共享密钥">
           <mxGeometry x="581" y="792" width="435" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="lim-desc1" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="支持多把 Key，独立限额与撤销效果待验。">
+        <mxCell id="lim-desc1" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="服务端统一配置，所有工作站共用一把 Key。">
           <mxGeometry x="581" y="835" width="449" height="33" as="geometry" />
         </mxCell>
         <mxCell id="limit2" parent="base" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#ECF9F5;strokeColor=none;strokeWidth=1.6;html=0;" vertex="1" value="">
