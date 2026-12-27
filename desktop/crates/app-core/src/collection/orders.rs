@@ -228,6 +228,9 @@ impl Ledger {
     // A queued page is not authoritative. The preceding job in this read
     // chain must have committed this exact continuation, including its mode.
     pub fn can_start(&self, intent: &Intent) -> io::Result<bool> {
+        if intent.endpoint == super::page::CATALOG {
+            return self.catalog_start(intent);
+        }
         let previous: Option<(bool, String)> = self
             .db
             .query_row(
@@ -236,12 +239,14 @@ impl Ledger {
                AND json_extract(intent,'$.endpoint')=?2
                AND json_extract(intent,'$.params.creatorUid') IS ?3
                AND json_extract(intent,'$.params.query') IS ?4
+               AND json_extract(intent,'$.params.secUserId') IS ?5
              ORDER BY rowid DESC LIMIT 1",
                 params![
                     intent.batch_id,
                     intent.endpoint,
                     intent.params["creatorUid"].as_str(),
-                    intent.params["query"].as_str()
+                    intent.params["query"].as_str(),
+                    intent.params["secUserId"].as_str()
                 ],
                 |row| Ok((row.get(0)?, row.get(1)?)),
             )
@@ -368,6 +373,60 @@ impl Ledger {
         ))?;
         tx.commit().map_err(storage)
     }
+    /// After an authoritative miss, persist the replacement before its POST.
+    /// The old bytes remain local evidence, even across a second crash.
+    pub fn replace_invalid_page(&self, job: &Job) -> io::Result<Value> {
+        let old = job.receipt.as_ref().ok_or_else(invalid)?;
+        if !job.intent.is_catalog_read() || old["outcome"] != "PAGE" {
+            return Err(invalid());
+        }
+        let body = json!({"version":1,"requestId":old["requestId"],"orderId":old["orderId"],
+            "executionId":old["executionId"],"receiptId":old["receiptId"],
+            "outcome":"UNKNOWN","error":"INVALID_PAGE"});
+        let tx = self.db.unchecked_transaction().map_err(storage)?;
+        tx.execute_batch(
+            "CREATE TABLE IF NOT EXISTS invalid_page_evidence(
+            execution TEXT PRIMARY KEY REFERENCES executions(id),receipt TEXT NOT NULL
+        ) STRICT;",
+        )
+        .map_err(storage)?;
+        one(tx.execute(
+            "INSERT INTO invalid_page_evidence
+            SELECT id,receipt FROM executions WHERE id=? AND job=? AND order_id=? AND request=?
+            AND sent=1 AND reported=0 AND json_extract(receipt,'$.receiptId')=?",
+            params![
+                job.execution,
+                job.intent.request_id,
+                job.order,
+                old["requestId"].as_str(),
+                old["receiptId"].as_str()
+            ],
+        ))?;
+        one(tx.execute(
+            "UPDATE executions SET receipt=?,fault='INVALID_PAGE' WHERE id=?",
+            params![body.to_string(), job.execution],
+        ))?;
+        tx.commit().map_err(storage)?;
+        Ok(body)
+    }
+
+    /// A definitive Matrix refusal leaves the original PAGE intact. Mark
+    /// only this execution reported and exclude this job from future scans.
+    pub fn rejected(&self, job: &Job, code: &str) -> io::Result<()> {
+        if !job.intent.is_catalog_read()
+            || !matches!(code, "IDENTITY_CONFLICT" | "CATALOG_NO_PROGRESS")
+        {
+            return Err(invalid());
+        }
+        let tx = self.db.unchecked_transaction().map_err(storage)?;
+        one(tx.execute(
+            "UPDATE executions SET reported=1,fault=? WHERE id=? AND job=? AND order_id=?
+            AND sent=1 AND reported=0 AND json_extract(receipt,'$.outcome')='PAGE'",
+            params![code, job.execution, job.intent.request_id, job.order],
+        ))?;
+        self.evidence(job)?;
+        tx.commit().map_err(storage)
+    }
     pub fn reported(&self, job: &Job) -> io::Result<()> {
         one(self.db.execute(
             "UPDATE executions SET reported=1 WHERE id=? AND receipt IS NOT NULL",
@@ -380,11 +439,7 @@ impl Ledger {
             [&job.intent.request_id],
         ))
     }
-    pub fn complete(&self, job: &Job, page: &Page) -> io::Result<()> {
-        if !self.allowed(&job.intent)? {
-            return Err(invalid());
-        }
-        let tx = self.db.unchecked_transaction().map_err(storage)?;
+    pub(super) fn visited(&self, intent: &Intent, page: &Page) -> io::Result<bool> {
         if let Some(next) = page.next() {
             // V5's counter advances even if the provider cycles back to an
             // earlier cursor. Compare the opaque tuple without that counter.
@@ -397,13 +452,23 @@ impl Ledger {
                     AND json_remove(query_key,'$[2].page')=json_remove(?1,'$[2].page'))"
                 }
             };
-            let visited: bool = tx
-                .query_row(visited_query, [job.intent.key_at(next)], |r| r.get(0))
+            let visited: bool = self
+                .db
+                .query_row(visited_query, [intent.key_at(next)], |r| r.get(0))
                 .map_err(storage)?;
-            if visited {
-                return Err(invalid());
-            }
+            return Ok(visited);
         }
+        Ok(false)
+    }
+    pub fn complete(&self, job: &Job, page: &Page) -> io::Result<()> {
+        if !self.allowed(&job.intent)? {
+            return Err(invalid());
+        }
+        let tx = self.db.unchecked_transaction().map_err(storage)?;
+        if self.visited(&job.intent, page)? {
+            return Err(invalid());
+        }
+        super::catalog::project(&tx, &job.intent, page)?;
         one(tx.execute(
             "UPDATE jobs SET page=?,position=? WHERE id=?
              AND page IS NULL AND evidence=0 AND order_id IS NOT NULL",

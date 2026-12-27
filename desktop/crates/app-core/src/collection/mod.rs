@@ -1,4 +1,5 @@
 //! Isolated lab ledger. The daemon owns the workspace lock throughout its lifetime.
+mod catalog;
 mod orders;
 mod page;
 use crate::reconnect::{Assignment, Session, Workspace};
@@ -91,6 +92,7 @@ impl Ledger {
         if !valid {
             return Err(invalid());
         }
+        catalog::initialize(&tx).map_err(storage)?;
         tx.execute("UPDATE assignments SET ready=0", [])
             .map_err(storage)?;
         tx.commit().map_err(storage)?;

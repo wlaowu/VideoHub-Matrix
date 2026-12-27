@@ -1,4 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import {
+  catalogAction,
+  matchesPreview,
+  previewStatus,
+  validCatalog,
+  validPreview,
+  type Catalog,
+  type Preview,
+} from './catalog';
 
 export const stations = [
   { value: 'WS-01', label: 'WS-01' },
@@ -12,8 +21,24 @@ export type Creator = {
   sources: string[];
   lastSeen: number;
   completed: number;
+  catalog?: Catalog;
 };
+const endpoints = {
+  'mock.discovery.page': '发现',
+  'mock.creator.profile': '主页预览',
+  'mock.catalog.page': '作品目录',
+  'mock.creator.page': '指定 UID 采集',
+};
+type Endpoint = keyof typeof endpoints;
+export function holdLabel(scope: string) {
+  if (scope === 'account') return '账号暂停新增请求';
+  return Object.hasOwn(endpoints, scope)
+    ? '仅暂停' + endpoints[scope as Endpoint] + '接口'
+    : '接口暂停新增请求';
+}
+
 type Job = {
+  endpoint?: Endpoint;
   settled?: boolean;
   id: string;
   done: number;
@@ -42,12 +67,14 @@ type Snapshot = {
     creators: number;
   }[];
   creators?: Creator[];
+  preview?: Preview | null;
   settings?: { autoCollect: boolean };
   message?: string;
 };
 export type Source = 'SEARCH' | 'HOT' | 'SIMILAR';
 type Command =
-  | { action: 'claim'; body: { uid: string } }
+  | { action: 'previewCreator'; body: { secUserId: string } }
+  | { action: 'claim'; body: { uid: string }; preview?: Preview }
   | { action: 'collectCreator'; body: { uid: string; assignmentId: string } }
   | { action: 'search'; body: { query: string; source: Source } }
   | { action: 'settings'; body: { autoCollect: boolean } };
@@ -63,6 +90,8 @@ function checkSnapshot(data: Snapshot, station: Station) {
     data.jobs.some(
       (job) =>
         (job.station !== undefined && job.station !== station) ||
+        (job.endpoint !== undefined &&
+          (typeof job.endpoint !== 'string' || !Object.hasOwn(endpoints, job.endpoint))) ||
         (job.uid != null && !validUid(job.uid)) ||
         (job.cursor != null && typeof job.cursor !== 'string'),
     ) ||
@@ -74,21 +103,30 @@ function checkSnapshot(data: Snapshot, station: Station) {
   )
     throw Error();
   // An old service can only serve the default station. Never relabel it as WS-02.
-  if (data.station === undefined && !data.stations && !data.creators && !data.settings) {
+  if (
+    data.station === undefined &&
+    !data.stations &&
+    !data.creators &&
+    !data.settings &&
+    data.preview === undefined
+  ) {
     if (station !== 'WS-01') throw Error();
     return;
   }
   const selected = data.stations?.find((item) => item.name === station);
   if (
     data.station !== station ||
+    (data.preview != null && !validPreview(data.preview)) ||
     typeof selected?.disabled !== 'boolean' ||
     typeof selected.offline !== 'boolean' ||
     (data.settings !== undefined && typeof data.settings.autoCollect !== 'boolean') ||
     (data.creators !== undefined &&
       (!Array.isArray(data.creators) ||
+        new Set(data.creators.map((c) => c.uid)).size !== data.creators.length ||
         data.creators.some(
           (c) =>
             !validUid(c.uid) ||
+            (c.catalog !== undefined && !validCatalog(c.catalog)) ||
             (c.owner !== null && !stations.some((s) => s.value === c.owner)) ||
             (c.assignmentId !== null && typeof c.assignmentId !== 'string') ||
             !Array.isArray(c.sources) ||
@@ -98,9 +136,53 @@ function checkSnapshot(data: Snapshot, station: Station) {
     throw Error();
 }
 
+function heartbeat(state: Snapshot, station: Station) {
+  const selected = state.stations?.find((item) => item.name === station);
+  return (
+    !selected?.disabled && !state.offline && !selected?.offline && Date.now() - state.beat < 4000
+  );
+}
+
+type Gate = { state?: Snapshot; online: boolean; locked: boolean };
+
+// The proxy knows the frozen query for jobs without a UID. A missing UID
+// cannot establish that two different links or searches are the same task.
+export function requestBlocked({ state, online, locked }: Gate, endpoint: Endpoint, uid?: string) {
+  if (!state || !online || locked) return true;
+  if (
+    state.holds?.some(
+      (hold) =>
+        hold.scope === 'account' ||
+        hold.scope === endpoint ||
+        !Object.hasOwn(endpoints, hold.scope),
+    )
+  )
+    return true;
+  return (
+    !!uid &&
+    state.jobs.some(
+      (job) => job.uid === uid && !job.done && (!job.reported || (!job.settled && !!job.fault)),
+    )
+  );
+}
+
+export function previewBlocked(gate: Gate, secUserId: string) {
+  const uid = gate.state?.creators?.find((c) => c.catalog?.secUserId === secUserId)?.uid;
+  return requestBlocked(gate, 'mock.creator.profile', uid);
+}
+
+export function creatorBlocked(gate: Gate, creator: Creator) {
+  return requestBlocked(
+    gate,
+    creator.catalog ? 'mock.catalog.page' : 'mock.creator.page',
+    creator.uid,
+  );
+}
+
 export function useStation() {
   const [station, setStation] = useState<Station>('WS-01');
   const [state, setState] = useState<Snapshot>();
+  const [preview, setPreview] = useState<Preview>();
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -114,6 +196,7 @@ export function useStation() {
     target.current = next;
     controller.current?.abort();
     setState(undefined);
+    setPreview(undefined);
     setError('');
     setMessage('');
     setStale(false);
@@ -125,6 +208,7 @@ export function useStation() {
     if (writing.current || station !== target.current || (post && (!state || stale))) return;
     if (post) {
       writing.current = true;
+      setPreview(undefined);
       setBusy(true);
       setError('');
       setMessage('');
@@ -145,12 +229,25 @@ export function useStation() {
       const value: Snapshot = await response.json();
       checkSnapshot(value, station);
       if (!current.signal.aborted) {
+        // Polls can invalidate a preview, but can never create or restore one.
+        setPreview((previous) => {
+          if (!heartbeat(value, station) || !value.preview) return;
+          if (
+            action === 'previewCreator' &&
+            body &&
+            'secUserId' in body &&
+            body.secUserId === value.preview.secUserId
+          )
+            return value.preview;
+          if (!post && previous && matchesPreview(previous, value.preview)) return previous;
+        });
         setState(value);
         setStale(false);
         if (post && typeof value.message === 'string') setMessage(value.message);
       }
     } catch {
       if (!current.signal.aborted) {
+        setPreview(undefined);
         setStale(true);
         if (post) setError('操作未确认，请查看最新原单记录后再操作。');
       }
@@ -174,34 +271,50 @@ export function useStation() {
   }, [station]);
   const selected = state?.stations?.find((item) => item.name === station);
   const disabled = selected?.disabled === true;
-  const online =
-    !!state &&
-    !stale &&
-    !disabled &&
-    !state.offline &&
-    !selected?.offline &&
-    Date.now() - state.beat < 4000;
+  const online = !!state && !stale && heartbeat(state, station);
   const locked = !state || stale || busy || disabled || state.active;
-  const blocked =
-    locked || !online || !!state?.holds.length || !!state?.jobs.some((j) => !j.done && !j.reported);
+  const gate = { state, online, locked };
+  const blocked = requestBlocked(gate, 'mock.discovery.page');
   function send(command: Command) {
-    if (locked || !online) return;
+    if (locked || !state || !heartbeat(state, station)) return;
+    if (command.action === 'claim') {
+      const uid = command.body.uid;
+      if (
+        state.creators?.some((c) => c.uid === uid && c.catalog?.blocked) ||
+        (state.preview?.uid === uid && state.preview.blocked)
+      )
+        return;
+      if (
+        command.preview &&
+        (preview !== command.preview ||
+          preview.uid !== uid ||
+          !matchesPreview(preview, state.preview) ||
+          previewStatus(preview, state.creators ?? [], station) !== 'available')
+      )
+        return;
+    }
     if (command.action === 'collectCreator') {
       const { uid, assignmentId } = command.body;
       if (
-        blocked ||
-        !assignmentId ||
+        !assignmentId?.trim() ||
         !state?.creators?.some(
-          (c) => c.uid === uid && c.owner === station && c.assignmentId === assignmentId,
+          (c) =>
+            c.uid === uid &&
+            c.owner === station &&
+            c.assignmentId === assignmentId &&
+            !creatorBlocked(gate, c) &&
+            (!c.catalog || !!catalogAction(c.catalog)),
         )
       )
         return;
     }
     if (command.action === 'search' && blocked) return;
+    if (command.action === 'previewCreator' && previewBlocked(gate, command.body.secUserId)) return;
     void refresh(command.action, command.body);
   }
   return {
     state,
+    preview,
     station,
     select,
     disabled,

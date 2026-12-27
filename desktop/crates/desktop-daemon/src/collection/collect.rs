@@ -201,6 +201,12 @@ impl Station {
         match value["decision"].as_str() {
             Some("REUSE") if matches!(value["billing"].as_str(), Some("ESTIMATED" | "CHARGED")) => {
                 let page = Page::parse(value, &job.intent)?;
+                if value
+                    .get("pageSha256")
+                    .is_some_and(|hash| hash != &page.digest())
+                {
+                    return Err(invalid());
+                }
                 self.ledger.remember(job, order)?;
                 self.current(job).await?;
                 self.ledger.complete(job, &page)

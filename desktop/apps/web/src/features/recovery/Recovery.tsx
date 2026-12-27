@@ -38,7 +38,7 @@ import {
   TableCell,
 } from '../../components/ui';
 import logo from '../../../../../crates/desktop-shell/icons/source.svg';
-import { useStation, stations } from './useStation';
+import { holdLabel, useStation, stations } from './useStation';
 import { Creators } from './Creators';
 import './recovery.css';
 
@@ -79,7 +79,7 @@ const sections = [
         title: '发现博主',
         icon: Search,
         content: 'creators',
-        hint: '从模拟片源发现博主，或按 UID 指定导入。',
+        hint: '在搜索框粘贴抖音主页链接预览账号，或用关键词发现博主。',
       },
       {
         route: '#recovery/mine',
@@ -391,12 +391,12 @@ export default function Recovery({ route }: { route: string }) {
         )}
         {library && hold && (
           <p className="rc-warning" role="status">
-            {names[hold.reason] ?? hold.reason}，请在总工作台查看恢复条件。
+            {names[hold.reason] ?? hold.reason}，{holdLabel(hold.scope)}。请在总工作台查看恢复条件。
           </p>
         )}
         {library && online && !busy && !hold && blocked && view.content !== 'settings' && (
           <p role="status" className="rc-warning">
-            当前操作或原单尚未完成，请等待工作站确认后再发起采集。
+            当前操作尚未完成，请等待工作站确认。
           </p>
         )}
         {library ? (
@@ -436,7 +436,7 @@ export default function Recovery({ route }: { route: string }) {
                 <div className="rc-warning" role="status">
                   <strong>{names[hold.reason] ?? hold.reason}</strong>
                   <p>
-                    {hold.scope === 'account' ? '账号暂停新增请求' : '仅暂停发现接口'}
+                    {holdLabel(hold.scope)}
                     {hold.until
                       ? '，' + clock(Date.parse(hold.until)) + ' 后等待心跳复核'
                       : '，等待服务端复核'}
@@ -499,7 +499,9 @@ export default function Recovery({ route }: { route: string }) {
                         </TableCell>
                         <TableCell>{j.station ?? station}</TableCell>
                         <TableCell translate="no">{j.uid ?? '—'}</TableCell>
-                        <TableCell translate="no">{j.cursor ?? '—'}</TableCell>
+                        <TableCell translate="no">
+                          {j.endpoint === 'mock.catalog.page' ? '—' : (j.cursor ?? '—')}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

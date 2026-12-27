@@ -1,10 +1,31 @@
 use super::{Response, Station, invalid};
+use serde::Deserialize;
 use serde_json::{Value, json};
 use std::io;
 use uuid::Uuid;
 use videohub_matrix_core::collection::{Job, Page, Permit, valid_id};
 
 use time::{OffsetDateTime, macros::format_description};
+
+// Only the two-field Matrix error envelope is definitive. Reject duplicate
+// keys, unknown versions, conflicting ACK fields and unrelated identifiers.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReceiptError {
+    version: u8,
+    code: String,
+}
+
+fn receipt_error(response: &Response) -> io::Result<String> {
+    if response.body.trim_ascii_start().first() != Some(&b'{') {
+        return Err(invalid());
+    }
+    let err: ReceiptError = serde_json::from_slice(&response.body).map_err(|_| invalid())?;
+    if err.version != 1 {
+        return Err(invalid());
+    }
+    Ok(err.code)
+}
 
 pub(super) struct Report {
     pub body: Value,
@@ -48,22 +69,27 @@ impl Station {
             "version":1,"requestId":p.request_id,"orderId":p.order_id,
             "executionId":p.execution_id,"receiptId":Uuid::new_v4().to_string()
         });
+        let mut evidence = None;
         let (error, deadline) = match result {
             Ok(r) if r.status == 200 => {
                 let data = serde_json::from_slice::<Value>(&r.body).unwrap_or(Value::Null);
                 if data["providerRequestId"].as_str().is_some_and(valid_id)
                     && let Ok((page, raw_position)) = Page::from_provider(&data, &job.intent)
                 {
-                    body["outcome"] = json!("PAGE");
-                    body["providerRequestId"] = data["providerRequestId"].clone();
-                    for (k, v) in json!(page).as_object().ok_or_else(invalid)? {
-                        body[k] = v.clone();
+                    if self.ledger.catalog_loop(&job.intent, &page)? {
+                        evidence = raw_position;
+                    } else {
+                        body["outcome"] = json!("PAGE");
+                        body["providerRequestId"] = data["providerRequestId"].clone();
+                        for (k, v) in json!(page).as_object().ok_or_else(invalid)? {
+                            body[k] = v.clone();
+                        }
+                        return Ok(Report {
+                            body,
+                            deadline: None,
+                            raw_position,
+                        });
                     }
-                    return Ok(Report {
-                        body,
-                        deadline: None,
-                        raw_position,
-                    });
                 }
                 ("INVALID_PAGE", None)
             }
@@ -102,7 +128,7 @@ impl Station {
         Ok(Report {
             body,
             deadline,
-            raw_position: None,
+            raw_position: evidence,
         })
     }
 
@@ -115,9 +141,20 @@ impl Station {
         if receipt["version"] != 1 || receipt.get("errorCode").is_some() {
             return Err(invalid());
         }
+        let catalog_page = job.intent.is_catalog_read() && receipt["outcome"] == "PAGE";
+        let mut invalid_page = false;
         match receipt["outcome"].as_str() {
             Some("PAGE") => {
-                Page::parse(receipt, &job.intent)?;
+                if catalog_page && lookup {
+                    if !receipt["providerRequestId"].as_str().is_some_and(valid_id)
+                        || receipt.get("error").is_some()
+                    {
+                        return Err(invalid());
+                    }
+                    invalid_page = Page::parse(receipt, &job.intent).is_err();
+                } else {
+                    Page::parse(receipt, &job.intent)?;
+                }
             }
             Some("ERROR" | "UNKNOWN")
                 if matches!(
@@ -148,16 +185,35 @@ impl Station {
         {
             return Err(invalid());
         }
+        let path = format!("collection/receipts/{id}");
         if lookup {
-            let response = self
-                .call(&format!("collection/receipts/{id}"), None)
-                .await?;
-            if !response.missing(receipt["requestId"].as_str().ok_or_else(invalid)?, Some(id)) {
+            let response = self.call(&path, None).await?;
+            let missing = if catalog_page {
+                response.status == 404 && receipt_error(&response)? == "NOT_FOUND"
+            } else {
+                response.missing(receipt["requestId"].as_str().ok_or_else(invalid)?, Some(id))
+            };
+            if !missing {
                 return self.confirm(job, receipt, response, true).await;
             }
         }
-        let response = self.call("collection/receipts", Some(receipt)).await?;
-        self.confirm(job, receipt, response, false).await
+        if !invalid_page {
+            let response = self.call("collection/receipts", Some(receipt)).await?;
+            if !catalog_page
+                || response.status != 400
+                || receipt_error(&response)? != "INVALID_INPUT"
+            {
+                return self.confirm(job, receipt, response, false).await;
+            }
+            // An input error alone is not evidence that the receipt is absent.
+            let lookup = self.call(&path, None).await?;
+            if lookup.status != 404 || receipt_error(&lookup)? != "NOT_FOUND" {
+                return self.confirm(job, receipt, lookup, true).await;
+            }
+        }
+        let replacement = self.ledger.replace_invalid_page(job)?;
+        let response = self.call("collection/receipts", Some(&replacement)).await?;
+        self.confirm(job, &replacement, response, false).await
     }
 
     async fn confirm(
@@ -167,6 +223,16 @@ impl Station {
         reply: Response,
         lookup: bool,
     ) -> io::Result<()> {
+        if reply.status == 409 && receipt["outcome"] == "PAGE" && job.intent.is_catalog_read() {
+            let code = receipt_error(&reply)?;
+            if code == "IDENTITY_CONFLICT"
+                || (code == "CATALOG_NO_PROGRESS"
+                    && self.ledger.repeated_catalog_page(job, receipt)?)
+            {
+                return self.ledger.rejected(job, &code);
+            }
+            return Err(invalid());
+        }
         let ack = reply.value()?;
         if reply.status != 200
             || ack
