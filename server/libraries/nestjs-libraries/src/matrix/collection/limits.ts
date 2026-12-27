@@ -62,7 +62,25 @@ export class SourceLimits implements OnModuleDestroy {
   }
 }
 
-export async function budget(tx: Tx, a: Account, endpoint: string) {
+// No ticket, credential or spending guarantee. Admission still runs under the account lock.
+export async function recoverySnapshot(tx: Tx, accountId: string) {
+  const a = await tx.matrixSourceAccount.findUniqueOrThrow({ where: { id: accountId } });
+  const holds = await tx.matrixSourceAlert.findMany({
+    where: {
+      accountId,
+      blocking: true,
+      resolvedAt: null,
+      OR: [{ until: null }, { until: { gt: new Date() } }],
+    },
+    select: { scope: true, reason: true, until: true },
+    orderBy: [{ scope: 'asc' }, { reason: 'asc' }],
+  });
+  const funds = await budget(tx, a);
+  if (typeof funds === 'string') holds.push({ scope: 'account', reason: funds, until: null });
+  return { version: 1, keyVersion: a.keyVersion, holds };
+}
+
+export async function budget(tx: Tx, a: Account, endpoint?: string) {
   const now = new Date();
   const budgetDate = recoveryDay(now),
     budgetMonth = budgetDate.slice(0, 7);
@@ -76,17 +94,19 @@ export async function budget(tx: Tx, a: Account, endpoint: string) {
     a.price > a.upper
   )
     return 'POLICY';
-  const hold = await tx.matrixSourceAlert.findFirst({
-    where: {
-      accountId: a.id,
-      scope: { in: ['account', endpoint] },
-      blocking: true,
-      resolvedAt: null,
-      OR: [{ until: null }, { until: { gt: now } }],
-    },
-  });
-  if (hold?.reason === '429') fail(429, 'RATE_LIMITED');
-  if (hold) return hold.reason;
+  if (endpoint !== undefined) {
+    const hold = await tx.matrixSourceAlert.findFirst({
+      where: {
+        accountId: a.id,
+        scope: { in: ['account', endpoint] },
+        blocking: true,
+        resolvedAt: null,
+        OR: [{ until: null }, { until: { gt: now } }],
+      },
+    });
+    if (hold?.reason === '429') fail(429, 'RATE_LIMITED');
+    if (hold) return hold.reason;
+  }
   if (a.balance === null || a.balance < a.upper) return 'BALANCE';
   const sum = async (
     where: { budgetDate: string } | { budgetMonth: string } | { createdAt: { gte: Date } },

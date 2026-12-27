@@ -4,7 +4,7 @@ import type { MatrixSourceAttempt, MatrixSourceOrder as Order } from '@prisma/cl
 import { Injectable } from '@nestjs/common';
 import { type DeviceContext, MatrixDevices } from '../devices';
 import { assigned, policy } from './creators';
-import { admission, lockAccount, SourceLimits, type Ticket } from './limits';
+import { admission, recoverySnapshot, lockAccount, SourceLimits, type Ticket } from './limits';
 import { type Body, creator, digest, discovery, fail, identifier, query, type Tx } from './input';
 
 export const requestKey = (
@@ -102,6 +102,12 @@ export async function ownedRequest(tx: Tx, actor: DeviceContext, id: string) {
 @Injectable()
 export class MatrixOrders {
   constructor(private readonly devices: MatrixDevices, private readonly limits: SourceLimits) {}
+  heartbeat(actor: DeviceContext) {
+    return this.devices.sync(actor, undefined, async (tx) => {
+      const settings = await policy(tx, actor.organizationId);
+      return recoverySnapshot(tx, settings.accountId);
+    });
+  }
   lookup(actor: DeviceContext, id: string) {
     return this.devices.withDevice(actor, async (tx) =>
       status(tx, (await ownedRequest(tx, actor, identifier(id))).order),

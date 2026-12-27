@@ -1,3 +1,4 @@
+import { MatrixOrders } from '@gitroom/nestjs-libraries/matrix/collection';
 import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { MatrixDevices } from '@gitroom/nestjs-libraries/matrix/devices';
@@ -5,7 +6,11 @@ import { deny, DeviceAdapter, input } from './workstation.adapter';
 
 @Controller('api/account/v1/workstations')
 export class WorkstationController {
-  constructor(private readonly devices: MatrixDevices, private readonly adapter: DeviceAdapter) {}
+  constructor(
+    private readonly orders: MatrixOrders,
+    private readonly devices: MatrixDevices,
+    private readonly adapter: DeviceAdapter,
+  ) {}
 
   @Post('register')
   @HttpCode(200)
@@ -28,7 +33,11 @@ export class WorkstationController {
   @HttpCode(200)
   sync(@Req() req: Request, @Body() body: Record<string, unknown>) {
     return this.adapter.run(req, async (actor) => {
-      input(body, ['assignmentId']);
+      input(body, ['assignmentId', 'recovery']);
+      if (body.recovery !== undefined) {
+        if (body.recovery !== true || body.assignmentId !== undefined) deny(400, 'INVALID_INPUT');
+        return { version: 1, ...(await this.orders.heartbeat(actor)) };
+      }
       const id = body.assignmentId;
       if (id !== undefined && (typeof id !== 'string' || !id.trim() || id.length > 256))
         deny(400, 'INVALID_INPUT');

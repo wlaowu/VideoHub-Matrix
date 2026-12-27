@@ -97,6 +97,7 @@ export async function lab() {
     }
     async function listen(handler) {
       const server = createServer(async (req, res) => {
+        if (req.headers.origin || req.headers['sec-fetch-site']) return respond(res, 403, {});
         try {
           assert.equal(req.socket.remoteAddress, '127.0.0.1');
           let input = '';

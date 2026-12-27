@@ -90,6 +90,12 @@ const checkData = [
 ];
 
 const tasks = {
+  'dev:recovery': [
+    checkContracts,
+    pnpm('--filter', './apps/backend', 'run', 'build'),
+    cargo('build', '--locked', '-p', 'videohub-matrix-daemon'),
+    { cwd: '.', cmd: process.execPath, args: ['scripts/quality/recovery-dev.mjs'] },
+  ],
   'test:collection': [
     checkContracts,
     pnpm('--filter', './apps/backend', 'run', 'build'),

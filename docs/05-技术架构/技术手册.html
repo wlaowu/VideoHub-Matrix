@@ -682,6 +682,12 @@
 <td>2026-12-26 · PM-20261226-028 · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#tikhub-%E5%BC%82%E5%B8%B8%E6%81%A2%E5%A4%8D%E6%96%B9%E6%A1%88-b">异常恢复方案 B</a></td>
 <td>T09–T11 · 补发上限已隔离验证，双回执与完整恢复待验</td>
 </tr>
+<tr>
+<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.svg">04 · 工作站协同恢复</a></td>
+<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.drawio">draw.io</a></td>
+<td>2026-12-27 · PM-20261227-003 · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#%E5%BF%83%E8%B7%B3%E4%B8%8E%E6%81%A2%E5%A4%8D%E8%B5%84%E6%A0%BC">工作站协议</a></td>
+<td>A4-11 · T05、T09–T11 · 隔离验证，真实设备、余额采集和生产接入待验</td>
+</tr>
 </tbody></table></div>
 <p><a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E9%9C%80%E6%B1%82%E5%A4%8D%E6%A0%B8%E4%B8%8E%E5%8F%98%E6%9B%B4%E8%A7%84%E8%8C%83.md#%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%9E%B6%E6%9E%84%E5%9B%BE%E5%BD%92%E6%A1%A3">图稿归档规则</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">阶段与源码验收对照</a></p>
 </article>
@@ -1976,6 +1982,39 @@ Pi 智能体（后续接入）───────────────┘
 </tbody></table></div>
 <p>建议将写请求绑定调用身份、原业务键、预期修订号和输入摘要。业务冲突返回当前可读快照，权限变化拒绝继续，外部未知返回核对入口。密钥、会话 URL、设备凭据和签名链接不得进入日志、队列搜索属性或错误正文。</p>
 <h2 id="data-4">工作站协议 v1</h2>
+<h3>心跳与恢复资格</h3>
+<p>PM-20261227-003 · 2026-12-27 · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.svg">流程预览</a> · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.drawio">编辑源图</a> · <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md#%E5%B7%A5%E4%BD%9C%E7%AB%99%E7%83%AD%E5%8A%A0%E8%BD%BD">本机操作</a></p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>事实</th>
+<th>决定方</th>
+<th>恢复动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文件、进程、回执断点、网络可达性</td>
+<td>工作站</td>
+<td>先校验已有证据。普通本地步骤可按有效快照继续，重连先同步，手动暂停不自动解除</td>
+</tr>
+<tr>
+<td>工作站禁用、会话、博主归属</td>
+<td>Matrix</td>
+<td>禁用或会话失效不自行抢回。转派后只阻止旧分配，迟到回执仅核对原请求</td>
+</tr>
+<tr>
+<td>余额、预算、接口权限、限流</td>
+<td>Matrix</td>
+<td>402 等余额复核。403、429 明确接口时只限该接口，否则按账号。持续限流待复核，客户端不能用本机时钟绕过</td>
+</tr>
+<tr>
+<td>结果不明、已发送未确认</td>
+<td>Matrix 与本地分别核对原单和证据</td>
+<td>先查回执和原请求，禁止从心跳推断未扣费。只读超时另走方案 B，AI、交付、清理各按本阶段规则</td>
+</tr>
+</tbody></table></div>
+<p>普通 v1 心跳保持原样。调试工作站以 <code>recoverySync</code> 显式启用扩展，向 <code>POST /api/account/v1/workstations/sync</code> 提交 <code>{&quot;version&quot;:1,&quot;recovery&quot;:true}</code>，不得同时传分配号。服务端在现有设备事务内核对身份与会话，按矩阵绑定的账号返回 <code>recovery.{version,keyVersion,holds}</code>。每项含 <code>scope</code>、<code>reason</code>、<code>until</code>，截止为 UTC 或空。字段样例见<a href="../../desktop/contracts/fixtures/collection-v1.json">双端契约</a>。没有下发密钥、余额明细或执行许可。</p>
+<p>同步失败、版本不符时不启动新的付费请求。新故障回执确认后作废旧快照，未确认的本地限制继续有效。下一次有效心跳可解除已核销的历史限制。仍须单独查询原分配，并经服务端事务核验与原单授权。重复心跳不会创建执行记录。真实供应商余额采集与 Windows 正式工作站尚未接入。</p>
 <p><a href="../../desktop/contracts/fixtures/workstation-v1.json">双端工作站样例</a>定义第一批隔离联调的数据含义。样例中的身份引用来自已验证的服务端上下文，不能直接拿请求体中的编号登录。已集成受信会话的只读复核和 Rust 本地重连判断，正式设备接入及以下网络操作仍属设计。真实配对、设备证明签发和密钥托管方式需另验。</p>
 <div class="wide" tabindex="0"><table>
 <thead>

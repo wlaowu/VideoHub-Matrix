@@ -105,14 +105,21 @@ impl Ledger {
     }
     // Local holds apply in addition to Matrix budget decisions. Never use
     // elapsed time as permission to replay the operation that failed.
-    pub fn blocked(&self, key: &str, endpoint: &str, now: u64) -> io::Result<bool> {
+    pub fn blocked(
+        &self,
+        key: &str,
+        endpoint: &str,
+        now: u64,
+        synchronized: bool,
+    ) -> io::Result<bool> {
         self.db
             .query_row(
                 "SELECT EXISTS(SELECT 1 FROM executions e JOIN jobs j ON j.id=e.job WHERE
-              (fault IN ('429','RATE_LIMITED') AND deadline>? AND
-               (json_extract(receipt,'$.scope') IS NOT 'endpoint' OR json_extract(intent,'$.endpoint')=?))
-              OR (key_version=? AND fault IN ('401','402','403','KEY_INVALID','FORBIDDEN','BALANCE')))",
-                params![i64::try_from(now).map_err(|_| invalid())?,endpoint, key],
+              (reported=0 OR NOT ?1)
+              AND (json_extract(receipt,'$.scope') IS NOT 'endpoint' OR json_extract(intent,'$.endpoint')=?2)
+              AND ((fault IN ('429','RATE_LIMITED') AND deadline>?3)
+              OR (key_version=?4 AND fault IN ('401','402','403','KEY_INVALID','FORBIDDEN','BALANCE'))))",
+                params![synchronized,endpoint,i64::try_from(now).map_err(|_| invalid())?, key],
                 |r| r.get(0),
             )
             .map_err(storage)

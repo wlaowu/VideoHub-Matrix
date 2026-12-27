@@ -87,7 +87,7 @@ impl Station {
             assignment["assignmentId"].as_str().ok_or_else(invalid)?,
             uid,
         )?;
-        self.sync().await
+        self.sync().await.map(|_| ())
     }
 
     // Recheck on both sides of the provider call; the earlier heartbeat is
@@ -133,11 +133,20 @@ impl Station {
         if !eligible || self.config.paused {
             return Ok(());
         }
-        let blocked = self.ledger.blocked(
-            self.config.key_version.as_deref().unwrap_or_default(),
-            &job.intent.endpoint,
-            self.now()?,
-        )?;
+        let held = self.config.recovery_sync
+            && self.recovery.as_ref().is_none_or(|r| {
+                self.config.key_version.as_ref() != Some(&r.key_version)
+                    || r.holds
+                        .iter()
+                        .any(|h| h.scope == "account" || h.scope == job.intent.endpoint)
+            });
+        let blocked = held
+            || self.ledger.blocked(
+                self.config.key_version.as_deref().unwrap_or_default(),
+                &job.intent.endpoint,
+                self.now()?,
+                self.recovery.is_some(),
+            )?;
         if !job.started {
             if blocked || !self.ledger.can_start(&job.intent)? {
                 return Ok(());

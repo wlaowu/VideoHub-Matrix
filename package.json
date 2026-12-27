@@ -9,6 +9,8 @@
     "install:all": "node scripts/delegate.mjs install:all",
     "install:server": "node scripts/delegate.mjs install:server",
     "install:desktop": "node scripts/delegate.mjs install:desktop",
+    "dev:recovery": "node scripts/delegate.mjs dev:recovery",
+    "test:recovery-ui": "node scripts/ui/recovery.test.mjs",
     "dev:server": "node scripts/delegate.mjs dev:server",
     "dev:desktop": "npm --prefix desktop run dev",
     "dev:desktop:workstation": "npm --prefix desktop run dev:workstation",

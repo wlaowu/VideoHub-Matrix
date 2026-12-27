@@ -70,12 +70,19 @@ impl Station {
             Ok(r) => match r.status {
                 401 => ("401", None),
                 402 => ("402", None),
-                403 => ("403", None),
+                403 => {
+                    if let Some(scope) = r.scope {
+                        body["scope"] = json!(scope);
+                    }
+                    ("403", None)
+                }
                 404 => ("404", None),
                 429 => {
                     let until =
                         retry_at(self.now()?, r.retry_after.as_deref()).min(253_402_300_799_999);
-                    body["retryAt"] = json!(iso(until)?);
+                    if r.retry_after.is_some() || !self.config.recovery_sync {
+                        body["retryAt"] = json!(iso(until)?);
+                    }
                     if let Some(scope) = r.scope {
                         body["scope"] = json!(scope);
                     }
@@ -181,6 +188,8 @@ impl Station {
             if ack["billing"] != "REVIEW" {
                 return Err(invalid());
             }
+            // A snapshot taken before this ACK cannot clear the new hold.
+            self.recovery = None;
             return self.ledger.reported(job);
         }
         let page = Page::parse(receipt, &job.intent)?;

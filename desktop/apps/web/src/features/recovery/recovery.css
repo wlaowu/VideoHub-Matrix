@@ -1,0 +1,255 @@
+.recovery {
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 32px 24px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.recovery :is(h1, h2, p, ol) {
+  margin: 0;
+}
+.recovery :is(header, h2, footer, small),
+.rc-title,
+.rc-link,
+.rc-link > div,
+.rc-metrics,
+.rc-actions button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.recovery header {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+}
+.recovery header span,
+.recovery p,
+.recovery footer,
+.recovery time {
+  color: var(--muted);
+  font-size: 13px;
+}
+.recovery header span {
+  border-left: 1px solid var(--control-border);
+  margin-left: 6px;
+  padding-left: 16px;
+}
+.recovery small {
+  margin-left: auto;
+  color: var(--info-text);
+  background: var(--info-bg);
+  padding: 5px 12px;
+  border-radius: 20px;
+  gap: 6px;
+}
+.rc-title {
+  justify-content: space-between;
+  margin: 26px 0 20px;
+}
+.recovery h1 {
+  font-size: 26px;
+  margin-bottom: 4px;
+}
+.recovery h2 {
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+.recovery h2 span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.recovery h2 svg,
+.rc-link > div > svg,
+.rc-actions span {
+  color: var(--accent);
+}
+.rc-box {
+  padding: 22px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  border-radius: var(--radius-panel);
+  min-width: 0;
+}
+.rc-link {
+  gap: 26px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.rc-link > div:first-child > svg,
+.rc-link > div:nth-child(3) > svg,
+.rc-empty svg {
+  background: var(--selected);
+  padding: 10px;
+  border-radius: 12px;
+  box-sizing: content-box;
+}
+.rc-spacer {
+  margin-left: auto;
+}
+.rc-link > div.rc-online,
+.rc-link > div.rc-wait,
+.rc-jobs td span {
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.recovery .rc-link > div:is(.rc-online, .rc-wait) svg {
+  color: inherit;
+}
+.rc-online {
+  color: var(--success);
+  background: var(--success-bg);
+}
+.rc-wait,
+.rc-warning {
+  color: var(--warning);
+  background: var(--warning-bg);
+}
+.recovery .rc-warning {
+  padding: 12px 16px;
+  border-radius: 9px;
+  margin-bottom: 16px;
+  color: var(--warning);
+}
+.rc-warning button {
+  margin-top: 10px;
+}
+.rc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 18px;
+}
+.rc-grid aside,
+.rc-actions,
+.rc-empty {
+  display: grid;
+  gap: 16px;
+}
+.rc-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 16px;
+  background: var(--surface-muted);
+  margin-bottom: 18px;
+  border-radius: 10px;
+}
+.rc-metrics div {
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+}
+.rc-metrics div:first-child {
+  padding-left: 0;
+  border: 0;
+  color: var(--accent);
+}
+.rc-metrics b {
+  font-size: 26px;
+  font-weight: 550;
+}
+.rc-empty {
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 60px 0;
+}
+.rc-empty svg {
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.rc-actions {
+  margin-top: 14px;
+  gap: 9px;
+}
+.rc-actions button {
+  justify-content: flex-start;
+}
+.rc-actions svg {
+  margin-left: auto;
+}
+.rc-actions span {
+  font-family: var(--font-family-mono);
+}
+.rc-table {
+  overflow: auto;
+  max-height: 430px;
+  white-space: nowrap;
+}
+.rc-table th,
+.rc-table td {
+  text-align: left;
+  padding: 12px;
+}
+.recovery ol {
+  list-style: none;
+  padding: 0;
+  max-height: 236px;
+  overflow: auto;
+}
+.recovery li {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+.recovery time {
+  font-size: 12px;
+  padding-top: 1px;
+}
+.recovery footer {
+  margin-top: 18px;
+  font-size: 12px;
+}
+@media (max-width: 970px) {
+  .rc-grid {
+    grid-template-columns: 100%;
+  }
+  .rc-spacer {
+    margin-left: 0;
+  }
+  .rc-link {
+    gap: 16px;
+  }
+  .rc-grid aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .recovery {
+    padding: 0 14px 16px;
+  }
+  .recovery header span {
+    display: none;
+  }
+  .recovery header {
+    font-size: 14px;
+  }
+  .recovery small {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .rc-title {
+    flex-wrap: wrap;
+  }
+  .rc-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rc-metrics div:nth-child(3) {
+    border: none;
+    padding-left: 0;
+  }
+  .rc-grid aside {
+    grid-template-columns: 100%;
+  }
+  .rc-box {
+    padding: 15px;
+  }
+  .rc-spacer {
+    flex-wrap: wrap;
+  }
+  .rc-link {
+    gap: 10px;
+  }
+}

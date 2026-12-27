@@ -6,6 +6,7 @@ import { once } from 'node:events';
 import { assigned, discover, creator, claim, sample, respond, lab } from './collection-lab.mjs';
 import { wire } from '../../server/scripts/matrix-collection.fixture.mjs';
 import { verifyLimits } from './collection-limits.mjs';
+import { verifyRecovery } from './collection-recovery.mjs';
 
 const { scenario, close } = await lab();
 const authorize = 'collection/authorize';
@@ -279,6 +280,7 @@ try {
     );
   }
   await verifyLimits(scenario);
+  await verifyRecovery(scenario);
 } finally {
   await close();
 }

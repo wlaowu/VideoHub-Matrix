@@ -26,6 +26,24 @@
         "sessionId": "session-2"
       }
     },
+    "recovery": {
+      "path": "workstations/sync",
+      "request": {
+        "version": 1,
+        "recovery": true
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "workstationId": "station-a",
+        "sessionId": "session-2",
+        "recovery": {
+          "version": 1,
+          "keyVersion": "k1",
+          "holds": []
+        }
+      }
+    },
     "sync": {
       "path": "workstations/sync",
       "request": {

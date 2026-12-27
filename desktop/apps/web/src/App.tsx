@@ -16,15 +16,16 @@ function Startup() {
 // Keep the lab route, listeners and lazy chunk out of the default build.
 function createDevelopmentEntry() {
   const Workstation = lazy(() => import('./features/workstation/Workstation'));
-  const onWorkstation = () => window.location.hash === '#workstation';
+  const Recovery = lazy(() => import('./features/recovery/Recovery'));
+  const locationHash = () => window.location.hash;
   function watchLocation(refresh: () => void) {
     window.addEventListener('hashchange', refresh);
     return () => window.removeEventListener('hashchange', refresh);
   }
 
   return function DevelopmentEntry() {
-    const showLab = useSyncExternalStore(watchLocation, onWorkstation, onWorkstation);
-    if (!showLab) return <Startup />;
+    const route = useSyncExternalStore(watchLocation, locationHash, locationHash);
+    if (route !== '#workstation' && route !== '#recovery') return <Startup />;
     return (
       <Suspense
         fallback={
@@ -33,7 +34,7 @@ function createDevelopmentEntry() {
           </main>
         }
       >
-        <Workstation />
+        {route === '#recovery' ? <Recovery /> : <Workstation />}
       </Suspense>
     );
   };

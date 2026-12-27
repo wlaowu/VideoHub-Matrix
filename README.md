@@ -34,6 +34,7 @@ npm run check:all
 
 首条检查需要 Git 工作树，无需安装项目依赖。安装步骤按各端锁文件安装，生成 Prisma Client。只做一端时运行 `npm run install:desktop` 或 `npm run install:server`。服务端的启动与数据库验证单独进行。
 
+- `npm run dev:recovery` 启动[采集与恢复热加载](docs/09-部署与运维/本地联调.md#工作站热加载)。Windows 可在 WSL 仓根运行 `bash scripts/quality/install-recovery-shortcut.sh` 创建桌面快捷方式。
 - `npm run dev:desktop:web` 在 `http://127.0.0.1:5297/` 预览前端，`/#workstation` 可查看未连接的模拟页面。浏览器不会启动 Rust 后台。
 - `npm run dev:server` 依赖已配置的隔离环境。先按[本地联调说明](docs/09-部署与运维/本地联调.md)准备 PostgreSQL、Redis、Temporal 与本机变量。不得使用旧项目数据或生产凭据。
 

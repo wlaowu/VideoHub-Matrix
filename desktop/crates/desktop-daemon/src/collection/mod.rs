@@ -28,6 +28,8 @@ struct Config {
     claim: Option<Value>,
     #[serde(default)]
     paused: bool,
+    #[serde(default)]
+    recovery_sync: bool,
 }
 
 #[derive(Deserialize)]
@@ -48,6 +50,23 @@ struct SyncReply<'a> {
     session_id: String,
     #[serde(borrow)]
     assignment: Option<&'a serde_json::value::RawValue>,
+    recovery: Option<Recovery>,
+}
+
+#[derive(Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Recovery {
+    version: u8,
+    key_version: String,
+    holds: Vec<Hold>,
+}
+
+#[derive(Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+struct Hold {
+    scope: String,
+    reason: String,
+    until: Option<String>,
 }
 
 pub(super) struct Station {
@@ -57,6 +76,7 @@ pub(super) struct Station {
     ledger: Ledger,
     session: Option<Session>,
     transferred: HashSet<String>,
+    recovery: Option<Recovery>,
 }
 
 impl Station {
@@ -96,6 +116,7 @@ impl Station {
             matrix,
             ledger,
             session: None,
+            recovery: None,
             transferred: HashSet::new(),
             config: cfg,
             provider,
@@ -176,11 +197,30 @@ impl Station {
         ))
     }
 
-    async fn sync(&mut self) -> io::Result<()> {
-        let beat = self
-            .call("workstations/sync", Some(&json!({"version":1})))
-            .await?;
-        self.matches(&beat, false)?;
+    async fn sync(&mut self) -> io::Result<bool> {
+        let mut body = json!({"version":1});
+        if self.config.recovery_sync {
+            body["recovery"] = json!(true);
+        }
+        let beat = self.call("workstations/sync", Some(&body)).await?;
+        let snapshot = self.matches(&beat, false)?.recovery;
+        if self.config.recovery_sync != snapshot.is_some()
+            || snapshot.as_ref().is_some_and(|r| {
+                r.version != 1
+                    || !videohub_matrix_core::collection::valid_id(&r.key_version)
+                    || r.holds.iter().any(|h| {
+                        h.reason.is_empty()
+                            || !matches!(
+                                h.scope.as_str(),
+                                "account" | "mock.discovery.page" | "mock.creator.page"
+                            )
+                    })
+            })
+        {
+            return Err(invalid());
+        }
+        let changed = self.recovery != snapshot;
+        self.recovery = snapshot;
         self.transferred.clear();
         for task in self.ledger.assignments()? {
             let id = task.assignment_id.clone();
@@ -190,24 +230,31 @@ impl Station {
             }
             self.ledger.set_ready(&id, ready)?;
         }
-        Ok(())
+        Ok(changed)
     }
 
     pub(super) async fn run(&mut self) -> io::Result<()> {
-        if self.register().await.is_err() {
-            // Do not retry an ambiguous registration or stop unrelated local IPC.
-            tracing::warn!(event = "registration_pending");
-            return std::future::pending().await;
+        let mut backoff = 1;
+        while let Err(error) = self.register().await {
+            // Never rotate a session on an ambiguous response or an explicit denial.
+            if !self.config.recovery_sync || error.kind() != io::ErrorKind::NotConnected {
+                tracing::warn!(event = "registration_pending");
+                return std::future::pending().await;
+            }
+            tokio::time::sleep(Duration::from_secs(backoff)).await;
+            backoff = (backoff * 2).min(30);
         }
         let mut next = tokio::time::Instant::now();
         loop {
             if self.session.is_none() {
                 return std::future::pending().await;
             }
-            if self.sync().await.is_err() {
+            let sync = self.sync().await;
+            if sync.is_err() {
+                self.recovery = None;
                 self.ledger.pause()?;
                 next = tokio::time::Instant::now();
-            } else if tokio::time::Instant::now() >= next {
+            } else if sync? || tokio::time::Instant::now() >= next {
                 if let Some(claim) = self.config.claim.take()
                     && self.claim(&claim).await.is_err()
                 {

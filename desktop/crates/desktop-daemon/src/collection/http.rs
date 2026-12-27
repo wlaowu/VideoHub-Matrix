@@ -109,7 +109,9 @@ impl Local {
     }
 }
 fn http_error(e: reqwest::Error) -> io::Error {
-    if e.is_timeout() {
+    if e.is_connect() {
+        io::ErrorKind::NotConnected.into()
+    } else if e.is_timeout() {
         io::ErrorKind::TimedOut.into()
     } else {
         io::ErrorKind::ConnectionAborted.into()

@@ -144,7 +144,7 @@ export class MatrixDevices {
     return row;
   }
 
-  sync(actor: DeviceContext, assignmentId?: string) {
+  sync(actor: DeviceContext, assignmentId?: string, snapshot?: (tx: Tx) => Promise<unknown>) {
     return this.withDevice(actor, async (tx) => {
       const { workstationId, sessionId } = actor;
       const assignment =
@@ -155,7 +155,12 @@ export class MatrixDevices {
         where: { id: workstationId },
         data: { lastSeenAt: new Date() },
       });
-      return { workstationId, sessionId, ...(assignment ? { assignment } : {}) };
+      return {
+        workstationId,
+        sessionId,
+        ...(assignment ? { assignment } : {}),
+        ...(snapshot ? { recovery: await snapshot(tx) } : {}),
+      };
     });
   }
 
