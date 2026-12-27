@@ -48,22 +48,27 @@ impl Station {
             "version":1,"requestId":p.request_id,"orderId":p.order_id,
             "executionId":p.execution_id,"receiptId":Uuid::new_v4().to_string()
         });
+        let mut evidence = None;
         let (error, deadline) = match result {
             Ok(r) if r.status == 200 => {
                 let data = serde_json::from_slice::<Value>(&r.body).unwrap_or(Value::Null);
                 if data["providerRequestId"].as_str().is_some_and(valid_id)
                     && let Ok((page, raw_position)) = Page::from_provider(&data, &job.intent)
                 {
-                    body["outcome"] = json!("PAGE");
-                    body["providerRequestId"] = data["providerRequestId"].clone();
-                    for (k, v) in json!(page).as_object().ok_or_else(invalid)? {
-                        body[k] = v.clone();
+                    if self.ledger.catalog_loop(&job.intent, &page)? {
+                        evidence = raw_position;
+                    } else {
+                        body["outcome"] = json!("PAGE");
+                        body["providerRequestId"] = data["providerRequestId"].clone();
+                        for (k, v) in json!(page).as_object().ok_or_else(invalid)? {
+                            body[k] = v.clone();
+                        }
+                        return Ok(Report {
+                            body,
+                            deadline: None,
+                            raw_position,
+                        });
                     }
-                    return Ok(Report {
-                        body,
-                        deadline: None,
-                        raw_position,
-                    });
                 }
                 ("INVALID_PAGE", None)
             }
@@ -102,7 +107,7 @@ impl Station {
         Ok(Report {
             body,
             deadline,
-            raw_position: None,
+            raw_position: evidence,
         })
     }
 

@@ -5,6 +5,9 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::io;
 
+pub(super) const PROFILE: &str = "mock.creator.profile";
+pub(super) const CATALOG: &str = "mock.catalog.page";
+
 fn decimal(s: &str) -> bool {
     !s.is_empty() && s.len() <= 256 && s.bytes().all(|b| b.is_ascii_digit())
 }
@@ -90,6 +93,16 @@ impl Intent {
                     && i.params["creatorUid"].as_str().is_some_and(decimal)
                     && matches!(i.position, Position::App { .. })
             }
+            ("discovery", PROFILE, None) => {
+                i.params["secUserId"].as_str().is_some_and(valid_id)
+                    && matches!(&i.position, Position::App { cursor } if cursor == "0")
+            }
+            ("assigned", CATALOG, Some(id)) => {
+                valid_id(id)
+                    && i.params["creatorUid"].as_str().is_some_and(decimal)
+                    && i.params["secUserId"].as_str().is_some_and(valid_id)
+                    && matches!(i.position, Position::App { .. })
+            }
             ("discovery", "mock.discovery.page", None) => {
                 i.params["query"].as_str().is_some_and(valid_query)
             }
@@ -101,7 +114,9 @@ impl Intent {
             || !valid_id(&i.batch_id)
             || !valid_id(&i.policy_version)
             || i.params["platform"] != "douyin"
-            || i.params.as_object().is_none_or(|p| p.len() != 2)
+            || i.params
+                .as_object()
+                .is_none_or(|p| p.len() != if i.endpoint == CATALOG { 3 } else { 2 })
             || !i.position.valid()
             || json!(i) != *input
         {
@@ -133,6 +148,21 @@ enum Item {
     Work {
         work_id: String,
     },
+    Profile {
+        platform: String,
+        creator_uid: String,
+        source: String,
+        sec_user_id: String,
+        display_name: String,
+    },
+    Catalog {
+        work_id: String,
+        title: String,
+        episode: Option<u64>,
+        published_at: String,
+        duration_ms: u64,
+        mix_id: Option<String>,
+    },
     Creator {
         platform: String,
         creator_uid: String,
@@ -142,13 +172,44 @@ enum Item {
 impl Item {
     fn valid(&self, intent: &Intent) -> bool {
         match self {
-            Self::Work { work_id } => intent.scope == "assigned" && decimal(work_id),
+            Self::Work { work_id } => intent.endpoint == "mock.creator.page" && decimal(work_id),
+            Self::Profile {
+                platform,
+                creator_uid,
+                source,
+                sec_user_id,
+                display_name,
+            } => {
+                intent.endpoint == PROFILE
+                    && platform == "douyin"
+                    && decimal(creator_uid)
+                    && source == "IMPORT"
+                    && intent.params["secUserId"] == *sec_user_id
+                    && !display_name.trim().is_empty()
+            }
+            Self::Catalog {
+                work_id,
+                title,
+                episode,
+                published_at,
+                duration_ms,
+                mix_id,
+            } => {
+                const POSITIVE: std::ops::RangeInclusive<u64> = 1..=9_007_199_254_740_991;
+                intent.endpoint == CATALOG
+                    && decimal(work_id)
+                    && !title.trim().is_empty()
+                    && episode.is_none_or(|n| POSITIVE.contains(&n))
+                    && POSITIVE.contains(duration_ms)
+                    && mix_id.as_deref().is_none_or(decimal)
+                    && valid_timestamp(published_at)
+            }
             Self::Creator {
                 platform,
                 creator_uid,
                 source,
             } => {
-                intent.scope == "discovery"
+                intent.endpoint == "mock.discovery.page"
                     && platform == "douyin"
                     && decimal(creator_uid)
                     && matches!(source.as_str(), "IMPORT" | "SEARCH" | "SIMILAR" | "HOT")
@@ -168,6 +229,11 @@ impl Page {
     /// Raw provider cursors stay in the workspace. Only Matrix pages are hashed.
     pub fn from_provider(v: &Value, intent: &Intent) -> io::Result<(Self, Option<Value>)> {
         let raw = v.get("nextPosition").filter(|p| !p.is_null());
+        if matches!(intent.endpoint.as_str(), PROFILE | CATALOG)
+            && (v.get("nextPosition").is_none() || (intent.endpoint == PROFILE && raw.is_some()))
+        {
+            return Err(invalid());
+        }
         let mut next = raw.cloned().unwrap_or_default();
         if let Some(counter) = next.get("page").and_then(Value::as_u64) {
             next["page"] = json!(counter.to_string());
@@ -193,7 +259,17 @@ impl Page {
             json!({"items":v["items"],"hasMore":v["hasMore"],"nextPosition":position}),
         )
         .map_err(|_| invalid())?;
+        // Both nullable fields are mandatory on the wire. Never hash a page
+        // with a missing field as though the provider had supplied null.
+        if matches!(intent.endpoint.as_str(), PROFILE | CATALOG)
+            && (page.items.is_empty()
+                || json!(page.items) != v["items"]
+                || (intent.endpoint == PROFILE && (page.items.len() != 1 || page.has_more)))
+        {
+            return Err(invalid());
+        }
         let max = match intent.position {
+            Position::App { .. } if intent.endpoint == CATALOG => 20,
             Position::V5 { .. } => 10,
             Position::App { .. } => 100,
         };
@@ -236,4 +312,33 @@ impl Page {
     pub fn next(&self) -> Option<&Position> {
         self.next_position.as_ref()
     }
+}
+
+// The core crate has no date dependency. Require the exact UTC millisecond
+// representation, including a calendar-valid day, before computing the digest.
+fn valid_timestamp(text: &str) -> bool {
+    let pattern = b"0000-00-00T00:00:00.000Z";
+    if text.len() != pattern.len()
+        || !text.bytes().zip(pattern).all(|(c, &p)| {
+            if p == b'0' {
+                c.is_ascii_digit()
+            } else {
+                c == p
+            }
+        })
+    {
+        return false;
+    }
+    let part = |range: std::ops::Range<usize>| text[range].parse::<u16>().unwrap_or_default();
+    let year = part(0..4);
+    let days = match part(5..7) {
+        2 if year.is_multiple_of(400) || (year.is_multiple_of(4) && !year.is_multiple_of(100)) => {
+            29
+        }
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        1..=12 => 31,
+        _ => return false,
+    };
+    (1..=days).contains(&part(8..10)) && part(11..13) < 24 && part(14..16) < 60 && part(17..19) < 60
 }

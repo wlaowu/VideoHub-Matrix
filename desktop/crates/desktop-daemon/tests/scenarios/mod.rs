@@ -1,5 +1,6 @@
 //! Drive real debug workers against two independent, loopback-only peers.
 mod boundaries;
+mod catalog;
 mod discovery;
 mod edge;
 mod permissions;

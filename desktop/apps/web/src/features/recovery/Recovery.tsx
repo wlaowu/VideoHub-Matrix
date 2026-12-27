@@ -79,7 +79,7 @@ const sections = [
         title: '发现博主',
         icon: Search,
         content: 'creators',
-        hint: '从模拟片源发现博主，或按 UID 指定导入。',
+        hint: '在搜索框粘贴抖音主页链接预览账号，或用关键词发现博主。',
       },
       {
         route: '#recovery/mine',

@@ -1,0 +1,114 @@
+import { BookOpen } from 'lucide-react';
+import {
+  Button,
+  StatusLabel,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui';
+import { catalogAction, type Catalog } from './catalog';
+import type { Creator, Workspace } from './useStation';
+
+const progress = { UNREAD: '未读', INCOMPLETE: '未读完', COMPLETE: '已读完' };
+export function CatalogProgress({ catalog }: { catalog: Catalog }) {
+  return (
+    <span className="rc-catalog-progress">
+      <span>{progress[catalog.status]}</span>
+      <span>已读 {catalog.pages} 页</span>
+      <span>{catalog.items.length} 部作品</span>
+    </span>
+  );
+}
+
+function duration(ms: number) {
+  const seconds = Math.floor(ms / 1000);
+  const clock = [Math.floor(seconds / 60), seconds % 60]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':');
+  return clock + (ms % 1000 ? '.' + String(ms % 1000).padStart(3, '0') : '');
+}
+
+export function CatalogDetail({
+  creator,
+  workspace,
+  mine,
+}: {
+  creator: Creator;
+  workspace: Workspace;
+  mine: boolean;
+}) {
+  const { catalog, uid, assignmentId, owner } = creator;
+  if (!catalog) return null;
+  const local = mine && owner === workspace.station;
+  const action = local && assignmentId?.trim() && catalogAction(catalog);
+  const pending = catalog.screening === 'PENDING';
+  return (
+    <section className="rc-catalog" aria-label={catalog.displayName + ' 的作品目录'}>
+      <div className="rc-list-title">
+        <h3>
+          <BookOpen size={16} /> {catalog.displayName} · 作品目录
+        </h3>
+        <CatalogProgress catalog={catalog} />
+        <StatusLabel tone={pending ? 'neutral' : 'success'}>
+          模拟初筛 · {pending ? '待评估' : '已通过'}
+        </StatusLabel>
+        {action && assignmentId && (
+          <Button
+            density="compact"
+            variant="primary"
+            aria-label={action + ' ' + uid}
+            disabled={workspace.blocked}
+            onClick={() =>
+              workspace.send({ action: 'collectCreator', body: { uid, assignmentId } })
+            }
+          >
+            {action}
+          </Button>
+        )}
+      </div>
+      {catalog.blocked ? (
+        <p className="rc-warning">命中矩阵限制，禁止采集。</p>
+      ) : !local ? (
+        <p>共享目录 · 仅供查看</p>
+      ) : !assignmentId?.trim() ? (
+        <p>待核验分配</p>
+      ) : pending && catalog.pages > 0 && catalog.status !== 'COMPLETE' ? (
+        <p>已保留首屏，等待初筛通过后读取历史页。</p>
+      ) : null}
+      {catalog.items.length ? (
+        <Table density="compact" aria-label="已确认的作品">
+          <TableHeader>
+            <TableRow>
+              {['作品标题 / ID', '集号', '发布时间（本地）', '时长', '合集 ID'].map((label) => (
+                <TableHead key={label}>{label}</TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {catalog.items.map((item) => (
+              <TableRow key={item.workId}>
+                <TableCell>
+                  <strong>{item.title}</strong>
+                  <p translate="no">{item.workId}</p>
+                </TableCell>
+                <TableCell>{item.episode ?? '未知'}</TableCell>
+                <TableCell>
+                  <time dateTime={item.publishedAt}>
+                    {new Date(item.publishedAt).toLocaleString('zh-CN', { hour12: false })}
+                  </time>
+                </TableCell>
+                <TableCell>{duration(item.durationMs)}</TableCell>
+                <TableCell translate="no">{item.mixId ?? '未知'}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      ) : (
+        <p>暂无已确认的作品。</p>
+      )}
+    </section>
+  );
+}

@@ -228,6 +228,9 @@ impl Ledger {
     // A queued page is not authoritative. The preceding job in this read
     // chain must have committed this exact continuation, including its mode.
     pub fn can_start(&self, intent: &Intent) -> io::Result<bool> {
+        if intent.endpoint == super::page::CATALOG {
+            return self.catalog_start(intent);
+        }
         let previous: Option<(bool, String)> = self
             .db
             .query_row(
@@ -236,12 +239,14 @@ impl Ledger {
                AND json_extract(intent,'$.endpoint')=?2
                AND json_extract(intent,'$.params.creatorUid') IS ?3
                AND json_extract(intent,'$.params.query') IS ?4
+               AND json_extract(intent,'$.params.secUserId') IS ?5
              ORDER BY rowid DESC LIMIT 1",
                 params![
                     intent.batch_id,
                     intent.endpoint,
                     intent.params["creatorUid"].as_str(),
-                    intent.params["query"].as_str()
+                    intent.params["query"].as_str(),
+                    intent.params["secUserId"].as_str()
                 ],
                 |row| Ok((row.get(0)?, row.get(1)?)),
             )
@@ -380,11 +385,7 @@ impl Ledger {
             [&job.intent.request_id],
         ))
     }
-    pub fn complete(&self, job: &Job, page: &Page) -> io::Result<()> {
-        if !self.allowed(&job.intent)? {
-            return Err(invalid());
-        }
-        let tx = self.db.unchecked_transaction().map_err(storage)?;
+    pub(super) fn visited(&self, intent: &Intent, page: &Page) -> io::Result<bool> {
         if let Some(next) = page.next() {
             // V5's counter advances even if the provider cycles back to an
             // earlier cursor. Compare the opaque tuple without that counter.
@@ -397,13 +398,23 @@ impl Ledger {
                     AND json_remove(query_key,'$[2].page')=json_remove(?1,'$[2].page'))"
                 }
             };
-            let visited: bool = tx
-                .query_row(visited_query, [job.intent.key_at(next)], |r| r.get(0))
+            let visited: bool = self
+                .db
+                .query_row(visited_query, [intent.key_at(next)], |r| r.get(0))
                 .map_err(storage)?;
-            if visited {
-                return Err(invalid());
-            }
+            return Ok(visited);
         }
+        Ok(false)
+    }
+    pub fn complete(&self, job: &Job, page: &Page) -> io::Result<()> {
+        if !self.allowed(&job.intent)? {
+            return Err(invalid());
+        }
+        let tx = self.db.unchecked_transaction().map_err(storage)?;
+        if self.visited(&job.intent, page)? {
+            return Err(invalid());
+        }
+        super::catalog::project(&tx, &job.intent, page)?;
         one(tx.execute(
             "UPDATE jobs SET page=?,position=? WHERE id=?
              AND page IS NULL AND evidence=0 AND order_id IS NOT NULL",

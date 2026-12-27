@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Clock3, Plus, Search, Settings2, Users } from 'lucide-react';
 import {
   Button,
@@ -14,6 +14,8 @@ import {
   TableCell,
   TableRow,
 } from '../../components/ui';
+import { CatalogDetail, CatalogProgress } from './CatalogDetail';
+import { homepageId, previewStatus } from './catalog';
 import type { Creator, Source, Workspace } from './useStation';
 
 const labels: Record<Source | 'IMPORT', string> = {
@@ -34,22 +36,82 @@ const fields = {
 };
 const pageSize = 15;
 
+function ProfilePreview({
+  workspace,
+  id,
+  onConfirm,
+}: {
+  workspace: Workspace;
+  id: string;
+  onConfirm: () => void;
+}) {
+  const { preview, state, online, locked, station, send } = workspace;
+  if (workspace.busy) return <p role="status">正在核对博主资料和归属…</p>;
+  if (!preview || preview.secUserId !== id || !online)
+    return <p role="status">预览失效或身份待核对，请重新预览。</p>;
+  const creators = state?.creators ?? [];
+  const status = previewStatus(preview, creators, station);
+  const owner = creators.find((c) => c.uid === preview.uid)?.owner;
+  const messages = {
+    conflict: '身份待核对，不能添加采集。',
+    blocked: '命中矩阵限制，禁止采集。',
+    mine: '本机已添加，无需重复添加。',
+    other: '已由其他工作站负责，无需重复添加。',
+    available: '确认账号后添加到本机。',
+  };
+  return (
+    <div className="rc-preview" role="status">
+      <div>
+        <strong>{preview.displayName}</strong>
+        <p translate="no">UID {preview.uid}</p>
+      </div>
+      <div>
+        归属 {owner ?? '未分配'}
+        <p>{messages[status]}</p>
+      </div>
+      {status === 'available' && (
+        <Button
+          variant="primary"
+          disabled={locked}
+          onClick={() => {
+            onConfirm();
+            send({ action: 'claim', body: { uid: preview.uid }, preview });
+          }}
+        >
+          <Plus size={16} />
+          添加采集
+        </Button>
+      )}
+      {status === 'other' && <a href="#recovery/creators">查看全部博主</a>}
+      {status === 'mine' && <a href="#recovery/mine">查看我的博主</a>}
+    </div>
+  );
+}
+
+function inputError(
+  query: string,
+  id: string | null | undefined,
+  direct: boolean,
+  restricted: boolean,
+) {
+  if (!query || id) return '';
+  if (id === null) return '无法解析链接，请粘贴标准 HTTPS 抖音博主主页。';
+  if (restricted) return '命中矩阵限制，禁止采集。';
+  if (direct && !/^\d+$/.test(query)) return 'UID 只能包含数字。';
+  if (query.trim() !== query || /[\u0000-\u001f]/u.test(query)) return '请移除首尾空白或控制字符。';
+  return new TextEncoder().encode(query).length > 256 ? '输入过长，请缩短后再试。' : '';
+}
+
 function Discovery({ workspace }: { workspace: Workspace }) {
   const [mode, setMode] = useState<keyof typeof labels>('SEARCH');
   const [inputs, setInputs] = useState({ SEARCH: '', IMPORT: '', HOT: '', SIMILAR: '' });
+  const [requested, setRequested] = useState(false);
   const query = inputs[mode];
+  const id = mode === 'SEARCH' ? homepageId(query) : undefined;
   const direct = mode === 'IMPORT';
   const { state, locked, online, blocked, send } = workspace;
-  const existing = direct && state?.creators?.find((c) => c.uid === query);
-  const error = !query
-    ? ''
-    : direct && !/^\d+$/.test(query)
-      ? 'UID 只能包含数字。'
-      : query.trim() !== query || /[\u0000-\u001f]/u.test(query)
-        ? '请移除首尾空白或控制字符。'
-        : new TextEncoder().encode(query).length > 256
-          ? '输入过长，请缩短后再试。'
-          : '';
+  const existing = direct ? state?.creators?.find((c) => c.uid === query) : undefined;
+  const error = inputError(query, id, direct, !!existing?.catalog?.blocked);
   const ready = !!query && !error && (direct ? !locked && online : !blocked);
   return (
     <section className="rc-box rc-discovery">
@@ -57,18 +119,26 @@ function Discovery({ workspace }: { workspace: Workspace }) {
         label="发现方式"
         options={modes}
         value={mode}
-        onChange={setMode}
+        onChange={(value) => {
+          setRequested(false);
+          setMode(value);
+        }}
         disabled={workspace.busy}
       />
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (ready)
-            send(
-              mode === 'IMPORT'
-                ? { action: 'claim', body: { uid: query } }
-                : { action: 'search', body: { query, source: mode } },
-            );
+          if (!ready) return;
+          if (id) {
+            setRequested(true);
+            send({ action: 'previewCreator', body: { secUserId: id } });
+            return;
+          }
+          send(
+            mode === 'IMPORT'
+              ? { action: 'claim', body: { uid: query } }
+              : { action: 'search', body: { query, source: mode } },
+          );
         }}
       >
         <TextField
@@ -77,24 +147,39 @@ function Discovery({ workspace }: { workspace: Workspace }) {
           error={error}
           disabled={workspace.busy}
           inputMode={direct ? 'numeric' : 'text'}
-          placeholder={direct ? '输入数字 UID，保留前导零' : '输入' + fields[mode]}
-          onChange={(e) => setInputs({ ...inputs, [mode]: e.target.value })}
+          placeholder={
+            direct
+              ? '输入数字 UID，保留前导零'
+              : mode === 'SEARCH'
+                ? '输入关键词或粘贴抖音主页链接'
+                : '输入' + fields[mode]
+          }
+          onChange={(e) => {
+            setRequested(false);
+            setInputs({ ...inputs, [mode]: e.target.value });
+          }}
         />
         <Button variant="primary" type="submit" disabled={!ready}>
           {direct ? <Plus size={16} /> : <Search size={16} />}
-          {direct ? '指定导入' : '模拟发现'}
+          {direct ? '指定导入' : id ? '预览博主' : '模拟发现'}
         </Button>
       </form>
-      <p role="status">
-        {existing
-          ? '矩阵已有此博主，' +
-            (existing.owner
-              ? '归属 ' + existing.owner + '，重复添加不会创建新任务。'
-              : '尚未分配。')
-          : direct
-            ? '按 UID 添加到本机。重复添加只核对已有归属。'
-            : '发现结果汇入矩阵共享库。浏览不会自动添加采集。'}
-      </p>
+      {id && requested ? (
+        <ProfilePreview workspace={workspace} id={id} onConfirm={() => setRequested(false)} />
+      ) : (
+        <p role="status">
+          {id
+            ? '预览仅核对账号和归属，不会自动添加采集。'
+            : existing
+              ? '矩阵已有此博主，' +
+                (existing.owner
+                  ? '归属 ' + existing.owner + '，重复添加不会创建新任务。'
+                  : '尚未分配。')
+              : direct
+                ? '按 UID 添加到本机。重复添加只核对已有归属。'
+                : '发现结果汇入矩阵共享库。浏览不会自动添加采集。'}
+        </p>
+      )}
     </section>
   );
 }
@@ -103,9 +188,11 @@ function Progress({ creator, workspace }: { creator: Creator; workspace: Workspa
   const job =
     creator.owner === workspace.station &&
     workspace.state?.jobs.find((j) => j.uid === creator.uid && !j.done);
+  if (!job && creator.catalog) return null;
   if (job)
     return (
       <>
+        {creator.catalog && ' · '}
         {job.settled ? '异常已核账' : job.fault ? '异常待核对' : job.sent ? '等待回执' : '等待执行'}
       </>
     );
@@ -133,6 +220,7 @@ function RowAction({
 }) {
   const { uid, assignmentId, owner } = creator;
   const { station, send, locked, online, blocked } = workspace;
+  if (!owner && workspace.state?.preview?.uid === uid) return <span>请核对主页预览</span>;
   if (!owner)
     return (
       <Button
@@ -169,6 +257,7 @@ function CreatorList({
   mine: boolean;
   discover: boolean;
 }) {
+  const [opened, setOpened] = useState('');
   const [filter, setFilter] = useState('');
   const [page, setPage] = useState(1);
   const filtered = rows
@@ -215,34 +304,66 @@ function CreatorList({
               </TableHeader>
               <TableBody>
                 {visible.map((c) => (
-                  <TableRow key={c.uid}>
-                    <TableCell>
-                      <strong translate="no">{c.uid}</strong>
-                      <p>
-                        {c.sources
-                          .map(
-                            (source) => modes.find((m) => m.value === source)?.label ?? '未知来源',
-                          )
-                          .join('、') || '暂无来源'}
-                      </p>
-                    </TableCell>
-                    <TableCell>{c.owner ?? '未分配'}</TableCell>
-                    <TableCell>
-                      <Progress creator={c} workspace={workspace} />
-                    </TableCell>
-                    <TableCell>
-                      {Number.isSafeInteger(c.completed) ? c.completed + ' 次' : '暂无记录'}
-                    </TableCell>
-                    <TableCell>暂无评级</TableCell>
-                    <TableCell>
-                      {c.lastSeen
-                        ? new Date(c.lastSeen).toLocaleString('zh-CN', { hour12: false })
-                        : '—'}
-                    </TableCell>
-                    <TableCell>
-                      <RowAction creator={c} workspace={workspace} mine={mine} />
-                    </TableCell>
-                  </TableRow>
+                  <Fragment key={c.uid}>
+                    <TableRow>
+                      <TableCell>
+                        {c.catalog ? (
+                          <>
+                            <strong>{c.catalog.displayName}</strong>
+                            <p className="rc-account-id" translate="no">
+                              {c.uid}
+                            </p>
+                          </>
+                        ) : (
+                          <strong translate="no">{c.uid}</strong>
+                        )}
+                        <p>
+                          {c.sources
+                            .map((source) =>
+                              c.catalog && source === 'IMPORT'
+                                ? '主页导入'
+                                : (modes.find((m) => m.value === source)?.label ?? '未知来源'),
+                            )
+                            .join('、') || '暂无来源'}
+                        </p>
+                      </TableCell>
+                      <TableCell>{c.owner ?? '未分配'}</TableCell>
+                      <TableCell>
+                        {c.catalog && <CatalogProgress catalog={c.catalog} />}
+                        <Progress creator={c} workspace={workspace} />
+                      </TableCell>
+                      <TableCell>
+                        {Number.isSafeInteger(c.completed) ? c.completed + ' 次' : '暂无记录'}
+                      </TableCell>
+                      <TableCell>暂无评级</TableCell>
+                      <TableCell>
+                        {c.lastSeen
+                          ? new Date(c.lastSeen).toLocaleString('zh-CN', { hour12: false })
+                          : '—'}
+                      </TableCell>
+                      <TableCell>
+                        {c.catalog ? (
+                          <Button
+                            density="compact"
+                            aria-expanded={opened === c.uid}
+                            aria-label={'作品目录 ' + c.uid}
+                            onClick={() => setOpened(opened === c.uid ? '' : c.uid)}
+                          >
+                            作品目录
+                          </Button>
+                        ) : (
+                          <RowAction creator={c} workspace={workspace} mine={mine} />
+                        )}
+                      </TableCell>
+                    </TableRow>
+                    {c.catalog && opened === c.uid && (
+                      <TableRow>
+                        <TableCell colSpan={7}>
+                          <CatalogDetail creator={c} workspace={workspace} mine={mine} />
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </Fragment>
                 ))}
               </TableBody>
             </Table>
