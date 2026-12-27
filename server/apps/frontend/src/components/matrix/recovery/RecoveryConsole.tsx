@@ -1,7 +1,11 @@
 'use client';
-import { useState, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
+  type LucideIcon,
   Activity,
+  ChevronDown,
+  FolderKanban,
+  Settings,
   ArrowDownToLine,
   CheckCheck,
   CircleAlert,
@@ -39,93 +43,225 @@ const reasons: Record<string, string> = {
   '429': '发现接口限流',
 };
 
-const views = [
+type Page = {
+  hash: `#${string}`;
+  title: string;
+  icon: LucideIcon;
+  hint: string;
+};
+
+const overviewPage = {
+  hash: '#overview',
+  title: '运营总览',
+  icon: LayoutDashboard,
+  hint: '查看工作站上报进度，按服务端限制处理异常。',
+} satisfies Page;
+const sections = [
   {
-    hash: '#overview',
-    title: '运营总览',
-    icon: LayoutDashboard,
-    hint: '查看工作站上报进度，按服务端限制处理异常。',
-  },
-  {
-    hash: '#stations',
-    title: '工作站管理',
+    id: 'matrix',
+    title: '矩阵管理',
     icon: Monitor,
-    hint: '核对工作站心跳和当前限制，恢复资格由服务端决定。',
+    pages: [
+      {
+        hash: '#stations',
+        title: '工作站管理',
+        icon: Monitor,
+        hint: '核对工作站心跳和当前限制，恢复资格由服务端决定。',
+      },
+      {
+        hash: '#creators',
+        title: '博主管理',
+        icon: Users,
+        hint: '按博主 UID 查找来源、归属与采集成果，核对分配后手动转移。',
+      },
+    ],
   },
   {
-    hash: '#creators',
-    title: '博主管理',
-    icon: Users,
-    hint: '按博主 UID 查找来源、归属与采集成果，核对分配后手动转移。',
+    id: 'orders',
+    title: '原单与费用',
+    icon: FolderKanban,
+    pages: [
+      {
+        hash: '#orders',
+        title: '采集原单',
+        icon: ClipboardList,
+        hint: '按状态筛选工作站上报的全部采集原单。',
+      },
+      {
+        hash: '#review',
+        title: '待核账原单',
+        icon: CircleAlert,
+        hint: '仅列出已留证的异常原单。恢复新请求不会重新发送这些原单。',
+      },
+      {
+        hash: '#finance',
+        title: '费用管理',
+        icon: Wallet,
+        hint: '查看共享采集账号的预算占用，按执行编号模拟核账。金额均为美元。',
+      },
+    ],
   },
   {
-    hash: '#orders',
-    title: '采集原单',
-    icon: ClipboardList,
-    hint: '按状态筛选工作站上报的全部采集原单。',
+    id: 'system',
+    title: '系统管理',
+    icon: Settings,
+    pages: [
+      {
+        hash: '#settings',
+        title: '采集设置',
+        icon: SlidersHorizontal,
+        hint: '管理两个工作站共用的预算、请求频率及采集开关。',
+      },
+      {
+        hash: '#events',
+        title: '事件记录',
+        icon: History,
+        hint: '按发生时间从新到旧显示本轮保留的工作站事件。',
+      },
+    ],
   },
-  {
-    hash: '#review',
-    title: '待核账原单',
-    icon: CircleAlert,
-    hint: '仅列出已留证的异常原单。恢复新请求不会重新发送这些原单。',
-  },
-  {
-    hash: '#finance',
-    title: '费用管理',
-    icon: Wallet,
-    hint: '查看共享采集账号的预算占用，按执行编号模拟核账。金额均为美元。',
-  },
-  {
-    hash: '#settings',
-    title: '采集设置',
-    icon: SlidersHorizontal,
-    hint: '管理两个工作站共用的预算、请求频率及采集开关。',
-  },
-  {
-    hash: '#events',
-    title: '事件记录',
-    icon: History,
-    hint: '按发生时间从新到旧显示本轮保留的工作站事件。',
-  },
-];
+] satisfies { id: string; title: string; icon: LucideIcon; pages: Page[] }[];
+
+type View = Page & { section?: string };
+const groupedViews = sections.flatMap(({ id, pages }) =>
+  pages.map((page) => ({ ...page, section: id })),
+);
+
 function subscribe(refresh: () => void) {
   window.addEventListener('hashchange', refresh);
   return () => window.removeEventListener('hashchange', refresh);
 }
-function Navigation({ active }: { active: string }) {
+function Navigation({ view }: { view: View }) {
+  const { hash: active, section: current } = view;
+  const nav = useRef<HTMLElement>(null);
+  const activeLink = useRef<HTMLAnchorElement>(null);
+  const [upcoming, setUpcoming] = useState(false);
   const [compact, setCompact] = useState(false);
+  const [closed, setClosed] = useState<string[]>([]);
+  const [narrow, setNarrow] = useState(false);
+  const [mobile, setMobile] = useState<string | undefined>(current);
+  const iconsOnly = compact && !narrow;
+
+  useLayoutEffect(() => {
+    if (!window.matchMedia) return;
+    const screen = window.matchMedia('(max-width: 960px)');
+    const update = () => setNarrow(screen.matches);
+    update();
+    screen.addEventListener('change', update);
+    return () => screen.removeEventListener('change', update);
+  }, []);
+  // Returning from icon mode can leave the hash unchanged.
+  useLayoutEffect(() => {
+    setMobile(current);
+    if (current) {
+      setClosed((previous) =>
+        previous.includes(current) ? previous.filter((id) => id !== current) : previous,
+      );
+    }
+  }, [active, current, narrow, iconsOnly]);
+
+  const isExpanded = (id: string) => iconsOnly || (narrow ? mobile === id : !closed.includes(id));
+  const visible = !current || isExpanded(current);
+  useLayoutEffect(() => {
+    const menu = nav.current;
+    const link = activeLink.current;
+    if (!menu || !link || !visible || narrow) return;
+    // Only scroll the sidebar, never the page under it.
+    const bounds = menu.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    if (item.top < bounds.top) menu.scrollTop += item.top - bounds.top;
+    else if (item.bottom > bounds.bottom) menu.scrollTop += item.bottom - bounds.bottom;
+  }, [active, visible, iconsOnly, narrow]);
+
+  const toggleSection = (id: string) => {
+    if (narrow) setMobile(mobile === id ? undefined : id);
+    else
+      setClosed((previous) =>
+        previous.includes(id) ? previous.filter((value) => value !== id) : [...previous, id],
+      );
+  };
   const toggle = compact ? '展开导航' : '收起导航';
+  const renderLink = ({ hash, title, icon: Icon }: Page) => (
+    <a
+      key={hash}
+      ref={active === hash ? activeLink : undefined}
+      href={hash}
+      title={title}
+      aria-label={title}
+      aria-current={active === hash ? 'page' : undefined}
+    >
+      <Icon size={18} aria-hidden="true" />
+      <span>{title}</span>
+    </a>
+  );
   return (
-    <nav className={styles.nav} data-compact={compact} aria-label="运营管理导航">
+    <nav ref={nav} className={styles.nav} data-compact={iconsOnly} aria-label="运营管理导航">
       <div className={styles.menu}>
-        {views.map(({ hash, title, icon: Icon }) => (
-          <a
-            key={hash}
-            href={hash}
-            title={title}
-            aria-label={title}
-            aria-current={active === hash ? 'page' : undefined}
-          >
-            <Icon size={18} aria-hidden="true" />
-            <span>{title}</span>
-          </a>
-        ))}
+        {renderLink(overviewPage)}
+        {sections.map(({ id, title, icon: Icon, pages }) => {
+          const expanded = isExpanded(id);
+          const panel = 'recovery-section-' + id;
+          return (
+            <div key={id} className={styles.section} data-current={current === id}>
+              {!iconsOnly && (
+                <Button
+                  variant="navigation"
+                  aria-expanded={expanded}
+                  aria-controls={panel}
+                  id={panel + '-button'}
+                  onClick={() => toggleSection(id)}
+                >
+                  <span className={styles.label}>
+                    <Icon size={18} aria-hidden="true" />
+                    {title}
+                    <ChevronDown size={15} aria-hidden="true" />
+                  </span>
+                </Button>
+              )}
+              <div
+                id={panel}
+                role="group"
+                aria-label={title}
+                hidden={!expanded}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Escape' || iconsOnly) return;
+                  event.preventDefault();
+                  document.getElementById(panel + '-button')?.focus();
+                  toggleSection(id);
+                }}
+              >
+                {pages.map(renderLink)}
+              </div>
+            </div>
+          );
+        })}
       </div>
       <div className={styles.upcoming}>
-        <strong>待接入</strong>
-        <span>
-          <Library size={18} />
-          共享片库
-        </span>
-        <span>
-          <Tv size={18} />
-          频道管理
-        </span>
-        <span>
-          <CalendarDays size={18} />
-          发布日历
-        </span>
+        <Button
+          variant="navigation"
+          aria-expanded={upcoming}
+          aria-controls="recovery-upcoming"
+          onClick={() => setUpcoming(!upcoming)}
+        >
+          <span className={styles.label}>
+            待接入
+            <ChevronDown size={15} aria-hidden="true" />
+          </span>
+        </Button>
+        <div id="recovery-upcoming" hidden={!upcoming}>
+          <span>
+            <Library size={18} />
+            共享片库
+          </span>
+          <span>
+            <Tv size={18} />
+            频道管理
+          </span>
+          <span>
+            <CalendarDays size={18} />
+            发布日历
+          </span>
+        </div>
       </div>
       <div className={styles.toggle}>
         <Button
@@ -133,7 +269,10 @@ function Navigation({ active }: { active: string }) {
           title={toggle}
           aria-label={toggle}
           aria-expanded={!compact}
-          onClick={() => setCompact(!compact)}
+          onClick={() => {
+            if (compact) activeLink.current?.focus({ preventScroll: true });
+            setCompact(!compact);
+          }}
         >
           {compact ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
         </Button>
@@ -149,7 +288,7 @@ export default function RecoveryConsole() {
     () => window.location.hash,
     () => '',
   );
-  const view = views.find((v) => v.hash === hash) ?? views[0];
+  const view = groupedViews.find((v) => v.hash === hash) ?? overviewPage;
   const overview = view.hash === '#overview';
   const review = view.hash === '#review';
   const station = view.hash === '#stations';
@@ -184,7 +323,7 @@ export default function RecoveryConsole() {
         </div>
       </header>
       <div className={styles.workspace}>
-        <Navigation active={view.hash} />
+        <Navigation view={view} />
         <main className={styles.content}>
           <div className={styles.heading}>
             <div>

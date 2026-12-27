@@ -91,6 +91,45 @@
   background-color: var(--matrix-accent);
 }
 
+[data-matrix-theme='emerald'] [data-matrix-action='navigation'] {
+  width: 100%;
+  min-height: 40px;
+  height: auto;
+  padding: 0 12px;
+  color: var(--matrix-text);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+[data-matrix-theme='emerald'] [data-matrix-action='navigation']:enabled:hover {
+  color: var(--matrix-text);
+  background: var(--matrix-subtle);
+}
+[data-matrix-theme='emerald'] [data-matrix-action='navigation']:focus-visible {
+  outline: 2px solid var(--matrix-focus);
+  outline-offset: -2px;
+}
+
+@media (max-width: 960px) {
+  [data-matrix-theme='emerald'] [data-matrix-action='navigation'] {
+    padding: 0 3px;
+    font-size: 14px;
+    min-height: 38px;
+  }
+  [data-matrix-theme='emerald'] [data-matrix-action='navigation'][aria-expanded='true'] {
+    background: var(--matrix-subtle);
+  }
+}
+@media (max-width: 540px) {
+  [data-matrix-theme='emerald'] [data-matrix-action='navigation'] {
+    padding: 0;
+    font-size: 12px;
+  }
+}
+
 @media (forced-colors: active) {
   .matrix-pagination [aria-current='page']:not(:focus-visible) {
     /* Override the upstream global outline reset only on the unfocused current page. */
