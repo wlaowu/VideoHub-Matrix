@@ -36,13 +36,18 @@ function decimal(value: unknown) {
   return typeof value === 'string' && /^\d{1,256}$/.test(value);
 }
 function positive(n: number) {
-  return Number.isSafeInteger(n) && n > 0;
+  return Number.isInteger(n) && n >= 1 && n <= 2147483647;
+}
+
+function validText(text: unknown) {
+  return (
+    typeof text === 'string' && /[^\p{White_Space}\uFEFF]/u.test(text) && !text.includes('\u0000')
+  );
 }
 function validWork(item: Work) {
   return (
     decimal(item?.workId) &&
-    typeof item.title === 'string' &&
-    !!item.title.trim() &&
+    validText(item.title) &&
     (item.episode === null || positive(item.episode)) &&
     (item.mixId === null || decimal(item.mixId)) &&
     positive(item.durationMs) &&
@@ -56,8 +61,7 @@ function validProfile(value: Omit<Preview, 'uid'>) {
   return (
     typeof value?.secUserId === 'string' &&
     /^[A-Za-z0-9_-]{1,256}$/.test(value.secUserId) &&
-    typeof value.displayName === 'string' &&
-    !!value.displayName.trim() &&
+    validText(value.displayName) &&
     typeof value.blocked === 'boolean'
   );
 }

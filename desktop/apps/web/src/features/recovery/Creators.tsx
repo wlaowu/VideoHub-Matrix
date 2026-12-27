@@ -16,7 +16,13 @@ import {
 } from '../../components/ui';
 import { CatalogDetail, CatalogProgress } from './CatalogDetail';
 import { homepageId, previewStatus } from './catalog';
-import type { Creator, Source, Workspace } from './useStation';
+import {
+  creatorBlocked,
+  previewBlocked,
+  type Creator,
+  type Source,
+  type Workspace,
+} from './useStation';
 
 const labels: Record<Source | 'IMPORT', string> = {
   SEARCH: '关键词',
@@ -112,7 +118,8 @@ function Discovery({ workspace }: { workspace: Workspace }) {
   const { state, locked, online, blocked, send } = workspace;
   const existing = direct ? state?.creators?.find((c) => c.uid === query) : undefined;
   const error = inputError(query, id, direct, !!existing?.catalog?.blocked);
-  const ready = !!query && !error && (direct ? !locked && online : !blocked);
+  const canSubmit = direct ? !locked && online : id ? !previewBlocked(workspace, id) : !blocked;
+  const ready = !!query && !error && canSubmit;
   return (
     <section className="rc-box rc-discovery">
       <Segmented
@@ -219,7 +226,7 @@ function RowAction({
   mine: boolean;
 }) {
   const { uid, assignmentId, owner } = creator;
-  const { station, send, locked, online, blocked } = workspace;
+  const { station, send, locked, online } = workspace;
   if (!owner && workspace.state?.preview?.uid === uid) return <span>请核对主页预览</span>;
   if (!owner)
     return (
@@ -238,7 +245,7 @@ function RowAction({
     <Button
       density="compact"
       aria-label={'立即采集 ' + uid}
-      disabled={blocked}
+      disabled={creatorBlocked(workspace, creator)}
       onClick={() => send({ action: 'collectCreator', body: { uid, assignmentId } })}
     >
       立即采集

@@ -23,7 +23,22 @@ export type Creator = {
   completed: number;
   catalog?: Catalog;
 };
+const endpoints = {
+  'mock.discovery.page': '发现',
+  'mock.creator.profile': '主页预览',
+  'mock.catalog.page': '作品目录',
+  'mock.creator.page': '指定 UID 采集',
+};
+type Endpoint = keyof typeof endpoints;
+export function holdLabel(scope: string) {
+  if (scope === 'account') return '账号暂停新增请求';
+  return Object.hasOwn(endpoints, scope)
+    ? '仅暂停' + endpoints[scope as Endpoint] + '接口'
+    : '接口暂停新增请求';
+}
+
 type Job = {
+  endpoint?: Endpoint;
   settled?: boolean;
   id: string;
   done: number;
@@ -75,6 +90,8 @@ function checkSnapshot(data: Snapshot, station: Station) {
     data.jobs.some(
       (job) =>
         (job.station !== undefined && job.station !== station) ||
+        (job.endpoint !== undefined &&
+          (typeof job.endpoint !== 'string' || !Object.hasOwn(endpoints, job.endpoint))) ||
         (job.uid != null && !validUid(job.uid)) ||
         (job.cursor != null && typeof job.cursor !== 'string'),
     ) ||
@@ -123,6 +140,42 @@ function heartbeat(state: Snapshot, station: Station) {
   const selected = state.stations?.find((item) => item.name === station);
   return (
     !selected?.disabled && !state.offline && !selected?.offline && Date.now() - state.beat < 4000
+  );
+}
+
+type Gate = { state?: Snapshot; online: boolean; locked: boolean };
+
+// The proxy knows the frozen query for jobs without a UID. A missing UID
+// cannot establish that two different links or searches are the same task.
+export function requestBlocked({ state, online, locked }: Gate, endpoint: Endpoint, uid?: string) {
+  if (!state || !online || locked) return true;
+  if (
+    state.holds?.some(
+      (hold) =>
+        hold.scope === 'account' ||
+        hold.scope === endpoint ||
+        !Object.hasOwn(endpoints, hold.scope),
+    )
+  )
+    return true;
+  return (
+    !!uid &&
+    state.jobs.some(
+      (job) => job.uid === uid && !job.done && (!job.reported || (!job.settled && !!job.fault)),
+    )
+  );
+}
+
+export function previewBlocked(gate: Gate, secUserId: string) {
+  const uid = gate.state?.creators?.find((c) => c.catalog?.secUserId === secUserId)?.uid;
+  return requestBlocked(gate, 'mock.creator.profile', uid);
+}
+
+export function creatorBlocked(gate: Gate, creator: Creator) {
+  return requestBlocked(
+    gate,
+    creator.catalog ? 'mock.catalog.page' : 'mock.creator.page',
+    creator.uid,
   );
 }
 
@@ -220,8 +273,8 @@ export function useStation() {
   const disabled = selected?.disabled === true;
   const online = !!state && !stale && heartbeat(state, station);
   const locked = !state || stale || busy || disabled || state.active;
-  const blocked =
-    locked || !online || !!state?.holds.length || !!state?.jobs.some((j) => !j.done && !j.reported);
+  const gate = { state, online, locked };
+  const blocked = requestBlocked(gate, 'mock.discovery.page');
   function send(command: Command) {
     if (locked || !state || !heartbeat(state, station)) return;
     if (command.action === 'claim') {
@@ -243,19 +296,20 @@ export function useStation() {
     if (command.action === 'collectCreator') {
       const { uid, assignmentId } = command.body;
       if (
-        blocked ||
-        !assignmentId ||
+        !assignmentId?.trim() ||
         !state?.creators?.some(
           (c) =>
             c.uid === uid &&
             c.owner === station &&
             c.assignmentId === assignmentId &&
+            !creatorBlocked(gate, c) &&
             (!c.catalog || !!catalogAction(c.catalog)),
         )
       )
         return;
     }
-    if ((command.action === 'search' || command.action === 'previewCreator') && blocked) return;
+    if (command.action === 'search' && blocked) return;
+    if (command.action === 'previewCreator' && previewBlocked(gate, command.body.secUserId)) return;
     void refresh(command.action, command.body);
   }
   return {

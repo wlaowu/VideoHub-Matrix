@@ -373,6 +373,60 @@ impl Ledger {
         ))?;
         tx.commit().map_err(storage)
     }
+    /// After an authoritative miss, persist the replacement before its POST.
+    /// The old bytes remain local evidence, even across a second crash.
+    pub fn replace_invalid_page(&self, job: &Job) -> io::Result<Value> {
+        let old = job.receipt.as_ref().ok_or_else(invalid)?;
+        if !job.intent.is_catalog_read() || old["outcome"] != "PAGE" {
+            return Err(invalid());
+        }
+        let body = json!({"version":1,"requestId":old["requestId"],"orderId":old["orderId"],
+            "executionId":old["executionId"],"receiptId":old["receiptId"],
+            "outcome":"UNKNOWN","error":"INVALID_PAGE"});
+        let tx = self.db.unchecked_transaction().map_err(storage)?;
+        tx.execute_batch(
+            "CREATE TABLE IF NOT EXISTS invalid_page_evidence(
+            execution TEXT PRIMARY KEY REFERENCES executions(id),receipt TEXT NOT NULL
+        ) STRICT;",
+        )
+        .map_err(storage)?;
+        one(tx.execute(
+            "INSERT INTO invalid_page_evidence
+            SELECT id,receipt FROM executions WHERE id=? AND job=? AND order_id=? AND request=?
+            AND sent=1 AND reported=0 AND json_extract(receipt,'$.receiptId')=?",
+            params![
+                job.execution,
+                job.intent.request_id,
+                job.order,
+                old["requestId"].as_str(),
+                old["receiptId"].as_str()
+            ],
+        ))?;
+        one(tx.execute(
+            "UPDATE executions SET receipt=?,fault='INVALID_PAGE' WHERE id=?",
+            params![body.to_string(), job.execution],
+        ))?;
+        tx.commit().map_err(storage)?;
+        Ok(body)
+    }
+
+    /// A definitive Matrix refusal leaves the original PAGE intact. Mark
+    /// only this execution reported and exclude this job from future scans.
+    pub fn rejected(&self, job: &Job, code: &str) -> io::Result<()> {
+        if !job.intent.is_catalog_read()
+            || !matches!(code, "IDENTITY_CONFLICT" | "CATALOG_NO_PROGRESS")
+        {
+            return Err(invalid());
+        }
+        let tx = self.db.unchecked_transaction().map_err(storage)?;
+        one(tx.execute(
+            "UPDATE executions SET reported=1,fault=? WHERE id=? AND job=? AND order_id=?
+            AND sent=1 AND reported=0 AND json_extract(receipt,'$.outcome')='PAGE'",
+            params![code, job.execution, job.intent.request_id, job.order],
+        ))?;
+        self.evidence(job)?;
+        tx.commit().map_err(storage)
+    }
     pub fn reported(&self, job: &Job) -> io::Result<()> {
         one(self.db.execute(
             "UPDATE executions SET reported=1 WHERE id=? AND receipt IS NOT NULL",

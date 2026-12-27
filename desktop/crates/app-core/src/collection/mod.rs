@@ -92,7 +92,7 @@ impl Ledger {
         if !valid {
             return Err(invalid());
         }
-        tx.execute_batch(catalog::SCHEMA).map_err(storage)?;
+        catalog::initialize(&tx).map_err(storage)?;
         tx.execute("UPDATE assignments SET ready=0", [])
             .map_err(storage)?;
         tx.commit().map_err(storage)?;

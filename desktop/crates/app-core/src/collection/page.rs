@@ -12,6 +12,10 @@ fn decimal(s: &str) -> bool {
     !s.is_empty() && s.len() <= 256 && s.bytes().all(|b| b.is_ascii_digit())
 }
 
+fn catalog_text(text: &str) -> bool {
+    !text.contains('\0') && text.chars().any(|c| !c.is_whitespace() && c != '\u{feff}')
+}
+
 fn valid_query(query: &str) -> bool {
     // Match ECMAScript trim without changing the frozen request or its key.
     let whitespace = |c: char| c == '\u{feff}' || (c.is_whitespace() && c != '\u{85}');
@@ -124,6 +128,9 @@ impl Intent {
         }
         Ok(i)
     }
+    pub fn is_catalog_read(&self) -> bool {
+        matches!(self.endpoint.as_str(), PROFILE | CATALOG)
+    }
     pub fn key(&self) -> String {
         self.key_at(&self.position)
     }
@@ -185,7 +192,7 @@ impl Item {
                     && decimal(creator_uid)
                     && source == "IMPORT"
                     && intent.params["secUserId"] == *sec_user_id
-                    && !display_name.trim().is_empty()
+                    && catalog_text(display_name)
             }
             Self::Catalog {
                 work_id,
@@ -195,10 +202,10 @@ impl Item {
                 duration_ms,
                 mix_id,
             } => {
-                const POSITIVE: std::ops::RangeInclusive<u64> = 1..=9_007_199_254_740_991;
+                const POSITIVE: std::ops::RangeInclusive<u64> = 1..=i32::MAX as u64;
                 intent.endpoint == CATALOG
                     && decimal(work_id)
-                    && !title.trim().is_empty()
+                    && catalog_text(title)
                     && episode.is_none_or(|n| POSITIVE.contains(&n))
                     && POSITIVE.contains(duration_ms)
                     && mix_id.as_deref().is_none_or(decimal)
@@ -229,7 +236,7 @@ impl Page {
     /// Raw provider cursors stay in the workspace. Only Matrix pages are hashed.
     pub fn from_provider(v: &Value, intent: &Intent) -> io::Result<(Self, Option<Value>)> {
         let raw = v.get("nextPosition").filter(|p| !p.is_null());
-        if matches!(intent.endpoint.as_str(), PROFILE | CATALOG)
+        if intent.is_catalog_read()
             && (v.get("nextPosition").is_none() || (intent.endpoint == PROFILE && raw.is_some()))
         {
             return Err(invalid());
@@ -261,7 +268,7 @@ impl Page {
         .map_err(|_| invalid())?;
         // Both nullable fields are mandatory on the wire. Never hash a page
         // with a missing field as though the provider had supplied null.
-        if matches!(intent.endpoint.as_str(), PROFILE | CATALOG)
+        if intent.is_catalog_read()
             && (page.items.is_empty()
                 || json!(page.items) != v["items"]
                 || (intent.endpoint == PROFILE && (page.items.len() != 1 || page.has_more)))

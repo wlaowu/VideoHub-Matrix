@@ -10,7 +10,7 @@ import {
   TableRow,
 } from '../../components/ui';
 import { catalogAction, type Catalog } from './catalog';
-import type { Creator, Workspace } from './useStation';
+import { creatorBlocked, type Creator, type Workspace } from './useStation';
 
 const progress = { UNREAD: '未读', INCOMPLETE: '未读完', COMPLETE: '已读完' };
 export function CatalogProgress({ catalog }: { catalog: Catalog }) {
@@ -45,6 +45,8 @@ export function CatalogDetail({
   const local = mine && owner === workspace.station;
   const action = local && assignmentId?.trim() && catalogAction(catalog);
   const pending = catalog.screening === 'PENDING';
+  const unresolved =
+    local && workspace.state?.jobs.find((j) => j.uid === uid && !j.done && !j.settled && j.fault);
   return (
     <section className="rc-catalog" aria-label={catalog.displayName + ' 的作品目录'}>
       <div className="rc-list-title">
@@ -60,7 +62,7 @@ export function CatalogDetail({
             density="compact"
             variant="primary"
             aria-label={action + ' ' + uid}
-            disabled={workspace.blocked}
+            disabled={creatorBlocked(workspace, creator)}
             onClick={() =>
               workspace.send({ action: 'collectCreator', body: { uid, assignmentId } })
             }
@@ -69,6 +71,16 @@ export function CatalogDetail({
           </Button>
         )}
       </div>
+      {unresolved && (
+        <p className="rc-warning" role="status">
+          {unresolved.fault === 'CATALOG_NO_PROGRESS'
+            ? '整页作品重复，已停止翻页。'
+            : unresolved.fault === 'IDENTITY_CONFLICT'
+              ? '博主身份冲突。'
+              : '采集异常。'}
+          请在异常任务中核对原单。
+        </p>
+      )}
       {catalog.blocked ? (
         <p className="rc-warning">命中矩阵限制，禁止采集。</p>
       ) : !local ? (

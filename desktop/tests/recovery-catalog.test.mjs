@@ -155,3 +155,82 @@ test('仅有效本机分配可读首屏，初筛通过后可续读，共享结�
   assert.match(shared, /作品目录/);
   assert.doesNotMatch(shared, /添加采集|立即采集/);
 });
+
+test('主页和目录快照保留原文，拒绝 NUL、空标题和超出正 int32 的集号或时长', () => {
+  for (const text of [
+    '\u0000甲',
+    ' \t\u3000',
+    '\ufeff',
+    '\u0085',
+    '\ufeff\u0085\u3000',
+    '\u0085\ufeff',
+  ]) {
+    assert.equal(catalog.validPreview({ ...preview, displayName: text }), false);
+    assert.equal(
+      catalog.validCatalog({ ...view, items: [{ ...view.items[0], title: text }] }),
+      false,
+    );
+  }
+  const original = '\u0085  示例 作者  \ufeff';
+  const author = { ...preview, displayName: original };
+  const works = { ...view, items: [{ ...view.items[0], title: original }] };
+  assert(catalog.validPreview(author));
+  assert(catalog.validCatalog(works));
+  assert.equal(author.displayName, original);
+  assert.equal(works.items[0].title, original);
+  for (const field of ['durationMs', 'episode'])
+    for (const n of [0, 1, 2147483647, 2147483648]) {
+      assert.equal(
+        catalog.validCatalog({ ...view, items: [{ ...view.items[0], [field]: n }] }),
+        n >= 1 && n <= 2147483647,
+      );
+    }
+});
+
+test('未决记录只暂停对应博主，账户、接口、过期与站点锁仍生效', () => {
+  const pending = {
+    id: 'collision',
+    endpoint: 'mock.creator.profile',
+    uid: null,
+    reported: 0,
+    done: 0,
+    fault: null,
+    sent: 1,
+  };
+  const more = { ...creator, catalog: { ...view, status: 'INCOMPLETE' } };
+  function disabled(jobs = [], holds = [], flags = {}) {
+    const state = { ...workspace.state, jobs, holds };
+    const html = render(CatalogDetail, {
+      creator: more,
+      mine: true,
+      workspace: { ...workspace, state, ...flags },
+    });
+    const button = html.match(/<button[^>]+aria-label="继续采集 [^>]+>/)?.[0];
+    assert.ok(button);
+    return button.includes('disabled=""');
+  }
+  assert(!disabled([pending]));
+  assert(!disabled([{ ...pending, endpoint: undefined, uid: '001' }]));
+  assert(disabled([{ ...pending, uid, endpoint: 'mock.catalog.page' }]));
+  assert(
+    disabled([
+      { ...pending, uid, endpoint: 'mock.catalog.page', reported: 1, fault: 'CATALOG_NO_PROGRESS' },
+    ]),
+  );
+  assert(!disabled([{ ...pending, uid: '001', reported: 1, fault: 'IDENTITY_CONFLICT' }]));
+  const timeout = {
+    ...pending,
+    uid,
+    endpoint: 'mock.catalog.page',
+    reported: 1,
+    fault: 'READ_TIMEOUT',
+  };
+  assert(disabled([timeout]));
+  assert(!disabled([{ ...timeout, uid: '001' }]));
+  assert(!disabled([{ ...timeout, settled: true }]));
+  assert(disabled([], [{ scope: 'account' }]));
+  assert(disabled([], [{ scope: 'mock.catalog.page' }]));
+  assert(!disabled([], [{ scope: 'mock.creator.profile' }]));
+  assert(disabled([], [], { locked: true }));
+  assert(disabled([], [], { online: false }));
+});

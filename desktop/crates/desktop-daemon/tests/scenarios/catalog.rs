@@ -1,3 +1,4 @@
+mod review;
 use super::*;
 use videohub_matrix_core::collection::{Intent, Page};
 
