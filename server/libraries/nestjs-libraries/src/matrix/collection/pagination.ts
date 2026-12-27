@@ -1,5 +1,5 @@
 import type { MatrixSourceOrder, Prisma } from '@prisma/client';
-import { digest, fail, position, type Tx } from './input';
+import { catalog, digest, fail, isCatalogText, position, profile, type Tx } from './input';
 
 type Chain = Pick<
   MatrixSourceOrder,
@@ -36,6 +36,17 @@ export const loadCursor = (row: Prisma.JsonValue) =>
 export async function confirmedPage(tx: Tx, order: MatrixSourceOrder) {
   if (!order.acceptedExecution || !order.page || order.pageHash !== digest(loadCursor(order.page)))
     return null;
+  // Older versions could accept blank titles. Keep their evidence, never replay it.
+  if (order.endpoint === catalog || order.endpoint === profile) {
+    const { items } = loadCursor(order.page);
+    const field = order.endpoint === catalog ? 'title' : 'displayName';
+    if (
+      !Array.isArray(items) ||
+      !items.length ||
+      items.some((item) => !isCatalogText((item as Prisma.JsonObject)?.[field]))
+    )
+      return null;
+  }
   return tx.matrixSourceAttempt.findFirst({
     where: {
       executionId: order.acceptedExecution,
@@ -63,6 +74,29 @@ export async function requireContinuation(tx: Tx, order: Chain, at: ReturnType<t
         },
   });
   if (first ? !!row : !row || !(await confirmedPage(tx, row))) fail(409, 'POSITION_MISMATCH');
+}
+
+// A single pinned item and overlaps between different pages are both valid.
+// Only compare whole pages from this exact creator, account and batch.
+export async function repeatedCatalogPage(tx: Tx, order: MatrixSourceOrder, ids: Set<string>) {
+  if (ids.size < 2) return false;
+  const candidates = await tx.matrixSourceOrder.findMany({
+    where: {
+      ...chain(order),
+      acceptedExecution: { not: null },
+      page: { path: ['items'], array_contains: Array.from(ids, (workId) => ({ workId })) },
+    },
+  });
+  for (const previous of candidates) {
+    const { items } = loadCursor(previous.page);
+    if (
+      Array.isArray(items) &&
+      items.every((item) => ids.has((item as Prisma.JsonObject).workId as string)) &&
+      (await confirmedPage(tx, previous))
+    )
+      return true;
+  }
+  return false;
 }
 
 export async function validateNext(

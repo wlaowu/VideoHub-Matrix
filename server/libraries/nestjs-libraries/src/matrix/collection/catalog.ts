@@ -1,3 +1,4 @@
+import { repeatedCatalogPage, validateNext } from './pagination';
 import type { MatrixSourceOrder } from '@prisma/client';
 import type { DeviceContext } from '../devices';
 import { remember, restriction, denyRestriction } from './creators';
@@ -5,6 +6,7 @@ import {
   assignedCreator,
   catalog,
   check,
+  digest,
   discovery,
   fail,
   profile,
@@ -20,6 +22,29 @@ type Request =
   | Pick<MatrixSourceOrder, 'endpoint' | 'batchId' | 'params' | 'position'>
   | ReturnType<typeof query>;
 type Page = ReturnType<typeof pageData>;
+function verified(tx: Tx, organizationId: string, params: unknown) {
+  const secUserId = secId((params as Body).secUserId);
+  return tx.matrixCatalogProfile.findUnique({
+    where: { organizationId_platform_secUserId: { organizationId, platform: 'douyin', secUserId } },
+    include: { creator: true },
+  });
+}
+
+// A paid order is reusable only while its verified identity still matches.
+export async function matchesProfile(tx: Tx, order: MatrixSourceOrder) {
+  const mapped = await verified(tx, order.organizationId, order.params);
+  if (!mapped) return false;
+  const { platform, creatorUid, secUserId, displayName } = mapped;
+  return (
+    order.pageHash ===
+    digest({
+      items: [{ platform, creatorUid, secUserId, displayName, source: 'IMPORT' }],
+      hasMore: false,
+      nextPosition: null,
+    })
+  );
+}
+
 // Called under the same organization lock as claim, admission and receipt writes.
 // Reading a cached page still needs the current assignment and screening decision.
 export async function restrictionFor(
@@ -31,14 +56,9 @@ export async function restrictionFor(
   const { endpoint, params, batchId } = request;
   if (endpoint === discovery) return null;
   if (endpoint === profile) {
-    const secUserId = secId((params as Body).secUserId);
-    const mapped = await tx.matrixCatalogProfile.findUnique({
-      where: {
-        organizationId_platform_secUserId: { organizationId, platform: 'douyin', secUserId },
-      },
-      include: { creator: true },
-    });
-    return restriction(mapped?.creator);
+    const mapped = await verified(tx, organizationId, params);
+    // Fail closed if there is a mapping but the corresponding paid page is unavailable.
+    return restriction(mapped?.creator) ?? (advancing && mapped ? 'POLICY_CHANGED' : null);
   }
   const key = { organizationId, ...assignedCreator(params) };
   const row = await tx.matrixSourceCreator.findUnique({
@@ -51,15 +71,11 @@ export async function restrictionFor(
     return row?.profile && row.screening !== 'PASSED' ? 'SCREENING_REQUIRED' : null;
   if (!row?.profile || row.profile.secUserId !== (params as Body).secUserId)
     return 'IDENTITY_CONFLICT';
+  if (row.profile.catalogBatchId && row.profile.catalogBatchId !== batchId) return 'POLICY_CHANGED';
   const cursor = (request.position as Body).cursor;
   if (row.screening !== 'PASSED' && (cursor !== '0' || row.screening !== 'PENDING'))
     return 'SCREENING_REQUIRED';
-  if (
-    advancing &&
-    (row.profile.catalogCursor !== cursor ||
-      (row.profile.catalogBatchId && row.profile.catalogBatchId !== batchId))
-  )
-    return 'POSITION_MISMATCH';
+  if (advancing && row.profile.catalogCursor !== cursor) return 'POSITION_MISMATCH';
   return null;
 }
 
@@ -102,7 +118,7 @@ async function bindProfile(tx: Tx, actor: DeviceContext, order: MatrixSourceOrde
       create: { ...key, identityConflict: true },
       update: { identityConflict: true },
     });
-    return false;
+    return 'IDENTITY_CONFLICT';
   }
   await remember(tx, actor, { platform, creatorUid }, 'IMPORT', order.id);
   await tx.matrixCatalogProfile.upsert({
@@ -110,7 +126,7 @@ async function bindProfile(tx: Tx, actor: DeviceContext, order: MatrixSourceOrde
     create: { ...key, secUserId, displayName },
     update: { displayName },
   });
-  return true;
+  return null;
 }
 
 async function appendCatalog(tx: Tx, order: MatrixSourceOrder, page: Page) {
@@ -124,7 +140,7 @@ async function appendCatalog(tx: Tx, order: MatrixSourceOrder, page: Page) {
     where: { organizationId, platform: key.platform, workId: { in: workIds } },
     select: { workId: true, creatorUid: true },
   });
-  if (taken.some((item) => item.creatorUid !== key.creatorUid)) return false;
+  if (taken.some((item) => item.creatorUid !== key.creatorUid)) return 'IDENTITY_CONFLICT';
   const seen = new Set(taken.map((item) => item.workId));
   const firstPage = row.catalogPages + 1;
   const data = items.flatMap((item, itemIndex) => {
@@ -132,6 +148,10 @@ async function appendCatalog(tx: Tx, order: MatrixSourceOrder, page: Page) {
     seen.add(item.workId);
     return [{ ...key, ...item, firstPage, itemIndex }];
   });
+  if (!data.length && page.hasMore && (await repeatedCatalogPage(tx, order, seen)))
+    return 'CATALOG_NO_PROGRESS';
+  // A full page loop must leave a durable refusal even if the cursor also loops.
+  await validateNext(tx, order, page, true);
   if (data.length) await tx.matrixCatalogWork.createMany({ data });
   await tx.matrixCatalogProfile.update({
     where,
@@ -141,33 +161,42 @@ async function appendCatalog(tx: Tx, order: MatrixSourceOrder, page: Page) {
       catalogCursor: page.hasMore ? (page.nextPosition.cursor as string) : null,
     },
   });
-  return true;
+  return null;
 }
 
-// Hold the entire order on an identity collision. Replaying a different UID under
-// a new receipt ID cannot turn a disputed response into an accepted binding.
+// Hold the entire order, including a possible second execution. Never release
+// its reservation or accept revised content after a definitive refusal.
+export async function assertNotHeld(tx: Tx, order: MatrixSourceOrder) {
+  if (order.endpoint !== catalog && order.endpoint !== profile) return;
+  const { organizationId, id: orderId } = order;
+  const dispute = await tx.matrixSourceConflict.findFirst({
+    where: {
+      organizationId,
+      reference: orderId,
+      code: { in: ['IDENTITY_CONFLICT', 'CATALOG_NO_PROGRESS'] },
+    },
+  });
+  if (dispute) fail(409, dispute.code);
+}
+
 export async function applyCatalog(
   tx: Tx,
   actor: DeviceContext,
   order: MatrixSourceOrder,
   page: Page,
 ) {
-  if (order.endpoint !== catalog && order.endpoint !== profile) return true;
+  if (order.endpoint !== catalog && order.endpoint !== profile) return null;
   const { organizationId, id: orderId } = order;
-  const dispute = await tx.matrixSourceConflict.findFirst({
-    where: { organizationId, reference: orderId, code: 'IDENTITY_CONFLICT' },
-  });
-  if (dispute) fail(409, 'IDENTITY_CONFLICT');
-  const accepted =
+  const refusal =
     order.endpoint === profile
       ? await bindProfile(tx, actor, order, page)
       : await appendCatalog(tx, order, page);
-  if (!accepted)
+  if (refusal)
     await tx.matrixSourceAttempt.updateMany({
       where: { organizationId, orderId, pageHash: null },
       data: { state: 'REVIEW' },
     });
-  return accepted;
+  return refusal;
 }
 
 export async function catalogSnapshot(tx: Tx, organizationId: string) {

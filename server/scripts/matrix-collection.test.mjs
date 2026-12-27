@@ -118,3 +118,40 @@ test('new profile and catalog fields stay scoped and untrusted policy inputs fai
   assert.throws(() => pageData(first.page, assigned.authorize.request.endpoint));
   assert.throws(() => pageData(profile.page, discovery.authorize.request.endpoint));
 });
+
+test('catalog accepts only positive int32 values and nullable episode', () => {
+  const { pageData } = domain('collection/input');
+  const { first } = wire.catalog;
+  for (const field of ['episode', 'durationMs']) {
+    for (const value of [0, -1, 0.1, 2147483648, 1, 2147483647, null]) {
+      const body = { ...first.page, items: [{ ...first.page.items[0], [field]: value }] };
+      const read = () => pageData(body, first.intent.endpoint);
+      if (value === 1 || value === 2147483647 || (field === 'episode' && value === null))
+        assert.deepEqual(read(), body);
+      else assert.throws(read, { status: 400 });
+    }
+  }
+});
+
+for (const [sample, key] of [
+  [wire.catalog.profile, 'displayName'],
+  [wire.catalog.first, 'title'],
+]) {
+  test(key + ' rejects FEFF, Unicode whitespace and mixtures, preserving surrounding bytes', () => {
+    const { pageData } = domain('collection/input');
+    const parse = (value) =>
+      pageData(
+        {
+          ...sample.page,
+          items: [{ ...sample.page.items[0], [key]: value }],
+        },
+        sample.intent.endpoint,
+      );
+    for (const blank of ['', ' \n\t　', '\uFEFF', '\u0085', '\u0085\uFEFF', '\uFEFF　\t\n\u0085']) {
+      const raw = blank + '　第二集 🧩 \n' + blank;
+      assert.equal(parse(raw).items[0][key], raw);
+      assert.throws(() => parse(blank), { status: 400 });
+    }
+    assert.throws(() => parse('中\u0000文'), { status: 400 });
+  });
+}

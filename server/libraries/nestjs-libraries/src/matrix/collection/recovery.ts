@@ -6,6 +6,8 @@ import { admission, lockAccount, SourceLimits } from './limits';
 import {
   check,
   assignedCreator,
+  catalog,
+  profile,
   digest,
   isDiscovery,
   fail,
@@ -42,6 +44,8 @@ export class SourceRecovery {
         where: { organizationId, id: req.orderId, accountId: settings.accountId },
       });
       if (!order) fail(403, 'STATION_DENIED');
+      if (order.endpoint === catalog && order.batchId !== settings.batchId)
+        fail(409, 'POLICY_CHANGED');
       const assignment = isDiscovery(order.endpoint)
         ? null
         : await tx.matrixAssignment.findFirst({
@@ -73,6 +77,8 @@ export class SourceRecovery {
         });
         if (!row) return null;
         const order = row.request.order;
+        if (order.endpoint === catalog && order.batchId !== settings.batchId)
+          fail(409, 'POLICY_CHANGED');
         await checkAccess(tx, organizationId, order, !order.page);
         if (!(await consistentInput(tx, actor, req.requestId, inputHash)))
           fail(409, 'REQUEST_CONFLICT');
@@ -86,6 +92,7 @@ export class SourceRecovery {
         allocationDay = recoveryDay(new Date());
         const eligible =
           checkedTimeout(row) !== 'REVIEW' &&
+          (order.endpoint !== profile || order.batchId === settings.batchId) &&
           order.policyVersion === settings.version &&
           order.accountId === settings.accountId &&
           order.activeKey === order.queryKey &&

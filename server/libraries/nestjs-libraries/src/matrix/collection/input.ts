@@ -215,8 +215,16 @@ function positive(value: unknown) {
   check(typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 2147483647);
   return value;
 }
+export function isCatalogText(value: unknown): value is string {
+  // Only catalog text treats Unicode White_Space and U+FEFF alike. Preserve the original.
+  return (
+    typeof value === 'string' &&
+    /[^\p{White_Space}\uFEFF]/u.test(value) &&
+    !/[\u0000\uD800-\uDFFF]/u.test(value)
+  );
+}
 function literal(value: unknown) {
-  check(typeof value === 'string' && !/[\u0000\uD800-\uDFFF]/u.test(value));
+  check(isCatalogText(value));
   return value;
 }
 export function work(item: unknown) {
@@ -250,7 +258,6 @@ export function pageData(body: Body, endpoint: string) {
       fields(item, ['platform', 'creatorUid', 'secUserId', 'displayName', 'source']);
       check(item.source === 'IMPORT');
       const displayName = literal(item.displayName);
-      check(displayName.trim().length > 0);
       return {
         ...creator({ platform: item.platform, creatorUid: item.creatorUid }),
         secUserId: secId(item.secUserId),

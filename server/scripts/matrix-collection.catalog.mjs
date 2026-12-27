@@ -1,4 +1,5 @@
 // Explicit integration test. Identity is bound to the loopback connection by the fixture.
+import { catalogReview } from './matrix-collection.catalog-review.mjs';
 import { readFileSync } from 'node:fs';
 import { setCatalogPolicy } from './matrix-collection.catalog-fixture.mjs';
 import assert from 'node:assert/strict';
@@ -401,4 +402,20 @@ test('T03 mismatched echoed identifier, mixed scopes and cross-matrix reuse are 
   });
   assert.equal((await snapshot(second.a))[0].uid, '77');
   assert.equal((await snapshot(a))[0].uid, uid);
+});
+
+catalogReview({
+  db,
+  app,
+  devices,
+  call,
+  authorize,
+  assignedPreview,
+  attempts,
+  read,
+  save,
+  snapshot,
+  setPolicy,
+  pageFor,
+  key,
 });
