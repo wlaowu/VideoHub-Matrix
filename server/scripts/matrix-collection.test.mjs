@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { test } from 'node:test';
-import { api, station, wire } from './matrix-collection.fixture.mjs';
+import { api, domain, station, wire } from './matrix-collection.fixture.mjs';
 
 Object.assign(process.env, {
   DATABASE_URL: 'postgresql://127.0.0.1:1/unused',
@@ -70,4 +70,51 @@ test('采集和工作站存储不可用时无许可，不泄漏内部异常', as
       { version: 1, code: 'INVALID_INPUT' },
     );
   }
+});
+
+for (const sample of [wire.catalog.profile, wire.catalog.first, wire.catalog.last]) {
+  test('catalog intent ' + sample.intent.requestId, () => {
+    const { query, pageData, digest } = domain('collection/input');
+    const q = query(sample.intent);
+    assert.deepEqual(q.params, sample.intent.params);
+    assert.equal(digest(pageData(sample.page, q.endpoint)), digest(sample.page));
+  });
+}
+
+test('new profile and catalog fields stay scoped and untrusted policy inputs fail closed', () => {
+  const { query, pageData } = domain('collection/input');
+  const { profile, first } = wire.catalog;
+  for (const bad of [
+    { ...profile.intent, position: { cursor: '1' } },
+    { ...profile.intent, assignmentId: 'foreign' },
+    { ...first.intent, scope: 'discovery' },
+    { ...first.intent, blocked: false },
+    { ...first.intent, params: { ...first.intent.params, screening: 'PASSED' } },
+    { ...assigned.authorize.request, params: first.intent.params },
+    ...['', '/path', 'a.b', 'a?b', '中', 'a'.repeat(257)].map((secUserId) => ({
+      ...profile.intent,
+      params: { platform: 'douyin', secUserId },
+    })),
+  ])
+    assert.throws(() => query(bad));
+  for (const patch of [
+    { mixId: 0 },
+    { workId: 1 },
+    { episode: '3' },
+    { episode: 1.5 },
+    { durationMs: 0 },
+    { publishedAt: '2026-02-30T00:00:00.000Z' },
+    { publishedAt: '2026-01-01T00:00:00Z' },
+    { title: null },
+    { screening: 'PASSED' },
+  ]) {
+    assert.throws(() =>
+      pageData(
+        { ...first.page, items: [{ ...first.page.items[0], ...patch }] },
+        first.intent.endpoint,
+      ),
+    );
+  }
+  assert.throws(() => pageData(first.page, assigned.authorize.request.endpoint));
+  assert.throws(() => pageData(profile.page, discovery.authorize.request.endpoint));
 });

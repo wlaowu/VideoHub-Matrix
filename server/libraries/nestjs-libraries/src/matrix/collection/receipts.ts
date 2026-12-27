@@ -1,3 +1,4 @@
+import { applyCatalog, restrictionFor } from './catalog';
 import { validateNext, loadCursor, storeCursor } from './pagination';
 import { providerFault } from './alerts';
 import { Injectable } from '@nestjs/common';
@@ -5,7 +6,7 @@ import { Prisma } from '@prisma/client';
 import { MatrixDevices, type DeviceContext } from '../devices';
 import {
   type Body,
-  creator,
+  assignedCreator,
   digest,
   discovery,
   fail,
@@ -76,10 +77,13 @@ export class MatrixReceipts {
             workstationId,
             assignmentId,
             releasedAt: null,
-            ...creator(order.params),
+            ...assignedCreator(order.params),
           },
         }));
-      const active = current && !order.acceptedExecution;
+      const active =
+        current &&
+        !order.acceptedExecution &&
+        !(await restrictionFor(tx, organizationId, order, true));
       const base = { version: 1, orderId, executionId, receiptId };
       let confirmation: Prisma.InputJsonObject = { ...base, result: 'EVIDENCE_ONLY' };
       let pageHash: string | null = null;
@@ -121,6 +125,8 @@ export class MatrixReceipts {
         } else {
           await validateNext(tx, order, page, !!active);
           if (active) {
+            if (!(await applyCatalog(tx, actor, order, page)))
+              return conflict(tx, organizationId, orderId, 'IDENTITY_CONFLICT', inputHash);
             const accepted = await tx.matrixSourceOrder.updateMany({
               where: { organizationId, id: orderId, acceptedExecution: null },
               data: { page: storeCursor(page), pageHash, acceptedExecution: executionId },
@@ -148,7 +154,7 @@ export class MatrixReceipts {
             },
           });
           if (
-            current &&
+            (active || (current && order.acceptedExecution)) &&
             !(await tx.matrixSourceAttempt.count({
               where: { orderId, pageHash: null, actual: null },
             }))

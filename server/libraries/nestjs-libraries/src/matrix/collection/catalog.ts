@@ -1,0 +1,214 @@
+import type { MatrixSourceOrder } from '@prisma/client';
+import type { DeviceContext } from '../devices';
+import { remember, restriction, denyRestriction } from './creators';
+import {
+  assignedCreator,
+  catalog,
+  check,
+  discovery,
+  fail,
+  profile,
+  secId,
+  type Body,
+  type Tx,
+  type pageData,
+  type query,
+  type work,
+} from './input';
+
+type Request =
+  | Pick<MatrixSourceOrder, 'endpoint' | 'batchId' | 'params' | 'position'>
+  | ReturnType<typeof query>;
+type Page = ReturnType<typeof pageData>;
+// Called under the same organization lock as claim, admission and receipt writes.
+// Reading a cached page still needs the current assignment and screening decision.
+export async function restrictionFor(
+  tx: Tx,
+  organizationId: string,
+  request: Request,
+  advancing = false,
+) {
+  const { endpoint, params, batchId } = request;
+  if (endpoint === discovery) return null;
+  if (endpoint === profile) {
+    const secUserId = secId((params as Body).secUserId);
+    const mapped = await tx.matrixCatalogProfile.findUnique({
+      where: {
+        organizationId_platform_secUserId: { organizationId, platform: 'douyin', secUserId },
+      },
+      include: { creator: true },
+    });
+    return restriction(mapped?.creator);
+  }
+  const key = { organizationId, ...assignedCreator(params) };
+  const row = await tx.matrixSourceCreator.findUnique({
+    where: { organizationId_platform_creatorUid: key },
+    include: { profile: true },
+  });
+  const code = restriction(row);
+  if (code) return code;
+  if (endpoint !== catalog)
+    return row?.profile && row.screening !== 'PASSED' ? 'SCREENING_REQUIRED' : null;
+  if (!row?.profile || row.profile.secUserId !== (params as Body).secUserId)
+    return 'IDENTITY_CONFLICT';
+  const cursor = (request.position as Body).cursor;
+  if (row.screening !== 'PASSED' && (cursor !== '0' || row.screening !== 'PENDING'))
+    return 'SCREENING_REQUIRED';
+  if (
+    advancing &&
+    (row.profile.catalogCursor !== cursor ||
+      (row.profile.catalogBatchId && row.profile.catalogBatchId !== batchId))
+  )
+    return 'POSITION_MISMATCH';
+  return null;
+}
+
+export async function checkAccess(
+  tx: Tx,
+  organizationId: string,
+  request: Request,
+  advancing = false,
+) {
+  const code = await restrictionFor(tx, organizationId, request, advancing);
+  if (code) denyRestriction(code);
+}
+
+// A contradictory verified identity must survive a 409, without replacing either binding.
+async function bindProfile(tx: Tx, actor: DeviceContext, order: MatrixSourceOrder, page: Page) {
+  const item = page.items[0];
+  check('secUserId' in item && item.secUserId === (order.params as Body).secUserId);
+  const { platform, creatorUid, secUserId, displayName } = item;
+  const { organizationId } = actor;
+  const key = { organizationId, platform, creatorUid };
+  const matches = await tx.matrixSourceCreator.findMany({
+    where: { organizationId, platform, OR: [{ creatorUid }, { profile: { secUserId } }] },
+    include: { profile: true },
+  });
+  if (matches.some((row) => row.blocked)) fail(403, 'CREATOR_BLOCKED');
+  if (
+    matches.some(
+      (row) =>
+        row.identityConflict ||
+        row.creatorUid !== creatorUid ||
+        (row.profile && row.profile.secUserId !== secUserId),
+    )
+  ) {
+    await tx.matrixSourceCreator.updateMany({
+      where: { organizationId, platform, creatorUid: { in: matches.map((row) => row.creatorUid) } },
+      data: { identityConflict: true },
+    });
+    await tx.matrixSourceCreator.upsert({
+      where: { organizationId_platform_creatorUid: key },
+      create: { ...key, identityConflict: true },
+      update: { identityConflict: true },
+    });
+    return false;
+  }
+  await remember(tx, actor, { platform, creatorUid }, 'IMPORT', order.id);
+  await tx.matrixCatalogProfile.upsert({
+    where: { organizationId_platform_creatorUid: key },
+    create: { ...key, secUserId, displayName },
+    update: { displayName },
+  });
+  return true;
+}
+
+async function appendCatalog(tx: Tx, order: MatrixSourceOrder, page: Page) {
+  const { organizationId, batchId } = order;
+  const key = { organizationId, ...assignedCreator(order.params) };
+  const where = { organizationId_platform_creatorUid: key };
+  const row = await tx.matrixCatalogProfile.findUniqueOrThrow({ where });
+  const items = page.items as ReturnType<typeof work>[];
+  const workIds = items.map((item) => item.workId);
+  const taken = await tx.matrixCatalogWork.findMany({
+    where: { organizationId, platform: key.platform, workId: { in: workIds } },
+    select: { workId: true, creatorUid: true },
+  });
+  if (taken.some((item) => item.creatorUid !== key.creatorUid)) return false;
+  const seen = new Set(taken.map((item) => item.workId));
+  const firstPage = row.catalogPages + 1;
+  const data = items.flatMap((item, itemIndex) => {
+    if (seen.has(item.workId)) return [];
+    seen.add(item.workId);
+    return [{ ...key, ...item, firstPage, itemIndex }];
+  });
+  if (data.length) await tx.matrixCatalogWork.createMany({ data });
+  await tx.matrixCatalogProfile.update({
+    where,
+    data: {
+      catalogBatchId: batchId,
+      catalogPages: firstPage,
+      catalogCursor: page.hasMore ? (page.nextPosition.cursor as string) : null,
+    },
+  });
+  return true;
+}
+
+// Hold the entire order on an identity collision. Replaying a different UID under
+// a new receipt ID cannot turn a disputed response into an accepted binding.
+export async function applyCatalog(
+  tx: Tx,
+  actor: DeviceContext,
+  order: MatrixSourceOrder,
+  page: Page,
+) {
+  if (order.endpoint !== catalog && order.endpoint !== profile) return true;
+  const { organizationId, id: orderId } = order;
+  const dispute = await tx.matrixSourceConflict.findFirst({
+    where: { organizationId, reference: orderId, code: 'IDENTITY_CONFLICT' },
+  });
+  if (dispute) fail(409, 'IDENTITY_CONFLICT');
+  const accepted =
+    order.endpoint === profile
+      ? await bindProfile(tx, actor, order, page)
+      : await appendCatalog(tx, order, page);
+  if (!accepted)
+    await tx.matrixSourceAttempt.updateMany({
+      where: { organizationId, orderId, pageHash: null },
+      data: { state: 'REVIEW' },
+    });
+  return accepted;
+}
+
+export async function catalogSnapshot(tx: Tx, organizationId: string) {
+  check(typeof organizationId === 'string' && organizationId.trim().length > 0);
+  const rows = await tx.matrixCatalogProfile.findMany({
+    where: { organizationId, platform: 'douyin' },
+    orderBy: { creatorUid: 'asc' },
+    include: { creator: true, works: { orderBy: [{ firstPage: 'asc' }, { itemIndex: 'asc' }] } },
+  });
+  return rows.map(
+    ({
+      creatorUid: uid,
+      secUserId,
+      displayName,
+      creator: { blocked, identityConflict, screening },
+      catalogPages: pages,
+      catalogCursor,
+      works,
+    }) => ({
+      uid,
+      catalog: {
+        secUserId,
+        displayName,
+        blocked: blocked || identityConflict,
+        screening,
+        status: pages === 0 ? 'UNREAD' : catalogCursor === null ? 'COMPLETE' : 'INCOMPLETE',
+        pages,
+        // Prisma can read relations in separate statements. Do not include
+        // later appends in the progress snapshot read above.
+        items: works
+          .filter((work) => work.firstPage <= pages)
+          .map(({ workId, title, episode, publishedAt, durationMs, mixId }) => ({
+            workId,
+            title,
+            episode,
+            publishedAt: publishedAt.toISOString(),
+            durationMs,
+            mixId,
+          })),
+      },
+      nextPosition: catalogCursor === null ? null : { cursor: catalogCursor },
+    }),
+  );
+}

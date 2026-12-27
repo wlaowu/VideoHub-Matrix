@@ -91,6 +91,19 @@ export const digest = (value: unknown) =>
     .update(JSON.stringify(sorted(value)))
     .digest('hex');
 export const discovery = 'mock.discovery.page';
+export const profile = 'mock.creator.profile';
+export const catalog = 'mock.catalog.page';
+export const isDiscovery = (endpoint: string) => endpoint === discovery || endpoint === profile;
+
+export function secId(value: unknown) {
+  const id = text(value);
+  check(/^[A-Za-z0-9_-]+$/.test(id));
+  return id;
+}
+export function assignedCreator(params: unknown) {
+  fields(params, ['platform', 'creatorUid', 'secUserId']);
+  return creator({ platform: params.platform, creatorUid: params.creatorUid });
+}
 export function query(body: Body) {
   message(body, [
     'requestId',
@@ -110,7 +123,17 @@ export function query(body: Body) {
     position: position(body.position),
   };
   if (scope === 'assigned') {
-    check(endpoint === 'mock.creator.page' && 'cursor' in common.position);
+    check(common.position.cursor !== undefined);
+    if (endpoint === catalog) {
+      const key = assignedCreator(params);
+      return {
+        ...common,
+        endpoint,
+        assignmentId: identifier(body.assignmentId),
+        params: { ...key, secUserId: secId((params as Body).secUserId) },
+      };
+    }
+    check(endpoint === 'mock.creator.page');
     return {
       ...common,
       endpoint,
@@ -118,7 +141,19 @@ export function query(body: Body) {
       params: creator(params),
     };
   }
-  check(scope === 'discovery' && endpoint === discovery && body.assignmentId === undefined);
+  check(scope === 'discovery' && body.assignmentId === undefined);
+  if (endpoint === profile) {
+    check(common.position.cursor === '0');
+    fields(params, ['platform', 'secUserId']);
+    check(params.platform === 'douyin');
+    return {
+      ...common,
+      endpoint,
+      assignmentId: null,
+      params: { platform: 'douyin', secUserId: secId(params.secUserId) },
+    };
+  }
+  check(endpoint === discovery);
   fields(params, ['platform', 'query']);
   check(params.platform === 'douyin');
   return {
@@ -176,8 +211,53 @@ export function receipt(body: Body) {
   else check(body.nextPosition === null);
   return { ...ids, error: null };
 }
+function positive(value: unknown) {
+  check(typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 2147483647);
+  return value;
+}
+function literal(value: unknown) {
+  check(typeof value === 'string' && !/[\u0000\uD800-\uDFFF]/u.test(value));
+  return value;
+}
+export function work(item: unknown) {
+  fields(item, ['workId', 'title', 'episode', 'publishedAt', 'durationMs', 'mixId']);
+  const stamp = text(item.publishedAt);
+  check(
+    /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(stamp) &&
+      Number.isFinite(Date.parse(stamp)) &&
+      new Date(stamp).toISOString() === stamp,
+  );
+  return {
+    workId: digits(item.workId),
+    title: literal(item.title),
+    episode: item.episode === null ? null : positive(item.episode),
+    publishedAt: stamp,
+    durationMs: positive(item.durationMs),
+    mixId: item.mixId === null ? null : digits(item.mixId),
+  };
+}
 export function pageData(body: Body, endpoint: string) {
-  const items = (body.items as unknown[]).map((item) => {
+  const raw = body.items as unknown[];
+  if (endpoint === catalog) {
+    if (raw.length > 20) fail(413, 'PAGE_TOO_LARGE');
+    check(raw.length > 0);
+  }
+  if (endpoint === profile)
+    check(raw.length === 1 && body.hasMore === false && body.nextPosition === null);
+  const items = raw.map((item) => {
+    if (endpoint === catalog) return work(item);
+    if (endpoint === profile) {
+      fields(item, ['platform', 'creatorUid', 'secUserId', 'displayName', 'source']);
+      check(item.source === 'IMPORT');
+      const displayName = literal(item.displayName);
+      check(displayName.trim().length > 0);
+      return {
+        ...creator({ platform: item.platform, creatorUid: item.creatorUid }),
+        secUserId: secId(item.secUserId),
+        displayName,
+        source: item.source,
+      };
+    }
     if (endpoint === discovery) {
       fields(item, ['platform', 'creatorUid', 'source']);
       return {

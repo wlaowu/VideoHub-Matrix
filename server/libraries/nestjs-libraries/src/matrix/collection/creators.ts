@@ -1,6 +1,27 @@
+import type { MatrixSourceCreator } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import { MatrixDevices, type DeviceContext } from '../devices';
 import { type Tx, type Body, check, creator, fail, identifier, message, source } from './input';
+
+type Key = Pick<MatrixSourceCreator, 'organizationId' | 'platform' | 'creatorUid'>;
+
+export function restriction(row: MatrixSourceCreator | null) {
+  if (row?.identityConflict) return 'IDENTITY_CONFLICT';
+  if (row?.blocked) return 'CREATOR_BLOCKED';
+  return null;
+}
+
+export async function canClaim(tx: Tx, key: Key) {
+  const row = await tx.matrixSourceCreator.findUnique({
+    where: { organizationId_platform_creatorUid: key },
+  });
+  const code = restriction(row);
+  if (code) denyRestriction(code);
+}
+
+export function denyRestriction(code: string): never {
+  fail(code === 'CREATOR_BLOCKED' ? 403 : 409, code);
+}
 
 export async function policy(tx: Tx, organizationId: string) {
   const result = await tx.matrixSourcePolicy.findUnique({ where: { organizationId } });
@@ -91,6 +112,7 @@ export class MatrixCreators {
     return this.devices.withDevice(actor, async (tx) => {
       const settings = await policy(tx, organizationId);
       if (batch !== settings.batchId) fail(409, 'POLICY_CHANGED');
+      await canClaim(tx, { organizationId, ...key });
       await remember(tx, actor, key, origin, batch);
       const data = { organizationId, ...key };
       const current = await tx.matrixAssignment.findUnique({

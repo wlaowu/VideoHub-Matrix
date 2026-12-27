@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Monitor, Users } from 'lucide-react';
 import { Input, Select, Button } from '@gitroom/frontend/components/matrix/ui';
 import { Confirm } from './Confirm';
-import { timestamp, type ViewProps } from './snapshot';
+import { timestamp, type Catalog, type ViewProps } from './snapshot';
 import styles from './recovery.module.css';
 
 export function Stations({
@@ -90,6 +90,27 @@ const sourceNames: Record<string, string> = {
   SIMILAR: '相似博主',
   IMPORT: '导入',
 };
+const progress = { UNREAD: '目录未读', INCOMPLETE: '目录未读完', COMPLETE: '目录已读完' };
+function CatalogProgress({ catalog }: { catalog: Catalog }) {
+  const complete = catalog.status === 'COMPLETE';
+  return (
+    <div className={styles.catalog}>
+      <span className={styles.tag} data-state={complete ? '已完成' : undefined}>
+        {progress[catalog.status] ?? '目录状态未知'}
+      </span>
+      <span>
+        已读 {catalog.pages} 页 · 去重作品 {catalog.items.length} 部
+      </span>
+      <span>
+        {catalog.screening === 'PASSED'
+          ? '初筛已通过'
+          : catalog.screening === 'PENDING'
+          ? '等待初筛'
+          : '初筛状态未知'}
+      </span>
+    </div>
+  );
+}
 export function Creators({ data, controls }: ViewProps) {
   const [query, setQuery] = useState('');
   const [owner, setOwner] = useState('');
@@ -159,7 +180,9 @@ export function Creators({ data, controls }: ViewProps) {
         return (
           <article className={styles.creator} key={c.uid} aria-label={'博主 ' + c.uid}>
             <div>
+              {c.catalog && <h3>{c.catalog.displayName}</h3>}
               <strong>UID {c.uid}</strong>
+              {c.catalog && <p>主页标识　{c.catalog.secUserId}</p>}
               <p>来源　{c.sources.map((v) => sourceNames[v] ?? v).join('、') || '未记录'}</p>
               <p>最近发现　{timestamp(c.lastSeen)}</p>
             </div>
@@ -170,7 +193,11 @@ export function Creators({ data, controls }: ViewProps) {
               <p>已完成 {c.completed} 条</p>
             </div>
             <div>
-              {c.owner && assignmentId && target ? (
+              {c.catalog?.blocked ? (
+                <span className={styles.tag} data-state="待核账">
+                  已限制采集
+                </span>
+              ) : c.owner && assignmentId && target ? (
                 <Confirm
                   key={JSON.stringify([assignmentId, target.name])}
                   secondary
@@ -199,6 +226,7 @@ export function Creators({ data, controls }: ViewProps) {
                 </p>
               )}
             </div>
+            {c.catalog && <CatalogProgress catalog={c.catalog} />}
           </article>
         );
       })}

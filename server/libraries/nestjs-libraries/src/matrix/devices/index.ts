@@ -267,6 +267,11 @@ export class MatrixDevices {
     claim = false,
   ) {
     const creator = { organizationId, platform: key.platform, creatorUid: key.creatorUid };
+    const source = await tx.matrixSourceCreator.findUnique({
+      where: { organizationId_platform_creatorUid: creator },
+      select: { blocked: true, identityConflict: true },
+    });
+    if (source?.blocked || source?.identityConflict) throw new ForbiddenException();
     const existing = await tx.matrixAssignment.findUnique({
       where: { organizationId_platform_creatorUid: creator },
     });

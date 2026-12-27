@@ -18,7 +18,17 @@ export type Policy = {
   accountRate: number;
   endpointRate: number;
 };
+export type Catalog = {
+  secUserId: string;
+  displayName: string;
+  blocked: boolean;
+  screening: 'PENDING' | 'PASSED';
+  status: 'UNREAD' | 'INCOMPLETE' | 'COMPLETE';
+  pages: number;
+  items: { workId: string }[];
+};
 export type Order = {
+  endpoint?: string;
   station: string;
   requestId: string;
   orderId: string;
@@ -52,6 +62,7 @@ export type Snapshot = {
     sources: string[];
     lastSeen: number;
     completed: number;
+    catalog?: Catalog;
   }[];
   finance?: Policy & { keyVersion: string; balance: string | null; today: string; month: string };
   orders?: Order[];
