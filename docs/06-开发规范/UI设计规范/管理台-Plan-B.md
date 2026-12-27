@@ -4,6 +4,8 @@
 
 **当前实现。** [Matrix 页面范围](../../../server/apps/frontend/src/matrix/web.ts)仅开放 `/launches` 业务入口。[只读发布日历](../../../server/apps/frontend/src/components/matrix/calendar.tsx)在内容区启用翡翠曜石。外层导航和未迁移区域沿用 Postiz 外观。五处源码调用同一分页，包含旧星标表。组件复用情况与页面访问权限分开验收。
 
+[工作站与采集调试页](../../09-部署与运维/本地联调.md#工作站热加载)使用独立 Next.js 入口，以本地模拟管理员身份查看 WS-01 心跳、操作记录和受限范围。页面组件在 [Matrix 目录](../../../server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx)。正式页面仍走既有身份和路由校验。
+
 **定制目标。** 其余页面随业务迁移，`.vb-tray`、完整离线字族、发布状态图标和频道权限流程按接入进度验收。参照[全系统设计方案](Plan-B-全系统设计方案.md)确定页面分工，在[状态图鉴](Plan-B-状态与场景.html)核对轮廓和术语。在[双端样例](Plan-B-双端样例.html)选择「Web 管理台」，可对照列表和日视图的改期结果。
 
 ## 主题在哪里生效

@@ -1,0 +1,261 @@
+.shell {
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.header {
+  background: #102f29;
+  color: #f5fffb;
+  box-shadow: inset 0 -1px #ffffff14;
+}
+.header > div,
+.content {
+  max-width: 1320px;
+  margin: auto;
+  padding: 0 36px;
+}
+.header > div,
+.heading,
+.shell h2,
+.shell h3,
+.filters,
+.shell footer,
+.events li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header > div {
+  height: 68px;
+}
+.header svg,
+.header small {
+  color: #91efd0;
+}
+.header b {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.header span {
+  border-left: 1px solid #53716a;
+  color: #cee4db;
+  padding-left: 18px;
+  margin-left: 10px;
+}
+.header small {
+  margin-left: auto;
+  font-size: 13px;
+}
+.heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.content > .heading {
+  padding: 30px 0 22px;
+}
+.shell h1 {
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+}
+.shell h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.shell h2 small,
+.shell p,
+.shell time,
+.shell footer {
+  color: var(--matrix-muted);
+  font-weight: 400;
+  font-size: 13px;
+}
+.shell p {
+  margin-top: 5px;
+}
+.panel,
+.strip {
+  background: var(--matrix-surface);
+  box-shadow: 0 3px 10px #092d1a05;
+  border: 1px solid var(--matrix-line);
+  border-radius: 14px;
+  padding: 22px;
+  min-width: 0;
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 20px;
+}
+.strip > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  padding-inline: 22px;
+  align-items: center;
+}
+.strip > div + div {
+  border-left: 1px solid var(--matrix-line);
+}
+.strip svg {
+  grid-row: span 2;
+  color: var(--matrix-accent);
+  background: var(--matrix-highlight);
+  padding: 12px;
+  box-sizing: content-box;
+  border-radius: 12px;
+}
+.strip div:last-child svg,
+.shell .alert,
+.tag[data-state='待核账'] {
+  background: #fff3da;
+  color: #81550d;
+}
+.strip strong {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.strip span {
+  color: var(--matrix-muted);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+}
+.panel > .heading {
+  margin-bottom: 18px;
+}
+.panel th,
+.panel td {
+  padding: 14px 16px;
+  vertical-align: middle;
+}
+.filters {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.shell aside {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.panel h2 svg,
+.detail h3,
+.shell footer svg {
+  color: var(--matrix-accent);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 20px;
+  background: var(--matrix-subtle);
+  color: var(--matrix-muted);
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.tag::before {
+  content: '';
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.tag[data-state='已完成'] {
+  background: var(--matrix-highlight);
+  color: var(--matrix-focus);
+}
+.panel h2 .tag {
+  margin-left: auto;
+}
+.detail {
+  border-top: 1px solid var(--matrix-line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.detail h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.detail p,
+.shell .alert {
+  margin-bottom: 12px;
+}
+.detail p:last-child {
+  margin-bottom: 0;
+}
+.events {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  font-size: 13px;
+}
+.events li {
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.shell footer {
+  padding: 18px 0;
+}
+.empty {
+  padding: 60px 10px;
+  text-align: center;
+}
+.alert {
+  padding: 14px;
+  border-radius: 10px;
+}
+@media (max-width: 1020px) {
+  .grid {
+    grid-template-columns: 100%;
+  }
+  .shell aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .strip > div {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 740px) {
+  .header > div,
+  .content {
+    padding-inline: 14px;
+  }
+  .header span {
+    display: none;
+  }
+  .strip {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    padding: 16px 4px;
+  }
+  .strip > div {
+    gap: 6px 8px;
+  }
+  .strip > div:nth-child(3) {
+    border: none;
+  }
+  .strip svg {
+    padding: 9px;
+  }
+  .shell aside {
+    grid-template-columns: 100%;
+  }
+  .header b {
+    font-size: 14px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .header small {
+    font-size: 11px;
+  }
+  .shell h1 {
+    font-size: 23px;
+  }
+}

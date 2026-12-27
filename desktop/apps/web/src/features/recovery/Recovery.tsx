@@ -1,3 +1,4 @@
+import { inDesktopWindow } from '../../api/runtime';
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
@@ -115,7 +116,7 @@ export default function Recovery() {
       <header>
         <img src={logo} alt="" width="32" height="32" />
         <strong>VideoHub Matrix</strong>
-        <span>工作站 / 开发调试</span>
+        <span>工作站 / {inDesktopWindow() ? '原生调试' : '浏览器预览'}</span>
         <small>
           <FlaskConical size={15} /> 本机隔离环境
         </small>

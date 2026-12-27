@@ -6,11 +6,15 @@ url=http://127.0.0.1:5398
 ready() {
   curl --noproxy '*' --max-time 2 -fs "$url/__recovery/state" | grep -q '"lab":"matrix-recovery-v1"'
 }
+mode=${1:-client}
+case "$mode" in client|admin) ;; *) exit 2 ;; esac
+mkdir -p artifacts/recovery
+local_env="${XDG_CONFIG_HOME:-$HOME/.config}/videohub-matrix/development.sh"
+if [[ -f "$local_env" ]]; then source "$local_env"; fi
 open_page() {
-  powershell.exe -NoProfile -NonInteractive -Command "Start-Process '$url/#recovery'"
+  bash "scripts/quality/open-$mode.sh" 9>&-
 }
 if ready; then open_page; exit; fi
-mkdir -p artifacts/recovery
 exec 9>artifacts/recovery/launch.lock
 if ! flock -n 9; then
   echo 'Matrix 正在启动，等待工作站就绪…'
@@ -21,8 +25,6 @@ if ! flock -n 9; then
   exit 1
 fi
 if ready; then open_page; exit; fi
-local_env="${XDG_CONFIG_HOME:-$HOME/.config}/videohub-matrix/development.sh"
-if [[ -f "$local_env" ]]; then source "$local_env"; fi
 echo 'Matrix 3.0 · 请保留此窗口，按 Ctrl+C 停止。'
 (
   while ! ready; do sleep 1; done

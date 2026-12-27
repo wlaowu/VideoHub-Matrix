@@ -60,6 +60,10 @@ const checkFormat = pnpm(
   '../scripts/workspace.test.mjs',
   'scripts/ui-components.test.mjs',
   'apps/frontend/src/components/matrix/ui',
+  'apps/frontend/src/components/matrix/recovery',
+  'scripts/recovery-console/app',
+  'scripts/recovery-console/*.mjs',
+  'scripts/recovery-console/tsconfig.json',
   '../scripts/ui',
 );
 const checkBoundaries = {
@@ -90,6 +94,22 @@ const checkData = [
 ];
 
 const tasks = {
+  'dev:admin': [
+    {
+      cwd: 'server/scripts/recovery-console',
+      cmd: process.execPath,
+      args: [
+        '../../node_modules/next/dist/bin/next',
+        'dev',
+        '--webpack',
+        '-H',
+        '127.0.0.1',
+        '-p',
+        '5397',
+      ],
+      env: { ...serverEnv, MATRIX_CONSOLE_TEST: '0' },
+    },
+  ],
   'dev:recovery': [
     checkContracts,
     pnpm('--filter', './apps/backend', 'run', 'build'),
@@ -175,6 +195,7 @@ const tasks = {
       env: serverEnv,
     },
     buildServer,
+    pnpm('exec', 'tsc', '--noEmit', '-p', 'scripts/recovery-console/tsconfig.json'),
     {
       cwd: '.',
       cmd: 'node',
