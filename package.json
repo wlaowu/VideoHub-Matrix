@@ -12,6 +12,7 @@
     "dev:recovery": "node scripts/delegate.mjs dev:recovery",
     "dev:admin": "node scripts/delegate.mjs dev:admin",
     "test:recovery-admin": "node scripts/ui/recovery-admin.test.mjs",
+    "test:recovery-matrix": "node scripts/quality/recovery-matrix.test.mjs",
     "test:recovery-ui": "node scripts/ui/recovery.test.mjs",
     "dev:server": "node scripts/delegate.mjs dev:server",
     "dev:desktop": "npm --prefix desktop run dev",

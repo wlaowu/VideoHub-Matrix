@@ -1,8 +1,8 @@
 // Explicit local integration runs only. No inherited DB, Docker context or provider.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { request } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -16,7 +16,7 @@ export const station = require('../contracts/fixtures/workstation-v1.json');
 const root = fileURLToPath(new URL('../', import.meta.url));
 const secret = () => randomBytes(24).toString('hex');
 const config = mkdtempSync(join(tmpdir(), 'matrix-collection-'));
-const password = secret();
+let password = secret();
 const containers = [];
 function docker(...args) {
   return execFileSync('docker', ['--host', 'unix:///var/run/docker.sock', ...args], {
@@ -64,12 +64,32 @@ export function prisma(...args) {
   });
 }
 export const schema = 'libraries/nestjs-libraries/src/database/prisma/schema.prisma';
-export async function database() {
+export async function database(profile) {
+  // The daily lab opts into a private local data directory. Tests default to tmpfs.
+  let storage = ['--tmpfs', '/var/lib/postgresql/data'];
+  if (profile) {
+    assert(profile.startsWith('/') && !profile.includes(','));
+    const directory = join(profile, 'postgres');
+    mkdirSync(directory, { recursive: true, mode: 0o700 });
+    const file = join(profile, 'postgres.local');
+    if (!existsSync(file)) writeFileSync(file, password, { mode: 0o600, flag: 'wx' });
+    password = readFileSync(file, 'utf8');
+    assert.match(password, /^[0-9a-f]{48}$/);
+    // Reject a second writer before a second database can mount this profile.
+    const name = 'matrix-lab-' + createHash('sha256').update(directory).digest('hex').slice(0, 20);
+    storage = [
+      '--name',
+      name,
+      '--user',
+      process.getuid() + ':' + process.getgid(),
+      '--mount',
+      'type=bind,src=' + directory + ',dst=/var/lib/postgresql/data',
+    ];
+  }
   const pg = start(
     'postgres:16-alpine',
     5432,
-    '--tmpfs',
-    '/var/lib/postgresql/data',
+    ...storage,
     '-e',
     'POSTGRES_PASSWORD',
     '-e',

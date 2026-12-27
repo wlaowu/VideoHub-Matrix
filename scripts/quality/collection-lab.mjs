@@ -40,19 +40,22 @@ export const respond = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 
-export async function lab() {
+export async function lab(profile) {
   assert.equal(process.platform, 'linux');
   assert(existsSync(exe), 'Build the debug daemon before starting A4');
-  const data = await database();
+  const data = await database(profile);
   prisma('db', 'push', '--skip-generate', '--schema', schema);
   const { app, db, call, devices } = await api();
   const billing = app.get(domain('collection').SourceBilling);
   async function scenario(name, run) {
-    const root = mkdtempSync(join(tmpdir(), 'vh4-'));
-    const org = await db.organization.create({ data: { name } });
+    const root = profile ?? mkdtempSync(join(tmpdir(), 'vh4-'));
+    const previous = profile && (await db.organization.findFirst({ where: { name } }));
+    const org = previous || (await db.organization.create({ data: { name } }));
     const id = org.id;
-    const account = await db.matrixSourceAccount.create({
-      data: {
+    const account = await db.matrixSourceAccount.upsert({
+      where: { id },
+      update: {},
+      create: {
         id,
         keyVersion: 'k1',
         upper: 2000n,
@@ -225,6 +228,7 @@ export async function lab() {
         packets,
         history,
       });
+      if (profile) return;
       for (const s of stations) await s.stop();
       if (errors.length) throw errors[0];
       const rows = await attempts();
@@ -263,7 +267,7 @@ export async function lab() {
         server.closeAllConnections();
         server.close();
       }
-      rmSync(root, { recursive: true, force: true });
+      if (!profile) rmSync(root, { recursive: true, force: true });
     }
   }
   return { scenario, close: () => app.close() };

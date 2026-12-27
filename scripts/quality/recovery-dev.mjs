@@ -2,141 +2,67 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { once } from 'node:events';
-import { lab, discover, sample, respond } from './collection-lab.mjs';
+import { createServer as createHttpServer } from 'node:http';
+import { chmodSync, mkdirSync, existsSync, unlinkSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { lab, respond } from './collection-lab.mjs';
+import { workspace } from './recovery-workspace.mjs';
+import { requireInput } from './recovery-management.mjs';
 const desktop = createRequire(new URL('../../desktop/package.json', import.meta.url));
 const { createServer } = await import(pathToFileURL(desktop.resolve('vite')));
 const originPath = '/__recovery/';
 const host = '127.0.0.1';
 
-async function workspace({ station, id, billing, history, packets, until }) {
-  const a = await station('WS-01');
-  let offline = false,
-    fault = 0,
-    beat = 0,
-    serial = 0,
-    active = false,
-    holds = [];
-  const events = [];
-  function note(label) {
-    events.unshift({ at: Date.now(), label });
-    events.length = Math.min(events.length, 12);
-  }
-  a.before = (h, res) => {
-    for (const list of [history, a.trace]) if (list.length > 512) list.splice(0, 256);
-    if (offline && h.route !== 'workstations/register') {
-      res.destroy();
-      return true;
+async function serve(operations, req, res, admin, origin) {
+  res.setHeader('cache-control', 'no-store');
+  try {
+    const url = new URL(req.url, origin);
+    const action = url.pathname.slice(admin ? 1 : originPath.length);
+    const station = admin ? 'WS-01' : url.searchParams.get('station') ?? 'WS-01';
+    requireInput(url.origin === origin && !req.url.includes('..'), 403);
+    if (!admin) {
+      requireInput(
+        req.headers.host === new URL(origin).host &&
+          (!req.headers.origin || req.headers.origin === origin),
+        403,
+      );
     }
-  };
-  a.after = (h) => {
-    if (h.value?.recovery) {
-      beat = Date.now();
-      const next = h.value.recovery.holds;
-      if (holds.length && !next.length) note('限制解除，重新核验排队任务');
-      holds = next;
+    let message;
+    if (req.method !== 'GET' || action !== 'state') {
+      requireInput(
+        req.method === 'POST' &&
+          (admin || (req.headers.origin === origin && req.headers['x-matrix-lab'] === '1')),
+        403,
+      );
+      let raw = '';
+      req.setEncoding('utf8');
+      for await (const chunk of req) {
+        raw += chunk;
+        requireInput(raw.length <= 4096, 413);
+      }
+      let body;
+      try {
+        body = raw ? JSON.parse(raw) : {};
+      } catch {
+        requireInput(false);
+      }
+      requireInput(body && typeof body === 'object' && !Array.isArray(body));
+      message = await operations.act(station, action, body, admin);
     }
-    if (h.value?.decision === 'GRANTED') note('服务端批准原单');
-    if (h.value?.result === 'ACK')
-      note(h.value.billing === 'REVIEW' ? '旧单留证，等待核账' : '服务端确认回执');
-  };
-  a.serve = (_, res) => {
-    const status = fault || 200;
-    fault = 0;
-    note('模拟采集接口返回 ' + status);
-    if (status === 429) res.setHeader('retry-after', '10');
-    if (status === 403 || status === 429) res.setHeader('x-ratelimit-scope', 'endpoint');
-    respond(res, status, {
-      providerRequestId: 'local-' + packets.length,
-      items: [sample],
-      hasMore: false,
-      nextPosition: null,
+    respond(res, 200, { ...(await operations.snapshot(station, admin)), message });
+  } catch (error) {
+    respond(res, [400, 403, 409, 413].includes(error.status) ? error.status : 503, {
+      unavailable: true,
     });
-  };
-  async function restart(requests = []) {
-    await a.stop();
-    a.trace.length = 0;
-    beat = 0;
-    await a.start({ recoverySync: true, requests });
-    if (!offline) await until(() => beat, 'initial snapshot');
   }
-  await restart();
-  note('工作站已登记，等待采集');
-  function snapshot() {
-    const jobs = a.read(`SELECT j.id, j.page IS NOT NULL AS done, e.fault, e.reported, e.sent
-      FROM jobs j LEFT JOIN executions e ON e.job=j.id ORDER BY j.rowid DESC`);
-    return {
-      lab: 'matrix-recovery-v1',
-      offline,
-      beat,
-      active,
-      holds,
-      events,
-      jobs,
-      packets: packets.length,
-    };
-  }
-  async function act(action) {
-    if (active) return false;
-    active = true;
-    try {
-      if (action === 'connect' || action === 'disconnect') {
-        offline = action === 'disconnect';
-        note(offline ? '已断开模拟网络' : '已接通网络，等待心跳');
-      } else if (action === 'restart') {
-        if (offline) return false;
-        await restart();
-        note('已重新打开本地任务库');
-      } else if (action === 'balance' && holds.some((h) => h.reason === '402')) {
-        await billing.balance(id, 20000000n);
-        note('模拟余额复核通过');
-      } else if (
-        action === 'restore' &&
-        ['403', '429'].includes(holds[0]?.reason) &&
-        holds[0].until === null
-      ) {
-        await billing.restore(id, discover.endpoint, holds[0].reason, 'k1');
-        note('服务端已复核接口状态');
-      } else if (
-        ['collect', '402', '403', '429'].includes(action) &&
-        !offline &&
-        !holds.length &&
-        Date.now() - beat < 4000 &&
-        !snapshot().jobs.some((j) => !j.done && !j.reported)
-      ) {
-        const requests = Array.from({ length: action === 'collect' ? 1 : 2 }, () => {
-          const requestId = 'DEV-' + String(++serial).padStart(3, '0');
-          return { ...discover, requestId, params: { ...discover.params, query: requestId } };
-        });
-        fault = Number(action) || 0;
-        note('载入样例 ' + requests.map((r) => r.requestId).join('、'));
-        try {
-          await restart(requests);
-          await until(
-            () =>
-              a.job(requests[0].requestId)?.page ||
-              (a.read('SELECT reported FROM executions WHERE job=?', requests[0].requestId)[0]
-                ?.reported &&
-                holds.length),
-            'receipt',
-          );
-        } finally {
-          fault = 0;
-        }
-      } else return false;
-      return true;
-    } finally {
-      active = false;
-    }
-  }
-  return { snapshot, act };
 }
-
-export async function runLab(port, ready) {
+export async function runLab(port, ready, profile) {
   const origin = 'http://' + host + ':' + port;
-  const { scenario, close } = await lab();
+  const { scenario, close } = await lab(profile);
   try {
     await scenario('recovery-dev', async (context) => {
-      const { snapshot, act } = await workspace(context);
+      const operations = await workspace(context, profile);
       const vite = await createServer({
         configFile: fileURLToPath(
           new URL('../../desktop/apps/web/vite.config.ts', import.meta.url),
@@ -147,40 +73,31 @@ export async function runLab(port, ready) {
           {
             name: 'matrix-local-recovery',
             configureServer(server) {
-              server.middlewares.use(async (req, res, next) => {
+              server.middlewares.use((req, res, next) => {
                 if (!req.url.startsWith(originPath)) return next();
-                res.setHeader('cache-control', 'no-store');
-                const action = req.url.slice(originPath.length);
-                if (
-                  req.headers.host !== new URL(origin).host ||
-                  (req.headers.origin && req.headers.origin !== origin)
-                )
-                  return respond(res, 403, {});
-                try {
-                  if (req.method === 'GET' && action === 'state')
-                    return respond(res, 200, snapshot());
-                  if (
-                    req.method !== 'POST' ||
-                    req.headers.origin !== origin ||
-                    req.headers['x-matrix-lab'] !== '1'
-                  )
-                    return respond(res, 403, {});
-                  if (!(await act(action))) return respond(res, 409, {});
-                  respond(res, 200, snapshot());
-                } catch {
-                  respond(res, 503, {});
-                }
+                void serve(operations, req, res, false, origin);
               });
             },
           },
         ],
       });
+      // Only the Next server can make management requests. No admin verbs on Vite.
+      const dir = join(homedir(), '.cache', 'videohub-matrix');
+      mkdirSync(dir, { recursive: true, mode: 0o700 });
+      const socket = join(dir, 'admin-' + port + '.sock');
+      const admin = createHttpServer((req, res) => void serve(operations, req, res, true, origin));
       try {
         await vite.listen();
+        if (existsSync(socket) && statSync(socket).isSocket()) unlinkSync(socket);
+        admin.listen(socket);
+        await once(admin, 'listening');
+        chmodSync(socket, 0o600);
         console.log('Matrix · ' + origin + '/#recovery');
         if (ready) await ready(origin);
         else await once(vite.httpServer, 'close');
       } finally {
+        admin.closeAllConnections();
+        admin.close();
         await vite.close();
       }
     });
@@ -188,4 +105,9 @@ export async function runLab(port, ready) {
     await close();
   }
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) await runLab(5398);
+if (process.argv[1] === fileURLToPath(import.meta.url))
+  await runLab(
+    5398,
+    undefined,
+    join(homedir(), '.local', 'state', 'videohub-matrix', 'recovery-v2'),
+  );
