@@ -150,7 +150,7 @@ try {
           .toBe('456789');
         await go('待核账原单');
         await expect(page.getByRole('row')).toHaveCount(3);
-        await page.locator('details summary').first().click();
+        await page.locator('main details summary').first().click();
         await page.locator('details[open] input[name=amount]').fill('0.000001');
         await page.locator('details[open] input[name=evidence]').fill('lab-evidence-1');
         await confirm('模拟核账');
@@ -168,7 +168,15 @@ try {
         await expect(other.getByText('本机暂无博主', { exact: true })).toBeVisible();
         await page.setViewportSize({ width: 390, height: 844 });
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await expect(page.getByRole('navigation').getByRole('group')).toHaveCount(1);
         await go('事件记录');
+        await page.setViewportSize({ width: 320, height: 740 });
+        await go('费用管理');
+        await go('博主管理');
+        await page.reload();
+        await expect(
+          page.getByRole('group', { name: '矩阵管理' }).getByRole('link', { name: '博主管理' }),
+        ).toHaveAttribute('aria-current', 'page');
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.deepEqual(errors, []);
         console.log('PASS Matrix recovery admin');

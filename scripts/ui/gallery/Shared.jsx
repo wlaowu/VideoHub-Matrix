@@ -39,6 +39,7 @@ function FormExample({ desktop, Input, Select, Button }) {
   const [name, setName] = useState('');
   const [group, setGroup] = useState('素材库');
   const [result, setResult] = useState('');
+  const [expanded, setExpanded] = useState(false);
   return (
     <>
       <h2>
@@ -88,6 +89,17 @@ function FormExample({ desktop, Input, Select, Button }) {
         </div>
         <p role="status">{result || '仅在当前预览中生效。'}</p>
       </form>
+      <Button
+        variant="navigation"
+        aria-expanded={expanded}
+        aria-controls="navigation-preview"
+        onClick={() => setExpanded(!expanded)}
+      >
+        采集中心
+      </Button>
+      <div id="navigation-preview" hidden={!expanded}>
+        采集任务 · 采集记录
+      </div>
     </>
   );
 }

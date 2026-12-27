@@ -57,11 +57,21 @@ await runLab(5399, async (origin) => {
     await expect(page.getByText('等待核账', { exact: true })).toHaveCount(3);
     await checkFonts(page);
     const go = await checkNavigation(page, expect, '总工作台');
+    const fullWidth = async () => {
+      const box = await page.locator('.rc-jobs').boundingBox();
+      const station = await page.getByRole('region', { name: '工作站与服务端' }).boundingBox();
+      assert(
+        box && station && Math.abs(box.width - station.width) < 2,
+        'Task list should fill the content area',
+      );
+    };
     await go('采集任务');
+    await fullWidth();
     await expect(page.getByRole('row')).toHaveCount(8);
     await go('异常任务');
     await expect(page.getByRole('row')).toHaveCount(4);
     await go('采集记录');
+    await fullWidth();
     await expect(page.getByRole('row')).toHaveCount(5);
     await page.goBack();
     await expect(page.locator('nav [aria-current]')).toHaveText('异常任务');
@@ -71,7 +81,18 @@ await runLab(5399, async (origin) => {
     await go('总工作台');
     await page.setViewportSize({ width: 390, height: 844 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await expect(
+      page.getByRole('navigation').getByRole('group', { name: '采集中心', exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole('navigation').getByRole('group')).toHaveCount(1);
     await go('异常任务');
+    await page.setViewportSize({ width: 320, height: 740 });
+    await go('发现博主');
+    await go('采集设置');
+    await page.reload();
+    await expect(
+      page.getByRole('group', { name: '采集中心' }).getByRole('link', { name: '采集设置' }),
+    ).toHaveAttribute('aria-current', 'page');
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     console.log('PASS recovery UI');
