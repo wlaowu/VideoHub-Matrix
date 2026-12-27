@@ -102,6 +102,70 @@ try {
         await expect(page.locator('nav [aria-current]')).toHaveText('工作站管理');
         await go('运营总览');
         await expect(page.getByRole('row')).toHaveCount(5);
+        // Keep two independent browser profiles so switching B never changes A.
+        const other = await browser.newPage();
+        for (const tab of [ws, other]) tab.on('pageerror', (e) => errors.push(e.message));
+        const link = (p, name) =>
+          p.getByRole('link', { name, exact: true }).click({ timeout: 8000 });
+        const confirm = async (name) => {
+          await click(page, name);
+          await click(page, '确认' + name);
+        };
+        const uid = '00012345678901234567890123456789';
+        await other.goto(desktop + '/#recovery');
+        await click(other, 'WS-02');
+        await expect(other.getByTestId('packets')).toHaveText('0');
+        for (const tab of [ws, other]) {
+          await link(tab, '发现博主');
+          await click(tab, '指定 UID');
+          await tab.getByPlaceholder('输入数字 UID，保留前导零').fill(uid);
+          if (tab === other)
+            await expect(tab.getByText(/矩阵已有此博主，归属 WS-01/)).toBeVisible();
+          await click(tab, '指定导入');
+          if (tab === other)
+            await expect(
+              tab.getByText('博主已归属 WS-01，未重复采集', { exact: true }).first(),
+            ).toBeVisible();
+          await link(tab, '我的博主');
+          await expect(tab.getByRole('button', { name: '立即采集 ' + uid })).toHaveCount(
+            tab === ws ? 1 : 0,
+          );
+        }
+        await click(ws, '模拟断网');
+        await expect(ws.getByText('心跳中断', { exact: true })).toBeVisible();
+        await go('博主管理');
+        await confirm('转移至 WS-02 · ' + uid);
+        await expect(other.getByRole('button', { name: '立即采集 ' + uid })).toBeEnabled();
+        await click(ws, '恢复网络');
+        await expect(ws.getByText('心跳正常', { exact: true })).toBeVisible();
+        await expect(ws.getByRole('button', { name: '立即采集 ' + uid })).toHaveCount(0);
+        await click(other, '立即采集 ' + uid);
+        await link(other, '总工作台');
+        await expect(other.getByTestId('packets')).toHaveText('1', { timeout: 10000 });
+        await go('采集设置');
+        await page.locator('input[name=daily]').fill('0.456789');
+        await confirm('保存采集设置');
+        await expect
+          .poll(async () => (await (await fetch(endpoint, { headers })).json()).finance.daily)
+          .toBe('456789');
+        await go('待核账原单');
+        await expect(page.getByRole('row')).toHaveCount(3);
+        await page.locator('details summary').first().click();
+        await page.locator('details[open] input[name=amount]').fill('0.000001');
+        await page.locator('details[open] input[name=evidence]').fill('lab-evidence-1');
+        await confirm('模拟核账');
+        await expect(page.getByRole('row')).toHaveCount(2);
+        await link(ws, '总工作台');
+        await expect(ws.getByText('等待核账', { exact: true })).toHaveCount(1);
+        await expect(ws.getByText('已核账', { exact: true })).toHaveCount(1);
+        await expect(ws.getByTestId('packets')).toHaveText('4');
+        await go('工作站管理');
+        await confirm('禁用 WS-02');
+        await expect(other.getByText('工作站已禁用', { exact: true })).toBeVisible();
+        await confirm('启用 WS-02');
+        await expect(other.getByText('心跳正常', { exact: true })).toBeVisible();
+        await link(other, '我的博主');
+        await expect(other.getByText('本机暂无博主', { exact: true })).toBeVisible();
         await page.setViewportSize({ width: 390, height: 844 });
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await go('事件记录');
