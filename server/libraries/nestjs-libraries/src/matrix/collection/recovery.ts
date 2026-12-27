@@ -1,8 +1,20 @@
+import { checkAccess } from './catalog';
 import { Injectable } from '@nestjs/common';
 import { MatrixDevices, type DeviceContext } from '../devices';
 import { MatrixRecovery, recoveryDay, type RecoveryLedger } from '../recovery';
 import { admission, lockAccount, SourceLimits } from './limits';
-import { check, creator, digest, discovery, fail, identifier, message, type Body } from './input';
+import {
+  check,
+  assignedCreator,
+  catalog,
+  profile,
+  digest,
+  isDiscovery,
+  fail,
+  identifier,
+  message,
+  type Body,
+} from './input';
 import { policy } from './creators';
 import { checkedTimeout, status, consistentInput, requestKey } from './orders';
 
@@ -32,18 +44,20 @@ export class SourceRecovery {
         where: { organizationId, id: req.orderId, accountId: settings.accountId },
       });
       if (!order) fail(403, 'STATION_DENIED');
-      const assignment =
-        order.endpoint === discovery
-          ? null
-          : await tx.matrixAssignment.findFirst({
-              where: {
-                organizationId,
-                workstationId,
-                releasedAt: null,
-                ...creator(order.params),
-              },
-            });
-      if (order.endpoint !== discovery && !assignment) fail(409, 'ASSIGNMENT_CHANGED');
+      if (order.endpoint === catalog && order.batchId !== settings.batchId)
+        fail(409, 'POLICY_CHANGED');
+      const assignment = isDiscovery(order.endpoint)
+        ? null
+        : await tx.matrixAssignment.findFirst({
+            where: {
+              organizationId,
+              workstationId,
+              releasedAt: null,
+              ...assignedCreator(order.params),
+            },
+          });
+      if (!isDiscovery(order.endpoint) && !assignment) fail(409, 'ASSIGNMENT_CHANGED');
+      await checkAccess(tx, organizationId, order, !order.page);
       const account = await tx.matrixSourceAccount.findUniqueOrThrow({
         where: { id: order.accountId },
       });
@@ -63,6 +77,9 @@ export class SourceRecovery {
         });
         if (!row) return null;
         const order = row.request.order;
+        if (order.endpoint === catalog && order.batchId !== settings.batchId)
+          fail(409, 'POLICY_CHANGED');
+        await checkAccess(tx, organizationId, order, !order.page);
         if (!(await consistentInput(tx, actor, req.requestId, inputHash)))
           fail(409, 'REQUEST_CONFLICT');
         const prev = await tx.matrixSourceRequest.findUnique({
@@ -75,6 +92,7 @@ export class SourceRecovery {
         allocationDay = recoveryDay(new Date());
         const eligible =
           checkedTimeout(row) !== 'REVIEW' &&
+          (order.endpoint !== profile || order.batchId === settings.batchId) &&
           order.policyVersion === settings.version &&
           order.accountId === settings.accountId &&
           order.activeKey === order.queryKey &&
@@ -84,10 +102,9 @@ export class SourceRecovery {
           orderId,
           executionId: row.executionId,
           operation: 'TIKHUB_READ',
-          scope:
-            order.endpoint === discovery
-              ? { kind: 'discovery' }
-              : { kind: 'assigned', ...creator(order.params) },
+          scope: isDiscovery(order.endpoint)
+            ? { kind: 'discovery' }
+            : { kind: 'assigned', ...assignedCreator(order.params) },
           state: order.page ? 'RESULT_AVAILABLE' : eligible ? 'TIMEOUT_UNKNOWN' : 'BLOCKED',
           timedOutAt: row.timedOutAt,
           lookupComplete: !!eligible,

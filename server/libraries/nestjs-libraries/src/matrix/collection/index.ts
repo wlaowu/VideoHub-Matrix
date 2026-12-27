@@ -8,6 +8,7 @@ import { MatrixCreators } from './creators';
 import { MatrixOrders } from './orders';
 import { MatrixReceipts } from './receipts';
 import { SourceLimits } from './limits';
+export { catalogSnapshot } from './catalog';
 export { recoverySnapshot } from './limits';
 export { MatrixCreators, MatrixOrders, MatrixReceipts, SourceRecovery, SourceBilling };
 const services = [MatrixCreators, MatrixOrders, MatrixReceipts, SourceRecovery, SourceBilling];

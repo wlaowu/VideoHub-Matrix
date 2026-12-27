@@ -2107,7 +2107,47 @@ model MatrixSourceCreator {
   lastSeen       DateTime              @updatedAt
   sources        MatrixCreatorSource[]
 
+  blocked          Boolean               @default(false)
+  identityConflict Boolean               @default(false)
+  screening        String                @default("PENDING")
+  profile          MatrixCatalogProfile?
+
   @@id([organizationId, platform, creatorUid])
+}
+
+// Keep the verified pair separate from creators discovered by UID alone.
+model MatrixCatalogProfile {
+  organizationId String
+  platform       String
+  creatorUid     String
+  creator        MatrixSourceCreator @relation(fields: [organizationId, platform, creatorUid], references: [organizationId, platform, creatorUid], onDelete: Restrict)
+  secUserId      String
+  displayName    String
+  catalogBatchId String?
+  catalogPages   Int                 @default(0)
+  catalogCursor  String?             @default("0")
+  works          MatrixCatalogWork[]
+
+  @@id([organizationId, platform, creatorUid])
+  @@unique([organizationId, platform, secUserId])
+}
+
+model MatrixCatalogWork {
+  organizationId String
+  platform       String
+  workId         String
+  creatorUid     String
+  profile        MatrixCatalogProfile @relation(fields: [organizationId, platform, creatorUid], references: [organizationId, platform, creatorUid], onDelete: Restrict)
+  title          String
+  episode        Int?
+  publishedAt    DateTime
+  durationMs     Int
+  mixId          String?
+  firstPage      Int
+  itemIndex      Int
+
+  @@id([organizationId, platform, workId])
+  @@index([organizationId, platform, creatorUid, firstPage, itemIndex])
 }
 
 model MatrixCreatorSource {

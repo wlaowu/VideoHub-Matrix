@@ -1,3 +1,4 @@
+import { applyCatalog, assertNotHeld, restrictionFor } from './catalog';
 import { validateNext, loadCursor, storeCursor } from './pagination';
 import { providerFault } from './alerts';
 import { Injectable } from '@nestjs/common';
@@ -5,7 +6,8 @@ import { Prisma } from '@prisma/client';
 import { MatrixDevices, type DeviceContext } from '../devices';
 import {
   type Body,
-  creator,
+  assignedCreator,
+  catalog,
   digest,
   discovery,
   fail,
@@ -33,8 +35,10 @@ export class MatrixReceipts {
       });
       if (!row) fail(404, 'NOT_FOUND');
       if (row.attempt.workstationId !== actor.workstationId) fail(403, 'STATION_DENIED');
+      const confirmation = loadCursor(row.confirmation);
+      if (typeof confirmation.code === 'string') fail(409, confirmation.code);
       return {
-        ...loadCursor(row.confirmation),
+        ...confirmation,
         ...(row.pageHash ? { pageSha256: row.pageHash } : {}),
       };
     });
@@ -67,6 +71,7 @@ export class MatrixReceipts {
       if (!attempt) fail(403, 'STATION_DENIED');
       if (!['IN_FLIGHT', 'TIMEOUT_UNKNOWN', 'REVIEW', 'PAGE', 'EVIDENCE'].includes(attempt.state))
         return conflict(tx, organizationId, receiptId, 'RECEIPT_CONFLICT', inputHash);
+      await assertNotHeld(tx, order);
       const { assignmentId } = attempt.request;
       const current =
         !assignmentId ||
@@ -76,10 +81,13 @@ export class MatrixReceipts {
             workstationId,
             assignmentId,
             releasedAt: null,
-            ...creator(order.params),
+            ...assignedCreator(order.params),
           },
         }));
-      const active = current && !order.acceptedExecution;
+      const active =
+        current &&
+        !order.acceptedExecution &&
+        !(await restrictionFor(tx, organizationId, order, true));
       const base = { version: 1, orderId, executionId, receiptId };
       let confirmation: Prisma.InputJsonObject = { ...base, result: 'EVIDENCE_ONLY' };
       let pageHash: string | null = null;
@@ -119,8 +127,25 @@ export class MatrixReceipts {
           if (digest({ ...body, receiptId: original.receiptId }) !== original.inputHash)
             return conflict(tx, organizationId, receiptId, 'RECEIPT_CONFLICT', inputHash);
         } else {
-          await validateNext(tx, order, page, !!active);
+          // Active catalog pages validate the cursor after checking for a complete page loop.
+          if (!active || order.endpoint !== catalog) await validateNext(tx, order, page, !!active);
           if (active) {
+            const refusal = await applyCatalog(tx, actor, order, page);
+            if (refusal) {
+              // Keep rejected evidence separate from confirmed pages and their fee estimates.
+              const response = await conflict(tx, organizationId, orderId, refusal, inputHash);
+              await tx.matrixSourceReceipt.create({
+                data: {
+                  ...id,
+                  executionId,
+                  inputHash,
+                  pageHash,
+                  evidence: storeCursor(body as Prisma.InputJsonObject),
+                  confirmation: response,
+                },
+              });
+              return response;
+            }
             const accepted = await tx.matrixSourceOrder.updateMany({
               where: { organizationId, id: orderId, acceptedExecution: null },
               data: { page: storeCursor(page), pageHash, acceptedExecution: executionId },
@@ -148,7 +173,7 @@ export class MatrixReceipts {
             },
           });
           if (
-            current &&
+            (active || (current && order.acceptedExecution)) &&
             !(await tx.matrixSourceAttempt.count({
               where: { orderId, pageHash: null, actual: null },
             }))

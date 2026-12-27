@@ -286,6 +286,8 @@ export function Orders({ data, controls }: ViewProps) {
               setExpanded(expanded === o.executionId ? undefined : o.executionId);
             }}
           >
+            {o.endpoint === 'mock.creator.profile' && '身份查询　'}
+            {o.endpoint === 'mock.catalog.page' && '作品目录　'}
             {o.station}　{timestamp(o.createdAt)}　
             {o.actual !== null && o.state === 'REVIEW' ? '异常留证' : states[o.state] ?? o.state}　
             {o.actual === null ? '未核账' : '已核账 ' + money(o.actual)}
