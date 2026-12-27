@@ -3,5 +3,4 @@
 @tailwind utilities;
 body {
   margin: 0;
-  font-family: Inter, 'Microsoft YaHei UI', 'Noto Sans CJK SC', system-ui, sans-serif;
 }

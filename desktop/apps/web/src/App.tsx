@@ -25,7 +25,8 @@ function createDevelopmentEntry() {
 
   return function DevelopmentEntry() {
     const route = useSyncExternalStore(watchLocation, locationHash, locationHash);
-    if (route !== '#workstation' && route !== '#recovery') return <Startup />;
+    const recovery = route === '#recovery' || route.startsWith('#recovery/');
+    if (route !== '#workstation' && !recovery) return <Startup />;
     return (
       <Suspense
         fallback={
@@ -34,7 +35,7 @@ function createDevelopmentEntry() {
           </main>
         }
       >
-        {route === '#recovery' ? <Recovery /> : <Workstation />}
+        {recovery ? <Recovery route={route} /> : <Workstation />}
       </Suspense>
     );
   };

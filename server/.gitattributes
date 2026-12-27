@@ -3,3 +3,5 @@
 /apps/frontend/public/magic.svg -text
 /src/db/migrations/** -text
 /contracts/fixtures/** -text
+# Preserve the original OFL notices, including spaces in the vendor text.
+/apps/frontend/src/fonts/matrix/font-kit/assets/fonts/*/OFL.txt -text whitespace=-blank-at-eol

@@ -1,4 +1,5 @@
 // Start an independent environment. Never drive the developer's active workstation.
+import { checkFonts, checkNavigation } from './recovery-navigation.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { runLab } from '../quality/recovery-dev.mjs';
@@ -54,7 +55,23 @@ await runLab(5399, async (origin) => {
     await expect(page.getByRole('button', { name: '新建采集' })).toBeDisabled();
     await count(7);
     await expect(page.getByText('等待核账', { exact: true })).toHaveCount(3);
+    await checkFonts(page);
+    const go = await checkNavigation(page, expect, '总工作台');
+    await go('采集任务');
+    await expect(page.getByRole('row')).toHaveCount(8);
+    await go('异常任务');
+    await expect(page.getByRole('row')).toHaveCount(4);
+    await go('采集记录');
+    await expect(page.getByRole('row')).toHaveCount(5);
+    await page.goBack();
+    await expect(page.locator('nav [aria-current]')).toHaveText('异常任务');
+    await page.reload();
+    await expect(page.getByRole('row')).toHaveCount(4);
+    await count(7);
+    await go('总工作台');
     await page.setViewportSize({ width: 390, height: 844 });
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await go('异常任务');
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     console.log('PASS recovery UI');

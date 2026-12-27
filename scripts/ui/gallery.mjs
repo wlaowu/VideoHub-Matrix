@@ -85,7 +85,7 @@ for (const target of ['desktop', 'web']) {
 <title>${desktop ? '桌面端' : '管理台'}组件展示中心 · VideoHub Matrix</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="./${css}">
 <script defer src="./${target}.js"></script></head>
-<body class="light"><main id="gallery"></main></body></html>`,
+<body class="light${desktop ? '' : ' matrix-fonts'}"><main id="gallery"></main></body></html>`,
   );
   console.log('预览入口 ' + join(output, html));
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../../server/apps/frontend/src/app/global.scss';
+import '../../../server/apps/frontend/src/fonts/matrix/typography.css';
 import i18n from '../../../server/libraries/react-shared-libraries/src/translation/i18next';
 import {
   Button,

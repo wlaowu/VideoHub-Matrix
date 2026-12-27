@@ -128,7 +128,8 @@ module.exports = {
         loginBg: 'url(/auth/bg-login.png)',
       },
       fontFamily: {
-        sans: ['Helvetica Neue'],
+        sans: ['var(--font-family-ui, system-ui)', 'sans-serif'],
+        mono: ['var(--font-family-mono, monospace)'],
       },
       animation: {
         fade: 'fadeOut 0.5s ease-in-out',

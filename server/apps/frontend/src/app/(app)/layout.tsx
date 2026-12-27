@@ -1,12 +1,11 @@
 import '../global.scss';
 import 'react-tooltip/dist/react-tooltip.css';
-import clsx from 'clsx';
 import { cookies } from 'next/headers';
 import { ReactNode } from 'react';
 import LayoutContext from '@gitroom/frontend/components/layout/layout.context';
 import { HtmlComponent } from '@gitroom/frontend/components/layout/html.component';
 import { ChangeDirClient } from '@gitroom/frontend/components/new-layout/change.dir.client';
-import { jakartaSans } from '@gitroom/frontend/fonts/plus-jakarta-sans/plus.jakarta.sans.font';
+import '@gitroom/frontend/fonts/matrix/typography.css';
 import { VariableContextComponent } from '@gitroom/react/helpers/variable.context';
 import {
   cookieName,
@@ -20,9 +19,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const language = (await cookies()).get(cookieName)?.value || fallbackLng;
   return (
     <html lang={language}>
-      <body
-        className={clsx(jakartaSans.className, 'dark text-primary !bg-primary')}
-      >
+      <body className="matrix-fonts dark text-primary !bg-primary">
         <ChangeDirClient />
         <VariableContextComponent
           environment={process.env.NODE_ENV}

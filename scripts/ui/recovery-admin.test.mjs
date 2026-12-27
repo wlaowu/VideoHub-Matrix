@@ -1,4 +1,5 @@
 // Use an independent Next process, Vite host, workstation, DB and browser profile.
+import { checkFonts, checkNavigation } from './recovery-navigation.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -83,7 +84,27 @@ try {
         await expect(page.getByText('心跳中断', { exact: true })).toBeVisible();
         await click(ws, '恢复网络');
         await expect(page.getByText('心跳正常', { exact: true })).toBeVisible();
+        await checkFonts(page);
+        const go = await checkNavigation(page, expect, '运营总览');
+        await go('采集原单');
+        await expect(page.getByRole('row')).toHaveCount(3);
+        await click(page, '全部');
+        await expect(page.getByRole('row')).toHaveCount(5);
+        await go('待核账原单');
+        await expect(page.getByRole('row')).toHaveCount(3);
+        await go('工作站管理');
+        await expect(page.getByText('心跳正常', { exact: true })).toBeVisible();
+        await go('事件记录');
+        await expect(page.locator('ol li').first()).toBeVisible();
+        await page.goBack();
+        await expect(page.locator('nav [aria-current]')).toHaveText('工作站管理');
+        await page.reload();
+        await expect(page.locator('nav [aria-current]')).toHaveText('工作站管理');
+        await go('运营总览');
+        await expect(page.getByRole('row')).toHaveCount(5);
         await page.setViewportSize({ width: 390, height: 844 });
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await go('事件记录');
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.deepEqual(errors, []);
         console.log('PASS Matrix recovery admin');
