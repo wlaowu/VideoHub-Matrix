@@ -1,7 +1,10 @@
 import { inDesktopWindow } from '../../api/runtime';
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
+  type LucideIcon,
   Activity,
+  ChevronDown,
+  FolderKanban,
   LayoutDashboard,
   CircleAlert,
   PanelLeftClose,
@@ -35,10 +38,9 @@ import {
   TableCell,
 } from '../../components/ui';
 import logo from '../../../../../crates/desktop-shell/icons/source.svg';
-import './recovery.css';
-
 import { useStation, stations } from './useStation';
 import { Creators } from './Creators';
+import './recovery.css';
 
 const clock = (time: number) => new Date(time).toLocaleTimeString('zh-CN', { hour12: false });
 const names: Record<string, string> = {
@@ -46,62 +48,164 @@ const names: Record<string, string> = {
   '403': '接口受限 · 403',
   '429': '请求限流 · 429',
 };
-const views = [
-  {
-    route: '#recovery',
-    title: '总工作台',
-    icon: LayoutDashboard,
-    hint: '仅使用模拟片源，所有操作均不产生真实费用。',
-  },
-  {
-    route: '#recovery/discover',
-    title: '发现博主',
-    icon: Search,
-    hint: '从模拟片源发现博主，或按 UID 指定导入。',
-  },
-  {
-    route: '#recovery/mine',
-    title: '我的博主',
-    icon: UserRound,
-    hint: '仅显示归属本机的博主。采集前将再次核验分配。',
-  },
-  {
-    route: '#recovery/creators',
-    title: '全部博主',
-    icon: Users,
-    hint: '查看当前矩阵的归属、来源和采集记录。',
-  },
-  {
-    route: '#recovery/tasks',
-    title: '采集任务',
-    icon: ClipboardList,
-    hint: '查看本轮所有任务的本地进度和服务端回执。',
-  },
-  {
-    route: '#recovery/issues',
-    title: '异常任务',
-    icon: CircleAlert,
-    hint: '仅列出异常请求。恢复后仍保留原单证据，不重复发送。',
-  },
-  {
-    route: '#recovery/history',
-    title: '采集记录',
-    icon: History,
-    hint: '仅列出已入本地库且回执已确认的任务。',
-  },
-  {
-    route: '#recovery/settings',
-    title: '采集设置',
-    icon: Settings2,
-    hint: '设置新增博主的采集方式，查看两台工作站的状态。',
-  },
-];
+const home = {
+  route: '#recovery',
+  title: '总工作台',
+  icon: LayoutDashboard,
+  hint: '仅使用模拟片源，所有操作均不产生真实费用。',
+  content: 'overview',
+  section: undefined,
+} as const;
 
-function Navigation({ active }: { active: string }) {
+type Page = {
+  route: `#recovery/${string}`;
+  title: string;
+  icon: LucideIcon;
+  hint: string;
+  content: 'creators' | 'tasks' | 'issues' | 'history' | 'settings';
+};
+
+const settingsRoute = '#recovery/settings';
+
+// A page is registered once, under its owning section. Routes and links share this tree.
+const sections = [
+  {
+    id: 'discover',
+    title: '博主管理',
+    icon: Users,
+    pages: [
+      {
+        route: '#recovery/discover',
+        title: '发现博主',
+        icon: Search,
+        content: 'creators',
+        hint: '从模拟片源发现博主，或按 UID 指定导入。',
+      },
+      {
+        route: '#recovery/mine',
+        title: '我的博主',
+        icon: UserRound,
+        content: 'creators',
+        hint: '仅显示归属本机的博主。采集前将再次核验分配。',
+      },
+      {
+        route: '#recovery/creators',
+        title: '全部博主',
+        icon: Users,
+        content: 'creators',
+        hint: '查看当前矩阵的归属、来源和采集记录。',
+      },
+    ],
+  },
+  {
+    id: 'tasks',
+    title: '采集中心',
+    icon: FolderKanban,
+    pages: [
+      {
+        route: '#recovery/tasks',
+        title: '采集任务',
+        icon: ClipboardList,
+        content: 'tasks',
+        hint: '查看本轮所有任务的本地进度和服务端回执。',
+      },
+      {
+        route: '#recovery/issues',
+        title: '异常任务',
+        icon: CircleAlert,
+        content: 'issues',
+        hint: '仅列出异常请求。恢复后仍保留原单证据，不重复发送。',
+      },
+      {
+        route: '#recovery/history',
+        title: '采集记录',
+        icon: History,
+        content: 'history',
+        hint: '仅列出已入本地库且回执已确认的任务。',
+      },
+      {
+        route: settingsRoute,
+        title: '采集设置',
+        icon: Settings2,
+        content: 'settings',
+        hint: '设置新增博主的采集方式，查看两台工作站的状态。',
+      },
+    ],
+  },
+] as const satisfies readonly {
+  id: string;
+  title: string;
+  icon: LucideIcon;
+  pages: readonly Page[];
+}[];
+
+type SectionId = (typeof sections)[number]['id'];
+const views = sections.flatMap(({ id, pages }) => pages.map((page) => ({ ...page, section: id })));
+type View = typeof home | (typeof views)[number];
+
+function Navigation({ view }: { view: View }) {
+  const { route: active, section: current } = view;
+  const sidebar = useRef<HTMLElement>(null);
+  const currentLink = useRef<HTMLAnchorElement>(null);
   const [compact, setCompact] = useState(false);
+  const [closed, setClosed] = useState<SectionId[]>([]);
+  const [screen] = useState(() => window.matchMedia('(max-width: 900px)'));
+  const [narrow, setNarrow] = useState(screen.matches);
+  // The dashboard keeps direct access to the task and recovery links on narrow screens.
+  const narrowSection: SectionId = current ?? 'tasks';
+  const [mobile, setMobile] = useState<SectionId | undefined>(narrowSection);
+  const iconsOnly = compact && !narrow;
   const toggle = compact ? '展开导航' : '收起导航';
+
+  useEffect(() => {
+    const update = () => setNarrow(screen.matches);
+    screen.addEventListener('change', update);
+    update();
+    return () => screen.removeEventListener('change', update);
+  }, [screen]);
+
+  // Clicking the current icon does not fire hashchange. Reopen its group on
+  // layout changes too, preserving independent folds in the other group.
+  useLayoutEffect(() => {
+    if (narrow) setMobile(narrowSection);
+    else if (!iconsOnly && current) {
+      setClosed((ids) => (ids.includes(current) ? ids.filter((id) => id !== current) : ids));
+    }
+  }, [active, current, iconsOnly, narrow, narrowSection]);
+
+  const visible = !current || iconsOnly || !closed.includes(current);
+  useLayoutEffect(() => {
+    const nav = sidebar.current;
+    const link = currentLink.current;
+    if (narrow || !visible || !nav || !link) return;
+    // Scroll the sidebar only. Do not move the task page or its keyboard focus.
+    const bounds = nav.getBoundingClientRect();
+    const row = link.getBoundingClientRect();
+    if (row.bottom > bounds.bottom) nav.scrollTop += row.bottom - bounds.bottom;
+    else if (row.top < bounds.top) nav.scrollTop -= bounds.top - row.top;
+  }, [active, iconsOnly, narrow, visible]);
+
+  function toggleSection(id: SectionId) {
+    if (narrow) setMobile((open) => (open === id ? undefined : id));
+    else
+      setClosed((ids) => (ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id]));
+  }
+
+  const renderLink = ({ route, title, icon: Icon }: Page | typeof home) => (
+    <a
+      ref={active === route ? currentLink : undefined}
+      key={route}
+      href={route}
+      title={title}
+      aria-label={title}
+      aria-current={active === route ? 'page' : undefined}
+    >
+      <Icon size={17} aria-hidden="true" />
+      <span>{title}</span>
+    </a>
+  );
   return (
-    <nav className="rc-nav" aria-label="工作站导航" data-compact={compact}>
+    <nav ref={sidebar} className="rc-nav" aria-label="工作站导航" data-compact={iconsOnly}>
       <div className="rc-brand">
         <img src={logo} alt="" width="36" height="36" />
         <div>
@@ -110,18 +214,42 @@ function Navigation({ active }: { active: string }) {
         </div>
       </div>
       <div className="rc-menu">
-        {views.map(({ route, title, icon: Icon }) => (
-          <a
-            key={route}
-            href={route}
-            aria-label={title}
-            title={title}
-            aria-current={route === active ? 'page' : undefined}
-          >
-            <Icon size={17} aria-hidden="true" />
-            <span>{title}</span>
-          </a>
-        ))}
+        {renderLink(home)}
+        {sections.map(({ id, title, icon: Icon, pages }) => {
+          const expanded = iconsOnly || (narrow ? mobile === id : !closed.includes(id));
+          const panel = 'recovery-section-' + id;
+          return (
+            <div
+              key={id}
+              className="rc-section"
+              data-current={current === id}
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape' || iconsOnly || !expanded) return;
+                event.preventDefault();
+                event.currentTarget.querySelector('button')?.focus();
+                toggleSection(id);
+              }}
+            >
+              {!iconsOnly && (
+                <Button
+                  variant="navigation"
+                  aria-expanded={expanded}
+                  aria-controls={panel}
+                  onClick={() => toggleSection(id)}
+                >
+                  <span className="rc-label">
+                    <Icon size={18} aria-hidden="true" />
+                    {title}
+                    <ChevronDown size={15} aria-hidden="true" />
+                  </span>
+                </Button>
+              )}
+              <div id={panel} role="group" aria-label={title} hidden={!expanded}>
+                {pages.map(renderLink)}
+              </div>
+            </div>
+          );
+        })}
       </div>
       <div className="rc-toggle">
         <Button
@@ -140,10 +268,10 @@ function Navigation({ active }: { active: string }) {
 }
 
 export default function Recovery({ route }: { route: string }) {
-  const view = views.find((v) => v.route === route) ?? views[0];
-  const overview = view.route === '#recovery';
-  const issues = view.route === '#recovery/issues';
-  const history = view.route === '#recovery/history';
+  const view = views.find((v) => v.route === route) ?? home;
+  const overview = view.content === 'overview';
+  const issues = view.content === 'issues';
+  const history = view.content === 'history';
   const workspace = useStation();
   const {
     state: s,
@@ -159,7 +287,7 @@ export default function Recovery({ route }: { route: string }) {
     busy,
     run,
   } = workspace;
-  const library = !overview && !issues && !history && view.route !== '#recovery/tasks';
+  const library = view.content === 'creators' || view.content === 'settings';
   const hold = s?.holds[0];
   const jobs = s?.jobs ?? [];
   const rows = issues
@@ -173,7 +301,7 @@ export default function Recovery({ route }: { route: string }) {
   const balance = hold?.reason === '402';
   return (
     <div className="rc-shell">
-      <Navigation active={view.route} />
+      <Navigation view={view} />
       <main className="recovery">
         <header>
           <strong>VideoHub Matrix</strong>
@@ -198,7 +326,7 @@ export default function Recovery({ route }: { route: string }) {
           </div>
           {!library && (
             <div className="rc-title-actions">
-              {view.route === '#recovery/tasks' && <a href="#recovery/settings">调整自动采集</a>}
+              {view.content === 'tasks' && <a href={settingsRoute}>调整自动采集</a>}
               <Button variant="primary" disabled={blocked} onClick={run('collect')}>
                 <Plus size={17} />
                 新建采集
@@ -266,7 +394,7 @@ export default function Recovery({ route }: { route: string }) {
             {names[hold.reason] ?? hold.reason}，请在总工作台查看恢复条件。
           </p>
         )}
-        {library && online && !busy && !hold && blocked && view.route !== '#recovery/settings' && (
+        {library && online && !busy && !hold && blocked && view.content !== 'settings' && (
           <p role="status" className="rc-warning">
             当前操作或原单尚未完成，请等待工作站确认后再发起采集。
           </p>
