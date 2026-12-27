@@ -381,7 +381,7 @@
   }
   .menu {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1px;
   }
   .nav a {
@@ -396,5 +396,113 @@
 @media (forced-colors: active) {
   .nav a[aria-current] {
     text-decoration: underline;
+  }
+}
+
+.notice,
+.confirmation {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--matrix-highlight);
+  color: var(--matrix-focus);
+  overflow-wrap: anywhere;
+}
+.confirmation p {
+  margin: 0 0 12px;
+  color: inherit;
+}
+.stack,
+.stations,
+.fields,
+.amounts,
+.creator {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fields,
+.stations {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fields {
+  max-width: 780px;
+  margin-top: 22px;
+  gap: 8px 20px;
+}
+.station,
+.amounts {
+  border-radius: 10px;
+  background: var(--matrix-subtle);
+  padding: 18px;
+}
+.station h2,
+.stack h2 {
+  flex-wrap: wrap;
+}
+.actions {
+  margin-top: 16px;
+}
+.creator,
+.record {
+  border-top: 1px solid var(--matrix-line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.creator {
+  grid-template-columns: minmax(0, 2fr) minmax(110px, 1fr) minmax(190px, 1fr);
+  align-items: start;
+}
+.record {
+  overflow-wrap: anywhere;
+}
+.record summary {
+  cursor: pointer;
+  color: var(--matrix-focus);
+  padding-block: 6px;
+}
+.record summary:focus-visible {
+  outline: 2px solid var(--matrix-focus);
+}
+.record summary strong {
+  display: block;
+  color: var(--matrix-text);
+}
+.amounts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 14px 0;
+  color: var(--matrix-muted);
+  font-size: 13px;
+}
+.amounts strong {
+  display: block;
+  color: var(--matrix-text);
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 600;
+}
+.heading > .filters {
+  align-items: end;
+  max-width: 100%;
+}
+@media (max-width: 790px) {
+  .creator,
+  .amounts,
+  .fields,
+  .stations {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .amounts strong {
+    display: inline;
+    font-size: 16px;
+    margin-inline: 10px;
+  }
+  .nav {
+    scroll-padding-top: 120px;
+  }
+  .panel {
+    scroll-margin-top: 125px;
   }
 }
