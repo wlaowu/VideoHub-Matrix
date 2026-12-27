@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import {
   Activity,
   ArrowDownToLine,
@@ -8,6 +8,9 @@ import {
   Clock3,
   History,
   Monitor,
+  Users,
+  Wallet,
+  SlidersHorizontal,
   PanelTop,
   LayoutDashboard,
   ClipboardList,
@@ -23,79 +26,18 @@ import {
 import { Button, Table } from '@gitroom/frontend/components/matrix/ui';
 import styles from './recovery.module.css';
 
-type Job = { id: string; done: number; reported: number; fault: string | null; sent: number };
-type Snapshot = {
-  beat: number;
-  offline: boolean;
-  active: boolean;
-  packets: number;
-  jobs: Job[];
-  events: { at: number; label: string }[];
-  holds: { scope: string; reason: string; until: string | null }[];
-};
+import { useSnapshot, type Job } from './snapshot';
+import { Stations, Creators } from './Ownership';
+import { Finance, Orders } from './Finance';
+
 const clock = (time: number) => new Date(time).toLocaleTimeString('zh-CN', { hour12: false });
-const jobState = (j: Job) => (j.done ? '已完成' : j.reported && j.fault ? '待核账' : '处理中');
+const jobState = (j: Job) =>
+  j.done ? '已完成' : j.settled ? '已核账' : j.reported && j.fault ? '待核账' : '处理中';
 const reasons: Record<string, string> = {
   '402': '账号余额不足',
   '403': '发现接口权限受限',
   '429': '发现接口限流',
 };
-
-function useSnapshot() {
-  const [data, setData] = useState<Snapshot>();
-  const [stale, setStale] = useState(false);
-  const [warning, setWarning] = useState('');
-  const [busy, setBusy] = useState(false);
-  const request = useRef<AbortController | null>(null);
-  const writing = useRef(false);
-  async function refresh(action?: 'balance' | 'restore') {
-    if (writing.current) return;
-    request.current?.abort();
-    const controller = new AbortController();
-    request.current = controller;
-    if (action) {
-      writing.current = true;
-      setBusy(true);
-      setWarning('');
-    }
-    try {
-      const result = await fetch('/api/workstation' + (action ? '?action=' + action : ''), {
-        method: action ? 'POST' : 'GET',
-        cache: 'no-store',
-        headers: { 'x-matrix-csrf': '1' },
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
-      });
-      if (!result.ok) throw Error();
-      const value = await result.json();
-      if (!controller.signal.aborted) {
-        setData(value);
-        setStale(false);
-      }
-    } catch {
-      if (!controller.signal.aborted) {
-        if (action) setWarning('操作未确认，请核对原单和最新限制。');
-        else setStale(true);
-      }
-    } finally {
-      if (request.current === controller) request.current = null;
-      if (action) {
-        writing.current = false;
-        setBusy(false);
-      }
-    }
-  }
-  useEffect(() => {
-    void refresh();
-    const timer = setInterval(() => {
-      if (!request.current) void refresh();
-    }, 1500);
-    return () => {
-      clearInterval(timer);
-      request.current?.abort();
-    };
-  }, []);
-  return { data, stale, busy, warning, refresh };
-}
 
 const views = [
   {
@@ -111,6 +53,12 @@ const views = [
     hint: '核对工作站心跳和当前限制，恢复资格由服务端决定。',
   },
   {
+    hash: '#creators',
+    title: '博主管理',
+    icon: Users,
+    hint: '按博主 UID 查找来源、归属与采集成果，核对分配后手动转移。',
+  },
+  {
     hash: '#orders',
     title: '采集原单',
     icon: ClipboardList,
@@ -121,6 +69,18 @@ const views = [
     title: '待核账原单',
     icon: CircleAlert,
     hint: '仅列出已留证的异常原单。恢复新请求不会重新发送这些原单。',
+  },
+  {
+    hash: '#finance',
+    title: '费用管理',
+    icon: Wallet,
+    hint: '查看共享采集账号的预算占用，按执行编号模拟核账。金额均为美元。',
+  },
+  {
+    hash: '#settings',
+    title: '采集设置',
+    icon: SlidersHorizontal,
+    hint: '管理两个工作站共用的预算、请求频率及采集开关。',
   },
   {
     hash: '#events',
@@ -194,12 +154,18 @@ export default function RecoveryConsole() {
   const review = view.hash === '#review';
   const station = view.hash === '#stations';
   const events = view.hash === '#events';
-  const { data, stale, busy, warning, refresh } = useSnapshot();
+  const { data, stale, busy, warning, notice, refresh, controls } = useSnapshot();
+  const orders = view.hash === '#orders';
+  const finance = view.hash === '#finance';
+  const settings = view.hash === '#settings';
+  const creators = view.hash === '#creators';
   const [filter, setFilter] = useState('全部');
   const jobs = data?.jobs ?? [];
   const selected = review ? '待核账' : filter;
   const rows = jobs.filter((j) => selected === '全部' || jobState(j) === selected);
-  const online = data && !data.offline && Date.now() - data.beat < 4500;
+  const online =
+    data?.stations?.some((s) => !s.disabled && !s.offline && Date.now() - s.beat < 4500) ??
+    (data && !data.offline && Date.now() - data.beat < 4500);
   const hold = data?.holds[0];
   const metrics = [
     { title: '接口请求', icon: ArrowDownToLine, n: data?.packets },
@@ -230,12 +196,23 @@ export default function RecoveryConsole() {
               刷新状态
             </Button>
           </div>
-          {(warning || stale) && (
-            <p className={styles.alert} role="alert">
-              {stale ? '调试服务未连接，当前数据可能已过期。请检查本机服务。' : warning}
+          {busy && (
+            <p role="status" className={styles.notice}>
+              正在提交，请等待服务端确认…
             </p>
           )}
-          {!events && (
+          {warning || stale ? (
+            <p className={styles.alert} role="alert">
+              {warning || '调试服务未连接，当前数据可能已过期。请检查本机服务。'}
+            </p>
+          ) : (
+            notice && (
+              <p role="status" className={styles.notice}>
+                {notice}
+              </p>
+            )
+          )}
+          {(overview || station || review || orders) && (
             <section className={styles.strip} aria-label="采集概况">
               {metrics.map((m) => (
                 <div key={m.title}>
@@ -246,8 +223,10 @@ export default function RecoveryConsole() {
               ))}
             </section>
           )}
-          <div className={styles.grid} data-wide={!overview && !review}>
-            {!station && !events && (
+          <div className={styles.grid} data-wide={!overview}>
+            {creators && <Creators data={data} controls={controls} />}
+            {(finance || settings) && <Finance data={data} controls={controls} edit={settings} />}
+            {(overview || review || orders) && (
               <section className={styles.panel}>
                 <div className={styles.heading}>
                   <h2>
@@ -255,7 +234,7 @@ export default function RecoveryConsole() {
                   </h2>
                   {!review && (
                     <div className={styles.filters}>
-                      {['全部', '处理中', '待核账', '已完成'].map((name) => (
+                      {['全部', '处理中', '待核账', '已核账', '已完成'].map((name) => (
                         <Button
                           key={name}
                           secondary={name !== filter}
@@ -278,9 +257,12 @@ export default function RecoveryConsole() {
                   </thead>
                   <tbody>
                     {rows.map((j) => (
-                      <tr key={j.id}>
+                      <tr key={JSON.stringify([j.station, j.id])}>
                         <td>
                           <b>{j.id}</b>
+                          {j.station && <div>{j.station}</div>}
+                          {j.uid && <div>UID {j.uid}</div>}
+                          {j.cursor != null && <div>游标 {j.cursor}</div>}
                         </td>
                         <td>{j.fault ?? (j.done ? '200' : '—')}</td>
                         <td>
@@ -312,22 +294,26 @@ export default function RecoveryConsole() {
                 )}
               </section>
             )}
-            {(overview || station || events || review) && (
+            {(orders || finance || review) && (
+              <Orders
+                data={
+                  review && data
+                    ? {
+                        ...data,
+                        orders: data.orders?.filter(
+                          (o) => o.state === 'REVIEW' && o.actual === null,
+                        ),
+                      }
+                    : data
+                }
+                controls={controls}
+              />
+            )}
+            {(overview || station || events || review || finance) && (
               <aside>
                 {!events && (
                   <section className={styles.panel}>
-                    <h2>
-                      <Monitor size={19} />
-                      WS-01{' '}
-                      <span
-                        role="status"
-                        className={styles.tag}
-                        data-state={online && !stale ? '已完成' : '处理中'}
-                      >
-                        {stale ? '状态未知' : !data ? '正在连接' : online ? '心跳正常' : '心跳中断'}
-                      </span>
-                    </h2>
-                    <p>最近心跳　{data?.beat ? clock(data.beat) : '—'}</p>
+                    <Stations data={data} controls={controls} manage={station} stale={stale} />
                     <div className={styles.detail}>
                       {hold ? (
                         <>
@@ -343,9 +329,11 @@ export default function RecoveryConsole() {
                           </p>
                           {['402', '403', '429'].includes(hold.reason) && !hold.until && (
                             <Button
-                              disabled={stale || data?.active || busy || !online}
+                              disabled={controls.disabled || data?.active || !online}
                               onClick={() =>
-                                void refresh(hold.reason === '402' ? 'balance' : 'restore')
+                                void controls.write({
+                                  action: hold.reason === '402' ? 'balance' : 'restore',
+                                })
                               }
                             >
                               {hold.reason === '402'
@@ -362,6 +350,12 @@ export default function RecoveryConsole() {
                           {online && !stale ? '未收到采集限制' : '等待同步恢复资格'}
                         </h3>
                       )}
+                      {data?.holds.slice(1).map((h) => (
+                        <p key={JSON.stringify([h.scope, h.reason])}>
+                          {h.scope} · {reasons[h.reason] ?? h.reason}{' '}
+                          {h.until ? '至 ' + clock(Date.parse(h.until)) : ''}
+                        </p>
+                      ))}
                       <p>待核账原单保留证据，恢复后不重复发送。</p>
                     </div>
                   </section>
