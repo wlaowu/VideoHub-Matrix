@@ -188,3 +188,58 @@ test('A4 · both adapters share failure receipts, terminal pages, charged ACKs a
   assert.notEqual(invalid.terminalPosition.nextPosition, null);
   assert.equal(invalid.terminalPosition.hasMore, false);
 });
+
+test('PM-20261227-008 · discovery, assigned pages, resume and the shared directory agree', () => {
+  const { catalog, assigned, creators } = JSON.parse(
+    readFileSync(
+      new URL('../desktop/contracts/fixtures/collection-v1.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  assert.ok(catalog, 'catalog samples required');
+  const { profile, first, last, view } = catalog;
+  const identity = profile.page.items[0];
+  const key = first.intent.params;
+  assert.equal(new URL(catalog.homepage).pathname, '/user/' + key.secUserId);
+  assert.equal(profile.intent.scope, 'discovery');
+  assert.equal(profile.intent.endpoint, 'mock.creator.profile');
+  assert.deepEqual(profile.intent.params, { platform: 'douyin', secUserId: key.secUserId });
+  assert.equal('assignmentId' in profile.intent, false);
+  assert.equal(profile.page.hasMore, false);
+  assert.equal(profile.page.nextPosition, null);
+  assert.equal(identity.creatorUid, creators.claim.request.creatorUid);
+  assert.equal(identity.secUserId, key.secUserId);
+  assert.notEqual(identity.creatorUid, key.secUserId);
+  assert.equal(key.creatorUid, identity.creatorUid);
+  assert.equal(first.intent.position.cursor, '0');
+  assert.equal(first.page.hasMore, true);
+  assert.match(first.page.nextPosition.cursor, /^0\d+$/);
+  assert.deepEqual(last.intent.position, first.page.nextPosition);
+  assert.notEqual(first.intent.requestId, last.intent.requestId);
+  assert.equal(last.page.hasMore, false);
+  assert.equal(last.page.nextPosition, null);
+  const byId = new Map();
+  for (const { intent, page } of [first, last]) {
+    assert.deepEqual(intent.params, key);
+    assert.equal(intent.scope, 'assigned');
+    assert.equal(intent.assignmentId, assigned.authorize.request.assignmentId);
+    assert.equal(intent.endpoint, 'mock.catalog.page');
+    assert.ok(page.items.length > 0 && page.items.length <= 20);
+    for (const item of page.items) {
+      assert.equal(typeof item.workId, 'string');
+      assert.match(item.workId, /^\d+$/);
+      assert.ok(item.episode === null || Number.isSafeInteger(item.episode));
+      assert.ok(item.mixId === null || typeof item.mixId === 'string');
+      assert.ok(Number.isSafeInteger(item.durationMs) && item.durationMs > 0);
+      assert.equal(new Date(item.publishedAt).toISOString(), item.publishedAt);
+      byId.set(item.workId, item);
+    }
+  }
+  assert.equal(first.page.items.at(-1).episode, null);
+  assert.deepEqual(first.page.items.at(-1), last.page.items[0]);
+  assert.equal(view.status, 'COMPLETE');
+  assert.equal(view.pages, 2);
+  assert.deepEqual(view.items, [...byId.values()]);
+  assert.equal(view.items[0].workId, assigned.receipt.request.items[0].workId);
+  assert.equal(view.secUserId, key.secUserId);
+});

@@ -590,5 +590,156 @@
         "hasMore": false
       }
     }
+  },
+  "catalog": {
+    "homepage": "https://www.douyin.com/user/MS4wLjABAAAA_MatrixDemo01",
+    "profile": {
+      "intent": {
+        "version": 1,
+        "requestId": "profile-1",
+        "scope": "discovery",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.creator.profile",
+        "params": {
+          "platform": "douyin",
+          "secUserId": "MS4wLjABAAAA_MatrixDemo01"
+        },
+        "position": {
+          "cursor": "0"
+        }
+      },
+      "page": {
+        "items": [
+          {
+            "platform": "douyin",
+            "creatorUid": "0012345678901234567890123456789",
+            "secUserId": "MS4wLjABAAAA_MatrixDemo01",
+            "displayName": "示例作者",
+            "source": "IMPORT"
+          }
+        ],
+        "hasMore": false,
+        "nextPosition": null
+      }
+    },
+    "first": {
+      "intent": {
+        "version": 1,
+        "requestId": "catalog-1",
+        "scope": "assigned",
+        "assignmentId": "assignment-7",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.catalog.page",
+        "params": {
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789",
+          "secUserId": "MS4wLjABAAAA_MatrixDemo01"
+        },
+        "position": {
+          "cursor": "0"
+        }
+      },
+      "page": {
+        "items": [
+          {
+            "workId": "00123456789012345678",
+            "title": "街角茶社 第 3 集",
+            "episode": 3,
+            "publishedAt": "2026-12-20T08:00:00.000Z",
+            "durationMs": 89001,
+            "mixId": "0009021"
+          },
+          {
+            "workId": "90123456789012345678",
+            "title": "街角茶社 幕后",
+            "episode": null,
+            "publishedAt": "2026-12-19T08:00:00.000Z",
+            "durationMs": 25110,
+            "mixId": null
+          }
+        ],
+        "hasMore": true,
+        "nextPosition": {
+          "cursor": "00020"
+        }
+      }
+    },
+    "last": {
+      "intent": {
+        "version": 1,
+        "requestId": "catalog-2",
+        "scope": "assigned",
+        "assignmentId": "assignment-7",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.catalog.page",
+        "params": {
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789",
+          "secUserId": "MS4wLjABAAAA_MatrixDemo01"
+        },
+        "position": {
+          "cursor": "00020"
+        }
+      },
+      "page": {
+        "items": [
+          {
+            "workId": "90123456789012345678",
+            "title": "街角茶社 幕后",
+            "episode": null,
+            "publishedAt": "2026-12-19T08:00:00.000Z",
+            "durationMs": 25110,
+            "mixId": null
+          },
+          {
+            "workId": "90123456789012345677",
+            "title": "街角茶社 第 2 集",
+            "episode": 2,
+            "publishedAt": "2026-12-18T08:00:00.000Z",
+            "durationMs": 80123,
+            "mixId": "0009021"
+          }
+        ],
+        "hasMore": false,
+        "nextPosition": null
+      }
+    },
+    "view": {
+      "secUserId": "MS4wLjABAAAA_MatrixDemo01",
+      "displayName": "示例作者",
+      "blocked": false,
+      "screening": "PASSED",
+      "status": "COMPLETE",
+      "pages": 2,
+      "items": [
+        {
+          "workId": "00123456789012345678",
+          "title": "街角茶社 第 3 集",
+          "episode": 3,
+          "publishedAt": "2026-12-20T08:00:00.000Z",
+          "durationMs": 89001,
+          "mixId": "0009021"
+        },
+        {
+          "workId": "90123456789012345678",
+          "title": "街角茶社 幕后",
+          "episode": null,
+          "publishedAt": "2026-12-19T08:00:00.000Z",
+          "durationMs": 25110,
+          "mixId": null
+        },
+        {
+          "workId": "90123456789012345677",
+          "title": "街角茶社 第 2 集",
+          "episode": 2,
+          "publishedAt": "2026-12-18T08:00:00.000Z",
+          "durationMs": 80123,
+          "mixId": "0009021"
+        }
+      ]
+    }
   }
 }
