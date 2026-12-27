@@ -243,3 +243,37 @@ test('PM-20261227-008 · discovery, assigned pages, resume and the shared direct
   assert.equal(view.items[0].workId, assigned.receipt.request.items[0].workId);
   assert.equal(view.secUserId, key.secUserId);
 });
+
+test('PM-008 · catalog recovery fixtures distinguish stalled pages, overlap, invalid fields and transfer', () => {
+  const { catalog } = JSON.parse(
+    readFileSync(
+      new URL('../desktop/contracts/fixtures/collection-v1.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  const { first, last, checks } = catalog;
+  assert.ok(checks, 'receipt and transfer regressions required');
+  assert.equal(checks.moved.position.cursor, first.page.nextPosition.cursor);
+  assert.notEqual(checks.moved.assignmentId, first.intent.assignmentId);
+  assert.deepEqual(checks.moved.params, first.intent.params);
+  assert.equal(checks.changed.workId, first.page.items[1].workId);
+  assert.equal(checks.changed.episode, 12);
+  assert.equal(first.page.items[1].episode, null);
+  assert.notEqual(checks.changed.title, first.page.items[1].title);
+  assert.equal(checks.stalled.hasMore, true);
+  assert.notDeepEqual(checks.stalled.nextPosition, first.page.nextPosition);
+  const ids = (page) => new Set(page.items.map((i) => i.workId));
+  assert.deepEqual(ids(checks.stalled), ids(first.page));
+  assert.notDeepEqual(ids(last.page), ids(first.page));
+  assert.equal(checks.newBatch.params.secUserId, catalog.profile.intent.params.secUserId);
+  assert.notEqual(checks.newBatch.batchId, catalog.profile.intent.batchId);
+  assert.deepEqual(checks.invalid, [
+    { durationMs: 2147483648 },
+    { episode: 2147483648 },
+    { title: '题目\u0000尾部' },
+    { title: '   ' },
+    { title: '\u0085' },
+    { title: '\ufeff' },
+    { title: '\u0085\ufeff' },
+  ]);
+});

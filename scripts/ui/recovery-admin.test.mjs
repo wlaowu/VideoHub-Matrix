@@ -1,9 +1,10 @@
 // Use an independent Next process, Vite host, workstation, DB and browser profile.
+import { wire } from '../../server/scripts/matrix-collection.fixture.mjs';
 import { checkFonts, checkNavigation } from './recovery-navigation.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdirSync, mkdtempSync, rmSync, cpSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, cpSync, readFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { runLab } from '../quality/recovery-dev.mjs';
@@ -166,6 +167,90 @@ try {
         await expect(other.getByText('心跳正常', { exact: true })).toBeVisible();
         await link(other, '我的博主');
         await expect(other.getByText('本机暂无博主', { exact: true })).toBeVisible();
+        // Exercise the real proxy and both user interfaces. No intercepted snapshots.
+        const { homepage, first, view } = wire.catalog;
+        const author = first.intent.params.creatorUid;
+        const openPreview = async (tab, url = homepage) => {
+          await link(tab, '发现博主');
+          const entry = tab.getByPlaceholder('输入关键词或粘贴抖音主页链接');
+          await entry.fill('https://www.douyin.com.invalid/user/Rejected');
+          await expect(tab.getByText(/无法解析链接/)).toBeVisible();
+          await expect(tab.getByRole('button', { name: '模拟发现' })).toBeDisabled();
+          await entry.fill(url);
+          await click(tab, '预览博主');
+        };
+        await openPreview(ws);
+        await expect(ws.getByText('确认账号后添加到本机。')).toBeVisible();
+        await click(ws, '添加采集');
+        await expect(ws.getByText('已添加到我的博主', { exact: true })).toBeVisible();
+        await openPreview(other);
+        await expect(other.getByText('已由其他工作站负责，无需重复添加。')).toBeVisible();
+        await link(ws, '我的博主');
+        await click(ws, '作品目录 ' + author);
+        await click(ws, '读取首屏 ' + author);
+        await expect(ws.getByRole('button', { name: '继续采集 ' + author })).toBeEnabled();
+        await link(other, '全部博主');
+        await click(other, '作品目录 ' + author);
+        await expect(other.getByText('共享目录 · 仅供查看')).toBeVisible();
+        await expect(other.getByRole('button', { name: '继续采集 ' + author })).toHaveCount(0);
+        await go('博主管理');
+        const card = page.getByRole('article', { name: '博主 ' + author });
+        await expect(card).toContainText('已读 1 页 · 去重作品 2 部');
+        await confirm('转移至 WS-02 · ' + author);
+        await expect(ws.getByRole('button', { name: '继续采集 ' + author })).toHaveCount(0);
+        await link(other, '我的博主');
+        await click(other, '作品目录 ' + author);
+        await click(other, '继续采集 ' + author);
+        await expect(card).toContainText('目录已读完', { timeout: 10000 });
+        await expect(card).toContainText('已读 2 页 · 去重作品 3 部');
+        const works = other.getByRole('table', { name: '已确认的作品' });
+        await expect(works.getByRole('row')).toHaveCount(4);
+        for (const item of view.items) {
+          const cells = works.getByRole('row').filter({ hasText: item.workId }).getByRole('cell');
+          await expect(cells.nth(0)).toContainText(item.title);
+          await expect(cells.nth(1)).toHaveText(String(item.episode ?? '未知'));
+          await expect(cells.nth(4)).toHaveText(item.mixId ?? '未知');
+        }
+        await go('采集原单');
+        await click(page, '全部');
+        await expect(
+          page.locator('main details summary').filter({ hasText: '身份查询' }),
+        ).toHaveCount(1);
+        await expect(
+          page.locator('main details summary').filter({ hasText: '作品目录' }),
+        ).toHaveCount(2);
+        console.log(
+          'PASS homepage preview, ownership, transfer, continuation, catalog and charges',
+        );
+        const { app: archive } = JSON.parse(
+          readFileSync(
+            'docs/01-六阶段方案/依据/VideoHub-TikHub-App-Web-94871878180-20261224.json',
+            'utf8',
+          ),
+        );
+        await openPreview(ws, 'https://www.douyin.com/user/MatrixArchive20');
+        await expect(ws.getByText('确认账号后添加到本机。')).toBeVisible();
+        await click(ws, '添加采集');
+        await expect(ws.getByText('已添加到我的博主', { exact: true })).toBeVisible();
+        await link(ws, '我的博主');
+        const archiveRow = ws.getByRole('row').filter({ hasText: '归档样例 · App 首屏' });
+        await archiveRow.getByRole('button', { name: /^作品目录 / }).click();
+        await ws.getByRole('button', { name: /^读取首屏 / }).click();
+        const table = ws.getByRole('table', { name: '已确认的作品' });
+        await expect(table.getByRole('row')).toHaveCount(21);
+        await expect(ws.getByRole('button', { name: /^继续采集 / })).toBeEnabled();
+        for (const item of archive.rows) {
+          const cells = table.getByRole('row').filter({ hasText: item.id }).getByRole('cell');
+          await expect(cells.nth(0).locator('strong')).toHaveText(item.title);
+          await expect(cells.nth(0).locator('p')).toHaveText(item.id);
+          await expect(cells.nth(1)).toHaveText(String(item.episode ?? '未知'));
+          await expect(cells.nth(2).locator('time')).toHaveAttribute(
+            'datetime',
+            new Date(item.created * 1000).toISOString(),
+          );
+          await expect(cells.nth(4)).toHaveText(item.mix_id ?? '未知');
+        }
+        console.log('PASS invalid links and 20 archived App rows, incomplete first page');
         await page.setViewportSize({ width: 390, height: 844 });
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await expect(page.getByRole('navigation').getByRole('group')).toHaveCount(1);

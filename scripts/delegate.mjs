@@ -22,18 +22,23 @@ const pnpm = (...args) => ({
   args,
   env: serverEnv,
 });
-const installServer = [
-  { cwd: tools, cmd: npmCommand, args: ['ci', '--ignore-scripts', '--no-audit', '--no-fund'] },
-  pnpm('install', '--frozen-lockfile', '--ignore-scripts'),
-  pnpm('rebuild', 'bcrypt'),
-  // Generate from the locked CLI, without dlx, db push, or project postinstall hooks.
-  pnpm(
+// A workstation shortcut may be reopening a checkout with an older generated client.
+const generateClient = {
+  ...pnpm(
     'exec',
     'prisma',
     'generate',
     '--schema',
     'libraries/nestjs-libraries/src/database/prisma/schema.prisma',
   ),
+  env: { ...serverEnv, PRISMA_GENERATE_SKIP_AUTOINSTALL: 'true' },
+};
+const installServer = [
+  { cwd: tools, cmd: npmCommand, args: ['ci', '--ignore-scripts', '--no-audit', '--no-fund'] },
+  pnpm('install', '--frozen-lockfile', '--ignore-scripts'),
+  pnpm('rebuild', 'bcrypt'),
+  // Generate from the locked CLI, without dlx, db push, or project postinstall hooks.
+  generateClient,
 ];
 const buildServer = pnpm('run', 'build');
 const checkFormat = pnpm(
@@ -93,6 +98,13 @@ const checkData = [
   pnpm('exec', 'node', '--test', '../scripts/data-standards.test.mjs'),
 ];
 
+const prepareCollection = [
+  checkContracts,
+  generateClient,
+  pnpm('--filter', './apps/backend', 'run', 'build'),
+  cargo('build', '--locked', '-p', 'videohub-matrix-daemon'),
+];
+
 const tasks = {
   'dev:admin': [
     {
@@ -111,16 +123,21 @@ const tasks = {
     },
   ],
   'dev:recovery': [
-    checkContracts,
-    pnpm('--filter', './apps/backend', 'run', 'build'),
-    cargo('build', '--locked', '-p', 'videohub-matrix-daemon'),
+    ...prepareCollection,
     { cwd: '.', cmd: process.execPath, args: ['scripts/quality/recovery-dev.mjs'] },
   ],
   'test:collection': [
-    checkContracts,
-    pnpm('--filter', './apps/backend', 'run', 'build'),
-    cargo('build', '--locked', '-p', 'videohub-matrix-daemon'),
+    ...prepareCollection,
     { cwd: '.', cmd: process.execPath, args: ['scripts/quality/collection-a4.mjs'] },
+  ],
+  'test:recovery-matrix': [
+    ...prepareCollection,
+    { cwd: '.', cmd: process.execPath, args: ['scripts/quality/recovery-matrix.test.mjs'] },
+    {
+      cwd: '.',
+      cmd: process.execPath,
+      args: ['--test', 'scripts/quality/recovery-catalog.test.mjs'],
+    },
   ],
   'install:all': [{ cwd: 'desktop', cmd: npmCommand, args: ['ci'] }, ...installServer],
   'install:server': installServer,

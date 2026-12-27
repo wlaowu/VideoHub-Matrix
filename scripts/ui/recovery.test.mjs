@@ -55,6 +55,11 @@ await runLab(5399, async (origin) => {
     await expect(page.getByRole('button', { name: '新建采集' })).toBeDisabled();
     await count(7);
     await expect(page.getByText('等待核账', { exact: true })).toHaveCount(3);
+    // The packet counter advances on send. The status cell can still be an
+    // em dash until the final resumed request has a locally confirmed ACK.
+    const resumed = page.getByRole('row').filter({ hasText: 'DEV-007' });
+    await expect(resumed.getByRole('cell').nth(1)).toHaveText('200');
+    await expect(resumed).toContainText('回执确认');
     await checkFonts(page);
     const go = await checkNavigation(page, expect, '总工作台');
     const fullWidth = async () => {

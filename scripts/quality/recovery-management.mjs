@@ -26,16 +26,24 @@ export function management({ db, id, billing, devices }, stations, note) {
   const stationName = (key) => stations.find((s) => s.actor.workstationId === key)?.name;
   async function creators(jobs) {
     const where = { organizationId: id };
-    const [known, owners, hits] = await db.$transaction([
-      db.matrixSourceCreator.findMany({ where, orderBy: { lastSeen: 'desc' } }),
-      db.matrixAssignment.findMany({ where: { ...where, releasedAt: null } }),
-      db.matrixCreatorSource.findMany({ where, select: { creatorUid: true, source: true } }),
-    ]);
+    // A transfer and a confirmed page must not be combined from different snapshots.
+    const [known, owners, hits, views] = await db.$transaction(
+      (tx) =>
+        Promise.all([
+          tx.matrixSourceCreator.findMany({ where, orderBy: { lastSeen: 'desc' } }),
+          tx.matrixAssignment.findMany({ where: { ...where, releasedAt: null } }),
+          tx.matrixCreatorSource.findMany({ where, select: { creatorUid: true, source: true } }),
+          domain('collection').catalogSnapshot(tx, id),
+        ]),
+      { isolationLevel: 'RepeatableRead' },
+    );
+    const catalogs = new Map(views.map(({ uid, catalog }) => [uid, catalog]));
     const byUid = new Map(owners.map((r) => [r.creatorUid, r]));
     return known.map(({ creatorUid: uid, lastSeen }) => {
       const row = byUid.get(uid);
       return {
         uid,
+        ...(catalogs.has(uid) ? { catalog: catalogs.get(uid) } : {}),
         owner: row ? stationName(row.workstationId) : null,
         assignmentId: row?.assignmentId ?? null,
         sources: [...new Set(hits.filter((h) => h.creatorUid === uid).map((h) => h.source))],
@@ -50,6 +58,7 @@ export function management({ db, id, billing, devices }, stations, note) {
       db.matrixSourceAttempt.findMany({
         where: { organizationId: id, accountId: id },
         orderBy: { createdAt: 'desc' },
+        include: { request: { select: { order: { select: { endpoint: true } } } } },
       }),
     ]);
     const day = domain('recovery').recoveryDay(new Date());
@@ -73,6 +82,7 @@ export function management({ db, id, billing, devices }, stations, note) {
       orders: rows.map((r) => ({
         station: stationName(r.workstationId),
         requestId: r.requestId,
+        endpoint: r.request.order.endpoint,
         orderId: r.orderId,
         executionId: r.executionId,
         reserved: String(r.reserved),
@@ -93,6 +103,7 @@ export function management({ db, id, billing, devices }, stations, note) {
         requireInput(target.disabled === (action === 'enable'), 409);
         await devices[action](id, target.actor.workstationId);
         target.disabled = action === 'disable';
+        target.preview = null;
         target.beat = 0;
         if (target.disabled) await target.stop();
         else {

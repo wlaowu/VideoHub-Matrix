@@ -3,13 +3,14 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { assigned, claim, discover, sample, respond } from './collection-lab.mjs';
 import { management, requireInput, shape, validUid } from './recovery-management.mjs';
+import { catalogOperations, catalogEndpoint, mockCatalog } from './recovery-catalog.mjs';
 import { domain } from '../../server/scripts/matrix-collection.fixture.mjs';
 
 function localJobs(s) {
   return s
     .read(
       `SELECT j.id, j.page IS NOT NULL AS done, e.fault, e.reported, e.sent, e.id AS execution,
-    json_extract(j.intent,'$.params.creatorUid') AS uid,
+    json_extract(j.intent,'$.endpoint') AS endpoint, json_extract(j.intent,'$.params.creatorUid') AS uid,
     json_extract(j.position,'$.cursor') AS cursor, json_extract(j.intent,'$.params.query') AS query
     FROM jobs j LEFT JOIN executions e ON e.job=j.id AND e.attempt=(
       SELECT MAX(x.attempt) FROM executions x WHERE x.job=j.id)
@@ -61,7 +62,7 @@ export async function workspace(context, profile) {
       offline: false,
       beat: 0,
       holds: [],
-      fault: 0,
+      fault: null,
     });
     if (existing) s.actor.workstationId = existing.id;
     s.settings = prefs.settings[name] ??= { autoCollect: false };
@@ -80,21 +81,24 @@ export async function workspace(context, profile) {
         if (s.holds.length && !next.length) s.note('限制解除，重新核验排队任务');
         s.holds = next;
       }
+      if (h.status === 409 && h.value?.code === 'CATALOG_NO_PROGRESS')
+        s.note('整页作品重复，已停止该博主的分页，目录未读完');
+      if (h.status === 409 && h.value?.code === 'IDENTITY_CONFLICT')
+        s.note('博主或作品归属冲突，相关原单等待核对');
       if (h.value?.decision === 'GRANTED') s.note('服务端批准原单');
       if (h.value?.result === 'ACK')
         s.note(h.value.billing === 'REVIEW' ? '旧单留证，等待核账' : '服务端确认回执');
     };
     s.serve = (packet, res) => {
-      const status = s.fault || 200;
-      s.fault = 0;
+      const inject = s.fault && s.fault.query === packet.params.query;
+      const status = inject ? s.fault.status : 200;
+      if (inject) s.fault = null;
       s.note('模拟采集接口返回 ' + status);
       if (status === 429) res.setHeader('retry-after', '10');
       if (status === 403 || status === 429) res.setHeader('x-ratelimit-scope', 'endpoint');
       respond(res, status, {
         providerRequestId: 'local-' + packet.executionId,
-        items: page(packet),
-        hasMore: false,
-        nextPosition: null,
+        ...(mockCatalog(packet) ?? { items: page(packet), hasMore: false, nextPosition: null }),
       });
     };
     s.restart = async (requests = [], owner) => {
@@ -143,6 +147,21 @@ export async function workspace(context, profile) {
         })
       ).map((r) => r.executionId),
     );
+    const current =
+      !admin &&
+      healthy(s) &&
+      s.preview &&
+      list.find(
+        (row) => row.uid === s.preview.uid && row.catalog?.secUserId === s.preview.secUserId,
+      );
+    const preview = current
+      ? {
+          uid: current.uid,
+          secUserId: current.catalog.secUserId,
+          displayName: current.catalog.displayName,
+          blocked: current.catalog.blocked,
+        }
+      : null;
     const stationViews = stations.map((w) => ({
       name: w.name,
       disabled: w.disabled,
@@ -163,24 +182,28 @@ export async function workspace(context, profile) {
       events: prefs.events.filter((e) => admin || !e.station || e.station === name),
       jobs: jobs
         .filter((j) => admin || j.station === name)
-        .map(({ query, execution, ...row }) => ({ ...row, settled: settled.has(execution) })),
+        .map(({ query, execution, ...row }) => ({
+          ...row,
+          cursor: row.endpoint === catalogEndpoint ? null : row.cursor,
+          settled: settled.has(execution),
+        })),
       creators: list.map((row) =>
         !admin && row.owner !== name ? { ...row, assignmentId: null } : row,
       ),
-      ...(admin ? await control.finance() : {}),
+      ...(admin ? await control.finance() : { preview }),
     };
   }
   const nextId = () => 'DEV-' + String(++serial).padStart(3, '0');
-  async function enqueue(s, requests, fault = 0, owner) {
-    const pending = localJobs(s).some((j) => !j.done && !j.reported);
+  const catalogs = catalogOperations(context, nextId, enqueue);
+  async function enqueue(s, requests, fault = 0, owner, target = requests[0].requestId) {
     const endpoint = requests[0].endpoint;
     const { holds } = await currentHolds();
     requireInput(
-      healthy(s) && !pending && !holds.some((h) => h.scope === 'account' || h.scope === endpoint),
+      healthy(s) && !holds.some((h) => h.scope === 'account' || h.scope === endpoint),
       409,
     );
-    s.fault = fault;
-    const first = requests[0].requestId;
+    s.fault = fault ? { status: fault, query: requests[0].params.query } : null;
+    const first = target;
     s.note('载入样例 ' + requests.map((r) => r.requestId).join('、'));
     try {
       await s.restart(requests, owner);
@@ -190,14 +213,17 @@ export async function workspace(context, profile) {
           s.read('SELECT reported FROM executions WHERE job=?', first)[0]?.reported ||
           s.trace.some(
             (h) =>
-              h.route === 'collection/authorize' &&
-              (h.status >= 400 || ['WAIT', 'HOLD'].includes(h.value?.decision)),
+              requests.some((req) => req.requestId === h.body?.requestId) &&
+              ((h.route === 'collection/authorize' &&
+                (h.status >= 400 ||
+                  ['WAIT', 'HOLD', 'REVIEW', 'PAUSED'].includes(h.value?.decision))) ||
+                (h.route === 'collection/receipts' && h.status >= 400)),
           ),
         'receipt',
       );
       return s.job(first)?.page ? '已确认采集回执' : '已记录原单，请查看任务状态';
     } finally {
-      s.fault = 0;
+      s.fault = null;
     }
   }
   async function collectCreator(s, uid, assignmentId) {
@@ -205,6 +231,8 @@ export async function workspace(context, profile) {
     requireInput(typeof assignmentId === 'string' && assignmentId.length > 0);
     const sync = await call(s.actor, 'workstations/sync', { version: 1, assignmentId }, 0);
     requireInput(sync.status === 200 && sync.value.assignment?.creatorUid === uid, 409);
+    const message = await catalogs.collect(s, uid, assignmentId, { ...claim, creatorUid: uid });
+    if (message !== undefined) return message;
     if (localJobs(s).some((j) => j.uid === uid)) return '此博主已有采集记录，未重复请求';
     return enqueue(
       s,
@@ -247,6 +275,7 @@ export async function workspace(context, profile) {
           'settings',
           'claim',
           'collectCreator',
+          'previewCreator',
           'search',
           'collect',
           'restart',
@@ -259,6 +288,7 @@ export async function workspace(context, profile) {
         403,
       );
       requireInput(!s.disabled, 409);
+      s.preview = null;
       if (action === 'connect' || action === 'disconnect') {
         shape(body, []);
         s.offline = action === 'disconnect';
@@ -271,15 +301,24 @@ export async function workspace(context, profile) {
         return s.note('本机采集设置已保存');
       }
       requireInput(healthy(s), 409);
+      if (action === 'previewCreator') {
+        shape(body, ['secUserId']);
+        return await catalogs.preview(s, body.secUserId);
+      }
       if (action === 'claim') {
         shape(body, ['uid']);
         validUid(body.uid);
-        const key = { ...claim, creatorUid: body.uid };
+        const { batchId } = await db.matrixSourcePolicy.findUniqueOrThrow({
+          where: { organizationId: id },
+          select: { batchId: true },
+        });
+        const key = { ...claim, batchId, creatorUid: body.uid };
         const previous = await call(s.actor, 'creators/lookup', {
           version: 1,
           creators: [{ platform: key.platform, creatorUid: body.uid }],
         });
-        const result = await call(s.actor, 'creators/claim', key);
+        const { status, value: result } = await call(s.actor, 'creators/claim', key, 0);
+        requireInput(status === 200, status);
         if (result.result === 'OWNED_ELSEWHERE') {
           const owner = stations.find((w) => w.actor.workstationId === result.workstationId);
           return s.note('博主已归属 ' + owner.name + '，未重复采集');

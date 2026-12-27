@@ -740,6 +740,95 @@
           "mixId": "0009021"
         }
       ]
+    },
+    "checks": {
+      "moved": {
+        "version": 1,
+        "requestId": "moved-next",
+        "scope": "assigned",
+        "assignmentId": "assignment-8",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.catalog.page",
+        "params": {
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789",
+          "secUserId": "MS4wLjABAAAA_MatrixDemo01"
+        },
+        "position": {
+          "cursor": "00020"
+        }
+      },
+      "changed": {
+        "workId": "90123456789012345678",
+        "title": "街角茶社 补录第 12 集",
+        "episode": 12,
+        "publishedAt": "2026-12-19T08:00:00.000Z",
+        "durationMs": 25110,
+        "mixId": null
+      },
+      "stalled": {
+        "items": [
+          {
+            "workId": "90123456789012345678",
+            "title": "街角茶社 幕后",
+            "episode": null,
+            "publishedAt": "2026-12-19T08:00:00.000Z",
+            "durationMs": 25110,
+            "mixId": null
+          },
+          {
+            "workId": "00123456789012345678",
+            "title": "街角茶社 第 3 集",
+            "episode": 3,
+            "publishedAt": "2026-12-20T08:00:00.000Z",
+            "durationMs": 89001,
+            "mixId": "0009021"
+          }
+        ],
+        "hasMore": true,
+        "nextPosition": {
+          "cursor": "00040"
+        }
+      },
+      "newBatch": {
+        "version": 1,
+        "requestId": "profile-batch-2",
+        "scope": "discovery",
+        "batchId": "batch-2",
+        "policyVersion": "p1",
+        "endpoint": "mock.creator.profile",
+        "params": {
+          "platform": "douyin",
+          "secUserId": "MS4wLjABAAAA_MatrixDemo01"
+        },
+        "position": {
+          "cursor": "0"
+        }
+      },
+      "invalid": [
+        {
+          "durationMs": 2147483648
+        },
+        {
+          "episode": 2147483648
+        },
+        {
+          "title": "题目\u0000尾部"
+        },
+        {
+          "title": "   "
+        },
+        {
+          "title": "\u0085"
+        },
+        {
+          "title": "\ufeff"
+        },
+        {
+          "title": "\u0085\ufeff"
+        }
+      ]
     }
   }
 }
