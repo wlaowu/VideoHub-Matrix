@@ -1092,7 +1092,7 @@ summary small {
 {"id": "X06", "name": "部署与运维", "role": "Linux、Docker Compose、Nginx、监控告警、日志与异机备份", "now": "首版建议拓扑，尚无生产容量与恢复证据", "lists": ["00-01", "00-02", "00-03", "06-03"], "mode": "自主实现", "reuse": "参考上游容器拓扑，禁止将上游 latest 或通用 PM2 操作视为 Matrix 构建", "writer": "运维负责配置、监控、备份与恢复演练。数据库结构变更走独立审批，不由进程启动触发", "source": "部署", "url": "../05-技术架构/部署拓扑与网络.md"}
 ],
 "batches": [
-{"id": "1", "name": "现有架构强化", "status": "进行中", "need": "复用现有采集和双站隔离环境", "goal": "通过完整应用身份、同步、限流、并发与恢复验证"},
+{"id": "1", "name": "现有架构强化", "status": "进行中", "need": "复用现有采集和双站隔离环境", "goal": "通过完整应用身份、同步、限流、并发与恢复验证。八项完成后，按实测流程补齐局部图示"},
 {"id": "2", "name": "云端与桌面业务", "status": "未启动", "need": "第一批关键边界明确，先用固定输入并行", "goal": "一部剧从分集到同版入库，重启可恢复、回执唯一"},
 {"id": "3", "name": "频道运营与发布", "status": "未启动", "need": "片库、许可与原单可查，可先用预制素材", "goal": "按同一发布单完成排期、上传、撤销、公开核验与清理演练"},
 {"id": "4", "name": "生产与容量验证", "status": "未启动", "need": "前三批隔离验证通过，试点操作另获授权", "goal": "取得实测容量、故障恢复与分步试点证据后再决定扩容"}
@@ -1247,6 +1247,7 @@ summary small {
 {"id": "T113", "status": "待执行", "name": "站内通知失败独立恢复", "priority": "高", "stages": ["06"], "area": "6 · 站内通知", "ref": "Trigger.dev\nPostiz", "action": "模拟原单已保存处理失败且已补选，首次写通知失败。重启后重复补写。启用模拟邮件服务并检查即时、摘要和其他外发记录。", "expected": "仅补一条站内提醒，微信、飞书、邮件和其他外发均为零。发布状态、续传次数、补选单数和成片清理时间不因通知失败或重放改变。", "list": "06-03"}
 ],
 "tasks": [
+{"id": "PM-20261228-003", "name": "第一批收尾图示 · 现有方案图入口", "status": "入口已整理。待 1.01–1.08 全部完成后由总控补图并复验"},
 {"id": "PM-20261228-002", "name": "1.01 Postiz 复用审计与 1.02 写入规范", "status": "隔离拒绝与两条事务回滚通过。两处跨模块直写待整改，未派工"},
 {"id": "PM-20261228-001", "name": "混合架构与进度总览 · 模块与强化对照", "status": "已归档图 05，汇总清单、验收与四批强化。无新增业务派工"},
 {"id": "PM-20261227-008", "name": "指定博主导入与作品目录采集 · 复验", "status": "03 · 方式二 · 已集成，实单待验"},
@@ -1349,7 +1350,8 @@ const pages = {
   map: '架构图',
 };
 const groups = { M: '服务端核心', D: '桌面工作站', W: 'Web 管理台', X: '基础设施与执行器' };
-const graph = '../05-技术架构/图/已确认方案/05-混合架构与执行边界';
+const diagramDir = '../05-技术架构/图/已确认方案/';
+const graph = diagramDir + '05-混合架构与执行边界';
 const excel = '../01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx';
 const esc = (v) =>
   String(v)
@@ -1625,8 +1627,19 @@ function section(name, count = '') {
   return '<h2 class="section">' + esc(name) + '<small>' + esc(count) + '</small></h2>';
 }
 function workSection(b, rows) {
+  const references =
+    b.id === '1'
+      ? links(
+          link('map', '混合架构'),
+          href(diagramDir + '04-工作站协同恢复.svg', '工作站恢复'),
+          href(diagramDir + '02-博主发现与共享归属.svg', '博主归属'),
+          href(diagramDir + '01-TikHub授权与直连.svg', '采集授权'),
+          href(diagramDir + '03-TikHub超时恢复.svg', '超时补发'),
+          href('02-混合架构与进度总览.md#第一批收尾图示', '收尾图示计划'),
+        )
+      : '';
   return (
-    context('第 ' + b.id + ' 批　' + b.name + '　' + b.status, b.need + '。' + b.goal + '。') +
+    context('第 ' + b.id + ' 批　' + b.name + '　' + b.status, b.need + '。' + b.goal + '。', references) +
     rows.map((x) => workRow(x, false)).join('')
   );
 }
@@ -1798,7 +1811,7 @@ function collection(page, key, filter) {
         .filter((b) => !isBatch || b.id === key)
         .map(
           (b) =>
-            '<div class="section">' +
+            (b.id === '1' ? '<div class="section" id="work/1">' : '<div class="section">') +
             workSection(
               b,
               work.filter((w) => w.id.startsWith(b.id + '.')),
