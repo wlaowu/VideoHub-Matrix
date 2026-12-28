@@ -1,5 +1,7 @@
 0[5-9]-*/**/*.md text eol=lf
-05-技术架构/图/讲解.json text eol=lf
+00-项目管理中心/** text eol=lf
+10-讨论与决策/**/*.md text eol=lf
+05-技术架构/07-架构图/讲解.json text eol=lf
 08-测试与验收/evidence/catalog.json text eol=lf
 
 # Keep the local verification manifest valid with Windows checkouts.

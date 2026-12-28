@@ -6,16 +6,16 @@
 
 **尚未贯通**　桌面账号协议、真实素材交付、频道授权、排期写入与云端长视频发布仍待接入或验证。进度以[项目交接](docs/项目交接.md)和[任务台账](docs/07-开发任务/tasks.md)为准。
 
-[文档导航](docs/README.md) · [离线首页](docs/index.html) · [20 页架构演示](docs/03-架构演示/index.html) · [37 页技术图册](docs/05-技术架构/index.html) · [六阶段统一方案](docs/01-六阶段方案/VideoHub-六阶段统一方案.md) · [验收对照表](docs/01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx)
+[项目管理中心](docs/00-项目管理中心/index.html) · [文档导航](docs/README.md) · [离线首页](docs/index.html) · [20 页架构演示](docs/03-架构演示/index.html) · [38 页技术图册](docs/05-技术架构/index.html) · [六阶段统一方案](docs/01-六阶段方案/VideoHub-六阶段统一方案.md) · [验收对照表](docs/01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx)
 
 ## 项目目录
 
-从仓根打开项目，先读[协作规则](AGENTS.md)、[双端开发规范](docs/06-开发规范/README.md)和[目录与模块边界](docs/05-技术架构/项目目录与模块边界.md)。仓根脚本把安装、构建和测试委派给各端。工作站与服务端独立打包，各自保留锁文件。
+从仓根打开项目，先读[协作规则](AGENTS.md)、[双端开发规范](docs/06-开发规范/README.md)和[目录与模块边界](docs/05-技术架构/01-总体架构/项目目录与模块边界.md)。仓根脚本把安装、构建和测试委派给各端。工作站与服务端独立打包，各自保留锁文件。
 
 | 位置                                                                | 负责内容                                                             |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | [desktop/](desktop/README.md)                                       | Windows、Rust、Tauri、React 工作站。浏览器预览和原生运行使用不同入口 |
-| [server/](docs/05-技术架构/postiz.md)                               | 自托管 Postiz 二次开发。Next.js 管理台、NestJS API、Temporal 编排    |
+| [server/](docs/05-技术架构/03-服务端架构/postiz.md)                               | 自托管 Postiz 二次开发。Next.js 管理台、NestJS API、Temporal 编排    |
 | [docs/](docs/README.md#日常维护)                                    | 统一维护原稿、开发规范与验收。Windows 快捷方式访问同一目录           |
 | [scripts/](scripts/)                                                | npm 命令委派、跨端检查、组件验证和文档导出                           |
 | [.github/](.github/workflows/) 与 [.vscode/](.vscode/settings.json) | GitHub Actions 工作流与共享工作区设置。本机配置、缓存与验收证据默认隐藏           |

@@ -20,7 +20,7 @@ function readNotes(folder) {
 }
 
 function topicNames(notes) {
-  const topics = readNotes(path.join(atlas, '图'));
+  const topics = readNotes(path.join(atlas, '07-架构图'));
   const names = new Map(topics.map(({ id, title }) => [id, title]));
   for (const { id, topics } of notes) {
     if (!Array.isArray(topics) || !topics.length) throw Error('缺少关联技术图 ' + id);
@@ -32,7 +32,7 @@ function topicNames(notes) {
 
 export async function exportDeck({ brief = false } = {}) {
   const dir = brief ? path.join(docs, '03-架构演示') : atlas;
-  const folder = path.join(dir, brief ? '源图' : '图');
+  const folder = path.join(dir, brief ? '源图' : '07-架构图');
   const source = path.join(folder, 'VideoHub-Matrix-3.0.drawio');
   const notes = readNotes(folder);
   if (brief && notes.length !== 20) throw Error('架构演示需要 20 页');
@@ -147,8 +147,11 @@ export async function exportDeck({ brief = false } = {}) {
       outline: true,
     });
     if (errors.length) throw Error(errors.join('\n'));
-    for (const name of ['index.html', pdf])
-      fs.copyFileSync(path.join(temp, name), path.join(dir, name));
+    fs.copyFileSync(html, path.join(dir, 'index.html'));
+    fs.copyFileSync(
+      path.join(temp, pdf),
+      path.join(brief ? dir : path.join(dir, '08-技术演示'), pdf),
+    );
     console.log('已导出 HTML 和 PDF，共 %d 页、%d 个可查看节点、%d 处图中文字。', ...stats);
   } finally {
     await browser?.close();

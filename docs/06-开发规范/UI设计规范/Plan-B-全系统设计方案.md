@@ -13,7 +13,7 @@
 | 桌面产品代码 | 开发模式的 [#workstation 模拟任务](../../../desktop/apps/web/src/features/workstation/Workstation.tsx)可验证四种任务状态、分集进度、重连、筛选、详情和主题。默认构建仅保留启动页。         |
 | 离线设计样例 | 图鉴可切换六个阶段和灰度。双端样例可对照回执、双时区、改期待核对及未生效。数据均为示例。                                                                                                   |
 | 组件展示中心 | 仓根运行 `npm run ui:gallery`，可对照两端的真实分页、表单和任务状态，切换管理台翡翠曜石与 Postiz 外观，并按用途搜索[公共目录](../../../scripts/ui/catalog.json)。                          |
-| Web 产品代码 | [只读发布日历](../../../server/apps/frontend/src/components/matrix/calendar.tsx)内容区采用翡翠曜石，外围沿用 [Postiz](../../05-技术架构/postiz.md)。频道权限、付费、入库与发布按阶段另验。 |
+| Web 产品代码 | [只读发布日历](../../../server/apps/frontend/src/components/matrix/calendar.tsx)内容区采用翡翠曜石，外围沿用 [Postiz](../../05-技术架构/03-服务端架构/postiz.md)。频道权限、付费、入库与发布按阶段另验。 |
 
 ## 1. 从一次值班开始设计
 

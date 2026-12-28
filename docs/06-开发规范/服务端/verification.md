@@ -1,6 +1,6 @@
 # 服务端验证
 
-先核对[服务端规则](../../../server/AGENTS.md)和 [Postiz 接入版本](../../05-技术架构/postiz.md)。在 Linux x64 仓根运行命令，使用项目固定的 Node 和 pnpm。
+先核对[服务端规则](../../../server/AGENTS.md)和 [Postiz 接入版本](../../05-技术架构/03-服务端架构/postiz.md)。在 Linux x64 仓根运行命令，使用项目固定的 Node 和 pnpm。
 
 管理台按[组件开发规范](../UI设计规范/组件开发规范.md)复用控件。`npm run test:server` 含 Web 组件与存量检查。双端依赖齐备时，另运行 `npm run test:ui` 验证主题、键盘与响应式布局。
 

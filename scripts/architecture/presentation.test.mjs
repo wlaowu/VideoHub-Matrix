@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('../../server/node_modules/p
 const docs = new URL('../../docs/', import.meta.url);
 const deck = new URL('03-架构演示/index.html', docs);
 const notes = JSON.parse(readFileSync(new URL('源图/讲解.json', deck), 'utf8'));
-const maps = JSON.parse(readFileSync(new URL('05-技术架构/图/讲解.json', docs), 'utf8'));
+const maps = JSON.parse(readFileSync(new URL('05-技术架构/07-架构图/讲解.json', docs), 'utf8'));
 
 test('03 断网放映、讲解、缩放与 05 跨文档链接', async (t) => {
   const browser = await chromium.launch({

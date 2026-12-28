@@ -23,6 +23,56 @@ let checked = 0;
 let verified = 0;
 let unavailable = 0;
 const failures = [];
+const navigation = new Map();
+
+// Some offline pages route by record id instead of an element id. Validate the
+// actual snapshot, so a syntactically valid but absent DEC or T still fails.
+function pageAnchors(file) {
+  if (navigation.has(file)) return navigation.get(file);
+  const html = fs.readFileSync(file, 'utf8');
+  const ids = new Set([...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]));
+  const route = path.relative(root, file).split(path.sep).join('/');
+  if (['docs/00-项目管理中心/index.html', 'docs/07-开发任务/index.html'].includes(route)) {
+    const snapshot = JSON.parse(
+      html.match(/<script id="snapshot" type="application\/json">([\s\S]+?)<\/script>/)[1],
+    );
+    if (route.startsWith('docs/00-')) {
+      for (const id of [
+        'home',
+        'decisions',
+        'journal',
+        'diagrams',
+        'acceptance',
+        'library',
+        'library/evidence',
+      ])
+        ids.add(id);
+      for (const topic of snapshot.decisions) {
+        ids.add('decision/' + topic.id);
+        for (const event of topic.events) ids.add('journal/' + event.day);
+      }
+    } else {
+      for (const id of ['home', 'map', 'lists/checked', 'lists/open', 'work/goals']) ids.add(id);
+      for (const key of ['lists', 'modules', 'work', 'cases', 'tasks']) {
+        ids.add(key);
+        for (const row of snapshot[key]) ids.add(key + '/' + row.id);
+      }
+      for (const phase of snapshot.phases)
+        for (const key of ['lists', 'modules', 'cases']) ids.add(key + '/' + phase.id);
+      for (const batch of snapshot.batches) ids.add('work/' + batch.id);
+    }
+  }
+  if (['docs/03-架构演示/index.html', 'docs/05-技术架构/index.html'].includes(route)) {
+    const brief = route.startsWith('docs/03-');
+    const source = path.join(path.dirname(file), brief ? '源图' : '07-架构图', '讲解.json');
+    assertDirectPathWithinBoundary(root, source);
+    JSON.parse(fs.readFileSync(source, 'utf8')).forEach(({ id }, i) =>
+      ids.add(brief ? 'p' + String(i + 1).padStart(2, '0') : 'map-' + id),
+    );
+  }
+  navigation.set(file, ids);
+  return ids;
+}
 
 for (const item of pendingCustodian) {
   if (
@@ -73,9 +123,13 @@ function checkSource(file) {
   const content = fs.readFileSync(file, 'utf8');
   if (/\?{3,}|\uFFFD/.test(content)) failures.push(`${name}: possible encoding damage`);
   const html = file.endsWith('.html');
-  const links = html ? /\bhref\s*=\s*["']([^"']+)["']/gi : /\]\(([^)\n]+)\)/g;
-  for (const match of content.matchAll(links)) {
-    const href = match[1].replace(/^<|>$/g, '');
+  const links = html
+    ? /\b(?:href|src)\s*=\s*["']([^"']+)["']/gi
+    : /\]\(([^)\n]+)\)|<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi;
+  // Dynamic links in scripts are exercised by the offline browser tests.
+  const markup = html ? content.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '') : content;
+  for (const match of markup.matchAll(links)) {
+    const href = (match[1] ?? match[2]).replace(/^<|>$/g, '');
     if (/^[a-z][a-z\d+.-]*:/i.test(href)) continue;
     const [url, anchor] = href.split('#');
     const link = url.split('?')[0];
@@ -85,12 +139,9 @@ function checkSource(file) {
       const result = checkDocumentLink(root, file, link || path.basename(file), catalog);
       if (result === 'external-unavailable') unavailable++;
       if (result === 'external-verified') verified++;
-      if (html && anchor && (!link || link.endsWith('.html'))) {
-        const page = link
-          ? fs.readFileSync(path.resolve(path.dirname(file), decodeURIComponent(link)), 'utf8')
-          : content;
-        const ids = page.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi);
-        if (![...ids].some((id) => id[1] === decodeURIComponent(anchor)))
+      if (anchor && ((html && !link) || link.endsWith('.html'))) {
+        const target = link ? path.resolve(path.dirname(file), decodeURIComponent(link)) : file;
+        if (!pageAnchors(target).has(decodeURIComponent(anchor)))
           throw new Error('missing navigation anchor');
       }
     } catch (error) {
@@ -112,7 +163,18 @@ function walkMarkdown(directory) {
 }
 
 // Matrix owns the server collaboration guide. Leave the Postiz snapshot untouched.
-for (const file of ['AGENTS.md', 'README.md', 'server/AGENTS.md', 'docs/index.html']) {
+for (const file of [
+  'AGENTS.md',
+  'README.md',
+  'server/AGENTS.md',
+  'docs/index.html',
+  'docs/00-项目管理中心/index.html',
+  'docs/03-架构演示/index.html',
+  'docs/05-技术架构/index.html',
+  'docs/05-技术架构/技术手册.html',
+  'docs/05-技术架构/依赖索引.html',
+  'docs/07-开发任务/index.html',
+]) {
   checkSource(path.join(root, file));
 }
 walkMarkdown(path.join(root, 'docs'));

@@ -1,4 +1,4 @@
-"""Refresh only the embedded snapshot of the offline architecture dashboard."""
+"""Refresh the two linked offline views and the Markdown decision index."""
 import argparse
 import json
 import os
@@ -6,6 +6,9 @@ import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
+
+from decisions import board_links, decision_index, local_url, read_topics
+from portal import portal_data
 
 ROOT = Path(__file__).resolve().parents[2] / "docs"
 TASKS = ROOT / "07-开发任务"
@@ -81,7 +84,7 @@ def snapshot():
     phases = table(text, "## 六阶段", "id name status now next")
     lists = table(text, "## 清单进度", "id name status now next source")
     modules = table(text, "## 模块与功能", "id name role now lists")
-    folder = ROOT / "05-技术架构"
+    folder = ROOT / "05-技术架构/01-总体架构"
     boundaries = (folder / "项目目录与模块边界.md").read_text(encoding="utf-8")
     audited = table(boundaries, "## 模块复用与写入权", "id mode reuse writer source", folder)
     require(audited.keys() == modules.keys(), f"模块写入权映射不一致 {audited.keys() ^ modules.keys()}")
@@ -136,8 +139,14 @@ def snapshot():
     require(seen == lists.keys(), f"缺清单 {lists.keys() - seen}")
     require(all("list" in row for row in cases.values()), "存在未归属用例")
     ledger = (TASKS / "tasks.md").read_text(encoding="utf-8")
-    tasks = [dict(id=key, name=plain(title), status=plain(state))
-             for key, title, state in re.findall(r"^\| (PM-[\d-]+) *\|([^|]+)\|([^|]+)\|", ledger, re.M)]
+    tasks = []
+    for key, title, state in re.findall(r"^\| (PM-[\d-]+) *\|([^|]+)\|([^|]+)\|", ledger, re.M):
+        refs = []
+        for label, url in LINK.findall(title + " " + state):
+            if re.match(r"^https?://", url):
+                continue  # The offline view only opens local project references.
+            refs.append((label, local_url(TASKS / "tasks.md", url, ROOT, TASKS)))
+        tasks.append(dict(id=key, name=plain(title), status=plain(state), sources=refs))
     require(len({p["id"] for p in tasks}) == ledger.count("| PM-"), "台账编号重复或格式异常")
     registered = {task["id"] for task in tasks}
     for row in work.values():
@@ -168,25 +177,38 @@ def snapshot():
     return data
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-    data = snapshot()
+def embed(page, data):
     # One row per line keeps the generated diff local to the changed checklist or case.
     groups = []
     for key, rows in data.items():
         body = ",\n".join(json.dumps(row, ensure_ascii=False) for row in rows)
         groups.append(f'"{key}": [\n{body}\n]')
     payload = "{\n" + ",\n".join(groups).replace("<", r"\u003c") + "\n}"
-    before = PAGE.read_text(encoding="utf-8")
+    before = page.read_text(encoding="utf-8")
     after, count = re.subn(r'(<script id="snapshot" type="application/json">).*?(</script>)',
                            lambda m: m[1] + "\n" + payload + "\n" + m[2], before, flags=re.S)
     require(count == 1, "缺少唯一的离线数据区")
-    if args.check:
-        require(before == after, "离线数据已过期，请运行 python3 scripts/architecture/progress.py")
-    elif before != after:
-        PAGE.write_text(after, encoding="utf-8")
+    return after
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    data = snapshot()
+    items = read_topics(ROOT, data)
+    data["decisions"] = board_links(items)
+    home = ROOT / "00-项目管理中心/index.html"
+    index = ROOT / "10-讨论与决策/README.md"
+    directory, count = re.subn(r"(<!-- decision-index:start -->).*?(<!-- decision-index:end -->)",
+                               lambda m: m[1] + "\n" + decision_index(items) + "\n" + m[2],
+                               index.read_text(encoding="utf-8"), flags=re.S)
+    require(count == 1, "缺少唯一的决策目录生成区")
+    pages = {index: directory, PAGE: embed(PAGE, data), home: embed(home, portal_data(ROOT, data, items))}
+    for path, output in pages.items():
+        if path.read_text(encoding="utf-8") != output:
+            require(not args.check, f"{path.name} 数据已过期，请运行 npm run docs:build")
+            path.write_text(output, encoding="utf-8")
     steps = [tick for row in data["lists"] for tick, _ in row["steps"]]
     print(" · ".join(f"{k} {len(v)}" for k, v in data.items() if k != "meta"),
           f"· 勾选 {sum(steps)}/{len(steps)}")

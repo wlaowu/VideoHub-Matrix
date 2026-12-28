@@ -38,7 +38,7 @@
 ## 修改与导出
 
 1. 在 draw.io Desktop 中打开[多页源图](源图/VideoHub-Matrix-3.0.drawio)。保留 1920 × 1080 画布、页面 ID、四图层和未压缩 XML。文字、组件组、连接线均可编辑。节点自定义字段 `title`、`detail`、`phase`、`tone` 分别记录名称、说明、讲解步号和颜色。跨步骤的节点可填多个步号，如 `24`。
-2. 同步修改[逐页讲稿](源图/讲解.json)，保持页面、标题、导语和评审问题一致。每页四步，`topics` 指向 [05 图册](../05-技术架构/图/讲解.json)的图页 ID，`guide` 对应[技术手册](../05-技术架构/技术手册.html)的章节。演示与手册同名文件不互相覆盖。
+2. 同步修改[逐页讲稿](源图/讲解.json)，保持页面、标题、导语和评审问题一致。每页四步，`topics` 指向 [05 图册](../05-技术架构/07-架构图/讲解.json)的图页 ID，`guide` 对应[技术手册](../05-技术架构/技术手册.html)的章节。演示与手册同名文件不互相覆盖。
 3. 仓根执行下列命令。HTML 和 PDF 需要 draw.io Desktop、Chromium 及 server 工作区的 Playwright。可用 `DRAWIO_BIN` 和 `CHROMIUM` 指定程序。PowerPoint 需要 Python 3.11 以上、python-pptx 1.0.2 和 server 的 sharp。只有图标转为透明 PNG，图形、文字、分组与分段连线可继续编辑。新增图形须核对[导出器](../../scripts/architecture/slides.py)支持范围。
 
 ```sh

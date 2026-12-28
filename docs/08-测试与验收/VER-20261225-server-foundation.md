@@ -1,6 +1,6 @@
 # PM-20261225-020 · Server 骨架工程验收
 
-2026-12-25 至 26 日 · Linux x64 · [工作记录](../07-开发任务/worklog/WORK-20261225-server-foundation.md) · [技术说明](../05-技术架构/postiz.md)
+2026-12-25 至 26 日 · Linux x64 · [工作记录](../07-开发任务/worklog/WORK-20261225-server-foundation.md) · [技术说明](../05-技术架构/03-服务端架构/postiz.md)
 
 ## 实际执行结果
 

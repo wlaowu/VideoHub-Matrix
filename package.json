@@ -31,6 +31,8 @@
     "test:scenarios": "node scripts/delegate.mjs test:scenarios",
     "test:collection": "node scripts/delegate.mjs test:collection",
     "session:titles": "node scripts/session-titles.mjs",
+    "docs:build": "node scripts/architecture/build.mjs --guide-only && python3 -B scripts/architecture/progress.py",
+    "test:docs": "node scripts/architecture/build.mjs --check-guide && python3 -B scripts/architecture/progress.py --check && python3 -B scripts/architecture/decisions_test.py && node --test scripts/architecture/*.test.mjs",
     "check:docs": "node scripts/check-docs.mjs && node scripts/session-titles.mjs --check",
     "check:ui": "node scripts/ui/check.mjs",
     "ui:gallery": "node scripts/ui/gallery.mjs",

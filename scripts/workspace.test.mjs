@@ -175,7 +175,7 @@ test('root text uses LF without normalizing desktop, historical or contract byte
     'scripts/ui/catalog.json',
     'scripts/ui/gallery/Shared.jsx',
     'scripts/ui/gallery/gallery.css',
-    'docs/05-技术架构/图/讲解.json',
+    'docs/05-技术架构/07-架构图/讲解.json',
   ];
   const frozen = [
     'desktop/AGENTS.md',

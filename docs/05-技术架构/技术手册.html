@@ -338,18 +338,20 @@
     }
   </style>
   <aside>
-    <a href="../index.html" class="brand"><i>▶</i> VideoHub Matrix 3.0</a>
+    <a href="../00-项目管理中心/index.html" class="brand"><i>▶</i> VideoHub Matrix 3.0</a>
     <input type="search" aria-label="搜索技术手册" placeholder="搜索正文，例如 Redis" />
     <div id="results" aria-live="polite" hidden></div>
     <nav><small>架构与选型</small><a href="#overview"><b>01</b>技术全景</a><a href="#catalog"><b>02</b>组件与版本清单</a><a href="#deploy"><b>03</b>部署拓扑与网络</a><small>应用与模块</small><a href="#modules"><b>04</b>项目目录与模块边界</a><a href="#desktop"><b>05</b>Desktop 工作站</a><a href="#server"><b>06</b>服务端与 Web 管理台</a><small>数据与执行</small><a href="#data"><b>07</b>数据模型与跨端协议</a><a href="#media"><b>08</b>媒体生产与智能体</a><a href="#delivery"><b>09</b>入库排期与发布恢复</a><small>运维与验收</small><a href="#ops"><b>10</b>运维监控与灾难恢复</a><a href="#risks"><b>11</b>验证路径与风险</a></nav>
   </aside>
   <main>
     <header>
-      <button id="menu" aria-expanded="false">☰ 目录</button><a href="../index.html">文档首页</a
+      <button id="menu" aria-expanded="false">☰ 目录</button><a href="../00-项目管理中心/index.html">管理中心</a
       ><a href="依赖索引.html">依赖索引</a><a href="index.html">技术图册 →</a>
     </header>
     <article id="overview" data-label="技术全景"><div class="meta">技术手册　/　01　·　技术全景<a href="README.md">原稿 MD ↗</a></div><h1>VideoHub Matrix 3.0 技术架构全景</h1>
-<p><strong><a href="index.html">打开 38 页技术图册</a></strong> · <a href="VideoHub-Matrix-%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84.pptx">可编辑 PPTX</a> · <a href="VideoHub-Matrix-%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84.pdf">投屏 PDF</a> · <a href="%E5%9B%BE/VideoHub-Matrix-3.0.drawio">编辑 draw.io 源图</a> · <a href="%E6%8A%80%E6%9C%AF%E6%89%8B%E5%86%8C.html">全文技术手册</a> · <a href="../03-%E6%9E%B6%E6%9E%84%E6%BC%94%E7%A4%BA/index.html">20 页架构演示</a> · <a href="#catalog">组件与版本清单</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E5%85%AD%E9%98%B6%E6%AE%B5%E7%BB%9F%E4%B8%80%E6%96%B9%E6%A1%88.md">六阶段统一方案</a></p>
+<p><strong><a href="index.html">打开 38 页技术图册</a></strong> · <a href="08-%E6%8A%80%E6%9C%AF%E6%BC%94%E7%A4%BA/VideoHub-Matrix-%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84.pptx">可编辑 PPTX</a> · <a href="08-%E6%8A%80%E6%9C%AF%E6%BC%94%E7%A4%BA/VideoHub-Matrix-%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84.pdf">投屏 PDF</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/VideoHub-Matrix-3.0.drawio">编辑 draw.io 源图</a> · <a href="%E6%8A%80%E6%9C%AF%E6%89%8B%E5%86%8C.html">全文技术手册</a> · <a href="../03-%E6%9E%B6%E6%9E%84%E6%BC%94%E7%A4%BA/index.html">20 页架构演示</a> · <a href="#catalog">组件与版本清单</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E5%85%AD%E9%98%B6%E6%AE%B5%E7%BB%9F%E4%B8%80%E6%96%B9%E6%A1%88.md">六阶段统一方案</a></p>
+<p><a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html">项目管理中心</a> · <a href="../10-%E8%AE%A8%E8%AE%BA%E4%B8%8E%E5%86%B3%E7%AD%96/README.md">讨论与决策</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/index.html">开发看板</a></p>
+<p>技术原稿按职责分为 01 总体架构、02 桌面端、03 服务端、04 数据与通信、05 媒体与智能体、06 部署与运维。07 架构图保存可编辑图源、讲稿、许可与已确认方案，08 技术演示保存 PDF 和 PPTX。运行手册与本地调试步骤在 <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">09 部署与运维</a>。</p>
 <h2 id="overview-1">给技术团队讲解</h2>
 <p>双击本目录的 <code>index.html</code> 即可离线演示。用方向键翻页，按 G 打开目录，Ctrl+K 搜索组件，S 切换讲解，空格前进，F 全屏，Z 只看图纸。单击节点查看职责与限制。滚轮或双指缩放，拖动平移，按 0 复位。跨文档链接与下载需保留相对目录。</p>
 <p><strong>投屏建议</strong>　先放第 1 至 3 页。先请听众判断第 60 集刚更新能不能合成，再问上传回包丢失能不能重传。第 4 页回到系统拓扑，点组件进入对应细节。PowerPoint 每页的演讲者备注含四段讲稿，页脚留有一个可复现的评审问题。示例中的 D17、A7、V2、M2 和 R1 分别代表稳定剧、分配、成片版本、交付清单和原发布单。各异常页是独立分支。</p>
@@ -649,12 +651,13 @@
 <p>业务修改回到<a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E5%85%AD%E9%98%B6%E6%AE%B5%E7%BB%9F%E4%B8%80%E6%96%B9%E6%A1%88.md">统一方案</a>和阶段原稿。架构说明直接更新本目录 Markdown。通用演示独立维护<a href="../03-%E6%9E%B6%E6%9E%84%E6%BC%94%E7%A4%BA/README.md">原稿</a>。实施记录按<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/tasks.md">任务台账</a>追溯。</p>
 <h2 id="overview-9">修改图册并重新导出</h2>
 <ol>
-<li>用 draw.io Desktop 打开<a href="%E5%9B%BE/VideoHub-Matrix-3.0.drawio">多页源图</a>。页面分区域、连线、组件、注释四层。双击文字修改，移动组件组时原生连接线跟随。保留 1800 × 860 白色画布、图页 ID 和分层。节点的自定义数据 title、detail、phase、tone 对应显示名、解释、讲解步骤和强调色。</li>
-<li>在<a href="%E5%9B%BE/%E8%AE%B2%E8%A7%A3.json">逐页讲稿</a>中按图页顺序维护标题、状态、导语、手册锚点、四步讲稿与页脚评审问题。保存未压缩 XML。图标内嵌，浏览无需联网。</li>
-<li>生成图册需要本机 draw.io Desktop、Chromium 和 server 工作区已安装的 Playwright。已验证 draw.io Desktop 33.0.9。用环境变量 DRAWIO_BIN 与 CHROMIUM 指定可执行文件。仓根运行 <code>node scripts/architecture/atlas.mjs</code>，输出图册首页和带书签的 PDF。使用 Python 3.11 以上及 python-pptx 1.0.2 运行 <code>python3 scripts/architecture/atlas-pptx.py</code> 导出 PowerPoint，品牌图标由本仓 server 的 sharp 从内嵌 SVG 转成透明 PNG，节点文字和图形保持可编辑。导出器支持本图册使用的矩形、菱形、分段连线、纯文本和内嵌 SVG。新增复杂图形或改变现有样式前，先核对导出器是否支持，并对照导出的 PPTX 检查。组件清单或模型变更后先运行 <code>node scripts/architecture/inventory.mjs</code> 重建依赖索引。只更新手册时运行 <code>node scripts/architecture/build.mjs --guide-only</code>，保留 03 的导出物。再运行 <code>npm run check:docs</code>。</li>
-<li>图标来源为 <a href="https://github.com/gilbarbara/logos">SVG Logos</a> 和 <a href="https://github.com/simple-icons/simple-icons">Simple Icons</a> 的 CC0 图集，以及 <a href="https://github.com/lucide-icons/lucide">Lucide</a> 的 ISC 图集。对应 Iconify JSON 包版本依次为 1.2.21、1.2.107、1.2.169。图标用于识别技术产品，商标权归各自权利人。许可随<a href="%E5%9B%BE/VideoHub-Matrix-3.0.drawio">源图</a>、HTML 和<a href="%E5%9B%BE/%E5%9B%BE%E6%A0%87%E8%AE%B8%E5%8F%AF.txt">许可说明</a>保留。</li>
+<li>用 draw.io Desktop 打开<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/VideoHub-Matrix-3.0.drawio">多页源图</a>。页面分区域、连线、组件、注释四层。双击文字修改，移动组件组时原生连接线跟随。保留 1800 × 860 白色画布、图页 ID 和分层。节点的自定义数据 title、detail、phase、tone 对应显示名、解释、讲解步骤和强调色。</li>
+<li>在<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E8%AE%B2%E8%A7%A3.json">逐页讲稿</a>中按图页顺序维护标题、状态、导语、手册锚点、四步讲稿与页脚评审问题。保存未压缩 XML。图标内嵌，浏览无需联网。</li>
+<li>生成图册需要本机 draw.io Desktop、Chromium 和 server 工作区已安装的 Playwright。已验证 draw.io Desktop 33.0.9。用环境变量 DRAWIO_BIN 与 CHROMIUM 指定可执行文件。仓根运行 <code>node scripts/architecture/atlas.mjs</code>，输出图册首页和带书签的 PDF。使用 Python 3.11 以上及 python-pptx 1.0.2 运行 <code>python3 scripts/architecture/atlas-pptx.py</code> 导出 PowerPoint，品牌图标由本仓 server 的 sharp 从内嵌 SVG 转成透明 PNG，节点文字和图形保持可编辑。导出器支持本图册使用的矩形、菱形、分段连线、纯文本和内嵌 SVG。新增复杂图形或改变现有样式前，先核对导出器是否支持，并对照导出的 PPTX 检查。组件清单或模型变更后先运行 <code>node scripts/architecture/inventory.mjs</code> 重建依赖索引。更新手册和管理中心时运行 <code>npm run docs:build</code>，保留 03 的导出物。再按<a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/README.md#%E5%88%B7%E6%96%B0%E4%B8%8E%E6%A3%80%E6%9F%A5">刷新与检查</a>复核。</li>
+<li>图标来源为 <a href="https://github.com/gilbarbara/logos">SVG Logos</a> 和 <a href="https://github.com/simple-icons/simple-icons">Simple Icons</a> 的 CC0 图集，以及 <a href="https://github.com/lucide-icons/lucide">Lucide</a> 的 ISC 图集。对应 Iconify JSON 包版本依次为 1.2.21、1.2.107、1.2.169。图标用于识别技术产品，商标权归各自权利人。许可随<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/VideoHub-Matrix-3.0.drawio">源图</a>、HTML 和<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%9B%BE%E6%A0%87%E8%AE%B8%E5%8F%AF.txt">许可说明</a>保留。</li>
 </ol>
 <h2 id="overview-10">已确认方案图</h2>
+<p><a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#diagrams">打开方案图集</a>可预览并回查决策。已确认的是设计分工，实际进展与待验条件见下表。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -665,39 +668,45 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.svg">01 · TikHub 授权与直连</a></td>
-<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.drawio">draw.io</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.svg">01 · TikHub 授权与直连</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-004">DEC-004</a></td>
 <td>2026-12-26 · PM-20261226-020 · <a href="#data-6">工作站直连方案 B</a></td>
 <td>T02、T05、T09–T11 · PM-20261226-026 · <a href="#data-sub-5">费用方案 B</a> · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-a4.md">模拟估算、核账和账单去重已验</a>，真实账单待验</td>
 </tr>
 <tr>
-<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.svg">02 · 博主发现与共享归属</a></td>
-<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.drawio">draw.io</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.svg">02 · 博主发现与共享归属</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-008">DEC-008</a></td>
 <td>2026-12-26 · PM-20261226-025 · <a href="#data-sub-7">三个博主入口</a></td>
 <td>T02、T03、T05 · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261227-creator-catalog.md">归属提示、并发去重与转派续采已隔离复验</a>，认领来源、完整可见范围和真实双机待验</td>
 </tr>
 <tr>
-<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.svg">03 · TikHub 超时恢复</a></td>
-<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.drawio">draw.io</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.svg">03 · TikHub 超时恢复</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-010">DEC-010</a></td>
 <td>2026-12-26 · PM-20261226-028 · <a href="#data-sub-4">异常恢复方案 B</a></td>
 <td>T09–T11 · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-a4.md">等待、限额与双执行回执已隔离验证</a>，真实查单和扣费待验</td>
 </tr>
 <tr>
-<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.svg">04 · 工作站协同恢复</a></td>
-<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.drawio">draw.io</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.svg">04 · 工作站协同恢复</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-003">DEC-003</a></td>
 <td>2026-12-27 · PM-20261227-003 · <a href="#data-sub-3">工作站协议</a></td>
 <td>A4-11 · T05、T09–T11 · 隔离验证，真实设备、余额采集和生产接入待验</td>
 </tr>
 <tr>
-<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.svg">05 · 混合架构与执行边界</a></td>
-<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.drawio">draw.io</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.svg">05 · 混合架构与执行边界</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-001">DEC-001</a></td>
 <td>2026-12-28 · PM-20261228-001 · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/02-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E8%BF%9B%E5%BA%A6%E6%80%BB%E8%A7%88.md">模块与四批强化</a></td>
 <td>T01–T113 · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261228-postiz-boundaries.md">写入规范与两项整改</a> · 正式身份、恢复、长片与容量待验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/06-PowerTokens%E5%B7%A5%E4%BD%9C%E7%AB%99%E6%8E%88%E6%9D%83.svg">06 · PowerTokens 工作站授权</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/06-PowerTokens%E5%B7%A5%E4%BD%9C%E7%AB%99%E6%8E%88%E6%9D%83.drawio">draw.io</a></td>
+<td>2026-12-26 · PM-20261226-014 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-005">DEC-005</a> · <a href="#data-7">协议</a></td>
+<td>T31、T32 · 令牌、真实中转与逐笔核验待接入</td>
 </tr>
 </tbody></table></div>
 <p><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/index.html#work/1">第一批强化与参考图</a> · <a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E9%9C%80%E6%B1%82%E5%A4%8D%E6%A0%B8%E4%B8%8E%E5%8F%98%E6%9B%B4%E8%A7%84%E8%8C%83.md#%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%9E%B6%E6%9E%84%E5%9B%BE%E5%BD%92%E6%A1%A3">图稿归档规则</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">阶段与源码验收对照</a></p>
 </article>
-<article id="catalog" data-label="组件与版本清单"><div class="meta">技术手册　/　02　·　组件与版本清单<a href="组件与版本清单.md">原稿 MD ↗</a></div><h1>组件、版本与启用范围</h1>
+<article id="catalog" data-label="组件与版本清单"><div class="meta">技术手册　/　02　·　组件与版本清单<a href="01-总体架构/组件与版本清单.md">原稿 MD ↗</a></div><h1>组件、版本与启用范围</h1>
 <p><a href="%E4%BE%9D%E8%B5%96%E7%B4%A2%E5%BC%95.html">打开可筛选的依赖索引</a> · <a href="#overview">技术全景</a> · <a href="#deploy">端口与部署</a></p>
 <p><strong>2026-12-28 工作树快照。</strong> 版本取自锁文件、应用清单和上游容器定义，不推断线上版本。点击上方索引可查具体包版本、所属工作区、容器镜像、端口、Prisma 模型与索引、示例变量名。只读取仓内模板，未收集任何本机配置值。</p>
 <h2 id="catalog-1">按状态检索架构组件</h2>
@@ -1152,7 +1161,7 @@
 <li><strong>文档工具</strong>　离线浏览无需安装开发环境。<a href="#overview">技术图册</a>用 draw.io Desktop 导出。通用演示使用 Node、YAML、Marked、Playwright、Chromium、Python 与 python-pptx，详见<a href="../03-%E6%9E%B6%E6%9E%84%E6%BC%94%E7%A4%BA/README.md">导出方法</a>。这组工具不进入生产拓扑。</li>
 </ul>
 </article>
-<article id="deploy" data-label="部署拓扑与网络"><div class="meta">技术手册　/　03　·　部署拓扑与网络<a href="部署拓扑与网络.md">原稿 MD ↗</a></div><h1>部署拓扑与网络</h1>
+<article id="deploy" data-label="部署拓扑与网络"><div class="meta">技术手册　/　03　·　部署拓扑与网络<a href="06-部署与运维/部署拓扑与网络.md">原稿 MD ↗</a></div><h1>部署拓扑与网络</h1>
 <p><a href="#overview">技术全景</a> · <a href="#server">服务端应用</a> · <a href="#catalog">组件版本</a> · <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">本地联调</a> · <a href="#ops">生产运维设计</a></p>
 <h2 id="deploy-1">Docker 还是 Kubernetes</h2>
 <p><strong>首版建议 Docker Engine + Docker Compose，单台 Linux x64 作为试点。</strong> 控制面不经手视频，编解码已分散在 Windows 工作站，首要瓶颈是外部配额、磁盘、带宽和状态一致性。当前没有证据表明需要多节点调度。该方案允许宿主机故障时停服恢复，不承诺高可用。</p>
@@ -1282,7 +1291,7 @@
 <p>先准备 DNS、授时、证书、内部网络、命名卷和独立凭据。再核验 PG、Redis、工作流存储的读写权限和目标环境，单独执行受审迁移。随后验证 Temporal 命名空间与查询，启动 API、编排进程及 Web。用允许的模拟任务穿过入口、数据库和活动队列，最后放行工作站。停机时先停止新派单，核对传输状态、保存检查点，再逐层退出。</p>
 <p><a href="../../server/apps/orchestrator/src/health.controller.ts">内部健康接口</a>会连接 Temporal 并描述命名空间。HTTP 200 只能证明该次连通，无法证明有人消费队列。联调步骤见<a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">09 本地联调</a>。本页没有发起构建镜像、启动服务或写库操作。</p>
 </article>
-<article id="modules" data-label="项目目录与模块边界"><div class="meta">技术手册　/　04　·　项目目录与模块边界<a href="项目目录与模块边界.md">原稿 MD ↗</a></div><h1>VideoHub Matrix 3.0 项目目录与模块边界</h1>
+<article id="modules" data-label="项目目录与模块边界"><div class="meta">技术手册　/　04　·　项目目录与模块边界<a href="01-总体架构/项目目录与模块边界.md">原稿 MD ↗</a></div><h1>VideoHub Matrix 3.0 项目目录与模块边界</h1>
 <p><a href="#overview">架构总图</a> · <a href="#catalog">组件清单</a> · <a href="#deploy">部署与运维</a> · <a href="../%E9%A1%B9%E7%9B%AE%E4%BA%A4%E6%8E%A5.md">项目交接</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E5%85%AD%E9%98%B6%E6%AE%B5%E7%BB%9F%E4%B8%80%E6%96%B9%E6%A1%88.md">六阶段统一方案</a> · <a href="#desktop">工作站架构</a> · <a href="#server">Postiz 接入</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/tasks.md">任务台账</a></p>
 <p>从仓根打开整个项目。桌面端和服务端独立安装、构建、打包。仓根负责统一命令和跨端检查。六阶段是业务流程，代码按运行位置、状态归属和部署方式组织。</p>
 <h2 id="modules-1">仓根目录</h2>
@@ -1647,7 +1656,7 @@
 <li>在 Git 工作树运行 <code>npm run check:workspace</code>，核对上述三个本机目录未进入 Git 索引，再用示例路径验证 Git 和编辑器规则。<a href="../../.github/workflows/youtube-unified.yml">Linux 工作流</a>在安装依赖前执行相同检查。调整目录后还要运行 <code>npm run check:docs</code> 和 <code>npm run check:contracts</code>。工程验证用 <code>npm run check:all</code>。Windows 原生验证按<a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E6%A1%8C%E9%9D%A2%E7%AB%AF/verification.md">桌面规范</a>执行。生产部署、签名与发布需单独授权。</li>
 </ol>
 </article>
-<article id="desktop" data-label="Desktop 工作站"><div class="meta">技术手册　/　05　·　Desktop 工作站<a href="Desktop.md">原稿 MD ↗</a></div><h1>VideoHub Matrix 桌面工作站架构</h1>
+<article id="desktop" data-label="Desktop 工作站"><div class="meta">技术手册　/　05　·　Desktop 工作站<a href="02-桌面端架构/Desktop.md">原稿 MD ↗</a></div><h1>VideoHub Matrix 桌面工作站架构</h1>
 <p>2026-12-25 · PM-20261225-012 · <a href="../README.md">文档导航</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E5%85%AD%E9%98%B6%E6%AE%B5%E7%BB%9F%E4%B8%80%E6%96%B9%E6%A1%88.md">六阶段统一方案</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/tasks.md">工程台账</a></p>
 <p>本文记录目标架构和实施顺序。骨架见<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-desktop.md">工程验收</a>，采集进展见<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261227-creator-catalog.md">双端隔离验收</a>与<a href="#data-3">写入边界</a>。产品规则仍由六阶段方案和各阶段原稿维护。模拟验证不计入 T01–T113。</p>
 <h2 id="desktop-1">技术分层与本地接口</h2>
@@ -1899,7 +1908,7 @@ Pi 智能体（后续接入）───────────────┘
 <li><strong>诊断</strong>　模拟目录的 <code>diagnostics.jsonl</code> 限 64 KiB。只保存时间、公开实例编号、操作、错误类别等白名单内容。推进异常附带最近提交的任务序号和集数。连续相同事件合并，保留近期完整记录。恢复以事务和原始回执为准。</li>
 </ul>
 </article>
-<article id="server" data-label="服务端与 Web 管理台"><div class="meta">技术手册　/　06　·　服务端与 Web 管理台<a href="postiz.md">原稿 MD ↗</a></div><h1>VideoHub Matrix 接入 Postiz</h1>
+<article id="server" data-label="服务端与 Web 管理台"><div class="meta">技术手册　/　06　·　服务端与 Web 管理台<a href="03-服务端架构/postiz.md">原稿 MD ↗</a></div><h1>VideoHub Matrix 接入 Postiz</h1>
 <p>本次将自托管 Postiz 源码直接放进单仓的 <code>server/</code>。桌面端沿用原目录。旧的 HTTP 骨架与静态管理台已归档，原先的 8230 管理入口不再由本仓启动。</p>
 <h2 id="server-1">服务端和 Web 管理端的实际组成</h2>
 <p><a href="#overview">技术全景</a> · <a href="#catalog">技术版本</a> · <a href="#deploy">部署与端口</a> · <a href="#data">数据库与索引</a> · <a href="#delivery">工作流恢复</a></p>
@@ -2075,7 +2084,7 @@ Pi 智能体（后续接入）───────────────┘
 </tbody></table></div>
 <p><strong>验证顺序。</strong> 先从隔离 HTTP 入口验证身份和拒绝路径，再用真实事务竞争同页与有限预算，最后接入双后台和独立模拟账单。依次核对<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/05-A%E6%89%B9%E6%AC%A1%E8%81%94%E8%B0%83%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95.md">联调验收清单</a>。保留 Postiz AGPLv3 许可及源码提供义务的部署前复核。</p>
 <h2 id="server-6">模块与权限怎样落地</h2>
-<p>已确认采用<a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.svg">混合架构</a>。保留模块化业务核心，采集、视频生产与云端发布按工作负载分别治理。详见<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/02-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E8%BF%9B%E5%BA%A6%E6%80%BB%E8%A7%88.md#%E6%A8%A1%E5%9D%97%E4%B8%8E%E5%8A%9F%E8%83%BD">功能边界与进度</a>。Postiz 原发帖写入和发帖工作流继续隔离。Matrix 计划在同一短事务保存业务原单和待投递记录，提交后按稳定标识唤醒 Temporal。漏投可补查，外部结果不明先核对原请求。此机制尚未实施。</p>
+<p>已确认采用<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.svg">混合架构</a>。保留模块化业务核心，采集、视频生产与云端发布按工作负载分别治理。详见<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/02-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E8%BF%9B%E5%BA%A6%E6%80%BB%E8%A7%88.md#%E6%A8%A1%E5%9D%97%E4%B8%8E%E5%8A%9F%E8%83%BD">功能边界与进度</a>。Postiz 原发帖写入和发帖工作流继续隔离。Matrix 计划在同一短事务保存业务原单和待投递记录，提交后按稳定标识唤醒 Temporal。漏投可补查，外部结果不明先核对原请求。此机制尚未实施。</p>
 <p>在现有 NestJS 共享库中按职责组织成员与设备、片源与许可、创作与计费、交付与片库、频道与排期、发布与核对、通知与审计。控制器验证输入和身份，领域服务检查版本与不变量，仓储执行短事务。Temporal 活动和 Pi 工具调用同一用例，避免绕过权限。首版保留三个运行单元，暂不把每个领域拆成独立微服务。</p>
 <p>管理台按人员职责显示工作站与博主分配、共享片库、频道与分组、排期日历、发布与待核对、调度配置和站内通知。服务端负责访问控制，列表、计数、导出与详情执行同一范围过滤。无频道权限者只见占用，旧会话不能靠缓存恢复已撤销权限。</p>
 <h2 id="server-7">上游来源</h2>
@@ -2118,7 +2127,7 @@ Pi 智能体（后续接入）───────────────┘
 <li>沿用六阶段业务方案。真实 Google 频道授权、共享片库、排期规则、R2 和 Workers 发布与回执核验属于后续改造。当前接入验证不使用真实频道、付费服务或生产配置。</li>
 </ul>
 </article>
-<article id="data" data-label="数据模型与跨端协议"><div class="meta">技术手册　/　07　·　数据模型与跨端协议<a href="数据模型与跨端协议.md">原稿 MD ↗</a></div><h1>数据库、索引与跨端协议</h1>
+<article id="data" data-label="数据模型与跨端协议"><div class="meta">技术手册　/　07　·　数据模型与跨端协议<a href="04-数据与通信/数据模型与跨端协议.md">原稿 MD ↗</a></div><h1>数据库、索引与跨端协议</h1>
 <p><a href="#overview">技术全景</a> · <a href="%E4%BE%9D%E8%B5%96%E7%B4%A2%E5%BC%95.html">上游模型与索引检索</a> · <a href="../../server/libraries/nestjs-libraries/src/database/prisma/schema.prisma">Prisma 原稿</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase4.md">阶段四</a></p>
 <p><a href="index.html#map-stores">图 11　数据归属与两种索引 ↗</a></p>
 <h2 id="data-1">五类状态，五种恢复依据</h2>
@@ -2356,7 +2365,7 @@ Pi 智能体（后续接入）───────────────┘
 <h2 id="data-5">工作站协议 v1</h2>
 <p>正式身份接入待复核，见 <a href="#data-10">1.03 工作站首次配对方案讨论</a>。下文的隔离联调使用测试身份。</p>
 <h3 id="data-sub-3">心跳与恢复资格</h3>
-<p>PM-20261227-003 · 2026-12-27 · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.svg">流程预览</a> · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.drawio">编辑源图</a> · <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md#%E5%B7%A5%E4%BD%9C%E7%AB%99%E7%83%AD%E5%8A%A0%E8%BD%BD">本机操作</a></p>
+<p>PM-20261227-003 · 2026-12-27 · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.svg">流程预览</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.drawio">编辑源图</a> · <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md#%E5%B7%A5%E4%BD%9C%E7%AB%99%E7%83%AD%E5%8A%A0%E8%BD%BD">本机操作</a></p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2422,8 +2431,8 @@ Pi 智能体（后续接入）───────────────┘
 <h2 id="data-6">TikHub 工作站直连（方案 B）</h2>
 <p>已确认的分工见图 01。<a href="#data-9">采集原单协议草案</a>列出字段、接口和失败处理，模拟交付范围以 A4 记录为准。</p>
 <p><strong>已确认分工，未接入真实接口。</strong> Web 维护策略、黑名单、预算、工作站状态和人工转移入口。工作站自主执行发现、初筛、目录更新和取址。服务端不代理这些查询，也不维护独立的发现任务。账号余额检查是管理操作。</p>
-<p><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.svg">打开图 01 · TikHub 授权与直连</a> · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.drawio">编辑 draw.io 源图</a></p>
-<img src="图/已确认方案/01-TikHub授权与直连.svg" width="100%" alt="工作站向 Matrix 申请授权，直连 TikHub 获取数据并上报结果。共用一把采集 Key，逐笔费用核对待验。" />
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.svg">打开图 01 · TikHub 授权与直连</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.drawio">编辑 draw.io 源图</a></p>
+<img src="07-架构图/已确认方案/01-TikHub授权与直连.svg" width="100%" alt="工作站向 Matrix 申请授权，直连 TikHub 获取数据并上报结果。共用一把采集 Key，逐笔费用核对待验。" />
 
 <p><strong>首版已确认，所有工作站共用一把 TikHub 采集专用 API Key。</strong> 由管理员在服务端统一配置。第 03 步按原单返回执行许可，首次配置或换 Key 时才向获准的桌面后台同步凭据。第 04 步由工作站使用共享 Key 直连。第 07 步表示定期对账。账单获取方式、覆盖范围与逐笔查询能力仍待验证。</p>
 <div class="wide" tabindex="0"><table>
@@ -2464,7 +2473,7 @@ Pi 智能体（后续接入）───────────────┘
 <p><strong>多密钥已确认。</strong> 2026-12-26 用户确认同一账号可在 <a href="https://user.tikhub.io/dashboard/api">TikHub 控制台</a>创建多把 API Key。列表提供权限范围、状态、过期时间及编辑、删除入口。官方 <a href="https://docs.tikhub.io/104396394d0.md">APIKeyData</a> 列出对应字段。<a href="https://docs.tikhub.io/186826050e0.md">用户信息示例</a>将密钥信息与账号余额分列。未使用正式凭据验证。</p>
 <p><strong>工作站身份与计费分开。</strong> 不为每台机器创建 Key。Matrix 用设备会话和原单识别调用方，在同一账号下统一限流、预留和核销。禁用某台机器时停止向它发放新许可，其他工作站照常执行。共享 Key 失效时所有工作站暂停新 TikHub 请求。更新凭据后先核对原单，换 Key 不提供新的补发次数。</p>
 <h3 id="data-sub-4">TikHub 异常恢复方案 B</h3>
-<p>2026-12-26 · PM-20261226-027 已确认。TikHub <strong>只读采集请求发出后超时</strong>，自动核对仍无可用结果且扣费不明时，允许在次数和费用双重限制内自动补发。供应商可能对两次都收费。Matrix 只让一个有效结果推进任务，按实际执行次数分别核对费用。<a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.svg">流程图 03</a> · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.drawio">draw.io 源图</a></p>
+<p>2026-12-26 · PM-20261226-027 已确认。TikHub <strong>只读采集请求发出后超时</strong>，自动核对仍无可用结果且扣费不明时，允许在次数和费用双重限制内自动补发。供应商可能对两次都收费。Matrix 只让一个有效结果推进任务，按实际执行次数分别核对费用。<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.svg">流程图 03</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.drawio">draw.io 源图</a></p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2537,6 +2546,7 @@ Pi 智能体（后续接入）───────────────┘
 <p><strong>核对范围。</strong> <a href="https://docs.tikhub.io/4579297m0.md">官方认证说明</a>列出 Bearer 请求头、令牌过期和权限错误。<a href="https://docs.tikhub.io/186826051e0.md">每日用量</a>是账号级统计，不能单独证明某笔请求已扣费。供应商逐笔核对能力待验，结果不明保留原单。PowerTokens 的 24 小时授权规则保持独立。</p>
 <p>Matrix 的许可与预算约束内部客户端。停发许可不会在供应商侧注销共享 Key。凭据由桌面后台保管，不进入 WebView、任务记录、日志或 Git。隔离联调只用模拟 Key。</p>
 <h2 id="data-7">PowerTokens 跨端协议 v1</h2>
+<p><a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-005">DEC-005 授权选择</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/06-PowerTokens%E5%B7%A5%E4%BD%9C%E7%AB%99%E6%8E%88%E6%9D%83.svg">时序图</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/06-PowerTokens%E5%B7%A5%E4%BD%9C%E7%AB%99%E6%8E%88%E6%9D%83.drawio">可编辑源图</a></p>
 <p><a href="../../server/contracts/fixtures/powertokens-v1.json">脱敏样例</a>与<a href="#media-sub-1">工作站授权规则</a>配套。下表是 Matrix 建议的逻辑操作与字段，尚未接入真实中转。所有调用使用 HTTPS。版本字段 version 为 1，时间为 UTC，金额使用非负十进制整数字符串，单位为人民币微元。服务端从受信身份推导矩阵，拒绝客户端指定其他租户。设备会话、模型令牌和服务身份互不可替代。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -2594,7 +2604,7 @@ Pi 智能体（后续接入）───────────────┘
 <li>共享采集 Key 仅首次配置或轮换时经受保护通道同步给获准后台。它不能替代 Matrix 许可。撤销设备可截断新的 Matrix 许可，无法撤回已复制的共享 Key 或已经发出的请求。故预算约束适用于遵守协议的后台。独立对账和必要时轮换仍需保留。</li>
 </ol>
 <h3 id="data-sub-7">博主库的三个入口</h3>
-<p>2026-12-26 已确认。<a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.svg">图 02 · 博主发现与共享归属</a> · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.drawio">可编辑源图</a></p>
+<p>2026-12-26 已确认。<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.svg">图 02 · 博主发现与共享归属</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.drawio">可编辑源图</a></p>
 <ul>
 <li><strong>发现博主</strong>支持搜索、推荐、热榜与指定导入，优先查共享库，自动识别已有博主。</li>
 <li><strong>我的博主</strong>只管理当前工作站有效归属。转出后停止原机执行。</li>
@@ -2844,62 +2854,10 @@ Pi 智能体（后续接入）───────────────┘
 <li><strong>示例</strong>中预留上界为 2000 微美元，成功预计 1800，实际额未知。此时在途预留为 0，预算占用仍是 2000。若取得可靠逐笔实扣 1500 的凭据，预算占用改为 1500。若只收到账号合计 1500 的账单，不能据此改写任何单笔实扣。</li>
 </ul>
 <h2 id="data-10">工作站首次配对方案讨论</h2>
-<p><strong>PM-20261228-004 · 1.03 待复核 · 倾向方案 C，尚未定稿或实施。</strong> <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase1.md#%E8%B4%A6%E5%8F%B7%E4%B8%8E%E5%B7%A5%E4%BD%9C%E7%AB%99%E6%8E%88%E6%9D%83">第一阶段原稿</a>要求首次启动自动登记。C 将首次使用拆为自动申请和批准后自动登记，管理员不在时新机器需要等待。已绑定且有效的工作站日常启动无需人工批准。</p>
-<div class="wide" tabindex="0"><table>
-<thead>
-<tr>
-<th>初次接入方式</th>
-<th>运维代价与取舍</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>A　安装包共用长期登记密钥</td>
-<td>安装最省事。密钥被复制后难以区分设备，更换时影响所有安装包。</td>
-</tr>
-<tr>
-<td>B　每次安装分发一次性配置</td>
-<td>安装时无需等管理员在线。每台机器要单独发放，过期需要补发。</td>
-</tr>
-<tr>
-<td>C　统一安装包，首次申请由管理员批准</td>
-<td>无需逐台分发秘密，可在管理台核对实际设备。首次开工依赖有人审批。</td>
-</tr>
-</tbody></table></div>
-<p><strong>方案 C 的正常流程</strong>　内部安装 → 自动申请 → 管理员核对一次 → 原设备证明身份并登记 → 后续自动认证。</p>
-<div class="wide" tabindex="0"><table>
-<thead>
-<tr>
-<th>环节</th>
-<th>拟议行为</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>安装与申请</td>
-<td>安装配置只提供可信服务地址和矩阵提示。本机生成并保管私钥，提交公钥和申请。桌面显示待批准及核对码。重复启动沿用有效申请，待批期间不给业务会话、任务或采集凭据。</td>
-</tr>
-<tr>
-<td>管理台审批</td>
-<td>有权管理员在本矩阵的工作站管理页核对现场显示的申请码和设备记录，批准或拒绝并留痕。电脑名只供辨认。批准绑定本次申请、矩阵与公钥，核对码不能换取会话。</td>
-</tr>
-<tr>
-<td>批准后登记</td>
-<td>原设备用私钥签署服务端的一次性挑战。服务端验证签名，复核审批有效性、权限和禁用状态，在同一事务内消费批准并登记。重复点击或丢回包先查原申请，不重复建站或挤掉新会话。</td>
-</tr>
-<tr>
-<td>日常启动与重连</td>
-<td>绑定有效时自动验证设备身份，复用工作站 ID，再同步当前分配。换机、撤权或被替换的旧会话不得自动抢回。心跳只说明在线，付费、交付和清理照常在线核验。</td>
-</tr>
-</tbody></table></div>
-<p><strong>异常与恢复</strong></p>
-<ul>
-<li>拒绝或过期后不登记，迟到的批准无效。待批断网时保留申请，重连先查结果。申请入口须限流，不能直接放开现有登记接口。</li>
-<li>禁用优先于待批和已批结果。解禁只解除阻止，仍须重新验证，旧会话和任务不恢复。建议解绑时撤销原配对，重新加入再审批。</li>
-<li>改名或重装后能证明原身份且绑定有效时沿用原 ID。证明丢失时转人工恢复，核查原设备禁用和转派记录。仅凭新密钥无法识别重装前的机器，不得按名称或 IP 自动认领。</li>
-</ul>
-<p><strong>现有实现</strong>　<a href="../../server/apps/backend/src/matrix/workstation.adapter.ts">正式身份适配器</a>默认拒绝无证明请求。<a href="../../server/apps/backend/src/matrix/workstation.controller.ts">登记入口</a>收到可信身份后直接登记并签发会话，没有待批过程。<a href="../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts">设备服务</a>重登会清除撤销标记，若采纳 C，须先拦住已解绑的旧凭据。<a href="../../desktop/crates/app-core/src/secure.rs">桌面凭据库</a>按 Windows 用户保护数据，单靠它无法证明设备身份。</p>
-<p><strong>定稿前要确认</strong>　首次等待审批是否可接受，解绑后是否必须重审，重装丢失证明时如何识别被禁用的设备。密钥存储范围、申请有效期和 Matrix 会话续期策略待验证。PowerTokens 的 24 小时令牌仅用于模型调用。</p>
+<p><strong>1.03 待复核。</strong> <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-006">DEC-006 工作站首次配对</a> · <a href="../10-%E8%AE%A8%E8%AE%BA%E4%B8%8E%E5%86%B3%E7%AD%96/2026/12%E6%9C%88/DEC-006-%E5%B7%A5%E4%BD%9C%E7%AB%99%E9%A6%96%E6%AC%A1%E9%85%8D%E5%AF%B9.md">讨论原稿与变更记录</a></p>
+<p>PM-20261228-004 倾向方案 C，尚未定稿或实施。现行<a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase1.md#%E8%B4%A6%E5%8F%B7%E4%B8%8E%E5%B7%A5%E4%BD%9C%E7%AB%99%E6%8E%88%E6%9D%83">第一阶段规则</a>要求核验矩阵、操作者权限和设备证明后自动登记。首次审批、解绑重审、重装丢失证明的处理尚待确认。管理登录不能替代设备证明，正式身份入口默认拒绝。</p>
 </article>
-<article id="media" data-label="媒体生产与智能体"><div class="meta">技术手册　/　08　·　媒体生产与智能体<a href="媒体生产与智能体.md">原稿 MD ↗</a></div><h1>媒体生产与智能体</h1>
+<article id="media" data-label="媒体生产与智能体"><div class="meta">技术手册　/　08　·　媒体生产与智能体<a href="05-媒体与智能体/媒体生产与智能体.md">原稿 MD ↗</a></div><h1>媒体生产与智能体</h1>
 <p><a href="#overview">总体架构</a> · <a href="#desktop">工作站进程</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase1.md">阶段一</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase2.md">阶段二</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase3.md">阶段三</a></p>
 <p>以下为目标模块。当前独立 Rust 后台只运行模拟任务。真实采集、FFmpeg 管线、模型网关、Pi 和本机生产工作区均待实施。Windows 工作站负责执行，云端保留分配、许可、计费和原请求的记录。</p>
 <p><a href="index.html#map-source">图 13　自主采集与计费防重 ↗</a></p>
@@ -3037,7 +2995,7 @@ Pi 智能体（后续接入）───────────────┘
 </ol>
 <p><strong>建议的最小权限。</strong> 首批只开放读任务证据、请求单项生成、提交审核意见、核对原单。禁止任意命令执行、直写数据库、直接清理对象和绕开排期发布。外部标题、评论和模型输出均作为不可信数据，工具逐项校验结构和目标范围。Pi 的运行位置、推理授权方式与工具协议待验证。</p>
 </article>
-<article id="delivery" data-label="入库排期与发布恢复"><div class="meta">技术手册　/　09　·　入库排期与发布恢复<a href="入库排期与发布恢复.md">原稿 MD ↗</a></div><h1>入库、频道排期与云端发布恢复</h1>
+<article id="delivery" data-label="入库排期与发布恢复"><div class="meta">技术手册　/　09　·　入库排期与发布恢复<a href="05-媒体与智能体/入库排期与发布恢复.md">原稿 MD ↗</a></div><h1>入库、频道排期与云端发布恢复</h1>
 <p><a href="#data">状态与协议</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase4.md">第四阶段</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase5.md">第五阶段</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase6.md">第六阶段</a></p>
 <h2 id="delivery-1">哪个组件执行哪一步</h2>
 <p><a href="index.html#map-temporal">图 25　原单、事务事件与 Temporal ↗</a></p>
@@ -3122,7 +3080,7 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 </article>
-<article id="ops" data-label="运维监控与灾难恢复"><div class="meta">技术手册　/　10　·　运维监控与灾难恢复<a href="运维监控与灾难恢复.md">原稿 MD ↗</a></div><h1>运维、监控与灾难恢复</h1>
+<article id="ops" data-label="运维监控与灾难恢复"><div class="meta">技术手册　/　10　·　运维监控与灾难恢复<a href="06-部署与运维/运维监控与灾难恢复.md">原稿 MD ↗</a></div><h1>运维、监控与灾难恢复</h1>
 <p><a href="#deploy">部署拓扑</a> · <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">本地环境</a> · <a href="#server">上游接入</a> · <a href="#risks">验证计划</a></p>
 <p>以下是首版试点的运维设计。仓内现有工程检查与上游诊断入口可复用。生产监控、备份、镜像构建、容灾切换和告警值班尚未建设。</p>
 <h2 id="ops-1">日常运行看什么</h2>
@@ -3237,7 +3195,7 @@ Pi 智能体（后续接入）───────────────┘
 <li><strong>故障回滚</strong>　先停新副作用，保留会话并核对远端。数据库向后兼容时回退应用和配置。不可逆结构变化先评估前向修复或隔离还原。不能通过回滚数据库撤销已发生的扣费或公开视频。</li>
 </ol>
 </article>
-<article id="risks" data-label="验证路径与风险"><div class="meta">技术手册　/　11　·　验证路径与风险<a href="验证路径与风险.md">原稿 MD ↗</a></div><h1>验证路径与主要风险</h1>
+<article id="risks" data-label="验证路径与风险"><div class="meta">技术手册　/　11　·　验证路径与风险<a href="01-总体架构/验证路径与风险.md">原稿 MD ↗</a></div><h1>验证路径与主要风险</h1>
 <p><a href="../%E9%A1%B9%E7%9B%AE%E4%BA%A4%E6%8E%A5.md">当前交接</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">业务验收表</a> · <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">本机联调</a></p>
 <p><a href="index.html#map-gates">图 37　评审结论与验证顺序 ↗</a></p>
 <h2 id="risks-1">开工前的检查结果</h2>

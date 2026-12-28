@@ -1,6 +1,6 @@
 # PM-20261225-018 · 阶段 0.2A 桌面身份与运行隔离验收
 
-2026-12-25 · [实施记录](../07-开发任务/worklog/WORK-20261225-desktop-identity.md) · [架构](../05-技术架构/Desktop.md) · [复查方法](../06-开发规范/桌面端/verification.md)
+2026-12-25 · [实施记录](../07-开发任务/worklog/WORK-20261225-desktop-identity.md) · [架构](../05-技术架构/02-桌面端架构/Desktop.md) · [复查方法](../06-开发规范/桌面端/verification.md)
 
 ## 通过的检查
 

@@ -1,20 +1,20 @@
 # VideoHub Matrix 桌面工作站架构
 
-2026-12-25 · PM-20261225-012 · [文档导航](../README.md) · [六阶段统一方案](../01-六阶段方案/VideoHub-六阶段统一方案.md) · [工程台账](../07-开发任务/tasks.md)
+2026-12-25 · PM-20261225-012 · [文档导航](../../README.md) · [六阶段统一方案](../../01-六阶段方案/VideoHub-六阶段统一方案.md) · [工程台账](../../07-开发任务/tasks.md)
 
-本文记录目标架构和实施顺序。骨架见[工程验收](../08-测试与验收/VER-20261225-desktop.md)，采集进展见[双端隔离验收](../08-测试与验收/VER-20261227-creator-catalog.md)与[写入边界](数据模型与跨端协议.md#当前写入权与事务)。产品规则仍由六阶段方案和各阶段原稿维护。模拟验证不计入 T01–T113。
+本文记录目标架构和实施顺序。骨架见[工程验收](../../08-测试与验收/VER-20261225-desktop.md)，采集进展见[双端隔离验收](../../08-测试与验收/VER-20261227-creator-catalog.md)与[写入边界](../04-数据与通信/数据模型与跨端协议.md#当前写入权与事务)。产品规则仍由六阶段方案和各阶段原稿维护。模拟验证不计入 T01–T113。
 
 ## 技术分层与本地接口
 
-[技术全景](README.md) · [完整版本与依赖](组件与版本清单.md) · [媒体管线](媒体生产与智能体.md) · [跨端协议](数据模型与跨端协议.md)
+[技术全景](../README.md) · [完整版本与依赖](../01-总体架构/组件与版本清单.md) · [媒体管线](../05-媒体与智能体/媒体生产与智能体.md) · [跨端协议](../04-数据与通信/数据模型与跨端协议.md)
 
-[架构图 · 桌面进程与本机存储](index.html#map-windows)
+[架构图 · 桌面进程与本机存储](../index.html#map-windows)
 
-Windows 原生工程使用 MSVC、WebView2 和 Tauri。前端构建产物进入外壳。桌面部署无需 Docker、Redis、PostgreSQL 或常驻 Node.js。Tauri 只在调试模式且启用 `workstation-lab` 时注册模拟命令。[应用配置](../../desktop/crates/desktop-shell/tauri.conf.json)使用 VideoHub Matrix 和 3.0 开发版本。安装包、签名、更新与发布仍关闭。
+Windows 原生工程使用 MSVC、WebView2 和 Tauri。前端构建产物进入外壳。桌面部署无需 Docker、Redis、PostgreSQL 或常驻 Node.js。Tauri 只在调试模式且启用 `workstation-lab` 时注册模拟命令。[应用配置](../../../desktop/crates/desktop-shell/tauri.conf.json)使用 VideoHub Matrix 和 3.0 开发版本。安装包、签名、更新与发布仍关闭。
 
 ### 桌面身份与本机目录
 
-[外壳入口](../../desktop/crates/desktop-shell/src/identity.rs)在创建 WebView 前选择应用标识。[Windows 单实例](../../desktop/crates/desktop-shell/src/single_instance.rs)使用同一标识生成互斥锁名和窗口属性。不同构建环境可分别持锁，同一环境只允许一个窗口实例。同环境唤醒还要核对程序路径、版本和窗口模式。
+[外壳入口](../../../desktop/crates/desktop-shell/src/identity.rs)在创建 WebView 前选择应用标识。[Windows 单实例](../../../desktop/crates/desktop-shell/src/single_instance.rs)使用同一标识生成互斥锁名和窗口属性。不同构建环境可分别持锁，同一环境只允许一个窗口实例。同环境唤醒还要核对程序路径、版本和窗口模式。
 
 | 启动方式           | 应用标识                  | 页面来源                       |
 | ------------------ | ------------------------- | ------------------------------ |
@@ -24,25 +24,25 @@ Windows 原生工程使用 MSVC、WebView2 和 Tauri。前端构建产物进入�
 
 Tauri 以应用标识划分 Windows 目录。配置与漫游数据位于 `%APPDATA%\<应用标识>`，本地数据、缓存和 WebView2 数据根目录位于 `%LOCALAPPDATA%\<应用标识>`，日志目录为其下的 `logs`。程序拒绝改写基础标识或覆盖目录的配置。以上为路径规则，正式业务库留到 0.2B。
 
-模拟工作站沿用 Matrix 自己的临时目录，保持原有库、工作区标记、凭据保护用途与进度。旧 WebView 的本地存储不会自动跨标识与端口迁移，更新前先在原窗口确认提交。见[升级说明](../../desktop/README.md)及[专项验收](../08-测试与验收/VER-20261225-desktop-identity.md)。
+模拟工作站沿用 Matrix 自己的临时目录，保持原有库、工作区标记、凭据保护用途与进度。旧 WebView 的本地存储不会自动跨标识与端口迁移，更新前先在原窗口确认提交。见[升级说明](../../../desktop/README.md)及[专项验收](../../08-测试与验收/VER-20261225-desktop-identity.md)。
 
 ### 模拟任务调用链
 
-[架构图 · 关窗、重连与安全退出](index.html#map-ipc)
+[架构图 · 关窗、重连与安全退出](../index.html#map-ipc)
 
 | 一次请求   | 源码位置                                                                                                                                                                                     | 当前约束                                                                                                                                   |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 操作与呈现 | [工作站页面](../../desktop/apps/web/src/features/workstation/Workstation.tsx)、[查询与控制](../../desktop/apps/web/src/hooks/useWorkstation.ts)                                              | React 表单发出意图，快照给出结果，页面刷新不驱动任务。离线状态禁止修改                                                                     |
-| 通信契约   | [调用适配器](../../desktop/apps/web/src/api/workstation.ts)、[契约](../../desktop/contracts/workstation.ts)、[样例](../../desktop/tests/fixtures/workstation.json)                           | 校验响应结构。普通浏览器只能预览。发生超时后重新读取快照，不能自动重放写命令                                                               |
-| 外壳       | [入口](../../desktop/crates/desktop-shell/src/main.rs)、[命令与托盘](../../desktop/crates/desktop-shell/src/workstation.rs)                                                                  | 核对 main 窗口与来源。只有带连接意图的 snapshot 能触发启动，后台路径由 Rust 决定                                                           |
-| 后台       | [启动](../../desktop/crates/desktop-daemon/src/launch.rs)、[传输](../../desktop/crates/desktop-daemon/src/transport.rs)、[协议](../../desktop/crates/desktop-daemon/src/lib.rs)              | Windows 命名管道，Linux 测试用 Unix 域套接字。长度前缀 JSON，校验版本和会话。请求上限 2048 字节，响应 32 KiB，交换超时 3 秒，启动等待 6 秒 |
-| 任务       | [领域](../../desktop/crates/app-core/src/simulation/domain.rs)、[操作](../../desktop/crates/app-core/src/simulation/ops.rs)、[持久化](../../desktop/crates/app-core/src/simulation/infra.rs) | SQLite 严格表 tasks，sequence 主键、id 唯一、state 保存状态。单写入事务，synchronous 为 FULL。损坏或未来版本不能自动覆盖                   |
+| 操作与呈现 | [工作站页面](../../../desktop/apps/web/src/features/workstation/Workstation.tsx)、[查询与控制](../../../desktop/apps/web/src/hooks/useWorkstation.ts)                                              | React 表单发出意图，快照给出结果，页面刷新不驱动任务。离线状态禁止修改                                                                     |
+| 通信契约   | [调用适配器](../../../desktop/apps/web/src/api/workstation.ts)、[契约](../../../desktop/contracts/workstation.ts)、[样例](../../../desktop/tests/fixtures/workstation.json)                           | 校验响应结构。普通浏览器只能预览。发生超时后重新读取快照，不能自动重放写命令                                                               |
+| 外壳       | [入口](../../../desktop/crates/desktop-shell/src/main.rs)、[命令与托盘](../../../desktop/crates/desktop-shell/src/workstation.rs)                                                                  | 核对 main 窗口与来源。只有带连接意图的 snapshot 能触发启动，后台路径由 Rust 决定                                                           |
+| 后台       | [启动](../../../desktop/crates/desktop-daemon/src/launch.rs)、[传输](../../../desktop/crates/desktop-daemon/src/transport.rs)、[协议](../../../desktop/crates/desktop-daemon/src/lib.rs)              | Windows 命名管道，Linux 测试用 Unix 域套接字。长度前缀 JSON，校验版本和会话。请求上限 2048 字节，响应 32 KiB，交换超时 3 秒，启动等待 6 秒 |
+| 任务       | [领域](../../../desktop/crates/app-core/src/simulation/domain.rs)、[操作](../../../desktop/crates/app-core/src/simulation/ops.rs)、[持久化](../../../desktop/crates/app-core/src/simulation/infra.rs) | SQLite 严格表 tasks，sequence 主键、id 唯一、state 保存状态。单写入事务，synchronous 为 FULL。损坏或未来版本不能自动覆盖                   |
 
-**模拟边界**　[Web 入口](../../desktop/apps/web/src/App.tsx)只在 Vite 开发服务中按需加载模拟页面。[构建配置](../../desktop/apps/web/vite.config.ts)按 Vite 的实际命令决定是否开放入口。即使终端设置了 `NODE_ENV=development`，构建产物也不包含模拟路由、任务调用及待确认请求存储代码。[独立后台入口](../../desktop/crates/desktop-daemon/src/main.rs)在非调试构建中直接拒绝启动，即使传入 `--lab` 也不会打开目录。模拟模型、调度、SQLite 存储均位于 [simulation](../../desktop/crates/app-core/src/simulation/mod.rs)。通用设置、凭据保护和启动诊断独立保留。
+**模拟边界**　[Web 入口](../../../desktop/apps/web/src/App.tsx)只在 Vite 开发服务中按需加载模拟页面。[构建配置](../../../desktop/apps/web/vite.config.ts)按 Vite 的实际命令决定是否开放入口。即使终端设置了 `NODE_ENV=development`，构建产物也不包含模拟路由、任务调用及待确认请求存储代码。[独立后台入口](../../../desktop/crates/desktop-daemon/src/main.rs)在非调试构建中直接拒绝启动，即使传入 `--lab` 也不会打开目录。模拟模型、调度、SQLite 存储均位于 [simulation](../../../desktop/crates/app-core/src/simulation/mod.rs)。通用设置、凭据保护和启动诊断独立保留。
 
-**连接身份**　[后台客户端](../../desktop/crates/desktop-daemon/src/client.rs)显式握手绑定实例。窗口快照包含公开的 instanceId，后续请求验证实例以拒绝跨重启的旧命令。管道地址和私密会话令牌不传给页面。收到退出快照后仍须确认后台已释放锁，未确认时保留待核实状态。[开发启动脚本](../../desktop/scripts/development.mjs)与单实例标记共同识别本机窗口。Windows 原生工作站已验证关窗、唤醒、命令交互与退出重试，详见[工程记录](../08-测试与验收/VER-20261225-desktop.md)。
+**连接身份**　[后台客户端](../../../desktop/crates/desktop-daemon/src/client.rs)显式握手绑定实例。窗口快照包含公开的 instanceId，后续请求验证实例以拒绝跨重启的旧命令。管道地址和私密会话令牌不传给页面。收到退出快照后仍须确认后台已释放锁，未确认时保留待核实状态。[开发启动脚本](../../../desktop/scripts/development.mjs)与单实例标记共同识别本机窗口。Windows 原生工作站已验证关窗、唤醒、命令交互与退出重试，详见[工程记录](../../08-测试与验收/VER-20261225-desktop.md)。
 
-[恢复测试](../../desktop/crates/desktop-daemon/tests/recovery.rs)验证进程中断等场景。模拟库位于临时目录，不能保存正式业务数据。正式媒体文件放在获准工作区，数据库只存文件身份、引用、范围与进度。按任务清理前重新核验文件和回执，不扫描清空目录。
+[恢复测试](../../../desktop/crates/desktop-daemon/tests/recovery.rs)验证进程中断等场景。模拟库位于临时目录，不能保存正式业务数据。正式媒体文件放在获准工作区，数据库只存文件身份、引用、范围与进度。按任务清理前重新核验文件和回执，不扫描清空目录。
 
 ## 一部剧从工作站到云端
 
@@ -66,15 +66,15 @@ Pi 通过业务接口发出请求，与人工操作共用权限、版本、预�
 
 | 来源                                                              | 采用的设计                                                       | 约束与验证                                                                                                         |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| [Spacedrive](../01-六阶段方案/依据/Spacedrive-Architecture.md)    | 外壳连接独立后台，重连先取快照。业务操作和公共执行设施分开       | 检查后台身份与协议，同工作区只允许一个写入方。测试关闭窗口、重连、人工暂停和异常中断。保留 Tauri，独立实现所需模块 |
-| [Cap](../01-六阶段方案/依据/VideoHub-Cap-20261225.md)             | 媒体探测、编码与交付分工，已确认结果分步保存                     | 恢复时先查原会话。真实 R2 交付另存对象版本、片号、长度和摘要，合并未知先核对。采用设计思路，保留本机 FFmpeg        |
-| [Trigger.dev](../01-六阶段方案/依据/VideoHub-Trigger-20261225.md) | 区分原业务单与执行，暂停、并发、重复请求和到期复查分别处理       | 重放不得重置次数、重新计费或重做已确认步骤。沿用云端 Temporal                                                      |
-| [Postiz](postiz.md)                                               | 已固定版本的云端开发基础，提供组织、授权、日历、通知和工作流入口 | 桌面经受控 API 交付，服务端复核权限和原单。桌面不保存云端管理密钥，不执行频道发布                                  |
+| [Spacedrive](../../01-六阶段方案/依据/Spacedrive-Architecture.md)    | 外壳连接独立后台，重连先取快照。业务操作和公共执行设施分开       | 检查后台身份与协议，同工作区只允许一个写入方。测试关闭窗口、重连、人工暂停和异常中断。保留 Tauri，独立实现所需模块 |
+| [Cap](../../01-六阶段方案/依据/VideoHub-Cap-20261225.md)             | 媒体探测、编码与交付分工，已确认结果分步保存                     | 恢复时先查原会话。真实 R2 交付另存对象版本、片号、长度和摘要，合并未知先核对。采用设计思路，保留本机 FFmpeg        |
+| [Trigger.dev](../../01-六阶段方案/依据/VideoHub-Trigger-20261225.md) | 区分原业务单与执行，暂停、并发、重复请求和到期复查分别处理       | 重放不得重置次数、重新计费或重做已确认步骤。沿用云端 Temporal                                                      |
+| [Postiz](../03-服务端架构/postiz.md)                                               | 已固定版本的云端开发基础，提供组织、授权、日历、通知和工作流入口 | 桌面经受控 API 交付，服务端复核权限和原单。桌面不保存云端管理密钥，不执行频道发布                                  |
 | [Immich](https://github.com/immich-app/immich)                    | 补充参考媒体元数据、索引和衍生预览的分离                         | 尚未列入四项固定版本研究。后续按需要评估，文件摘要用于完整性校验，首版不跨博主合并同剧，不增加另一套媒体服务器     |
 
 本轮在桌面端实现了 Spacedrive 启发的独立后台、重连取快照，以及 Trigger.dev 启发的暂停和重复请求保护。Cap 的分步保存思路已用于模拟任务，视频分片和回执核验仍待开发。Rust 调试工作站已用隔离身份连接 Matrix 采集 API，正式设备证明和生产采集 IPC 待接入。Immich 只作设计参考。
 
-桌面端自行实现上述机制。需要引入第三方源码时按具体版本和文件复核许可、依赖及测试。旧版技术候选见[原骨架记录](../07-开发任务/worklog/WORK-20261225-skeleton.md)。
+桌面端自行实现上述机制。需要引入第三方源码时按具体版本和文件复核许可、依赖及测试。旧版技术候选见[原骨架记录](../../07-开发任务/worklog/WORK-20261225-skeleton.md)。
 
 ## 目录和依赖方向
 
@@ -108,11 +108,11 @@ Pi 通过业务接口发出请求，与人工操作共用权限、版本、预�
 | 05 前端     | 沿用 Plan B、Tailwind CSS 和 Radix UI。优先使用 TanStack Query 读取后台、Table 显示任务    | 浏览器预览与真实连接明确区分，失败和断开可恢复，键盘可操作       |
 | 06 验证     | 在独立目录进行进程级故障试验，工程验收与业务验收分开                                       | 崩溃后续跑、人工暂停不反弹、已完成不重做、正常退出不遗留进程     |
 
-界面复杂后再按需采用 React Router、Zustand、TanStack Virtual、React Hook Form、Vitest 与 Testing Library。网络、媒体和正式 IPC 按场景评估 Reqwest、tokio-util、Specta、文件摘要与类型生成。新增依赖应有运行入口、失败处理和验证。桌面测试按[验证规范](../06-开发规范/桌面端/verification.md)执行。
+界面复杂后再按需采用 React Router、Zustand、TanStack Virtual、React Hook Form、Vitest 与 Testing Library。网络、媒体和正式 IPC 按场景评估 Reqwest、tokio-util、Specta、文件摘要与类型生成。新增依赖应有运行入口、失败处理和验证。桌面测试按[验证规范](../../06-开发规范/桌面端/verification.md)执行。
 
 ## 已接入的开发入口
 
-[启动说明](../../desktop/README.md) · [实施记录](../07-开发任务/worklog/WORK-20261225-desktop.md) · [验证方法](../06-开发规范/桌面端/verification.md)
+[启动说明](../../../desktop/README.md) · [实施记录](../../07-开发任务/worklog/WORK-20261225-desktop.md) · [验证方法](../../06-开发规范/桌面端/verification.md)
 
 `npm.cmd run dev:workstation` 先检查开发端口。仅当端口被占用且核验为同一用户、路径、版本及工作站窗口时尝试唤醒原窗口。首次启动构建同目录的后台程序，复查端口后启用调试功能 `workstation-lab`。默认窗口和发布构建均不注册此操作。Windows 使用本机命名管道，每次启动更新会话，端点信息由当前用户的 DPAPI 保护。Linux 进程测试在临时私有目录使用 Unix 域套接字。请求只接受版本、会话和明确的命令参数。启动程序和工作目录由本机代码决定。
 
