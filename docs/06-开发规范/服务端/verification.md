@@ -12,6 +12,8 @@
 | Web、API 或编排服务 | `npm run test:server`                              | 包含以上检查，构建三个应用并运行[离线测试](../../../scripts/postiz.test.mjs)，覆盖入口文件、原生依赖、日历与列表数据往返和请求数组边界。 |
 | 跨端改动            | `npm run check:all`                                | 追加桌面 Web、Node 测试、文档及格式检查。Windows 原生部分按[桌面验证说明](../桌面端/verification.md)单独执行。                           |
 
+复核 Postiz 入口和写入边界时，先完成 `npm run test:server`，再在有 Docker 的 Linux 仓根运行 `scripts/postiz-tools/node_modules/.bin/node scripts/quality/postiz-audit.mjs`。使用临时 PostgreSQL 和 Redis，替代 Temporal 连接。脚本分别启动默认配置和开启上游开关的独立进程。核对显式 HTTP 操作、管理员越权拒绝、交接及目录末笔写入回滚。[复验范围与限制](../../08-测试与验收/VER-20261228-postiz-boundaries.md)。
+
 跨端改动可用 `npm run check:quality` 快速核查。编排的静态限制与 `npm run test:scenarios` 所需独立环境见[自动检查规范](../通用开发规范/自动检查规范.md)。示范会构建 API 并创建临时 PostgreSQL，不进入默认测试。
 
 构建后的测试由[仓根委派脚本](../../../scripts/delegate.mjs)调用，包括原接入测试和 `server/scripts/matrix-*.test.mjs`。新增业务时同步补充真实调用或隔离模拟。Matrix 的新增测试按同一命名进入检查。模块门禁针对直接依赖，无法判断运行时拼接的路径。新增加载方式时要验证实际启动装配。可按[本期验收](../../08-测试与验收/VER-20261225-server-foundation.md)区分编译、模块加载、回环请求与真实服务。

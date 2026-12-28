@@ -364,7 +364,7 @@
       all('nav a').forEach((a) => a.classList.toggle('active', a.hash === '#' + article.id));
       document.title = article.dataset.label + ' · VideoHub Matrix 3.0';
       menu(false);
-      if (target.tagName === 'H2') target.scrollIntoView();
+      if (target.matches('h2, h3')) target.scrollIntoView();
       else window.scrollTo(0, 0);
     }
     window.onhashchange = show;

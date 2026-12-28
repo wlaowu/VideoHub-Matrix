@@ -1,6 +1,7 @@
 """Refresh only the embedded snapshot of the offline architecture dashboard."""
 import argparse
 import json
+import os
 import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -23,7 +24,7 @@ def plain(value):
     return LINK.sub(r"\1", value).replace("`", "").replace("**", "").strip()
 
 
-def table(text, heading, keys):
+def table(text, heading, keys, base=TASKS):
     section = text.split(heading + "\n", 1)[1].split("\n#", 1)[0]
     rows = re.findall(r"^\|(.+)\| *$", section, re.M)[2:]
     out = {}
@@ -38,8 +39,10 @@ def table(text, heading, keys):
                 item[field] = item[field].split()
         if "source" in item:
             link = LINK.fullmatch(item["source"])
-            require(link and (TASKS / link[2].split("#")[0]).is_file(), f"缺依据 {line}")
+            require(link and (base / link[2].split("#")[0]).is_file(), f"缺依据 {line}")
             item["source"], item["url"] = link.groups()
+            if base != TASKS:
+                item["url"] = Path(os.path.relpath(base / item["url"], TASKS)).as_posix()
         out[key] = item
     require(out, f"缺表 {heading}")
     return out
@@ -78,6 +81,12 @@ def snapshot():
     phases = table(text, "## 六阶段", "id name status now next")
     lists = table(text, "## 清单进度", "id name status now next source")
     modules = table(text, "## 模块与功能", "id name role now lists")
+    folder = ROOT / "05-技术架构"
+    boundaries = (folder / "项目目录与模块边界.md").read_text(encoding="utf-8")
+    audited = table(boundaries, "## 模块复用与写入权", "id mode reuse writer source", folder)
+    require(audited.keys() == modules.keys(), f"模块写入权映射不一致 {audited.keys() ^ modules.keys()}")
+    for key, module in modules.items():
+        module.update(audited[key])
     batches = table(text, "## 四批强化", "id name status need goal")
     goals = table(text, "### 五项目标", "id name check work")
     work = table(text, "### 强化明细", "id name status now goal modules lists")

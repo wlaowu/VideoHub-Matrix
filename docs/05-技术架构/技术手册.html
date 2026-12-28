@@ -406,7 +406,7 @@
 </tr>
 <tr>
 <td>工作站续期后怎样避免重复扣费</td>
-<td><a href="index.html#map-tokens">38 PowerTokens 工作站会话与逐笔核验</a> · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#powertokens-%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE-v1">协议与异常</a></td>
+<td><a href="index.html#map-tokens">38 PowerTokens 工作站会话与逐笔核验</a> · <a href="#data-7">协议与异常</a></td>
 </tr>
 <tr>
 <td>主机丢失后如何恢复和验收</td>
@@ -414,7 +414,7 @@
 </tr>
 </tbody></table></div>
 <h2 id="overview-2">现有工程和试点边界</h2>
-<p><strong>当前工程</strong>由同一仓库内的 Windows 原生工作站和自托管 Postiz 组成。桌面可运行模拟任务，Linux 可以构建 Web、API、编排三项应用。仓内有两份上游 Docker Compose 示例，未发现 Matrix 生产部署清单或 Kubernetes 工作负载。仅凭源码不能判定公司线上实际运行的服务。</p>
+<p><strong>当前工程</strong>由同一仓库内的 Windows 原生工作站和自托管 Postiz 组成。双站已用模拟片源完成主页导入、目录续采和故障恢复。Linux 可以构建 Web、API、编排三项应用。仓内有两份上游 Docker Compose 示例，未发现 Matrix 生产部署清单或 Kubernetes 工作负载。仅凭源码不能判定公司线上实际运行的服务。</p>
 <p><strong>建议的首版</strong>在一台 Linux 主机用 Docker Engine 与 Compose 管理容器，业务库与工作流库分开，媒体文件直达私有 R2。工作站原生运行，边缘转传先做独立验证。这个方案有单机故障窗口，适用于允许停机恢复的试点。生产可用性目标、容量和采购尚未确定。</p>
 <p><a href="index.html#map-system">图 04　全系统技术拓扑 ↗</a></p>
 <h2 id="overview-3">组件选型，一张表查全局</h2>
@@ -440,7 +440,7 @@
 <tr>
 <td>本机任务与文件</td>
 <td>Tokio、Serde JSON、rusqlite / SQLite、文件锁、tracing</td>
-<td>已验证模拟队列。真实工作区、文件身份索引、FFprobe、FFmpeg、下载与分片恢复<a href="#media">待实现</a></td>
+<td>已验证模拟队列和隔离采集账本。真实工作区、文件身份索引、FFprobe、FFmpeg、下载与分片恢复<a href="#media">待实现</a></td>
 </tr>
 <tr>
 <td>服务端宿主</td>
@@ -455,12 +455,12 @@
 <tr>
 <td>Web 管理台</td>
 <td>Next.js 16、React 19、TypeScript 5、Tailwind 3、日历与国际化</td>
-<td><a href="#server">Postiz 前端</a>已接入。矩阵管理、人员交接、片库、排期与异常界面待定制</td>
+<td><a href="#server">Postiz 前端</a>已接入。成员、频道交接、只读日历可用。采集管理台仅供隔离调试，片库与排期写入待接</td>
 </tr>
 <tr>
 <td>后端与权限</td>
 <td>NestJS 11、Express、JWT、bcrypt、Prisma 6、Google OAuth 2.0</td>
-<td>上游已有会话、组织和平台连接。工作站身份、许可、频道权限、预算和原单核验待实现</td>
+<td>频道权限、采集预算和原单已隔离验证。9 个工作站与采集操作缺正式证明时均拒绝。真实 OAuth 和内容许可待接</td>
 </tr>
 <tr>
 <td>业务数据与检索</td>
@@ -470,12 +470,12 @@
 <tr>
 <td>缓存与限流</td>
 <td>Redis 7、ioredis、Throttler</td>
-<td>上游用于 OAuth 临时状态和限流。配置缺失可能走进程内模拟。不能作为唯一任务账本</td>
+<td>根应用限流及采集限速使用 Redis。上游 OAuth 模拟回退不可代替真实共享状态或原单</td>
 </tr>
 <tr>
 <td>编排</td>
 <td>Temporal Server、TypeScript SDK、NestJS 编排进程、任务队列</td>
-<td>已有上游工作流。矩阵并发与恢复待改。Matrix 3.0 已确认不引入 n8n。首版建议不另设 BullMQ、Kafka 或 RabbitMQ</td>
+<td>仅挂载 matrix-main 就绪探针，业务工作流待建。Matrix 3.0 已确认不引入 n8n。首版建议不另设 BullMQ、Kafka 或 RabbitMQ</td>
 </tr>
 <tr>
 <td>工作流存储与索引</td>
@@ -485,7 +485,7 @@
 <tr>
 <td>智能体和上游接口</td>
 <td>Pi 独立进程、受控工具、TikHub、文本与图像模型</td>
-<td>待接入。<a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#tikhub-%E5%B7%A5%E4%BD%9C%E7%AB%99%E7%9B%B4%E8%BF%9E%E6%96%B9%E6%A1%88-b">TikHub 直连</a> · <a href="%E5%AA%92%E4%BD%93%E7%94%9F%E4%BA%A7%E4%B8%8E%E6%99%BA%E8%83%BD%E4%BD%93.md#%E6%A8%A1%E5%9E%8B%E6%8E%A5%E5%85%A5%E8%BE%B9%E7%95%8C">工作站直连 PowerTokens</a>，服务端核权对账。Pi 独立运行，Postiz 自带的 AI SDK 不能代表 Pi 已落地</td>
+<td>待接入。<a href="#data-6">TikHub 直连</a> · <a href="#media-4">工作站直连 PowerTokens</a>，服务端核权对账。Pi 独立运行，Postiz 自带的 AI SDK 不能代表 Pi 已落地</td>
 </tr>
 <tr>
 <td>对象存储</td>
@@ -509,7 +509,7 @@
 </tr>
 </tbody></table></div>
 <p><strong>继续下钻</strong>　<a href="#catalog">组件与版本清单</a>逐项列出两份 Compose 的服务、两端直接依赖和工具链，另附<a href="%E4%BE%9D%E8%B5%96%E7%B4%A2%E5%BC%95.html">全部锁定包索引</a>。包在锁文件中只表示被依赖图引用，不能据此认定对应产品或网络服务已启用。</p>
-<h2 id="overview-4">截至 2026-12-25 能跑到哪里</h2>
+<h2 id="overview-4">截至 2026-12-28 能跑到哪里</h2>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -520,13 +520,13 @@
 </thead>
 <tbody><tr>
 <td>Windows 工作站</td>
-<td><a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-desktop.md">模拟任务验收</a>覆盖 Rust 独立后台、SQLite 持久化、暂停、重连、原生关窗与托盘退出重试。默认窗口只展示启动状态</td>
-<td>新版 UI 的原生复测、手工操作托盘、实际断电、真实账号及媒体生产</td>
+<td><a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-desktop.md">模拟任务验收</a>覆盖 Rust 独立后台、SQLite 持久化、暂停、重连、原生关窗与托盘退出重试。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261227-creator-catalog.md">原生调试</a>已复验主页与目录，双站隔离已测转派续采</td>
+<td>正式设备证明与采集 IPC、真实断电、正式安装升级与媒体生产</td>
 </tr>
 <tr>
 <td>自托管 Postiz</td>
-<td><a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-postiz.md">接入验收</a>覆盖三项构建、离线测试和未登录页面跳转</td>
-<td>数据库联调、业务登录、工作站 API、频道级权限、共享片库和发布工作流</td>
+<td><a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-postiz.md">接入验收</a>覆盖三项构建。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261228-postiz-boundaries.md">入口与写入复验</a>涵盖登录、交接、上游隔离与事务回滚</td>
+<td>两处跨模块写入整改、共享出口限流、共享片库和发布工作流</td>
 </tr>
 <tr>
 <td>集成链路</td>
@@ -611,7 +611,7 @@
 <p><a href="index.html#map-flow">图 05　一部剧的六阶段交接 ↗</a></p>
 <p>假设一部获授权的剧有 60 集，工作站已验证前 50 集，频道计划 20:00 公开。下面编号只为说明关联关系。</p>
 <ol>
-<li>服务器把博主分给工作站，登记分配 A7。工作站补 10 集，以完整有序的 60 集生成成片 V2。分配变更后 A7 无法继续写入。</li>
+<li>工作站发现并认领博主，服务端去重并登记分配 A7。工作站补 10 集，以完整有序的 60 集生成成片 V2。分配变更后 A7 无法继续写入。</li>
 <li>有合格中文频道才启动创作。审核绑定 V2 与最终标题、简介、AI 封面。四项形成清单 M2。网络中断后查 M2 的回执，回执匹配才清本机独占文件。</li>
 <li>入库后任何获准运营人员可筛选。频道 A 和 B 同时排同一部剧，只有一方能在事务中取得归属、时段和许可预留。其余频道继续找合格剧。</li>
 <li>默认 17:00 入队。取得执行权后私密上传，处理与封面就绪后设置并回读定时。20:00 只查询。20:05 首次核验合格，21:05 才能复查引用并清理对应 R2 成片。</li>
@@ -651,7 +651,7 @@
 <ol>
 <li>用 draw.io Desktop 打开<a href="%E5%9B%BE/VideoHub-Matrix-3.0.drawio">多页源图</a>。页面分区域、连线、组件、注释四层。双击文字修改，移动组件组时原生连接线跟随。保留 1800 × 860 白色画布、图页 ID 和分层。节点的自定义数据 title、detail、phase、tone 对应显示名、解释、讲解步骤和强调色。</li>
 <li>在<a href="%E5%9B%BE/%E8%AE%B2%E8%A7%A3.json">逐页讲稿</a>中按图页顺序维护标题、状态、导语、手册锚点、四步讲稿与页脚评审问题。保存未压缩 XML。图标内嵌，浏览无需联网。</li>
-<li>生成图册需要本机 draw.io Desktop、Chromium 和 server 工作区已安装的 Playwright。已验证 draw.io Desktop 33.0.9。用环境变量 DRAWIO_BIN 与 CHROMIUM 指定可执行文件。仓根运行 <code>node scripts/architecture/atlas.mjs</code>，输出图册首页和带书签的 PDF。使用 Python 3.11 以上及 python-pptx 1.0.2 运行 <code>python3 scripts/architecture/atlas-pptx.py</code> 导出 PowerPoint，品牌图标由本仓 server 的 sharp 从内嵌 SVG 转成透明 PNG，节点文字和图形保持可编辑。导出器支持本图册使用的矩形、菱形、分段连线、纯文本和内嵌 SVG。新增复杂图形或改变现有样式前，先核对导出器是否支持，并对照导出的 PPTX 检查。只更新手册时运行 <code>node scripts/architecture/build.mjs --guide-only</code>，保留 03 的导出物。再运行 <code>npm run check:docs</code>。</li>
+<li>生成图册需要本机 draw.io Desktop、Chromium 和 server 工作区已安装的 Playwright。已验证 draw.io Desktop 33.0.9。用环境变量 DRAWIO_BIN 与 CHROMIUM 指定可执行文件。仓根运行 <code>node scripts/architecture/atlas.mjs</code>，输出图册首页和带书签的 PDF。使用 Python 3.11 以上及 python-pptx 1.0.2 运行 <code>python3 scripts/architecture/atlas-pptx.py</code> 导出 PowerPoint，品牌图标由本仓 server 的 sharp 从内嵌 SVG 转成透明 PNG，节点文字和图形保持可编辑。导出器支持本图册使用的矩形、菱形、分段连线、纯文本和内嵌 SVG。新增复杂图形或改变现有样式前，先核对导出器是否支持，并对照导出的 PPTX 检查。组件清单或模型变更后先运行 <code>node scripts/architecture/inventory.mjs</code> 重建依赖索引。只更新手册时运行 <code>node scripts/architecture/build.mjs --guide-only</code>，保留 03 的导出物。再运行 <code>npm run check:docs</code>。</li>
 <li>图标来源为 <a href="https://github.com/gilbarbara/logos">SVG Logos</a> 和 <a href="https://github.com/simple-icons/simple-icons">Simple Icons</a> 的 CC0 图集，以及 <a href="https://github.com/lucide-icons/lucide">Lucide</a> 的 ISC 图集。对应 Iconify JSON 包版本依次为 1.2.21、1.2.107、1.2.169。图标用于识别技术产品，商标权归各自权利人。许可随<a href="%E5%9B%BE/VideoHub-Matrix-3.0.drawio">源图</a>、HTML 和<a href="%E5%9B%BE/%E5%9B%BE%E6%A0%87%E8%AE%B8%E5%8F%AF.txt">许可说明</a>保留。</li>
 </ol>
 <h2 id="overview-10">已确认方案图</h2>
@@ -667,33 +667,39 @@
 <tbody><tr>
 <td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.svg">01 · TikHub 授权与直连</a></td>
 <td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.drawio">draw.io</a></td>
-<td>2026-12-26 · PM-20261226-020 · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#tikhub-%E5%B7%A5%E4%BD%9C%E7%AB%99%E7%9B%B4%E8%BF%9E%E6%96%B9%E6%A1%88-b">工作站直连方案 B</a></td>
-<td>T02、T05、T09–T11 · PM-20261226-026 · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#tikhub-%E8%B4%B9%E7%94%A8%E6%96%B9%E6%A1%88-b">费用方案 B</a> · 成功估算，定期对账待验</td>
+<td>2026-12-26 · PM-20261226-020 · <a href="#data-6">工作站直连方案 B</a></td>
+<td>T02、T05、T09–T11 · PM-20261226-026 · <a href="#data-sub-5">费用方案 B</a> · 成功估算，定期对账待验</td>
 </tr>
 <tr>
 <td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.svg">02 · 博主发现与共享归属</a></td>
 <td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.drawio">draw.io</a></td>
-<td>2026-12-26 · PM-20261226-025 · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#%E5%8D%9A%E4%B8%BB%E5%BA%93%E7%9A%84%E4%B8%89%E4%B8%AA%E5%85%A5%E5%8F%A3">三个博主入口</a></td>
+<td>2026-12-26 · PM-20261226-025 · <a href="#data-sub-7">三个博主入口</a></td>
 <td>T02、T03、T05 · 可见范围、并发去重和转派待验</td>
 </tr>
 <tr>
 <td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.svg">03 · TikHub 超时恢复</a></td>
 <td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.drawio">draw.io</a></td>
-<td>2026-12-26 · PM-20261226-028 · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#tikhub-%E5%BC%82%E5%B8%B8%E6%81%A2%E5%A4%8D%E6%96%B9%E6%A1%88-b">异常恢复方案 B</a></td>
+<td>2026-12-26 · PM-20261226-028 · <a href="#data-sub-4">异常恢复方案 B</a></td>
 <td>T09–T11 · 补发上限已隔离验证，双回执与完整恢复待验</td>
 </tr>
 <tr>
 <td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.svg">04 · 工作站协同恢复</a></td>
 <td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.drawio">draw.io</a></td>
-<td>2026-12-27 · PM-20261227-003 · <a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#%E5%BF%83%E8%B7%B3%E4%B8%8E%E6%81%A2%E5%A4%8D%E8%B5%84%E6%A0%BC">工作站协议</a></td>
+<td>2026-12-27 · PM-20261227-003 · <a href="#data-sub-3">工作站协议</a></td>
 <td>A4-11 · T05、T09–T11 · 隔离验证，真实设备、余额采集和生产接入待验</td>
+</tr>
+<tr>
+<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.svg">05 · 混合架构与执行边界</a></td>
+<td><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.drawio">draw.io</a></td>
+<td>2026-12-28 · PM-20261228-001 · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/02-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E8%BF%9B%E5%BA%A6%E6%80%BB%E8%A7%88.md">模块与四批强化</a></td>
+<td>T01–T113 · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261228-postiz-boundaries.md">写入规范与两项整改</a> · 正式身份、恢复、长片与容量待验</td>
 </tr>
 </tbody></table></div>
 <p><a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E9%9C%80%E6%B1%82%E5%A4%8D%E6%A0%B8%E4%B8%8E%E5%8F%98%E6%9B%B4%E8%A7%84%E8%8C%83.md#%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%9E%B6%E6%9E%84%E5%9B%BE%E5%BD%92%E6%A1%A3">图稿归档规则</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">阶段与源码验收对照</a></p>
 </article>
 <article id="catalog" data-label="组件与版本清单"><div class="meta">技术手册　/　02　·　组件与版本清单<a href="组件与版本清单.md">原稿 MD ↗</a></div><h1>组件、版本与启用范围</h1>
 <p><a href="%E4%BE%9D%E8%B5%96%E7%B4%A2%E5%BC%95.html">打开可筛选的依赖索引</a> · <a href="#overview">技术全景</a> · <a href="#deploy">端口与部署</a></p>
-<p><strong>2026-12-25 工作树快照。</strong> 版本取自锁文件、应用清单和上游容器定义，不推断线上版本。点击上方索引可查具体包版本、所属工作区、容器镜像、端口、Prisma 模型与索引、示例变量名。只读取仓内模板，未收集任何本机配置值。</p>
+<p><strong>2026-12-28 工作树快照。</strong> 版本取自锁文件、应用清单和上游容器定义，不推断线上版本。点击上方索引可查具体包版本、所属工作区、容器镜像、端口、Prisma 模型与索引、示例变量名。只读取仓内模板，未收集任何本机配置值。</p>
 <h2 id="catalog-1">按状态检索架构组件</h2>
 <p>下表同时进入<a href="%E4%BE%9D%E8%B5%96%E7%B4%A2%E5%BC%95.html">离线索引</a>的“架构”范围。已接入表示有本仓实现，上游示例表示仅能证明模板或上游入口存在，拟采用与待验证均未部署。外部服务的实际版本、套餐、区域与费用需要接入时登记。</p>
 <div class="wide" tabindex="0"><table>
@@ -733,7 +739,7 @@
 <td>已接入</td>
 <td>Tokio、Serde、tracing、UUID</td>
 <td>工作站后台</td>
-<td>独立进程与模拟任务</td>
+<td>独立进程、模拟任务和隔离采集</td>
 </tr>
 <tr>
 <td>已接入</td>
@@ -745,7 +751,7 @@
 <td>已接入</td>
 <td>SQLite、rusqlite</td>
 <td>工作站后台</td>
-<td>已验证模拟任务库</td>
+<td>已验证模拟任务、采集与补报账本</td>
 </tr>
 <tr>
 <td>已接入</td>
@@ -775,49 +781,49 @@
 <td>已接入</td>
 <td>Postiz、Next.js、React、Tailwind</td>
 <td>Linux Web</td>
-<td>自托管管理台</td>
+<td>运营管理台。采集台仅限调试</td>
 </tr>
 <tr>
 <td>已接入</td>
-<td>NestJS、Express、Swagger、Prisma</td>
+<td>NestJS、Express、Prisma</td>
 <td>Linux API</td>
 <td>HTTP、模型与仓储</td>
 </tr>
 <tr>
 <td>已接入</td>
-<td>JWT、Cookie、bcrypt、CASL、Origin</td>
+<td>JWT、Cookie、bcrypt、Origin、CSRF</td>
 <td>Linux API</td>
-<td>上游认证与权限基础</td>
+<td>管理会话、来源及写入校验</td>
 </tr>
 <tr>
 <td>待接入</td>
-<td>CSRF、设备证明、会话、权限审计</td>
+<td>正式工作站设备证明与安全绑定</td>
 <td>Linux API</td>
-<td>统一 Matrix 管理写与工作站鉴权</td>
+<td>缺证明默认拒绝，隔离身份已测</td>
 </tr>
 <tr>
-<td>已接入</td>
+<td>上游示例</td>
 <td>OAuth 2.0、Google API</td>
 <td>Linux API</td>
-<td>上游授权适配，真实频道未验</td>
+<td>上游有适配，真实授权入口未挂载</td>
 </tr>
 <tr>
 <td>已接入</td>
 <td>PostgreSQL、B-tree、联合索引</td>
 <td>数据网</td>
-<td>业务模型已定义，Matrix 表待建</td>
+<td>21 个 Matrix 模型，隔离库已验证，正式迁移待办</td>
 </tr>
 <tr>
 <td>已接入</td>
 <td>Redis、ioredis、Throttler</td>
 <td>数据网</td>
-<td>授权临时状态、请求限流</td>
+<td>根应用限流与采集速率控制</td>
 </tr>
 <tr>
 <td>已接入</td>
 <td>Temporal SDK、Workflow、Activity</td>
 <td>Linux 编排进程</td>
-<td>消费队列、定时和恢复</td>
+<td>仅 matrix-main 就绪探针，业务编排待接</td>
 </tr>
 <tr>
 <td>上游示例</td>
@@ -968,7 +974,7 @@
 </tr>
 <tr>
 <td><a href="../../desktop/Cargo.lock">Rust 工作区</a></td>
-<td>3 个本地包，22 项直接、可选、开发和构建声明。含 Windows 特定依赖</td>
+<td>3 个本地包，26 项直接、可选、开发和构建声明。含 Windows 特定依赖</td>
 <td>搜索 tokio、rusqlite、windows-sys 或 sha2</td>
 </tr>
 <tr>
@@ -982,8 +988,8 @@
 <td>选择“工具 npm”</td>
 </tr>
 <tr>
-<td><a href="../../server/libraries/nestjs-libraries/src/database/prisma/schema.prisma">上游数据库模型</a></td>
-<td>91 个模型、12 个枚举、297 行主键、唯一约束或索引声明。含单字段与联合声明</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/database/prisma/schema.prisma">当前数据库模型</a></td>
+<td>112 个模型、13 个枚举、348 行主键、唯一约束或索引声明。含单字段与联合声明</td>
 <td>选择“Prisma”和“索引或约束”，搜 publishDate。定义不代表数据库已创建</td>
 </tr>
 <tr>
@@ -1030,7 +1036,7 @@
 <tr>
 <td>存储</td>
 <td>rusqlite 0.41.1、libsqlite3-sys 0.39.1、内置 SQLite、tempfile</td>
-<td>模拟任务事务、文件保护与临时目录。驱动版本不等于数据库引擎版本</td>
+<td>模拟任务、隔离采集事务、文件保护与临时目录。驱动版本不等于数据库引擎版本</td>
 </tr>
 <tr>
 <td>后续</td>
@@ -1260,7 +1266,7 @@
 <ul>
 <li><strong>域名和入口</strong>　内网 DNS 或公司受控入口解析一个稳定 HTTPS 地址。对应设置 FRONTEND_URL、NEXT_PUBLIC_BACKEND_URL 与 BACKEND_INTERNAL_URL。验证代理头、SameSite、Secure Cookie、Origin、CSRF、OAuth 回调白名单、证书续期与时间同步。站点不承接成片流量。</li>
 <li><strong>Google</strong>　管理台绑定频道走用户授权，回调验证一次性 state、发起组织、当前操作者及实际频道 ID。刷新令牌只在获准服务端持有。Worker 只获得本次最小传输授权。外部视频会话地址按凭据保护。</li>
-<li><strong>TikHub 与模型</strong>　工作站经出站 HTTPS 直连 TikHub 做发现、目录分页和取址。Matrix API 负责去重、归属、限流、预算、原单与对账。服务端仅就账号管理查询余额等状态。所有工作站共用一把 TikHub 采集专用 Key，见<a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#tikhub-%E5%B7%A5%E4%BD%9C%E7%AB%99%E7%9B%B4%E8%BF%9E%E6%96%B9%E6%A1%88-b">直连条件</a>。所有模型请求只经 PowerTokens。工作站向 Matrix 服务端领取有效期 24 小时的模型访问令牌，到期前自动续期。工作站向服务端上报状态，直接通过 HTTPS 向 PowerTokens 发送模型输入并接收结果。Matrix 服务端负责<a href="%E5%AA%92%E4%BD%93%E7%94%9F%E4%BA%A7%E4%B8%8E%E6%99%BA%E8%83%BD%E4%BD%93.md#%E6%A8%A1%E5%9E%8B%E6%8E%A5%E5%85%A5%E8%BE%B9%E7%95%8C">核权、预算与对账</a>，不代理工作站的模型流量。PowerTokens 受理前通过固定的 HTTPS 地址向 Matrix 服务端<a href="%E5%AA%92%E4%BD%93%E7%94%9F%E4%BA%A7%E4%B8%8E%E6%99%BA%E8%83%BD%E4%BD%93.md#%E5%B7%A5%E4%BD%9C%E7%AB%99%E6%8E%88%E6%9D%83%E4%B8%8E%E9%80%90%E7%AC%94%E6%A0%B8%E9%AA%8C">逐笔核验工作站和业务原单</a>，只传核验信息。双方验证服务身份，不接受工作站提供的回调地址。核验不可用时暂停本次调用。模型长期密钥仅留服务端。不把原片自动上传给模型。</li>
+<li><strong>TikHub 与模型</strong>　工作站经出站 HTTPS 直连 TikHub 做发现、目录分页和取址。Matrix API 负责去重、归属、限流、预算、原单与对账。服务端仅就账号管理查询余额等状态。所有工作站共用一把 TikHub 采集专用 Key，见<a href="#data-6">直连条件</a>。所有模型请求只经 PowerTokens。工作站向 Matrix 服务端领取有效期 24 小时的模型访问令牌，到期前自动续期。工作站向服务端上报状态，直接通过 HTTPS 向 PowerTokens 发送模型输入并接收结果。Matrix 服务端负责<a href="#media-4">核权、预算与对账</a>，不代理工作站的模型流量。PowerTokens 受理前通过固定的 HTTPS 地址向 Matrix 服务端<a href="#media-sub-1">逐笔核验工作站和业务原单</a>，只传核验信息。双方验证服务身份，不接受工作站提供的回调地址。核验不可用时暂停本次调用。模型长期密钥仅留服务端。不把原片自动上传给模型。</li>
 <li><strong>边缘与 R2</strong>　工作站使用限对象、限动作、短期签名。建议 Worker 使用只读能力或受控范围授权。删除使用独立角色。开发、联调、生产的桶、命名空间、OAuth 客户端与身份全部分离。</li>
 <li><strong>配置</strong>　<a href="../../server/.env.example">上游变量样例</a>只用于查字段。私密配置按服务在运行时注入，避免进入 Docker 构建上下文、镜像层、日志、浏览器脚本和源码。TLS、数据库角色和备份解密密钥分开轮换。</li>
 </ul>
@@ -1396,13 +1402,244 @@
 <td>项目文档统一入口。具体任务与验收按 <a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/workflow.md">PM 编号登记</a>，各端保留本地 README、AGENTS 和上游资料。</td>
 </tr>
 </tbody></table></div>
-<h2 id="modules-4">后续独立进程</h2>
+<h2 id="modules-4">模块复用与写入权</h2>
+<p>PM-20261228-002 · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261228-postiz-boundaries.md">审计和复验</a> · <a href="#data-3">逐表写入权</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/index.html">按阶段查看</a></p>
+<p>下表直接供总览使用。按主要职责选择复用方式。“直接复用”仅限列明的基础设施或读能力。“局部改造”保留可用部分，补齐矩阵规则。“自主实现”可调用公共底座，业务状态由 Matrix 裁定。“暂缓”限制外部接入。隔离的上游入口见<a href="#server-2">装配边界</a>。标为目标的职责尚无完整实现，编号不对应物理服务数量。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>复用方式</th>
+<th>可用能力与限制</th>
+<th>写入方与调用边界</th>
+<th>核对依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M01</td>
+<td>局部改造</td>
+<td>沿用 Postiz 用户、组织和本地密码机制，隔离自助注册、邀请和第三方登录</td>
+<td>members 和 session 维护成员、密码、会话与权限版本。频道变更须同事务调用成员操作，当前仍有直写</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/session/index.ts">会话与核权</a></td>
+</tr>
+<tr>
+<td>M02</td>
+<td>自主实现</td>
+<td>沿用组织关系，工作站证明独立于管理登录</td>
+<td>MatrixDevices 写工作站及有效分配。先核身份和会话，转派替换分配号。正式证明待接</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts">设备</a></td>
+</tr>
+<tr>
+<td>M03</td>
+<td>自主实现</td>
+<td>Postiz 平台发布适配器不提供抖音发现</td>
+<td>MatrixCreators 和目录操作写博主、来源、映射、作品与游标。归属调用 M02。拒绝时仍直写执行状态，待交 M04 处置</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/creators.ts">归属</a></td>
+</tr>
+<tr>
+<td>M04</td>
+<td>自主实现</td>
+<td>共用 Prisma 和 Redis，隔离上游积分结算和自动退额</td>
+<td>采集服务持有请求、执行、回执、预算和告警。补发由 recovery 同事务限额。模型账本待建</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/orders.ts">签发</a></td>
+</tr>
+<tr>
+<td>M05</td>
+<td>自主实现</td>
+<td>Post 与 Media 无法表达同博主下的剧和有序分集版本</td>
+<td>目标由服务端维护剧与交付版本，D06 至 D08 提供依据。补集与确认交付须校验同一版本</td>
+<td><a href="#data">版本规则</a></td>
+</tr>
+<tr>
+<td>M06</td>
+<td>自主实现</td>
+<td>隔离上游 AI、通用工具和生成入口</td>
+<td>目标由创作用例管理规则、审核与次数快照，向 M04 申请，D09 保留产出。禁止旁路调用</td>
+<td><a href="#media">模型规则</a></td>
+</tr>
+<tr>
+<td>M07</td>
+<td>自主实现</td>
+<td>参考上游媒体元数据，不沿用服务端上传和公共 URL</td>
+<td>目标由片库用例核验同版四项，写唯一回执、素材可用性和清理记录。X03 只交验证结果</td>
+<td><a href="#delivery">入库协议</a></td>
+</tr>
+<tr>
+<td>M08</td>
+<td>自主实现</td>
+<td>频道 OAuth 不能证明素材使用及发布许可</td>
+<td>目标由许可用例写授权范围、预留、释放与结算。M10 和 M11 在本地事务中调用，清理前复核</td>
+<td><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase4.md">许可与占用</a></td>
+</tr>
+<tr>
+<td>M09</td>
+<td>局部改造</td>
+<td>沿用 Integration 及平台 ID，保留授权适配参考，隔离通用连接路由</td>
+<td>MatrixChannels 写负责人、授权请求和交接历史，权限版本应委托 M01，分组继承待建</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/channels/index.ts">频道</a></td>
+</tr>
+<tr>
+<td>M10</td>
+<td>局部改造</td>
+<td>复用日历读模型，隔离发帖、默认空位、改期和重发写操作</td>
+<td>当前只读。目标排期用例同事务调 M07、M08、M09，写频道时段与计划版本，交 M11 建单</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/calendar/index.ts">日历</a></td>
+</tr>
+<tr>
+<td>M11</td>
+<td>自主实现</td>
+<td>仅参考发布适配，不复用上游保存后异步启动和覆盖同名工作流</td>
+<td>目标由发布用例写原单、待投递记录、外部会话和核验证据。执行器只回报结果，结算调用 M08</td>
+<td><a href="#delivery">发布恢复</a></td>
+</tr>
+<tr>
+<td>M12</td>
+<td>局部改造</td>
+<td>复用通知表、铃铛与列表，按频道过滤，不启用邮件营销</td>
+<td>当前查询通知。目标由通知用例写逐人已读和去重事件。原始交接及费用证据仍由 M09、M04 保存</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/notifications/index.ts">通知</a></td>
+</tr>
+<tr>
+<td>D01</td>
+<td>自主实现</td>
+<td>参考 Spacedrive 后台生命周期，独立于 Postiz Web</td>
+<td>Tauri 管窗口，Rust 后台持有工作区与连接。窗口只发受控命令，调试入口不进发布构建</td>
+<td><a href="../../desktop/crates/desktop-daemon/src/lib.rs">后台入口</a></td>
+</tr>
+<tr>
+<td>D02</td>
+<td>自主实现</td>
+<td>桌面发起搜索与预览，不调用 Postiz 公共发帖接口</td>
+<td>页面不改共享归属。后台向 M03 查询和领取，收到归属提示后停止重复派单</td>
+<td><a href="../../desktop/apps/web/src/features/recovery/useStation.ts">工作站页面</a></td>
+</tr>
+<tr>
+<td>D03</td>
+<td>自主实现</td>
+<td>复用工作站协议，TikHub 仅在本地模拟验证</td>
+<td>后台按 M04 许可执行，Ledger 存本地页和证据，确认后推进游标，服务端共享目录归 M03</td>
+<td><a href="../../desktop/crates/desktop-daemon/src/collection/collect.rs">采集</a></td>
+</tr>
+<tr>
+<td>D04</td>
+<td>自主实现</td>
+<td>参考 Spacedrive 文件身份，不用媒体 URL 作为文件所有权</td>
+<td>目标由工作区后台记录文件、实际摘要和引用。当前采集 SQLite 不能替代媒体库</td>
+<td><a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E9%80%9A%E7%94%A8%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E6%96%87%E4%BB%B6%E4%B8%8E%E5%AD%98%E5%82%A8%E8%A7%84%E8%8C%83.md">文件归属</a></td>
+</tr>
+<tr>
+<td>D05</td>
+<td>自主实现</td>
+<td>取址需单独核准，上游媒体导入不承担下载</td>
+<td>目标下载器经 D04 提交分集与断点，只补缺项。重新取址须通过 M04</td>
+<td><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/04-%E5%BD%92%E5%B1%9E%E4%B8%8E%E5%88%86%E9%9B%86%E4%B8%8B%E8%BD%BD%E6%B8%85%E5%8D%95.md">下载清单</a></td>
+</tr>
+<tr>
+<td>D06</td>
+<td>自主实现</td>
+<td>上游帖子无剧集语义</td>
+<td>目标由分剧模块保存本地集序、缺口、完结判据和版本输入，经 M05 确认共享版本</td>
+<td><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/02-%E8%87%AA%E5%8A%A8%E5%88%86%E5%89%A7%E4%B8%8E%E5%90%88%E6%88%90%E8%B4%A8%E6%A3%80/01-%E5%88%86%E5%89%A7%E8%A1%A5%E9%9B%86%E4%B8%8E%E5%AE%8C%E7%BB%93%E5%88%A4%E6%96%AD%E6%B8%85%E5%8D%95.md">分剧清单</a></td>
+</tr>
+<tr>
+<td>D07</td>
+<td>自主实现</td>
+<td>参考 Cap 媒体处理，优先 FFmpeg 兼容轨道复制</td>
+<td>目标由生产任务写临时成片，经 D04 确认文件身份，不自行判定质检通过</td>
+<td><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-%E7%9F%AD%E5%89%A7%E5%90%88%E6%88%90%E8%80%97%E6%97%B6%E5%AF%B9%E7%85%A7-20261225.md">拼接试验</a></td>
+</tr>
+<tr>
+<td>D08</td>
+<td>自主实现</td>
+<td>上游处理成功标志不能代替质检</td>
+<td>目标按版本独立核验分集与成片，提交报告，失败只允许对应步骤重做</td>
+<td><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/02-%E8%87%AA%E5%8A%A8%E5%88%86%E5%89%A7%E4%B8%8E%E5%90%88%E6%88%90%E8%B4%A8%E6%A3%80/02-%E8%A7%86%E9%A2%91%E5%90%88%E6%88%90%E4%B8%8E%E7%8B%AC%E7%AB%8B%E8%B4%A8%E6%A3%80%E6%B8%85%E5%8D%95.md">质检清单</a></td>
+</tr>
+<tr>
+<td>D09</td>
+<td>自主实现</td>
+<td>不接 Postiz 内置模型。仅经 PowerTokens</td>
+<td>目标由桌面保存素材及逐项审核结果。M06 定规则，M04 核单，工作站无权确认实扣</td>
+<td><a href="#media-sub-1">工作站令牌</a></td>
+</tr>
+<tr>
+<td>D10</td>
+<td>自主实现</td>
+<td>参考 Cap 续传与回执。隔离浏览器通用上传</td>
+<td>目标由后台写分片进度及回执副本，直传私有 R2。入库由 M07 确认，D04 复核后清理</td>
+<td><a href="#data-8">交付</a></td>
+</tr>
+<tr>
+<td>D11</td>
+<td>自主实现</td>
+<td>参考 Spacedrive 恢复、Trigger.dev 幂等，避免重放副作用</td>
+<td>Ledger 写本地执行与待补报状态，重连先向 M02、M04 核对，不能给自己签新许可</td>
+<td><a href="../../desktop/crates/app-core/src/collection/orders.rs">订单恢复</a></td>
+</tr>
+<tr>
+<td>W01</td>
+<td>自主实现</td>
+<td>采集页面组件可沿用，独立调试代理只供本机演示</td>
+<td>目标经受权管理 API 调 M02 至 M04，不在浏览器或代理写库。调试策略直写须隔离</td>
+<td><a href="../../server/scripts/recovery-console/app/api/workstation/route.ts">开发代理</a></td>
+</tr>
+<tr>
+<td>W02</td>
+<td>局部改造</td>
+<td>复用 Next.js、日历四视图和通知，保留只读</td>
+<td>管理写入仅调成员、会话与频道用例。排期需接 M10，禁止取消只读后沿用原 Post 写入</td>
+<td><a href="../../server/apps/frontend/src/matrix/web.ts">请求范围</a></td>
+</tr>
+<tr>
+<td>X01</td>
+<td>直接复用</td>
+<td>沿用 Prisma、PostgreSQL 和共享 Redis，隔离全局 DatabaseModule</td>
+<td>为领域提供连接和事务，不拥有业务写权。临时限流不能替代持久化原单</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/storage/index.ts">存储</a></td>
+</tr>
+<tr>
+<td>X02</td>
+<td>局部改造</td>
+<td>沿用 Temporal SDK，独立命名空间与 matrix-main，隔离上游队列和活动</td>
+<td>目前仅就绪探针。Temporal 服务持久化历史，执行器报告结果，业务事实回调原用例，禁止直改业务表</td>
+<td><a href="../../server/apps/orchestrator/src/app.module.ts">编排装配</a></td>
+</tr>
+<tr>
+<td>X03</td>
+<td>自主实现</td>
+<td>复用对象存储协议，限制对象与版本，隔离公有媒体路径</td>
+<td>目标由受限上传方写对象，校验器独立核验后交 M07 记录，不能自行删除</td>
+<td><a href="#data-8">对象校验</a></td>
+</tr>
+<tr>
+<td>X04</td>
+<td>局部改造</td>
+<td>借用 YouTube 会话和偏移查询思路。上游 ready 不代表公开</td>
+<td>目标由 Workers 执行获准分段，平台确认进度与视频 ID，M11 落证。真实长片待验</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts">上游适配</a></td>
+</tr>
+<tr>
+<td>X05</td>
+<td>暂缓</td>
+<td>暂缓 Pi 执行接入，隔离 Postiz MCP 和通用 Agent。PowerTokens 协议已定</td>
+<td>Pi 无直接写权，后续只调受控用例。模型受理前向 M04 逐笔核验，M06 管规则</td>
+<td><a href="#media">智能体</a></td>
+</tr>
+<tr>
+<td>X06</td>
+<td>自主实现</td>
+<td>参考上游容器拓扑，禁止将上游 latest 或通用 PM2 操作视为 Matrix 构建</td>
+<td>运维负责配置、监控、备份与恢复演练。数据库结构变更走独立审批，不由进程启动触发</td>
+<td><a href="#deploy">部署</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="modules-5">后续独立进程</h2>
 <ul>
 <li><strong>Pi 智能体</strong>计划在 <code>agent/</code> 独立运行。通过受控 API 或工具编排、审核和处理异常。与人工操作共用身份、预算、版本和幂等校验，不直接改本地任务库或云端发布状态。</li>
 <li><strong>Cloudflare Workers</strong> 计划在 <code>workers/</code> 独立构建。按服务端签发的任务从私有 R2 分段读取并续传至 YouTube。服务端掌握发布单、上传会话与确认进度，不中转大文件。真实长视频传输仍待专项验证。</li>
 </ul>
 <p>上述目录在对应工程开始实施时建立。工作站后台、Pi、Temporal 和 Workers 各有独立生命周期。新增跨进程操作时先确定谁能写入最终状态，调用结果不明时回到原请求核对，避免重复付费、上传或清理。</p>
-<h2 id="modules-5">开发环境与本地文件</h2>
+<h2 id="modules-6">开发环境与本地文件</h2>
 <ol>
 <li>仓根及桌面使用 Node.js 24.x 与 npm。桌面保留 npm 和 Cargo 锁文件。服务端由 <a href="../../scripts/postiz-tools/package.json">postiz-tools</a> 提供固定 Node.js 和 pnpm，沿用上游 pnpm 锁文件。安装与构建命令见<a href="../../README.md">仓根说明</a>。</li>
 <li><a href="../../.vscode/settings.json">VS Code 工作区设置</a>在仓根打开时生效。资源管理器、搜索与文件监听排除本机工具状态、构建缓存、测试报告与证据目录。查历史资料可在仓根终端按编号访问 <code>artifacts/PM-…/</code>。上传目录只排除 <code>server/uploads/</code>，保留 Web 上传路由和其他同名源码。业务模块中的 <code>target</code>、<code>artifacts</code> 也可正常搜索。</li>
@@ -1412,12 +1649,12 @@
 </article>
 <article id="desktop" data-label="Desktop 工作站"><div class="meta">技术手册　/　05　·　Desktop 工作站<a href="Desktop.md">原稿 MD ↗</a></div><h1>VideoHub Matrix 桌面工作站架构</h1>
 <p>2026-12-25 · PM-20261225-012 · <a href="../README.md">文档导航</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E5%85%AD%E9%98%B6%E6%AE%B5%E7%BB%9F%E4%B8%80%E6%96%B9%E6%A1%88.md">六阶段统一方案</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/tasks.md">工程台账</a></p>
-<p>本文记录目标架构和实施顺序。当前完成度以<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-desktop.md">工程验收</a>为准。产品规则仍由六阶段方案和各阶段原稿维护。模拟验证不计入 T01–T113。</p>
+<p>本文记录目标架构和实施顺序。骨架见<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-desktop.md">工程验收</a>，采集进展见<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261227-creator-catalog.md">双端隔离验收</a>与<a href="#data-3">写入边界</a>。产品规则仍由六阶段方案和各阶段原稿维护。模拟验证不计入 T01–T113。</p>
 <h2 id="desktop-1">技术分层与本地接口</h2>
 <p><a href="#overview">技术全景</a> · <a href="#catalog">完整版本与依赖</a> · <a href="#media">媒体管线</a> · <a href="#data">跨端协议</a></p>
 <p><a href="index.html#map-windows">架构图 · 桌面进程与本机存储</a></p>
 <p>Windows 原生工程使用 MSVC、WebView2 和 Tauri。前端构建产物进入外壳。桌面部署无需 Docker、Redis、PostgreSQL 或常驻 Node.js。Tauri 只在调试模式且启用 <code>workstation-lab</code> 时注册模拟命令。<a href="../../desktop/crates/desktop-shell/tauri.conf.json">应用配置</a>使用 VideoHub Matrix 和 3.0 开发版本。安装包、签名、更新与发布仍关闭。</p>
-<h3>桌面身份与本机目录</h3>
+<h3 id="desktop-sub-1">桌面身份与本机目录</h3>
 <p><a href="../../desktop/crates/desktop-shell/src/identity.rs">外壳入口</a>在创建 WebView 前选择应用标识。<a href="../../desktop/crates/desktop-shell/src/single_instance.rs">Windows 单实例</a>使用同一标识生成互斥锁名和窗口属性。不同构建环境可分别持锁，同一环境只允许一个窗口实例。同环境唤醒还要核对程序路径、版本和窗口模式。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -1445,7 +1682,7 @@
 </tbody></table></div>
 <p>Tauri 以应用标识划分 Windows 目录。配置与漫游数据位于 <code>%APPDATA%\&lt;应用标识&gt;</code>，本地数据、缓存和 WebView2 数据根目录位于 <code>%LOCALAPPDATA%\&lt;应用标识&gt;</code>，日志目录为其下的 <code>logs</code>。程序拒绝改写基础标识或覆盖目录的配置。以上为路径规则，正式业务库留到 0.2B。</p>
 <p>模拟工作站沿用 Matrix 自己的临时目录，保持原有库、工作区标记、凭据保护用途与进度。旧 WebView 的本地存储不会自动跨标识与端口迁移，更新前先在原窗口确认提交。见<a href="../../desktop/README.md">升级说明</a>及<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-desktop-identity.md">专项验收</a>。</p>
-<h3>模拟任务调用链</h3>
+<h3 id="desktop-sub-2">模拟任务调用链</h3>
 <p><a href="index.html#map-ipc">架构图 · 关窗、重连与安全退出</a></p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -1532,7 +1769,7 @@ Pi 智能体（后续接入）───────────────┘
 <td>尚未列入四项固定版本研究。后续按需要评估，文件摘要用于完整性校验，首版不跨博主合并同剧，不增加另一套媒体服务器</td>
 </tr>
 </tbody></table></div>
-<p>本轮在桌面端实现了 Spacedrive 启发的独立后台、重连取快照，以及 Trigger.dev 启发的暂停和重复请求保护。Cap 的分步保存思路已用于模拟任务，视频分片和回执核验仍待开发。Postiz 已在服务端独立接入，工作站尚未连接其业务 API。Immich 只作设计参考。</p>
+<p>本轮在桌面端实现了 Spacedrive 启发的独立后台、重连取快照，以及 Trigger.dev 启发的暂停和重复请求保护。Cap 的分步保存思路已用于模拟任务，视频分片和回执核验仍待开发。Rust 调试工作站已用隔离身份连接 Matrix 采集 API，正式设备证明和生产采集 IPC 待接入。Immich 只作设计参考。</p>
 <p>桌面端自行实现上述机制。需要引入第三方源码时按具体版本和文件复核许可、依赖及测试。旧版技术候选见<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/worklog/WORK-20261225-skeleton.md">原骨架记录</a>。</p>
 <h2 id="desktop-4">目录和依赖方向</h2>
 <div class="wide" tabindex="0"><table>
@@ -1653,7 +1890,7 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p>单工作区最多保留 100 条模拟记录。正常情况下每 500 毫秒推进当前任务一步。当前任务暂停或完成时，同一事务将最早的排队任务转为执行。恢复的任务按原顺序等待，不中断正在执行的任务。界面每秒查询一次，任务执行独立于页面刷新。使用操作系统文件锁、目录标记和 SQLite 版本识别保护原数据。只有首次创建目录时能初始化任务库。已有目录缺库、库文件损坏或版本未知时停止加载，保留原件。验证目录位于临时区，仅用于模拟。正式的工作站身份、目录迁移和用户数据管理仍按后续阶段执行。</p>
-<h3>模拟任务的保护范围</h3>
+<h3 id="desktop-sub-3">模拟任务的保护范围</h3>
 <ul>
 <li><strong>身份</strong>　外壳与后台的本地通信协议为第 2 版，进度快照仍为第 1 版。每次后台重启更新 <code>instanceId</code>，同一模拟工作区使用稳定的 <code>workspaceId</code>。两者均为公开编号。后台首次建库时生成 <code>workspace.id</code>。已有库缺少标记时，只有能验证旧版会话格式才允许补建。标记完好且仅会话缺失时，沿用原编号重新建立会话。现存的第 2 版会话必须与标记指向同一工作区。编号冲突、标记损坏、会话不可读或二者同时遗失时，后台停止启动，保留原库与现有文件。更新开发程序前先正常退出旧后台。</li>
 <li><strong>提交</strong>　同一 WebView 存储按工作区保留一条未确认模拟请求，内容仅有任务编号和总集数。写入并读回一致后才发送。重开页面时，若查到同编号、同输入的任务，先定位并等待确认。未查到时仅允许手动按原编号重试。记录不可读或输入不符时阻止新建。正式业务要另行持久化原业务请求和服务端回执。</li>
@@ -1668,7 +1905,41 @@ Pi 智能体（后续接入）───────────────┘
 <p><a href="#overview">技术全景</a> · <a href="#catalog">技术版本</a> · <a href="#deploy">部署与端口</a> · <a href="#data">数据库与索引</a> · <a href="#delivery">工作流恢复</a></p>
 <p><a href="index.html#map-postiz">图 10　Postiz 应用与领域模块 ↗</a></p>
 <p><a href="index.html#map-auth">图 07　设备、人员与频道授权链 ↗</a></p>
-<h2 id="server-2">S1–S3 当前运行范围</h2>
+<h2 id="server-2">运行入口与持续隔离</h2>
+<p>2026-12-28 · PM-20261228-002 · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261228-postiz-boundaries.md">隔离、回滚与剩余风险</a> · <a href="#modules-4">31 项复用决定</a></p>
+<p>沿 <a href="../../server/apps/backend/src/main.ts">API 启动</a> → <a href="../../server/apps/backend/src/app.module.ts">根模块</a> → MatrixApiModule 核对。7 个控制器显式注册 25 个 HTTP 操作。同一路径的不同方法分开计数。生产开放范围由身份、请求策略和业务用例共同决定。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>入口</th>
+<th>本次实际核对</th>
+<th>保持隔离的能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>W02 运营管理台</td>
+<td>前端代理放行登录与改密流程、<code>/launches</code> 日历和其中的成员与频道管理。API 有健康检查 1 项、认证与会话 5 项、成员与交接 4 项、频道与日历查询 4 项、通知查询 2 项</td>
+<td>can-register 返回关闭。不得由浏览器调用上游发帖或以组织 Key 代替工作站证明</td>
+</tr>
+<tr>
+<td>工作站 API</td>
+<td><code>/api/account/v1/</code> 下登记、同步、退出、查博主、认领、授权、查请求、提交与查回执共 9 项。默认<a href="../../server/apps/backend/src/matrix/workstation.adapter.ts">身份适配器</a>拒绝，管理员 Cookie 也无效</td>
+<td>正式设备证明待接。测试夹具才可注入已核验身份。设备禁用、转派和真实账单没有正式管理写入口</td>
+</tr>
+<tr>
+<td>W01 采集管理台</td>
+<td><a href="../../server/scripts/recovery-console/app/api/workstation/route.ts">Next.js 调试代理</a>经本机套接字调用<a href="../../scripts/quality/recovery-dev.mjs">隔离进程</a>，调试策略直接更新预算与速率，模拟核账调用业务服务，初筛结果由夹具写入</td>
+<td>未并入 W02。正式接入时按管理角色调用 NestJS 用例，不能发布调试代理</td>
+</tr>
+<tr>
+<td>编排与外部服务</td>
+<td>matrix-main 仅就绪探针。根应用默认配置与打开上游开关时均拒绝 27 个请求，含实际 <code>POST /stripe</code></td>
+<td>上游发帖、平台绑定、公共 API、MCP、Webhook、第三方服务、AI、营销与付费均不挂载。变更入口必须复测白名单及失败无写入</td>
+</tr>
+</tbody></table></div>
+<p><a href="../../server/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts">上游帖子服务</a>存在保存后异步启动、忽略部分异常和替换同名工作流的路径。该服务未装入 Matrix。保留只读查询，未来排期和发布按 Matrix 原单、待投递记录、确认和查单机制另行实现。<a href="../../server/libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts">YouTube 适配器</a>的会话查询可参考，其 ready 分支也可能结束于超时或处理失败，不能作为已公开证据。</p>
+<p>运行使用仓根声明的构建与启动入口。上游通用 dev 会带入其他应用，PM2 脚本有清理进程、同步数据库等行为，原 Compose 拉取原版镜像。上线前须核对镜像来源、实际启动命令、服务及队列，不能直接套用这些默认值。</p>
+<h2 id="server-3">S1–S3 当前运行范围</h2>
 <p><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/worklog/WORK-20261225-server-foundation.md">PM-20261225-020 工作记录</a> · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-server-foundation.md">工程验证</a></p>
 <p><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/worklog/WORK-20261226-server-access.md">S3 工作记录</a> · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-server-access.md">身份与权限验证</a></p>
 <p><strong>本期可用范围</strong>　已有本地管理员从日历的“成员与频道管理”创建或停用运营账号、分配和交接已有频道。运营人员完成首次改密并重新登录后，只读取本人负责频道的日历、列表、标签和通知。公开注册、组织邀请、第三方登录、真实 Google 授权、排期写入与发布均未开放。</p>
@@ -1692,12 +1963,12 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 <tr>
 <td><a href="../../server/apps/backend/src/matrix/api.module.ts">API 装配</a></td>
-<td>注册会话、成员、交接、频道日历、通知和存活检查。根模块提供 Redis 限流和 Temporal 客户端</td>
+<td>注册会话、成员、交接、频道日历、通知、工作站、采集和存活检查。根模块提供 Redis 限流和 Temporal 客户端</td>
 <td>控制器只接收输入、核对身份、调用共享服务。禁止挂回上游整套 API、支付、营销、AI 或定时任务</td>
 </tr>
 <tr>
 <td><a href="../../server/libraries/nestjs-libraries/src/matrix/">共享服务</a></td>
-<td>存储、会话、成员、频道、设备、日历、通知按职责组织。沿用 Prisma 和 <a href="../../server/libraries/nestjs-libraries/src/database/prisma/posts/posts.read.repository.ts">Postiz 只读查询</a></td>
+<td>存储、会话、成员、频道、设备、采集、补发、日历、通知按职责组织。沿用 Prisma 和 <a href="../../server/libraries/nestjs-libraries/src/database/prisma/posts/posts.read.repository.ts">Postiz 只读查询</a></td>
 <td>通过各模块的 <code>index.ts</code> 访问。业务代码不得反向依赖应用或上游全局 DatabaseModule。只为当前需求建模块</td>
 </tr>
 <tr>
@@ -1709,12 +1980,12 @@ Pi 智能体（后续接入）───────────────┘
 <p><strong>会话边界</strong>　<a href="../../server/libraries/nestjs-libraries/src/matrix/session/index.ts">会话服务</a>只接受已激活、未删除的本地账号和有效的组织成员。管理员为 ADMIN 或 SUPERADMIN。运营账号必须是管理员明确创建并标记为 <code>matrixOperator</code> 的 USER。旧 USER 默认没有权限。首次改密前只允许改密和退出。密码用 bcrypt 保存，初始和新密码均至少 8 个字符且最多 72 字节。</p>
 <p>当前采用每个成员关系一个有效 Web 会话，同矩阵同时只允许一个 SUPERADMIN 会话。多组织取最早加入的有效组织，时间相同按成员 ID 排序。新登录替换旧会话，24 小时后失效。每次请求核对 HttpOnly Cookie、会话编号、组织和资格。管理写入检查 Origin、JSON、CSRF，并在事务中再次核权。退出撤销服务端会话。旧 Cookie 需重新登录。</p>
 <p><strong>交接与缓存</strong>　<a href="../../server/apps/backend/src/matrix/access.controller.ts">权限接口</a>从当前身份取得矩阵和操作人。交接提交频道记录 ID、接任成员 ID 和确认时的版本。事务锁定组织，复核版本和接任资格，更新负责人，登记交接双方与当时操作人，同时递增相关成员的权限版本。旧请求返回冲突。日历、列表、标签和通知在数据库查询时使用<a href="../../server/libraries/nestjs-libraries/src/matrix/channels/index.ts">同一频道范围</a>。后台权限立即变更，前台活跃窗口约每 15 秒、恢复焦点或网络时复查，版本变化重建数据缓存。频道通知没有逐条已读回执时保守显示未读，原 Postiz 阅读时间仅适用于无频道的旧通知。</p>
-<p><strong>授权边界</strong>　频道归矩阵所有。交接保留频道 ID、平台凭据、原排期和暂停标志。当前 Web 交接没有 Google 核验结果，原授权已失效则保持失效，其余标为待核验。服务内部按发起会话、请求、频道 ID、权限范围及版本核验，回调有效期暂定 10 分钟。授予、复核与设备操作均未开放 HTTP 入口。真实 Google OAuth、凭据加密与刷新适配、上传执行前的原单复核另行接入。</p>
+<p><strong>授权边界</strong>　频道归矩阵所有。交接保留频道 ID、平台凭据、原排期和暂停标志。当前 Web 交接没有 Google 核验结果，原授权已失效则保持失效，其余标为待核验。服务内部按发起会话、请求、频道 ID、权限范围及版本核验，回调有效期暂定 10 分钟。Google 授予与复核尚未开放 HTTP 入口。设备接口的实际范围见<a href="#server-2">入口清单</a>。真实 Google OAuth、凭据加密与刷新适配、上传执行前的原单复核另行接入。</p>
 <p><strong>采集工作站</strong>　<a href="../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts">工作站服务</a>要求上游先核验矩阵权限和设备证明。按矩阵分别核对工作站身份、会话与分配。退出仅清除匹配会话，解绑释放目标设备的分配，禁用还须持续拒绝重新登记。转派保持博主记录，替换分配编号。受保护写入与核权在同一事务中执行。桌面凭据、设备证明和真实任务尚未接通。</p>
 <p><strong>历史日历兼容</strong>　<a href="../../server/libraries/nestjs-libraries/src/database/prisma/posts/posts.read.repository.ts">只读查询</a>把空、零或负间隔视为单次记录。日历按查询起止时刻筛选，包含两端。列表沿用状态、时间与频道过滤，分页与总数共用条件。两者均向前端返回空的重复间隔，数据库保留原值。正间隔只在日历内展开。此处理不创建新排期，也不授予重复发布资格。</p>
 <p><strong>任务隔离</strong>　<a href="../../server/libraries/nestjs-libraries/src/matrix/config.ts">服务端配置</a>要求显式填写 Temporal 地址和独立命名空间。历史工作流继续保留在原环境，本次启动不会迁移、终止或补投这些任务。未来切换已有环境前，须单独清点未结单、处理旧执行者并验证交接。旧的 <code>RUN_CRON</code>、<code>MCP_ONLY</code> 和平台隐藏选项不能开启未装配的入口。</p>
 <p><strong>开发顺序</strong>　新增模块先明确可读数据、允许的写操作和失败恢复依据。先补行为测试，再按最少依赖装配。调用外部服务的任务先做原单与回执核对。格式、边界和行为检查见<a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E6%9C%8D%E5%8A%A1%E7%AB%AF/verification.md">服务端验证</a>。</p>
-<h2 id="server-3">上游能力对照</h2>
+<h2 id="server-4">上游能力对照</h2>
 <p>以下为原版 Postiz 的源码与复用建议。表中入口不一定在 Matrix 运行时启用。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -1761,7 +2032,7 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p><strong>采集与费用管理。</strong> <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-reuse.md">A 批次第 02 轮底座专项审计</a>逐项追踪公共 API、MCP、Webhook、第三方服务、额度、限流和工作流。工作站接入沿用 Matrix 组织、设备与存储模块。普通 Postiz 组织 Key 无法证明设备身份。上游按调用异常退额会提前释放待核对预算。两者不能直接用于采集授权和扣费。</p>
-<h2 id="server-4">采集模块接入方案</h2>
+<h2 id="server-5">采集模块接入方案</h2>
 <p>PM-20261226-022 · A 批次第 02 轮建议。基于 <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-reuse.md">PM-021 的固定版本与实测反例</a>。PM-20261226-028 已在 Matrix API 模块注册<a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">只读补发服务</a>，复用工作站事务和归属校验。补发记录和账号日额度已用临时 PostgreSQL 验证。PM-023 已接入<a href="../../server/apps/backend/src/matrix/api.module.ts">工作站和采集控制器</a>与<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/index.ts">原单服务</a>。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-a4.md">隔离验收</a>使用可信测试连接，正式设备证明和外部供应商尚未接入。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -1772,24 +2043,24 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </thead>
 <tbody><tr>
-<td><a href="../../server/apps/backend/src/matrix/api.module.ts">MatrixApiModule</a> → 新增采集控制器</td>
+<td><a href="../../server/apps/backend/src/matrix/api.module.ts">MatrixApiModule</a> → 工作站和采集控制器</td>
 <td>沿用 NestJS 模块白名单、错误处理与组织边界</td>
-<td>单独挂载设备入口。管理写操作仍经成员角色、Cookie、Origin、JSON 和 Matrix CSRF 校验。设备调用单独验会话，不能使用组织 SUPERADMIN Key</td>
+<td>已单独挂载设备入口。管理写操作仍经成员角色、Cookie、Origin、JSON 和 Matrix CSRF 校验。设备调用单独验会话，不能使用组织 SUPERADMIN Key</td>
 </tr>
 <tr>
 <td><a href="../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts">MatrixDevices</a> → 采集服务</td>
-<td>readAssignment 用于重连，withAssignment 用于已分配任务的事务内写入</td>
-<td>发现前只验当前设备和策略。矩阵内公开可见的博主摘要和归属提示。重复添加是正常去重。添加时在同一事务检查当前会话和归属，不能先读后仅凭 workstationId 调 assign。复用事务上下文，避免嵌套抢同一组织锁</td>
+<td>提供 readAssignment、withAssignment。采集通过 withDevice 进入事务，领取调用 claimLocked</td>
+<td>发现前只验当前设备和策略。lookup 仅返回标识、状态和可选工作站 ID。矩阵内可见摘要属于展示目标。重复添加是正常去重。添加时在同一事务检查当前会话和归属，不能先读后仅凭 workstationId 调 assign。复用事务上下文，避免嵌套抢同一组织锁</td>
 </tr>
 <tr>
 <td><a href="../../server/libraries/nestjs-libraries/src/matrix/storage/index.ts">MatrixStorageModule</a> → Prisma → PostgreSQL</td>
 <td>复用连接、事务和现有组织关系，借鉴 reserveCredit 先预留</td>
-<td>新增<a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#%E9%87%87%E9%9B%86%E5%8E%9F%E5%8D%95%E5%8D%8F%E8%AE%AE%E8%8D%89%E6%A1%88">采集原单与执行记录</a>。上游 useCredit 回调抛错自动退额，并发 chargeCredits 可能唯一键冲突，不能直接结算供应商费用</td>
+<td>已有<a href="#data-9">采集原单与执行记录</a>。上游 useCredit 回调抛错自动退额，并发 chargeCredits 可能唯一键冲突，不能直接结算供应商费用</td>
 </tr>
 <tr>
 <td>Redis → 账号和接口配额</td>
 <td>保留原有入口防滥用，复用 Redis 部署</td>
-<td>新增独立前缀和两层原子判定。限流失败不放行，补报不消耗新供应商额度。账本与等待截止持久化</td>
+<td>已有独立前缀和两层原子判定。限流失败不放行，补报不消耗新供应商额度。账本与等待截止持久化</td>
 </tr>
 <tr>
 <td><a href="../../server/libraries/nestjs-libraries/src/matrix/notifications/">Matrix 通知</a> ← 采集异常</td>
@@ -1803,16 +2074,17 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p><strong>验证顺序。</strong> 先从隔离 HTTP 入口验证身份和拒绝路径，再用真实事务竞争同页与有限预算，最后接入双后台和独立模拟账单。依次核对<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/05-A%E6%89%B9%E6%AC%A1%E8%81%94%E8%B0%83%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95.md">联调验收清单</a>。保留 Postiz AGPLv3 许可及源码提供义务的部署前复核。</p>
-<h2 id="server-5">模块与权限怎样落地</h2>
-<p>建议在现有 NestJS 共享库中分别组织成员与设备、片源与许可、创作与计费、交付与片库、频道与排期、发布与核对、通知与审计。控制器验证输入和身份，领域服务检查版本与不变量，仓储执行短事务。Temporal 活动和 Pi 工具调用同一用例，避免绕过权限。首版保留三个运行单元，暂不把每个领域拆成独立微服务。</p>
+<h2 id="server-6">模块与权限怎样落地</h2>
+<p>已确认采用<a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.svg">混合架构</a>。保留模块化业务核心，采集、视频生产与云端发布按工作负载分别治理。详见<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/02-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E8%BF%9B%E5%BA%A6%E6%80%BB%E8%A7%88.md#%E6%A8%A1%E5%9D%97%E4%B8%8E%E5%8A%9F%E8%83%BD">功能边界与进度</a>。Postiz 原发帖写入和发帖工作流继续隔离。Matrix 计划在同一短事务保存业务原单和待投递记录，提交后按稳定标识唤醒 Temporal。漏投可补查，外部结果不明先核对原请求。此机制尚未实施。</p>
+<p>在现有 NestJS 共享库中按职责组织成员与设备、片源与许可、创作与计费、交付与片库、频道与排期、发布与核对、通知与审计。控制器验证输入和身份，领域服务检查版本与不变量，仓储执行短事务。Temporal 活动和 Pi 工具调用同一用例，避免绕过权限。首版保留三个运行单元，暂不把每个领域拆成独立微服务。</p>
 <p>管理台按人员职责显示工作站与博主分配、共享片库、频道与分组、排期日历、发布与待核对、调度配置和站内通知。服务端负责访问控制，列表、计数、导出与详情执行同一范围过滤。无频道权限者只见占用，旧会话不能靠缓存恢复已撤销权限。</p>
-<h2 id="server-6">上游来源</h2>
+<h2 id="server-7">上游来源</h2>
 <ul>
 <li>固定到 <a href="https://github.com/gitroomhq/postiz-app/tree/326cae9e8efc97794a8d75a42301b92425e0de50">gitroomhq/postiz-app 的 326cae9</a>，以完整提交号识别版本。<a href="../../server/postiz.upstream.json">来源清单</a>保留 Git 树标识、原始归档地址和 SHA-256。引入时逐个核对了 1,115 个文件的 Git 对象摘要和执行权限。</li>
 <li>采用源码快照，没有嵌套 Git 仓库或自动跟踪上游分支。升级时用清单中的旧提交与目标提交比较，单独审查数据库、鉴权、工作流和锁文件差异，再与本仓改动合并。</li>
 <li>保留<a href="../../server/README.md">上游 README</a>和 <a href="../../server/LICENSE">AGPL v3 许可</a>。对修改版开放网络交互时，按许可第 13 条向交互用户显著提供获取对应源码的途径。</li>
 </ul>
-<h2 id="server-7">仓根命令</h2>
+<h2 id="server-8">仓根命令</h2>
 <p>在 Linux x64 从仓根使用 Node.js 24.x（至少 24.18）和 npm。执行 <code>npm run install:server</code> 后，<code>scripts/postiz-tools/</code> 提供独立 Node.js 22.24.0 和 pnpm 10.6.1，版本对应<a href="../../server/package.json">上游清单</a>。保留 npm 可选依赖。安装按上游 pnpm 锁文件执行，禁用自动安装脚本，单独构建 bcrypt，并通过锁定的 Prisma CLI 生成客户端。首次安装需要访问包仓库和 Prisma 引擎下载服务。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -1838,11 +2110,11 @@ Pi 智能体（后续接入）───────────────┘
 <td>开发环境准备好后，并行启动这三个应用，不启动浏览器扩展</td>
 </tr>
 </tbody></table></div>
-<h2 id="server-8">联调前的准备</h2>
+<h2 id="server-9">联调前的准备</h2>
 <p>按<a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">本地联调说明</a>核对 PostgreSQL、Redis、Temporal、服务地址、数据库初始化和健康检查。验证范围见<a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E6%9C%8D%E5%8A%A1%E7%AB%AF/verification.md">服务端验证</a>。</p>
-<h2 id="server-9">后续开发边界</h2>
+<h2 id="server-10">后续开发边界</h2>
 <ul>
-<li>从 <a href="../../server/apps/frontend/">Web 入口</a>、<a href="../../server/apps/backend/">API</a>、<a href="../../server/apps/orchestrator/">任务编排</a> 进入对应应用。桌面 <a href="../../server/contracts/fixtures/">十组契约夹具</a> 单独保留，字节一致只验证样例，桌面账号接口仍需实现与联调。</li>
+<li>从 <a href="../../server/apps/frontend/">Web 入口</a>、<a href="../../server/apps/backend/">API</a>、<a href="../../server/apps/orchestrator/">任务编排</a> 进入对应应用。桌面 <a href="../../server/contracts/fixtures/">十组契约夹具</a> 单独保留，字节一致只验证样例，工作站与采集接口已经隔离联调，正式设备证明待接入。</li>
 <li>沿用六阶段业务方案。真实 Google 频道授权、共享片库、排期规则、R2 和 Workers 发布与回执核验属于后续改造。当前接入验证不使用真实频道、付费服务或生产配置。</li>
 </ul>
 </article>
@@ -1860,7 +2132,7 @@ Pi 智能体（后续接入）───────────────┘
 </thead>
 <tbody><tr>
 <td>本机任务与文件</td>
-<td>当前 SQLite 仅保存模拟任务。目标在工作区登记文件身份、实际字节、引用、检查点和交付进度</td>
+<td>SQLite 分库存模拟任务和隔离采集进度。目标在工作区登记文件身份、实际字节、引用、检查点和交付进度</td>
 <td>重连比对本机文件、当前分配与远端记录。文件路径相同也可能已被替换</td>
 </tr>
 <tr>
@@ -1887,7 +2159,7 @@ Pi 智能体（后续接入）───────────────┘
 <p><strong>是否需要独立索引数据库？</strong> 上游两份 Compose 都开启 ENABLE_ES，Elasticsearch 服务于 Temporal，可见性数据和业务检索分开。按 <a href="https://docs.temporal.io/self-hosted-guide/visibility">Temporal 官方支持范围</a>，Server 1.20 起支持 PostgreSQL 12 以上的 SQL Visibility。建议在独立新环境验证 PG 16 的历史库和单独可见性库。先建匹配版本的两套 schema，校验搜索属性、分页、重启、历史回放与恢复。仅关闭 ES 开关无法完成配置或迁移。已有环境切换必须另做数据迁移与回退演练。</p>
 <h2 id="data-2">从上游模型到目标业务关系</h2>
 <p>上游 Organization、User、UserOrganization 负责组织与成员，Integration 承载平台连接，Media 管媒体，Post 管帖子与计划时间，Notifications 提供组织消息。Post 已有组织、发布时间和状态等索引。Matrix 需要额外表达稳定剧、四项交付、许可预留与唯一发布归属。下图与下表描述目标关系。正式数据库及旧数据迁移仍暂缓。</p>
-<p><a href="#server">S3 身份与权限</a>在 Prisma 中扩展成员、频道和通知，使用 MatrixChannelTransfer、MatrixGrantRequest、MatrixWorkstation、MatrixAssignment 四个业务模型。频道沿用组织与平台 ID 唯一约束，交接按频道与版本留痕。工作站直接关联 Organization，按矩阵和身份引用唯一。博主分配按矩阵、平台和文本 UID 唯一。上述结构只在一次性空库验证，尚无正式迁移。</p>
+<p><a href="#server">S3 身份与权限</a>在 Prisma 中扩展成员、频道和通知，使用 MatrixChannelTransfer、MatrixGrantRequest、MatrixWorkstation、MatrixAssignment 四个业务模型。频道沿用组织与平台 ID 唯一约束，交接按频道与版本留痕。工作站直接关联 Organization，按矩阵和身份引用唯一。博主分配按矩阵、平台和文本 UID 唯一。加上采集、目录及补发相关的 17 个模型，当前有 21 个 Matrix 模型。已在隔离库验证，尚无正式迁移。</p>
 <p><a href="index.html#map-schema">图 12　业务实体、约束与查询索引 ↗</a></p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -1939,8 +2211,108 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p>先用脱敏的真实分布做查询计划检查，在隔离库看扫描行数、排序、写放大、锁等待和延迟分位。标题模糊查询确有瓶颈时评估 pg_trgm 和 GIN，先测中文短词、简繁及召回。只有关系索引无法满足明确需求时再比较专用搜索引擎。搜索副本永远不承担归属校验或许可扣减。</p>
-<h2 id="data-3">跨端操作与幂等</h2>
-<p><a href="#desktop">本机模拟 IPC</a>的后台请求为版本 2，任务快照为版本 1。桌面账号预留路径为 /api/account/v1/，当前 Postiz 未接入。以下为业务语义和最小证据，实际 HTTP 路由与字段尚未定稿。<a href="../../scripts/check-shared-contracts.mjs">十组共享夹具</a>核对路径、UTF-8 JSON 和字节一致性。新增协议按<a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E9%80%9A%E7%94%A8%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/API%E4%B8%8E%E9%80%9A%E4%BF%A1%E8%A7%84%E8%8C%83.md">通信规范</a>补双端正反例与兼容性验证。</p>
+<h2 id="data-3">当前写入权与事务</h2>
+<p>PM-20261228-002 · <a href="#modules-4">逻辑模块对应</a> · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261228-postiz-boundaries.md">事务复验与剩余问题</a></p>
+<p>按 <a href="../../server/libraries/nestjs-libraries/src/database/prisma/schema.prisma">Prisma 模型</a> 和 <a href="../../server/libraries/nestjs-libraries/src/matrix/">Matrix 领域代码</a>核对。下表记录业务写入能力，区分管理 API、受信工作站和仅内部用例。同一张表包含多个字段时也要核对实际写入者。启动种子、测试脚本和数据库级联不计入业务写入口。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>写入方</th>
+<th>可写模型</th>
+<th>允许入口及范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M01</td>
+<td>User、UserOrganization</td>
+<td>管理端登录、退出、首次改密、成员新建和停用。UserOrganization.accessRevision 目前也被 M09 直接递增，待收口</td>
+</tr>
+<tr>
+<td>M09</td>
+<td>Integration、MatrixChannelTransfer</td>
+<td>有权管理员按版本交接。Integration 的授权核验只经内部方法，交接不更换平台凭据</td>
+</tr>
+<tr>
+<td>M09</td>
+<td>MatrixGrantRequest</td>
+<td>仅内部 beginGrant、confirmGrant，绑定组织、成员、原会话、频道和版本，真实 Google 回调未开</td>
+</tr>
+<tr>
+<td>M02</td>
+<td>MatrixWorkstation、MatrixAssignment</td>
+<td>工作站登记、心跳、退出，博主领取委托 claimLocked。管理禁用、转派为内部能力，调试控制台单独接入</td>
+</tr>
+<tr>
+<td>M03</td>
+<td>MatrixSourceCreator、MatrixCreatorSource、MatrixCatalogProfile、MatrixCatalogWork</td>
+<td>领取、发现和目录回执。作品按矩阵、平台和作品 ID 去重，已确认记录优先</td>
+</tr>
+<tr>
+<td>M04</td>
+<td>MatrixSourceIntent、MatrixSourceRequest、MatrixSourceOrder、MatrixSourceAttempt、MatrixSourceConflict、MatrixSourceReceipt</td>
+<td>授权、补发、回执、查单证据及内部核账。目录拒绝时 M03 目前也直接修改执行状态，待收口</td>
+</tr>
+<tr>
+<td>M04</td>
+<td>MatrixTikHubRecovery、MatrixTikHubRecoveryDay、MatrixSourceAlert</td>
+<td>通过采集 recovery 适配器和回执记录补发、当日额度及供应商限制。不是成员找回密码</td>
+</tr>
+<tr>
+<td>M04</td>
+<td>MatrixSourceAccount、MatrixSourceWait、MatrixSourceBill</td>
+<td>仅内部 SourceBilling 维护账号、受影响请求和账单。正式管理写入口未接，账单合计不分摊为单笔实扣</td>
+</tr>
+</tbody></table></div>
+<p>共 23 个可写模型，包括 20 个 Matrix 模型和 3 个上游模型。第 21 个 Matrix 模型 MatrixSourcePolicy 在现行业务中只读，每个组织一行，记录账号、版本和批次。价格、预算、余额与速率在 MatrixSourceAccount。换 Key 保留账号身份。正式允许更换计费账号前，先验证已有原单、策略外键和执行记录仍指向原账号，防止改写历史计费归属。Organization 用于查询和加锁。日历的 Post、标签和 Notifications 当前只读。</p>
+<h3 id="data-sub-1">同一操作的提交边界</h3>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>同一事务内必须成立</th>
+<th>失败、重放与限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>频道交接</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/channels/index.ts">transfer</a> 先锁组织及复核当前成员，校验接任者与频道版本，更新归属和版本、追加交接记录、递增权限版本</td>
+<td>任一步写失败全部回滚。旧版本再次提交返回 409。对外授权状态核验在事务外取得，事务内校验发起上下文</td>
+</tr>
+<tr>
+<td>领取或转派</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/creators.ts">claim</a> 在 withDevice 事务中检查限制、合并来源、查当前归属并委托 M02。转派按旧分配号核验并换号</td>
+<td>重复添加提示已有归属。旧机不能推进新任务。设备服务和采集服务的跨域读取须保留同一事务及矩阵条件</td>
+</tr>
+<tr>
+<td>新原单</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/orders.ts">authorize</a> 先核设备、分配、策略和输入摘要，已有结果直接复用。需新发时释放连接取 Redis 票据，再开短事务重验、核预算，写原单、申请、执行与预留</td>
+<td>第一次事务可留下 intent。票据不是付费许可，Redis 和数据库不做分布式提交。限流或暂停不能产生新发送权</td>
+</tr>
+<tr>
+<td>限次补发</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/recovery.ts">SourceRecovery</a> 与 <a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">MatrixRecovery</a> 复核旧执行和查单证据，补发日额度、普通预算、新执行与补发记录一起提交</td>
+<td>按路径先组织、共享账号、原单，再更新当日计数。拒绝普通预留时整笔回滚，不消耗补发次数。无确认不能直接重发</td>
+</tr>
+<tr>
+<td>回执入账</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/receipts.ts">save</a> 内核对执行及归属，成功页、去重作品、游标、首个接受执行、估算和回执同事务保存</td>
+<td>末笔落库失败全回滚。确定性目录冲突可先提交限制、冲突及回执证据，控制器再返回 409。区分拒绝留证和异常回滚</td>
+</tr>
+<tr>
+<td>核账与恢复</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/billing.ts">SourceBilling</a> 按账号核对执行和实扣证据，账单独立去重。affected 批量登记等待项，resumeBatch 另锁账号挑选</td>
+<td>告警解除不授权重发。心跳是提示快照，仍须重新核权和预算。不得将多个不同事务描述为一次原子恢复</td>
+</tr>
+</tbody></table></div>
+<h3 id="data-sub-2">桌面与调试写入</h3>
+<ul>
+<li>D01 的 <a href="../../desktop/crates/app-core/src/simulation/infra.rs">TaskStore</a> 单独管理 simulation.sqlite3 的 tasks。D03、D11 共用调试工作站持有的 <a href="../../desktop/crates/app-core/src/collection/mod.rs">Ledger</a>，由后台单写 collection.sqlite3。React 页面不打开写连接。</li>
+<li>本地会话与归属使用 binding、assignments、other_owners。任务与回执证据使用 jobs、executions、provider_positions、invalid_page_evidence、matrix_tikhub_recovery_claim。目录投影使用 catalog_creators、catalog_works、catalog_projection_history。包含按需建表，不代表正式媒体库。</li>
+<li><a href="../../desktop/crates/app-core/src/collection/orders.rs">本地发送</a>的补发占用、执行登记和已发送标记分步提交。收到结果后先保留回执与位置，确认后再一起推进投影、页与已报状态。进程中断先查同一执行。已保存结果只补报。SQLite、PostgreSQL 与供应商之间没有跨库事务。</li>
+<li><a href="../../scripts/quality/recovery-management.mjs">调试控制台</a>直接调整模拟账号策略，<a href="../../server/scripts/matrix-collection.catalog-fixture.mjs">初筛样例</a>直接更新模拟博主。两者限隔离夹具，正式管理请求必须经过受保护的业务入口。</li>
+</ul>
+<h2 id="data-4">跨端操作与幂等</h2>
+<p><a href="#desktop">本机模拟 IPC</a>的后台请求为版本 2，任务快照为版本 1。<code>/api/account/v1/</code> 已挂载 9 个工作站和采集操作，默认身份提供器拒绝访问。以下包含未实现的模型、交付与清理目标，当前路由见<a href="#server-2">运行入口</a>。<a href="../../scripts/check-shared-contracts.mjs">十组共享夹具</a>核对路径、UTF-8 JSON 和字节一致性。新增协议按<a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E9%80%9A%E7%94%A8%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/API%E4%B8%8E%E9%80%9A%E4%BF%A1%E8%A7%84%E8%8C%83.md">通信规范</a>补双端正反例与兼容性验证。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -1981,8 +2353,8 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p>建议将写请求绑定调用身份、原业务键、预期修订号和输入摘要。业务冲突返回当前可读快照，权限变化拒绝继续，外部未知返回核对入口。密钥、会话 URL、设备凭据和签名链接不得进入日志、队列搜索属性或错误正文。</p>
-<h2 id="data-4">工作站协议 v1</h2>
-<h3>心跳与恢复资格</h3>
+<h2 id="data-5">工作站协议 v1</h2>
+<h3 id="data-sub-3">心跳与恢复资格</h3>
 <p>PM-20261227-003 · 2026-12-27 · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.svg">流程预览</a> · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.drawio">编辑源图</a> · <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md#%E5%B7%A5%E4%BD%9C%E7%AB%99%E7%83%AD%E5%8A%A0%E8%BD%BD">本机操作</a></p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -2015,7 +2387,7 @@ Pi 智能体（后续接入）───────────────┘
 </tbody></table></div>
 <p>普通 v1 心跳保持原样。调试工作站以 <code>recoverySync</code> 显式启用扩展，向 <code>POST /api/account/v1/workstations/sync</code> 提交 <code>{&quot;version&quot;:1,&quot;recovery&quot;:true}</code>，不得同时传分配号。服务端在现有设备事务内核对身份与会话，按矩阵绑定的账号返回 <code>recovery.{version,keyVersion,holds}</code>。每项含 <code>scope</code>、<code>reason</code>、<code>until</code>，截止为 UTC 或空。字段样例见<a href="../../desktop/contracts/fixtures/collection-v1.json">双端契约</a>。没有下发密钥、余额明细或执行许可。</p>
 <p>同步失败、版本不符时不启动新的付费请求。新故障回执确认后作废旧快照，未确认的本地限制继续有效。下一次有效心跳可解除已核销的历史限制。仍须单独查询原分配，并经服务端事务核验与原单授权。重复心跳不会创建执行记录。真实供应商余额采集与 Windows 正式工作站尚未接入。</p>
-<p><a href="../../desktop/contracts/fixtures/workstation-v1.json">双端工作站样例</a>定义第一批隔离联调的数据含义。样例中的身份引用来自已验证的服务端上下文，不能直接拿请求体中的编号登录。已集成受信会话的只读复核和 Rust 本地重连判断，正式设备接入及以下网络操作仍属设计。真实配对、设备证明签发和密钥托管方式需另验。</p>
+<p><a href="../../desktop/contracts/fixtures/workstation-v1.json">双端工作站样例</a>定义第一批隔离联调的数据含义。样例中的身份引用来自已验证的服务端上下文，不能直接拿请求体中的编号登录。已在隔离环境验证登记、心跳、退出、分配复核和 Rust 本地重连，正式工作站身份与通信仍待接入。真实配对、设备证明签发和密钥托管方式需另验。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2046,8 +2418,8 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p>会话无效返回 401 SESSION_INVALID，禁用、无权或跨矩阵返回 403 STATION_DENIED。已验证身份的旧分配返回 409 ASSIGNMENT_CHANGED，不披露新负责人。核验不可用返回 503 AUTH_UNAVAILABLE。无法识别的版本、响应或错误一律暂停受影响操作并保留原任务。只读核验恢复后再判断是否可执行。</p>
-<h2 id="data-5">TikHub 工作站直连（方案 B）</h2>
-<p>已确认的分工见图 01。<a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#%E9%87%87%E9%9B%86%E5%8E%9F%E5%8D%95%E5%8D%8F%E8%AE%AE%E8%8D%89%E6%A1%88">采集原单协议草案</a>列出字段、接口和失败处理，模拟交付范围以 A4 记录为准。</p>
+<h2 id="data-6">TikHub 工作站直连（方案 B）</h2>
+<p>已确认的分工见图 01。<a href="#data-9">采集原单协议草案</a>列出字段、接口和失败处理，模拟交付范围以 A4 记录为准。</p>
 <p><strong>已确认分工，未接入真实接口。</strong> Web 维护策略、黑名单、预算、工作站状态和人工转移入口。工作站自主执行发现、初筛、目录更新和取址。服务端不代理这些查询，也不维护独立的发现任务。账号余额检查是管理操作。</p>
 <p><a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.svg">打开图 01 · TikHub 授权与直连</a> · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.drawio">编辑 draw.io 源图</a></p>
 <img src="图/已确认方案/01-TikHub授权与直连.svg" width="100%" alt="工作站向 Matrix 申请授权，直连 TikHub 获取数据并上报结果。共用一把采集 Key，逐笔费用核对待验。" />
@@ -2090,7 +2462,7 @@ Pi 智能体（后续接入）───────────────┘
 <p><strong>减少重复核权。</strong> 工作站启动、重连和定期同步时核对当前归属。原会话、素材许可、任务与文件身份仍可信时，短时断网可继续本地分剧、合成和质检，不逐步请求服务器。新下载、付费、上传、入库和清理须联网复核。已知退出、禁用、转派、暂停或许可失效立即作用于相关操作。仅心跳超时不改变归属。首版不引入多重身份验证或复杂设备授权系统。</p>
 <p><strong>多密钥已确认。</strong> 2026-12-26 用户确认同一账号可在 <a href="https://user.tikhub.io/dashboard/api">TikHub 控制台</a>创建多把 API Key。列表提供权限范围、状态、过期时间及编辑、删除入口。官方 <a href="https://docs.tikhub.io/104396394d0.md">APIKeyData</a> 列出对应字段。<a href="https://docs.tikhub.io/186826050e0.md">用户信息示例</a>将密钥信息与账号余额分列。未使用正式凭据验证。</p>
 <p><strong>工作站身份与计费分开。</strong> 不为每台机器创建 Key。Matrix 用设备会话和原单识别调用方，在同一账号下统一限流、预留和核销。禁用某台机器时停止向它发放新许可，其他工作站照常执行。共享 Key 失效时所有工作站暂停新 TikHub 请求。更新凭据后先核对原单，换 Key 不提供新的补发次数。</p>
-<h3>TikHub 异常恢复方案 B</h3>
+<h3 id="data-sub-4">TikHub 异常恢复方案 B</h3>
 <p>2026-12-26 · PM-20261226-027 已确认。TikHub <strong>只读采集请求发出后超时</strong>，自动核对仍无可用结果且扣费不明时，允许在次数和费用双重限制内自动补发。供应商可能对两次都收费。Matrix 只让一个有效结果推进任务，按实际执行次数分别核对费用。<a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.svg">流程图 03</a> · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.drawio">draw.io 源图</a></p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -2122,10 +2494,10 @@ Pi 智能体（后续接入）───────────────┘
 </tbody></table></div>
 <p><strong>已确认的补发参数（PM-20261226-028）。</strong> 从服务端记录超时起等待 5 分钟，每原单最多额外 1 次，额外费用每原单最多 0.01 美元、每个共享 TikHub 账号每日最多 1 美元。账号上限独立于普通日月预算，即使普通预算不限也受约束。次数、等待截止和原单累计上界跨重启、转派、换 Key 和跨日保留。按授权时间计入账号当日补发上限，同一笔补发只在普通预算中计一次，附加上限只作约束。</p>
 <p><strong>实现范围。</strong> <a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">服务端</a>只接受原单、前次执行、申请号及版本和原因。以服务端时间判断 300000 毫秒边界，补发按价格上界而非估算值计入限额。每单限 10000 微美元，同一计费账号的所有工作站和矩阵每天合计限 1000000 微美元。当前实现按北京时间零点切日，正式接入前复核账期。补发额度按已签发许可累计，迟到回执不释放补发次数。</p>
-<p>在同一 PostgreSQL 事务内复核工作站及任务范围，要求 <code>RecoveryLedger</code> 锁定原单并读取查单证据。<code>MatrixTikHubRecoveryDay</code> 原子累计账号当日额度，普通预算预留及新执行登记成功后才写 <code>MatrixTikHubRecovery</code>。任一步失败回滚。正式原单适配器还须校验发现权限、原查询、暂停、限速和普通预算。当前使用隔离适配器验证，未迁移正式数据库。</p>
-<p><a href="../../desktop/crates/app-core/src/collection_recovery.rs">桌面端</a>只接受当前会话匹配的 201 GRANTED，核对新旧执行号、原单、申请、Key 版本和预留金额，在 SQLite 中先占用一次发送权。重复或重启后不再放行。调用方仍须在发送前复查归属、取消和已找回页。两端<a href="../../desktop/contracts/fixtures/collection-v1.json">共享样例</a>现已包含工作站、归属、原单和补发的隔离输入，见 <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/05-A%E6%89%B9%E6%AC%A1%E8%81%94%E8%B0%83%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95.md#%E9%9A%94%E7%A6%BB%E6%8E%A5%E5%8F%A3">A4 隔离接口</a>。采集 HTTP、实际发送和双回执合并仍待联调。</p>
+<p>在同一 PostgreSQL 事务内复核工作站及任务范围，要求 <code>RecoveryLedger</code> 锁定原单并读取查单证据。<code>MatrixTikHubRecoveryDay</code> 原子累计账号当日额度，普通预算预留及新执行登记成功后才写 <code>MatrixTikHubRecovery</code>。任一步失败回滚。现有采集适配器已在隔离环境校验原查询、分配或发现范围、限速和普通预算。真实供应商查单及正式数据库迁移仍待验证。</p>
+<p><a href="../../desktop/crates/app-core/src/collection_recovery.rs">桌面端</a>只接受当前会话匹配的 201 GRANTED，核对新旧执行号、原单、申请、Key 版本和预留金额，在 SQLite 中先占用一次发送权。重复或重启后不再放行。调用方仍须在发送前复查归属、取消和已找回页。两端<a href="../../desktop/contracts/fixtures/collection-v1.json">共享样例</a>现已包含工作站、归属、原单和补发的隔离输入，见 <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/05-A%E6%89%B9%E6%AC%A1%E8%81%94%E8%B0%83%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95.md#%E9%9A%94%E7%A6%BB%E6%8E%A5%E5%8F%A3">A4 隔离接口</a>。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-a4.md">A4</a> 已用模拟供应商验证采集 HTTP、补发及双执行回执合并。正式查单、发送和扣费另验。</p>
 <p><strong>适用边界。</strong> 该例外不授予跨接口回退权。App V3 切 Web 仍限首屏服务故障、确认未发或未计费且预算允许。PowerTokens、文件下载、上传、发布与任何外部写操作均按各自规则恢复。</p>
-<h3>TikHub 费用方案 B</h3>
+<h3 id="data-sub-5">TikHub 费用方案 B</h3>
 <p>2026-12-26 · PM-20261226-026 已确认。图 01 的直连方式不变。Matrix 按原单管理预算，正常成功后自动记录预计费用，定期核对官方账单。PowerTokens 仍按独立规则处理。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -2163,8 +2535,8 @@ Pi 智能体（后续接入）───────────────┘
 </tbody></table></div>
 <p><strong>核对范围。</strong> <a href="https://docs.tikhub.io/4579297m0.md">官方认证说明</a>列出 Bearer 请求头、令牌过期和权限错误。<a href="https://docs.tikhub.io/186826051e0.md">每日用量</a>是账号级统计，不能单独证明某笔请求已扣费。供应商逐笔核对能力待验，结果不明保留原单。PowerTokens 的 24 小时授权规则保持独立。</p>
 <p>Matrix 的许可与预算约束内部客户端。停发许可不会在供应商侧注销共享 Key。凭据由桌面后台保管，不进入 WebView、任务记录、日志或 Git。隔离联调只用模拟 Key。</p>
-<h2 id="data-6">PowerTokens 跨端协议 v1</h2>
-<p><a href="../../server/contracts/fixtures/powertokens-v1.json">脱敏样例</a>与<a href="%E5%AA%92%E4%BD%93%E7%94%9F%E4%BA%A7%E4%B8%8E%E6%99%BA%E8%83%BD%E4%BD%93.md#%E5%B7%A5%E4%BD%9C%E7%AB%99%E6%8E%88%E6%9D%83%E4%B8%8E%E9%80%90%E7%AC%94%E6%A0%B8%E9%AA%8C">工作站授权规则</a>配套。下表是 Matrix 建议的逻辑操作与字段，尚未接入真实中转。所有调用使用 HTTPS。版本字段 version 为 1，时间为 UTC，金额使用非负十进制整数字符串，单位为人民币微元。服务端从受信身份推导矩阵，拒绝客户端指定其他租户。设备会话、模型令牌和服务身份互不可替代。</p>
+<h2 id="data-7">PowerTokens 跨端协议 v1</h2>
+<p><a href="../../server/contracts/fixtures/powertokens-v1.json">脱敏样例</a>与<a href="#media-sub-1">工作站授权规则</a>配套。下表是 Matrix 建议的逻辑操作与字段，尚未接入真实中转。所有调用使用 HTTPS。版本字段 version 为 1，时间为 UTC，金额使用非负十进制整数字符串，单位为人民币微元。服务端从受信身份推导矩阵，拒绝客户端指定其他租户。设备会话、模型令牌和服务身份互不可替代。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2207,20 +2579,20 @@ Pi 智能体（后续接入）───────────────┘
 <p><strong>续期与撤权。</strong> 同一会话只允许一次代次更新。续期前重新核验设备和会话，新代生效即拒绝旧代的新调用。续期响应丢失时用设备会话重新核验并安全换领，避免并发重放。临时失败先退避，过期后暂停新模型调用。已受理原单可继续核对。退出、解绑或禁用立即撤销关联令牌和续期资格。转派只改变对应任务的执行资格。建议提前 30 分钟续期，具体提前量可调整。</p>
 <p><strong>幂等与错误。</strong> 对每个矩阵的业务键与中转请求号分别设唯一约束。输入摘要覆盖模型、操作、生成参数、模板版本、文本和按序媒体摘要。编码与设备证明格式待双方联调。令牌过期返回 401 TOKEN_EXPIRED，预算不足返回 403 BUDGET_DENIED，其他拒绝沿用工作站错误。超时、未知状态、服务认证失败或版本不兼容时禁止发起上游请求。不得在日志、队列或 URL 中传递明文令牌。</p>
 <p><strong>执行与计费独立。</strong> execution 区分 NOT_SENT、RUNNING、SUCCEEDED、FAILED 和 UNKNOWN。billing 区分 UNKNOWN、NO_CHARGE 和 CHARGED。仅凭授权成功或空流水不能释放预留或结算。核验答复丢失先查原单，只有明确未发出、无费用且前次执行资格已失效才允许按原单恢复。已收费但图片丢失时先核验本地文件与补领能力，不可取则暂停该步骤。中转端按单查询、限制实际费用、撤权和补领能力均待实测。</p>
-<h2 id="data-7">四项交付的确认点</h2>
+<h2 id="data-8">四项交付的确认点</h2>
 <p><a href="index.html#map-receipt">图 21　四项交付、断点与唯一回执 ↗</a></p>
 <p>成片、最终 AI 封面分别核对不可混淆的对象键与版本、字节数和完整摘要。标题、简介按实际审核的 UTF-8 字节计算，不能在审核后自行改换行或空白。建议不可变对象键绑定交付版本，不能假定桶已启用某种版本机制。</p>
 <p>匹配回执只解锁本分配、本清单、本机任务独占文件的清理，包括生成草稿。导入、共享、同路径被替换及后补文件保留。对象缺失或回应超时先查原单，不重复生成。完整摘要的可信来源与大对象核验成本仍是联调前置问题。</p>
-<h2 id="data-8">采集原单协议草案</h2>
+<h2 id="data-9">采集原单协议草案</h2>
 <p>PM-20261226-022 · PM-029 已按<a href="../../server/contracts/fixtures/collection-v1.json">工作站与原单样例</a>完成<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-a4.md">A4 隔离验收</a>。已接入工作站登记与同步、博主查询与归属、原单与回执。下文仍包含目标能力，实际范围见验收记录。正式身份、真实价格和逐笔证据待核实。</p>
-<h3>哪一台机器可以请求</h3>
+<h3 id="data-sub-6">哪一台机器可以请求</h3>
 <ol>
 <li>启动、重连和定期同步只取本机有效的分配、策略版本、暂停原因和凭据版本。心跳只更新在线时间。离线不转派。正式接入建议由管理员确认首次配对，后台用设备证明换短期会话，后续自动登记和续接。本次只用进程内注入的可信测试身份，正式部署无此入口。设备证明的签发、撤销及 Windows DPAPI 托管另验。</li>
 <li>点击添加前若无 UID，用 <code>discovery</code> 范围校验操作者、设备、策略、批次、接口和允许的筛选条件。仅浏览不分配。取得可靠原始 UID 后，手动或自动添加在同一事务内核对黑名单、合并来源、登记唯一归属。重复发现保留来源，重复添加返回当前归属提示，不泄露其他工作站的执行凭据。</li>
 <li>指定博主已归属时用 <code>assigned</code>，必须匹配平台、UID、会话和原分配。B 可以查看共享结果。只有执行 A 的任务或越权查询原单时才拒绝。两台都获准的发现请求才能竞争同一执行许可。发现、首屏和归属采集若实际调用相同，先核权再复用，切换入口不能产生第二次付费。</li>
 <li>共享采集 Key 仅首次配置或轮换时经受保护通道同步给获准后台。它不能替代 Matrix 许可。撤销设备可截断新的 Matrix 许可，无法撤回已复制的共享 Key 或已经发出的请求。故预算约束适用于遵守协议的后台。独立对账和必要时轮换仍需保留。</li>
 </ol>
-<h3>博主库的三个入口</h3>
+<h3 id="data-sub-7">博主库的三个入口</h3>
 <p>2026-12-26 已确认。<a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.svg">图 02 · 博主发现与共享归属</a> · <a href="%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.drawio">可编辑源图</a></p>
 <ul>
 <li><strong>发现博主</strong>支持搜索、推荐、热榜与指定导入，优先查共享库，自动识别已有博主。</li>
@@ -2228,7 +2600,28 @@ Pi 智能体（后续接入）───────────────┘
 <li><strong>全部博主</strong>查看本矩阵所有已发现记录，包括未分配和其他工作站负责的博主。由服务端按权限汇总归属工作站、已有 AI 评级、采集进度及历史成果。读取复用已有数据，不能取得执行资格或触发付费。</li>
 </ul>
 <p>三个入口共享同一份博主身份与归属。下方批量查询用于命中比对，完整分页列表及历史详情另行设计，A4 只验摘要和权限边界。</p>
-<h3>B 再次发现 A 看过的博主</h3>
+<h3 id="data-sub-8">主页导入与作品目录联调</h3>
+<p>PM-20261227-008 · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/03-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E7%9B%AE%E5%BD%95%E5%A2%9E%E9%87%8F%E6%B8%85%E5%8D%95.md#%E6%8C%87%E5%AE%9A%E5%8D%9A%E4%B8%BB%E5%AF%BC%E5%85%A5%E4%B8%8E%E4%BD%9C%E5%93%81%E7%9B%AE%E5%BD%95%E9%87%87%E9%9B%86">第一阶段清单 03，方式二</a>。本节约定隔离开发输入，见 <a href="../../desktop/contracts/fixtures/collection-v1.json">collection-v1 的 catalog</a> 和<a href="../../server/contracts/fixtures/collection-v1.json">服务端副本</a>。沿用现有 Matrix 工作站、领取、原单、回执、查单、重放及错误协议。两个新模拟接口名仅供回环提供方识别。旧的发现和仅含作品 ID 的请求、响应与摘要保持原样。</p>
+<ol>
+<li>工作站在「发现博主」统一搜索框识别标准 HTTPS 抖音主页，提取路径 <code>/user/&lt;secUserId&gt;</code> 中的标识。只接受 <code>www.douyin.com</code> 或 <code>douyin.com</code>，禁止凭据、非默认端口、额外路径和伪造域名。可忽略尾斜线、分享参数及片段。标识为 1 至 256 位 ASCII 字母、数字、下划线或连字符，区分大小写。禁止打开链接、跟随跳转或将 URL 用作请求地址。</li>
+<li>先查本矩阵已核实映射。未命中时按 <code>catalog.profile.intent</code> 发起 discovery 原单。模拟响应只有一条匹配当前标识的 IMPORT 记录，终页无下一页游标。按平台和 UID 去重，映射冲突待确认，不覆盖、不派单。成功预览不领取。确认「添加采集」沿用 claim，服务端核对限制和归属。归属他机时仅提供已授权的共享视图。</li>
+<li>目录沿用 assigned 原单，<code>catalog.first.intent</code> 绑定当前分配、UID 和对应 secUserId。先核权再查缓存。工作站用 secUserId 对应 App V3 的 <code>sec_user_id</code>，游标从文本 <code>&quot;0&quot;</code> 开始。固定每页最多 20 条、普通频道、默认排序。模拟回包在 <code>page</code> 外加同级 <code>providerRequestId</code>，沿用现有 PAGE 回执。只对新接口接受新字段。回执哈希覆盖完整规范页，字段名排序规则不变。</li>
+<li>作品的 workId、非空 mixId 和游标保持十进制文本。title 是标题文本，episode 是明确的正整数集号或 null，publishedAt 是 UTC 毫秒精度 ISO 时间，durationMs 是正整数毫秒，mixId 未知为 null。按矩阵、平台、作品 ID 去重。归属或身份冲突不推进，迟到结果仅留证。不得将合集顺序填为集号。模拟两页含一条重复记录，合并得到 <code>catalog.view</code> 的三条作品。归档的 20 条 App 记录另作首屏回放，续页和游标均为模拟。</li>
+<li>同轮初筛和建目录复用首屏。初筛 PENDING 可读首屏，PASSED 才能申请后页。初筛结果和黑名单来自可信隔离数据，浏览器不能设置。页、进度与回执一致落库，重启先查原单或补回执。hasMore 为真而缺游标、游标循环、异常空页或预算中断均不能报完成。其他博主继续。初筛、费用和目录进度独立表示。</li>
+</ol>
+<p><strong>首轮目录的判定及恢复</strong>　<a href="../../desktop/contracts/fixtures/collection-v1.json">共享反例</a>见 <code>catalog.checks</code>，由<a href="../../scripts/quality/recovery-catalog.test.mjs">双端联调测试</a>验证。</p>
+<ul>
+<li>作品时长和已知集号均限 1 至 2,147,483,647 的整数，未知集号使用 null。昵称与标题不得含 U+0000，不能全由 Unicode White_Space 和 U+FEFF 组成。保留有效文本。首次建目录时同一作品以第一条确认记录为准，后页不得拼接或覆盖字段。原始页、摘要和回执分别保留，后续主动刷新策略另验。</li>
+<li>同矩阵、账号、博主和批次内，仍有后页且与任一已确认页的完整作品 ID 集合相同，至少有两部不同作品，判为无进展。顺序和游标变化不影响判定。单条置顶、部分重叠、明确末页分别验证。未确认页不得推进计数或游标。</li>
+<li>身份冲突和无进展返回确定拒绝 <code>409 IDENTITY_CONFLICT</code> 或 <code>409 CATALOG_NO_PROGRESS</code>。同一执行可查回拒绝结论。客户端持久记录，保留核账依据，不随重启反复上报。旧非法页先查原执行，只有明确无回执时才按原执行补报 <code>UNKNOWN / INVALID_PAGE</code>，不得改成新付费请求。仅暂停受影响的博主或接口，账户级限制仍生效。</li>
+<li>已核实主页先查矩阵映射。同账号跨批次再次申请相同身份时，服务端核验原页、映射和当前权限后复用，证据不符不得重新预占。目录缓存仍受批次和归属约束。转派后旧站失去执行资格，新站凭当前分配从首屏起复用已确认页，补全本地记录后才请求首个未确认页。不得信任浏览器提供的游标、初筛或费用。</li>
+</ul>
+<p><strong>开发入口适配</strong>　总控维护 <code>scripts/quality/recovery-*.mjs</code>、回环提供方和双端验收。沿用已有站点隔离、请求头和快照。以下两处是开发适配约定，不注册为生产路由。</p>
+<ul>
+<li>工作站发送 <code>previewCreator</code>，正文仅含 secUserId。当前站快照可选 <code>preview</code> 为 null 或含 uid、secUserId、displayName、blocked 的对象。仅显示与当前输入及工作站匹配的结果。添加沿用 <code>claim {uid}</code>，采集或续读沿用 <code>collectCreator {uid,assignmentId}</code>。提供方和后台决定是否有可读下一页，浏览器不提交费用、游标或初筛结果。</li>
+<li>会话 4 从 collection 公共入口导出 <code>catalogSnapshot(tx, organizationId)</code>，返回本矩阵的 <code>{uid, catalog, nextPosition}[]</code>。nextPosition 仅供后台使用。总控按 uid 合并到两端 <code>creators[].catalog</code>，结构见 view。无映射时省略。status 分 UNREAD（未读）、INCOMPLETE（未读完）、COMPLETE（确认末页），pages 只计已确认目录页。已有 completed 字段仍表示任务数。缺少 catalog 的旧快照保持原行为。未获分配的浏览者不能取得执行凭据。</li>
+</ul>
+<h3 id="data-sub-9">B 再次发现 A 看过的博主</h3>
 <p>按<a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase1.md#%E5%90%8C%E4%B8%80%E5%8D%9A%E4%B8%BB%E7%9A%84%E5%B9%B6%E5%8F%91%E9%87%87%E9%9B%86">第一阶段的并发归属与交互规则</a>，同矩阵先查共享博主库和已有缓存。用户查看博主卡片时，可以复用代表作、已有 AI 评级和归属摘要。查询不领取任务。下表的状态名及提示文案为建议。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -2259,19 +2652,17 @@ Pi 智能体（后续接入）───────────────┘
 <td>保留候选，按原稿处理补查，不能据此占用</td>
 </tr>
 </tbody></table></div>
-<p>拟用 <code>POST creators/lookup</code> 批量查询本次命中的平台与可靠 UID，限当前矩阵和已授权成员，返回 <code>NEW / UNASSIGNED / OWNED_HERE / OWNED_ELSEWHERE</code> 及可见摘要。缺可靠标识留本地候选。仅凭输入猜测的 UID 不写发现记录。有效采集回执携带的可靠作者标识与来源才写入共享库。目录页与发现页各有投影，发现页至少包含 platform、creatorUid、source，不要求已分配。</p>
+<p>已用 <code>POST creators/lookup</code> 在当前矩阵与工作站会话范围内批量查询平台和可靠 UID，返回标识、<code>NEW / UNASSIGNED / OWNED_HERE / OWNED_ELSEWHERE</code> 和可选归属工作站 ID。博主详情摘要仍是界面目标。缺可靠标识留本地候选。目标要求仅凭猜测的 UID 不写发现记录。现有<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/creators.ts">认领服务</a>也会在认领时登记来源，校验格式、策略、限制和批次，未强制关联发现回执。正式接入前须区分可信指定导入和待补查候选，验证来源依据。目录页与发现页各有投影，发现页至少包含 platform、creatorUid、source，不要求已分配。</p>
 <p><strong>并发示例。</strong> A 和 B 都看到“尚未添加”，A 先完成添加。B 随后提交时由服务端重新核对，返回以下正常结果。B 刷新归属并结束本次添加。不得把它作为失败自动重试。若 A 已转给其他机器，始终按提交时有效归属返回。</p>
 <pre><code class="language-json">{
   &quot;version&quot;: 1,
-  &quot;platform&quot;: &quot;douyin&quot;,
-  &quot;creatorUid&quot;: &quot;0012345678901234567890123456789&quot;,
-  &quot;state&quot;: &quot;OWNED_ELSEWHERE&quot;,
-  &quot;ownerLabel&quot;: &quot;工作站 A&quot;
+  &quot;result&quot;: &quot;OWNED_ELSEWHERE&quot;,
+  &quot;workstationId&quot;: &quot;station-a&quot;
 }
 </code></pre>
-<p>ownerLabel 只显示同矩阵可见的工作站名称。现有 MatrixWorkstation 没有显示名字段，模拟时用受控别名，缺失时提示“已由其他工作站负责”。不下发其他机器的 assignmentId、会话、原单明细或本机路径。原任务携带的旧分配被拒绝时仍按工作站 v1 处理，错误中不返回新负责人。</p>
-<h3>最小存储与约束</h3>
-<p>复用现有组织、成员、工作站与分配。建议下列逻辑记录，允许同表存放一对一字段。所有外键和读取都校验矩阵归属。由数据库约束保证唯一性，Redis 丢失不得影响原单。</p>
+<p>这是 <a href="../../server/contracts/fixtures/collection-v1.json">creators/claim 的响应</a>，使用 result。lookup 的单项使用 state。ownerLabel 只用于界面显示，不是响应字段。现有 MatrixWorkstation 没有显示名字段，模拟时用受控别名，缺失时提示“已由其他工作站负责”。不下发其他机器的 assignmentId、会话、原单明细或本机路径。原任务携带的旧分配被拒绝时仍按工作站 v1 处理，错误中不返回新负责人。</p>
+<h3 id="data-sub-10">最小存储与约束</h3>
+<p>复用现有组织、成员、工作站与分配。下表描述目标逻辑记录，实际拆表与写入方见<a href="#data-3">当前写入权与事务</a>。所有外键和读取都校验矩阵归属。由数据库约束保证唯一性，Redis 丢失不得影响原单。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2324,8 +2715,8 @@ Pi 智能体（后续接入）───────────────┘
 <p><strong>两个不同的键。</strong> requestId 对应某台机器的一次业务申请。查询键由服务端对组织、稳定计费账号、接口及版本、规范化实际参数和原生分页位置计算。按字段白名单补齐默认值、对象键排序，数组保序，原始标识与游标逐字保留。排除触发方式、机器、会话、分配、批次、Key 版本和重试次数。查未决单跨轮次，复用已完成页限获准轮次及有效范围。新轮次不得绕过未决单。补发沿用同一查询键与 orderId。切换接口需要原路径结论明确。不得接受任意 URL、客户端自报价或自行声明的权限。</p>
 <p><strong>预算计算建议。</strong> 同一执行只取一个口径。无单笔实扣证明时，正常成功按保守上界占用，预计费用与预算上界分别展示，不重复预留。已有可信逐笔金额则用实扣替代。账号汇总仅用于对照，不能再叠加整张账单。若可比账单提示低估，先核对价格与余额，无法保证上界时暂停相应新许可。对账频率和账单来源待实测后确定，余额检查的十分钟间隔不等于账单周期。</p>
 <p><strong>一次预留。</strong> 先按固定顺序锁组织、账号和原单，事务内重验会话与分配，先查重再算额度。建议 UTC 存时刻，按固定矩阵时区取自然日和月的左闭右开区间，预留时固化周期。USD 百万分之一美元为一个单位，传十进制非负整数字符串，库用 BigInt。两个上限独立，null 不限，0 禁止正额新单。两个周期分别检查 <code>已确认实扣 + 仍按估计占用的金额 + 在途及异常预留 + 本次上界 ≤ 上限</code>。无可靠价格上界不放行。跨期补证回原周期，旧单不释放、不重开。若实扣超过预留，如实登记并暂停相关新许可，交管理员核对。限流可保守少发，不能用缓存余额替代事务。提交成功才回许可，事务内不访问供应商。</p>
-<h3>候选 HTTP 接口</h3>
-<p>桌面后台通过 HTTPS 访问 <code>/api/account/v1/</code>，由受信会话解析组织和工作站。正式会话用独立设备凭据，不能用浏览器 Cookie、组织 Key 或请求体编号代替。所有请求和响应带 <code>version: 1</code>（GET 可用路径版本），时间用 UTC ISO 8601。拟限每页 100 条、JSON 1 MiB，超限保留原结果待处理，禁止截断后推进。下表均是拟新增的相对路径。</p>
+<h3 id="data-sub-11">候选 HTTP 接口</h3>
+<p>桌面后台通过 HTTPS 访问 <code>/api/account/v1/</code>，由受信会话解析组织和工作站。正式会话用独立设备凭据，不能用浏览器 Cookie、组织 Key 或请求体编号代替。所有请求和响应带 <code>version: 1</code>（GET 可用路径版本），时间用 UTC ISO 8601。拟限每页 100 条、JSON 1 MiB，超限保留原结果待处理，禁止截断后推进。下表 9 个相对路径已装配。正式凭据、供应商接入、管理员补证及载荷大小限制仍须独立验证。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2342,12 +2733,12 @@ Pi 智能体（后续接入）───────────────┘
 <tr>
 <td>POST creators/lookup</td>
 <td>creators 数组，逐项提供 platform、creatorUid，最多 100 条</td>
-<td>200 返回同矩阵可见的发现状态、归属提示和摘要，不触发付费</td>
+<td>200 按标识返回发现状态和可选的归属工作站 ID，不含博主摘要，不触发付费</td>
 </tr>
 <tr>
 <td>POST creators/claim</td>
 <td>platform、creatorUid、source、batchId</td>
-<td>200 OWNED_HERE 返回本机 assignmentId，同机重复复用。已归他机返回 200 OWNED_ELSEWHERE 和可见归属，不派单。人工转移走管理员入口，必须匹配 expectedAssignmentId</td>
+<td>200 OWNED_HERE 返回本机 assignmentId，同机重复复用。已归他机返回 200 OWNED_ELSEWHERE 和可见归属，不派单。人工转移须匹配 expectedAssignmentId，正式管理入口待接</td>
 </tr>
 <tr>
 <td>POST collection/authorize</td>
@@ -2357,19 +2748,20 @@ Pi 智能体（后续接入）───────────────┘
 <tr>
 <td>GET collection/requests/{requestId}</td>
 <td>限原申请工作站和当前合法范围。丢许可响应时按本地 requestId 查询</td>
-<td>200 返回 orderId、结果、计费状态和下一动作，不补发许可。查无记录 404，核权后仅可原号重交 Matrix</td>
+<td>200 返回 orderId、decision，只有 REUSE 带 billing 和页，不补发许可。本机未成单可返回 404，只有他站同号且本机无意图时拒绝 403</td>
 </tr>
 <tr>
 <td>POST collection/receipts</td>
 <td>原请求、单号、执行号、回执号、结果、供应商引用、页内容或错误类别</td>
-<td>200 ACK 或 EVIDENCE_ONLY。同号同内容返回已存确认，异参 409。只有当前合法 ACK 可推进原页。失效会话直接拒绝，授权管理员可在原单补证</td>
+<td>200 ACK 或 EVIDENCE_ONLY。同号同内容返回已存确认，异参 409。只有当前合法 ACK 可推进原页。失效会话直接拒绝，正式管理员补证入口待接</td>
 </tr>
 <tr>
 <td>GET collection/receipts/{receiptId}</td>
 <td>已核权的原提交方查确认</td>
-<td>200 返回所关联的原单、执行号、确认类型及已接收摘要，404 时仅重报本地同份回执</td>
+<td>200 返回原单、执行号与确认类型，有页摘要才附带。已留证拒绝仍为 409。查无回执时按下文处理</td>
 </tr>
 </tbody></table></div>
+<p><a href="../../desktop/crates/desktop-daemon/src/collection/report.rs">桌面补报</a>确认回执不存在后，正常情况只重报本地同份回执。非法目录页须先查原回执，确认 404 NOT_FOUND 后保留旧证据，再转 UNKNOWN 补报。仅收到 400 INVALID_INPUT 不足以证明未入账。两种情况均不重发供应商请求。</p>
 <p>下面是模拟同一条链路的四条报文。接口别名限定在模拟适配器，数字串、金额和供应商号均为测试数据。摘要由服务端按规范化页重算。采集夹具已包含模拟页摘要和失败样例。</p>
 <pre><code class="language-json">{
   &quot;version&quot;: 1,
@@ -2418,7 +2810,7 @@ Pi 智能体（后续接入）───────────────┘
 }
 </code></pre>
 <p>发现变体改用 <code>scope=discovery</code>、<code>endpoint=mock.discovery.page</code> 和 <code>params={&quot;platform&quot;:&quot;douyin&quot;,&quot;query&quot;:&quot;样例&quot;}</code>，省略 assignmentId 和 UID。两机各自生成 requestId，另一方只得 WAIT 和同一 orderId。可复用时只回筛选后的最小页，禁止回传其他设备身份、缓存链接、签名地址或密钥。</p>
-<p><strong>查单与再次申请。</strong> WAIT 表示在途，REUSE 表示结果可复用，REVIEW 表示待核对，PAUSED 表示暂停。均不授予发送权。正常 ESTIMATED 不进入 REVIEW。证实未发或未计费且无可用结果时可返回 RETRY_ALLOWED。只读超时经自动核对仍未明时，可按上文恢复方案返回 RECOVERY_ELIGIBLE。两种资格都须以新 requestId 关联原 orderId 和前次 executionId，再申请 authorize。只有新许可可发送。未知状态停止该操作。</p>
+<p><strong>查单与再次申请。</strong> WAIT 表示在途，REUSE 表示结果可复用，REVIEW 表示待核对，PAUSED 表示暂停。均不授予发送权。正常 ESTIMATED 不进入 REVIEW。证实未发或未计费且无可用结果时，目标协议预留 RETRY_ALLOWED。共享夹具和桌面可识别该值，当前服务端未签发该结果。只读超时经自动核对仍未明时，可按上文恢复方案返回 RECOVERY_ELIGIBLE。按目标协议，两种资格都须以新 requestId 关联原 orderId 和前次 executionId，再申请 authorize。只有新许可可发送。未知状态停止该操作。</p>
 <p><strong>候选补发报文。</strong> 下例是前述 exec-1 未返回成功页的另一条测试路径。不能接在成功 ACK 之后。服务端按原单恢复冻结的查询，客户端不能修改接口、页或费用。示例按每次 2000 微美元上界计算，原单合计占用 4000，额外预算只占 2000。</p>
 <pre><code class="language-json">{
   &quot;version&quot;: 1,
@@ -2442,7 +2834,7 @@ Pi 智能体（后续接入）───────────────┘
 </code></pre>
 <p><strong>并发和迟到。</strong> 事务内再次检测是否已有结果、是否有新执行、前次是否属于该原单。重复申请只返回现状。若原页在补发之前恢复，撤销尚未发送的许可，只有确证未发才释放对应预留。若已经发出，两个执行分别核对。旧分配只能补证。不得因同页已确认而丢弃另一笔费用，也不得因前笔尚待核对而重复推进。</p>
 <p><strong>失败语义。</strong> 沿用工作站四类错误。另拟 400 INVALID_INPUT、409 REQUEST_CONFLICT、409 RECEIPT_CONFLICT、409 POLICY_CHANGED、413 PAGE_TOO_LARGE、429 RATE_LIMITED、503 LIMIT_UNAVAILABLE。预算耗尽或账号暂停返回 200 PAUSED 并附 reason，有确定时间才给 retryAt。未创建执行的暂停可在条件恢复后按原号复核。错误示例 <code>{&quot;version&quot;:1,&quot;code&quot;:&quot;ASSIGNMENT_CHANGED&quot;,&quot;requestId&quot;:&quot;req-a&quot;}</code>。未知字段中涉及身份、金额与执行权的写入一律拒绝。未知版本、状态或响应不完整时保持原单，不发送、不推进。供应商 401 与 Matrix 会话 401 分开处理。</p>
-<h3>收到结果和确认费用分开</h3>
+<h3 id="data-sub-12">收到结果和确认费用分开</h3>
 <ul>
 <li><strong>发送权</strong>仅属首次通过事务的调用。后台对 executionId 原子抢占，检查会话、分配快照和凭据版本仍匹配，禁用 HTTP 自动重试与重定向。丢许可、崩溃或转派本身不构成补发资格。只读超时例外必须重新通过原单核验，旧执行号不能再次发送。</li>
 <li><strong>采集 v1 边界。</strong> <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/05-A%E6%89%B9%E6%AC%A1%E8%81%94%E8%B0%83%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95.md#%E5%8F%8C%E7%AB%AF%E8%BE%B9%E7%95%8C%E6%8A%A5%E6%96%87">双端边界报文</a>固定异常字段 error、当前失败确认 ACK 与 REVIEW、迟到补证、已核实费用 CHARGED、末页空位置及 V5 字符串页码。模拟适配器不得改写两端业务报文。</li>
@@ -2456,7 +2848,7 @@ Pi 智能体（后续接入）───────────────┘
 <p>以下为目标模块。当前独立 Rust 后台只运行模拟任务。真实采集、FFmpeg 管线、模型网关、Pi 和本机生产工作区均待实施。Windows 工作站负责执行，云端保留分配、许可、计费和原请求的记录。</p>
 <p><a href="index.html#map-source">图 13　自主采集与计费防重 ↗</a></p>
 <h2 id="media-1">从博主到完整分集表</h2>
-<p>博主来自工作站。先同步规则、已知博主与缓存，在桌面发起<a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#tikhub-%E5%B7%A5%E4%BD%9C%E7%AB%99%E7%9B%B4%E8%BF%9E%E6%96%B9%E6%A1%88-b">直连查询</a>。浏览不占归属。手动添加或自动选中后，服务端按矩阵、平台和 UID 先到先登记，只有成功的工作站按需读样本、经 PowerTokens 初筛并补齐目录。其他工作站复用结果。管理员只在需要时转移归属。</p>
+<p>博主来自工作站。先同步规则、已知博主与缓存，在桌面发起<a href="#data-6">直连查询</a>。浏览不占归属。手动添加或自动选中后，服务端按矩阵、平台和 UID 先到先登记，只有成功的工作站按需读样本、经 PowerTokens 初筛并补齐目录。其他工作站复用结果。管理员只在需要时转移归属。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2541,7 +2933,7 @@ Pi 智能体（后续接入）───────────────┘
 <li><strong>核实费用。</strong> Matrix 服务端按原单匹配 PowerTokens 的可信回执或查询结果，核对是否执行及实际费用。工作站报告只能触发核对。同一原单只结算一次，已扣费但文件丢失时先找回原结果。</li>
 <li><strong>中断与转派。</strong> 令牌过期或工作站撤权后禁止新调用。转派后旧机不能再请求该任务，其他有效分配不受影响。已发请求的迟到回执只核对原单，不能推进新版本。执行或计费不明时保留已预留的预算，只暂停相关步骤。</li>
 </ol>
-<h3>工作站授权与逐笔核验</h3>
+<h3 id="media-sub-1">工作站授权与逐笔核验</h3>
 <p><strong>已确认，待实施。</strong> Matrix 向已验证的工作站发放随机模型访问令牌，有效期 24 小时，到期前自动续期。令牌标识工作站会话，业务原单标识一次调用。比如同一台工作站生成文案、生成封面和审核封面可以共用令牌，三笔请求各有原单，分别检查权限、次数与预算。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -2793,8 +3185,9 @@ Pi 智能体（后续接入）───────────────┘
 <p><a href="../%E9%A1%B9%E7%9B%AE%E4%BA%A4%E6%8E%A5.md">当前交接</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">业务验收表</a> · <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">本机联调</a></p>
 <p><a href="index.html#map-gates">图 37　评审结论与验证顺序 ↗</a></p>
 <h2 id="risks-1">开工前的检查结果</h2>
-<p><strong>TikHub 直连待验。</strong> 两台工作站<a href="%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%B7%A8%E7%AB%AF%E5%8D%8F%E8%AE%AE.md#tikhub-%E5%B7%A5%E4%BD%9C%E7%AB%99%E7%9B%B4%E8%BF%9E%E6%96%B9%E6%A1%88-b">共用一把模拟采集 Key</a>。验证同批查询只发一次、不同请求共享预算和限流、禁用一台不影响另一台、Key 失效两台都停新请求、回执丢失只补报。另验真实费用核对能力。</p>
-<p><a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-readiness.md">双端与服务依赖复核</a>已覆盖独立目录安装、Linux 与 Windows 回归、临时数据库、Redis 限流键以及 Temporal 投递和消费。可以从第一阶段身份与分配开始隔离开发。版本基线见<a href="../%E9%A1%B9%E7%9B%AE%E4%BA%A4%E6%8E%A5.md#%E4%BB%8E%E5%93%AA%E9%87%8C%E6%8E%A5%E6%89%8B">项目交接</a>。恢复工程时使用 3.0 版本及对应锁文件，另行准备隔离配置。本机证据和构建缓存不随 Git 同步。</p>
+<p><strong>当前优先风险</strong>　<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261228-postiz-boundaries.md">1.01 与 1.02 复验</a>确认上游发帖未挂载，正式工作站身份仍默认拒绝。频道交接直接更新成员权限版本，目录拒绝直接更新采集执行状态。整改时须保留同事务回滚和拒绝留证两种语义。调试管理台不可直接用于生产。</p>
+<p><strong>TikHub 直连待验。</strong> 两台工作站<a href="#data-6">共用一把模拟采集 Key</a>。验证同批查询只发一次、不同请求共享预算和限流、禁用一台不影响另一台、Key 失效两台都停新请求、回执丢失只补报。另验真实费用核对能力。</p>
+<p><a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-readiness.md">双端与服务依赖复核</a>已覆盖独立目录安装、Linux 与 Windows 回归、临时数据库、Redis 限流键以及 Temporal 投递和消费。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261227-creator-catalog.md">双站模拟采集</a>已通过隔离联调，生产接入另验。版本基线见<a href="../%E9%A1%B9%E7%9B%AE%E4%BA%A4%E6%8E%A5.md#%E4%BB%8E%E5%93%AA%E9%87%8C%E6%8E%A5%E6%89%8B">项目交接</a>。恢复工程时使用 3.0 版本及对应锁文件，另行准备隔离配置。本机证据和构建缓存不随 Git 同步。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2804,7 +3197,7 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </thead>
 <tbody><tr>
-<td>首个跨端任务</td>
+<td>正式身份接入前</td>
 <td>将工作站身份证明、会话和分配接到受控接口。分别验证退出、解绑和持续禁用</td>
 <td>T01、T05、T45 中的身份场景。同机不重复登记，不同设备互不挤占，旧会话不能提交，管理登录不能代替设备身份</td>
 </tr>
@@ -2894,7 +3287,7 @@ Pi 智能体（后续接入）───────────────┘
       all('nav a').forEach((a) => a.classList.toggle('active', a.hash === '#' + article.id));
       document.title = article.dataset.label + ' · VideoHub Matrix 3.0';
       menu(false);
-      if (target.tagName === 'H2') target.scrollIntoView();
+      if (target.matches('h2, h3')) target.scrollIntoView();
       else window.scrollTo(0, 0);
     }
     window.onhashchange = show;

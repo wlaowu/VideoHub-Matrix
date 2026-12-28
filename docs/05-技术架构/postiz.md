@@ -10,6 +10,23 @@
 
 [图 07　设备、人员与频道授权链 ↗](index.html#map-auth)
 
+## 运行入口与持续隔离
+
+2026-12-28 · PM-20261228-002 · [隔离、回滚与剩余风险](../08-测试与验收/VER-20261228-postiz-boundaries.md) · [31 项复用决定](项目目录与模块边界.md#模块复用与写入权)
+
+沿 [API 启动](../../server/apps/backend/src/main.ts) → [根模块](../../server/apps/backend/src/app.module.ts) → MatrixApiModule 核对。7 个控制器显式注册 25 个 HTTP 操作。同一路径的不同方法分开计数。生产开放范围由身份、请求策略和业务用例共同决定。
+
+| 入口 | 本次实际核对 | 保持隔离的能力 |
+| --- | --- | --- |
+| W02 运营管理台 | 前端代理放行登录与改密流程、`/launches` 日历和其中的成员与频道管理。API 有健康检查 1 项、认证与会话 5 项、成员与交接 4 项、频道与日历查询 4 项、通知查询 2 项 | can-register 返回关闭。不得由浏览器调用上游发帖或以组织 Key 代替工作站证明 |
+| 工作站 API | `/api/account/v1/` 下登记、同步、退出、查博主、认领、授权、查请求、提交与查回执共 9 项。默认[身份适配器](../../server/apps/backend/src/matrix/workstation.adapter.ts)拒绝，管理员 Cookie 也无效 | 正式设备证明待接。测试夹具才可注入已核验身份。设备禁用、转派和真实账单没有正式管理写入口 |
+| W01 采集管理台 | [Next.js 调试代理](../../server/scripts/recovery-console/app/api/workstation/route.ts)经本机套接字调用[隔离进程](../../scripts/quality/recovery-dev.mjs)，调试策略直接更新预算与速率，模拟核账调用业务服务，初筛结果由夹具写入 | 未并入 W02。正式接入时按管理角色调用 NestJS 用例，不能发布调试代理 |
+| 编排与外部服务 | matrix-main 仅就绪探针。根应用默认配置与打开上游开关时均拒绝 27 个请求，含实际 `POST /stripe` | 上游发帖、平台绑定、公共 API、MCP、Webhook、第三方服务、AI、营销与付费均不挂载。变更入口必须复测白名单及失败无写入 |
+
+[上游帖子服务](../../server/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts)存在保存后异步启动、忽略部分异常和替换同名工作流的路径。该服务未装入 Matrix。保留只读查询，未来排期和发布按 Matrix 原单、待投递记录、确认和查单机制另行实现。[YouTube 适配器](../../server/libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts)的会话查询可参考，其 ready 分支也可能结束于超时或处理失败，不能作为已公开证据。
+
+运行使用仓根声明的构建与启动入口。上游通用 dev 会带入其他应用，PM2 脚本有清理进程、同步数据库等行为，原 Compose 拉取原版镜像。上线前须核对镜像来源、实际启动命令、服务及队列，不能直接套用这些默认值。
+
 ## S1–S3 当前运行范围
 
 [PM-20261225-020 工作记录](../07-开发任务/worklog/WORK-20261225-server-foundation.md) · [工程验证](../08-测试与验收/VER-20261225-server-foundation.md)
@@ -22,8 +39,8 @@
 | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | [共享策略](../../server/libraries/helpers/src/matrix/runtime.ts)                                                | 只允许 YouTube，使用独立队列 `matrix-main`                                                                                                                                       | 浏览器、API 和编排均可导入，不可读取环境变量或依赖 Node、ORM 和界面框架                             |
 | [Web 代理](../../server/apps/frontend/src/proxy.ts) 与 [请求范围](../../server/apps/frontend/src/matrix/web.ts) | 登录、改密、退出、成员与频道管理和只读日历。未开放的业务页面由代理拒绝，注册页跳回登录                                                                                           | 旧页面仍在 Next 构建目录中。新入口同时核对直接访问、请求和服务端授权                                |
-| [API 装配](../../server/apps/backend/src/matrix/api.module.ts)                                                  | 注册会话、成员、交接、频道日历、通知和存活检查。根模块提供 Redis 限流和 Temporal 客户端                                                                                          | 控制器只接收输入、核对身份、调用共享服务。禁止挂回上游整套 API、支付、营销、AI 或定时任务           |
-| [共享服务](../../server/libraries/nestjs-libraries/src/matrix/)                                                 | 存储、会话、成员、频道、设备、日历、通知按职责组织。沿用 Prisma 和 [Postiz 只读查询](../../server/libraries/nestjs-libraries/src/database/prisma/posts/posts.read.repository.ts) | 通过各模块的 `index.ts` 访问。业务代码不得反向依赖应用或上游全局 DatabaseModule。只为当前需求建模块 |
+| [API 装配](../../server/apps/backend/src/matrix/api.module.ts)                                                  | 注册会话、成员、交接、频道日历、通知、工作站、采集和存活检查。根模块提供 Redis 限流和 Temporal 客户端                                                                                          | 控制器只接收输入、核对身份、调用共享服务。禁止挂回上游整套 API、支付、营销、AI 或定时任务           |
+| [共享服务](../../server/libraries/nestjs-libraries/src/matrix/)                                                 | 存储、会话、成员、频道、设备、采集、补发、日历、通知按职责组织。沿用 Prisma 和 [Postiz 只读查询](../../server/libraries/nestjs-libraries/src/database/prisma/posts/posts.read.repository.ts) | 通过各模块的 `index.ts` 访问。业务代码不得反向依赖应用或上游全局 DatabaseModule。只为当前需求建模块 |
 | [编排装配](../../server/apps/orchestrator/src/app.module.ts)                                                    | 只注册就绪探针工作流与活动。启动不投递任务，不消费上游 main、邮件或平台队列                                                                                                      | 新工作流显式登记入口和活动。先补授权、执行权与恢复测试，再允许产生业务任务                          |
 
 **会话边界**　[会话服务](../../server/libraries/nestjs-libraries/src/matrix/session/index.ts)只接受已激活、未删除的本地账号和有效的组织成员。管理员为 ADMIN 或 SUPERADMIN。运营账号必须是管理员明确创建并标记为 `matrixOperator` 的 USER。旧 USER 默认没有权限。首次改密前只允许改密和退出。密码用 bcrypt 保存，初始和新密码均至少 8 个字符且最多 72 字节。
@@ -32,7 +49,7 @@
 
 **交接与缓存**　[权限接口](../../server/apps/backend/src/matrix/access.controller.ts)从当前身份取得矩阵和操作人。交接提交频道记录 ID、接任成员 ID 和确认时的版本。事务锁定组织，复核版本和接任资格，更新负责人，登记交接双方与当时操作人，同时递增相关成员的权限版本。旧请求返回冲突。日历、列表、标签和通知在数据库查询时使用[同一频道范围](../../server/libraries/nestjs-libraries/src/matrix/channels/index.ts)。后台权限立即变更，前台活跃窗口约每 15 秒、恢复焦点或网络时复查，版本变化重建数据缓存。频道通知没有逐条已读回执时保守显示未读，原 Postiz 阅读时间仅适用于无频道的旧通知。
 
-**授权边界**　频道归矩阵所有。交接保留频道 ID、平台凭据、原排期和暂停标志。当前 Web 交接没有 Google 核验结果，原授权已失效则保持失效，其余标为待核验。服务内部按发起会话、请求、频道 ID、权限范围及版本核验，回调有效期暂定 10 分钟。授予、复核与设备操作均未开放 HTTP 入口。真实 Google OAuth、凭据加密与刷新适配、上传执行前的原单复核另行接入。
+**授权边界**　频道归矩阵所有。交接保留频道 ID、平台凭据、原排期和暂停标志。当前 Web 交接没有 Google 核验结果，原授权已失效则保持失效，其余标为待核验。服务内部按发起会话、请求、频道 ID、权限范围及版本核验，回调有效期暂定 10 分钟。Google 授予与复核尚未开放 HTTP 入口。设备接口的实际范围见[入口清单](#运行入口与持续隔离)。真实 Google OAuth、凭据加密与刷新适配、上传执行前的原单复核另行接入。
 
 **采集工作站**　[工作站服务](../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts)要求上游先核验矩阵权限和设备证明。按矩阵分别核对工作站身份、会话与分配。退出仅清除匹配会话，解绑释放目标设备的分配，禁用还须持续拒绝重新登记。转派保持博主记录，替换分配编号。受保护写入与核权在同一事务中执行。桌面凭据、设备证明和真实任务尚未接通。
 
@@ -64,10 +81,10 @@ PM-20261226-022 · A 批次第 02 轮建议。基于 [PM-021 的固定版本与�
 
 | 入口与调用方向                                                                                                   | 可以保留的能力                                                     | 要补的逻辑与限制                                                                                                                                                                                   |
 | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [MatrixApiModule](../../server/apps/backend/src/matrix/api.module.ts) → 新增采集控制器                           | 沿用 NestJS 模块白名单、错误处理与组织边界                         | 单独挂载设备入口。管理写操作仍经成员角色、Cookie、Origin、JSON 和 Matrix CSRF 校验。设备调用单独验会话，不能使用组织 SUPERADMIN Key                                                                |
-| [MatrixDevices](../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts) → 采集服务                  | readAssignment 用于重连，withAssignment 用于已分配任务的事务内写入 | 发现前只验当前设备和策略。矩阵内公开可见的博主摘要和归属提示。重复添加是正常去重。添加时在同一事务检查当前会话和归属，不能先读后仅凭 workstationId 调 assign。复用事务上下文，避免嵌套抢同一组织锁 |
-| [MatrixStorageModule](../../server/libraries/nestjs-libraries/src/matrix/storage/index.ts) → Prisma → PostgreSQL | 复用连接、事务和现有组织关系，借鉴 reserveCredit 先预留            | 新增[采集原单与执行记录](数据模型与跨端协议.md#采集原单协议草案)。上游 useCredit 回调抛错自动退额，并发 chargeCredits 可能唯一键冲突，不能直接结算供应商费用                                       |
-| Redis → 账号和接口配额                                                                                           | 保留原有入口防滥用，复用 Redis 部署                                | 新增独立前缀和两层原子判定。限流失败不放行，补报不消耗新供应商额度。账本与等待截止持久化                                                                                                           |
+| [MatrixApiModule](../../server/apps/backend/src/matrix/api.module.ts) → 工作站和采集控制器                           | 沿用 NestJS 模块白名单、错误处理与组织边界                         | 已单独挂载设备入口。管理写操作仍经成员角色、Cookie、Origin、JSON 和 Matrix CSRF 校验。设备调用单独验会话，不能使用组织 SUPERADMIN Key                                                                |
+| [MatrixDevices](../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts) → 采集服务                  | 提供 readAssignment、withAssignment。采集通过 withDevice 进入事务，领取调用 claimLocked | 发现前只验当前设备和策略。lookup 仅返回标识、状态和可选工作站 ID。矩阵内可见摘要属于展示目标。重复添加是正常去重。添加时在同一事务检查当前会话和归属，不能先读后仅凭 workstationId 调 assign。复用事务上下文，避免嵌套抢同一组织锁 |
+| [MatrixStorageModule](../../server/libraries/nestjs-libraries/src/matrix/storage/index.ts) → Prisma → PostgreSQL | 复用连接、事务和现有组织关系，借鉴 reserveCredit 先预留            | 已有[采集原单与执行记录](数据模型与跨端协议.md#采集原单协议草案)。上游 useCredit 回调抛错自动退额，并发 chargeCredits 可能唯一键冲突，不能直接结算供应商费用                                       |
+| Redis → 账号和接口配额                                                                                           | 保留原有入口防滥用，复用 Redis 部署                                | 已有独立前缀和两层原子判定。限流失败不放行，补报不消耗新供应商额度。账本与等待截止持久化                                                                                                           |
 | [Matrix 通知](../../server/libraries/nestjs-libraries/src/matrix/notifications/) ← 采集异常                      | 复用管理员可见的站内通知                                           | 先在采集侧按账号、原因、范围合并，持久化影响数和恢复条件。模拟验证不启用发信。Temporal 当前只验证就绪，首轮不依赖新工作流                                                                          |
 | 桌面后台 → TikHub                                                                                                | 参考官方 REST 参数及错误分类                                       | 只向本地模拟服务发包。后端不代搜。上游第三方仓储和可能退回明文的加密路径不托管共享密钥。公共 API、MCP、Webhook 不参与此次授权、回执或核销                                                          |
 
@@ -104,5 +121,5 @@ PM-20261226-022 · A 批次第 02 轮建议。基于 [PM-021 的固定版本与�
 
 ## 后续开发边界
 
-- 从 [Web 入口](../../server/apps/frontend/)、[API](../../server/apps/backend/)、[任务编排](../../server/apps/orchestrator/) 进入对应应用。桌面 [十组契约夹具](../../server/contracts/fixtures/) 单独保留，字节一致只验证样例，桌面账号接口仍需实现与联调。
+- 从 [Web 入口](../../server/apps/frontend/)、[API](../../server/apps/backend/)、[任务编排](../../server/apps/orchestrator/) 进入对应应用。桌面 [十组契约夹具](../../server/contracts/fixtures/) 单独保留，字节一致只验证样例，工作站与采集接口已经隔离联调，正式设备证明待接入。
 - 沿用六阶段业务方案。真实 Google 频道授权、共享片库、排期规则、R2 和 Workers 发布与回执核验属于后续改造。当前接入验证不使用真实频道、付费服务或生产配置。

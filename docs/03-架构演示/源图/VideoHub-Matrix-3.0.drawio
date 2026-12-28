@@ -1824,7 +1824,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="platform-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-7" value="应用与数据">
           <mxGeometry x="517" y="30" width="440" height="44" as="geometry" />
         </mxCell>
-        <mxCell parent="platform-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-8" value="上游已接入 · 领域逻辑待建">
+        <mxCell parent="platform-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-8" value="权限已验证 · 排期待建">
           <mxGeometry x="1243" y="30" width="435" height="44" as="geometry" />
         </mxCell>
         <mxCell parent="platform-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-9" value="05   /   20">
@@ -1860,7 +1860,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#D4DFE9;strokeColor=none;strokeWidth=1.8;dashed=0;dashPattern=5 4;html=0;" id="platform-19" value="">
           <mxGeometry x="69" y="375" width="1781" height="2" as="geometry" />
         </mxCell>
-        <object id="platform-tier0" label="" title="Next.js" detail="自托管 Postiz 是实际开发基础。Next.js 管理端、NestJS 后端与 Node 编排器已有构建记录，四处列表已接入共用分页。" phase="1" tone="#007963">
+        <object id="platform-tier0" label="" title="Next.js" detail="Next.js 已接成员管理、频道交接和只读日历。采集管理台独立调试，不能把测试身份带入正式应用。上游发帖未挂载。" phase="1" tone="#007963">
           <mxCell parent="platform-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="69" y="381" width="1778" height="140" as="geometry" />
           </mxCell>
@@ -1874,13 +1874,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="platform-tier0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-22" value="管理台 · 4200">
           <mxGeometry x="86" y="71" width="401" height="39" as="geometry" />
         </mxCell>
-        <mxCell parent="platform-tier0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-23" value="组织、日历、媒体和平台连接">
+        <mxCell parent="platform-tier0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-23" value="成员与频道交接、只读日历">
           <mxGeometry x="516" y="16" width="652" height="45" as="geometry" />
         </mxCell>
-        <mxCell parent="platform-tier0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-24" value="四处列表复用统一分页">
+        <mxCell parent="platform-tier0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-24" value="通知按频道范围过滤">
           <mxGeometry x="516" y="73" width="664" height="41" as="geometry" />
         </mxCell>
-        <mxCell parent="platform-tier0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-25" value="共享片库和频道日历">
+        <mxCell parent="platform-tier0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-25" value="共享片库和排期写入">
           <mxGeometry x="1108" y="16" width="652" height="45" as="geometry" />
         </mxCell>
         <mxCell parent="platform-tier0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-26" value="可见范围、按钮和异常提醒按频道过滤">
@@ -1892,7 +1892,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#D4DFE9;strokeColor=none;strokeWidth=1.8;dashed=0;dashPattern=5 4;html=0;" id="platform-28" value="">
           <mxGeometry x="69" y="527" width="1781" height="2" as="geometry" />
         </mxCell>
-        <object id="platform-tier1" label="" title="NestJS" detail="运营首次登录必须改密。组织级权限还需收紧到频道详情、动作与通知。账户、设备、OAuth 连接与作品许可分别校验。" phase="23" tone="#007963">
+        <object id="platform-tier1" label="" title="NestJS" detail="运营首次登录必须改密。日历和通知已按频道过滤。工作站的 9 项操作已挂载，缺少设备证明时，管理员登录也不能代替。" phase="23" tone="#007963">
           <mxCell parent="platform-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="69" y="533" width="1778" height="140" as="geometry" />
           </mxCell>
@@ -1909,10 +1909,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="platform-tier1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-32" value="身份、组织和 Prisma 访问层">
           <mxGeometry x="516" y="16" width="652" height="45" as="geometry" />
         </mxCell>
-        <mxCell parent="platform-tier1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-33" value="上游已有 OAuth 接入逻辑">
+        <mxCell parent="platform-tier1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-33" value="9 个工作站操作已挂载">
           <mxGeometry x="516" y="73" width="664" height="41" as="geometry" />
         </mxCell>
-        <mxCell parent="platform-tier1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-34" value="逐次核对操作者、频道、许可和版本">
+        <mxCell parent="platform-tier1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-34" value="核验设备证明、频道、许可和版本">
           <mxGeometry x="1108" y="16" width="652" height="45" as="geometry" />
         </mxCell>
         <mxCell parent="platform-tier1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-35" value="同剧归属、时段和许可预留一起提交">
@@ -1938,13 +1938,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="platform-tier2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-40" value="编排进程 · 3002 健康探测">
           <mxGeometry x="86" y="71" width="401" height="39" as="geometry" />
         </mxCell>
-        <mxCell parent="platform-tier2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-41" value="Temporal 队列和平台适配">
+        <mxCell parent="platform-tier2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-41" value="Temporal · matrix-main">
           <mxGeometry x="516" y="16" width="652" height="45" as="geometry" />
         </mxCell>
-        <mxCell parent="platform-tier2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-42" value="具备工作流与活动的执行入口">
+        <mxCell parent="platform-tier2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-42" value="当前仅注册就绪探针">
           <mxGeometry x="516" y="73" width="664" height="41" as="geometry" />
         </mxCell>
-        <mxCell parent="platform-tier2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-43" value="从到点发帖改为提前私密上传">
+        <mxCell parent="platform-tier2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-43" value="按发布原单提前私密上传">
           <mxGeometry x="1108" y="16" width="652" height="45" as="geometry" />
         </mxCell>
         <mxCell parent="platform-tier2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=0;fontColor=#536A82;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="platform-44" value="核实平台状态，处理失败不能直接结算">
@@ -2026,7 +2026,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="authority-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#0A2039;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="authority-15" value="若工作流列表查不到 R1，或者 Redis 中没有授权键，能否认定这部剧从未上传？">
           <mxGeometry x="232" y="983" width="1615" height="54" as="geometry" />
         </mxCell>
-        <object id="authority-s0" label="" title="SQLite" detail="SQLite 现阶段保存模拟任务进度。生产还要记录文件身份、摘要、归属和断点。相同路径的文件也可能被替换。" phase="1" tone="#225FD1">
+        <object id="authority-s0" label="" title="SQLite" detail="SQLite 分库存模拟任务和隔离采集回执。生产还要记录文件身份、摘要、归属和断点。相同路径的文件也可能被替换。" phase="1" tone="#225FD1">
           <mxCell parent="authority-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="68" y="321" width="1780" height="84" as="geometry" />
           </mxCell>
@@ -5852,7 +5852,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="verdict-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#FFFFFF;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="verdict-19" value="可复查的工程证据">
           <mxGeometry x="68" y="553" width="640" height="56" as="geometry" />
         </mxCell>
-        <object id="verdict-e0" label="" title="Windows 工作站隔离模拟与重连" detail="Windows 隔离副本验证过关窗和重连。桌面身份与运行隔离已在 Linux 和 Windows 验证。Postiz 三应用有构建证据。六集 FFmpeg 对照与本地边缘试验仅证明各自样本。" phase="1" tone="#007963">
+        <object id="verdict-e0" label="" title="双站模拟采集、转派与续采" detail="双站完成隔离采集与转派续采。验证过频道交接和目录回执写失败整笔回滚。两处跨模块写入仍要整改，正式设备和实际费用另验。" phase="1" tone="#007963">
           <mxCell parent="verdict-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="67" y="635" width="635" height="57" as="geometry" />
           </mxCell>
@@ -5860,10 +5860,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="verdict-e0" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBmaWxsPSIjNTNFNENFIiBkPSJNMCAwaDExLjM3N3YxMS4zNzJIMFptMTIuNjIzIDBIMjR2MTEuMzcySDEyLjYyM1pNMCAxMi42MjNoMTEuMzc3VjI0SDBabTEyLjYyMyAwSDI0VjI0SDEyLjYyMyIvPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="verdict-20" value="">
           <mxGeometry x="3" y="8" width="37" height="37" as="geometry" />
         </mxCell>
-        <mxCell parent="verdict-e0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#C4D6E9;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="verdict-21" value="Windows 工作站隔离模拟与重连">
+        <mxCell parent="verdict-e0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#C4D6E9;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="verdict-21" value="双站模拟采集、转派与续采">
           <mxGeometry x="63" y="0" width="561" height="54" as="geometry" />
         </mxCell>
-        <object id="verdict-e1" label="" title="Postiz 三应用构建与未登录页面" detail="Windows 隔离副本验证过关窗和重连。桌面身份与运行隔离已在 Linux 和 Windows 验证。Postiz 三应用有构建证据。六集 FFmpeg 对照与本地边缘试验仅证明各自样本。" phase="1" tone="#007963">
+        <object id="verdict-e1" label="" title="频道交接与目录回滚复验" detail="双站完成隔离采集与转派续采。验证过频道交接和目录回执写失败整笔回滚。两处跨模块写入仍要整改，正式设备和实际费用另验。" phase="1" tone="#007963">
           <mxCell parent="verdict-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="67" y="703" width="635" height="57" as="geometry" />
           </mxCell>
@@ -5871,10 +5871,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="verdict-e1" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjg5IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI4OSI+PHBhdGggZmlsbD0iIzUzOWU0MyIgZD0iTTEyOCAyODguNDY0Yy0zLjk3NSAwLTcuNjg1LTEuMDYtMTEuMTMtMi45MTVsLTM1LjI0Ny0yMC45MzZjLTUuMy0yLjkxNS0yLjY1LTMuOTc1LTEuMDYtNC41MDVjNy4xNTUtMi4zODUgOC40OC0yLjkxNSAxNS45LTcuMTU2Yy43OTYtLjUzIDEuODU2LS4yNjUgMi42NS4yNjVsMjcuMDMyIDE2LjE2NmMxLjA2LjUzIDIuMzg1LjUzIDMuMTggMGwxMDUuNzQtNjEuMjE3YzEuMDYtLjUzIDEuNTktMS41OSAxLjU5LTIuOTE1VjgzLjA4YzAtMS4zMjUtLjUzLTIuMzg1LTEuNTktMi45MTVsLTEwNS43NC02MC45NTNjLTEuMDYtLjUzLTIuMzg1LS41My0zLjE4IDBMMjAuNDA1IDgwLjE2NmMtMS4wNi41My0xLjU5IDEuODU1LTEuNTkgMi45MTV2MTIyLjE3YzAgMS4wNi41MyAyLjM4NSAxLjU5IDIuOTE1bDI4Ljg4NyAxNi42OTVjMTUuNjM2IDcuOTUgMjUuNDQtMS4zMjUgMjUuNDQtMTAuNlY5My42OGMwLTEuNTkgMS4zMjYtMy4xOCAzLjE4MS0zLjE4aDEzLjUxNmMxLjU5IDAgMy4xOCAxLjMyNSAzLjE4IDMuMTh2MTIwLjU4YzAgMjAuOTM2LTExLjM5NiAzMy4xMjYtMzEuMjcyIDMzLjEyNmMtNi4wOTUgMC0xMC44NjUgMC0yNC4zOC02LjYyNWwtMjcuODI3LTE1LjlDNC4yNCAyMjAuODg1IDAgMjEzLjQ2NSAwIDIwNS41MTVWODMuMzQ2QzAgNzUuMzk2IDQuMjQgNjcuOTc2IDExLjEzIDY0TDExNi44NyAyLjc4M2M2LjYyNS0zLjcxIDE1LjYzNS0zLjcxIDIyLjI2IDBMMjQ0Ljg3IDY0QzI1MS43NiA2Ny45NzUgMjU2IDc1LjM5NSAyNTYgODMuMzQ2djEyMi4xN2MwIDcuOTUtNC4yNCAxNS4zNy0xMS4xMyAxOS4zNDVMMTM5LjEzIDI4Ni4wOGMtMy40NDUgMS41OS03LjQyIDIuMzg1LTExLjEzIDIuMzg1bTMyLjU5Ni04NC4wMDljLTQ2LjM3NyAwLTU1LjkxNy0yMS4yLTU1LjkxNy0zOS4yMjFjMC0xLjU5IDEuMzI1LTMuMTggMy4xOC0zLjE4aDEzLjc4YzEuNTkgMCAyLjkxNiAxLjA2IDIuOTE2IDIuNjVjMi4xMiAxNC4wNDUgOC4yMTUgMjAuOTM2IDM2LjMwNiAyMC45MzZjMjIuMjYxIDAgMzEuODAyLTUuMDM1IDMxLjgwMi0xNi45NmMwLTYuODkxLTIuNjUtMTEuOTI2LTM3LjM2Ny0xNS4zNzJjLTI4Ljg4Ni0yLjkxNS00Ni45MDctOS4yNzUtNDYuOTA3LTMyLjMzYzAtMjEuNDY3IDE4LjAyLTM0LjE4NyA0OC4yMzItMzQuMTg3YzMzLjkyMSAwIDUwLjYxNyAxMS42NiA1Mi43MzcgMzcuMTAxcTAgMS4xOTMtLjc5NSAyLjM4NWMtLjUzLjUzLTEuMzI1IDEuMDYtMi4xMiAxLjA2aC0xMy43OGMtMS4zMjYgMC0yLjY1LTEuMDYtMi45MTYtMi4zODVjLTMuMTgtMTQuNTc1LTExLjM5NS0xOS4zNDUtMzMuMTI2LTE5LjM0NWMtMjQuMzggMC0yNy4yOTYgOC40OC0yNy4yOTYgMTQuODRjMCA3LjY4NiAzLjQ0NSAxMC4wNyAzNi4zMDYgMTQuMzFjMzIuNTk3IDQuMjQgNDcuOTY3IDEwLjMzNiA0Ny45NjcgMzMuMTI3Yy0uMjY1IDIzLjMyMS0xOS4zNDUgMzYuNTcxLTUzLjAwMiAzNi41NzEiLz48L3N2Zz4=;html=0;strokeColor=none;fillColor=none;" id="verdict-22" value="">
           <mxGeometry x="3" y="8" width="37" height="37" as="geometry" />
         </mxCell>
-        <mxCell parent="verdict-e1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#C4D6E9;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="verdict-23" value="Postiz 三应用构建与未登录页面">
+        <mxCell parent="verdict-e1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#C4D6E9;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="verdict-23" value="频道交接与目录回滚复验">
           <mxGeometry x="63" y="0" width="561" height="54" as="geometry" />
         </mxCell>
-        <object id="verdict-e2" label="" title="六集拼接对照与音轨修复" detail="Windows 隔离副本验证过关窗和重连。桌面身份与运行隔离已在 Linux 和 Windows 验证。Postiz 三应用有构建证据。六集 FFmpeg 对照与本地边缘试验仅证明各自样本。" phase="1" tone="#007963">
+        <object id="verdict-e2" label="" title="六集拼接对照与音轨修复" detail="双站完成隔离采集与转派续采。验证过频道交接和目录回执写失败整笔回滚。两处跨模块写入仍要整改，正式设备和实际费用另验。" phase="1" tone="#007963">
           <mxCell parent="verdict-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="67" y="771" width="635" height="57" as="geometry" />
           </mxCell>
@@ -5885,7 +5885,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="verdict-e2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#C4D6E9;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="verdict-25" value="六集拼接对照与音轨修复">
           <mxGeometry x="63" y="0" width="561" height="54" as="geometry" />
         </mxCell>
-        <object id="verdict-e3" label="" title="本地分段传输与断点恢复" detail="Windows 隔离副本验证过关窗和重连。桌面身份与运行隔离已在 Linux 和 Windows 验证。Postiz 三应用有构建证据。六集 FFmpeg 对照与本地边缘试验仅证明各自样本。" phase="1" tone="#007963">
+        <object id="verdict-e3" label="" title="本地分段传输与断点恢复" detail="双站完成隔离采集与转派续采。验证过频道交接和目录回执写失败整笔回滚。两处跨模块写入仍要整改，正式设备和实际费用另验。" phase="1" tone="#007963">
           <mxCell parent="verdict-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="67" y="839" width="635" height="57" as="geometry" />
           </mxCell>

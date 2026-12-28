@@ -19,7 +19,26 @@ async function buildGuide() {
     ['risks', '验证路径与风险'],
   ].map(([id, label, file = label]) => ({ id, label, file: file + '.md' }));
   const num = (n) => String(n).padStart(2, '0');
-  const destination = (href) => chapters.find((c) => c.file === decodeURI(href))?.id;
+  // Resolve links after assigning section IDs, including links to later chapters.
+  const targets = new Map();
+  for (const chapter of chapters) {
+    const { id, file } = chapter;
+    targets.set(file, id);
+    const count = { h2: 0, h3: 0 };
+    chapter.html = marked
+      .parse(read(guide, file))
+      .replace(/<(h[23])>(.*?)<\/\1>/g, (_, tag, heading) => {
+        const anchor = id + (tag === 'h2' ? '-' : '-sub-') + ++count[tag];
+        const slug = heading
+          .replace(/<[^>]*>/g, '')
+          .trim()
+          .toLowerCase()
+          .replace(/[（）()]/g, '')
+          .replace(/\s+/g, '-');
+        targets.set(file + '#' + slug, anchor);
+        return '<' + tag + ' id="' + anchor + '">' + heading + '</' + tag + '>';
+      });
+  }
   const groups = { 0: '架构与选型', 3: '应用与模块', 6: '数据与执行', 9: '运维与验收' };
   const nav = chapters
     .map(
@@ -35,16 +54,16 @@ async function buildGuide() {
     )
     .join('');
   const body = chapters
-    .map(({ id, file, label }, i) => {
-      let n = 0;
-      const html = marked
-        .parse(read(guide, file))
-        .replaceAll(/href="([^"]+)"/g, (match, url) =>
-          destination(url) ? 'href="#' + destination(url) + '"' : match,
-        )
+    .map(({ id, file, label, html: content }, i) => {
+      const html = content
+        .replaceAll(/href="([^"]+)"/g, (match, url) => {
+          const key = decodeURI(url.startsWith('#') ? file + url : url);
+          const target = targets.get(key);
+          if (!target && targets.has(key.split('#')[0])) throw Error('手册章节不存在 ' + key);
+          return target ? 'href="#' + target + '"' : match;
+        })
         .replaceAll('<table>', '<div class="wide" tabindex="0"><table>')
-        .replaceAll('</table>', '</table></div>')
-        .replaceAll('<h2>', () => '<h2 id="' + id + '-' + ++n + '">');
+        .replaceAll('</table>', '</table></div>');
       return (
         '<article id="' +
         id +

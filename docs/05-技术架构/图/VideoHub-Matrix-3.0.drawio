@@ -931,7 +931,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="system-shell" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-25" value="WebView2">
           <mxGeometry x="70" y="45.0" width="89" height="25" as="geometry" />
         </mxCell>
-        <object id="system-rust" label="" title="Rust · desktop-daemon" detail="后台对窗口独立。当前实测仅限模拟进度，真实媒体和远端交付尚未接入。" phase="12" tone="#225FD1">
+        <object id="system-rust" label="" title="Rust · desktop-daemon" detail="后台可独立运行。隔离采集和恢复已测，真实媒体和远端交付待接。" phase="12" tone="#225FD1">
           <mxCell parent="system-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="32" y="250" width="370" height="82" as="geometry" />
           </mxCell>
@@ -4132,7 +4132,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-13" value="3002 健康检查">
           <mxGeometry x="1446" y="22" width="316" height="39" as="geometry" />
         </mxCell>
-        <object id="postiz-front" label="" title="管理端 · 上游入口" detail="频道绑定 / 组织成员 / 媒体库。日、周、月、列表与通知铃铛。React 19 · TS 5.5 · Tailwind 3" phase="1" tone="#225FD1">
+        <object id="postiz-front" label="" title="管理端 · 已接入" detail="成员管理 / 频道交接 / 只读日历。日、周、月、列表与通知铃铛。React 19 · TS 5.5 · Tailwind 3" phase="1" tone="#225FD1">
           <mxCell parent="postiz-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="38" y="88" width="403" height="171" as="geometry" />
           </mxCell>
@@ -4146,10 +4146,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="postiz-front" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjI4IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjIyOCI+PHBhdGggZmlsbD0iIzAwZDhmZiIgZD0iTTIxMC40ODMgNzMuODI0YTE3MiAxNzIgMCAwIDAtOC4yNC0yLjU5N2MuNDY1LTEuOS44OTMtMy43NzcgMS4yNzMtNS42MjFjNi4yMzgtMzAuMjgxIDIuMTYtNTQuNjc2LTExLjc2OS02Mi43MDhjLTEzLjM1NS03LjctMzUuMTk2LjMyOS01Ny4yNTQgMTkuNTI2YTE3MSAxNzEgMCAwIDAtNi4zNzUgNS44NDhhMTU2IDE1NiAwIDAgMC00LjI0MS0zLjkxN0MxMDAuNzU5IDMuODI5IDc3LjU4Ny00LjgyMiA2My42NzMgMy4yMzNDNTAuMzMgMTAuOTU3IDQ2LjM3OSAzMy44OSA1MS45OTUgNjIuNTg4YTE3MSAxNzEgMCAwIDAgMS44OTIgOC40OGMtMy4yOC45MzItNi40NDUgMS45MjQtOS40NzQgMi45OEMxNy4zMDkgODMuNDk4IDAgOTguMzA3IDAgMTEzLjY2OGMwIDE1Ljg2NSAxOC41ODIgMzEuNzc4IDQ2LjgxMiA0MS40MjdhMTQ2IDE0NiAwIDAgMCA2LjkyMSAyLjE2NWExNjggMTY4IDAgMCAwLTIuMDEgOS4xMzhjLTUuMzU0IDI4LjItMS4xNzMgNTAuNTkxIDEyLjEzNCA1OC4yNjZjMTMuNzQ0IDcuOTI2IDM2LjgxMi0uMjIgNTkuMjczLTE5Ljg1NWExNDYgMTQ2IDAgMCAwIDUuMzQyLTQuOTIzYTE2OCAxNjggMCAwIDAgNi45MiA2LjMxNGMyMS43NTggMTguNzIyIDQzLjI0NiAyNi4yODIgNTYuNTQgMTguNTg2YzEzLjczMS03Ljk0OSAxOC4xOTQtMzIuMDAzIDEyLjQtNjEuMjY4YTE0NSAxNDUgMCAwIDAtMS41MzUtNi44NDJjMS42Mi0uNDggMy4yMS0uOTc0IDQuNzYtMS40ODhjMjkuMzQ4LTkuNzIzIDQ4LjQ0My0yNS40NDMgNDguNDQzLTQxLjUyYzAtMTUuNDE3LTE3Ljg2OC0zMC4zMjYtNDUuNTE3LTM5Ljg0NG0tNi4zNjUgNzAuOTg0cS0yLjEwMi42OTQtNC4zIDEuMzQ1Yy0zLjI0LTEwLjI1Ny03LjYxMi0yMS4xNjMtMTIuOTYzLTMyLjQzMmM1LjEwNi0xMSA5LjMxLTIxLjc2NyAxMi40NTktMzEuOTU3YzIuNjE5Ljc1OCA1LjE2IDEuNTU3IDcuNjEgMi40YzIzLjY5IDguMTU2IDM4LjE0IDIwLjIxMyAzOC4xNCAyOS41MDRjMCA5Ljg5Ni0xNS42MDYgMjIuNzQzLTQwLjk0NiAzMS4xNG0tMTAuNTE0IDIwLjgzNGMyLjU2MiAxMi45NCAyLjkyNyAyNC42NCAxLjIzIDMzLjc4N2MtMS41MjQgOC4yMTktNC41OSAxMy42OTgtOC4zODIgMTUuODkzYy04LjA2NyA0LjY3LTI1LjMyLTEuNC00My45MjctMTcuNDEyYTE1NyAxNTcgMCAwIDEtNi40MzctNS44N2M3LjIxNC03Ljg4OSAxNC40MjMtMTcuMDYgMjEuNDU5LTI3LjI0NmMxMi4zNzYtMS4wOTggMjQuMDY4LTIuODk0IDM0LjY3MS01LjM0NXEuNzg1IDMuMTYyIDEuMzg2IDYuMTkzTTg3LjI3NiAyMTQuNTE1Yy03Ljg4MiAyLjc4My0xNC4xNiAyLjg2My0xNy45NTUuNjc1Yy04LjA3NS00LjY1Ny0xMS40MzItMjIuNjM2LTYuODUzLTQ2Ljc1MmExNTcgMTU3IDAgMCAxIDEuODY5LTguNDk5YzEwLjQ4NiAyLjMyIDIyLjA5MyAzLjk4OCAzNC40OTggNC45OTRjNy4wODQgOS45NjcgMTQuNTAxIDE5LjEyOCAyMS45NzYgMjcuMTVhMTM1IDEzNSAwIDAgMS00Ljg3NyA0LjQ5MmMtOS45MzMgOC42ODItMTkuODg2IDE0Ljg0Mi0yOC42NTggMTcuOTRNNTAuMzUgMTQ0Ljc0N2MtMTIuNDgzLTQuMjY3LTIyLjc5Mi05LjgxMi0yOS44NTgtMTUuODYzYy02LjM1LTUuNDM3LTkuNTU1LTEwLjgzNi05LjU1NS0xNS4yMTZjMC05LjMyMiAxMy44OTctMjEuMjEyIDM3LjA3Ni0yOS4yOTNjMi44MTMtLjk4IDUuNzU3LTEuOTA1IDguODEyLTIuNzczYzMuMjA0IDEwLjQyIDcuNDA2IDIxLjMxNSAxMi40NzcgMzIuMzMyYy01LjEzNyAxMS4xOC05LjM5OSAyMi4yNDktMTIuNjM0IDMyLjc5MmExMzUgMTM1IDAgMCAxLTYuMzE4LTEuOTc5bTEyLjM3OC04NC4yNmMtNC44MTEtMjQuNTg3LTEuNjE2LTQzLjEzNCA2LjQyNS00Ny43ODljOC41NjQtNC45NTggMjcuNTAyIDIuMTExIDQ3LjQ2MyAxOS44MzVhMTQ0IDE0NCAwIDAgMSAzLjg0MSAzLjU0NWMtNy40MzggNy45ODctMTQuNzg3IDE3LjA4LTIxLjgwOCAyNi45ODhjLTEyLjA0IDEuMTE2LTIzLjU2NSAyLjkwOC0zNC4xNjEgNS4zMDlhMTYwIDE2MCAwIDAgMS0xLjc2LTcuODg3bTExMC40MjcgMjcuMjY4YTM0OCAzNDggMCAwIDAtNy43ODUtMTIuODAzYzguMTY4IDEuMDMzIDE1Ljk5NCAyLjQwNCAyMy4zNDMgNC4wOGMtMi4yMDYgNy4wNzItNC45NTYgMTQuNDY1LTguMTkzIDIyLjA0NWEzODEgMzgxIDAgMCAwLTcuMzY1LTEzLjMyMm0tNDUuMDMyLTQzLjg2MWM1LjA0NCA1LjQ2NSAxMC4wOTYgMTEuNTY2IDE1LjA2NSAxOC4xODZhMzIyIDMyMiAwIDAgMC0zMC4yNTctLjAwNmM0Ljk3NC02LjU1OSAxMC4wNjktMTIuNjUyIDE1LjE5Mi0xOC4xOE04Mi44MDIgODcuODNhMzIzIDMyMyAwIDAgMC03LjIyNyAxMy4yMzhjLTMuMTg0LTcuNTUzLTUuOTA5LTE0Ljk4LTguMTM0LTIyLjE1MmM3LjMwNC0xLjYzNCAxNS4wOTMtMi45NyAyMy4yMDktMy45ODRhMzIyIDMyMiAwIDAgMC03Ljg0OCAxMi44OTdtOC4wODEgNjUuMzUyYy04LjM4NS0uOTM2LTE2LjI5MS0yLjIwMy0yMy41OTMtMy43OTNjMi4yNi03LjMgNS4wNDUtMTQuODg1IDguMjk4LTIyLjZhMzIxIDMyMSAwIDAgMCA3LjI1NyAxMy4yNDZjMi41OTQgNC40OCA1LjI4IDguODY4IDguMDM4IDEzLjE0N20zNy41NDIgMzEuMDNjLTUuMTg0LTUuNTkyLTEwLjM1NC0xMS43NzktMTUuNDAzLTE4LjQzM2M0LjkwMi4xOTIgOS44OTkuMjkgMTQuOTc4LjI5YzUuMjE4IDAgMTAuMzc2LS4xMTcgMTUuNDUzLS4zNDNjLTQuOTg1IDYuNzc0LTEwLjAxOCAxMi45Ny0xNS4wMjggMTguNDg2bTUyLjE5OC01Ny44MTdjMy40MjIgNy44IDYuMzA2IDE1LjM0NSA4LjU5NiAyMi41MmMtNy40MjIgMS42OTQtMTUuNDM2IDMuMDU4LTIzLjg4IDQuMDcxYTM4MiAzODIgMCAwIDAgNy44NTktMTMuMDI2YTM0NyAzNDcgMCAwIDAgNy40MjUtMTMuNTY1bS0xNi44OTggOC4xMDFhMzU5IDM1OSAwIDAgMS0xMi4yODEgMTkuODE1YTMyOSAzMjkgMCAwIDEtMjMuNDQ0LjgyM2MtNy45NjcgMC0xNS43MTYtLjI0OC0yMy4xNzgtLjczMmEzMTAgMzEwIDAgMCAxLTEyLjUxMy0xOS44NDZoLjAwMWEzMDcgMzA3IDAgMCAxLTEwLjkyMy0yMC42MjdhMzEwIDMxMCAwIDAgMSAxMC44OS0yMC42MzdsLS4wMDEuMDAxYTMwNyAzMDcgMCAwIDEgMTIuNDEzLTE5Ljc2MWM3LjYxMy0uNTc2IDE1LjQyLS44NzYgMjMuMzEtLjg3NkgxMjhjNy45MjYgMCAxNS43NDMuMzAzIDIzLjM1NC44ODNhMzI5IDMyOSAwIDAgMSAxMi4zMzUgMTkuNjk1YTM1OSAzNTkgMCAwIDEgMTEuMDM2IDIwLjU0YTMzMCAzMzAgMCAwIDEtMTEgMjAuNzIybTIyLjU2LTEyMi4xMjRjOC41NzIgNC45NDQgMTEuOTA2IDI0Ljg4MSA2LjUyIDUxLjAyNnEtLjUxOCAyLjUwNC0xLjE1IDUuMDljLTEwLjYyMi0yLjQ1Mi0yMi4xNTUtNC4yNzUtMzQuMjMtNS40MDhjLTcuMDM0LTEwLjAxNy0xNC4zMjMtMTkuMTI0LTIxLjY0LTI3LjAwOGExNjEgMTYxIDAgMCAxIDUuODg4LTUuNGMxOC45LTE2LjQ0NyAzNi41NjQtMjIuOTQxIDQ0LjYxMi0xOC4zTTEyOCA5MC44MDhjMTIuNjI1IDAgMjIuODYgMTAuMjM1IDIyLjg2IDIyLjg2cy0xMC4yMzUgMjIuODYtMjIuODYgMjIuODZzLTIyLjg2LTEwLjIzNS0yMi44Ni0yMi44NnMxMC4yMzUtMjIuODYgMjIuODYtMjIuODYiLz48L3N2Zz4=;html=0;strokeColor=none;fillColor=none;" id="postiz-16" value="">
           <mxGeometry x="15" y="12" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="postiz-front" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-17" value="管理端 · 上游入口">
+        <mxCell parent="postiz-front" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-17" value="管理端 · 已接入">
           <mxGeometry x="59" y="9" width="334" height="36" as="geometry" />
         </mxCell>
-        <mxCell parent="postiz-front" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-18" value="频道绑定 / 组织成员 / 媒体库">
+        <mxCell parent="postiz-front" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-18" value="成员管理 / 频道交接 / 只读日历">
           <mxGeometry x="17" y="60" width="369" height="33" as="geometry" />
         </mxCell>
         <mxCell parent="postiz-front" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-19" value="日、周、月、列表与通知铃铛">
@@ -4158,7 +4158,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="postiz-front" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-20" value="React 19 · TS 5.5 · Tailwind 3">
           <mxGeometry x="17" y="128" width="369" height="33" as="geometry" />
         </mxCell>
-        <object id="postiz-change" label="" title="矩阵改造 · 待建" detail="人员交接与分组继承。共享片库 / 排期冲突 / 异常。按人逐条已读与频道权限" phase="1" tone="#225FD1">
+        <object id="postiz-change" label="" title="管理端 · 待补齐" detail="正式设备管理与分组继承。共享片库 / 排期冲突 / 异常。按人逐条已读与授权复核" phase="1" tone="#225FD1">
           <mxCell parent="postiz-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="38" y="328" width="403" height="171" as="geometry" />
           </mxCell>
@@ -4172,16 +4172,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="postiz-change" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVGRDEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cmVjdCB3aWR0aD0iNyIgaGVpZ2h0PSI5IiB4PSIzIiB5PSIzIiByeD0iMSIvPjxyZWN0IHdpZHRoPSI3IiBoZWlnaHQ9IjUiIHg9IjE0IiB5PSIzIiByeD0iMSIvPjxyZWN0IHdpZHRoPSI3IiBoZWlnaHQ9IjkiIHg9IjE0IiB5PSIxMiIgcng9IjEiLz48cmVjdCB3aWR0aD0iNyIgaGVpZ2h0PSI1IiB4PSIzIiB5PSIxNiIgcng9IjEiLz48L2c+PC9zdmc+;html=0;strokeColor=none;fillColor=none;" id="postiz-23" value="">
           <mxGeometry x="15" y="12" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="postiz-change" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-24" value="矩阵改造 · 待建">
+        <mxCell parent="postiz-change" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-24" value="管理端 · 待补齐">
           <mxGeometry x="59" y="9" width="334" height="36" as="geometry" />
         </mxCell>
-        <mxCell parent="postiz-change" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-25" value="人员交接与分组继承">
+        <mxCell parent="postiz-change" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-25" value="正式设备管理与分组继承">
           <mxGeometry x="17" y="60" width="369" height="33" as="geometry" />
         </mxCell>
         <mxCell parent="postiz-change" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-26" value="共享片库 / 排期冲突 / 异常">
           <mxGeometry x="17" y="94" width="369" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="postiz-change" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-27" value="按人逐条已读与频道权限">
+        <mxCell parent="postiz-change" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-27" value="按人逐条已读与授权复核">
           <mxGeometry x="17" y="128" width="369" height="33" as="geometry" />
         </mxCell>
         <object id="postiz-upload" label="" title="大文件直传" detail="桌面上传 R2，跳过 Web 上传器" phase="1" tone="#225FD1">
@@ -4337,7 +4337,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="postiz-repo" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-63" value="PostgreSQL 短事务 / Redis 临时授权 / 待发送事件">
           <mxGeometry x="70" y="45.0" width="555" height="25" as="geometry" />
         </mxCell>
-        <object id="postiz-flow" label="" title="Workflow · main" detail="持久等待和定时唤醒。重放时保持决策可重复。信号用于暂停、取消与改期" phase="3" tone="#7144B4">
+        <object id="postiz-flow" label="" title="matrix-main" detail="当前仅就绪探针。目标 · 持久等待与重放。信号用于暂停、取消与改期" phase="3" tone="#7144B4">
           <mxCell parent="postiz-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1361" y="88" width="401" height="171" as="geometry" />
           </mxCell>
@@ -4351,19 +4351,19 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="postiz-flow" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU1IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NSI+PHBhdGggZD0iTTE3Mi44ODIgODIuNDg3QzE2Ni44MjggMzcuNTUzIDE1MS41NiAwIDEyOCAwYy0yMy40OTQgMC0zOC44MjggMzcuNTUzLTQ0Ljg4MiA4Mi40ODdDMzcuODQgODguNDk1IDAgMTAzLjY0NyAwIDEyNy4wMjdjMCAyMy4zMTcgMzcuODQgMzguNTMzIDgzLjExOCA0NC41NDJjNi4wNTQgNDQuOTM0IDIxLjMyMiA4Mi40ODcgNDQuODgyIDgyLjQ4N2MyMy40OTQgMCAzOC44MjgtMzcuNTUzIDQ0Ljg4Mi04Mi40ODdDMjE4LjE1OSAxNjUuNTYgMjU2IDE1MC40MSAyNTYgMTI3LjAyOHMtMzcuODQtMzguNTk4LTgzLjExOC00NC41NDFtLTkxLjIxMiA3NS44OWMtNDMuMzY5LTYuMjA1LTY4LjcwNi0yMC40NDMtNjguNzA2LTMxLjQxNXMyNS4yNzEtMjUuMjEgNjguNzA2LTMxLjQxM2MtLjk4NyAxMC4zODQtMS40NDggMjAuOTY0LTEuNDQ4IDMxLjQxM3MuNDYgMjEuMDk2IDEuNDQ4IDMxLjQxNE0xMjggMTIuOGMxMS4wNTYgMCAyNS40MDIgMjUuMDc5IDMxLjY1NCA2OC4xODNjLTEwLjQ2NC0uOTgtMjEuMTI1LTEuNDM2LTMxLjY1NC0xLjQzNnMtMjEuMTkuNTIyLTMxLjY1NCAxLjQzNkMxMDIuNTk3IDM3Ljk0NCAxMTYuOTQ0IDEyLjggMTI4IDEyLjhtNDYuMzMgMTQ1LjU3NWMtMi4xMDYuMzI3LTEwLjkyNCAxLjMwNy0xMy4wOTYgMS41NjhjLS4xOTggMi4yMi0xLjI1IDEwLjkwNy0xLjU4IDEyLjk5N2MtNi4yNTIgNDMuMDM5LTIwLjU5OCA2OC4xODMtMzEuNjU0IDY4LjE4M3MtMjUuNDAzLTI1LjA3OS0zMS42NTQtNjguMTgzYy0uMzMtMi4wOS0xLjMxNy0xMC44NDItMS41OC0xMi45OTdjLS45ODctMTAuMTg4LTEuNjQ1LTIxLjE2LTEuNjQ1LTMyLjk4MmMwLTExLjgyLjU5Mi0yMi43MjcgMS42NDUtMzIuOThjMTAuMjY2LS45OCAyMS4zMjItMS42MzQgMzMuMjM0LTEuNjM0YzExLjkxMSAwIDIyLjkwMi41ODggMzMuMjM0IDEuNjMzYzIuMjM3LjE5NiAxMC45OSAxLjI0IDEzLjA5NiAxLjU2OGM0My4zNjggNi4yMDQgNjguNzA1IDIwLjQ0MiA2OC43MDUgMzEuNDEzcy0yNS4zMzcgMjUuMjEtNjguNzA1IDMxLjQxNCIvPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="postiz-66" value="">
           <mxGeometry x="15" y="12" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="postiz-flow" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-67" value="Workflow · main">
+        <mxCell parent="postiz-flow" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-67" value="matrix-main">
           <mxGeometry x="59" y="9" width="332" height="36" as="geometry" />
         </mxCell>
-        <mxCell parent="postiz-flow" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-68" value="持久等待和定时唤醒">
+        <mxCell parent="postiz-flow" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-68" value="当前仅就绪探针">
           <mxGeometry x="17" y="60" width="367" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="postiz-flow" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-69" value="重放时保持决策可重复">
+        <mxCell parent="postiz-flow" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-69" value="目标 · 持久等待与重放">
           <mxGeometry x="17" y="94" width="367" height="33" as="geometry" />
         </mxCell>
         <mxCell parent="postiz-flow" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-70" value="信号用于暂停、取消与改期">
           <mxGeometry x="17" y="128" width="367" height="33" as="geometry" />
         </mxCell>
-        <object id="postiz-act" label="" title="Activity · 平台队列" detail="读取原单和唯一执行编号。外部调用与回执落库分开。执行前复查暂停、许可与版本" phase="34" tone="#7144B4">
+        <object id="postiz-act" label="" title="平台活动 · 目标" detail="读取原单和唯一执行编号。外部调用与回执落库分开。执行前复查暂停、许可与版本" phase="34" tone="#7144B4">
           <mxCell parent="postiz-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1361" y="328" width="401" height="171" as="geometry" />
           </mxCell>
@@ -4377,7 +4377,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="postiz-act" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM3MTQ0QjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiB4PSIzIiB5PSIzIiByeD0iMiIvPjxwYXRoIGQ9Ik03IDExdjRhMiAyIDAgMCAwIDIgMmg0Ii8+PHJlY3Qgd2lkdGg9IjgiIGhlaWdodD0iOCIgeD0iMTMiIHk9IjEzIiByeD0iMiIvPjwvZz48L3N2Zz4=;html=0;strokeColor=none;fillColor=none;" id="postiz-73" value="">
           <mxGeometry x="15" y="12" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="postiz-act" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-74" value="Activity · 平台队列">
+        <mxCell parent="postiz-act" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-74" value="平台活动 · 目标">
           <mxGeometry x="59" y="9" width="332" height="36" as="geometry" />
         </mxCell>
         <mxCell parent="postiz-act" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-75" value="读取原单和唯一执行编号">
@@ -4517,10 +4517,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#225FD1;strokeColor=none;strokeWidth=1.4;dashed=0;dashPattern=5 4;html=0;" id="postiz-99" value="">
           <mxGeometry x="16" y="703" width="5" height="123" as="geometry" />
         </mxCell>
-        <mxCell parent="postiz-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-100" value="上游现状">
+        <mxCell parent="postiz-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-100" value="上游隔离">
           <mxGeometry x="36" y="704" width="514" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="postiz-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-101" value="保存帖子、启动工作流是两个调用。">
+        <mxCell parent="postiz-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-101" value="发帖写入与旧工作流未挂载。">
           <mxGeometry x="36" y="738" width="514" height="30" as="geometry" />
         </mxCell>
         <mxCell parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#EAF9F5;strokeColor=none;strokeWidth=1.4;dashed=0;dashPattern=5 4;html=0;" id="postiz-102" value="">
@@ -4578,7 +4578,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="stores-a0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="stores-5" value="Rust · rusqlite">
           <mxGeometry x="70" y="45.0" width="257" height="25" as="geometry" />
         </mxCell>
-        <object id="stores-b0" label="" title="SQLite" detail="模拟任务 · 已接入。sequence / id / state。正式文件清单待建" phase="1" tone="#225FD1">
+        <object id="stores-b0" label="" title="SQLite" detail="模拟与隔离采集。任务 / 游标 / 回执。正式文件清单待建" phase="1" tone="#225FD1">
           <mxCell parent="stores-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="13" y="188" width="334" height="195" as="geometry" />
           </mxCell>
@@ -4595,10 +4595,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="stores-b0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="stores-9" value="SQLite">
           <mxGeometry x="59" y="9" width="265" height="36" as="geometry" />
         </mxCell>
-        <mxCell parent="stores-b0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="stores-10" value="模拟任务 · 已接入">
+        <mxCell parent="stores-b0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="stores-10" value="模拟与隔离采集">
           <mxGeometry x="17" y="60" width="300" height="41" as="geometry" />
         </mxCell>
-        <mxCell parent="stores-b0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="stores-11" value="sequence / id / state">
+        <mxCell parent="stores-b0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="stores-11" value="任务 / 游标 / 回执">
           <mxGeometry x="17" y="102" width="300" height="41" as="geometry" />
         </mxCell>
         <mxCell parent="stores-b0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="stores-12" value="正式文件清单待建">
@@ -14584,10 +14584,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="gates-4" value="已有证据 · 范围各自独立">
           <mxGeometry x="78" y="23" width="1692" height="39" as="geometry" />
         </mxCell>
-        <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="gates-5" value="2026-12-25">
+        <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="gates-5" value="2026-12-28">
           <mxGeometry x="1448" y="23" width="316" height="39" as="geometry" />
         </mxCell>
-        <object id="gates-proof0" label="" title="Windows 模拟任务" detail="真实关窗、重连、暂停、退出" phase="1" tone="#007963">
+        <object id="gates-proof0" label="" title="双站模拟采集" detail="转派、续采、重连与补报" phase="1" tone="#007963">
           <mxCell parent="gates-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="40" y="88" width="395" height="82" as="geometry" />
           </mxCell>
@@ -14598,13 +14598,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="gates-proof0" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBmaWxsPSIjMDA3OTYzIiBkPSJNMCAwaDExLjM3N3YxMS4zNzJIMFptMTIuNjIzIDBIMjR2MTEuMzcySDEyLjYyM1pNMCAxMi42MjNoMTEuMzc3VjI0SDBabTEyLjYyMyAwSDI0VjI0SDEyLjYyMyIvPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="gates-7" value="">
           <mxGeometry x="14" y="20.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="gates-proof0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="gates-8" value="Windows 模拟任务">
+        <mxCell parent="gates-proof0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="gates-8" value="双站模拟采集">
           <mxGeometry x="70" y="12.0" width="318" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="gates-proof0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="gates-9" value="真实关窗、重连、暂停、退出">
+        <mxCell parent="gates-proof0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="gates-9" value="转派、续采、重连与补报">
           <mxGeometry x="70" y="45.0" width="318" height="25" as="geometry" />
         </mxCell>
-        <object id="gates-proof1" label="" title="Postiz 上游接入" detail="Linux 三项服务构建" phase="1" tone="#007963">
+        <object id="gates-proof1" label="" title="Postiz 入口隔离" detail="交接与目录写失败回滚" phase="1" tone="#007963">
           <mxCell parent="gates-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="479" y="88" width="395" height="82" as="geometry" />
           </mxCell>
@@ -14615,10 +14615,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="gates-proof1" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBmaWxsPSIjMDA3OTYzIiBkPSJNMTkuOTAyIDBhMTUgMTUgMCAwIDAtMS4xMjMuMDYzTDguMTY1Ljg4NkM3LjIxLjk2IDYuNzMxLjk5NiA2LjM4IDEuMjFhMS43MiAxLjcyIDAgMCAwLS42OS44MDVjLS4xNTcuMzgtLjEyLjg1Ny0uMDQ2IDEuODE0bDEuMDQ5IDEzLjU0NmMuMDc0Ljk1Ni4xMTEgMS40MzUuMzI2IDEuNzg2Yy4xODguMzA4LjQ2OS41NS44MDMuNjg4Yy4zOC4xNTguODU5LjEyMSAxLjgxNS4wNDdsMTAuNjEzLS44MmMuOTU3LS4wNzUgMS40MzQtLjExMiAxLjc4NS0uMzI3Yy4zMDgtLjE4OC41NS0uNDY5LjY4OC0uODAzYy4xNTgtLjM4LjEyMi0uODU5LjA0Ny0xLjgxNUwyMS43MjIgMi41ODVjLS4wNzQtLjk1Ny0uMTEtMS40MzUtLjMyNS0xLjc4NmExLjcgMS43IDAgMCAwLS44MDQtLjY4OWMtLjE5LS4wNzktLjQwNC0uMTA5LS42OS0uMTFNNC44NTIgMy40NzJsLS4yOTMuMDY3Yy0xLjM3LjMxNi0yLjA1NC40NzQtMi41MTYuODZhMi41IDIuNSAwIDAgMC0uODIyIDEuMzE3Yy0uMTQ2LjU4NC4wMTMgMS4yNy4zMjkgMi42MzlsMi44MjUgMTIuMjUyYy4zMTYgMS4zNy40NzQgMi4wNTQuODYgMi41MTZjLjM0MS40MDYuODAyLjY5NCAxLjMxNy44MjJjLjU4NC4xNDYgMS4yNjktLjAxMSAyLjYzOS0uMzI3bDkuMzg0LTIuMTY1YzEuMzctLjMxNiAyLjA1NC0uNDc1IDIuNTE1LS44NjJjLjMwNS0uMjU1LjU0Mi0uNTc3LjY5Ny0uOTM4Yy0uNDYuMTEtMS4wNzMuMTU3LTEuOTgyLjIyN2wtOS42MDMuNzQzYy0xLjQuMTA5LTIuMTAxLjE2My0yLjY1OC0uMDY5YTIuNSAyLjUgMCAwIDEtMS4xNzgtMS4wMDljLS4zMTQtLjUxNC0uMzY4LTEuMjE0LS40NzctMi42MTVMNC45MiA0LjM5M2MtLjAyNi0uMzQ4LS4wNS0uNjUyLS4wNjctLjkyMW03Ljk3Ni4yNzdsLjA5MSAxLjE4OHEuMjQ3LS4zMDYuNjQ1LS41MjhxLjM5NS0uMjM4Ljk4MS0uMjgycS41MzgtLjA0MyAxLjAzLjEyNnEuNTA2LjE2OC45MDcuNnEuNDE0LjQxMi42OTMgMS4xNHEuMjguNzI4LjM2MSAxLjc4OWE4LjMgOC4zIDAgMCAxLS4wMjQgMS41MzJxLS4wNjkuNzctLjM1NCAxLjM5OHEtLjI4Ny42MjctLjgyNyAxLjA1MXEtLjUyNi40MDgtMS4zNjYuNDcycS0uNjAxLjA0NS0uOTYyLS4wODVhMS41IDEuNSAwIDAgMS0uNTU0LS4zNTZsLjI5OSAzLjg1bC0yLjIzNy43NDVsLS45NjMtMTIuNDYzem0xLjA3NyAxLjU3M2EuOS45IDAgMCAwLS41MzguMjVxLS4yNTUuMjEtLjM1LjYxN2wuMzQxIDQuNDE3cS4wOS4xMjEuMjcyLjIzNWEuODUuODUgMCAwIDAgLjQ2OS4wNzVhLjk4Ljk4IDAgMCAwIC42NzUtLjMyM3EuMjY0LS4zMDguMzg4LS43NjRxLjE0LS40NTcuMTYxLTFxLjAzNy0uNTYtLjAwNi0xLjA5OHEtLjA2Ni0uODcxLS4yNjQtMS4zNjZxLS4xODItLjQ5Ni0uNDA1LS43MTdxLS4yMjUtLjIzNy0uNDM2LS4yODVhMSAxIDAgMCAwLS4zMDctLjA0Ii8+PC9zdmc+;html=0;strokeColor=none;fillColor=none;" id="gates-11" value="">
           <mxGeometry x="14" y="20.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="gates-proof1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="gates-12" value="Postiz 上游接入">
+        <mxCell parent="gates-proof1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="gates-12" value="Postiz 入口隔离">
           <mxGeometry x="70" y="12.0" width="318" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="gates-proof1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="gates-13" value="Linux 三项服务构建">
+        <mxCell parent="gates-proof1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="gates-13" value="交接与目录写失败回滚">
           <mxGeometry x="70" y="45.0" width="318" height="25" as="geometry" />
         </mxCell>
         <object id="gates-proof2" label="" title="FFmpeg 六集样片" detail="轨道修复与集序反例" phase="1" tone="#007963">
