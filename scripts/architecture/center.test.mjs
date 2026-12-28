@@ -174,6 +174,17 @@ test('离线访问、交叉查阅、按天筛选与编号检索', async (t) => {
   assert.equal(await p.locator('.empty').count(), 1);
   await input.press('Escape');
   assert.equal(new URL(p.url()).hash, '#decision/DEC-005');
+  // Start a search in the same tick as navigation, before the hashchange handler renders.
+  await p.evaluate(() => {
+    location.hash = '#decision/DEC-006';
+    const input = document.querySelector('#query');
+    input.value = 'T31';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await p.locator('.result .code').first().waitFor();
+  await input.press('Escape');
+  assert.equal(new URL(p.url()).hash, '#decision/DEC-006');
+  assert.match(await p.innerText('.reading h2'), /工作站首次配对/);
   await p.goto(center.href + '#diagrams');
   await p.locator('.drawing img').first().waitFor();
   assert.equal(

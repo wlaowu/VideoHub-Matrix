@@ -2528,7 +2528,6 @@ function menu(on) {
   $('menu').setAttribute('aria-expanded', String(on));
   if (on) $('dismiss').focus();
 }
-let previous = '#home';
 function render() {
   const [view, args] = route();
   const query = view === 'search' ? args[0] || '' : '';
@@ -2548,7 +2547,6 @@ function render() {
     if (a.dataset.view === section) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  if (view !== 'search') previous = location.hash || '#home';
   const views = {
     home,
     diagrams: gallery,
@@ -2585,13 +2583,14 @@ function search() {
   const query = $('query').value;
   const searching = route()[0] === 'search';
   if (!query && searching) {
-    history.replaceState(null, '', previous);
+    history.replaceState(null, '', history.state?.origin || '#home');
     render();
   }
   if (query) {
     const hash = '#search/' + encodeURIComponent(query);
-    if (searching) history.replaceState(null, '', hash);
-    else history.pushState(null, '', hash);
+    // The URL can change before hashchange renders. Remember the actual search origin per entry.
+    if (searching) history.replaceState(history.state, '', hash);
+    else history.pushState({ origin: location.hash || '#home' }, '', hash);
     render();
   }
 }
