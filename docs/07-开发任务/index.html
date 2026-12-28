@@ -1,0 +1,1925 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>架构与进度 · VideoHub Matrix 3.0</title>
+<style>
+:root {
+  --nav: #112341;
+  --paper: #f4f6fa;
+  --line: #dfe6ef;
+  --ink: #132847;
+  --muted: #586c87;
+  --blue: #225bd4;
+  --light: #edf3ff;
+  --sea: #087663;
+  --rail: 216px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: var(--paper);
+  margin: 0;
+  color: var(--ink);
+  font:
+    14px/1.65 'Segoe UI',
+    'Microsoft YaHei UI',
+    'PingFang SC',
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 21px;
+  white-space: nowrap;
+}
+h2 {
+  font-size: 17px;
+}
+h3 {
+  font-size: 15px;
+}
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+a,
+button,
+summary {
+  touch-action: manipulation;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+a:focus-visible,
+summary:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #4391fa;
+  outline-offset: 2px;
+}
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  vertical-align: -4px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--rail);
+  background: var(--nav);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 25px 16px 21px;
+  overflow: auto;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    650 17px/1.32 'Segoe UI',
+    sans-serif;
+  color: #fff;
+  margin: 0 5px 24px;
+  letter-spacing: 0.1px;
+}
+.brand small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2.2px;
+  color: #adc1e4;
+  margin-top: 3px;
+}
+nav a,
+aside footer a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 13px;
+  margin: 4px 0;
+  border-radius: 7px;
+  color: #d5e1f6;
+  white-space: nowrap;
+}
+nav a:hover,
+aside footer a:hover {
+  background: #20385e;
+  text-decoration: none;
+}
+nav a[aria-current] {
+  background: #275fd5;
+  color: white;
+  font-weight: 600;
+}
+nav span {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  margin-left: auto;
+  opacity: 0.85;
+}
+.navnote {
+  color: #94acd1;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin: 20px 14px 8px;
+}
+aside footer {
+  margin-top: auto;
+  padding-top: 40px;
+}
+aside footer a {
+  font-size: 13px;
+  padding-block: 7px;
+}
+aside footer small {
+  display: block;
+  margin: 18px 10px 0;
+  padding: 16px 3px 0;
+  color: #b3c5e3;
+  border-top: 1px solid #2b4165;
+}
+main {
+  margin-left: var(--rail);
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.head,
+.content {
+  width: min(100%, 1480px);
+  margin: auto;
+  padding-inline: clamp(22px, 3.2vw, 54px);
+}
+.head,
+.row,
+.between,
+.tools,
+.tabs,
+.links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.head {
+  min-height: 76px;
+  justify-content: space-between;
+  gap: 20px;
+}
+.head .date {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.search {
+  margin-left: auto;
+  position: relative;
+  width: min(31vw, 378px);
+  color: var(--muted);
+}
+.search .icon {
+  position: absolute;
+  left: 12px;
+  top: 11px;
+}
+.search input {
+  width: 100%;
+  border: 1px solid #dbe3ee;
+  background: #f6f8fc;
+  border-radius: 8px;
+  padding: 8px 32px 8px 39px;
+  height: 40px;
+  color: var(--ink);
+}
+.search input::placeholder {
+  color: #667b98;
+}
+kbd {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  width: 19px;
+  text-align: center;
+  font-size: 12px;
+}
+.search:focus-within kbd,
+.search input:not(:placeholder-shown) + kbd {
+  display: none;
+}
+.content {
+  padding-block: 25px 50px;
+}
+.between {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.muted,
+.note,
+small {
+  color: var(--muted);
+}
+.note {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.num,
+code,
+.id {
+  font:
+    600 13px 'Cascadia Mono',
+    Consolas,
+    monospace;
+  letter-spacing: 0.15px;
+}
+.panel,
+.item {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.intro {
+  background: #eef4ff;
+  position: relative;
+  border-color: #d6e3fa;
+  padding: 23px 26px;
+}
+.intro h2 {
+  font-size: clamp(19px, 1.75vw, 26px);
+  line-height: 1.45;
+  margin: 7px 0 6px;
+  letter-spacing: 0.3px;
+}
+.intro p {
+  color: #435c7f;
+  max-width: 740px;
+  font-size: 14px;
+}
+.intro .copy {
+  position: relative;
+  width: calc(100% - 210px);
+}
+.eyebrow {
+  color: #1650b2;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1px;
+}
+.eyebrow i {
+  display: inline-block;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  background: #128875;
+  margin: 0 9px 1px 2px;
+  box-shadow: 0 0 0 4px #d2ede8;
+}
+.art {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 310px;
+  pointer-events: none;
+}
+.links,
+.tools,
+.tabs {
+  flex-wrap: wrap;
+}
+.links {
+  gap: 9px 20px;
+  margin-top: 12px;
+}
+.links a,
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.links .icon,
+.action .icon {
+  width: 15px;
+  height: 15px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 17px 0;
+  margin: 18px 0;
+}
+.stat {
+  padding: 0 24px;
+  position: relative;
+  color: inherit;
+  border-left: 1px solid var(--line);
+}
+.stat:first-child {
+  border: none;
+}
+.stat:hover,
+.phase:hover,
+.batch:hover {
+  background: #f5f9ff;
+  text-decoration: none;
+}
+.stat > span {
+  color: #445d7e;
+  font-weight: 500;
+  font-size: 13px;
+}
+.stat .icon {
+  margin-right: 7px;
+  color: #4974c7;
+}
+.stat strong {
+  display: block;
+  font-size: 29px;
+  line-height: 1.45;
+  letter-spacing: 0.1px;
+  font-variant-numeric: tabular-nums;
+}
+.stat strong span {
+  font-size: 16px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.stat small {
+  font-size: 12px;
+  display: block;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 18px;
+}
+.cap {
+  padding: 16px 21px;
+  border-bottom: 1px solid var(--line);
+}
+.phase {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 78px 45px 16px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  color: inherit;
+  border-bottom: 1px solid #eaf0f6;
+}
+.phase .num {
+  background: #f0f4fb;
+  color: #42608a;
+  padding: 7px 0;
+  text-align: center;
+  border-radius: 7px;
+}
+.phase:first-of-type .num {
+  color: white;
+  background: var(--blue);
+}
+.phase small,
+.batch small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 2px;
+}
+.phase .count {
+  font-size: 13px;
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.phase .icon,
+.chev {
+  color: #8292ab;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #eff2f6;
+  color: #52637c;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 5px;
+  padding: 3px 9px;
+  line-height: 1.6;
+}
+.teal {
+  background: #e1f6ef;
+  color: #08735f;
+}
+.blue {
+  background: #e9f1ff;
+  color: #2159bd;
+}
+.gold {
+  background: #fff2da;
+  color: #935c00;
+}
+.tail {
+  padding: 12px 20px;
+}
+.batch {
+  display: flex;
+  gap: 13px;
+  padding: 15px 18px 7px;
+  color: inherit;
+  position: relative;
+}
+.batch > div {
+  flex: 1;
+}
+.batch .num {
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  border: 1px solid #cdd9eb;
+  border-radius: 50%;
+  width: 27px;
+  height: 27px;
+  font-weight: 600;
+  color: #546d96;
+  background: white;
+  z-index: 1;
+}
+.batch.first .num {
+  color: white;
+  border-color: var(--blue);
+  background: var(--blue);
+}
+.batch:not(.last):before {
+  content: '';
+  position: absolute;
+  left: 31px;
+  top: 43px;
+  height: calc(100% - 26px);
+  width: 1px;
+  background: #d2def0;
+}
+.batch strong {
+  font-size: 14px;
+}
+.batch small {
+  margin-top: 6px;
+}
+.batch .badge {
+  padding: 2px 6px;
+}
+.prompt {
+  background: #f3f7fe;
+  padding: 12px 16px;
+  margin: 14px 18px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #3b557b;
+}
+.prompt b {
+  color: var(--blue);
+}
+.under {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 14px 1px;
+}
+.tabs {
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.tabs a,
+.pill,
+.tools select,
+.tools button {
+  color: #415779;
+  background: white;
+  font-size: 13px;
+  border: 1px solid #d9e2ef;
+  padding: 6px 12px;
+  border-radius: 7px;
+}
+.tabs a.active,
+.tabs a:hover,
+.pill:hover {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+  text-decoration: none;
+}
+.context {
+  padding: 18px 22px;
+  margin-bottom: 14px;
+}
+.context p {
+  margin-top: 7px;
+  color: #466080;
+}
+.tools {
+  margin: 14px 0;
+}
+.tools select {
+  max-width: 100%;
+}
+.tools .note {
+  margin-left: auto;
+}
+.item {
+  margin: 9px 0;
+  border-radius: 9px;
+}
+summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  list-style: none;
+  padding: 15px 19px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:hover {
+  background: #f7faff;
+}
+summary:focus-visible {
+  outline-offset: -3px;
+}
+details[open] > summary {
+  background: #f3f7ff;
+}
+details[open] > summary .chev {
+  transform: rotate(90deg);
+}
+summary .title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+summary small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 2px;
+}
+.id {
+  color: #2e5da8;
+  white-space: nowrap;
+}
+.detail {
+  padding: 16px 22px 20px;
+  border-top: 1px solid var(--line);
+}
+.field {
+  display: grid;
+  grid-template-columns: 95px 1fr;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.field > b {
+  color: #516887;
+  font-size: 13px;
+  font-weight: 500;
+  padding-top: 2px;
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pill {
+  font-size: 12px;
+  padding: 3px 8px;
+  color: #2159bd;
+  background: #f5f8ff;
+}
+.steps {
+  padding: 0;
+  margin: 0 0 14px;
+  list-style: none;
+}
+.steps li {
+  position: relative;
+  padding: 9px 0 9px 27px;
+  line-height: 1.7;
+  border-bottom: 1px solid #eaf0f7;
+}
+.steps li span {
+  position: absolute;
+  left: 0;
+  top: 13px;
+  border: 1px solid #bcc9db;
+  border-radius: 4px;
+  width: 16px;
+  height: 16px;
+}
+.steps .checked span {
+  color: #fff;
+  background: var(--sea);
+  border-color: var(--sea);
+  font-size: 12px;
+  text-align: center;
+  line-height: 14px;
+}
+.section {
+  margin: 23px 0 9px;
+  font-size: 16px;
+}
+.section small {
+  font-weight: 400;
+  margin-left: 9px;
+}
+.empty {
+  padding: 46px;
+  text-align: center;
+}
+.diagram {
+  display: block;
+  width: 100%;
+  margin-top: 15px;
+}
+.counts {
+  margin: 10px 0 15px;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+@media (max-width: 1220px) {
+  :root {
+    --rail: 194px;
+  }
+  .phase {
+    gap: 9px;
+    padding-inline: 14px;
+  }
+  .stat {
+    padding-inline: 18px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+  }
+  .intro .copy {
+    width: calc(100% - 165px);
+  }
+  .art {
+    right: -24px;
+    width: 270px;
+  }
+  .head,
+  .content {
+    padding-inline: 22px;
+  }
+}
+@media (max-width: 1060px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .head .date {
+    display: none;
+  }
+  .search {
+    width: 50%;
+  }
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 17px 0;
+  }
+  .stat:nth-child(3) {
+    border-left: none;
+  }
+  .phase {
+    padding-inline: 18px;
+  }
+  .batch {
+    padding-block: 15px;
+  }
+  .intro .copy {
+    width: 100%;
+  }
+  .art {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  aside {
+    position: static;
+    width: auto;
+    padding: 13px 16px 8px;
+    display: block;
+  }
+  .brand {
+    font-size: 15px;
+    margin: 0 0 8px;
+    gap: 7px;
+  }
+  .brand svg {
+    height: 29px;
+    width: 29px;
+  }
+  .brand small {
+    display: inline;
+    margin-left: 9px;
+    font-size: 10px;
+  }
+  nav {
+    display: flex;
+    overflow: auto;
+    gap: 5px;
+  }
+  nav a {
+    padding: 7px 12px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  nav span,
+  aside footer,
+  .navnote {
+    display: none;
+  }
+  main {
+    margin: 0;
+  }
+  .head {
+    min-height: 64px;
+  }
+  .content {
+    padding-top: 16px;
+  }
+  .search {
+    width: 65%;
+  }
+  h1 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 600px) {
+  .head,
+  .content {
+    padding-inline: 13px;
+  }
+  .head {
+    gap: 9px;
+  }
+  h1 {
+    font-size: 16px;
+  }
+  .search {
+    font-size: 13px;
+  }
+  .search input {
+    padding: 6px 8px 6px 34px;
+  }
+  .search .icon {
+    left: 9px;
+  }
+  kbd {
+    display: none;
+  }
+  .intro,
+  .context {
+    padding: 16px;
+  }
+  .stats {
+    margin: 12px 0;
+  }
+  .stat {
+    padding: 0 12px;
+  }
+  .stat strong {
+    font-size: 25px;
+  }
+  .stat small {
+    font-size: 11px;
+  }
+  .stat .icon {
+    width: 16px;
+  }
+  .phase {
+    grid-template-columns: 26px 1fr auto;
+    gap: 8px;
+    padding: 13px;
+  }
+  .phase div {
+    display: contents;
+  }
+  .phase small {
+    grid-row: 2;
+    grid-column: 2/4;
+  }
+  .phase .count,
+  .phase > .icon {
+    display: none;
+  }
+  .phase strong {
+    font-size: 13px;
+  }
+  .cap {
+    padding: 13px;
+  }
+  .links {
+    gap: 8px 14px;
+  }
+  .field {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .detail {
+    padding: 14px;
+  }
+  .tabs a {
+    padding: 5px 9px;
+  }
+  .tools select {
+    flex: 1;
+  }
+  .tools .note {
+    width: 100%;
+  }
+  summary {
+    flex-wrap: wrap;
+    padding: 13px;
+    gap: 7px 10px;
+  }
+  summary .title {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  summary .chev {
+    margin-left: auto;
+  }
+  .item .id {
+    font-size: 12px;
+  }
+  .under {
+    line-height: 1.9;
+  }
+}
+@media (min-width: 1061px) and (max-height: 950px) {
+  .head {
+    min-height: 62px;
+  }
+  .content {
+    padding-top: 16px;
+  }
+  .intro {
+    padding: 16px 22px;
+  }
+  .intro h2 {
+    font-size: 22px;
+    margin: 3px 0;
+  }
+  .intro .links {
+    margin-top: 7px;
+  }
+  .art {
+    width: 245px;
+  }
+  .stats {
+    padding: 12px 0;
+    margin: 14px 0;
+  }
+  .stat strong {
+    line-height: 1.3;
+    font-size: 26px;
+  }
+  .cap {
+    padding-block: 12px;
+  }
+  .phase {
+    padding-block: 9px;
+  }
+  .batch {
+    padding-top: 11px;
+  }
+  .batch:before {
+    top: 37px !important;
+  }
+  .prompt {
+    margin: 10px 17px;
+    padding: 9px 14px;
+  }
+}
+@media (min-width: 1061px) and (max-height: 810px) {
+  .head {
+    min-height: 56px;
+  }
+  .intro {
+    padding-block: 11px;
+  }
+  .intro .copy {
+    width: calc(100% - 120px);
+  }
+  .intro p,
+  .intro .links a {
+    font-size: 13px;
+  }
+  .intro h2 {
+    font-size: 20px;
+  }
+  .art {
+    width: 180px;
+  }
+  .content {
+    padding-top: 11px;
+  }
+  .stats {
+    padding: 9px 0;
+    margin: 11px 0;
+  }
+  .stat strong {
+    font-size: 23px;
+  }
+  .cap {
+    padding-block: 9px;
+  }
+  .phase {
+    padding-block: 6px;
+  }
+  .tail {
+    padding-block: 8px;
+  }
+  .batch {
+    padding-block: 8px 6px;
+  }
+  .batch small {
+    margin-top: 1px;
+  }
+  .batch:before {
+    top: 33px !important;
+  }
+}
+@media (max-width: 600px) {
+  nav {
+    flex-wrap: wrap;
+    gap: 0 4px;
+  }
+  nav a {
+    font-size: 12px;
+    padding: 5px 8px;
+    margin-block: 2px;
+  }
+  nav .icon {
+    display: none;
+  }
+  .phase .count {
+    display: block;
+    grid-column: 3;
+    grid-row: 2;
+    font-size: 12px;
+  }
+  .phase small {
+    grid-column: 2;
+  }
+  .phase {
+    grid-template-columns: 26px minmax(0, 1fr) 70px;
+  }
+}
+</style>
+</head>
+<body>
+<aside>
+<a class="brand" href="#home"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f6dff"/><path fill="#86e6ff" d="M9 10Q9 6 13 8L32 18Q35 20 32 22L13 32Q9 34 9 30Z"/><path fill="#fff" d="M15 12L29 20L15 28Z"/><path fill="#0f43c7" d="M9 11L15 20L9 30Z"/></svg><div>VideoHub<small>MATRIX 3.0</small></div></a>
+<nav aria-label="项目导航" id="nav"></nav>
+<footer><a href="../index.html">文档中心 ↗</a><a href="02-混合架构与进度总览.md">维护说明 ↗</a><small id="version"></small></footer>
+</aside>
+<main>
+<header><div class="head"><h1 id="heading">项目总览</h1>
+<label class="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id="query" type="search" placeholder="搜索模块、清单、T 编号…" aria-label="全局搜索" autocomplete="off"><kbd>/</kbd></label>
+<span class="date" id="date"></span></div></header>
+<div class="content" id="view"></div>
+<noscript>请启用 JavaScript，或<a href="02-混合架构与进度总览.md">阅读 Markdown 总览</a>。</noscript>
+</main>
+<!-- Generated from the progress map, checklists, task ledger and acceptance workbook. -->
+<script id="snapshot" type="application/json">
+{
+"phases": [
+{"id": "01", "name": "片源发现与采集", "status": "部分验证", "now": "主页导入、双站去重、转派续采与原单恢复已隔离验证", "next": "正式身份、更多发现入口、真实取址与下载", "log": "01-片源发现与采集/99-开发日志.md"},
+{"id": "02", "name": "自动分剧与合成质检", "status": "未实施", "now": "有分剧规则、样本和合成试验", "next": "实现补集、完结判断、合成和独立质检", "log": "02-自动分剧与合成质检/99-开发日志.md"},
+{"id": "03", "name": "AI 智能创作", "status": "未实施", "now": "已确认中文素材和 PowerTokens 授权方案", "next": "候选频道、逐笔核验、生成与审核重做", "log": "03-AI智能创作/99-开发日志.md"},
+{"id": "04", "name": "云端入库与共享片库", "status": "未实施", "now": "已定义同版四项和回执条件", "next": "R2 直传、独立核验、唯一回执与共享占用", "log": "04-云端入库与共享片库/99-开发日志.md"},
+{"id": "05", "name": "频道矩阵与运营管理", "status": "已有基础", "now": "成员、频道授权状态与只读日历已隔离验证", "next": "真实授权、排期写入、配置继承与轮排", "log": "05-频道矩阵与运营管理/99-开发日志.md"},
+{"id": "06", "name": "自动发布与异常恢复", "status": "未实施", "now": "已有通知筛选、传输研究与就绪探针", "next": "可恢复上传、定时公开、核验与异常处置", "log": "06-自动发布与异常恢复/99-开发日志.md"},
+{"id": "00", "name": "开发准备与联调", "status": "部分验证", "now": "双端骨架、工程规范、热加载与隔离联调可用", "next": "生产等效联调、容量与灾备演练、授权试点", "log": "00-开发准备与联调/99-开发日志.md"}
+],
+"lists": [
+{"id": "00-01", "name": "隔离环境与测试数据", "status": "已有基础", "now": "两端骨架与临时库可用，已跑双站与越权反例", "next": "补齐合成样片、模型、存储和平台故障样例", "source": "准备复核", "url": "../08-测试与验收/VER-20261226-readiness.md", "path": "00-开发准备与联调/01-隔离环境与测试数据清单.md", "batch": "A", "need": "开工前。", "steps": [[false, "使用临时数据库，隔离开发版工作区、配置和模拟服务。"], [false, "准备两个矩阵、独立运营账号、多台模拟工作站和两名博主。覆盖同机并发、不同设备同时登记、禁用与任务转派。"], [false, "准备合成样片，模拟 TikHub、AI、对象存储与平台响应。保留可复现的故障输入。"], [false, "从空库复跑成功、越权和断线场景，核对无真实外发、扣费与上传。"]]},
+{"id": "00-02", "name": "传输与工作流恢复", "status": "研究验证", "now": "R2 与 Workers 有模拟传输研究，Temporal 仅跑就绪探针", "next": "整文件校验、持久化重启、丢回执和真实长片另验", "source": "传输研究", "url": "../01-六阶段方案/依据/VideoHub-R2-Workers-可行性复核-20261225.html", "path": "00-开发准备与联调/02-传输与工作流恢复验证清单.md", "batch": "A 起并行", "need": "隔离环境可用，不依赖正式业务接口。", "steps": [[false, "用本地模拟桶核对分片和整文件摘要，记录相同路径被替换时如何识别原对象。"], [false, "模拟 Workers 按范围读片，打断中段并丢弃末段响应。只按接收端确认的偏移量恢复。"], [false, "使用持久化测试环境重启 Temporal 服务和执行进程，对比原单、工作流历史与副作用次数。"], [false, "记录吞吐、资源和费用估算依据。将限制反馈给上传与发布单设计，真实长视频能力另验。"]]},
+{"id": "00-03", "name": "六阶段联调与试点", "status": "未实施", "now": "已定义预制素材与试点顺序", "next": "替换为实际产出，分开授权私密验证与公开试点", "source": "计划", "url": "00-总体开发计划.md", "path": "00-开发准备与联调/03-六阶段联调与试点清单.md", "batch": "B 至 E", "need": "先用预制四项素材联调，完整试点待矩阵与恢复流程接通。", "steps": [[false, "B 用一部模拟剧、一个模拟频道，贯通入库、排期、私密上传、定时、公开核验、结算和延迟清理。"], [false, "C 换成指定博主的桌面产出，核对同版清单。D 增加两频道争抢、转派、迟到回执和停机恢复。"], [false, "核验内容与配乐许可、平台规则、具体上传同意和撤回范围、预算、配额及测试频道。真实传输另获授权后先测私密短片，再测超过 1 GB 的长片。"], [false, "公开验证和部署分别取得授权。演练备份恢复、凭据轮换和平台领先于恢复库的逐单核对，记录恢复时间、数据缺口和成本。"]]},
+{"id": "01-01", "name": "工作站登记与任务分配", "status": "部分验证", "now": "测试身份下登记、心跳、禁用、手动转派和离线重连通过", "next": "正式设备证明、持久绑定、生产客户端接入及长稳", "source": "A4", "url": "../08-测试与验收/VER-20261226-collection-a4.md", "path": "01-片源发现与采集/01-工作站登记与任务分配清单.md", "batch": "A", "need": "隔离环境就绪，先约定接口再分端开发。", "steps": [[false, "首次启动自动登记，同机改名或重启沿用唯一 ID。心跳更新在线状态与最后联系时间，离线不释放归属，不自动转派。"], [false, "已授权且本地材料已核验时，断网可继续分剧、合成与质检。暂停需联网的操作，重连先同步。模拟管理员手动转移，只停旧机上受影响的任务。"], [true, "A1 确定隔离联调协议 v1的矩阵、会话、原分配、写入复核与失败语义。"], [false, "另验真实设备证明签发、绑定和安全保存。管理登录不能作为设备证明。"], [true, "A2 在已核实的会话上下文中按原分配查询。受保护写入在同一事务核对矩阵、设备状态、会话和分配。已验证禁用、解禁和解绑的不同效果。"], [false, "服务端接入真实设备证明，先核验证明，再调用 MatrixDevices。"], [true, "A3 桌面核心复核当前工作区、会话与原任务归属。拒绝过时、断线、身份不明及不匹配的回复。"], [false, "桌面后台接入真实分配查询。隔离模拟和正式任务，核对工作区及任务库归属，重连先查分配。身份不明暂停受保护操作。"], [true, "A4 两台设备可同时登记，同机并发只有一个有效会话。退出只影响匹配会话，禁用后拒绝重新登记。转派或解绑后旧机迟到只核对原请求，其他获权任务继续。"]]},
+{"id": "01-02", "name": "作品标识与付费原单", "status": "部分验证", "now": "长 ID 保真，模拟预留、许可、回执补报和逐执行核账", "next": "真实价格、余额、供应商证据与账单差异复核", "source": "原单复验", "url": "../08-测试与验收/VER-20261226-collection-a4.md", "path": "01-片源发现与采集/02-作品标识与付费原单清单.md", "batch": "A", "need": "A1 后可做模拟上游和存储，A2、A3 接通后联测。", "steps": [[true, "PM-20261226-021已核对 Postiz 入口、费用路径和 TikHub 17 个接口。三轮隔离实验复现并发唯一键冲突及超时释放预留。SDK 默认重发已用模拟传输复现。"], [true, "先定原单、查询范围、执行编号、金额单位、日月边界、分页与回执的双端样例。发现前无 UID 与已归属采集分别测试，不能用组织 Key 代替设备会话。"], [false, "并发写同一回执，调用方都能得到可核对的结果。同键不同金额或输入要拒绝并留证。上游已受理后模拟超时，不得释放原预算或自行重试。仅按已确认的只读超时策略申请新执行。"], [false, "用模拟服务记录真实请求次数。超时、429、500 不允许底层自动重发。等待到期或确认未计费后，按异常类型复核许可和预算。另测余额告警合并与充值后分批恢复。"], [false, "异常恢复方案 B已确认。先查原单、本机与可用缓存。仅限 TikHub 只读超时，在次数与费用约束内取得新执行号才补发。分开核对两笔费用，页只推进一次。服务端记录超时后等待 5 分钟，每原单最多补发 1 次，额外上限每单 0.01 美元、每个共享计费账号每天 1 美元。"], [false, "费用方案 B已确认，模拟链路已验，真实账单待验。正常成功计一次预计费用并继续，账号账单单独比对，不能代填逐笔实扣。异常保留预留，按 A4-07 验证估算、实扣和回执的先后顺序。"], [false, "按直连协议模拟工作站直连 TikHub，服务端对搜索、目录、取址分别登记与预留。凭据失效不发请求，结果落盘后仅补报，不由服务端代查。"], [true, "已据用户确认和官方字段说明核对控制台支持多把 API Key。尚未实测创建、权限和计费。"], [false, "首版由 Matrix 配置一把模拟 TikHub 采集 Key。两台工作站获准后共用该 Key 直连，按各自会话和原单记录费用。并发时同一账号共用限流与消费上限，重复请求不重复预留。"], [false, "T10 账号或接口异常分项。禁用 A，B 仍可申请调用。共享 Key 失效时两机暂停新请求，更新后不得仅因换 Key 重发未决原单。真实逐笔核对另验。       先核对工作站与 PowerTokens 协议，测试模拟核验、费用和结果三条路径。"], [false, "让 26 个作品 ID 以原始字符串经过接口、数据库、桌面通信和表格往返，逐字比对。"], [false, "调用前登记业务单、执行编号、版本、预算预留与分页游标。事务提交后才发出请求。"], [false, "模拟 V5 续页和 App 第 30 页回执丢失。重启后已读页不再付费，未知请求不换入口重发。"], [false, "换机后按原单核对迟到回执，验证重复回执最多结算一次。"], [false, "模拟初筛模型调用，核对所有模型请求只到 PowerTokens。工作站使用有效期 24 小时、自动续期的工作站令牌直连。PowerTokens 受理前向 Matrix 逐笔核验分配和原单，未获许可时上游调用为零。未知请求保留原单，转派后不重复扣费。TikHub 采集仍使用独立接口。"]]},
+{"id": "01-03", "name": "博主发现与目录增量", "status": "部分验证", "now": "方式二主页预览、归属提示、翻页、去重和转派续采已复验", "next": "其余导入、搜索推荐与热榜、初筛、增量和真实 TikHub", "source": "目录复验", "url": "../08-测试与验收/VER-20261227-creator-catalog.md", "path": "01-片源发现与采集/03-博主发现与目录增量清单.md", "batch": "C、D", "need": "先接指定博主，原单与标识规则复用同目录 02。", "steps": [[true, "失效链接提示解析失败，同名或标识冲突时不自动合并，命中矩阵黑名单时禁止采集。上述情形都不发起目录请求。对应 T03、T12 分项。"], [true, "A 导入，B 重复添加，只有一份归属和目录。B 可查归属，不能继续 A 的采集。转派后旧机不得推进任务。对应 T02、T05 分项。"], [true, "归档 App 首屏的 20 个作品 ID 逐字一致，20 个标题、18 条已有集号和 2 条未知均可核对。首屏仍有后页，不能显示「全部完成」。对应 T04、T08 分项。"], [true, "用模拟初筛结果分别验证待评估和已通过。模拟续页、重复作品、断网重启、回执丢失和循环游标，核对两端进度、原单及请求次数。不得把另一份 Web 首屏当作 App 第二页。对应 T08、T10 分项。"], [false, "关键词、指定博主、相似推荐和热榜均由桌面发起。手动模式不自动发现，全部离线时服务端不代跑。"], [false, "未知 UID 时按同批查询条件去重。浏览不占归属。两台工作站同时添加同一博主时合并来源，仅首个成功登记者初筛和采集。"], [false, "A4-02、03区分重复发现与重复采集。A 只发现时 B 仍可添加，已归 A 时 B 可看归属和共享结果。重复添加只补来源，不重复派发、初筛或付费。A 离线仍保留归属。"], [false, "T02 核对三个博主入口。发现博主自动识别已有记录，我的博主只管理本机，全部博主显示本矩阵未分配、本机和他机的记录、归属、已有 AI 评级、采集进度和历史成果。切换查看不新增付费调用。"], [false, "C 从指定博主开始，用 App V3 读取目录，同轮已读页复用，保留 60 天增量检查进度。"], [false, "D 合并四种来源。按可靠标识去重，缺标识保留候选。矩阵黑名单与平台剧过滤分别判断。"], [false, "保留 AI 初筛依据，低流量不单独淘汰。限制单轮预算、异常分页和推荐扩展。"], [false, "首屏故障仅在确认未发出或未计费且符合预算等条件时可切 Web。中途不混用游标。"]]},
+{"id": "01-04", "name": "归属与分集下载", "status": "未实施", "now": "已可查询博主归属，尚无分集下载闭环", "next": "按许可取址、断点下载、校验、复用与隔离冲突文件", "source": "阶段一原稿", "url": "../01-六阶段方案/依据/VideoHub-Phase1.md", "path": "01-片源发现与采集/04-归属与分集下载清单.md", "batch": "C、D", "need": "有当前分配和获授权的目录记录。", "steps": [[false, "原机负责增量，离线不改变归属。管理员明确转移后新机核对旧素材与未决原单，仅补缺项。旧机迟到结果只补原单证据。"], [false, "遵守半自动确认范围，区分博主归属和执行名额。退回后不派回本轮已退回的机器。"], [false, "校验使用许可、文件版本、范围和磁盘余量，跨批复用已验证分集。地址确证过期时另核授权及补取预算。"], [false, "模拟断线、单集失败和盘离线。断网不扣重试，单集耗尽次数后其他分集继续。"], [false, "验证迁移先校验再切换，旧盘不可用时保留现场。输出分集清单、来源、缺口与校验记录。"]]},
+{"id": "01-05", "name": "A 批次联调与验收", "status": "部分验证", "now": "双站、预算、暂停与恢复已在隔离环境验证", "next": "真实余额、正式设备与接口、Windows 原生长稳", "source": "双站复验", "url": "../08-测试与验收/VER-20261226-collection-a4.md", "path": "01-片源发现与采集/05-A批次联调与验收清单.md", "batch": "A · A4", "need": "A2、A3 完成，双端契约与故障样例一致。", "steps": [[true, "复核 PM-021 反例。确认只用本地可信测试身份，不开放请求体冒充设备的入口。正式配对方式未定。"], [true, "评审拟定的 v1 路由、状态、查询键、页大小、同轮复用与重扫证据。固定计费账号、价格上界、USD 精度、日月时区和跨期核对。供应商单价和逐笔证据能力仍须独立查验。"], [true, "由总控准备双端同字节样例，覆盖许可、等待、复用、暂停、冲突、查单、补证、未知版本与异常响应。校验 TS 与 Rust 对同一输入的行为。测试 Key 运行时生成，不入库。"], [true, "复读原稿及两端规则，锁定允许路径、两份任务书版本和共同基线。016、017 已获准并逐个回收。新工作树须通过基线检查。"], [true, "每例记录基线、两端提交、夹具版本、平台、注入点、去敏请求与执行号、收包前后值、预留、预计、实扣及账单差异、游标、实际与预期、证据路径。失败保留原例与修复后复测。"], [true, "总控独立复核权限拒绝、事务竞争、断点恢复及脱敏，重新运行两端检查和隔离联调。任一越权、未获新许可的重复发送、漏预留、错推进或缺独立证据均阻断通过。停止新发放，保留原单与本机结果，回退入口后继续对账，不清库。"], [true, "逐项回填开发日志及验收分项。通过上述案例仅表示 A4 的模拟链路通过。T01、T02、T04、T05、T09–T11 和成员权限 T45 仍按原表完整范围验收，禁止把阶段状态整项标为通过。"], [true, "原有心跳兼容，扩展与分配查询互斥。断网后只在重新同步成功时放行，设备禁用后不自行抢占会话。"], [true, "同一 Key 充值后排队请求重新申请。接口级 403、429 期间目录可继续。人工暂停和密钥版本变化禁止新请求，已发送旧单不重复。"], [true, "桌面调试入口可刷新、重启、模拟异常，按实收请求与原单状态核对。"], [false, "真实余额轮询、设备证明、正式接口和 Windows 原生长稳另验。"]]},
+{"id": "02-01", "name": "分剧补集与完结判断", "status": "未实施", "now": "会话 7 仅有固定分集输入的讨论稿", "next": "验证分组、去重、缺集、完结与例外放行", "source": "任务草案", "url": "并行任务/PM-20261227-002-任务书.md", "path": "02-自动分剧与合成质检/01-分剧补集与完结判断清单.md", "batch": "C", "need": "先用固定分集清单，后接下载记录。", "steps": [[false, "只在同一博主内分剧，保留弱线索候选，合集位置不能替代集号。"], [false, "用同剧最新已知新正片原发布时间判断 15 天边界，与目录复查周期分离。"], [false, "区分关键缺口与结局不明。补集到达时更新版本并阻止过时交付，已入账时只登记待核对。"], [false, "验证跨批 50 集补至 60 集只补缺项。换机后保留原时间依据。"]]},
+{"id": "02-02", "name": "视频合成与独立质检", "status": "研究验证", "now": "有 Windows 拼接耗时试验", "next": "按版本锁定集序，兼容轨道直接复制，成片独立复核", "source": "合成试验", "url": "../01-六阶段方案/依据/VideoHub-短剧合成耗时对照-20261225.md", "path": "02-自动分剧与合成质检/02-视频合成与独立质检清单.md", "batch": "C", "need": "按版本固定集序、分集身份和质检输入。", "steps": [[false, "FFprobe 探测轨道，兼容时优先 FFmpeg 直接复制，仅处理不兼容部分。"], [false, "核对首尾、接缝、时间戳、画幅、音轨和硬字幕。用等时长换序、重复和缺集检验独立质检。"], [false, "记录水印检查范围。无法确认时只暂停该剧，不改写原片。"], [false, "验证原任务最多自动重做一次，断电不扣次数，改参数或转派不重置。"]]},
+{"id": "03-01", "name": "候选频道与中文创作", "status": "未实施", "now": "已确定 PowerTokens 为唯一模型入口", "next": "先核频道与字形，无匹配零调用，形成标题、简介与封面", "source": "模型方案", "url": "../05-技术架构/媒体生产与智能体.md", "path": "03-AI智能创作/01-候选频道与中文创作清单.md", "batch": "C", "need": "先使用指定的频道样例，再接阶段五的候选查询。", "steps": [[false, "按许可和候选频道确定简繁要求。无匹配中文频道时文案、生图调用均为零。"], [false, "按成片版本只生成一套中文标题、简介和 AI 封面。记录模板、请求、结果与费用。"], [false, "核对结局未知、缺必填信息、断线和转派。结果不明先查原单，不切换模型重发。"], [false, "用模拟服务核对文案、视觉、生图、审核及 Pi 推理的请求去向。PowerTokens 不可用时禁止绕行，外部厂商直连和其他中转请求均为零。"], [false, "用带标记的模拟图片核对请求和回包。Matrix 服务端先核分配、原单和预算，全程不接收图片正文。工作站无长期模型密钥，直连失败也不走代理。"], [false, "使用模拟中转验证逐笔核验。伪造服务身份、篡改模型或输入、超出费用限制、核验超时均不得请求上游。日志和任务历史不含令牌明文。"], [false, "同一工作站令牌下文案、生图和审核各自核验。对同一原单在续期前后并发提交，最多执行和结算一次，不重置次数或预算。模拟核验事务已提交但答复丢失，按原单和中转请求号查证。仅有空流水不得换令牌重发。已受理的请求跨过令牌有效期仍能正常完成。"], [false, "用模拟时钟验证 24 小时有效期和自动续期。模拟续期失败至到期，暂停新调用。重新验证身份后按原单恢复。登出、禁用或撤权后不能续期或新发，其他设备不能复用令牌。"], [false, "同一工作站有两项分配，仅转派其中一项。旧机不能新发已转派任务，另一项仍按原权限执行。仅有工作站上报时不结算，重复或迟到的可信回执只关联原单，最多结算一次，不推进新版本。"], [false, "区分未发送、已执行、费用未明和已收结果但本地写入失败。按原请求核对，不能将幂等编号当作结果补领凭证。"]]},
+{"id": "03-02", "name": "素材审核与局部重做", "status": "未实施", "now": "已定素材版本和次数上限", "next": "按项审核，只重做失败项并复用已通过项", "source": "阶段三原稿", "url": "../01-六阶段方案/依据/VideoHub-Phase3.md", "path": "03-AI智能创作/02-素材审核与局部重做清单.md", "batch": "C", "need": "已保留每项素材版本和生成记录。", "steps": [[false, "审核绑定实际素材版本，复审不消耗生成次数。每项含首次最多生成三次。"], [false, "只重做不合格项，换机后沿用计数。封面与最新文案重新核对。"], [false, "选本版最佳可用 AI 图。全部存在硬伤时保留成片和素材，仅暂停本剧入库。"]]},
+{"id": "04-01", "name": "同版交付与入库回执", "status": "未实施", "now": "会话 6 仅有预制四项素材的讨论稿", "next": "直传私有 R2，核验视频、封面、标题、简介同版，回执唯一", "source": "任务草案", "url": "并行任务/PM-20261227-001-任务书.md", "path": "04-云端入库与共享片库/01-同版交付与入库回执清单.md", "batch": "B、C", "need": "B 先接预制素材，C 替换为桌面产出。", "steps": [[false, "上传前复核作品及配乐许可、水印检查范围、分配编号和素材版本。"], [false, "成片及最终封面由工作站直传私有 R2，标题、简介经 API 存入 PostgreSQL。隔离联调用模拟桶。"], [false, "四项同版核对后签发唯一回执。模拟缺项、回执丢失及补集抢先，重试只补缺。"], [false, "核对来源、引用和文件身份后只清理本任务独占下载及生成文件，保留共享、替换和导入原件。"]]},
+{"id": "04-02", "name": "片库筛选与频道占用", "status": "未实施", "now": "已定筛选和占用规则", "next": "权限过滤，并发选剧校验、占用与释放", "source": "阶段四原稿", "url": "../01-六阶段方案/依据/VideoHub-Phase4.md", "path": "04-云端入库与共享片库/02-片库筛选与频道占用清单.md", "batch": "B、D", "need": "有唯一入库回执和可核验的频道权限。", "steps": [[false, "按七项属性自动归类，组合筛选覆盖时长边界和未知类型，不移动或重传文件。"], [false, "按矩阵与稳定剧 ID 核对占用。入库不占频道、不扣发布次数。"], [false, "模拟两个频道同时选剧和许可撤回。只有一个有效预留，撤权后阻止新操作并核对已生效定时。"]]},
+{"id": "04-03", "name": "公开核验与云端清理", "status": "未实施", "now": "已定清理证据要求", "next": "首次全部核验通过满 60 分钟再复核，按对象版本清理", "source": "清理规则", "url": "../05-技术架构/入库排期与发布恢复.md", "path": "04-云端入库与共享片库/03-公开核验与云端清理清单.md", "batch": "B、D", "need": "阶段六提供同一发布单的核验结果。", "steps": [[false, "首次全部核验成功才开始计时。构造到期前一秒、满 60 分钟、重复通知和对象换版。"], [false, "到期重新核验后只清除对应版本的 R2 成片，保留最终封面、文案、发布和防重记录。"], [false, "清理失败只恢复清理，结果不明先查原对象。不得删除 YouTube 视频。"]]},
+{"id": "05-01", "name": "成员权限与频道授权", "status": "已有基础", "now": "已测运营员登录、频道交接和授权状态隔离", "next": "接入 Google OAuth，验证实际频道权限、撤销与重授", "source": "S3", "url": "../08-测试与验收/VER-20261226-server-access.md", "path": "05-频道矩阵与运营管理/01-成员权限与频道授权清单.md", "batch": "A、B、D", "need": "复用已有成员与频道骨架，先用模拟授权。", "steps": [[false, "A 验证运营账号与采集设备权限隔离。B 提供单频道权限和中文候选查询。"], [false, "D 补齐建号、首次改密、自主授权、重复绑定和交接。核对旧页面、迟到回调和队列执行时的当前权限。"], [false, "验证跨矩阵访问和越权改期被拒。保留频道历史，交接后单独核验 Google 授权。"]]},
+{"id": "05-02", "name": "频道分组与配置继承", "status": "未实施", "now": "已定分组和生效范围", "next": "实现继承、覆盖、配置快照及权限校验", "source": "阶段五原稿", "url": "../01-六阶段方案/依据/VideoHub-Phase5.md", "path": "05-频道矩阵与运营管理/02-频道分组与配置继承清单.md", "batch": "D", "need": "频道归属和管理权限可查询。", "steps": [[false, "区分组默认值、批量写入与频道独立配置，逐个复核选中范围。"], [false, "验证新频道继承、恢复默认、移出、删组和并发转组，保留应生效的设置。"], [false, "变更配置不重算已有排期，验证均匀与独立固定时刻。"]]},
+{"id": "05-03", "name": "排期事务与定时撤销", "status": "未实施", "now": "排期、许可和平台状态已有规则", "next": "排他占用、改期、撤销、迟到回执与紧急暂停", "source": "排期方案", "url": "../05-技术架构/入库排期与发布恢复.md", "path": "05-频道矩阵与运营管理/03-排期事务与定时撤销清单.md", "batch": "B、D", "need": "已核验素材、许可、频道与时段可用。", "steps": [[false, "B 先人工排一单，同一事务确认剧、许可、时段和频道当地日期额度。默认提前 180 分钟入队。"], [false, "核对私密上传和处理结果，设置定时后回读。确认未上传且任务已停才可取消释放，结果不明保留绑定。"], [false, "D 验证原单顺延、普通暂停、紧急逐条撤销和授权失效。撤销未确认时明确提示仍可能公开。"], [false, "核验离线期间的实际公开。恢复及改期复用已有视频 ID，不提交过去时刻。"]]},
+{"id": "05-04", "name": "运营日历与自动轮排", "status": "已有基础", "now": "复用 Postiz 日、周、月、列表，只读且按权限筛选", "next": "接入 Matrix 发布单、改期与补选，保留上游写入隔离", "source": "只读验证", "url": "../08-测试与验收/VER-20261226-server-access.md", "path": "05-频道矩阵与运营管理/04-运营日历与自动轮排清单.md", "batch": "D", "need": "复用排期事务和逐频道权限校验。", "steps": [[false, "核对四种日历视图、跨时区、草稿、空位、改期、冲突和已发布记录。"], [false, "先处理原单，再严格匹配、频道轮转、按入库时间选取。候选不足不放宽条件。"], [false, "验证三频道分十部得到 4、3、3，重启后继续轮转，批量和智能体入口遵守同一事务。"]]},
+{"id": "06-01", "name": "分段上传与原单恢复", "status": "未实施", "now": "已定会话复用原则", "next": "按平台确认偏移续传，末段不明先查原会话，已有视频 ID 禁止重传", "source": "阶段六原稿", "url": "../01-六阶段方案/依据/VideoHub-Phase6.md", "path": "06-自动发布与异常恢复/01-分段上传与原单恢复清单.md", "batch": "B、D", "need": "已有授权范围内的发布单与同版素材。先接模拟平台。", "steps": [[false, "试点前补验自动上传同意的具体片单、自动补选范围、修改与撤回记录。联动 T37、T64、T68–T70 模拟定时后撤权且平台暂时失联。恢复后按原视频 ID 回读，不以已发撤销请求判定拦截成功。"], [false, "记录执行前意图、会话引用、已确认进度和视频 ID。业务服务器不转发视频正文。"], [false, "模拟断线、末段丢回执和服务重启。查询原会话后从平台确认位置续传，默认首次之外最多三次。"], [false, "已有视频 ID 只补缺失步骤。Pi 通过受控工具核对原单，相似或空结果转人工，迟到回执仍归原单。"]]},
+{"id": "06-02", "name": "封面处理与发布核验", "status": "未实施", "now": "已定公开判据", "next": "核对封面、平台处理、定时与实际公开，按原单结算一次", "source": "发布方案", "url": "../05-技术架构/入库排期与发布恢复.md", "path": "06-自动发布与异常恢复/02-封面处理与发布核验清单.md", "batch": "B、D", "need": "按原单核验视频 ID、频道及平台处理状态。", "steps": [[false, "区分处理成功、失败与未知。按原视频设置同一已审核封面，失败按规则重试或核对自动封面。"], [false, "定时回读和实际公开分别存证。核验频道、视频 ID、处理、封面和公开后只结算一次。"], [false, "处理确认失败保留原剧与诊断，按时段及名额只补选一次。通知不能触发提前清理。"]]},
+{"id": "06-03", "name": "并发调度与站内通知", "status": "已有基础", "now": "有通知筛选和工作流探针", "next": "隔离上传与撤销容量，按频道核权、去重告警和恢复", "source": "通知基础", "url": "../08-测试与验收/VER-20261226-server-access.md", "path": "06-自动发布与异常恢复/03-并发调度与站内通知清单.md", "batch": "D", "need": "可从原单读取设置、归属与异常状态。", "steps": [[false, "核对六项调度设置、单据重试上限、多执行端共用并发名额和动态调整。"], [false, "限额降低不打断在途任务，暂停阻止新传、续传与新设定时，已发请求继续核对。"], [false, "按当前负责人过滤后再计数与分页，个人未读与待处理分离。交接后旧页面不可读。"], [false, "通知失败只补站内提醒，重复投递不重做发布、不改变清理时间，不外发。"]]}
+],
+"modules": [
+{"id": "M01", "name": "身份与成员权限", "role": "管矩阵、成员、会话与操作权限，设备另验", "now": "members、session、recovery 已接入，跨域写入待核对", "lists": ["00-01", "01-01", "05-01"]},
+{"id": "M02", "name": "工作站与分配", "role": "写设备登记、会话、禁用、心跳与分配版本", "now": "devices 已隔离验证，正式身份证明缺失", "lists": ["01-01", "01-04", "01-05"]},
+{"id": "M03", "name": "博主与采集", "role": "管矩阵去重、归属、手动转派、目录进度与共享结果", "now": "collection 已接主页与目录，发现由桌面发起", "lists": ["01-01", "01-02", "01-03", "01-04", "01-05"]},
+{"id": "M04", "name": "业务原单与费用", "role": "受理前核权、预留预算，按执行留证、核账与解冻", "now": "TikHub 模拟费用已测，模型原单与真实账单待接", "lists": ["01-02", "01-03", "01-05", "03-01", "03-02"]},
+{"id": "M05", "name": "剧目与版本", "role": "记录剧、分集版本和质检依据，接收桌面产出", "now": "规则已定，共享版本模型未实施", "lists": ["02-01", "02-02", "03-01", "04-01"]},
+{"id": "M06", "name": "创作与审核策略", "role": "管模板、次数与审核规则快照，生成由桌面执行", "now": "PowerTokens 协议已定，运行链路未实施", "lists": ["03-01", "03-02"]},
+{"id": "M07", "name": "交付与共享片库", "role": "写同版清单、入库回执、可用性和清理凭据", "now": "有同版入库草案，正式持久化未实施", "lists": ["04-01", "04-02", "04-03", "06-02"]},
+{"id": "M08", "name": "素材许可", "role": "管使用及发布授权、范围、占用和释放依据", "now": "有业务规则，跨阶段许可校验未贯通", "lists": ["00-03", "01-04", "02-01", "03-01", "04-01", "04-02", "04-03", "05-03", "06-01", "06-02"]},
+{"id": "M09", "name": "频道与配置", "role": "管频道归属、授权状态、分组、候选与继承", "now": "channels 可交接，真实 OAuth 和继承待接", "lists": ["03-01", "04-02", "05-01", "05-02", "05-04"]},
+{"id": "M10", "name": "排期与轮排", "role": "写频道时段、选剧和排期版本，调用许可与片库用例", "now": "calendar 只读，排期事务未实施", "lists": ["04-02", "05-03", "05-04", "06-03"]},
+{"id": "M11", "name": "发布与恢复", "role": "管发布原单、外部会话、视频 ID、撤销及公开证据", "now": "未实施，原 Postiz 发帖流程未挂载", "lists": ["04-03", "05-03", "05-04", "06-01", "06-02", "06-03"]},
+{"id": "M12", "name": "通知与审计", "role": "管事件、告警聚合、可见范围和审计轨迹", "now": "notifications 有筛选，跨端事件与恢复追踪待补", "lists": ["00-03", "01-05", "05-01", "06-03"]},
+{"id": "D01", "name": "工作站运行与界面", "role": "Tauri、React、TypeScript 通过受控命令连接独立 Rust 后台", "now": "原生窗口与热加载已验证，正式采集 IPC 待接", "lists": ["00-01", "01-01", "01-05"]},
+{"id": "D02", "name": "发现与博主管理", "role": "发现博主、我的博主、全部博主，申请归属并显示重复提示", "now": "主页已演示，搜索推荐等仍为模拟范围", "lists": ["01-03", "01-04"]},
+{"id": "D03", "name": "采集与目录", "role": "获准后用共享专用 Key 直连 TikHub，落本地作品与游标", "now": "首屏用归档样本，后页及初筛使用隔离数据", "lists": ["01-02", "01-03", "01-05"]},
+{"id": "D04", "name": "本地文件与存储", "role": "管文件归属、摘要、空间、迁移与清理凭据", "now": "SQLite 采集存储可用，媒体文件管理未贯通", "lists": ["01-04", "02-02", "04-01"]},
+{"id": "D05", "name": "分集下载", "role": "取址、续传、校验与复用，失败只影响相应分集", "now": "未实施", "lists": ["01-02", "01-04"]},
+{"id": "D06", "name": "自动分剧", "role": "记录分组、集序、缺集、补集和完结依据", "now": "有固定清单讨论稿，未实施", "lists": ["01-04", "02-01"]},
+{"id": "D07", "name": "视频生产", "role": "FFprobe 探测，FFmpeg 优先复制兼容轨道", "now": "仅有试验，生产任务未实施", "lists": ["02-02"]},
+{"id": "D08", "name": "独立质检", "role": "比对分集、成片、音画和时长，留存报告", "now": "未实施", "lists": ["02-02", "03-01", "04-01"]},
+{"id": "D09", "name": "AI 创作", "role": "直连 PowerTokens，保存剧情依据、素材与按项审核记录", "now": "24 小时工作站令牌自动续期、逐笔核验待接", "lists": ["03-01", "03-02"]},
+{"id": "D10", "name": "云端交付", "role": "直传视频与封面到私有 R2，经 API 提交文案，先查回执再清理", "now": "未实施", "lists": ["00-02", "04-01"]},
+{"id": "D11", "name": "本地恢复", "role": "SQLite 保留进度、待补回执和证据，重连先核归属", "now": "采集重启续办已测，媒体及交付待接", "lists": ["01-01", "01-02", "01-03", "01-04", "01-05", "02-02", "03-02", "04-01"]},
+{"id": "W01", "name": "采集管理台", "role": "Next.js 展示工作站、博主、目录、原单、费用与事件，写入走 API", "now": "双站调试页可操作，代理和模拟身份仅限开发", "lists": ["01-01", "01-02", "01-03", "01-05"]},
+{"id": "W02", "name": "运营管理台", "role": "成员权限、频道、创作配置、共享片库、日历与通知", "now": "登录与只读日历可用，片库、配置与发布操作待接", "lists": ["03-01", "04-02", "05-01", "05-02", "05-03", "05-04", "06-03"]},
+{"id": "X01", "name": "业务数据库与限流", "role": "PostgreSQL 保存业务事实，Redis 管短期状态与限流，Prisma 执行事务", "now": "隔离库已测，锁等待和共享出口容量待测", "lists": ["00-01", "01-01", "01-02", "01-05", "04-01", "05-03", "06-03"]},
+{"id": "X02", "name": "工作流与执行器", "role": "Temporal 管编排历史，活动调用业务用例，关键状态由业务库裁定", "now": "仅 readiness，就绪探针不能证明持久化恢复", "lists": ["00-02", "04-01", "04-03", "05-03", "06-01", "06-02", "06-03"]},
+{"id": "X03", "name": "对象存储与核验", "role": "私有 R2 保存最终对象，独立执行器核对对象版本与整文件", "now": "模拟研究，独立核验和生产授权待验", "lists": ["00-02", "04-01", "04-03", "06-01"]},
+{"id": "X04", "name": "云端传输与平台", "role": "Cloudflare Workers 按授权范围传输，YouTube 返回会话、视频与状态", "now": "真实长片待验，业务服务器不转发媒体", "lists": ["00-02", "05-03", "06-01", "06-02"]},
+{"id": "X05", "name": "Pi 与模型接入", "role": "Pi 独立运行，通过受控工具决策，推理只经 PowerTokens", "now": "方案阶段，工作站和智能体均不能跳过原单", "lists": ["01-02", "01-03", "02-01", "03-01", "03-02", "05-04", "06-01", "06-03"]},
+{"id": "X06", "name": "部署与运维", "role": "Linux、Docker Compose、Nginx、监控告警、日志与异机备份", "now": "首版建议拓扑，尚无生产容量与恢复证据", "lists": ["00-01", "00-02", "00-03", "06-03"]}
+],
+"batches": [
+{"id": "1", "name": "现有架构强化", "status": "待复核", "need": "复用现有采集和双站隔离环境", "goal": "通过完整应用身份、同步、限流、并发与恢复验证"},
+{"id": "2", "name": "云端与桌面业务", "status": "未启动", "need": "第一批关键边界明确，先用固定输入并行", "goal": "一部剧从分集到同版入库，重启可恢复、回执唯一"},
+{"id": "3", "name": "频道运营与发布", "status": "未启动", "need": "片库、许可与原单可查，可先用预制素材", "goal": "按同一发布单完成排期、上传、撤销、公开核验与清理演练"},
+{"id": "4", "name": "生产与容量验证", "status": "未启动", "need": "前三批隔离验证通过，试点操作另获授权", "goal": "取得实测容量、故障恢复与分步试点证据后再决定扩容"}
+],
+"work": [
+{"id": "1.01", "name": "Postiz 复用与隔离", "status": "待复核", "now": "已沿用组织、身份、只读日历和通知", "goal": "核对实际路由、权限和工作流，回归拒绝上游发帖写入与无关营销入口", "modules": ["M01", "M09", "M10", "M12", "W02"], "lists": ["05-01", "05-04", "06-03"]},
+{"id": "1.02", "name": "数据写入权与事务", "status": "待复核", "now": "共用业务库，跨域写入仍须逐表检查", "goal": "列明写入模块、公开用例和短事务，验证越权拒绝与失败回滚", "modules": ["M01", "M02", "M03", "M04", "M09", "X01"], "lists": ["01-01", "01-02", "01-03", "05-01"]},
+{"id": "1.03", "name": "正式通信与身份", "status": "待复核", "now": "开发夹具注入测试身份，生产适配默认拒绝", "goal": "两端正式通道核验证明，不得用管理登录替代，禁用后重登仍拒绝", "modules": ["M01", "M02", "D01", "D11", "W01"], "lists": ["01-01", "01-05", "05-01"]},
+{"id": "1.04", "name": "心跳与增量同步", "status": "待复核", "now": "调试路径有按任务逐个查询的开销", "goal": "批量取变更、空闲退避、重连错峰，转派只停受影响任务", "modules": ["M02", "M03", "D03", "D11"], "lists": ["01-01", "01-03", "01-05"]},
+{"id": "1.05", "name": "API 限流与共享出口", "status": "待复核", "now": "根应用限流未被采集夹具覆盖", "goal": "同出口多机测误限流，区分可信身份、匿名请求和供应商额度", "modules": ["M02", "M04", "X01"], "lists": ["01-01", "01-02", "01-05"]},
+{"id": "1.06", "name": "数据库锁与预算查询", "status": "待复核", "now": "组织与共享账号存在并发竞争风险", "goal": "实测锁等待和查询计划，缩小事务范围，并发下不超预算、不重复记账", "modules": ["M03", "M04", "X01"], "lists": ["01-02", "01-03", "01-05"]},
+{"id": "1.07", "name": "性能指标与日志", "status": "待复核", "now": "有局部事件与验证日志，缺同负载基线", "goal": "采样请求量、P95、连接池、锁等待、积压和恢复时长，关联原单并脱敏", "modules": ["M12", "X01", "X06"], "lists": ["00-01", "01-05", "06-03"]},
+{"id": "1.08", "name": "完整应用隔离联调", "status": "待复核", "now": "A4 使用 MatrixApiModule 与模拟供应商", "goal": "加载 AppModule 与真实中间件，复验同出口、转派、禁用、断线、异常费用与双端 UI", "modules": ["M01", "M02", "M04", "W01", "D01", "D11", "X01"], "lists": ["00-01", "01-01", "01-02", "01-03", "01-05", "05-01"]},
+{"id": "2.01", "name": "采集与本地生产", "status": "未启动", "now": "有目录样本和拼接试验", "goal": "补全发现、取址、下载、分剧、补集、合成与质检，生产拥塞不阻塞采集", "modules": ["M03", "M05", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D11"], "lists": ["01-03", "01-04", "02-01", "02-02"]},
+{"id": "2.02", "name": "同版入库与共享片库", "status": "未启动", "now": "入库任务书是草案", "goal": "从预制四项开始，校验版本、许可和占用，并发提交只签一份回执", "modules": ["M05", "M07", "M08", "W02"], "lists": ["04-01", "04-02"]},
+{"id": "2.03", "name": "原单与工作流可靠投递", "status": "未启动", "now": "上游发帖异步路径不作为 Matrix 发布入口", "goal": "同事务保存业务与待投递记录，稳定 ID 唤醒 Temporal，停机补投，外部结果不明先核对", "modules": ["M04", "M07", "M11", "X01", "X02"], "lists": ["00-02", "01-02", "04-01", "06-01"]},
+{"id": "2.04", "name": "模型授权与创作", "status": "未启动", "now": "已有逐笔业务核验方案", "goal": "初筛、候选频道、预算、PowerTokens、审核与局部重做联调，Pi 只走受控工具", "modules": ["M04", "M06", "M09", "D09", "W02", "X05"], "lists": ["01-02", "03-01", "03-02"]},
+{"id": "2.05", "name": "R2 直传与完整性", "status": "未启动", "now": "存储传输仅有模拟研究", "goal": "分片断点、对象替换、独立完整性核验与本地清理联调", "modules": ["M07", "D04", "D10", "X03"], "lists": ["00-02", "04-01"]},
+{"id": "3.01", "name": "频道授权、排期与日历", "status": "未启动", "now": "日历只读", "goal": "用 Matrix 发布单驱动日历，验证分组继承、并发抢占、轮排和改期，智能体同样核权", "modules": ["M08", "M09", "M10", "M11", "W02", "X05"], "lists": ["04-02", "05-01", "05-02", "05-03", "05-04"]},
+{"id": "3.02", "name": "上传、定时与紧急撤销", "status": "未启动", "now": "尚无正式平台链路", "goal": "上传与紧急操作分开限并发，续传前核许可，末段丢失查原会话，Pi 按原单核对，撤销未确认保留风险提示", "modules": ["M08", "M10", "M11", "X02", "X04", "X05"], "lists": ["05-03", "06-01", "06-02", "06-03"]},
+{"id": "3.03", "name": "公开核验、通知与清理", "status": "未启动", "now": "有通知筛选基础", "goal": "核实实际公开、一次结算、延迟复核与安全清理，异常按范围告警", "modules": ["M07", "M08", "M11", "M12", "W02", "X02", "X03"], "lists": ["04-03", "06-02", "06-03"]},
+{"id": "4.01", "name": "部署、容量与灾备", "status": "未启动", "now": "拟以 Compose 起步", "goal": "同负载对比吞吐、延迟、故障影响及备份恢复，按瓶颈扩容执行器", "modules": ["X01", "X02", "X06"], "lists": ["00-01", "00-02", "00-03"]},
+{"id": "4.02", "name": "授权试点与真实长片", "status": "未启动", "now": "无正式试点结论", "goal": "按素材许可、费用和平台授权，分开验证私密短片、长片续传与实际公开", "modules": ["D10", "M08", "M11", "X03", "X04", "X06"], "lists": ["00-03", "04-01", "06-01", "06-02"]}
+],
+"goals": [
+{"id": "01", "name": "复用 Postiz 并隔离无关业务", "check": "成员、频道与日历复用有效，未开放的发帖写入始终不可达", "work": ["1.01", "1.08", "3.01"]},
+{"id": "02", "name": "明确模块写入权与事务边界", "check": "同一份业务数据由负责模块写入，跨模块操作可核权、可回滚", "work": ["1.02", "1.06", "2.02", "3.01"]},
+{"id": "03", "name": "解决工作站正式接入与性能问题", "check": "多机共用出口时能识别设备、减少无效同步、控制锁等待与误限流", "work": ["1.03", "1.04", "1.05", "1.06", "1.07", "1.08", "4.01"]},
+{"id": "04", "name": "恢复原单、工作流与外部操作", "check": "重启可补投、断传可续、结果不明先核对，不重复扣费或上传", "work": ["1.08", "2.03", "2.04", "2.05", "3.02", "3.03", "4.02"]},
+{"id": "05", "name": "采集、视频生产与云端发布分别运行", "check": "生产积压不阻塞采集，上传高峰仍能处理紧急撤销", "work": ["1.07", "2.01", "2.05", "3.02", "4.01", "4.02"]}
+],
+"history": [
+{"id": "工程与架构", "now": "桌面骨架、Postiz S1–S3、双端规范五批和本地检查已落地", "gap": "正式数据迁移 0.2B 暂缓", "source": "工程复核", "url": "../08-测试与验收/VER-20261226-readiness.md"},
+{"id": "工作站与采集", "now": "会话 4 负责 Server、会话 5 负责 Desktop，原单、预算、转派、恢复已集成", "gap": "两站使用隔离数据和模拟 TikHub", "source": "A4 证据", "url": "../08-测试与验收/VER-20261226-collection-a4.md"},
+{"id": "双端调试", "now": "Tauri 原生热加载、Next.js 管理台、分组导航可操作", "gap": "调试代理与测试身份不用于正式运行", "source": "操作步骤", "url": "../09-部署与运维/本地联调.md"},
+{"id": "PM-20261227-008", "now": "七项整改、8 组目录联调、37 个 A4 场景与 Windows Tauri 实机复验通过", "gap": "主页导入方式二，未验证实际计费与正式安装升级", "source": "验收记录", "url": "../08-测试与验收/VER-20261227-creator-catalog.md"}
+],
+"cases": [
+{"id": "T01", "status": "待执行", "name": "同机并发登记与设备隔离", "priority": "高", "stages": ["01"], "area": "1 · 工作站身份", "ref": "Spacedrive", "action": "A 启动时并发自动登记两次，B、C 同时登记。改名、离线、禁用 A 后重连，再解除禁用并重新登记。另一矩阵使用相同设备引用。", "expected": "A 唯一 ID 不随改名改变，只有一个当前会话。在线状态独立，B、C 可正常登记。禁用期间拒绝新会话，解禁须重新核验，旧会话和已释放任务失效。矩阵隔离。", "list": "01-01"},
+{"id": "T02", "status": "待执行", "name": "四种方式同时发现", "priority": "高", "stages": ["01"], "area": "1 · 博主归属", "ref": "Trigger.dev", "action": "A、B 在发现博主经指定、关键词、相似、热榜命中同一博主。先浏览，再同时手动添加或自动选中。比较两机的我的博主和全部博主，核对模拟调用方。", "expected": "客户端直连，服务端不搜索。浏览不占用。全部博主可见矩阵归属、AI 评级、采集进度与历史成果。仅首个成功登记者列入我的博主并初筛采集。一轮一归属四来源，同页与同样本初筛各最多一笔。", "list": "01-03"},
+{"id": "T03", "status": "待执行", "name": "同名异人和标识缺失", "priority": "高", "stages": ["01"], "area": "1 · 博主归属", "ref": "仅业务规则", "action": "两人昵称相同。给一条 UID，一条 sec_uid，一条前导零抖音号", "expected": "各自有可靠映射才合并。缺标识保留候选。前导零不丢，跨矩阵互不影响", "list": "01-03"},
+{"id": "T04", "status": "待执行", "name": "长整数丢失精度", "priority": "高", "stages": ["01"], "area": "1 · 博主归属", "ref": "仅业务规则", "action": "通过接口、数据库、桌面通信和表格往返作品对照页的 26 个 ID", "expected": "逐字符一致。避免在解析时先转为普通数字，记录 ID 碰撞或未知格式", "list": "01-02"},
+{"id": "T05", "status": "待执行", "name": "换机后旧任务复活", "priority": "高", "stages": ["01"], "area": "1 · 工作站身份", "ref": "Spacedrive\nTrigger.dev", "action": "A 已有获授权素材，短时断网期间继续分剧、合成和质检。管理员转移给 B 或解绑 A。A 重连上报旧任务。另测未转移时重连。", "expected": "断线不自动转派，本地步骤不逐次联网。付费、上传、入库及清理暂停。重连先同步，旧分配不能继续领取、付费、上传、入库、清理或发布。迟到回执只附原单，其他获权任务继续。解绑使旧会话失效。", "list": "01-01"},
+{"id": "T06", "status": "待执行", "name": "平台剧误筛", "priority": "高", "stages": ["01"], "area": "1 · 内容初筛", "ref": "仅业务规则", "action": "混入只有 series_paid_info 字段名的样本、已核实普通作品、有效平台剧及冲突样本", "expected": "只按明确证据排平台剧。冲突单条待核实。普通作品按规则继续，不淘汰整个作者", "list": "01-03"},
+{"id": "T07", "status": "待执行", "name": "低流量误淘汰", "priority": "中", "stages": ["01"], "area": "1 · 内容初筛", "ref": "仅业务规则", "action": "低粉无合集、久未更新、近期花絮但旧作连续，另加同名不同作者", "expected": "允许补样，不能因单项低流量淘汰。跨博主不做剧情去重。保留评分依据", "list": "01-03"},
+{"id": "T08", "status": "待执行", "name": "目录分页死循环", "priority": "高", "stages": ["01"], "area": "1 · 接口计费", "ref": "Trigger.dev", "action": "模拟置顶旧作、重复条目、空页仍有下一页、A→A 及 A→B→A", "expected": "单个旧 ID 不终止正常分页。异常分页有界停止并记录未读完，不推进成功时间", "list": "01-03"},
+{"id": "T09", "status": "待执行", "name": "续读和付费混淆", "priority": "高", "stages": ["01"], "area": "1 · 接口计费", "ref": "Trigger.dev", "action": "V5 续页中断，App 第 30 页超时。分测缓存找回、丢上报、单笔和账号日限额、并发补发与迟到双回执。重启后刷新，重放回执并导入有差异的账号汇总。", "expected": "先登记预留，工作站直连。V5 沿用原字段。已存只补报。只读超时核对后等 5 分钟再查，同单最多补 1 次，额外每单 $0.01、账号每天 $1。保留原预留，不换接口或轮次绕过。每次成功独立估算一次，页只推进一次。账差不重采，汇总不作单笔实扣。", "list": "01-02"},
+{"id": "T10", "status": "待执行", "name": "账号或接口异常", "priority": "高", "stages": ["01"], "area": "1 · 接口计费", "ref": "Trigger.dev", "action": "两台工作站共用一把模拟 Key。模拟 402 后同 Key 充值、429、401、接口级 403、404、超时未知与首屏确定未执行。禁用单机，再模拟共享 Key 失效和更新。", "expected": "共享预算与限流，重启保留等待。禁用只停该机，接口受限不阻塞其他接口，共享 Key 失效暂停两台新请求。心跳同步后查原单，新请求重新核权，旧单不盲发。仅满足首屏回退条件才切 Web，不混游标，不经服务端代理。", "list": "01-03"},
+{"id": "T11", "status": "待执行", "name": "发现任务失控", "priority": "中", "stages": ["01"], "area": "1 · 内容初筛", "ref": "Trigger.dev", "action": "多台工作站同批定时发现与人工任务重叠，执行一半重启。再让所有工作站离线后恢复。", "expected": "同批同查询只放行一台直连，离线不由服务端代跑。按原范围恢复，重试计入预算，榜单和相似推荐不循环扩张，手动切页不重复扣费。", "list": "01-03"},
+{"id": "T12", "status": "待执行", "name": "排除名单和标记", "priority": "中", "stages": ["01"], "area": "1 · 内容初筛", "ref": "仅业务规则", "action": "矩阵黑名单账号从搜索、导入、相似、热门同时命中。后来管理员解除", "expected": "跨方式遵守矩阵黑名单，热榜另按已知大厂排除。解除后按当前策略执行，不重放旧请求", "list": "01-03"},
+{"id": "T13", "status": "待执行", "name": "半自动被绕过", "priority": "高", "stages": ["01"], "area": "1 · 接单与退回", "ref": "Spacedrive\nTrigger.dev", "action": "手动加博主后只勾一组。之后切换自动模式、重启，出现未选剧和新作", "expected": "仅原先确认范围可继续。仅更新目录不下载，未选内容不记失败，暂停不被复活", "list": "01-04"},
+{"id": "T14", "status": "待执行", "name": "占住唯一博主名额", "priority": "高", "stages": ["01", "02"], "area": "1 · 接单与退回", "ref": "Spacedrive\nTrigger.dev", "action": "A 所有剧分别等 15 天、等频道、等选择或等回执，B 可立即处理", "expected": "保留 A 归属并释放名额给 B。条件解除后重新排队，同一时刻最多一个执行博主", "list": "01-04"},
+{"id": "T15", "status": "待执行", "name": "退回后派单循环", "priority": "中", "stages": ["01"], "area": "1 · 接单与退回", "ref": "Spacedrive\nTrigger.dev", "action": "A、B 都退回同一轮，无其他站点。另测 A 标记不合适", "expected": "退回后不派回本轮已退回的机器。待审核博主不再增量采集，其他作者继续", "list": "01-04"},
+{"id": "T16", "status": "待执行", "name": "跨批和限额", "priority": "中", "stages": ["01", "02"], "area": "1 · 分集传输", "ref": "Spacedrive\nTrigger.dev", "action": "同一剧 65 条按 30、30、5 分批，运行时下载并发由 2 降至 1", "expected": "仅一部剧，现有下载不中断，降到上限以下再补。新批不重复采集已校验分集", "list": "01-04"},
+{"id": "T17", "status": "待执行", "name": "断线和单集错误混淆", "priority": "高", "stages": ["01", "02"], "area": "1 · 分集传输", "ref": "Spacedrive\nTrigger.dev", "action": "先整机断网，再让第 25 集发生可恢复传输错误，首次加三次均失败", "expected": "断网不计次数。该集共四次尝试后整剧待复核，第 26 集及其他剧继续，重启不重置", "list": "01-04"},
+{"id": "T18", "status": "待执行", "name": "地址过期或权限撤销", "priority": "高", "stages": ["01"], "area": "1 · 分集传输", "ref": "Spacedrive\nTrigger.dev", "action": "第 15 天开始下载，模拟已确认过期的链接、明确拒绝及另一笔未知费用", "expected": "到期判定零请求。仅确证过期且具备授权与预算时，同一分集下载任务最多自动补取一次，可能计费。拒绝或费用不明不重发，传输次数不变。", "list": "01-04"},
+{"id": "T19", "status": "待执行", "name": "断点文件错接", "priority": "高", "stages": ["01"], "area": "1 · 分集传输", "ref": "Spacedrive\nCap", "action": "中断续传分别返回正确范围、整文件 200、版本改变和区间不符", "expected": "只在版本及范围匹配时续传，不追加整文件。已完成分集校验后复用", "list": "01-04"},
+{"id": "T20", "status": "待执行", "name": "磁盘争用和迁移", "priority": "高", "stages": ["01", "02"], "area": "1 · 分集传输", "ref": "Spacedrive\nCap", "action": "剩余 25 GB，保留 10 GB，补集合成需 8 GB。跨盘复制中断，再让目标盘离线", "expected": "新写入最多占 7 GB。迁移先验再切换。盘离线不补下载、不删原件，人工暂停仍保留", "list": "01-04"},
+{"id": "T21", "status": "待执行", "name": "弱线索导致错拼", "priority": "高", "stages": ["02"], "area": "2 · 分组依据", "ref": "仅业务规则", "action": "同博主两部交替更新，未分组第 3 集匹配两部，另有“2集”在合集排第 7", "expected": "未知项只保留候选，不填入两个正式清单，不以合集序号替代剧集编号", "list": "02-01"},
+{"id": "T22", "status": "待执行", "name": "剧名漏命中", "priority": "高", "stages": ["02"], "area": "2 · 分组依据", "ref": "仅业务规则", "action": "用 App 第 1～15 集候选，原样核对 1、9、14 集未命中剧名，另给文件名加本地倒序前缀。", "expected": "前六集保留已确认归组，06 1集排第 1。第 9、14 集仍待核对，不凭同名判全剧或仅按前缀排集。", "list": "02-01"},
+{"id": "T23", "status": "待执行", "name": "到期前后边界", "priority": "高", "stages": ["02"], "area": "2 · 完结计时", "ref": "Trigger.dev", "action": "模拟距满 15 天差 1 秒、恰满、重启、未知时间、广告、同集重发和同作者另一剧", "expected": "只按同剧最新已知新正片原发布时间判定。未知不猜，满 15 天自动完结，不追加查询", "list": "02-01"},
+{"id": "T24", "status": "待执行", "name": "热榜先发现新集", "priority": "高", "stages": ["01", "02"], "area": "2 · 完结计时", "ref": "Trigger.dev", "action": "甲在第 14 天被热榜发现新集，随后换机。乙已满 15 天，旧版已上传未入账。先登记新集，下载前提交旧单。", "expected": "两剧均按新集原发布时间重算。甲换机后保留新期限。乙登记时即暂停旧交付，旧单不能入库。不改变博主 60 天周期，不额外查主页。", "list": "02-01"},
+{"id": "T25", "status": "待执行", "name": "缺集和结局混淆", "priority": "高", "stages": ["02"], "area": "2 · 缺集处置", "ref": "仅业务规则", "action": "缺一集已放行、关键集缺失、悬念收尾、AI 无法判断四种独立样本", "expected": "轻微缺口保留记录且禁称全集。关键缺口待补。仅结局未知或悬念不建人工完结任务", "list": "02-01"},
+{"id": "T26", "status": "待执行", "name": "同参数音频倒退", "priority": "高", "stages": ["02"], "area": "2 · 合成选择", "ref": "Spacedrive", "action": "目标 Windows 安装包用 06 至 01 试拼。查首尾、5 个接缝、中段和音频包。关闭 Pi 再测，另测全部兼容样片。", "expected": "告警须复查同步。只修音轨时复制视频，重查接缝，最多自动重合成一次。关闭 Pi 可运行。全兼容样片只拼一次，不逐集重封装。", "list": "02-02"},
+{"id": "T27", "status": "待执行", "name": "数量时长都相同的错拼", "priority": "高", "stages": ["02"], "area": "2 · 成片质检", "ref": "Spacedrive", "action": "计划与读取顺序正确，输出交换两集或用等长第 22 集替代第 23 集。测预处理乱序完成、清单项读失败和无参考时间。", "expected": "按原位回填，保留首尾。独立比对读取记录、原片和成片，错序、重复、缺项或无法确认时只暂停该剧，不跳集。", "list": "02-02"},
+{"id": "T28", "status": "待执行", "name": "画幅与音轨变化", "priority": "中", "stages": ["02"], "area": "2 · 合成选择", "ref": "Spacedrive", "action": "测旋转、分辨率并列、真横竖混排、缺音轨、混合采样率及旋转与采样率同时变化。再测两段各 2 秒的不同编码片。", "expected": "显示尺寸按集数投票，并列取高。无侧转、拉伸、变调。缺轨不补静音。混编应顺播约 4 秒，多轨并播或无法安全混拼只暂停该剧。", "list": "02-02"},
+{"id": "T29", "status": "待执行", "name": "重合成死循环", "priority": "高", "stages": ["02"], "area": "2 · 成片质检", "ref": "Spacedrive\nTrigger.dev", "action": "合成后异常，修音轨改变版本，期间断电重启并转派。重做后仍失败。另测合成前已知的采样率差异。", "expected": "预处理不扣重试。原任务最多自动重做一次，改参数、转派不重置。断电不扣次数。再次失败留证，只暂停该剧入库。", "list": "02-02"},
+{"id": "T30", "status": "待执行", "name": "无匹配中文频道", "priority": "高", "stages": ["03"], "area": "3 · 候选频道", "ref": "Postiz", "action": "仅外语频道、仅繁体候选但默认简体、频道中途失效。甜宠用无大字模板，参考频道为繁体时另测简体目标频道。", "expected": "无候选零调用。有候选只交付一套标题、简介、封面，字形按目标频道。失效不再付费，原硬字幕不变。", "list": "03-01"},
+{"id": "T31", "status": "待执行", "name": "AI 结果不明", "priority": "高", "stages": ["03"], "area": "3 · 剧情依据\n3 · 交付边界", "ref": "Trigger.dev", "action": "检查直连与逐笔核验。模拟同令牌多单、同单跨续期并发、续期失败至过期、撤权、核验超时、中转不可用、发送前受阻、回应不明、写盘失败、更新模板后转派。测无字与必填短句模板、审核断线。", "expected": "含 Pi 在内只走 PowerTokens。工作站令牌有效 24 小时，自动续期。各单独立核验，同单至多执行和结算一次。过期、撤权或核验超时不放行。受阻则等，结果不明不重发不切模型。转派沿用原模板和结果。结局未知可继续，无字可缺短句，必填缺项补齐复审后生图。审核断线不重画。", "list": "03-01"},
+{"id": "T32", "status": "待执行", "name": "素材自动审核与重做", "priority": "中", "stages": ["03"], "area": "3 · 生成次数\n3 · 模板与审核", "ref": "Trigger.dev", "action": "标题把牵手写成亲吻，简介通过，封面第二张通过。测木门图加机关、错字、遮挡、转派、重复回执、旧审核迟到。另测 3 张图首张最佳或全有硬伤，均提供剧照。跨天重启后批量重试。", "expected": "标题改两次后依次计 3、1、2 次。每项含首次最多 3 次，通过即停。转派不重置，复审不计次。保留结果与问题。小图看清互动，无需还原演员。只交本版最佳可用 AI 图，与最新文案复审。禁用剧照和旧结论。全有硬伤时保留成片和素材，只停该剧入库。跨天或批量重试均不追加生成。", "list": "03-02"},
+{"id": "T33", "status": "待执行", "name": "水印与许可", "priority": "中", "stages": ["01", "02", "03", "04"], "area": "3 · 许可与版本\n4 · 四项交付", "ref": "Cap", "action": "部分分集抽检发现水印，部分未检，发行资料缺配乐授权。再补齐许可，其他检查均通过，全程不点上传。", "expected": "汇总有水印和检查范围。保留原画面，未检不写无水印。缺配乐许可不得开始 R2 上传。许可补齐后自动入库，无需逐部审批，不触发发布。", "list": "04-01"},
+{"id": "T34", "status": "待执行", "name": "旧回执晚到", "priority": "高", "stages": ["02", "03", "04"], "area": "2 · 补集与改版\n3 · 许可与版本\n4 · 本地清理", "ref": "Spacedrive\nCap\nTrigger.dev", "action": "R2 分片已传，补回旧集但不改变末集时间。分别让补集和入账先提交", "expected": "补集先到则旧回执不晋级。入账先到则新集仅记待核对。都不清理新增文件或自动再发", "list": "04-01"},
+{"id": "T35", "status": "待执行", "name": "部分文件或回执丢失", "priority": "高", "stages": ["01", "03", "04"], "area": "3 · 许可与版本\n4 · 四项交付", "ref": "Spacedrive\nCap\nTrigger.dev\nPostiz", "action": "缺海报、对象摘要不同、上传完丢确认、入账后断电、换海报后旧回执才返回。另测文案缺失、错版、仅改文案及重复确认。", "expected": "成片和最终封面直传私有 R2，标题与简介经服务端存 PostgreSQL。四项按同一清单核对，错版不放行。缺项不入账，只补缺。重查分配编号、成片版本、当前交付清单及授权。旧回执不清新图，清理失败不重传。仅改文案不重传成片。重复确认只返回原回执。", "list": "04-01"},
+{"id": "T36", "status": "待执行", "name": "共享文件与变名", "priority": "高", "stages": ["01", "03", "04"], "area": "3 · 许可与版本\n4 · 本地清理", "ref": "Spacedrive\nCap", "action": "入库回执先缺失再补齐。有未采用的 AI 图和文案草稿、同名替换文件、导入原片、共用文件和新增引用。中断本地清理后恢复。", "expected": "回执匹配后立即清理独占的本地下载及生成文件，含未采用的图与文案。核对身份、来源和引用，保留替换、导入和共享文件。云端成片及最终素材不动，恢复时不重下。", "list": "04-01"},
+{"id": "T37", "status": "待执行", "name": "一剧一频道与许可争用", "priority": "高", "stages": ["01", "03", "04", "05"], "area": "3 · 交付边界\n4 · 频道占用", "ref": "Trigger.dev\nPostiz", "action": "两台工作站分别代表 A、B 频道，许可充足时同时为同一部剧排期。另测两部剧争同一许可的最后一次用量，私密上传后又撤权。", "expected": "每种争用只允许一方成功，重复请求不重复预留。撤权后不得公开或转给其他频道，保留原许可与核对记录。R2 入库不扣发布次数。", "list": "04-02"},
+{"id": "T38", "status": "待执行", "name": "视频已上传但封面失败", "priority": "高", "stages": ["01", "03", "04", "06"], "area": "3 · 交付边界\n4 · 频道占用", "ref": "Postiz", "action": "模拟已有视频 ID、未知上传结果、换机、改标题和重合成后点继续", "expected": "查原上传记录，已有 ID 只补缺失步骤，未知不另开上传。仅用模拟平台先回归", "list": "06-01"},
+{"id": "T39", "status": "待执行", "name": "七项分类与组合筛选", "priority": "中", "stages": ["04"], "area": "4 · 分类筛选", "ref": "Postiz", "action": "同一剧由两种入口发现，含古装和甜宠。组合筛选题材、类型、时长、方向、平台、发布状态和采集来源。测 30、60 分钟边界及未知类型。", "expected": "自动归类，项目间同时满足，同项多选命中其一。同剧仅列一次。30 分钟归中档，60 分钟归长档。未知类型可查，不建文件夹、不重传。", "list": "04-02"},
+{"id": "T40", "status": "待执行", "name": "跨频道选剧与发布状态", "priority": "高", "stages": ["04"], "area": "4 · 分类筛选", "ref": "Postiz", "action": "用不同的剧覆盖未发布、已排期、上传中、待核验和已发布。A 预留后切到 B，清空筛选。A 发布后重做同一剧的封面和视频，再试选剧。", "expected": "全库内同一部剧只显示一个状态，未发布只匹配尚未占用的可用剧。B 不能选 A 已占用或已发布的剧。切换筛选不触发上传、不改变排期和许可次数。", "list": "04-02"},
+{"id": "T41", "status": "待执行", "name": "取消排期与上传恢复", "priority": "高", "stages": ["04", "05"], "area": "4 · 频道占用", "ref": "Trigger.dev\nPostiz", "action": "A 取消后 B 预留，重放 A 的旧任务。另测取消与上传并发、私密已传、结果不明、重启和换机。", "expected": "只在原任务已停且确认未发起上传时取消并释放预留，旧任务失效。已受理或结果不明时仍绑定 A，仅核对或恢复原单，不重复上传。", "list": "05-03"},
+{"id": "T42", "status": "待执行", "name": "从发布核验起算 1 小时", "priority": "高", "stages": ["04", "06"], "area": "4 · 云端保留", "ref": "Cap\nTrigger.dev\nPostiz", "action": "模拟入库、上传、私密排期、处理未完成、封面失败、频道或视频 ID 不符、核验不明。12:00 公开，12:03 才完成核验。重复回执后重启。", "expected": "核验成功前不计时。13:02:59 不删，13:03 到期并自动触发清理。只处理已核验的对应版本视频。回执重放不提前也不延迟。", "list": "04-03"},
+{"id": "T43", "status": "待执行", "name": "成片清理与长期保留", "priority": "高", "stages": ["04", "06"], "area": "4 · 云端保留", "ref": "Cap\nTrigger.dev\nPostiz", "action": "到期时模拟对象被替换、仍有引用、状态异常。另测删除失败、成功但丢回执、重启及重复投递，清理后重新选剧。", "expected": "异常或错版不删，失败只恢复清理，结果不明先查原对象。仅清目标视频。最终 AI 封面、标题、简介、发布与防重记录仍可查。原频道绑定和许可结算不变，不重发、不删 YouTube 视频。", "list": "04-03"},
+{"id": "T44", "status": "待执行", "name": "共享片库时跨运营人员排期防重", "priority": "高", "stages": ["05"], "area": "5 · 账号与授权", "ref": "Postiz", "action": "乙加入甲的矩阵，双方使用不同频道，对同一部许可充足的剧同时手动和自动排期。发布核验并清理成片后再选。", "expected": "乙可见原片库，无需复制素材。仅一方锁定频道、预留许可并创建发布单。另一方无权查看详情时仅见已占用。清理后仍不可再选。", "list": "05-03"},
+{"id": "T45", "status": "待执行", "name": "频道权限与采集工作站分开核验", "priority": "高", "stages": ["05"], "area": "5 · 账号与授权", "ref": "Spacedrive\nPostiz", "action": "乙只获自己频道的运营权限。直接请求甲的排期明细、改期、取消，尝试删除共享成片或读取另一矩阵的片库。再撤销乙频道授权并执行队列任务。", "expected": "乙授权有效时能操作自己频道。越权请求被拒，原发布单和素材不变。授权失效后不启动上传。新增运营人员不获得工作站权限、不接管采集任务。", "list": "05-01"},
+{"id": "T46", "status": "待执行", "name": "运营人员自行登录和授权频道", "priority": "高", "stages": ["05"], "area": "5 · 账号与授权", "ref": "Postiz", "action": "甲登录 Web 管理端，仅登录时尝试发布，再通过模拟 Google 授权选择频道 A，确认频道 ID。管理员收回甲的发布权限后重试。", "expected": "仅登录不可发布。确认后甲的列表显示频道 A，未获授权的乙不可管理。即使 Google 授权仍有效，收回发布权限后也不能再发起上传。", "list": "05-01"},
+{"id": "T47", "status": "待执行", "name": "授权失败、重复绑定与错选频道", "priority": "高", "stages": ["05"], "area": "5 · 账号与授权", "ref": "Postiz", "action": "模拟授权取消、切换登录人、重复回调，甲和乙并发绑定同一频道。原管理人授权失效后先选错频道，再为原频道重新授权。", "expected": "失败不新增可发布频道。同一频道只建一条记录，另一人无法覆盖。失效时暂停新上传。错选不替换原频道，正确重授权后沿用原记录和发布历史。", "list": "05-01"},
+{"id": "T48", "status": "待执行", "name": "运营账号由本矩阵管理员创建", "priority": "高", "stages": ["05"], "area": "5 · 账号与授权", "ref": "Postiz", "action": "检查注册入口。模拟匿名注册、普通运营人员建号、管理员跨矩阵建号，再由管理员为本矩阵创建账号并分配初始密码。", "expected": "无公开注册入口。前三种请求均被拒，只有本矩阵管理员建号成功。新账号不获得工作站权限，不接管采集任务，不获得其他频道权限。", "list": "05-01"},
+{"id": "T49", "status": "待执行", "name": "首次改密前限制业务访问", "priority": "高", "stages": ["05"], "area": "5 · 账号与授权", "ref": "Postiz", "action": "初始密码登录后直接进入片库、请求频道授权和排期接口。尝试沿用初始密码、中断改密、退出重登。成功改密后复测旧密码和旧会话。", "expected": "改密前只能改密或退出，业务页跳转，接口拒绝。失败或中断后仍须改密。成功后旧密码和旧会话失效，新密码登录仅获得已分配的权限。", "list": "05-01"},
+{"id": "T50", "status": "待执行", "name": "更换频道负责人，保留矩阵记录", "priority": "高", "stages": ["05"], "area": "5 · 频道交接", "ref": "Postiz", "action": "甲负责 A、B，A 已有排期、发布历史和运营数据。先尝试跨矩阵转交，再由管理员将 A 转交同矩阵的乙。甲用旧页面改期，最后停用甲。", "expected": "跨矩阵交接被拒。移交后甲不能改 A，移交本身不影响 B。乙按权限接手 A，停用甲也不丢失原排期、运营数据、历史操作人、许可或防重记录。", "list": "05-01"},
+{"id": "T51", "status": "待执行", "name": "交接时独立核验原频道授权", "priority": "高", "stages": ["05"], "area": "5 · 频道交接", "ref": "Postiz", "action": "模拟原授权有效、失效和上传结果不明。乙重授权时先选错再选对，甲的旧回调最后到达。检查原发布单和上传次数。", "expected": "有效时沿用原排期，失效时暂停新上传。错选和旧回调不改绑定。正确授权后保留原频道 ID，结果不明先核对原单，无重复上传或许可预留。", "list": "05-01"},
+{"id": "T52", "status": "待执行", "name": "频道分组与权限隔离", "priority": "高", "stages": ["05"], "area": "5 · 分组继承", "ref": "Postiz", "action": "管理员和运营人员分别建组，加入、移出频道并核对未分组列表。尝试加入其他矩阵或无权管理的频道。移交一个频道后复查原分组，最后删除分组。", "expected": "列表与数量仅含可见频道。越权加组失败，原负责人交接后不能再借分组访问。删组保留频道、授权、排期和历史，原组频道均进入未分组并保留生效配置。", "list": "05-02"},
+{"id": "T53", "status": "待执行", "name": "按组批量设置时复核频道范围", "priority": "高", "stages": ["05"], "area": "5 · 分组继承", "ref": "Postiz", "action": "分别批量设置选剧规则、发布时间和每日发布数量。只改时间前，移出一个频道、交接一个频道并新增一个频道，再从旧页面提交。", "expected": "只对仍在组内、仍有权限且已选中的频道修改指定项。未选字段与已有排期不变，不直接创建发布任务，后续排期仍执行一剧一频道。", "list": "05-02"},
+{"id": "T54", "status": "待执行", "name": "新频道自动继承，独立设置可恢复", "priority": "高", "stages": ["05"], "area": "5 · 分组继承", "ref": "Postiz", "action": "组内默认每天 5 部，甲乙加入。乙单独改为 3 部，分组先改为 3 部再改为 8 部并调整时间。乙恢复继承后再改组内数量。", "expected": "甲始终跟随。乙独立值即使与组内值相同也不丢失，仍为 3 部，时间跟随。恢复时立即采用 8 部并继续同步。各项显示生效值和来源。", "list": "05-02"},
+{"id": "T55", "status": "待执行", "name": "区分分组默认值与选中频道的批量修改", "priority": "高", "stages": ["05"], "area": "5 · 分组继承", "ref": "Postiz", "action": "批量修改选中频道的时间，再加入新频道。修改组内时间前分别模拟成员变化和频道撤权，重新核对并获权后再保存。", "expected": "批改只使指定频道的时间独立，新频道沿用组内时间。范围变化或权限不足时不保存。授权有效后仅继承项更新，不改原排期、许可与防重记录。", "list": "05-02"},
+{"id": "T56", "status": "待执行", "name": "移出频道或删组后保留生效值", "priority": "高", "stages": ["05"], "area": "5 · 分组继承", "ref": "Postiz", "action": "频道跟随甜宠规则和每日 5 部，独立设置 20:00。分别移出、删组，修改仍存在的原组。未分组时只单独调整每日数量，再加入古装组。", "expected": "离组后保留三项生效值，原组修改无影响。再入组时选剧跟随古装组，独立时间和离组后单独设置的数量保留。已有排期不变。", "list": "05-02"},
+{"id": "T57", "status": "待执行", "name": "直接转组与并发转组", "priority": "高", "stages": ["05"], "area": "5 · 分组继承", "ref": "Postiz", "action": "从甜宠组转入古装组，对照先离组再加入。模拟目标组删除、撤权、两个旧页面同时转入不同组和原组批改。", "expected": "同一时间最多一个组。两条路径均继承新组选剧和数量，独立时间不变。失败保留原有配置，旧请求不能覆盖有效转组，原发布单和防重记录不变。", "list": "05-02"},
+{"id": "T58", "status": "待执行", "name": "均匀排期与独立固定时间", "priority": "高", "stages": ["05"], "area": "5 · 空位与排期", "ref": "Postiz", "action": "分组采用默认模式，09:00 至 21:00 每天 5 部。乙频道改用 09:30、13:00、20:00，每天 3 部。修改分组结束时间后再排期。", "expected": "甲原计划依次为 09、12、15、18、21 点。甲新计划跟随分组变化，乙独立时间保持不变。既有排期不重算。", "list": "05-02"},
+{"id": "T59", "status": "待执行", "name": "频道时区与每日名额", "priority": "高", "stages": ["05"], "area": "5 · 空位与排期", "ref": "Postiz", "action": "用纽约和上海两个频道跨夏令时切换日排期，在不同时区的浏览器查看。两频道同一时刻各发一部，另模拟提前私密上传、排期单转为已公开。", "expected": "按各频道当地日期和时刻执行，纽约随夏令时调整时差。两频道互不占位，私密上传不计作公开，同一单不重复扣减名额。", "list": "05-03"},
+{"id": "T60", "status": "待执行", "name": "错过三部，次日优先补排", "priority": "高", "stages": ["05"], "area": "5 · 空位与排期", "ref": "Trigger.dev\nPostiz", "action": "频道 09 至 21 点每 3 小时一部，每天 5 部。16 点恢复授权，确认前三部未发，后两部已有排期。次日空闲，另有 5 部新剧待排。", "expected": "当天 18、21 点的安排不变。错过的三部占次日 09、12、15 点，新剧仅占次日余下两个时段。无立即补发、超额或提前清理。", "list": "05-03"},
+{"id": "T61", "status": "待执行", "name": "恢复前核对平台和原视频", "priority": "高", "stages": ["05"], "area": "5 · 空位与排期", "ref": "Trigger.dev\nPostiz", "action": "模拟已公开、仍有有效定时、私密未定时、上传结果未知、许可失效和主动暂停。恢复后检查原频道、视频 ID、发布请求和许可次数。", "expected": "已公开只核验，有效定时保持不动。可补排的私密视频复用原 ID 和预留，使用未来时间。未知状态先查原单，失效或主动暂停不发。均不重复上传。", "list": "05-03"},
+{"id": "T62", "status": "待执行", "name": "当天有空位与并发恢复", "priority": "高", "stages": ["05"], "area": "5 · 空位与排期", "ref": "Trigger.dev\nPostiz", "action": "当天只余一个未来空位，两个错过的任务同时恢复。重复投递恢复通知并重启调度，次日已有部分排期。", "expected": "当天空位仅占一次，另一单顺延到次日首个可用时段。原定时间可追溯，旧排期未被挤占。每单仅一个有效时段，不换频道、不增加许可预留。", "list": "05-03"},
+{"id": "T63", "status": "待执行", "name": "按公开时刻提前 180 分钟", "priority": "高", "stages": ["05", "06"], "area": "5 · 空位与排期", "ref": "Postiz", "action": "分别在固定和均匀排期下模拟 20:00 与次日 01:00 公开，跨夏令时切换再测。调整提前量并比较新旧单。", "expected": "默认分别于 17:00 与前日 22:00 开始私密上传。切换夏令时仍相隔实际 180 分钟。名额归公开日。提前量调整只影响新排期。", "list": "05-03"},
+{"id": "T64", "status": "待执行", "name": "核验素材后交给 YouTube 定时", "priority": "高", "stages": ["05", "06"], "area": "5 · 空位与排期", "ref": "Postiz", "action": "模拟视频处理中、封面未就绪、文案错误、频道不符、许可失效。再用合格的私密未公开视频设置未来定时，模拟回执丢失。", "expected": "条件不全不提交定时。成功后回读原视频、频道与目标时间。结果未知先核对，已定时不重复设置、不重传，不启动成片清理。", "list": "05-03"},
+{"id": "T65", "status": "待执行", "name": "临近时段补排与超时顺延", "priority": "高", "stages": ["05", "06"], "area": "5 · 空位与排期", "ref": "Postiz", "action": "18:30 补排 20:00 的空位。分别模拟按时就绪、上传结果未知、20:00 仍在处理且无有效定时，随后处理成功。", "expected": "临近补排不提前公开。未知先查原会话。确认错过才按原单顺延，复用私密视频 ID，不提交过去时间，不挤占已有排期。", "list": "05-03"},
+{"id": "T66", "status": "待执行", "name": "平台按时公开，服务恢复后核验", "priority": "高", "stages": ["05", "06"], "area": "5 · 空位与排期", "ref": "Postiz", "action": "原频道定时已确认，20:00 前服务中断。模拟平台到点公开，20:05 恢复并首次核验通过。另测平台仍私密或无法核实。", "expected": "恢复只查原单。成功时最早 21:05 可清理对应成片。仍私密或状态不明时保留成片，不当作已发布，不生成第二次上传。", "list": "05-03"},
+{"id": "T67", "status": "待执行", "name": "普通暂停保留已设定时", "priority": "高", "stages": ["05"], "area": "5 · 暂停与日历", "ref": "Postiz", "action": "甲频道有一部已交给平台、定于 20:00 公开的剧，另有未开始的任务。19:30 普通暂停并重启。乙频道正常执行。", "expected": "甲停止新自动排期、上传和定时提交。界面列出仍将公开的剧和时间，平台定时保持不动，公开后照常核验。乙不受影响。", "list": "05-03"},
+{"id": "T68", "status": "待执行", "name": "紧急暂停逐条撤销", "priority": "高", "stages": ["05", "06"], "area": "5 · 暂停与日历", "ref": "Postiz", "action": "把普通暂停升级为紧急暂停。同一频道有本系统定时视频、已公开的视频和外部手动定时视频。核对视频 ID 及其他视频设置。", "expected": "只撤销本系统匹配的未公开定时。回读确认原视频私密且无定时，才记为已撤销。保留其他设置和归属，已公开和外部视频不变。", "list": "05-03"},
+{"id": "T69", "status": "待执行", "name": "部分撤销失败和结果不明", "priority": "高", "stages": ["05", "06"], "area": "5 · 暂停与日历", "ref": "Postiz", "action": "同批模拟撤销成功、授权失效、超时、仍有定时、视频 ID 不符、定时被他人修改，以及撤销前刚刚公开。", "expected": "按剧显示真实状态。不误改其他定时，不把未确认项记成功。明确提示仍可能公开及 Studio 核对入口。已公开只核验，不删除或重发。", "list": "05-03"},
+{"id": "T70", "status": "待执行", "name": "暂停与平台回执同时发生", "priority": "高", "stages": ["05", "06"], "area": "5 · 暂停与日历", "ref": "Trigger.dev\nPostiz", "action": "上传或设置定时请求发出后紧急暂停，模拟服务重启、重复通知、迟到的成功回执及负责人交接。原负责人从旧页面尝试恢复。", "expected": "暂停持续有效，拒绝失权操作。上传结果归原单，未决定时继续核对，后确认定时生效的也须尝试撤销。迟到结果不重启任务。", "list": "05-03"},
+{"id": "T71", "status": "待执行", "name": "恢复后复用原视频", "priority": "高", "stages": ["05", "06"], "area": "5 · 暂停与日历", "ref": "Postiz", "action": "恢复时分别模拟已撤销且未到期、已错过、仍有有效定时、结果未知、已公开和许可失效。重复恢复并送达过期的撤销指令。", "expected": "按原时段或顺延规则执行，复用原 ID，不重复上传或预留。有效定时保持，已公开只核验，未决或失效的剧暂停。旧指令不撤销新安排。", "list": "05-03"},
+{"id": "T72", "status": "待执行", "name": "四种视图和链接定位", "priority": "高", "stages": ["05"], "area": "5 · 暂停与日历", "ref": "Postiz", "action": "打开日历，安排预设外时刻的剧。切换周、月、列表，在列表准备 101 条记录并筛选。重新登录，再打开指定周的链接。", "expected": "日视图合并预设和已有时段，周为 7 列 24 小时，月为 6 行 7 列。列表按日期分组并正确分页。恢复上次视图，链接优先定位指定日期。", "list": "05-04"},
+{"id": "T73", "status": "待执行", "name": "跨时区与频道权限", "priority": "高", "stages": ["05"], "area": "5 · 暂停与日历", "ref": "Postiz", "action": "在同一时格放入四条可见记录和一条无权记录。折叠分组、筛选频道，切换浏览器时区并转交频道。原负责人重新打开旧链接。", "expected": "展示 3 条并可展开第 4 条。不可见记录不计数。交接后旧链接不泄露原频道。展示时区变化不改变频道本地名额、计划时刻和发布历史。", "list": "05-04"},
+{"id": "T74", "status": "待执行", "name": "空档新建与草稿", "priority": "高", "stages": ["05"], "area": "5 · 暂停与日历", "ref": "Postiz", "action": "点击未来空档、过去空档和月视图日期。保存草稿后拖动、复制、删除，期间另一频道成功排了同一部剧，再尝试提交旧草稿。", "expected": "未来时段自动带入，过去禁用。草稿不预留、不上传。复制不带发布身份，删除不动素材。旧草稿无法覆盖已生效的归属。", "list": "05-04"},
+{"id": "T75", "status": "待执行", "name": "按目标格改期与提前上传", "priority": "高", "stages": ["05"], "area": "5 · 暂停与日历", "ref": "Postiz", "action": "将未开始上传的单拖到未来日期。分别测试日视图分钟格、周视图整点、月视图日末，再用详情改至 20:00。重复提交旧时间。", "expected": "预览与落点一致。正常改期直接保存，默认 17:00 开始准备，旧触发失效。只改原频道本单，不重复预留或修改分组规则。", "list": "05-04"},
+{"id": "T76", "status": "待执行", "name": "名额、冲突与并发改期", "priority": "高", "stages": ["05"], "area": "5 · 暂停与日历", "ref": "Postiz", "action": "同日已满时把本单移到另一空位，再跨到已满日期。测试过去、已占时段、暂停、撤权、两人并发改期和列表批量部分失败。", "expected": "同日移动只计一次。冲突与失权不覆盖有效记录。并发只接受有效版本，批量逐条反馈，不能通过改期解除暂停或换频道。", "list": "05-04"},
+{"id": "T77", "status": "待执行", "name": "已定时视频改期与回读", "priority": "高", "stages": ["05"], "area": "5 · 暂停与日历", "ref": "Postiz", "action": "同一视频从 20:00 改到 21:00。分别模拟确认新时间、保留旧时间、请求超时、随后已公开。另测上传中改期及自动顺延同时触发。", "expected": "沿用原会话和视频 ID。回读确认才记成功。明确失败回原位，未知显示待核对并提示原定时风险。核对期间不重传、不再发冲突请求。", "list": "05-04"},
+{"id": "T78", "status": "待执行", "name": "已发布卡片与防重", "priority": "高", "stages": ["05"], "area": "5 · 暂停与日历", "ref": "Postiz", "action": "拖动已公开的剧，分别取消和仅调整显示。查看统计与原始时间，再尝试复制后排期、批量改期和重放旧提交。", "expected": "只有卡片展示位置可变。保留真实发布时间、视频 ID 和原频道。无二次上传、额外名额、重复许可结算或清理计时变动。", "list": "05-04"},
+{"id": "T79", "status": "待执行", "name": "目标 5 部，符合条件仅 3 部", "priority": "高", "stages": ["05"], "area": "5 · 自动选剧", "ref": "Postiz", "action": "频道跟随分组只选甜宠，每日上限 5 部。当天有 5 个空位，3 部符合要求（含一部副题材为甜宠的古装剧），另有其他题材、未识别剧和 AI 相似推荐。次日提供充足片源。", "expected": "当天只排这 3 部，另 2 个名额留空。无占位单或补发单，次日仍最多安排 5 部。", "list": "05-04"},
+{"id": "T80", "status": "待执行", "name": "零匹配时不放宽选剧条件", "priority": "高", "stages": ["05"], "area": "5 · 自动选剧", "ref": "Postiz", "action": "组内允许多种题材，频道独立设置只选甜宠竖屏。片库只有横屏甜宠、其他题材竖屏，以及已占用、许可失效或简繁不符的甜宠竖屏。重复运行选剧。", "expected": "新增 0 部。不回退到分组规则，不启用备用题材，不重复占用、预留或上传。片源不足不记为发布失败。", "list": "05-04"},
+{"id": "T81", "status": "待执行", "name": "区分片源不足与原单顺延", "priority": "高", "stages": ["05"], "area": "5 · 自动选剧", "ref": "Postiz", "action": "每日上限 5 部。当天已公开 1 部，已有有效排期 2 部，另有 1 部核对后允许顺延。剩余时段充足，3 部新剧符合要求。重复触发补排与选剧。", "expected": "优先补排原单，最多新增 1 部。原单只计一次，沿用原频道和原上传记录，不挤占已有排期，不重复上传或突破上限。", "list": "05-04"},
+{"id": "T82", "status": "待执行", "name": "三频道轮流分配与重启", "priority": "高", "stages": ["05"], "area": "5 · 自动选剧", "ref": "Trigger.dev\nPostiz", "action": "A、B、C 各有 5 个名额和时段，10 部剧都符合三方条件。首轮从 A 开始。分完重启服务，新增 1 部三方均可选的剧。", "expected": "初次分配为 4、3、3。新增一部先给 B。每部剧只有一条生效的发布单，重启不重复分配。", "list": "05-04"},
+{"id": "T83", "status": "待执行", "name": "跳过不能接收的频道", "priority": "高", "stages": ["05"], "area": "5 · 自动选剧", "ref": "Trigger.dev\nPostiz", "action": "在轮流分配时分别让一个频道暂停、授权失效、名额已满或没有匹配。让两次排期并发争用最后一部剧，再重复提交。", "expected": "不能接收的频道不占用资源，其他合格频道继续。仅排期成功的一方占用，不重复预留或计数。无剧可分时本轮结束。", "list": "05-04"},
+{"id": "T84", "status": "待执行", "name": "改造自动查空位", "priority": "高", "stages": ["05"], "area": "5 · 空位与排期", "ref": "Postiz", "action": "A、B 位于同一矩阵，浏览器与频道时区不同。A 在某时刻先保存草稿再排期。两种情况下分别为 B 查找该时刻的空位，并排入另一部剧。", "expected": "草稿不占任何频道的名额。A 的有效排期仅占 A 的时段。B 可同时安排另一部剧，计入 B 当地日期。", "list": "05-04"},
+{"id": "T85", "status": "待执行", "name": "长剧入库与单次上传", "priority": "高", "stages": ["04", "05", "06"], "area": "5 · 空位与排期", "ref": "Cap\nPostiz", "action": "工作站直传大于 1 GB 的测试成片到私有 R2。为 20:00 的发布单模拟 17:00 启动、断线、末段回执丢失和 20:00 再次触发。", "expected": "排期仅引用已核验版本，网页不重复传片。续传先查原会话，完成后复用原视频 ID。到点只有一个有效上传结果，未知时暂停核对。", "list": "06-01"},
+{"id": "T86", "status": "待执行", "name": "区分发布通知与公开核验", "priority": "高", "stages": ["04", "05", "06"], "area": "5 · 空位与排期", "ref": "Cap\nPostiz", "action": "模拟收到 Postiz 成功通知或 ready，但视频尚未公开、处理失败或封面未确认。再模拟原视频全部核验通过和通知重放。", "expected": "条件不全时保留成片，不启动清理。首次全部通过满 60 分钟后复查，只删对应成片。通知重放不改变时间、不再次上传。", "list": "06-02"},
+{"id": "T87", "status": "待执行", "name": "按入库时间选前 5 部", "priority": "高", "stages": ["05"], "area": "5 · 自动选剧", "ref": "Trigger.dev\nPostiz", "action": "单频道有 5 个空位和 100 部合格剧。打乱采集顺序和原发布时间，让第 5、6 部同时入库。重放最早一部的入库回执，重启后再选。", "expected": "按服务端首次核验入库成功的时间升序选前 5 部。同一时间按稳定剧 ID 升序决定先后。重复回执与重启不改变结果。", "list": "05-04"},
+{"id": "T88", "status": "待执行", "name": "先补原单，再轮流选最早的合格剧", "priority": "高", "stages": ["05"], "area": "5 · 自动选剧", "ref": "Trigger.dev\nPostiz", "action": "A、B 各剩 2 个名额，A 有 1 部原单经核对允许顺延。新剧按入库先后为甲、乙、丙、丁。甲已占用，乙只适合 B，丙和丁适合两方。新剧从 A 开始轮选。", "expected": "A 优先补排原单，再取丙。B 先取乙，下一圈跳过已满的 A，再取丁。甲不重复安排，两个频道均不超额。", "list": "05-04"},
+{"id": "T89", "status": "待执行", "name": "从平台确认的断点续传", "priority": "高", "stages": ["06"], "area": "6 · 中断续传", "ref": "Trigger.dev\nPostiz", "action": "模拟 3 GB 成片上传到本地显示 80% 时断网。平台确认只收到前 75%。重复投递恢复消息，查询原会话后恢复传输。", "expected": "只从平台确认的下一字节续传，沿用原频道、会话和版本。实际续传计 1 次，查询、正常分片与重复投递不多计。", "list": "06-01"},
+{"id": "T90", "status": "待执行", "name": "默认配置下同一发布单最多自动重试 3 次", "priority": "高", "stages": ["06"], "area": "6 · 中断续传", "ref": "Trigger.dev\nPostiz", "action": "首次传输和前两次续传均因网络中断。重启并更换执行端，再让第 3 次续传失败，平台确认尚未传完。模拟顺延和重复投递。另测第 3 次续传成功。", "expected": "首次之外最多自动续传 3 次。失败后仅将该单标为上传异常，保留进度、归属和 R2 成片，其他正常任务继续。第 3 次成功则进入核验。两种情况都不发起第 4 次续传。", "list": "06-01"},
+{"id": "T91", "status": "待执行", "name": "末段回执丢失时先查原单", "priority": "高", "stages": ["06"], "area": "6 · 中断续传", "ref": "Trigger.dev\nPostiz", "action": "末段响应丢失，分别模拟原会话返回完成及视频 ID、原会话无法核对。另测确认部分接收后频道暂停、授权失效或源版本变化。", "expected": "已完成则补记原视频 ID，缺封面只补封面。结果不明时待核对，不另开会话、不重传。不满足续传条件时不发数据，未通过发布核验不清理。", "list": "06-01"},
+{"id": "T92", "status": "待执行", "name": "智能体查回原单的完成凭证", "priority": "高", "stages": ["06"], "area": "6 · 中断续传", "ref": "Trigger.dev\nPostiz", "action": "模拟末段丢失回执、会话过期。智能体经只读接口找到与本发布单和本次上传关联的完成记录，原频道核验通过。另测平台明确返回部分进度。", "expected": "服务端确认唯一视频 ID 后只恢复未完成步骤，不再传片，不提前清理。若仅确认部分进度则按原会话续传，查询本身不计重试。", "list": "06-01"},
+{"id": "T93", "status": "待执行", "name": "相似视频和空结果转人工", "priority": "高", "stages": ["06"], "area": "6 · 中断续传", "ref": "Trigger.dev\nPostiz", "action": "原会话无法核实。分别模拟原频道只有一条同名、同时长的候选，多条候选及没有可见结果。再用无权人员查看。", "expected": "智能体只列线索。由有权人员核对，其他人不可见。保留原单、归属、许可预留和成片。不认领、不补排、不另传，其他正常剧继续。", "list": "06-01"},
+{"id": "T94", "status": "待执行", "name": "转人工后收到迟到回执", "priority": "高", "stages": ["06"], "area": "6 · 中断续传", "ref": "Trigger.dev\nPostiz", "action": "转人工后暂停原频道，收到原单的真实完成回执，再重放同一回执，并分别模拟冲突视频 ID、不同频道。", "expected": "只补记一次可信结果。暂停仍有效，冲突不覆盖原绑定，保留待核对状态。未完成发布核验前不清理、不重复结算。", "list": "06-01"},
+{"id": "T95", "status": "待执行", "name": "仅重试设置同一张封面", "priority": "高", "stages": ["06"], "area": "6 · 封面降级", "ref": "Postiz", "action": "已取得原视频 ID。模拟首次设置自定义封面和前两次重试均因临时故障失败。重启后第 3 次重试成功，再重放旧消息。", "expected": "仅对原视频设置同一张已审核封面。首次之外最多重试 3 次，成功即停。重启不清零，不重新生图、重传视频或消耗续传次数。", "list": "06-02"},
+{"id": "T96", "status": "待执行", "name": "自动封面按原计划发布", "priority": "高", "stages": ["06"], "area": "6 · 封面降级", "ref": "Postiz", "action": "模拟封面临时失败并耗尽 3 次重试，另测平台明确只拒绝自定义封面。上传者查询确认无自定义图且缩略图已生成，其他条件通过。原定 20:00 公开。", "expected": "无需人工同意，不另传图或视频。原视频按 20:00 定时，不提前公开。标注 YouTube 自动封面，迟到的设置任务不覆盖，不将点击数据误归给 AI 图。", "list": "06-02"},
+{"id": "T97", "status": "待执行", "name": "识别回执丢失与限制", "priority": "高", "stages": ["06"], "area": "6 · 封面降级", "ref": "Postiz", "action": "模拟封面响应丢失或收到原因不明的 403。分别返回已有自定义图、字段缺失、缩略图生成中或只有图片网址。另测自动封面可用但频道暂停、许可失效、处理失败或平台限制发布。", "expected": "先查原视频，不用网址或缺失字段认定自动封面。已有自定义图不强制覆盖。结果不明继续核对，其他限制仍生效，不越权公开、不重传。", "list": "06-02"},
+{"id": "T98", "status": "待执行", "name": "自动封面与成片保留", "priority": "高", "stages": ["04", "06"], "area": "6 · 封面降级", "ref": "Cap\nPostiz", "action": "模拟未交付审核封面，另测正常入库后改用 YouTube 自动封面。12:00 实际公开，12:03 全部核验通过。模拟重放、重启和到期复查。", "expected": "缺少审核封面仍不能入库。采用自动封面后不再要求自定义图设置成功。13:02:59 不删，13:03 复查后只删该版 R2 成片，保留 AI 原图、封面来源、文案及发布记录。", "list": "06-02"},
+{"id": "T99", "status": "待执行", "name": "区分处理失败与未知结果", "priority": "高", "stages": ["06"], "area": "6 · 处理失败", "ref": "Postiz", "action": "用同一频道和视频 ID 模拟 processing、terminated、字段缺失、超时、仅收到 Postiz ready、版权限制及平台拒绝。另测频道或 ID 不符及平台明确返回 failed。", "expected": "只有原频道与视频 ID 一致且明确处理失败才进入异常流程。仍在处理则等候，结果不明先核对，拒绝或版权限制单独处理。均不得仅凭等待结束补选。", "list": "06-02"},
+{"id": "T100", "status": "待执行", "name": "保留异常原剧和诊断记录", "priority": "高", "stages": ["04", "06"], "area": "6 · 处理失败", "ref": "Cap\nPostiz", "action": "模拟处理失败，分别返回 transcodeFailed 和原因缺失。重放原单的续传、定时和顺延任务。让补选剧核验通过满 1 小时后执行清理。", "expected": "原单不重传、不顺延、不结算。保留原视频 ID、频道、许可预留、回执和成片。智能体只读分析，原因未知不臆断。仅清理通过复查的新剧成片。", "list": "06-02"},
+{"id": "T101", "status": "待执行", "name": "同一失败单只补选一次", "priority": "高", "stages": ["06"], "area": "6 · 处理失败", "ref": "Trigger.dev\nPostiz", "action": "频道日上限 3 部，已发 2 部。18:30 确认 20:00 的剧处理失败、未公开且无有效定时。提供两部合格剧，重放通知并让顺延和选剧任务并发执行，随后重启。", "expected": "只有 1 张有效新单，选择入库更早的合格剧，独立预留许可并关联原单。立即准备，不提前公开。原单不能顺延或改投其他频道。当天不超过 3 部。", "list": "06-02"},
+{"id": "T102", "status": "待执行", "name": "补选名额与时段保护", "priority": "高", "stages": ["06"], "area": "6 · 处理失败", "ref": "Trigger.dev\nPostiz", "action": "模拟原视频仍有有效定时、已公开或公开状态不明。再模拟原视频未公开且无定时，但频道暂停、授权失效、无匹配剧、最后时段已过或被其他有效顺延单占用。", "expected": "前一组保留名额并核对，不补选。后一组不新建补选单，不强制公开、不放宽规则、不挤占已有安排，不将当天缺额转到次日。", "list": "06-02"},
+{"id": "T103", "status": "待执行", "name": "六项设置与权限隔离", "priority": "高", "stages": ["05", "06"], "area": "6 · 队列与并发", "ref": "Trigger.dev\nPostiz", "action": "管理员在 Web 调整两级并发、提前量、续传次数和优先级，运营人员修改有权限频道的每日数量。再试越权改矩阵、跨矩阵保存、旧页面覆盖、负数重试及非正整数并发。", "expected": "有效配置无需重启或重新部署即可按约定生效，重新打开仍显示生效值和范围。无效操作不能改写配置，其他矩阵不受影响。", "list": "06-03"},
+{"id": "T104", "status": "待执行", "name": "提前量与每日数量分别生效", "priority": "高", "stages": ["05", "06"], "area": "6 · 队列与并发", "ref": "Trigger.dev\nPostiz", "action": "同频道已有 20:00 的单，原提前量 3 小时。改为 1 小时后在另一天新增 20:00 的单。旧单改期到 21:00。另测当日已公开 1 部、已排 2 部，日上限调为 2 部。", "expected": "旧单改期后 18:00 入队，旧触发失效。新单 19:00 入队。满载时等待。每日上限调低后不撤已有单、不新增当天排期，独立设置不受分组调整影响。", "list": "06-03"},
+{"id": "T105", "status": "待执行", "name": "按发布单保留续传上限", "priority": "高", "stages": ["06"], "area": "6 · 队列与并发", "ref": "Trigger.dev\nPostiz", "action": "分别在续传次数设为 0 和 1 时建单。模拟网络中断并确认只传完部分。用完机会后调高设置，重启、改期并重放消息。另测完成回执丢失。", "expected": "前者仅首次传输，后者最多再续传 1 次。查询、排队不扣次数。旧单不重置、不复活，结果不明仍先核对。AI 生成和封面重试保持原规则。", "list": "06-03"},
+{"id": "T106", "status": "待执行", "name": "多执行端共用并发名额", "priority": "高", "stages": ["06"], "area": "6 · 队列与并发", "ref": "Trigger.dev\nPostiz", "action": "仅为本例设矩阵上限 2、甲频道上限 1。两个 Worker 同时领取甲的两部和乙的一部，并重复投递首单。甲首部上传结束后等待转码，乙仍在传。", "expected": "起初甲、乙各传 1 部。同一发布单仅一个有效执行，分片不多占。甲首部等转码时下一部可开始，矩阵在传始终不超过 2 部。", "list": "06-03"},
+{"id": "T107", "status": "待执行", "name": "运行中调低、调高与暂停", "priority": "高", "stages": ["06"], "area": "6 · 队列与并发", "ref": "Trigger.dev\nPostiz", "action": "在已有 2 部传输时把矩阵上限从 2 降为 1，等其中一部完成。普通暂停待传频道后调高上限。另测紧急暂停与自动续传同时发生，以及单频道调低。", "expected": "在传任务不中断，余量不足不开新单。调高后只补合格任务，暂停生效后不新传、不续传、不新设定时，已发请求继续核对。保存配置不解除暂停。", "list": "06-03"},
+{"id": "T108", "status": "待执行", "name": "切换队列顺序与断线核对", "priority": "高", "stages": ["06"], "area": "6 · 队列与并发", "ref": "Trigger.dev\nPostiz", "action": "仅余一个位置，甲先排队，乙计划更早公开，均已到准备时间。分别选择两种策略，另测未到时间的单、执行端断线、迟到回执和重启。", "expected": "按公开时间选乙，按入队时间选甲。不提前启动或改变归属、排期。断线先核对，旧执行不能重复发送或释放新位置。确认停止后待核对单不挡其他任务。", "list": "06-03"},
+{"id": "T109", "status": "待执行", "name": "矩阵与频道通知隔离", "priority": "高", "stages": ["05", "06"], "area": "6 · 站内通知", "ref": "Postiz", "action": "甲、乙各负责不同频道，另有无人负责的频道和另一矩阵。检查铃铛、列表、分页总数、详情、直接链接和原组织 API。另测停用账号、初始密码未改及无用户身份的调用。", "expected": "运营人员只见本人负责频道。管理员可见本矩阵全部异常，包括无人负责的频道。先过滤再计数和分页，越权请求不能获得内容、数量或操作权限。", "list": "06-03"},
+{"id": "T110", "status": "待执行", "name": "频道交接与旧页面", "priority": "高", "stages": ["05", "06"], "area": "6 · 站内通知", "ref": "Postiz", "action": "甲打开通知列表并读过一条仍未解决的异常。频道交给乙，模拟旧标签页刷新、迟到响应、缓存切换及旧链接读取和标记已读。", "expected": "乙可看到原异常，甲的已读状态不影响乙。收回权限后不再展示原频道缓存，旧请求不能读写，迟到响应不回填。原单、排期和历史不变。", "list": "06-03"},
+{"id": "T111", "status": "待执行", "name": "个人未读与待处理分开", "priority": "高", "stages": ["06"], "area": "6 · 站内通知", "ref": "Postiz", "action": "让负责人和管理员都有超过 10 条未读。打开列表，负责人点开一条，管理员重新登录。检查下一页、待处理状态和其他矩阵。", "expected": "仅负责人该条已读。列表展开不清空角标，管理员、未展示记录和其他矩阵未读数不变。查看未解决异常不会重新授权、恢复任务或重发视频。", "list": "06-03"},
+{"id": "T112", "status": "待执行", "name": "应提醒的异常与重复消息", "priority": "高", "stages": ["06"], "area": "6 · 站内通知", "ref": "Trigger.dev\nPostiz", "action": "模拟多单共用的频道授权失效、续传耗尽、明确处理失败、回执转人工和紧急暂停后未确认撤销。另测排队、自动重试、等待转码、自动封面成功、重复投递和解决后旧回执。", "expected": "授权问题按频道合并，其他同单同次异常只提醒一次。可看到原因和核对入口，撤销未确认明确提示仍可能公开。正常进度不打扰，旧消息不重开异常。", "list": "06-03"},
+{"id": "T113", "status": "待执行", "name": "站内通知失败独立恢复", "priority": "高", "stages": ["06"], "area": "6 · 站内通知", "ref": "Trigger.dev\nPostiz", "action": "模拟原单已保存处理失败且已补选，首次写通知失败。重启后重复补写。启用模拟邮件服务并检查即时、摘要和其他外发记录。", "expected": "仅补一条站内提醒，微信、飞书、邮件和其他外发均为零。发布状态、续传次数、补选单数和成片清理时间不因通知失败或重放改变。", "list": "06-03"}
+],
+"tasks": [
+{"id": "PM-20261228-001", "name": "混合架构与进度总览 · 模块与强化对照", "status": "已归档图 05，汇总清单、验收与四批强化。无新增业务派工"},
+{"id": "PM-20261227-008", "name": "指定博主导入与作品目录采集 · 复验", "status": "03 · 方式二 · 已集成，实单待验"},
+{"id": "PM-20261227-007", "name": "工作站与采集管理台二级导航", "status": "分组与路由复验"},
+{"id": "PM-20261227-006", "name": "续办 023、024 双站采集与费用管理", "status": "十项复核 · 隔离通过，真实业务待验"},
+{"id": "PM-20261227-005", "name": "工作站与管理台导航、管理台离线字体", "status": "双端视图与字形 · 隔离验证通过"},
+{"id": "PM-20261227-004", "name": "Tauri 原生热加载与 Next.js 采集管理台", "status": "窗口与隔离联调 · 正式接入待验"},
+{"id": "PM-20261227-003", "name": "工作站心跳协同恢复与热加载", "status": "A4-11 隔离验证 · 真实接入待验"},
+{"id": "PM-20261227-002", "name": "Desktop 分剧与缺集判断", "status": "讨论稿 v0.1，未派工"},
+{"id": "PM-20261227-001", "name": "Server 同版入库与回执", "status": "讨论稿 v0.1，未派工"},
+{"id": "PM-20261226-029", "name": "A4 双端联调", "status": "两端契约已对齐，先 023 后 024 集成。十组隔离验证通过，已授权回收并留证"},
+{"id": "PM-20261226-028", "name": "TikHub 补发上限与一次性许可", "status": "已实现并通过隔离复验，真实计费待验"},
+{"id": "PM-20261226-027", "name": "TikHub 异常恢复方案 B", "status": "已确认先核对再限次限额补发，参数见 PM-028。模拟分项已验，真实场景待验"},
+{"id": "PM-20261226-026", "name": "TikHub 费用方案 B", "status": "已确认正常成功计预计费用、定期核对账号账单、异常保留预留。模拟分项已验，真实场景待验"},
+{"id": "PM-20261226-025", "name": "全局会话编号与博主库三个入口", "status": "已确认并更新规划。023、024 对应会话 4、5，T02 待验"},
+{"id": "PM-20261226-024", "name": "Desktop 采集恢复", "status": "已集成 a867ed9e。见会话 5 交付，仅调试回环链路"},
+{"id": "PM-20261226-023", "name": "Server 采集原单", "status": "已集成 7370ed47。见会话 4 交付，真实设备证明待验"},
+{"id": "PM-20261226-022", "name": "A 批次第 02 轮范围与联调方案", "status": "五项规划已编制，协议待确认，未实施"},
+{"id": "PM-20261226-021", "name": "A 批次第 02 轮底座复用审计", "status": "已完成源码与隔离复核。并行范围待确认，A4 未联调"},
+{"id": "PM-20261226-020", "name": "TikHub 共用采集密钥", "status": "已同步图 01、首阶段原稿和 T10。双机模拟与费用核对待实施"},
+{"id": "PM-20261226-019", "name": "已确认架构图归档", "status": "图 01 与源图已归档，已确认多 Key 能力，首版使用方式见 020"},
+{"id": "PM-20261226-018", "name": "工作站简化与 TikHub 直连", "status": "已确认分工并同步方案、图稿与验收口径。第一阶段日志列出待验证条件，业务未接通"},
+{"id": "PM-20261226-017", "name": "A3 · Desktop 工作站接入", "status": "断线与转派后核对会话、原任务及长 UID。已集成并通过隔离复验，见派工状态"},
+{"id": "PM-20261226-016", "name": "A2 · Server 设备授权", "status": "查询原分配，受保护写入须再次核验。已集成并通过隔离复验，见派工状态"},
+{"id": "PM-20261226-015", "name": "内部工作站与开发前复核", "status": "设备事务、原单协议与验收同步，业务联调待执行"},
+{"id": "PM-20261226-014", "name": "工作站授权与逐笔核验", "status": "24 小时有效，自动续期 · 决策记录，待实施"},
+{"id": "PM-20261226-013", "name": "一次性任务授权讨论", "status": "保留逐笔核验，令牌粒度由 014 调整"},
+{"id": "PM-20261226-012", "name": "工作站直连 PowerTokens", "status": "接入路径已确认 · 决策记录，待实施"},
+{"id": "PM-20261226-011", "name": "统一模型入口", "status": "首版仅用 PowerTokens · 决策记录，待实施"},
+{"id": "PM-20261226-010", "name": "多会话协作、角色检查与 Actions 状态", "status": "工作树隔离验证 · 首批尚未派工"},
+{"id": "PM-20261226-009", "name": "曾停用 GitHub Actions，后于 010 恢复", "status": "仓库设置已核实 · 记录"},
+{"id": "PM-20261226-008", "name": "Git 协作规范与分支检查", "status": "日常开发使用 develop · 隔离验证"},
+{"id": "PM-20261226-007", "name": "总体开发计划与分阶段清单", "status": "讨论稿 · 已核对 113 项验收索引，首批业务待实施"},
+{"id": "PM-20261226-006", "name": "3.0 工程基线与 GitHub 仓库初建", "status": "已推送两个基线标签，已从 main 创建 develop · 接手说明"},
+{"id": "PM-20261226-005", "name": "正式业务开发前复核", "status": "已复核 · 双端回归、服务依赖与剩余风险"},
+{"id": "PM-20261226-004", "name": "双端工程规范第三至第五批", "status": "五批已收尾 · 源码审计与 T04、T05 工程示范"},
+{"id": "PM-20261226-003", "name": "双端工程规范第二批", "status": "已落地 · 契约、配置与模型验证"},
+{"id": "PM-20261226-002", "name": "双端工程规范第一批", "status": "已落地 · 架构、代码示例与模块边界验证"},
+{"id": "PM-20261226-001", "name": "Server S3 身份和授权", "status": "骨架已完成 · 隔离库及浏览器验证"},
+{"id": "PM-20261225-020", "name": "Server 骨架标准化 S1、S2", "status": "已完成 · 模块、运行入口与隔离验证"},
+{"id": "PM-20261225-019", "name": "3.0 协作规则与仓根验证入口", "status": "已完成 · Linux 与 Windows 自动检查通过"},
+{"id": "PM-20261225-018", "name": "阶段 0.2A · 桌面身份与运行隔离", "status": "已完成 · Linux 与 Windows 验证"},
+{"id": "PM-20261225-017", "name": "20 页案例演示与可编辑源图和维护记录", "status": "已更新 HTML、PPTX 和 PDF · 演示复核"},
+{"id": "PM-20261225-016", "name": "技术图册与可编辑图源和逻辑推演", "status": "已导出 37 页 HTML、PDF 与 PowerPoint · 文档验证"},
+{"id": "PM-20261225-015", "name": "产品设计总纲与双端组件和全系统设计", "status": "双端独立组件已接入，ReelFarm 数据待核对 · 验收记录"},
+{"id": "PM-20261225-014", "name": "技术架构与组件清单和离线演示", "status": "已确认不引入 n8n · 文档验证 · 未部署"},
+{"id": "PM-20261225-013", "name": "目录、工作区与工程基线", "status": "已补齐本机目录隔离与源码可见性检查 · 审计记录 · 未提交"},
+{"id": "PM-20261225-012", "name": "Desktop 技术架构与工作站骨架", "status": "构建隔离和工作区恢复已复核 · 工程验证 · Linux"},
+{"id": "PM-20261225-011", "name": "统一两端工程文档与离线导航", "status": "已迁移 14 份文件 · 链接与离线验证"},
+{"id": "PM-20261225-010", "name": "方案原件整理与归档", "status": "已归档 · Windows 快捷方式指向共享目录"},
+{"id": "PM-20261225-009", "name": "自托管 Postiz 接入", "status": "已接入 · 验证记录"},
+{"id": "PM-20261225-008", "name": "Cap 上传与 Trigger.dev 调度", "status": "已研究 · 供实现参考"},
+{"id": "PM-20261225-007", "name": "Spacedrive 桌面后台与文件管理", "status": "已研究 · 供实现参考"},
+{"id": "PM-20261225-006", "name": "Postiz 架构调研", "status": "已研究 · 实际接入见 009"},
+{"id": "PM-20261225-005", "name": "开源项目的故障处理与复用调研", "status": "早期调研原件留在本机 artifacts/PM-20261225-005/"},
+{"id": "PM-20261225-004", "name": "新骨架与选择性复用", "status": "已完成 · 验证记录"},
+{"id": "PM-20261225-003", "name": "第二轮清理与复用范围分析", "status": "方案调整，已留存快照，旧业务验证未全部完成"},
+{"id": "PM-20261225-002", "name": "移除旧功能和历史工程资料", "status": "已完成 · 验证记录"},
+{"id": "PM-20261225-001", "name": "独立仓库与 2.0.15 基线", "status": "本地初始提交 524d353"}
+],
+"meta": [
+{"date": "2026-12-28", "base": "47c6a06", "headline": "主页导入与目录续采已通过隔离联调", "now": "工作站与管理台可演示双站去重和转派续采。正式身份、真实计费和分集下载尚未打通。", "next": "先核对 Postiz 复用范围和数据写入权。四批方向已确认，细项待复核。会话 6、7 未派工。"}
+]
+}
+</script>
+<script>
+'use strict';
+const data = JSON.parse(document.getElementById('snapshot').textContent);
+const {
+  phases,
+  lists,
+  modules,
+  batches,
+  work,
+  history: records,
+  cases,
+  tasks,
+  meta: [meta],
+} = data;
+const $ = (id) => document.getElementById(id);
+const icons = {
+  home: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  lists: 'M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1',
+  modules: 'M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5',
+  work: 'M5 21V4M6 4c5-4 9 4 15 0v10c-6 4-10-4-15 0',
+  cases: 'M12 22C2 18 4 12 4 6l8-4 8 4c0 6 2 12-8 16Z M8 12l3 3 5-6',
+  tasks: 'M3 5v6h6M3 11A9 9 0 1 1 5 18M12 7v6l4 2',
+  map: 'M9 2h6v5H9z M12 7v5 M5 16v-4h14v4 M2 16h6v5H2z M16 16h6v5h-6z',
+  right: 'M5 12h14m-6-6 6 6-6 6',
+  chev: 'M9 6l6 6-6 6',
+  out: 'M7 17 18 6M8 6h10v10',
+};
+const pages = {
+  home: '项目总览',
+  lists: '阶段清单',
+  modules: '架构模块',
+  work: '四批强化',
+  cases: '业务验收',
+  tasks: '交付记录',
+  map: '架构图',
+};
+const groups = { M: '服务端核心', D: '桌面工作站', W: 'Web 管理台', X: '基础设施与执行器' };
+const graph = '../05-技术架构/图/已确认方案/05-混合架构与执行边界';
+const excel = '../01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx';
+const esc = (v) =>
+  String(v)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+const icon = (name) =>
+  `<svg class="icon ` +
+  name +
+  `" viewBox="0 0 24 24" aria-hidden="true"><path d="` +
+  icons[name] +
+  `"/></svg>`;
+const href = (path, label) =>
+  `<a target="_blank" rel="noopener" href="` + esc(path) + `">` + esc(label) + icon('out') + '</a>';
+const source = (item) => href(item.url, item.source);
+const link = (hash, label, cls = 'action') =>
+  '<a class="' +
+  cls +
+  '" href="#' +
+  esc(hash) +
+  '">' +
+  esc(label) +
+  (cls === 'action' ? icon('right') : '') +
+  '</a>';
+const find = (rows, key) => rows.find((x) => x.id === key);
+const status = (x) => {
+  const tone = ['部分验证', '通过', '已完成', '已通过', '已验证'].includes(x)
+    ? 'teal'
+    : ['已有基础', '研究验证'].includes(x)
+      ? 'blue'
+      : ['待复核', '待验证', '受阻', '未通过'].includes(x)
+        ? 'gold'
+        : '';
+  return '<span class="badge ' + tone + '">' + esc(x) + '</span>';
+};
+const steps = (rows) => rows.flatMap((row) => row.steps);
+const ticked = (items) => items.filter(([tick]) => tick).length;
+const passed = cases.filter((c) => ['通过', '已通过'].includes(c.status)).length;
+const ofPhase = (id) => lists.filter((x) => x.id.startsWith(id + '-'));
+const byList = (id) => cases.filter((x) => x.list === id);
+const inStage = (row, stage) => row.lists.some((key) => key.startsWith(stage + '-'));
+const pills = (rows, page) =>
+  '<div class="pills">' +
+  rows.map((v) => link(page + '/' + v.id, v.id + ' ' + v.name, 'pill')).join('') +
+  '</div>';
+const field = (label, html) =>
+  '<div class="field"><b>' + esc(label) + '</b><div>' + html + '</div></div>';
+const references = (row) =>
+  field(
+    '关联清单',
+    pills(
+      row.lists.map((k) => find(lists, k)),
+      'lists',
+    ),
+  );
+const links = (...xs) => '<div class="links">' + xs.join('') + '</div>';
+const context = (name, desc, more = '') =>
+  '<section class="panel context"><h2>' +
+  esc(name) +
+  '</h2><p>' +
+  esc(desc) +
+  '</p>' +
+  more +
+  '</section>';
+const overviewArt = `<svg class="art" viewBox="0 0 320 188" aria-hidden="true">
+<defs><pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#b7d0fc"/></pattern>
+<linearGradient id="glass" x2="1" y2=".4"><stop stop-color="#1d51c9"/><stop offset="1" stop-color="#629dff"/></linearGradient></defs>
+<path fill="url(#dots)" d="M8 5H320V186H8Z"/>
+<g stroke="#82aaf1" stroke-width="1.4" fill="none"><path d="m161 111-75 40H43m129-63L91 45H61m161 65 55 28h30m-72-62 42-24h22"/>
+<g fill="white"><circle cx="42" cy="151" r="4"/><circle cx="59" cy="45" r="4"/><circle cx="307" cy="138" r="4"/><circle cx="299" cy="52" r="4"/></g></g>
+<g stroke-linejoin="round" stroke-width="2"><path d="m111 124 75-39 75 39-75 40z" fill="#d0e4ff" stroke="#88b3ff"/>
+<path d="m111 100 75-39 75 39-75 40z" fill="white" stroke="#5c92ee"/>
+<path d="m111 73 75-39 75 39v7l-75 39-75-39z" fill="#164ab7" stroke="#164ab7"/>
+<path d="m111 73 75-39 75 39-75 39z" fill="url(#glass)" stroke="#2b65da"/>
+<path d="m169 61 41 13-41 12z" fill="white"/></g></svg>`;
+
+function overview() {
+  const items = steps(lists);
+  const stat = (page, label, value, total, description) =>
+    `<a class="stat" href="#${page}"><span>${icon(page.split('/')[0])}${label}</span><strong>${value}<span>${total}</span></strong><small>${description}</small></a>`;
+  const phasesView = phases
+    .filter((p) => p.id !== '00')
+    .map((p) => {
+      const items = steps(ofPhase(p.id));
+      return `<a class="phase" href="#lists/${p.id}"><span class="num">${p.id}</span><div><strong>${esc(p.name)}</strong><small>${esc(p.now)}</small></div>${status(p.status)}<span class="count">${ticked(items)}/${items.length}</span>${icon('chev')}</a>`;
+    })
+    .join('');
+  const currentBatch = batches.findIndex((b) => b.status !== '已完成');
+  const roadmap = batches
+    .map(
+      (b, i) =>
+        `<a class="batch ${i === currentBatch ? 'first' : ''} ${i === batches.length - 1 ? 'last' : ''}" href="#work/${b.id}"><span class="num">0${b.id}</span><div><div class="between"><strong>${esc(b.name)}</strong>${status(b.status)}</div><small>${esc(b.goal)}</small></div></a>`,
+    )
+    .join('');
+  return `<section class="intro panel">${overviewArt}<div class="copy">
+    <div class="eyebrow"><i></i>当前进展　 /　${esc(meta.date)}</div>
+    <h2>${esc(meta.headline)}</h2><p>${esc(meta.now)}</p>
+    ${links(link('tasks', '查看交付记录'), link('map', '打开架构图'), href('../09-部署与运维/本地联调.md', '本地操作步骤'))}
+    </div></section>
+    <div class="stats panel">
+    ${stat('lists/checked', '清单已勾选', ticked(items), ' / ' + items.length, '其中 A4 联调 ' + ticked(find(lists, '01-05').steps) + ' 项，查看明细')}
+    ${stat('cases', '正式验收通过', passed, ' / ' + cases.length, '仅统计验收表中的通过项')}
+    ${stat('modules', '逻辑模块', modules.length, ' 项', '含已实现和规划中的职责')}
+    ${stat('work', '强化已完成', work.filter((x) => x.status === '已完成').length, ' / ' + work.length, batches.length + ' 批，按细项记录')}
+    </div>
+    <div class="grid"><section class="panel"><div class="cap between"><h2>六阶段进展</h2><span class="note">状态与清单勾选数</span></div>
+    ${phasesView}<div class="tail between">${link('lists/00', '00 · 开发准备与联调')}${link('lists', '全部清单')}</div></section>
+    <section class="panel"><div class="cap between"><h2>四批架构强化</h2>${link('work', '查看明细')}</div>
+    ${roadmap}<div class="prompt"><b>下一步　</b>${esc(meta.next)}</div></section></div>
+    <div class="between under"><span>清单勾选记录开发工作。隔离验证与正式验收分开统计。</span>${href('01-并行任务状态与依赖清单.md', '并行任务与依赖')}</div>`;
+}
+function row(item, sub, meta, body, open = false) {
+  return `<details class="item" data-id="${esc(item.id)}" ${open ? 'open' : ''}><summary><span class="id">${esc(item.id)}</span><span class="title">${esc(item.name)}${sub ? '<small>' + esc(sub) + '</small>' : ''}</span>${meta}${icon('chev')}</summary><div class="detail">${body}</div></details>`;
+}
+function listRow(x, open) {
+  const phase = find(phases, x.id.slice(0, 2));
+  const tests = byList(x.id);
+  const items = x.steps
+    .map(
+      ([tick, title]) =>
+        `<li class="${tick ? 'checked' : ''}"><span aria-label="${tick ? '已勾选' : '未勾选'}">${tick ? '✓' : ''}</span>${esc(title)}</li>`,
+    )
+    .join('');
+  return row(
+    x,
+    x.now,
+    `<span class="note">勾选 ${ticked(x.steps)} / ${x.steps.length}</span>` + status(x.status),
+    field('剩余工作', esc(x.next)) +
+      field('开发依赖', '批次 ' + esc(x.batch) + '　' + esc(x.need)) +
+      field(
+        '关联模块',
+        pills(
+          modules.filter((m) => m.lists.includes(x.id)),
+          'modules',
+        ),
+      ) +
+      field(
+        '强化细项',
+        pills(
+          work.filter((w) => w.lists.includes(x.id)),
+          'work',
+        ),
+      ) +
+      field('正式验收', tests.length ? pills(tests, 'cases') : '无单独主归属用例，联调结果单列。') +
+      '<h3 class="section">开发分项<small>只读，勾选来自清单原文</small></h3><ul class="steps">' +
+      items +
+      '</ul>' +
+      links(
+        href(x.path, '清单原文'),
+        source(x),
+        href(phase.log, '开发日志'),
+        link('lists/' + phase.id, '同阶段清单'),
+      ),
+    open,
+  );
+}
+function moduleRow(x, open) {
+  const stageNames = phases
+    .filter((p) => inStage(x, p.id))
+    .map((p) => p.id + ' ' + p.name)
+    .join('、');
+  return row(
+    x,
+    x.now,
+    status(groups[x.id[0]]),
+    field('职责与写入', esc(x.role)) +
+      field('阶段', esc(stageNames)) +
+      references(x) +
+      field(
+        '强化细项',
+        pills(
+          work.filter((w) => w.modules.includes(x.id)),
+          'work',
+        ),
+      ) +
+      links(href('../05-技术架构/项目目录与模块边界.md', '源码入口'), link('map', '架构图')),
+    open,
+  );
+}
+function workRow(x, open) {
+  const batch = find(batches, x.id.split('.')[0]);
+  const goal =
+    esc(x.goal) + (x.evidence ? links(...x.evidence.map(([title, url]) => href(url, title))) : '');
+  return row(
+    x,
+    x.now,
+    status(x.status),
+    field('要求与复验', goal) +
+      field(
+        '架构目标',
+        esc(
+          data.goals
+            .filter((g) => g.work.includes(x.id))
+            .map((g) => g.name)
+            .join('、'),
+        ),
+      ) +
+      field(
+        '涉及模块',
+        pills(
+          x.modules.map((k) => find(modules, k)),
+          'modules',
+        ),
+      ) +
+      references(x) +
+      links(
+        link('work/' + batch.id, '第 ' + batch.id + ' 批全部细项'),
+        href('02-混合架构与进度总览.md#强化明细', '计划与依据'),
+      ),
+    open,
+  );
+}
+function caseRow(x, open) {
+  return row(
+    x,
+    '涉及阶段 ' + x.stages.join('、') + '　·　主清单 ' + x.list,
+    '<span class="note">' + esc(x.priority) + '优先级</span>' + status(x.status),
+    field('操作', esc(x.action)) +
+      field('预期结果', esc(x.expected)) +
+      field('对应环节', esc(x.area)) +
+      field('参考项目', esc(x.ref)) +
+      field('主归属清单', pills([find(lists, x.list)], 'lists')) +
+      links(href(excel, '验收对照表')),
+    open,
+  );
+}
+function taskRow(x, open) {
+  return row(
+    x,
+    '',
+    '',
+    field('台账原记录', esc(x.status)) +
+      links(href('tasks.md', '原始任务台账'), href('01-并行任务状态与依赖清单.md', '分工与依赖')),
+    open,
+  );
+}
+const renderers = {
+  lists: listRow,
+  modules: moduleRow,
+  work: workRow,
+  cases: caseRow,
+  tasks: taskRow,
+};
+function stageInfo(phase) {
+  return context(
+    phase.id + ' · ' + phase.name + '　' + phase.status,
+    phase.now + '。待办包括' + phase.next + '。',
+    links(
+      href(phase.log, '阶段日志'),
+      ...(phase.id === '00'
+        ? [href('00-总体开发计划.md', '总体计划')]
+        : [
+            href('../01-六阶段方案/依据/VideoHub-Phase' + Number(phase.id) + '.md', '阶段原稿'),
+            link('cases/' + phase.id, '涉及本阶段的验收'),
+          ]),
+      link('modules/' + phase.id, '对应模块'),
+    ),
+  );
+}
+function tabBar(page, choices, key) {
+  return (
+    '<div class="tabs">' +
+    [['', '全部'], ...choices]
+      .map(([id, label]) => link(page + (id ? '/' + id : ''), label, key === id ? 'active' : 'tab'))
+      .join('') +
+    '</div>'
+  );
+}
+function section(name, count = '') {
+  return '<h2 class="section">' + esc(name) + '<small>' + esc(count) + '</small></h2>';
+}
+function workSection(b, rows) {
+  return (
+    context('第 ' + b.id + ' 批　' + b.name + '　' + b.status, b.need + '。' + b.goal + '。') +
+    rows.map((x) => workRow(x, false)).join('')
+  );
+}
+function reports() {
+  return (
+    '<section class="panel context"><h2>已有交付与证据</h2>' +
+    records
+      .map(
+        (r) =>
+          `<div class="section"><h3>${esc(r.id)}</h3><p>${esc(r.now)}。${esc(r.gap)}。　${source(r)}</p></div>`,
+      )
+      .join('') +
+    links(
+      href('tasks.md', '任务台账'),
+      href('01-并行任务状态与依赖清单.md', '会话与派工'),
+      href('../项目交接.md', '项目交接'),
+    ) +
+    '</section>'
+  );
+}
+function architecture() {
+  return (
+    context(
+      '混合架构与执行边界',
+      '业务核心按模块分工。采集、视频生产、云端发布分别控制并发与恢复。图中包含规划能力，当前落地状态见模块明细。',
+      links(
+        href(graph + '.svg', '放大查看'),
+        href(graph + '.drawio', '可编辑源图'),
+        link('modules', '模块明细'),
+        href('../05-技术架构/README.md#已确认方案图', '全部归档图'),
+      ) +
+        `<a href="${graph}.svg" target="_blank" rel="noopener"><img class="diagram" src="${graph}.svg" alt="工作站、模块化业务核心、独立执行器、外部授权与媒体传输关系"></a>`,
+    ) +
+    context(
+      '实现边界',
+      'Postiz 的组织、身份、日历和通知按实际入口复用。上游发帖写入继续隔离。业务状态由 PostgreSQL 保存，Redis 管短期状态。可靠投递与生产工作流待实施。',
+      links(
+        href('../05-技术架构/postiz.md', 'Postiz 接入边界'),
+        href('../05-技术架构/数据模型与跨端协议.md', '数据与通信'),
+        href('../05-技术架构/部署拓扑与网络.md', '部署拓扑'),
+      ),
+    )
+  );
+}
+const empty = `<div class="panel empty">未找到匹配项。${link('home', '返回总览')}</div>`;
+function lookup(input) {
+  const query = input.toLowerCase().trim();
+  if (!query) return overview();
+  const exact = Object.keys(renderers).find((page) =>
+    data[page].some((r) => r.id.toLowerCase() === query),
+  );
+  const matches = Object.keys(renderers)
+    .sort((a, b) => Number(b === exact) - Number(a === exact))
+    .map((page) => {
+      const hits = data[page].filter((r) =>
+        JSON.stringify(Object.values(r)).toLowerCase().includes(query),
+      );
+      return hits.length
+        ? section(pages[page], hits.length + ' 项') +
+            hits.map((r) => renderers[page](r, r.id.toLowerCase() === query)).join('')
+        : '';
+    })
+    .join('');
+  return (
+    '<div class="between"><span>全局搜索　<strong>' +
+    esc(input) +
+    '</strong></span>' +
+    link('home', '清除搜索') +
+    '</div>' +
+    (matches || empty)
+  );
+}
+function stepView(checked) {
+  const entries = lists.filter((row) => row.steps.some(([flag]) => flag === checked));
+  const count = steps(entries).filter(([flag]) => flag === checked).length;
+  const text = checked ? '已勾选' : '未勾选';
+  return (
+    context(
+      text + '的开发分项 · ' + count + ' 项',
+      '按原清单分组，保留联调项。勾选只代表该分项的记录，正式验收结果单独核对。',
+      links(
+        link('lists', '全部清单'),
+        link(
+          'lists/' + (checked ? 'open' : 'checked'),
+          checked ? '查看未勾选分项' : '查看已勾选分项',
+        ),
+        link('cases', '正式验收'),
+      ),
+    ) +
+    entries
+      .map((x) => {
+        const subset = x.steps.filter(([flag]) => flag === checked);
+        const items = subset
+          .map(
+            ([, label]) =>
+              `<li class="${checked ? 'checked' : ''}"><span>${checked ? '✓' : ''}</span>${esc(label)}</li>`,
+          )
+          .join('');
+        return row(
+          x,
+          '',
+          status(text + ' ' + subset.length + ' 项'),
+          '<ul class="steps">' +
+            items +
+            '</ul>' +
+            links(link('lists/' + x.id, '查看完整清单'), source(x)),
+          checked,
+        );
+      })
+      .join('')
+  );
+}
+function collection(page, key, filter) {
+  if (page === 'lists' && ['checked', 'open'].includes(key)) return stepView(key === 'checked');
+  const sourceRows = data[page];
+  const selected = find(sourceRows, key);
+  if (selected)
+    return (
+      '<div class="between">' +
+      link(page, '全部' + pages[page]) +
+      '</div>' +
+      renderers[page](selected, true)
+    );
+  const stage = find(phases, key);
+  const isGroup = page === 'modules' && Object.hasOwn(groups, key);
+  const isBatch = page === 'work' && find(batches, key);
+  const stageOptions = phases
+    .filter((p) => page !== 'cases' || p.id !== '00')
+    .map((p) => [p.id, p.id + ' ' + p.name.split('与')[0]]);
+  let head = '',
+    rows = sourceRows,
+    choices = [],
+    value = (r) => r.status;
+  if (page === 'tasks')
+    head = reports() + section('历史任务台账', '原记录按编号倒序，最新进度以清单和交接为准');
+  else if (page === 'work') {
+    head =
+      tabBar(
+        page,
+        [...batches.map((b) => [b.id, '第 ' + b.id + ' 批']), ['goals', '按五项目标查看']],
+        key,
+      ) +
+      '<p class="note">四批为强化顺序。原开发批次 A–E 描述依赖关系，A4 是采集合流验证。展开可查现有基础、要求与复验。</p>';
+    if (key === 'goals')
+      return (
+        head +
+        data.goals
+          .map((g) => {
+            const rows = g.work.map((id) => find(work, id));
+            const completed = rows.filter((r) => r.status === '已完成').length;
+            return (
+              '<div class="section">' +
+              context(
+                g.id + ' · ' + g.name,
+                g.check + '。',
+                section(
+                  '关联细项',
+                  completed + ' / ' + rows.length + ' 已完成，跨目标共用的细项只在首页计一次',
+                ) + pills(rows, 'work'),
+              ) +
+              '</div>'
+            );
+          })
+          .join('')
+      );
+    return (
+      head +
+      batches
+        .filter((b) => !isBatch || b.id === key)
+        .map(
+          (b) =>
+            '<div class="section">' +
+            workSection(
+              b,
+              work.filter((w) => w.id.startsWith(b.id + '.')),
+            ) +
+            '</div>',
+        )
+        .join('')
+    );
+  } else {
+    head = tabBar(page, stageOptions, stage ? key : '');
+    if (page === 'lists') {
+      head += stage
+        ? stageInfo(stage)
+        : '<p class="note">展开查看原始勾选、未完成项、模块和正式验收。00 为跨阶段准备，清单勾选不代表业务通过。</p>';
+      if (stage) rows = ofPhase(key);
+      else head += links(link('lists/checked', '只看已勾选'), link('lists/open', '只看未勾选'));
+    } else if (page === 'modules') {
+      head += context(
+        '逻辑职责与实际装配',
+        'API 已装配成员、频道、设备、采集、恢复、会话、日历和通知八个模块。下列逻辑职责涵盖目标分工，多个职责可由同一模块承担。',
+        links(
+          link('map', '查看架构图'),
+          href('../05-技术架构/项目目录与模块边界.md', '对应源码目录'),
+        ),
+      );
+      if (stage) rows = rows.filter((r) => inStage(r, key));
+      if (isGroup) rows = rows.filter((r) => r.id.startsWith(key));
+      value = (r) => groups[r.id[0]];
+    } else {
+      if (stage) rows = rows.filter((r) => r.stages.includes(key));
+      head +=
+        '<div class="between"><p class="note">按涉及阶段筛选。跨阶段用例可出现在多个阶段，全表按 T 编号去重。验收状态来自 Excel。</p>' +
+        href(excel, '打开原表') +
+        '</div>';
+    }
+    choices = [...new Set(rows.map(value))];
+  }
+  if (filter) rows = rows.filter((r) => value(r) === filter);
+  const select = choices.length
+    ? `<select id="filter" aria-label="筛选${pages[page]}"><option value="">${page === 'modules' ? '全部类别' : '全部状态'}</option>${choices.map((v) => '<option ' + (v === filter ? 'selected' : '') + '>' + esc(v) + '</option>').join('')}</select>`
+    : '';
+  head += `<div class="tools">${select}<button id="toggle">展开全部</button><span class="note">共 ${rows.length} 项${page === 'lists' ? '　勾选 ' + ticked(steps(rows)) + ' / ' + steps(rows).length : ''}</span></div>`;
+  let last = '';
+  return (
+    head +
+    (rows
+      .map((r) => {
+        const group =
+          page === 'modules'
+            ? groups[r.id[0]]
+            : page === 'lists' && !stage
+              ? find(phases, r.id.slice(0, 2)).name
+              : '';
+        const prefix = last !== group ? section(group) : '';
+        last = group;
+        return prefix + renderers[page](r, false);
+      })
+      .join('') || empty)
+  );
+}
+$('nav').innerHTML = Object.entries(pages)
+  .map(
+    ([page, name], i) =>
+      (i === 0
+        ? '<div class="navnote">进度追踪</div>'
+        : i === 4
+          ? '<div class="navnote">核对与追溯</div>'
+          : '') +
+      `<a href="#${page}" data-page="${page}">${icon(page)}${name}<span>${page === 'work' ? batches.length : data[page]?.length || ''}</span></a>`,
+  )
+  .join('');
+$('version').textContent = '业务基线　' + meta.base;
+$('date').textContent = '核对日期　' + meta.date;
+function render(filter = '', reset = true) {
+  const [requested, key = ''] = location.hash.slice(1).split('/');
+  const page = Object.hasOwn(pages, requested) || requested === 'search' ? requested : 'home';
+  const query =
+    page === 'search' ? new URLSearchParams(location.hash.split('?')[1]).get('q') || '' : '';
+  if ($('query').value !== query) $('query').value = query;
+  $('heading').textContent = pages[page] || '搜索结果';
+  document.querySelectorAll('nav a').forEach((a) => {
+    if (a.dataset.page === page) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  $('view').innerHTML =
+    page === 'home'
+      ? overview()
+      : page === 'map'
+        ? architecture()
+        : page === 'search'
+          ? lookup(query)
+          : collection(page, key, filter);
+  if ($('filter')) $('filter').onchange = (e) => render(e.target.value, false);
+  if ($('toggle'))
+    $('toggle').onclick = () => {
+      const items = Array.from(document.querySelectorAll('.item'));
+      const expand = items.some((d) => !d.open);
+      items.forEach((d) => (d.open = expand));
+      $('toggle').textContent = expand ? '收起全部' : '展开全部';
+    };
+  if (reset) window.scrollTo(0, 0);
+}
+function search() {
+  const value = $('query').value;
+  const target = value ? '#search/?q=' + encodeURIComponent(value) : '#home';
+  if (location.hash.startsWith('#search/')) history.replaceState(null, '', target);
+  else history.pushState(null, '', target);
+  render();
+}
+$('query').addEventListener('input', (e) => {
+  if (!e.isComposing) search();
+});
+$('query').addEventListener('compositionend', search);
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && e.target.tagName !== 'INPUT' && !e.ctrlKey && !e.altKey) {
+    e.preventDefault();
+    $('query').focus();
+  }
+  if (e.key === 'Escape' && $('query').value) {
+    $('query').value = '';
+    search();
+  }
+});
+window.addEventListener('hashchange', () => render());
+render();
+</script>
+</body>
+</html>
