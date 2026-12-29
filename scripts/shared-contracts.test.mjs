@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, createPublicKey, verify } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import {
   copyFileSync,
@@ -276,4 +276,66 @@ test('PM-008 · catalog recovery fixtures distinguish stalled pages, overlap, in
     { title: '\ufeff' },
     { title: '\u0085\ufeff' },
   ]);
+});
+
+test('01-01 v5 · 设备证明和分配快照共用同一条可复验轨迹', () => {
+  const station = JSON.parse(
+    readFileSync(
+      new URL('../server/contracts/fixtures/workstation-v1.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  const p = station.pairing;
+  assert.ok(p, 'missing pairing fixture');
+  const { apply, challenge, complete, assignments, heartbeat, change } = p;
+  for (const step of [apply, challenge, complete, heartbeat, assignments]) {
+    assert.equal(step.request.version, 1);
+    assert.equal(step.response.version, 1);
+  }
+  assert.equal(apply.response.state, 'PENDING');
+  assert.match(apply.response.code, /^\d{6}$/);
+  assert.deepEqual(Object.keys(apply.response).sort(), [
+    'code',
+    'expiresAt',
+    'requestId',
+    'state',
+    'version',
+  ]);
+  assert.equal(apply.response.requestId, apply.request.requestId);
+  assert.equal(challenge.response.requestId, apply.request.requestId);
+  assert.equal(challenge.response.loginId, challenge.request.loginId);
+  const { organizationId, requestId, publicKey, loginId, nonce, signature } = complete.request;
+  assert.deepEqual(challenge.request, {
+    version: 1,
+    organizationId,
+    requestId,
+    publicKey,
+    loginId,
+  });
+  assert.equal(organizationId, station.organizationId);
+  assert.equal(apply.request.publicKey, publicKey);
+  assert.equal(nonce, challenge.response.nonce);
+  const input = Buffer.from(
+    ['VideoHub-Matrix/workstation/v1', organizationId, requestId, publicKey, loginId, nonce].join(
+      '\n',
+    ),
+  );
+  assert.equal(input.toString('base64url'), p.payloadBase64url);
+  assert.equal(Buffer.from(publicKey, 'base64url').length, 32);
+  assert.equal(Buffer.from(nonce, 'base64url').length, 32);
+  const key = createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', x: publicKey } });
+  const bytes = Buffer.from(signature, 'base64url');
+  assert.equal(bytes.length, 64);
+  assert.ok(verify(null, input, key, bytes));
+  assert.equal(verify(null, Buffer.concat([input, Buffer.from('\n')]), key, bytes), false);
+  for (const step of [complete, heartbeat, assignments]) {
+    assert.equal(step.response.workstationId, station.station.workstationId);
+    assert.equal(step.response.sessionId, station.station.sessionId);
+  }
+  assert.deepEqual(assignments.response.assignments, [station.assignment]);
+  assert.equal(heartbeat.response.revision, assignments.response.revision);
+  assert.equal(change.scope, 'assignments');
+  assert.ok(BigInt(change.revision) > BigInt(assignments.response.revision));
+  assert.equal(p.afterTransfer.revision, change.revision);
+  assert.deepEqual(p.afterTransfer.assignments, []);
 });

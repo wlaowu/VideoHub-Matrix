@@ -32,5 +32,131 @@
       "status": 503,
       "code": "AUTH_UNAVAILABLE"
     }
-  ]
+  ],
+  "pairing": {
+    "apply": {
+      "request": {
+        "version": 1,
+        "organizationId": "matrix-a",
+        "requestId": "67fb3210-0905-4b8e-a524-790749895101",
+        "publicKey": "qKTJmhvQoWZ7est2mhydlMukndKqYTdRc8MCu5ojRGg",
+        "deviceName": "制作工作站 A"
+      },
+      "response": {
+        "version": 1,
+        "requestId": "67fb3210-0905-4b8e-a524-790749895101",
+        "state": "PENDING",
+        "code": "021835",
+        "expiresAt": "2030-01-03T06:30:00.000Z"
+      }
+    },
+    "status": {
+      "request": {
+        "version": 1,
+        "organizationId": "matrix-a",
+        "requestId": "67fb3210-0905-4b8e-a524-790749895101",
+        "publicKey": "qKTJmhvQoWZ7est2mhydlMukndKqYTdRc8MCu5ojRGg"
+      },
+      "response": {
+        "version": 1,
+        "requestId": "67fb3210-0905-4b8e-a524-790749895101",
+        "state": "APPROVED",
+        "code": null,
+        "expiresAt": "2030-01-03T06:30:00.000Z"
+      }
+    },
+    "challenge": {
+      "request": {
+        "version": 1,
+        "organizationId": "matrix-a",
+        "requestId": "67fb3210-0905-4b8e-a524-790749895101",
+        "publicKey": "qKTJmhvQoWZ7est2mhydlMukndKqYTdRc8MCu5ojRGg",
+        "loginId": "7e333a99-9f1a-411d-82fa-1fc211b89a02"
+      },
+      "response": {
+        "version": 1,
+        "requestId": "67fb3210-0905-4b8e-a524-790749895101",
+        "loginId": "7e333a99-9f1a-411d-82fa-1fc211b89a02",
+        "nonce": "bzhecfiUv3MTE9LX5kz3wc5jMg-IY4MqEDBGkykwrsw",
+        "expiresAt": "2030-01-03T06:02:00.000Z"
+      }
+    },
+    "payloadBase64url": "VmlkZW9IdWItTWF0cml4L3dvcmtzdGF0aW9uL3YxCm1hdHJpeC1hCjY3ZmIzMjEwLTA5MDUtNGI4ZS1hNTI0LTc5MDc0OTg5NTEwMQpxS1RKbWh2UW9XWjdlc3QybWh5ZGxNdWtuZEtxWVRkUmM4TUN1NW9qUkdnCjdlMzMzYTk5LTlmMWEtNDExZC04MmZhLTFmYzIxMWI4OWEwMgpiemhlY2ZpVXYzTVRFOUxYNWt6M3djNWpNZy1JWTRNcUVEQkdreWt3cnN3",
+    "complete": {
+      "request": {
+        "version": 1,
+        "organizationId": "matrix-a",
+        "requestId": "67fb3210-0905-4b8e-a524-790749895101",
+        "publicKey": "qKTJmhvQoWZ7est2mhydlMukndKqYTdRc8MCu5ojRGg",
+        "loginId": "7e333a99-9f1a-411d-82fa-1fc211b89a02",
+        "nonce": "bzhecfiUv3MTE9LX5kz3wc5jMg-IY4MqEDBGkykwrsw",
+        "signature": "bWEIcFat-XjyMn0BmY6MzvNN2SraFIjsuy7j4Hf1BZbgLByAzQflve8axSotGSViHuhs_OsbKqWqR4giXMYUDw"
+      },
+      "response": {
+        "version": 1,
+        "workstationId": "station-a",
+        "sessionId": "session-2",
+        "organizationId": "matrix-a",
+        "accessToken": "fixture-only-not-a-credential",
+        "expiresAt": "2030-01-03T07:02:00.000Z"
+      }
+    },
+    "heartbeat": {
+      "request": {
+        "version": 1
+      },
+      "response": {
+        "version": 1,
+        "workstationId": "station-a",
+        "sessionId": "session-2",
+        "revision": "87",
+        "serverTime": "2030-01-03T06:03:00.000Z",
+        "offlineAfterSeconds": 90
+      }
+    },
+    "assignments": {
+      "request": {
+        "version": 1
+      },
+      "response": {
+        "version": 1,
+        "workstationId": "station-a",
+        "sessionId": "session-2",
+        "revision": "87",
+        "assignments": [
+          {
+            "assignmentId": "assignment-7",
+            "platform": "douyin",
+            "creatorUid": "0012345678901234567890123456789"
+          }
+        ]
+      }
+    },
+    "change": {
+      "version": 1,
+      "revision": "88",
+      "scope": "assignments"
+    },
+    "afterTransfer": {
+      "version": 1,
+      "workstationId": "station-a",
+      "sessionId": "session-2",
+      "revision": "88",
+      "assignments": []
+    },
+    "errors": [
+      {
+        "status": 403,
+        "code": "PAIRING_DENIED"
+      },
+      {
+        "status": 409,
+        "code": "PAIRING_CONFLICT"
+      },
+      {
+        "status": 429,
+        "code": "RATE_LIMITED"
+      }
+    ]
+  }
 }
