@@ -24,7 +24,7 @@ pub struct WorkItem {
     pub identity_conflict: bool,
 }
 
-#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct GroupedWork {
     pub work_id: String,
     pub episode: Option<u32>,
@@ -32,14 +32,14 @@ pub struct GroupedWork {
     pub title: String,
 }
 
-#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub enum Completion {
     Open,
     Complete,
     Unknown,
 }
 
-#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct DramaGroup {
     pub group_id: String,
     pub creator_uid: String,
@@ -279,6 +279,22 @@ pub fn group_creator(items: &[WorkItem], now_ms: i64) -> GroupingResult {
         unresolved_work_ids,
         duplicate_work_ids,
     }
+}
+
+/// Return the fixed episode manifest accepted by production steps. A weak
+/// title candidate, a missing episode, or an unknown ending cannot be handed
+/// to download, synthesis, or publish tasks.
+pub fn fixed_episode_manifest(group: &DramaGroup) -> Result<Vec<GroupedWork>, String> {
+    if group.weak_clue || group.delivery_blocked || !group.missing_episodes.is_empty() {
+        return Err("group_not_ready".into());
+    }
+    if !matches!(group.completion, Completion::Complete) {
+        return Err("completion_unknown".into());
+    }
+    if group.works.iter().any(|work| work.episode.is_none()) {
+        return Err("episode_unknown".into());
+    }
+    Ok(group.works.clone())
 }
 
 /// Convert one already validated catalog page into the grouping input. The page

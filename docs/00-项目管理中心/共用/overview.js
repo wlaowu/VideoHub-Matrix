@@ -5152,7 +5152,7 @@ globalThis.VHIndex = {
       }
     },
     "total": 147,
-    "marked": 22,
+    "marked": 30,
     "pending": 113,
     "cases": 113
   }
