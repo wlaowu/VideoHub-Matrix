@@ -61,6 +61,15 @@ function pageAnchors(file) {
       }
       for (const phase of snapshot.phases)
         for (const key of ['lists', 'modules', 'cases']) ids.add(key + '/' + phase.id);
+      for (const list of snapshot.lists)
+        for (const item of list.entries ?? []) ids.add('lists/' + item.id);
+      ids.add('lists/01?legacy=1');
+      for (const scope of ['primary', 'linked']) ids.add('cases/01?scope=' + scope);
+      for (const track of ['business', 'joint']) {
+        const url = 'lists/01?track=' + track;
+        ids.add(url);
+        for (const state of ['done', 'partial', 'verify', 'todo']) ids.add(url + '&state=' + state);
+      }
       for (const batch of snapshot.batches) ids.add('work/' + batch.id);
     }
   }

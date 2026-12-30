@@ -80,6 +80,80 @@ def sheet_cases():
     return cases
 
 
+# The 284993a baseline had no item IDs. Freeze only its ordinal and flag, never
+# the number or the status of current requirements.
+BASELINE = {
+    "01-01": (9, {3, 5, 7, 9}),
+    "01-02": (15, {1, 2, 8}),
+    "01-03": (12, {1, 2, 3, 4}),
+    "01-04": (5, set()),
+    "01-05": (11, set(range(1, 11))),
+}
+STATES = ("已完成", "部分完成", "待验证", "未开发")
+
+
+def phase_entries(item, body, items, path, cases):
+    key = item["id"]
+    entries = []
+    for flag, raw in items:
+        label = " ".join(raw.splitlines())
+        match = re.fullmatch(
+            r"\*\*(\d{2}-\d{2}\.\d{2}) · ([^·]+) · ([^*]+)\*\*\s+(.+?) · (T\d+(?:、T\d+)*) · (.+)", label)
+        require(match, f"{key} 分项需要编号、状态、标题、验收条件、T 编号和依据：{label[:80]}")
+        code, state, title, detail, tests, links = match.groups()
+        require(code.startswith(key + ".") and not code.endswith(".00"), f"{key} 分项编号错误 {code}")
+        require(state in STATES and (flag != " ") == (state == "已完成"), f"{code} 状态与勾选不一致")
+        ids = tests.split("、")
+        require(len(ids) == len(set(ids)) and all(t in cases for t in ids), f"{code} 验收引用无效")
+        refs = []
+        for name, url in LINK.findall(links):
+            file, sep, anchor = url.partition("#")
+            source = (path.parent / file).resolve()
+            require(source.is_relative_to(ROOT.parent) and source.is_file(), f"{code} 依据不存在 {url}")
+            rel = Path(os.path.relpath(source, TASKS)).as_posix()
+            refs.append(dict(label=name, url=rel + sep + anchor))
+        require(refs and not LINK.sub("", links).strip(" ·"), f"{code} 仅接受本仓依据链接")
+        entries.append(dict(id=code, state=state, title=title, detail=plain(detail), tests=ids,
+                            refs=refs, legacy=[]))
+    counts = {state: sum(e["state"] == state for e in entries) for state in STATES}
+    original = table(body, "## 原项对照", "id flag name links note")
+    length, checked = BASELINE[key]
+    require(list(original) == [f"{n:02}" for n in range(1, length + 1)], f"{key} 旧项缺失或错序")
+    for number, old in original.items():
+        old["checked"] = int(number) in checked
+        require(old.pop("flag") == ("已勾" if old["checked"] else "未勾"), f"{key} 旧项 {number} 勾选变化")
+        targets = old.pop("links")
+        old["targets"] = [] if targets == "归档" else targets.split("、")
+    item.update(track="联调" if key == "01-05" else "业务", entries=entries, counts=counts,
+                original=list(original.values()))
+
+
+def check_phase_one(lists, phase, cases):
+    rows = [lists[key] for key in BASELINE]
+    steps = [step for row in rows for step in row["entries"]]
+    index = {step["id"]: step for step in steps}
+    require(len(steps) == len(index), "第一阶段分项编号重复")
+    for row in rows:
+        for old in row["original"]:
+            targets = old["targets"]
+            require(len(targets) == len(set(targets)) and set(targets) <= index.keys(),
+                    f"{row['id']} 旧项 {old['id']} 的去向无效")
+            for key in targets:
+                prefix = "" if key.startswith(row["id"] + ".") else row["id"] + "/"
+                index[key]["legacy"].append(prefix + old["id"])
+        used = {t for step in row["entries"] for t in step["tests"]}
+        needed = {t for t, case in cases.items() if case["list"] == row["id"]}
+        require(needed <= used, f"{row['id']} 未覆盖本清单正式用例 {needed - used}")
+    related = [c for c in cases.values() if "01" in c["stages"]]
+    missing = {c["id"] for c in related} - {t for step in steps for t in step["tests"]}
+    require(not missing, f"第一阶段缺少关联验收依据 {missing}")
+    phase["acceptance"] = dict(owned=sum(c["list"] in BASELINE for c in related),
+                               related=len(related),
+                               passed=sum(c["status"] in ("通过", "已通过") for c in related))
+    for group, name in (("business", "业务"), ("joint", "联调")):
+        phase[group] = {k: sum(r["counts"][k] for r in rows if r["track"] == name) for k in STATES}
+
+
 def snapshot():
     text = MAP.read_text(encoding="utf-8")
     phases = table(text, "## 六阶段", "id name status now next")
@@ -130,6 +204,9 @@ def snapshot():
         items = re.findall(r"^[ \t]*[-*] \[([ xX])\] (.+(?:\n {2,}(?![-*] ).+)*)", body, re.M)
         require(items, f"清单无开发分项 {key}")
         item["steps"] = [[flag != " ", plain(" ".join(label.splitlines()))] for flag, label in items]
+        if stage == "01":
+            require(key in BASELINE, f"请登记新增清单 {key}")
+            phase_entries(item, body, items, path, cases)
         for cid, title, related in re.findall(r"^\| *(T\d+) *\|([^|]+)\|([^|]+)\|", body, re.M):
             case = cases.get(cid)
             require(case and "list" not in case, f"用例不存在或重复 {cid}")
@@ -139,6 +216,7 @@ def snapshot():
             case["list"] = key
     require(seen == lists.keys(), f"缺清单 {lists.keys() - seen}")
     require(all("list" in row for row in cases.values()), "存在未归属用例")
+    check_phase_one(lists, phases["01"], cases)
     ledger = (TASKS / "tasks.md").read_text(encoding="utf-8")
     tasks = []
     for key, title, state in re.findall(r"^\| (PM-[\d-]+) *\|([^|]+)\|([^|]+)\|", ledger, re.M):

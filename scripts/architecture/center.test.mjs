@@ -17,6 +17,60 @@ const snapshot = (url) =>
 const index = snapshot(center);
 const progress = snapshot(board);
 
+test('第一阶段原项双向可查，业务、联调和正式验收分别统计', () => {
+  const rows = progress.lists.filter((l) => l.id.startsWith('01-'));
+  const old = rows.flatMap((l) => l.original);
+  // Only the historical snapshot is fixed. Today's scope and status may change.
+  assert.equal(old.length, 52);
+  assert.equal(old.filter((o) => o.checked).length, 21);
+  const stage = progress.phases.find((p) => p.id === '01');
+  assert.deepEqual(
+    index.phases.find((p) => p.id === '01'),
+    stage,
+  );
+  const forward = [],
+    back = [];
+  for (const row of rows) {
+    const compact = index.lists.find((l) => l.id === row.id);
+    assert.equal(row.track, row.id === '01-05' ? '联调' : '业务');
+    assert.equal(compact.track, row.track);
+    assert.deepEqual(compact.counts, row.counts);
+    assert.equal(compact.total, row.entries.length);
+    assert.equal(compact.checked, row.counts['已完成']);
+    for (const item of row.entries) {
+      assert.ok(
+        item.refs.length && item.refs.every((r) => existsSync(new URL(r.url, board))),
+        item.id,
+      );
+      for (const n of item.legacy) back.push([n.includes('/') ? n : row.id + '/' + n, item.id]);
+    }
+    for (const o of row.original)
+      for (const id of o.targets) forward.push([row.id + '/' + o.id, id]);
+  }
+  assert.deepEqual(back.sort(), forward.sort());
+  for (const [track, label] of [
+    ['business', '业务'],
+    ['joint', '联调'],
+  ]) {
+    const entries = rows.filter((l) => l.track === label).flatMap((l) => l.entries);
+    assert.deepEqual(
+      stage[track],
+      Object.fromEntries(
+        ['已完成', '部分完成', '待验证', '未开发'].map((s) => [
+          s,
+          entries.filter((e) => e.state === s).length,
+        ]),
+      ),
+    );
+  }
+  const cases = progress.cases.filter((c) => c.stages.includes('01'));
+  assert.deepEqual(stage.acceptance, {
+    owned: cases.filter((c) => c.list.startsWith('01-')).length,
+    related: cases.length,
+    passed: cases.filter((c) => ['已通过', '通过'].includes(c.status)).length,
+  });
+});
+
 test('管理中心与 07 使用相同的清单、勾选、验收、决策和交付记录', () => {
   for (const kind of ['phases', 'lists', 'work', 'modules', 'cases', 'tasks', 'decisions']) {
     assert.deepEqual(
@@ -86,6 +140,23 @@ test('离线访问、交叉查阅、按天筛选与编号检索', async (t) => {
   await p.getByLabel('阶段', { exact: true }).selectOption('01');
   await p.goBack();
   assert.equal(await p.getByLabel('阶段', { exact: true }).inputValue(), '');
+  await p.goto(board.href + '#lists/01');
+  for (const row of ['business', 'joint']) {
+    const status = p.locator('[data-track="' + row + '"] [data-state="partial"]');
+    const count = progress.phases.find((s) => s.id === '01')[row]['部分完成'];
+    assert.equal(await status.locator('strong').innerText(), String(count));
+    await status.click();
+    await p.locator('[data-track="' + row + '"] [data-state="partial"][aria-current]').waitFor();
+    assert.equal(await p.locator('[data-entry]').count(), count);
+  }
+  await p.locator('.calibration a[href="#lists/01?legacy=1"]').click();
+  const lookup = p.getByLabel('查找对照');
+  await lookup.fill('01-05#11');
+  await p.locator('[data-original="01-05#11"] a.pill').first().click();
+  await p.locator('[data-entry]').first().waitFor();
+  assert.equal(await p.locator('[data-entry]').count(), 1);
+  await p.goBack();
+  assert.equal(await lookup.inputValue(), '01-05#11');
   const related = ['lists', 'modules', 'work', 'cases', 'tasks'];
   for (const d of index.decisions) {
     await p.goto(center.href + '#decision/' + d.id);

@@ -78,5 +78,7 @@ def portal_data(docs, data, decisions):
         result[key] = [{k: row[k] for k in keep} for row in data[key]]
     for item, source in zip(result["lists"], data["lists"]):
         item.update(checked=sum(flag for flag, _ in source["steps"]), total=len(source["steps"]))
+        if "track" in source:
+            item.update(track=source["track"], counts=source["counts"])
     result.update(decisions=decisions, library=library(docs, decisions))
     return result
