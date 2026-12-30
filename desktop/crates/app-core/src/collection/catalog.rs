@@ -8,7 +8,7 @@ use super::{
 use rusqlite::{Connection, params};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
-use std::io;
+use std::{io, time::{SystemTime, UNIX_EPOCH}};
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS catalog_creators(
@@ -17,6 +17,12 @@ CREATE TABLE IF NOT EXISTS catalog_creators(
 CREATE TABLE IF NOT EXISTS catalog_works(
  work_id TEXT PRIMARY KEY, creator TEXT NOT NULL REFERENCES catalog_creators(uid),
  item TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS drama_groups(
+ group_id TEXT PRIMARY KEY, creator TEXT NOT NULL, drama_key TEXT NOT NULL,
+ weak INTEGER NOT NULL, works TEXT NOT NULL, missing TEXT NOT NULL,
+ completion TEXT NOT NULL, delivery_blocked INTEGER NOT NULL,
+ version TEXT NOT NULL, updated_at INTEGER NOT NULL
 ) STRICT;";
 
 // Called inside the workspace binding transaction. Old v4 builds replaced
@@ -182,7 +188,8 @@ pub(super) fn project(db: &Connection, intent: &Intent, page: &Page) -> io::Resu
             ON CONFLICT(work_id) DO UPDATE SET item=catalog_works.item WHERE creator=excluded.creator",
             )
             .map_err(storage)?;
-        for item in value["items"].as_array().ok_or_else(invalid)? {
+        let items = value["items"].as_array().ok_or_else(invalid)?;
+        for item in items {
             if insert
                 .execute(params![item["workId"].as_str(), uid, item.to_string()])
                 .map_err(storage)?
@@ -190,6 +197,34 @@ pub(super) fn project(db: &Connection, intent: &Intent, page: &Page) -> io::Resu
             {
                 return Err(invalid());
             }
+        }
+        let now_ms = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(|_| invalid())?
+            .as_millis();
+        let now_ms = i64::try_from(now_ms).map_err(|_| invalid())?;
+        let result = crate::drama::group_catalog_json(uid, items, now_ms).map_err(|_| invalid())?;
+        for group in result.groups {
+            db.execute(
+                "INSERT INTO drama_groups(group_id,creator,drama_key,weak,works,missing,completion,delivery_blocked,version,updated_at)
+                 VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)
+                 ON CONFLICT(group_id) DO UPDATE SET creator=excluded.creator, drama_key=excluded.drama_key,
+                 weak=excluded.weak, works=excluded.works, missing=excluded.missing, completion=excluded.completion,
+                 delivery_blocked=excluded.delivery_blocked, version=excluded.version, updated_at=excluded.updated_at",
+                params![
+                    group.group_id,
+                    group.creator_uid,
+                    group.drama_key,
+                    group.weak_clue,
+                    serde_json::to_string(&group.works).map_err(|_| invalid())?,
+                    serde_json::to_string(&group.missing_episodes).map_err(|_| invalid())?,
+                    serde_json::to_string(&group.completion).map_err(|_| invalid())?,
+                    group.delivery_blocked,
+                    group.version,
+                    now_ms,
+                ],
+            )
+            .map_err(storage)?;
         }
     }
     Ok(())
