@@ -1,0 +1,311 @@
+import { useState } from 'react';
+import Link from 'next/link';
+import {
+  Monitor,
+  Activity,
+  Clock3,
+  UsersRound,
+  ChevronRight,
+  History,
+  CheckCircle2,
+  ArrowRightLeft,
+  MonitorOff,
+  ShieldCheck,
+  CalendarDays,
+  UserRoundCog,
+  ArrowUpRight,
+} from 'lucide-react';
+import { Select } from '@gitroom/frontend/components/matrix/ui';
+import {
+  type Snapshot,
+  type Log,
+  Status,
+  active,
+  labels,
+  elapsed,
+  time,
+  Paged,
+  shortId,
+} from './station-data';
+
+type Props = { data: Snapshot };
+const count = (data: Snapshot) => ({
+  total: data.stations.length,
+  online: data.stations.filter((s) => s.online).length,
+  queue: data.applications.filter((a) => a.state === 'PENDING').length,
+  assigned: data.stations.reduce((n, s) => n + active(s), 0),
+});
+
+export function Metrics({ data }: Props) {
+  const stats = count(data);
+  const facts = [
+    { title: '工作站总数', value: stats.total, Icon: Monitor, tone: 'blue' },
+    { title: '在线工作站', value: stats.online, Icon: Activity, tone: 'green' },
+    { title: '待审批申请', value: stats.queue, Icon: Clock3, tone: 'amber' },
+    { title: '已分配博主', value: stats.assigned, Icon: UsersRound, tone: 'violet' },
+  ];
+  return (
+    <section className="vh-metrics vh-box" aria-label="矩阵状态">
+      {facts.map(({ title, value, Icon, tone }) => (
+        <div className="vh-fact" key={title}>
+          <span className="vh-symbol" data-tone={tone}>
+            <Icon size={22} />
+          </span>
+          <div>
+            <p>{title}</p>
+            <strong>{value}</strong>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+export function Operations({ data }: Props) {
+  const stats = count(data);
+  const offline = data.stations.filter((s) => s.state === 'BOUND' && !s.online).length;
+  const released = data.stations.reduce((sum, s) => sum + s.assignments.length - active(s), 0);
+  const tasks = [
+    {
+      name: '待审批工作站',
+      value: stats.queue,
+      href: '/workstations#requests',
+      Icon: ShieldCheck,
+      tone: 'amber',
+    },
+    {
+      name: '已释放的博主',
+      value: released,
+      href: '/creators?status=released',
+      Icon: ArrowRightLeft,
+      tone: 'blue',
+    },
+    {
+      name: '离线工作站',
+      value: offline,
+      href: '/workstations?status=offline',
+      Icon: MonitorOff,
+      tone: 'neutral',
+    },
+  ];
+  const todo = tasks.filter((t) => t.value > 0);
+  return (
+    <>
+      <Metrics data={data} />
+      <div className="vh-overview">
+        <div className="vh-flow">
+          <section className="vh-box">
+            <header className="vh-headrow">
+              <h2>工作站动态</h2>
+              <Link href="/workstations">
+                管理工作站 <ChevronRight size={15} />
+              </Link>
+            </header>
+            {stats.total === 0 ? (
+              <div className="vh-empty">
+                <span className="vh-empty-icon">
+                  <Monitor size={30} />
+                </span>
+                <h3>暂无工作站</h3>
+                <p>{stats.queue ? '有新的申请等待核准。' : '请在客户端发起首次登记申请。'}</p>
+                <Link href="/workstations">
+                  前往工作站管理 <ChevronRight size={15} />
+                </Link>
+              </div>
+            ) : (
+              <div>
+                {[...data.stations]
+                  .sort((a, b) => (b.lastSeenAt || '').localeCompare(a.lastSeenAt || ''))
+                  .slice(0, 6)
+                  .map((s) => (
+                    <div className="vh-recent" key={s.workstationId}>
+                      <div className="vh-name">
+                        <span className="vh-symbol" data-tone={s.online ? 'green' : 'neutral'}>
+                          <Monitor size={18} />
+                        </span>
+                        <div>
+                          <h3>{s.deviceName}</h3>
+                          <small>已分配 {active(s)} 位博主</small>
+                        </div>
+                      </div>
+                      <Status station={s} />
+                      <time title={time(s.lastSeenAt)}>
+                        {elapsed(s.lastSeenAt, data.serverTime)}
+                      </time>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </section>
+          <RecentOperations data={data} />
+        </div>
+        <div className="vh-flow">
+          <section className="vh-box">
+            <header className="vh-headrow">
+              <h2>待处理</h2>
+            </header>
+            {todo.length ? (
+              todo.map(({ name, href, Icon, tone, value }) => (
+                <Link key={name} className="vh-todo" href={href}>
+                  <span className="vh-symbol" data-tone={tone}>
+                    <Icon size={17} />
+                  </span>
+                  {name}
+                  <b>{value}</b>
+                  <ChevronRight size={16} />
+                </Link>
+              ))
+            ) : (
+              <div className="vh-done">
+                <CheckCircle2 size={21} />
+                暂无待处理事项
+              </div>
+            )}
+          </section>
+          <section className="vh-box">
+            <header className="vh-headrow">
+              <h2>常用入口</h2>
+            </header>
+            <div className="vh-links">
+              <Link href="/launches">
+                <CalendarDays size={17} />
+                发布日历
+                <ArrowUpRight size={14} />
+              </Link>
+              <Link href="/members">
+                <UserRoundCog size={17} />
+                成员与频道
+                <ArrowUpRight size={14} />
+              </Link>
+              <Link href="/creators">
+                <UsersRound size={17} />
+                博主归属
+                <ArrowUpRight size={14} />
+              </Link>
+              <Link href="/events">
+                <History size={17} />
+                事件记录
+                <ArrowUpRight size={14} />
+              </Link>
+            </div>
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function RecentOperations({ data }: Props) {
+  const names = new Map(data.stations.map((s) => [s.workstationId, s.deviceName]));
+  function describe(item: Log) {
+    const name = item.workstationId && names.get(item.workstationId);
+    const target = item.targetId && names.get(item.targetId);
+    switch (item.action) {
+      case 'approve':
+        return name ? '已批准「' + name + '」的登记申请' : '已批准工作站登记申请';
+      case 'reject':
+        return '已拒绝工作站登记申请';
+      case 'transfer':
+        return (name || '原工作站') + ' 的任务已转派至 ' + (target || '接收工作站');
+      case 'recover':
+        return (name || '工作站') + ' 已恢复会话';
+      case 'login':
+        return (name || '工作站') + ' 已完成登记';
+      case 'logout':
+        return (name || '工作站') + ' 已退出';
+      default:
+        return (name || '工作站') + ' 已' + labels[item.action];
+    }
+  }
+  return (
+    <section className="vh-box vh-history" aria-label="最近操作">
+      <header className="vh-headrow">
+        <h2>最近操作</h2>
+        <Link href="/events">
+          全部事件 <ChevronRight size={15} />
+        </Link>
+      </header>
+      {!data.history.length ? (
+        <p className="vh-muted">暂无工作站操作记录</p>
+      ) : (
+        <ul>
+          {data.history.slice(0, 3).map((item) => (
+            <li key={item.id}>
+              <span>{describe(item)}</span>
+              <time dateTime={item.createdAt} title={time(item.createdAt)}>
+                {new Date(item.createdAt).toLocaleTimeString('zh-CN', {
+                  hour12: false,
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </time>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function EventLog({ data }: Props) {
+  const [selected, setSelected] = useState('');
+  const rows = data.history.filter((item) => !selected || item.action === selected);
+  const names = new Map(data.stations.map((s) => [s.workstationId, s.deviceName]));
+  function subject(item: Log) {
+    const source = item.workstationId ? names.get(item.workstationId) : null;
+    const target = item.targetId ? names.get(item.targetId) : null;
+    return [source || '登记申请', target].filter(Boolean).join(' → ');
+  }
+  return (
+    <section className="vh-box">
+      <header className="vh-headrow">
+        <h2>最近 50 条工作站事件</h2>
+        <Select
+          label=""
+          aria-label="事件类型"
+          disableForm
+          hideErrors
+          name="events"
+          value={selected}
+          onChange={(e) => setSelected(e.target.value)}
+        >
+          <option value="">全部事件</option>
+          {Object.entries(labels).map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </Select>
+      </header>
+      {!rows.length && (
+        <div className="vh-empty">
+          <History size={26} />
+          <p>暂无匹配事件</p>
+        </div>
+      )}
+      <Paged items={rows} disabled={false} key={selected} label="操作记录分页">
+        {(item) => (
+          <details className="vh-entry" key={item.id}>
+            <summary>
+              <span>{time(item.createdAt)}</span>
+              <span>{subject(item)}</span>
+              <b>{labels[item.action]}</b>
+              <span className="vh-more">事件详情</span>
+            </summary>
+            <div className="vh-detail vh-facts">
+              <span>
+                操作方 {names.get(item.actorId) || shortId(item.actorId)}（{item.actorId}）
+              </span>
+              {item.workstationId && <span>工作站 {item.workstationId}</span>}
+              {item.requestId && <span>申请号 {item.requestId}</span>}
+              {item.assignmentId && (
+                <span>
+                  原分配 {item.assignmentId} → 接收站 {item.targetId} · 新分配 {item.replacementId}
+                </span>
+              )}
+            </div>
+          </details>
+        )}
+      </Paged>
+    </section>
+  );
+}

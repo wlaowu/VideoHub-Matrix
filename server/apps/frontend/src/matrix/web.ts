@@ -1,9 +1,15 @@
+import { destinations, type Destination } from './navigation';
 // Both the sidebar and Next proxy use the same allowlist. Adding an upstream
 // page to the source tree must not make it a Matrix route.
 export const matrixHome = '/launches';
 
-export function isMatrixPage(path: string) {
-  return path === matrixHome;
+export function isMatrixPage(path: string): path is Destination {
+  return Object.prototype.hasOwnProperty.call(destinations, path);
+}
+
+export function collectionPreview(configured: string | undefined, host: string) {
+  const local = 'http://127.0.0.1:5397';
+  return (host === '127.0.0.1' || host === 'localhost') && configured === local ? local : null;
 }
 
 export function isMatrixAdmin(user: { orgId?: string; role?: string } | null) {
@@ -32,9 +38,13 @@ const writes = new Set([
   '/matrix/members',
   '/matrix/channels/transfer',
   '/matrix/members/disable',
+  ...['approve', 'reject', 'enable', 'disable', 'unbind', 'transfer'].map(
+    (action) => '/matrix/workstations/' + action,
+  ),
 ]);
 const reads = new Set([
   '/matrix/members',
+  '/matrix/workstations',
   '/user/self',
   '/integrations/list',
   '/posts',

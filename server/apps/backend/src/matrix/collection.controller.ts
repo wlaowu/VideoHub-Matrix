@@ -5,6 +5,7 @@ import {
   MatrixOrders,
   MatrixReceipts,
   SourceRecovery,
+  SourceRateLimited,
 } from '@gitroom/nestjs-libraries/matrix/collection';
 import { DeviceAdapter, deny } from './workstation.adapter';
 type Input = Record<string, unknown>;
@@ -35,13 +36,19 @@ export class CollectionController {
     @Body() body: Input,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const result =
-      body?.reason !== undefined
-        ? await this.identity.run(req, (actor) => this.recovery.authorize(actor, body))
-        : await this.identity.run(req, (actor) => this.orders.authorize(actor, body));
-    if ('code' in result && result.code) deny(409, result.code);
-    res.status('decision' in result && result.decision === 'GRANTED' ? 201 : 200);
-    return result;
+    try {
+      const result =
+        body?.reason !== undefined
+          ? await this.identity.run(req, (actor) => this.recovery.authorize(actor, body))
+          : await this.identity.run(req, (actor) => this.orders.authorize(actor, body));
+      if ('code' in result && result.code) deny(409, result.code);
+      res.status('decision' in result && result.decision === 'GRANTED' ? 201 : 200);
+      return result;
+    } catch (error) {
+      if (error instanceof SourceRateLimited)
+        res.setHeader('Retry-After', String(error.retryAfterSeconds));
+      throw error;
+    }
   }
   @Get('collection/requests/:id')
   request(@Req() req: Request, @Param('id') id: string) {

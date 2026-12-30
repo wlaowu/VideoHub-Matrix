@@ -1,4 +1,4 @@
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { HttpException, Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import type { MatrixSourceAccount as Account } from '@prisma/client';
 import { recoveryDay } from '../recovery';
@@ -8,6 +8,19 @@ import { fail, type Tx } from './input';
 export async function lockAccount(tx: Tx, id: string) {
   await tx.$queryRaw`SELECT id FROM "MatrixSourceAccount" WHERE id=${id} FOR UPDATE`;
   return tx.matrixSourceAccount.findUniqueOrThrow({ where: { id } });
+}
+
+// Both Redis and the committed-attempt check use one-second windows.
+// A provider deadline may be longer. An indefinite hold stays blocked even
+// when the minimum interval before the next eligibility check has elapsed.
+export class SourceRateLimited extends HttpException {
+  readonly retryAfterSeconds: number;
+  constructor(until?: Date | null) {
+    super({ version: 1, code: 'RATE_LIMITED' }, 429);
+    this.retryAfterSeconds = until
+      ? Math.max(1, Math.ceil((until.getTime() - Date.now()) / 1000))
+      : 1;
+  }
 }
 
 // Rate admission is provisional and outside the database transaction. A lost
@@ -104,7 +117,20 @@ export async function budget(tx: Tx, a: Account, endpoint?: string) {
         OR: [{ until: null }, { until: { gt: now } }],
       },
     });
-    if (hold?.reason === '429') fail(429, 'RATE_LIMITED');
+    if (hold?.reason === '429') {
+      // An account and its endpoint may be held until different times.
+      const latest = await tx.matrixSourceAlert.aggregate({
+        where: {
+          accountId: a.id,
+          scope: { in: ['account', endpoint] },
+          blocking: true,
+          resolvedAt: null,
+          reason: '429',
+        },
+        _max: { until: true },
+      });
+      throw new SourceRateLimited(latest._max.until);
+    }
     if (hold) return hold.reason;
   }
   if (a.balance === null || a.balance < a.upper) return 'BALANCE';
@@ -131,7 +157,7 @@ export async function admission(tx: Tx, a: Account, endpoint: string, ticket: Ti
   if (typeof funds === 'string') return funds;
   const { now, budgetDate, budgetMonth } = funds;
   if (ticket.status === 503 || Date.now() - ticket.issued > 1500) fail(503, 'LIMIT_UNAVAILABLE');
-  if (ticket.status === 429) fail(429, 'RATE_LIMITED');
+  if (ticket.status === 429) throw new SourceRateLimited();
   const recent = { accountId: a.id, createdAt: { gt: new Date(now.getTime() - 1000) } };
   if (
     (await tx.matrixSourceAttempt.count({ where: recent })) >= a.accountRate ||
@@ -139,7 +165,7 @@ export async function admission(tx: Tx, a: Account, endpoint: string, ticket: Ti
       where: { ...recent, request: { order: { endpoint } } },
     })) >= a.endpointRate
   )
-    fail(429, 'RATE_LIMITED');
+    throw new SourceRateLimited();
   return {
     budgetDate,
     budgetMonth,

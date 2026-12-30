@@ -2,6 +2,7 @@
 
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { isMatrixAdmin } from '@gitroom/frontend/matrix/web';
+
 import { AccessPanel } from './access';
 import { Calendar } from '@gitroom/frontend/components/launches/calendar';
 import {
@@ -18,7 +19,7 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 // installs onboarding, channel authorization and publishing actions.
 export function MatrixCalendar() {
   const t = useT();
-  const user = useUser();
+
   const { isLoading, error, data, mutate } = useIntegrationList();
   if (isLoading) return <LoadingComponent />;
   if (error) {
@@ -27,28 +28,53 @@ export function MatrixCalendar() {
   const channels: Integrations[] = data;
   return (
     <DNDProvider>
-      <CalendarWeekProvider integrations={channels} readOnly>
-        <div
-          data-matrix-theme="emerald"
-          className="flex-1 min-w-0 flex-col flex p-[20px] mobile:p-[12px] gap-[12px] mobile:min-h-[600px]"
-        >
-          <div className="text-[14px]">
-            YouTube · {t('read_only', 'Read only')} ·{' '}
-            {channels.length === 0
-              ? t('no_channels', 'No channels yet')
-              : channels.length === 1
-              ? channels[0].name
-              : t('channels', 'Channels') + ' (' + channels.length + ')'}
+      <CalendarWeekProvider integrations={channels} readOnly defaultDisplay="day">
+        <div className="vh-calendar">
+          <div className="vh-heading">
+            <div>
+              <h1>发布日历</h1>
+              <p>
+                YouTube · {t('read_only', 'Read only')} ·{' '}
+                {channels.length === 0
+                  ? t('no_channels', 'No channels yet')
+                  : channels.length === 1
+                  ? channels[0].name
+                  : '已授权频道 ' + channels.length}
+              </p>
+            </div>
           </div>
-          {isMatrixAdmin(user) && (
-            <AccessPanel orgName={user.orgName} channels={data} reload={() => mutate()} />
-          )}
-          <Filters />
-          <div className="flex-1 flex">
-            <Calendar />
+          <div className="vh-calendar-content vh-box" data-matrix-theme="emerald">
+            <Filters />
+            <div className="flex-1 flex">
+              <Calendar />
+            </div>
           </div>
         </div>
       </CalendarWeekProvider>
     </DNDProvider>
+  );
+}
+
+export function MembersPage() {
+  const user = useUser();
+  if (!isMatrixAdmin(user)) return <p role="alert">仅矩阵管理员可管理成员与频道。</p>;
+  return <MemberTools orgName={user.orgName} />;
+}
+function MemberTools({ orgName }: { orgName: string }) {
+  const { isLoading, error, data, mutate } = useIntegrationList();
+  if (isLoading) return <LoadingComponent />;
+  if (error) return <p role="alert">无法核实频道权限。</p>;
+  return (
+    <>
+      <div className="vh-heading">
+        <div>
+          <h1>成员与频道</h1>
+          <p>管理运营账号与已有频道的负责人</p>
+        </div>
+      </div>
+      <div className="vh-box">
+        <AccessPanel orgName={orgName} channels={data} reload={() => mutate()} standalone />
+      </div>
+    </>
   );
 }

@@ -363,3 +363,48 @@ test('运营资格与管理员资格分开，改密前无权进入业务页面',
   );
   assert.equal(isMatrixMember({ orgId: 'a', role: 'USER' }), false);
 });
+
+test('正式工作站页登录保护并放行管理读写，禁止未声明操作', async () => {
+  const { matrixRequest } = require('@gitroom/frontend/matrix/web');
+  assert.equal((await request('/workstations')).headers.get('location'), origin + '/auth');
+  assert.equal((await request('/workstations', true)).headers.get('x-middleware-next'), '1');
+  assert.equal((await matrixRequest('/matrix/workstations', {})).credentials, 'include');
+  for (const operation of ['approve', 'reject', 'disable', 'enable', 'unbind', 'transfer']) {
+    const opts = await matrixRequest('/matrix/workstations/' + operation, { method: 'POST' });
+    assert.equal(opts.headers['X-Matrix-CSRF'], '1');
+  }
+  await assert.rejects(matrixRequest('/matrix/workstations/override', { method: 'POST' }));
+});
+
+test('工作区业务路由沿用登录边界，仅精确匹配已开放页面', async () => {
+  for (const path of [
+    '/overview',
+    '/workstations',
+    '/creators',
+    '/members',
+    '/events',
+    '/launches',
+  ]) {
+    assert.equal((await request(path)).headers.get('location'), origin + '/auth', path);
+    assert.equal((await request(path, true)).headers.get('x-middleware-next'), '1', path);
+    assert.equal((await request(path + '/other', true)).status, 404);
+  }
+});
+test('采集演练仅允许本机显式固定入口，拒绝任意地址与正式站点', () => {
+  const { collectionPreview } = require('@gitroom/frontend/matrix/web');
+  const allowed = 'http://127.0.0.1:5397';
+  assert.equal(collectionPreview(allowed, '127.0.0.1'), allowed);
+  assert.equal(collectionPreview(allowed, 'localhost'), allowed);
+  for (const target of [
+    undefined,
+    '',
+    allowed + '/path',
+    allowed + '@example.test',
+    'https://127.0.0.1:5397',
+    'http://localhost:5397',
+    'http://127.0.0.1:5407',
+  ]) {
+    assert.equal(collectionPreview(target, '127.0.0.1'), null);
+  }
+  assert.equal(collectionPreview(allowed, 'matrix.example.test'), null);
+});

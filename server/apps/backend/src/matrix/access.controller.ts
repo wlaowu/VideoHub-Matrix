@@ -27,7 +27,7 @@ class Transfer extends Target {
 }
 
 @Injectable()
-class AdminGuard implements CanActivate {
+export class AdminGuard implements CanActivate {
   canActivate(ctx: ExecutionContext) {
     const user: MatrixSession = ctx.switchToHttp().getResponse().locals.session;
     return user.role === 'ADMIN' || user.role === 'SUPERADMIN';

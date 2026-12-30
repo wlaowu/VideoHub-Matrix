@@ -1,9 +1,27 @@
 export const dynamic = 'force-dynamic';
+import { headers } from 'next/headers';
 import { ReactNode } from 'react';
 import { LogoTextComponent } from '@gitroom/frontend/components/ui/logo-text.component';
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
 import { Toaster } from '@gitroom/react/toaster/toaster';
-export default function AuthLayout({ children }: { children: ReactNode }) {
+export default async function AuthLayout({ children }: { children: ReactNode }) {
+  if ((await headers()).get('x-matrix-surface') === 'workspace')
+    return (
+      <MantineWrapper>
+        <Toaster />
+        <div className="vh-login" data-matrix-theme="emerald">
+          <div className="vh-login-card">
+            <div className="vh-brand">
+              <img src="/icons/videohub.svg" width="36" height="36" alt="" />
+              <span>
+                VideoHub <strong>Matrix</strong>
+              </span>
+            </div>
+            {children}
+          </div>
+        </div>
+      </MantineWrapper>
+    );
   return (
     <MantineWrapper>
       <Toaster />

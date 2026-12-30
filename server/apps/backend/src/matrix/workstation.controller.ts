@@ -1,7 +1,19 @@
-import { MatrixOrders } from '@gitroom/nestjs-libraries/matrix/collection';
-import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
-import type { Request } from 'express';
-import { MatrixDevices } from '@gitroom/nestjs-libraries/matrix/devices';
+import { StationEvents } from './workstation.events';
+import { MatrixOrders, recoverySnapshot } from '@gitroom/nestjs-libraries/matrix/collection';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Post,
+  Req,
+  Get,
+  Res,
+  Param,
+  Header,
+  HttpException,
+} from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { MatrixDevices, MatrixPairingService } from '@gitroom/nestjs-libraries/matrix/devices';
 import { deny, DeviceAdapter, input } from './workstation.adapter';
 
 @Controller('api/account/v1/workstations')
@@ -10,7 +22,55 @@ export class WorkstationController {
     private readonly orders: MatrixOrders,
     private readonly devices: MatrixDevices,
     private readonly adapter: DeviceAdapter,
+    private readonly pairing: MatrixPairingService,
+    private readonly stream: StationEvents,
   ) {}
+
+  @Post('pairing/:operation')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  async pair(
+    @Param('operation') operation: Parameters<MatrixPairingService['handle']>[0],
+    @Body() body: Record<string, unknown>,
+  ) {
+    if (!['apply', 'status', 'challenge', 'complete'].includes(operation))
+      deny(400, 'INVALID_INPUT');
+    try {
+      return await this.pairing.handle(operation, body);
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      deny(503, 'AUTH_UNAVAILABLE');
+    }
+  }
+  @Post('heartbeat')
+  @HttpCode(200)
+  heartbeat(@Req() req: Request, @Body() body: Record<string, unknown>) {
+    return this.adapter.run(req, (actor) => {
+      input(body, []);
+      return this.devices.snapshot(actor, 'heartbeat', recoverySnapshot);
+    });
+  }
+  @Post('assignments')
+  @HttpCode(200)
+  assignments(@Req() req: Request, @Body() body: Record<string, unknown>) {
+    return this.adapter.run(req, (actor) => {
+      input(body, []);
+      return this.devices.snapshot(actor, 'assignments', recoverySnapshot);
+    });
+  }
+  @Get('events')
+  events(@Req() req: Request, @Res() res: Response) {
+    return this.adapter.run(req, (actor) => {
+      if (
+        !req.headers.accept
+          ?.split(',')
+          .some((v) => v.trim().split(';')[0] === 'text/event-stream') ||
+        Object.keys(req.query).length
+      )
+        deny(400, 'INVALID_INPUT');
+      return this.stream.open(actor, res);
+    });
+  }
 
   @Post('register')
   @HttpCode(200)
@@ -19,6 +79,10 @@ export class WorkstationController {
       req,
       async (actor) => {
         input(body, []);
+        if (actor.tokenHash)
+          return this.devices
+            .sync(actor)
+            .then(({ workstationId, sessionId }) => ({ version: 1, workstationId, sessionId }));
         const { workstationId, sessionId } = await this.devices.register(
           actor.organizationId,
           actor.identityRef,
