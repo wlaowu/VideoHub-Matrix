@@ -176,7 +176,8 @@ export const CalendarWeekProvider: FC<{
   children: ReactNode;
   integrations: Integrations[];
   readOnly?: boolean;
-}> = ({ children, integrations, readOnly = false }) => {
+  defaultDisplay?: 'day' | 'week';
+}> = ({ children, integrations, readOnly = false, defaultDisplay }) => {
   const fetch = useFetch();
   const [internalData, setInternalData] = useState([] as any[]);
   const [trendings] = useState<string[]>([]);
@@ -184,10 +185,11 @@ export const CalendarWeekProvider: FC<{
   // A 7-column week doesn't fit a phone, so default small screens (tailwind `mobile`) to the day view
   const [displaySaved, setDisplaySaved] = useCookie(
     'calendar-display',
-    typeof window !== 'undefined' &&
+    defaultDisplay ??
+      (typeof window !== 'undefined' &&
       window.matchMedia('(max-width: 1025px)').matches
-      ? 'day'
-      : 'week'
+        ? 'day'
+        : 'week')
   );
   const display = searchParams.get('display') || displaySaved;
 

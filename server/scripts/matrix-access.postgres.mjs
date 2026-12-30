@@ -476,6 +476,13 @@ try {
     devices.assign(org.id, key, station.workstationId, previous);
   await assert.rejects(assign(remote), { status: 403 });
   const original = await assign(first);
+  const afterAssignment = await db.matrixWorkstation.findUniqueOrThrow({
+    where: { id: first.workstationId },
+  });
+  assert.ok(
+    isDeepStrictEqual(afterAssignment, { ...row, revision: row.revision + 1n }),
+    '分配成功只递增工作站版本，不改变会话或在线时间',
+  );
   const read = (session, task) => devices.readAssignment(session, task.assignmentId);
   const deny = async (session, task, status) => {
     await assert.rejects(read(session, task), {
@@ -512,7 +519,7 @@ try {
   const afterRead = await db.matrixWorkstation.findUniqueOrThrow({
     where: { id: retry.workstationId },
   });
-  assert.ok(isDeepStrictEqual(afterRead, row), '复核和拒绝均不改变工作站或会话');
+  assert.ok(isDeepStrictEqual(afterRead, afterAssignment), '复核和拒绝均不改变工作站或会话');
   assert.deepEqual(
     await db.matrixAssignment.findUniqueOrThrow({ where: { id: original.id } }),
     original,

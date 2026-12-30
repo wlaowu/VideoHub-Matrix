@@ -121,7 +121,9 @@ export async function verifyWeb({ root, origin, base, initial, db, org }) {
       .waitFor({ timeout: 25000 });
     assert.equal(await operator.getByText(/演示频道 UC-A/).count(), 0);
     await admin.reload({ waitUntil: 'networkidle' });
-    await admin.getByText('成员与频道管理', { exact: true }).click();
+    await admin.getByRole('button', { name: '打开导航' }).click();
+    await admin.getByRole('button', { name: '成员与频道管理' }).click();
+    await admin.waitForURL('**/members');
     await admin.getByLabel('要停用的运营账号').selectOption(member.id);
     const disabled = admin.waitForResponse(
       (r) => r.url() === base + '/matrix/members/disable' && r.request().method() === 'POST',

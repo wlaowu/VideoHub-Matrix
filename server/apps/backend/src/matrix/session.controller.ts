@@ -36,6 +36,20 @@ function cookieOptions() {
   };
 }
 
+// Only share verified web identity during one HTTP request. The domain still
+// rechecks membership under the organization lock before returning any data.
+const resolved = new WeakMap<Request, MatrixSession | null>();
+export async function resolveWebSession(req: Request, sessions: MatrixSessions) {
+  if (resolved.has(req)) return resolved.get(req);
+  const token = req.cookies?.auth;
+  const actor =
+    typeof token === 'string' && token
+      ? await sessions.resolve(token, req.cookies?.showorg || req.get('showorg'))
+      : null;
+  resolved.set(req, actor);
+  return actor;
+}
+
 @Injectable()
 export class SessionGuard implements CanActivate {
   constructor(private readonly sessions: MatrixSessions) {}
@@ -44,9 +58,7 @@ export class SessionGuard implements CanActivate {
     const http = context.switchToHttp();
     const req = http.getRequest<Request>();
     const res = http.getResponse<Response>();
-    const token = req.cookies?.auth;
-    const session =
-      token && (await this.sessions.resolve(token, req.cookies?.showorg || req.get('showorg')));
+    const session = await resolveWebSession(req, this.sessions);
     if (!session) {
       res.header('logout', 'true');
       return false;

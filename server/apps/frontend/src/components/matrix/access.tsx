@@ -19,10 +19,16 @@ type Channel = {
   matrixRevision: number;
   matrixGrant: 'UNKNOWN' | 'INVALID' | 'VERIFIED';
 };
-type Props = { orgName: string; channels: Channel[]; reload: () => Promise<unknown> };
+type Props = {
+  standalone?: boolean;
+  orgName: string;
+  channels: Channel[];
+  reload: () => Promise<unknown>;
+};
 
 export function AccessPanel(props: Props) {
   const [open, setOpen] = useState(false);
+  if (props.standalone) return <AccessForms {...props} />;
   return (
     <section className="min-w-0">
       <Button type="button" secondary aria-expanded={open} onClick={() => setOpen(!open)}>

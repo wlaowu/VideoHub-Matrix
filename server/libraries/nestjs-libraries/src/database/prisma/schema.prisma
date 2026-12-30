@@ -50,6 +50,8 @@ model Organization {
   oauthApp            OAuthApp[]
   oauthAuthorizations OAuthAuthorization[]
   workstations        MatrixWorkstation[]
+  pairings            MatrixPairing[]
+  stationAudits       MatrixStationAudit[]
   tikHubRecoveries    MatrixTikHubRecovery[]
 
   @@index([apiKey])
@@ -2005,19 +2007,75 @@ model MatrixGrantRequest {
   @@index([expiresAt])
 }
 
-model MatrixWorkstation {
-  id             String             @id @default(uuid())
+// One application per request. An approval is consumed only by the original device.
+model MatrixPairing {
+  requestId      String              @id
   organizationId String
-  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  identityRef    String
-  sessionId      String?
-  lastSeenAt     DateTime?
-  revokedAt      DateTime?
-  disabledAt     DateTime?
-  assignments    MatrixAssignment[]
-  sourceRequests MatrixSourceRequest[]
-  sourceIntents  MatrixSourceIntent[]
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  publicKey      String
+  deviceName     String
+  state          String
+  reviewCode     String?
+  expiresAt      DateTime?
+  createdAt      DateTime            @default(now())
+  logins         MatrixDeviceLogin[]
+  workstation    MatrixWorkstation?
 
+  @@unique([organizationId, requestId])
+  @@index([organizationId, publicKey, state])
+  @@index([organizationId, state, createdAt])
+}
+
+model MatrixDeviceLogin {
+  loginId   String        @id
+  requestId String
+  pairing   MatrixPairing @relation(fields: [requestId], references: [requestId], onDelete: Restrict)
+  epoch     Int
+  nonceHash String?
+  expiresAt DateTime
+  sessionId String?
+
+  @@index([requestId, epoch])
+}
+
+model MatrixStationAudit {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  actorId        String
+  action         String
+  requestId      String?
+  workstationId  String?
+  assignmentId   String?
+  targetId       String?
+  replacementId  String?
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+}
+
+model MatrixWorkstation {
+  id                  String                @id @default(uuid())
+  organizationId      String
+  organization        Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  identityRef         String
+  bindingId           String?
+  binding             MatrixPairing?        @relation(fields: [organizationId, bindingId], references: [organizationId, requestId], onDelete: Restrict)
+  epoch               Int                   @default(0)
+  revision            BigInt                @default(0)
+  eligibilityRevision BigInt                @default(0)
+  eligibilityHash     String?
+  tokenHash           String?               @unique
+  sessionExpiresAt    DateTime?
+  sessionId           String?
+  lastSeenAt          DateTime?
+  revokedAt           DateTime?
+  disabledAt          DateTime?
+  assignments         MatrixAssignment[]
+  sourceRequests      MatrixSourceRequest[]
+  sourceIntents       MatrixSourceIntent[]
+
+  @@unique([organizationId, bindingId])
   @@unique([organizationId, identityRef])
   @@unique([organizationId, id])
   @@index([organizationId, revokedAt])

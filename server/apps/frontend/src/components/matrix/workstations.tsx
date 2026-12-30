@@ -1,0 +1,315 @@
+'use client';
+import { useRef, useState, useEffect, type FormEvent } from 'react';
+import useSWR from 'swr';
+import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { useUser } from '@gitroom/frontend/components/layout/user.context';
+import { isMatrixAdmin } from '@gitroom/frontend/matrix/web';
+import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
+import {
+  RefreshCw,
+  MonitorUp,
+  ShieldCheck,
+  TriangleAlert,
+  CheckCircle2,
+  WifiOff,
+} from 'lucide-react';
+import {
+  labels,
+  time,
+  type Application,
+  type Actions,
+  type Change,
+  type Command,
+  type DeskView,
+  type Snapshot,
+} from './station-data';
+import { StationList, Ownership } from './station-list';
+import { Operations, EventLog, Metrics } from './station-overview';
+import './stations.css';
+
+const api = '/matrix/workstations';
+const headings = {
+  workstations: '工作站管理',
+  overview: '运营总览',
+  creators: '博主归属',
+  events: '事件记录',
+};
+
+export function Workstations({ view = 'workstations' }: { view?: DeskView }) {
+  const user = useUser();
+  if (!isMatrixAdmin(user)) return <p role="alert">仅矩阵管理员可管理工作站。</p>;
+  return <Management view={view} />;
+}
+
+function Management({ view }: { view: DeskView }) {
+  const request = useFetch();
+  const [busy, setBusy] = useState(false);
+  const writing = useRef(false);
+  const [notice, setNotice] = useState('');
+  const [failure, setFailure] = useState('');
+  const [confirm, setConfirm] = useState<Change>();
+  const { data, error, mutate, isValidating } = useSWR<Snapshot>(
+    api,
+    async (path: string) => {
+      const res = await request(path);
+      if (!res.ok) throw new Error('工作站读取失败');
+      return res.json();
+    },
+    { refreshInterval: 15000, refreshWhenHidden: false, shouldRetryOnError: false },
+  );
+  async function send(action: Command, values: Record<string, string>) {
+    if (writing.current) return;
+    writing.current = true;
+    setBusy(true);
+    setFailure('');
+    setNotice('');
+    try {
+      const result = await request(api + '/' + action, {
+        method: 'POST',
+        body: JSON.stringify(values),
+      });
+      if (result.ok) setNotice(labels[action] + '已完成。');
+      else if (result.status === 409) setFailure('申请或归属已变化，请核对最新记录。');
+      else if (result.status === 429) setFailure('操作过于频繁，请稍后刷新列表。');
+      else if (result.status === 403) {
+        const refusal = await result.json().catch(() => null);
+        setFailure(
+          action === 'approve' && refusal?.code === 'STATION_DENIED'
+            ? '原工作站已禁用，本次批准未生效。'
+            : '请核对操作权限和现场核对码。',
+        );
+      } else setFailure('操作未确认，请刷新核对结果。');
+    } catch {
+      setFailure('连接中断，请先核对最新记录，避免重复操作。');
+    } finally {
+      setConfirm(undefined);
+      try {
+        await mutate();
+      } catch {
+        setFailure('无法核实最新记录，请重新加载。');
+      }
+      writing.current = false;
+      setBusy(false);
+    }
+  }
+
+  const anchor = useRef<HTMLElement | null>(null);
+  const dialog = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!confirm) return;
+    dialog.current?.querySelector('button')?.focus();
+    return () => {
+      anchor.current?.focus({ preventScroll: true });
+    };
+  }, [confirm]);
+  if (error)
+    return (
+      <div className="vh-box vh-empty" role="alert">
+        <WifiOff size={24} />
+        <p>无法核实权限或连接状态，已隐藏工作站数据。</p>
+        <Button onClick={() => void mutate()}>重新加载</Button>
+      </div>
+    );
+  if (!data)
+    return (
+      <p role="status" className="vh-muted">
+        正在核对工作站…
+      </p>
+    );
+  const actions: Actions = {
+    disabled: busy || !!confirm,
+    confirm(change) {
+      if (writing.current) return;
+      anchor.current = document.activeElement as HTMLElement;
+      setFailure('');
+      setNotice('');
+      setConfirm(change);
+    },
+  };
+  return (
+    <>
+      <div className="vh-heading">
+        <h1>{headings[view]}</h1>
+        <div className="vh-row vh-refresh">
+          <span className="vh-muted">
+            更新于 {new Date(data.serverTime).toLocaleTimeString('zh-CN', { hour12: false })}
+          </span>
+          <Button
+            type="button"
+            secondary
+            aria-label="刷新列表"
+            disabled={busy || isValidating || !!confirm}
+            onClick={() => {
+              setFailure('');
+              setNotice('');
+              void mutate();
+            }}
+          >
+            <RefreshCw size={15} aria-hidden />
+            刷新列表
+          </Button>
+        </div>
+      </div>
+      {(notice || failure) && (
+        <div className="vh-feedback" data-failed={!!failure} role={failure ? 'alert' : 'status'}>
+          {failure ? <TriangleAlert size={17} /> : <CheckCircle2 size={17} />}
+          <span>{failure || notice}</span>
+          <Button
+            variant="quiet"
+            onClick={() => {
+              setFailure('');
+              setNotice('');
+            }}
+          >
+            关闭
+          </Button>
+        </div>
+      )}
+      {confirm && (
+        <div
+          className="vh-curtain"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && !busy) setConfirm(undefined);
+            if (e.key === 'Tab') {
+              const items = dialog.current?.querySelectorAll('button');
+              if (items?.length) {
+                e.preventDefault();
+                (items[0] === document.activeElement ? items[1] : items[0])?.focus();
+              }
+            }
+          }}
+        >
+          <section className="vh-confirm vh-box" aria-label="核对操作" ref={dialog}>
+            <TriangleAlert size={24} />
+            <h2>确认{labels[confirm.action]}？</h2>
+            <p>{confirm.summary}</p>
+            <div className="vh-row">
+              <Button secondary disabled={busy} onClick={() => setConfirm(undefined)}>
+                取消
+              </Button>
+              <Button loading={busy} onClick={() => send(confirm.action, confirm.data)}>
+                确认{labels[confirm.action]}
+              </Button>
+            </div>
+          </section>
+        </div>
+      )}
+      <div className="vh-flow" inert={!!confirm}>
+        {view === 'workstations' && (
+          <>
+            <Metrics data={data} />
+            <Applications data={data} {...actions} send={send} />
+            <StationList data={data} {...actions} />
+          </>
+        )}
+        {view === 'overview' && <Operations data={data} />}
+        {view === 'creators' && <Ownership data={data} {...actions} />}
+        {view === 'events' && <EventLog data={data} />}
+      </div>
+    </>
+  );
+}
+
+function Applications({
+  data,
+  disabled,
+  confirm,
+  send,
+}: Actions & {
+  data: Snapshot;
+  send: (action: Command, values: Record<string, string>) => Promise<void>;
+}) {
+  const queue = data.applications;
+  const available = queue.filter((a) => a.state !== 'DISABLED').length;
+  if (!queue.length) return null;
+  function review(application: Application, event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (application.state === 'DISABLED') return;
+    const code = String(new FormData(event.currentTarget).get('code'));
+    event.currentTarget.reset();
+    void send('approve', { requestId: application.requestId, code });
+  }
+  return (
+    <section className="vh-box vh-requests" id="requests">
+      <header className="vh-headrow">
+        <h2>
+          待审批申请<span className="vh-count">{available}</span>
+        </h2>
+        {available > 0 && (
+          <span className="vh-muted">
+            <ShieldCheck size={16} />
+            核对原机上的六位数字，批准后由原机完成登记
+          </span>
+        )}
+        {queue.length > available && (
+          <span className="vh-muted">禁用阻断 {queue.length - available}</span>
+        )}
+      </header>
+      {queue.map((a) => (
+        <article key={a.requestId} aria-label={'待批 ' + a.deviceName} className="vh-application">
+          <div className="vh-name">
+            <span className="vh-symbol" data-tone="amber">
+              <MonitorUp size={19} />
+            </span>
+            <div>
+              <h3>{a.deviceName}</h3>
+              <details>
+                <summary>申请详情</summary>
+                <p>申请号 {a.requestId}</p>
+                {a.previousWorkstationId && <p>原工作站 {a.previousWorkstationId}</p>}
+              </details>
+              {a.lastDisabledAt && <p className="vh-muted">最近禁用 {time(a.lastDisabledAt)}</p>}
+            </div>
+          </div>
+          <time dateTime={a.expiresAt} title={time(a.expiresAt)}>
+            {time(a.expiresAt)} 到期
+          </time>
+          <form method="post" onSubmit={(e) => review(a, e)}>
+            {a.state === 'DISABLED' ? (
+              <p role="status">原工作站已禁用，解禁后才能审批。</p>
+            ) : (
+              <>
+                <div>
+                  <Input
+                    label=""
+                    aria-label="现场核对码"
+                    name="code"
+                    placeholder="六位现场码"
+                    type="text"
+                    autoComplete="off"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    minLength={6}
+                    maxLength={6}
+                    required
+                    disableForm
+                    removeError
+                    disabled={disabled}
+                  />
+                </div>
+                <Button type="submit" disabled={disabled}>
+                  批准
+                </Button>
+              </>
+            )}
+            <Button
+              type="button"
+              secondary
+              disabled={disabled}
+              onClick={() =>
+                confirm({
+                  action: 'reject',
+                  data: { requestId: a.requestId },
+                  summary:
+                    '拒绝 ' + a.deviceName + ' 的申请 ' + a.requestId + ' 后，原机须重新申请。',
+                })
+              }
+            >
+              拒绝
+            </Button>
+          </form>
+        </article>
+      ))}
+    </section>
+  );
+}

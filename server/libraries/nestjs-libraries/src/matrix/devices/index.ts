@@ -8,10 +8,16 @@ import {
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma/prisma.service';
+import { lockOrganization } from './lock';
+import { MatrixPairingService } from './pairing';
+import { changeAccess, manage, overview } from './management';
+import type { MatrixSession } from '../session';
+import { eventBatch, snapshot, type RecoveryReader } from './snapshot';
+export { MatrixPairingService };
 import { MatrixStorageModule } from '../storage';
 
 type StationSession = { organizationId: string; workstationId: string; sessionId: string };
-export type DeviceContext = StationSession & { identityRef: string };
+export type DeviceContext = StationSession & { identityRef: string; tokenHash?: string };
 type Creator = { platform: string; creatorUid: string };
 type Tx = Prisma.TransactionClient;
 
@@ -28,16 +34,6 @@ function validCreator(key: Creator) {
     key.platform === key.platform.trim() &&
     !(key.platform === 'douyin' && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)[eE][+-]?\d+$/.test(uid))
   );
-}
-
-// The adapter authenticates the operator and device. Never trust a display name.
-// Serialize registration, transfer and protected writes within the same matrix.
-async function lockOrganization(tx: Tx, organizationId: string) {
-  if (!organizationId) throw new ForbiddenException();
-  const rows = await tx.$queryRaw<
-    { id: string }[]
-  >`SELECT id FROM "Organization" WHERE id=${organizationId} AND "deletedAt" IS NULL FOR UPDATE`;
-  if (!rows.length) throw new ForbiddenException();
 }
 
 const readStatus = {
@@ -75,7 +71,7 @@ async function currentCreator(tx: Tx, session: StationSession, assignmentId: str
       workstationId,
       assignmentId,
       releasedAt: null,
-      workstation: { sessionId, revokedAt: null, disabledAt: null },
+      workstation: { sessionId, revokedAt: null, disabledAt: null, bindingId: null },
     },
     select: { platform: true, creatorUid: true },
   });
@@ -85,6 +81,30 @@ async function currentCreator(tx: Tx, session: StationSession, assignmentId: str
 export class MatrixDevices {
   constructor(private readonly db: PrismaService) {}
 
+  overview(actor: MatrixSession) {
+    return this.db.$transaction((tx) => overview(tx, actor));
+  }
+  manage(
+    actor: MatrixSession,
+    action: Parameters<typeof manage>[2],
+    body: Record<string, unknown>,
+  ) {
+    return this.db.$transaction((tx) =>
+      manage(tx, actor, action, body, (creator, target, id) =>
+        this.assignLocked(tx, actor.orgId, creator, target, id),
+      ),
+    );
+  }
+  eventBatch(org: string, actors: DeviceContext[], read: RecoveryReader) {
+    return this.db.$transaction((tx) => eventBatch(tx, org, actors, read));
+  }
+  snapshot(
+    actor: DeviceContext,
+    mode: 'heartbeat' | 'assignments' | 'events',
+    read: RecoveryReader,
+  ) {
+    return this.withDevice(actor, (tx) => snapshot(tx, actor, mode, read));
+  }
   register(organizationId: string, identityRef: string) {
     return this.db.$transaction(async (tx) => {
       await lockOrganization(tx, organizationId);
@@ -94,7 +114,8 @@ export class MatrixDevices {
       const existing = await tx.matrixWorkstation.findUnique({
         where: { organizationId_identityRef: key },
       });
-      if (existing?.disabledAt) throw new ForbiddenException();
+      if (existing?.disabledAt || existing?.bindingId || identityRef.startsWith('ed25519:'))
+        throw new ForbiddenException();
       const sessionId = randomUUID();
       const station = await tx.matrixWorkstation.upsert({
         where: { organizationId_identityRef: key },
@@ -121,10 +142,18 @@ export class MatrixDevices {
           disabledAt: null,
           revokedAt: null,
         },
-        select: { sessionId: true },
+        select: { sessionId: true, tokenHash: true, bindingId: true, sessionExpiresAt: true },
       });
       if (!station) throw new ForbiddenException();
-      if (!validId(sessionId) || station.sessionId !== sessionId)
+      if (
+        !validId(sessionId) ||
+        station.sessionId !== sessionId ||
+        (station.bindingId &&
+          (!actor.tokenHash ||
+            actor.tokenHash !== station.tokenHash ||
+            !station.sessionExpiresAt ||
+            station.sessionExpiresAt <= new Date()))
+      )
         throw new AssignmentReadError('SESSION_INVALID');
       return work(tx);
     });
@@ -151,10 +180,11 @@ export class MatrixDevices {
         assignmentId === undefined
           ? undefined
           : await this.activeAssignment(tx, actor, assignmentId);
-      await tx.matrixWorkstation.update({
-        where: { id: workstationId },
-        data: { lastSeenAt: new Date() },
-      });
+      if (!actor.tokenHash)
+        await tx.matrixWorkstation.update({
+          where: { id: workstationId },
+          data: { lastSeenAt: new Date() },
+        });
       return {
         workstationId,
         sessionId,
@@ -165,7 +195,19 @@ export class MatrixDevices {
   }
 
   logoutDevice(actor: DeviceContext) {
-    return this.withDevice(actor, (tx) => this.clearSession(tx, actor));
+    return this.withDevice(actor, async (tx) => {
+      const result = await this.clearSession(tx, actor);
+      if (actor.tokenHash)
+        await tx.matrixStationAudit.create({
+          data: {
+            organizationId: actor.organizationId,
+            actorId: actor.workstationId,
+            action: 'logout',
+            workstationId: actor.workstationId,
+          },
+        });
+      return result;
+    });
   }
 
   private clearSession(tx: Tx, session: StationSession) {
@@ -175,7 +217,13 @@ export class MatrixDevices {
         organizationId: session.organizationId,
         sessionId: session.sessionId,
       },
-      data: { sessionId: null },
+      data: {
+        sessionId: null,
+        tokenHash: null,
+        sessionExpiresAt: null,
+        epoch: { increment: 1 },
+        revision: { increment: 1 },
+      },
     });
   }
 
@@ -196,42 +244,29 @@ export class MatrixDevices {
     return this.invalidate(organizationId, workstationId, 'disable');
   }
 
-  // Clearing a block never restores a session or a released assignment.
   enable(organizationId: string, workstationId: string) {
-    return this.db.$transaction(async (tx) => {
-      await lockOrganization(tx, organizationId);
-      if (!workstationId) throw new ForbiddenException();
-      const updated = await tx.matrixWorkstation.updateMany({
-        where: { id: workstationId, organizationId, disabledAt: { not: null } },
-        data: { disabledAt: null },
-      });
-      if (!updated.count) throw new ForbiddenException();
-    });
+    return this.invalidate(organizationId, workstationId, 'enable');
   }
 
-  private invalidate(organizationId: string, workstationId: string, action: 'unbind' | 'disable') {
+  private invalidate(
+    organizationId: string,
+    workstationId: string,
+    action: 'unbind' | 'disable' | 'enable',
+  ) {
     return this.db.$transaction(async (tx) => {
       await lockOrganization(tx, organizationId);
       if (!workstationId) throw new ForbiddenException();
-      const now = new Date();
-      const updated = await tx.matrixWorkstation.updateMany({
+      const row = await tx.matrixWorkstation.findFirst({
         where: {
           id: workstationId,
           organizationId,
-          disabledAt: null,
+          disabledAt: action === 'enable' ? { not: null } : null,
           ...(action === 'unbind' ? { revokedAt: null } : {}),
         },
-        data: {
-          sessionId: null,
-          revokedAt: now,
-          ...(action === 'disable' ? { disabledAt: now } : {}),
-        },
+        include: { binding: true },
       });
-      if (!updated.count) throw new ForbiddenException();
-      await tx.matrixAssignment.updateMany({
-        where: { organizationId, workstationId, releasedAt: null },
-        data: { releasedAt: now },
-      });
+      if (!row) throw new ForbiddenException();
+      await changeAccess(tx, row, action);
     });
   }
 
@@ -246,7 +281,13 @@ export class MatrixDevices {
       if (!workstationId || !validCreator(key)) throw new ForbiddenException();
       await lockOrganization(tx, organizationId);
       const station = await tx.matrixWorkstation.findFirst({
-        where: { id: workstationId, organizationId, revokedAt: null, disabledAt: null },
+        where: {
+          id: workstationId,
+          organizationId,
+          revokedAt: null,
+          disabledAt: null,
+          OR: [{ bindingId: null }, { binding: { organizationId, state: 'BOUND' } }],
+        },
       });
       if (!station) throw new ForbiddenException();
       return this.assignLocked(tx, organizationId, key, workstationId, expectedAssignmentId);
@@ -277,12 +318,20 @@ export class MatrixDevices {
     });
     if (!existing) {
       if (expectedAssignmentId) throw new ConflictException();
+      await tx.matrixWorkstation.update({
+        where: { id: workstationId },
+        data: { revision: { increment: 1 } },
+      });
       return tx.matrixAssignment.create({ data: { ...creator, workstationId } });
     }
     if (!expectedAssignmentId && existing.workstationId === workstationId && !existing.releasedAt)
       return existing;
     if (claim && existing.releasedAt) expectedAssignmentId = existing.assignmentId;
     if (existing.assignmentId !== expectedAssignmentId) throw new ConflictException();
+    await tx.matrixWorkstation.updateMany({
+      where: { organizationId, id: { in: [workstationId, existing.workstationId] } },
+      data: { revision: { increment: 1 } },
+    });
     return tx.matrixAssignment.update({
       where: { id: existing.id, assignmentId: expectedAssignmentId },
       data: { assignmentId: randomUUID(), workstationId, releasedAt: null },
@@ -292,6 +341,10 @@ export class MatrixDevices {
   // Only a trusted adapter may supply the authenticated station context.
   async readAssignment(session: StationSession, assignmentId: string) {
     try {
+      if (hasProof(session))
+        return await this.withDevice(session, (tx) =>
+          this.activeAssignment(tx, session, assignmentId),
+        );
       return await this.db.$transaction(async (tx) => {
         const creator = await currentCreator(tx, session, assignmentId);
         if (creator) return { assignmentId, ...creator };
@@ -330,6 +383,7 @@ export class MatrixDevices {
           organizationId: session.organizationId,
           id: session.workstationId,
           sessionId: session.sessionId,
+          bindingId: null,
           revokedAt: null,
           disabledAt: null,
         },
@@ -358,5 +412,9 @@ export class MatrixDevices {
     });
   }
 }
-@Module({ imports: [MatrixStorageModule], providers: [MatrixDevices], exports: [MatrixDevices] })
+@Module({
+  imports: [MatrixStorageModule],
+  providers: [MatrixDevices, MatrixPairingService],
+  exports: [MatrixDevices, MatrixPairingService],
+})
 export class MatrixDevicesModule {}

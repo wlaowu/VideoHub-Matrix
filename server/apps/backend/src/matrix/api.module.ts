@@ -1,3 +1,5 @@
+import { StationEvents } from './workstation.events';
+import { StationAdminController } from './workstation.admin';
 import { MatrixCollectionModule } from '@gitroom/nestjs-libraries/matrix/collection';
 import { CollectionController } from './collection.controller';
 import { WorkstationController } from './workstation.controller';
@@ -27,9 +29,11 @@ import { SessionController } from './session.controller';
     MatrixCalendarModule,
     MatrixNotificationsModule,
   ],
-  providers: [DeviceAdapter, deviceIdentity],
+  providers: [DeviceAdapter, deviceIdentity, StationEvents],
+  exports: [DeviceAdapter, MatrixSessionModule],
   controllers: [
     WorkstationController,
+    StationAdminController,
     CollectionController,
     AccessController,
     RootController,
