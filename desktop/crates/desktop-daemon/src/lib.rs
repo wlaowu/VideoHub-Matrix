@@ -5,6 +5,7 @@ mod collection;
 mod diagnostics;
 mod launch;
 pub mod pairing;
+mod receipt;
 pub use client::Client;
 pub use launch::{BUSY_STORE, IN_USE, INVALID_STORE, MISSING_STORE};
 mod transport;

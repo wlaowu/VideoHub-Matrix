@@ -10,12 +10,8 @@ pub struct Local {
     mock_key: Option<uuid::Uuid>,
 }
 
-pub struct Response {
-    pub status: u16,
-    pub body: Vec<u8>,
-    pub retry_after: Option<String>,
-    pub scope: Option<&'static str>,
-}
+pub(super) use crate::receipt::Response;
+use crate::receipt::http_error;
 
 impl Local {
     pub fn new(address: SocketAddr) -> io::Result<Self> {
@@ -106,14 +102,5 @@ impl Local {
             retry_after,
             scope,
         })
-    }
-}
-fn http_error(e: reqwest::Error) -> io::Error {
-    if e.is_connect() {
-        io::ErrorKind::NotConnected.into()
-    } else if e.is_timeout() {
-        io::ErrorKind::TimedOut.into()
-    } else {
-        io::ErrorKind::ConnectionAborted.into()
     }
 }

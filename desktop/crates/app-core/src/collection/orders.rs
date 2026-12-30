@@ -47,6 +47,20 @@ pub struct Permit {
 
 impl Permit {
     pub fn parse(bytes: &[u8], job: &Job, key: &str) -> io::Result<Self> {
+        Self::validate(bytes, job, key, false)
+    }
+
+    /// The paired API does not reserve funds. A legacy reservation must
+    /// never be accepted as a v7 grant, even on a subsequent lookup.
+    pub fn paired(bytes: &[u8], job: &Job, key: &str) -> io::Result<Self> {
+        if job.recovery.is_some() {
+            // Paired v7 does not turn recovery eligibility into a second send.
+            return Err(invalid());
+        }
+        Self::validate(bytes, job, key, true)
+    }
+
+    fn validate(bytes: &[u8], job: &Job, key: &str, paired: bool) -> io::Result<Self> {
         if bytes.len() > 8192 || bytes.trim_ascii_start().first() != Some(&b'{') {
             return Err(invalid());
         }
@@ -61,7 +75,7 @@ impl Permit {
             || !valid_id(key)
             || !valid_id(&p.order_id)
             || !valid_id(&p.execution_id)
-            || amount == 0
+            || (amount == 0) != paired
             || amount.to_string() != p.reserved_usd_micros
             || job.order.as_ref().is_some_and(|o| o != &p.order_id)
         {

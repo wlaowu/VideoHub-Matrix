@@ -1,4 +1,4 @@
-//! Only the two mock read scopes are valid. No caller-supplied URL or price.
+//! Versioned Matrix read scopes. No caller-supplied URL, provider or price.
 use super::{invalid, valid_id};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -323,7 +323,7 @@ impl Page {
 
 // The core crate has no date dependency. Require the exact UTC millisecond
 // representation, including a calendar-valid day, before computing the digest.
-fn valid_timestamp(text: &str) -> bool {
+pub fn valid_timestamp(text: &str) -> bool {
     let pattern = b"0000-00-00T00:00:00.000Z";
     if text.len() != pattern.len()
         || !text.bytes().zip(pattern).all(|(c, &p)| {

@@ -1,4 +1,4 @@
-import { lazy, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import {
   CircleAlert,
   ClipboardList,
@@ -13,23 +13,6 @@ import {
   UserRound,
   UsersRound,
 } from 'lucide-react';
-
-// A packaged build may inherit NODE_ENV=development. Its routes, labels
-// and lazy imports must all exclude the development-only rehearsal.
-declare const __WORKSTATION_DEV_SERVER__: boolean;
-export const rehearsal =
-  typeof __WORKSTATION_DEV_SERVER__ !== 'undefined' &&
-  __WORKSTATION_DEV_SERVER__ &&
-  import.meta.env.DEV &&
-  import.meta.env.VITE_MATRIX_COLLECTION_PREVIEW === '1'
-    ? {
-        page: lazy(() => import('../recovery/Recovery')),
-        mine: '演练博主',
-        enter: '进入发现演练',
-        description: '通过关键词搜索或导入主页，试用博主发现流程。',
-        note: '演练数据不会改变本机的真实归属',
-      }
-    : null;
 
 export const home = { id: 'home', title: '总工作台', icon: LayoutDashboard } as const;
 export const groups = [
@@ -65,13 +48,12 @@ export const groups = [
 ] as const;
 export type Group = (typeof groups)[number]['id'];
 export type Destination = typeof home | (typeof groups)[number]['pages'][number];
-export type PageId = Destination['id'] | 'practice-mine';
+export type PageId = Destination['id'];
 export function href(id: PageId) {
   return id === 'home' ? '#station' : '#station/' + id;
 }
 
 export function stationPage(hash: string): PageId {
-  if (rehearsal && hash === href('practice-mine')) return 'practice-mine';
   for (const group of groups)
     for (const page of group.pages) if (hash === href(page.id)) return page.id;
   return 'home';

@@ -23,7 +23,9 @@ import {
   TableRow,
 } from '../../components/ui';
 import type { DeviceView } from '../../api/device';
-import { href, rehearsal } from './routes';
+import { href } from './routes';
+import { creatorBlocked, owns, type Workspace } from '../recovery/useStation';
+import { CatalogDetail } from '../recovery/CatalogDetail';
 import { StationArt } from './StationArt';
 
 const pageSize = 8;
@@ -37,10 +39,9 @@ function visibleColumns() {
   return window.innerWidth <= 480 ? 2 : window.innerWidth <= 900 ? 3 : 4;
 }
 
-type Props = { snapshot: DeviceView; home?: boolean; info?: boolean; practice?: boolean };
+type Props = { snapshot: DeviceView; home?: boolean; info?: boolean; workspace?: Workspace };
 
-export function AssignmentList({ snapshot: v, home, info, practice: allowed }: Props) {
-  const practice = allowed ? rehearsal : null;
+export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
   const columns = useSyncExternalStore(subscribeWidth, visibleColumns, () => 4);
   const detailId = useId();
   const [selected, setSelected] = useState(1);
@@ -53,7 +54,7 @@ export function AssignmentList({ snapshot: v, home, info, practice: allowed }: P
   const page = Math.max(1, Math.min(selected, Math.ceil(rows.length / pageSize)));
   const connected = v.phase === 'CONNECTED';
   return (
-    <Surface flush className="station-list">
+    <Surface flush className="station-list" data-collect={!!workspace}>
       {!!v.assignments.length && (
         <div className="station-list-head">
           <h2>
@@ -111,6 +112,10 @@ export function AssignmentList({ snapshot: v, home, info, practice: allowed }: P
             <TableBody>
               {rows.slice((page - 1) * pageSize, page * pageSize).map((a) => {
                 const expanded = opened === a.assignmentId;
+                const creator = workspace?.state?.creators.find(
+                  (c) => c.uid === a.creatorUid && owns(workspace, c),
+                );
+                const catalog = creator?.catalog;
                 return (
                   <Fragment key={a.assignmentId}>
                     <TableRow>
@@ -119,11 +124,16 @@ export function AssignmentList({ snapshot: v, home, info, practice: allowed }: P
                           <span aria-hidden="true">
                             <CircleUserRound size={20} />
                           </span>
-                          <bdi translate="no">
-                            {info || a.creatorUid.length <= 16
-                              ? a.creatorUid
-                              : a.creatorUid.slice(0, 6) + '…' + a.creatorUid.slice(-6)}
-                          </bdi>
+                          <div>
+                            {catalog && (
+                              <strong className="station-author">{catalog.displayName}</strong>
+                            )}
+                            <bdi translate="no">
+                              {info || a.creatorUid.length <= 16
+                                ? a.creatorUid
+                                : a.creatorUid.slice(0, 6) + '…' + a.creatorUid.slice(-6)}
+                            </bdi>
+                          </div>
                         </div>
                       </TableCell>
                       {columns >= 3 && (
@@ -146,17 +156,51 @@ export function AssignmentList({ snapshot: v, home, info, practice: allowed }: P
                         </TableCell>
                       )}
                       <TableCell>
-                        <Button
-                          density="compact"
-                          variant="row"
-                          aria-label={(expanded ? '收起分配详情 ' : '查看分配详情 ') + a.creatorUid}
-                          aria-expanded={expanded}
-                          aria-controls={expanded ? detailId : undefined}
-                          onClick={() => setOpened(expanded ? '' : a.assignmentId)}
-                        >
-                          {expanded ? '收起' : '详情'}
-                          {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                        </Button>
+                        <div className="station-actions">
+                          {workspace &&
+                            creator &&
+                            (catalog ? (
+                              <Button
+                                density="compact"
+                                variant="row"
+                                aria-label={'作品目录 ' + creator.uid}
+                                aria-expanded={expanded}
+                                aria-controls={expanded ? detailId : undefined}
+                                onClick={() => setOpened(expanded ? '' : a.assignmentId)}
+                              >
+                                作品目录
+                              </Button>
+                            ) : (
+                              <Button
+                                density="compact"
+                                variant="row"
+                                aria-label={'立即采集 ' + creator.uid}
+                                disabled={creatorBlocked(workspace, creator)}
+                                onClick={() =>
+                                  workspace.send({
+                                    action: 'collectCreator',
+                                    uid: creator.uid,
+                                    assignmentId: a.assignmentId,
+                                  })
+                                }
+                              >
+                                立即采集
+                              </Button>
+                            ))}
+                          <Button
+                            density="compact"
+                            variant="row"
+                            aria-label={
+                              (expanded ? '收起分配详情 ' : '查看分配详情 ') + a.creatorUid
+                            }
+                            aria-expanded={expanded}
+                            aria-controls={expanded ? detailId : undefined}
+                            onClick={() => setOpened(expanded ? '' : a.assignmentId)}
+                          >
+                            {expanded ? '收起' : '详情'}
+                            {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                     {expanded && (
@@ -172,6 +216,12 @@ export function AssignmentList({ snapshot: v, home, info, practice: allowed }: P
                             <dt>分配编号</dt>
                             <dd translate="no">{a.assignmentId}</dd>
                           </dl>
+                          {workspace && creator && catalog && (
+                            <CatalogDetail workspace={workspace} creator={creator} mine />
+                          )}
+                          {workspace && connected && !creator && (
+                            <p>采集信息待核对，当前仅可查看分配。</p>
+                          )}
                         </TableCell>
                       </TableRow>
                     )}
@@ -205,9 +255,7 @@ export function AssignmentList({ snapshot: v, home, info, practice: allowed }: P
           <p>
             {!connected
               ? '恢复连接后将重新核对本机归属。'
-              : practice
-                ? practice.description
-                : '前往“发现博主”，了解如何搜索博主或导入主页。'}
+              : '通过关键词搜索博主，或粘贴抖音主页链接预览账号。'}
           </p>
           {connected && (
             <div className="station-empty-action">
@@ -218,9 +266,8 @@ export function AssignmentList({ snapshot: v, home, info, practice: allowed }: P
                 }}
               >
                 <Compass size={16} />
-                {practice?.enter ?? '发现博主'}
+                发现博主
               </Button>
-              {practice && <small>{practice.note}</small>}
             </div>
           )}
         </div>
@@ -245,7 +292,7 @@ export function AssignmentList({ snapshot: v, home, info, practice: allowed }: P
           {connected && (
             <a href={href('discover')}>
               <Compass size={15} />
-              {practice?.enter ?? '发现博主'}
+              发现博主
             </a>
           )}
         </div>

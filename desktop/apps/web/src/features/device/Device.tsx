@@ -1,5 +1,5 @@
-import { Suspense, useEffect, useState } from 'react';
-import { ArrowLeft, Clock3, LogOut, Monitor, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { LogOut, Monitor, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
 import {
   Button,
   ConfirmationDialog,
@@ -14,10 +14,10 @@ import { useDevice } from '../../hooks/useDevice';
 import { AssignmentList, Summary } from './Assignments';
 import { Brand, StationLayout } from './Navigation';
 import { StationArt } from './StationArt';
-import { groups, home, href, rehearsal, usePage, type PageId } from './routes';
+import { href, usePage } from './routes';
+import { useStation } from '../recovery/useStation';
+import { CollectionPage } from '../recovery/Recovery';
 import './device.css';
-
-const Practice = rehearsal?.page;
 
 type StateCopy = [string, string, StatusTone, DeviceAction?, string?];
 const states: Record<DeviceView['phase'], StateCopy> = {
@@ -228,60 +228,13 @@ export function hasWorkspace(v: DeviceView) {
   return !!v.workstationId && v.revision !== null && availablePhases.has(v.phase);
 }
 
-function SuspendedPage({
-  page,
-  connected,
-  restricted,
-}: {
-  page: PageId;
-  connected: boolean;
-  restricted: boolean;
-}) {
-  const title =
-    rehearsal && page === 'practice-mine'
-      ? rehearsal.mine
-      : (groups.find((g) => g.pages.some((p) => p.id === page))?.pages.find((p) => p.id === page)
-          ?.title ?? home.title);
-  return (
-    <>
-      <PageHeader title={title} description={null} compact />
-      <Surface className="station-paused">
-        {connected ? <Clock3 size={30} /> : <WifiOff size={30} />}
-        <h2>
-          {!connected
-            ? '请先恢复工作站连接'
-            : restricted
-              ? '采集操作已暂停'
-              : page === 'discover'
-                ? '搜索博主或导入主页'
-                : '当前仅提供本机分配'}
-        </h2>
-        <p>
-          {!connected
-            ? '恢复连接并完成复核后再继续。'
-            : restricted
-              ? '复核完成前，暂不开放采集操作。'
-              : page === 'discover'
-                ? '工作站自主发现博主，矩阵负责去重和核对归属。当前未连接正式发现服务。'
-                : '当前工作站可查看分配给本机的博主。'}
-        </p>
-        <a href={href('mine')}>
-          <ArrowLeft size={15} />
-          查看本机分配
-        </a>
-      </Surface>
-    </>
-  );
-}
-
 function Dashboard({ snapshot: v, busy, send, staleLogout }: Props) {
   const page = usePage();
   const [status, detail, tone, action, label] = states[v.phase];
   const connected = v.phase === 'CONNECTED';
   const real = page === 'home' || page === 'mine' || page === 'info';
-  const restricted = !!v.policyUnavailable || v.holds.length > 0 || !v.canLogout;
+  const workspace = useStation(v, busy, () => send('retry'), page);
   const title = page === 'home' ? '总工作台' : page === 'mine' ? '我的博主' : '工作站信息';
-  const practiceReady = connected && !restricted && !busy;
   const primary =
     action === 'retry' ? (
       <Button
@@ -295,7 +248,13 @@ function Dashboard({ snapshot: v, busy, send, staleLogout }: Props) {
       </Button>
     ) : null;
   return (
-    <StationLayout page={page} deviceName={v.deviceName} status={status} tone={tone}>
+    <StationLayout
+      simulated={workspace.state?.provider === 'mock'}
+      page={page}
+      deviceName={v.deviceName}
+      status={status}
+      tone={tone}
+    >
       {real && <PageHeader title={title} description={null} compact actions={primary} />}
       {staleLogout && (
         <Notice tone="warning" announce>
@@ -321,24 +280,29 @@ function Dashboard({ snapshot: v, busy, send, staleLogout }: Props) {
           请等待服务端复核。
         </Notice>
       )}
+      {page !== 'info' && workspace.error && (
+        <Notice tone="warning" announce>
+          {workspace.error}
+          {real && workspace.online && (
+            <Button density="compact" disabled={workspace.busy} onClick={workspace.refresh}>
+              刷新采集状态
+            </Button>
+          )}
+        </Notice>
+      )}
+      {page !== 'info' && workspace.state?.provider === 'disabled' && (
+        <Notice tone="warning">采集数据源未启用。请联系管理员配置后刷新。</Notice>
+      )}
+      {page !== 'info' && workspace.notice && <Notice announce>{workspace.notice}</Notice>}
       {page === 'home' && v.assignments.length > 0 && <Summary snapshot={v} />}
       {page === 'home' || page === 'mine' ? (
         <>
-          <AssignmentList
-            key={page}
-            snapshot={v}
-            home={page === 'home'}
-            practice={!!Practice && practiceReady}
-          />
+          <AssignmentList key={page} snapshot={v} home={page === 'home'} workspace={workspace} />
         </>
       ) : page === 'info' ? (
         <StationInfo snapshot={v} busy={busy} send={send} />
-      ) : Practice && practiceReady ? (
-        <Suspense fallback={<LoadingState label="正在打开页面…" />}>
-          <Practice embedded route={'#recovery/' + (page === 'practice-mine' ? 'mine' : page)} />
-        </Suspense>
       ) : (
-        <SuspendedPage page={page} connected={connected} restricted={restricted || busy} />
+        <CollectionPage workspace={workspace} page={page} key={page} />
       )}
     </StationLayout>
   );

@@ -1,10 +1,11 @@
-//! Isolated lab ledger. The daemon owns the workspace lock throughout its lifetime.
+//! Bound workspace ledger for the paired daemon and isolated test harness. The daemon owns the workspace lock throughout its lifetime.
 mod catalog;
 mod orders;
 mod page;
+mod workspace;
 use crate::reconnect::{Assignment, Session, Workspace};
 pub use orders::{Job, Permit};
-pub use page::{Intent, Page, Position};
+pub use page::{Intent, Page, Position, valid_timestamp};
 use rusqlite::{Connection, OpenFlags, params};
 use std::{fs::File, io, path::Path, time::Duration};
 

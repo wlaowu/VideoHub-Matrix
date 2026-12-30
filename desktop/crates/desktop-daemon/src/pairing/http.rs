@@ -29,7 +29,7 @@ pub(super) fn date(s: &str) -> Result<OffsetDateTime> {
 
 #[derive(Clone)]
 pub(super) struct Api {
-    client: Client,
+    pub(super) client: Client,
     base: String,
 }
 

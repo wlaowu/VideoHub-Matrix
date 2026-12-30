@@ -87,6 +87,7 @@ fn no_send_for_stale_responses_unknown_versions_and_excess_amounts() {
         ("recoveryNumber", json!(2)),
         ("version", json!(2)),
         ("reservedUsdMicros", json!("10001")),
+        ("reservedUsdMicros", json!("0")),
         ("reservedUsdMicros", json!("-1")),
         ("reservedUsdMicros", json!(2)),
         ("extra", json!(true)),
@@ -104,4 +105,57 @@ fn no_send_for_stale_responses_unknown_versions_and_excess_amounts() {
             .unwrap()
             .is_some()
     );
+}
+
+#[test]
+fn paired_zero_and_legacy_reservations_are_mutually_exclusive() {
+    use videohub_matrix_core::collection::{Intent, Job, Permit};
+    let wire: Value = serde_json::from_str(include_str!(
+        "../../../contracts/fixtures/collection-v1.json"
+    ))
+    .unwrap();
+    let auth = &wire["discovery"]["authorize"];
+    let job = Job {
+        intent: Intent::parse(&auth["request"]).unwrap(),
+        started: true,
+        order: None,
+        execution: None,
+        receipt: None,
+        deadline: None,
+        reported: false,
+        recovery: None,
+    };
+    let old = auth["response"].to_string();
+    assert!(Permit::parse(old.as_bytes(), &job, "k1").is_ok());
+    assert!(Permit::paired(old.as_bytes(), &job, "k1").is_err());
+    let mut v7 = auth["response"].clone();
+    v7["reservedUsdMicros"] = json!("0");
+    assert!(Permit::paired(v7.to_string().as_bytes(), &job, "k1").is_ok());
+    assert!(Permit::parse(v7.to_string().as_bytes(), &job, "k1").is_err());
+    for (key, value) in [
+        ("reservedUsdMicros", json!("00")),
+        ("reservedUsdMicros", json!("1000")),
+        ("reservedUsdMicros", json!("0.0")),
+        ("reservedUsdMicros", json!(0)),
+        ("reservedUsdMicros", json!("-1")),
+        ("reservedUsdMicros", Value::Null),
+        ("requestId", json!("another")),
+        ("orderId", json!("")),
+        ("executionId", json!("")),
+        ("decision", json!("REUSE")),
+        ("keyVersion", json!("k2")),
+        ("version", json!(2)),
+        ("previousExecutionId", json!("exec")),
+        ("recoveryNumber", json!(1)),
+    ] {
+        let mut bad = v7.clone();
+        bad[key] = value;
+        assert!(
+            Permit::paired(bad.to_string().as_bytes(), &job, "k1").is_err(),
+            "{key}"
+        );
+    }
+    let mut wrong = job;
+    wrong.order = Some("other".into());
+    assert!(Permit::paired(v7.to_string().as_bytes(), &wrong, "k1").is_err());
 }

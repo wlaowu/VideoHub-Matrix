@@ -3,13 +3,7 @@ use tauri::Manager;
 use tauri::{State, WebviewWindow, Wry};
 use videohub_matrix_daemon::pairing::{Action, Host, View};
 
-#[tauri::command]
-async fn device_status(
-    window: WebviewWindow,
-    state: State<'_, Host>,
-    action: Action,
-    stamp: Option<String>,
-) -> Result<View, String> {
+fn check_window(window: &WebviewWindow) -> Result<(), String> {
     let origin = window
         .url()
         .map_err(|_| "invalid")?
@@ -31,7 +25,29 @@ async fn device_status(
     if window.label() != "main" || !allowed {
         return Err("invalid".into());
     }
+    Ok(())
+}
+
+#[tauri::command]
+async fn device_status(
+    window: WebviewWindow,
+    state: State<'_, Host>,
+    action: Action,
+    stamp: Option<String>,
+) -> Result<View, String> {
+    check_window(&window)?;
     state.dispatch(action, stamp).await
+}
+
+#[tauri::command]
+async fn collection_action(
+    window: WebviewWindow,
+    state: State<'_, Host>,
+    stamp: String,
+    command: serde_json::Value,
+) -> Result<videohub_matrix_daemon::pairing::CollectionView, String> {
+    check_window(&window)?;
+    state.collection_action(&stamp, command).await
 }
 
 pub fn configure(builder: tauri::Builder<Wry>) -> std::io::Result<tauri::Builder<Wry>> {
@@ -44,7 +60,7 @@ pub fn configure(builder: tauri::Builder<Wry>) -> std::io::Result<tauri::Builder
     }
     Ok(builder
         .manage(host)
-        .invoke_handler(tauri::generate_handler![device_status])
+        .invoke_handler(tauri::generate_handler![device_status, collection_action])
         .append_invoke_initialization_script(
             ";if(window===window.top)window.__MATRIX_STATION__=true;",
         ))
