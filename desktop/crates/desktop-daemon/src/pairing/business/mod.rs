@@ -82,6 +82,7 @@ pub(super) struct Service {
     state: watch::Receiver<View>,
     refresh: Arc<Notify>,
     cached: Option<(Instant, String, CollectionView)>,
+    deferred: std::collections::HashMap<String, orders::Deferred>,
 }
 
 impl Service {
@@ -99,6 +100,7 @@ impl Service {
             state: d.view.subscribe(),
             refresh: d.refresh.clone(),
             cached: None,
+            deferred: Default::default(),
         })
     }
 
@@ -227,7 +229,7 @@ impl Service {
         Ok(data)
     }
 
-    async fn workspace(&self) -> Outcome<CollectionView> {
+    async fn workspace(&mut self) -> Outcome<CollectionView> {
         let (status, bytes) = self.call("collection/workspace", None).await?;
         if status != 200 {
             return Err(Self::failure(status));
@@ -237,8 +239,11 @@ impl Service {
         match view.provider.as_str() {
             "mock" if cfg!(debug_assertions) && self.base.starts_with("http://") => {}
             "tikhub" if self.base.starts_with("https://") => {}
-            "disabled" => {}
-            _ => return Err("disabled"),
+            "disabled" => self.deferred.clear(),
+            _ => {
+                self.deferred.clear();
+                return Err("disabled");
+            }
         }
         if view.creators.iter().any(|row| {
             row.assignment_id.as_ref().is_some_and(|id| {
@@ -312,6 +317,7 @@ impl Service {
             return Ok(view);
         }
         let mut ledger = self.ledger(&view.provider)?;
+        self.annotate(&mut view, &ledger)?;
         let auto = ledger
             .auto_collect(if let Action::Settings { auto_collect } = action {
                 Some(auto_collect)
@@ -327,6 +333,7 @@ impl Service {
             if view.provider != mode {
                 return Err("stale");
             }
+            self.annotate(&mut view, &ledger)?;
             if let Some(p) = preview {
                 let authoritative = view.profile(&p.sec_user_id).ok_or("unavailable")?;
                 if authoritative.uid != p.uid {

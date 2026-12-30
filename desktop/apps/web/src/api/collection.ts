@@ -56,6 +56,7 @@ const creator = z.object({
   owner: plain.nullable(),
   workstationId: id.nullable(),
   assignmentId: id.nullable(),
+  deferredRequestId: id.optional(),
   sources: z.array(z.enum(['SEARCH', 'IMPORT', 'HOT', 'SIMILAR'])),
   lastSeen: timestamp.nullable(),
   completed: z.number().int().nonnegative(),
@@ -76,6 +77,20 @@ const job = z.object({
   createdAt: timestamp,
   estimatedUsdMicros: digits.nullable(),
 });
+// Only the paired daemon can mark an exact unconsumed dispatch. HTTP
+// PENDING alone also covers in-flight operations and cannot unlock a page.
+export function deferredMatches(c: z.infer<typeof creator>, jobs: z.infer<typeof job>[]) {
+  const pending = jobs.filter((j) => j.uid === c.uid && j.state !== 'CONFIRMED');
+  return (
+    !!c.deferredRequestId &&
+    pending.length === 1 &&
+    pending[0].id === c.deferredRequestId &&
+    pending[0].state === 'PENDING' &&
+    pending[0].endpoint === (c.catalog ? 'mock.catalog.page' : 'mock.creator.page') &&
+    pending[0].fault === null &&
+    pending[0].estimatedUsdMicros === null
+  );
+}
 export const collectionView = z
   .object({
     version: z.literal(1),
@@ -98,6 +113,8 @@ export const collectionView = z
         const mine = c.workstationId === s.workstationId;
         return (
           (!c.owner || !!c.workstationId) &&
+          (!c.deferredRequestId ||
+            (mine && s.provider !== 'disabled' && deferredMatches(c, s.jobs))) &&
           (mine ? !!c.assignmentId : !c.assignmentId && !c.catalog?.items.length)
         );
       }),

@@ -353,3 +353,5 @@ async fn rejected_profile_uses_original_receipt_only_after_exact_absence() {
     sync(&server).await;
     quiet(&server).await;
 }
+
+mod pause;

@@ -116,12 +116,16 @@ pub(super) struct Creator {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub catalog: Option<Catalog>,
     pub next_position: Option<Cursor>,
+    // Local IPC projection only. The HTTP parser below rejects this field.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deferred_request_id: Option<String>,
 }
 
 impl Creator {
     fn valid(&self, station: &str) -> bool {
         let mine = self.workstation_id.as_deref() == Some(station);
-        if !decimal(&self.uid)
+        if self.deferred_request_id.is_some()
+            || !decimal(&self.uid)
             || self.workstation_id.as_deref().is_some_and(|s| !valid_id(s))
             || (mine != self.assignment_id.is_some())
             || (self.owner.is_some() && self.workstation_id.is_none())
@@ -241,6 +245,36 @@ impl CollectionView {
         }
         Ok(w)
     }
+    pub(super) fn job_ids(&self) -> Vec<String> {
+        self.jobs.iter().map(|j| j.id.clone()).collect()
+    }
+    pub(super) fn refused_job_unchanged(
+        &self,
+        id: &str,
+        endpoint: &str,
+        uid: Option<&str>,
+    ) -> bool {
+        self.jobs.iter().any(|j| {
+            j.id == id
+                && j.endpoint == endpoint
+                && j.uid.as_deref() == uid
+                && j.state == "PENDING"
+                && j.fault.is_none()
+                && j.estimated_usd_micros.is_none()
+        })
+    }
+    pub(super) fn pending_matches(&self, id: &str, endpoint: &str, uid: Option<&str>) -> bool {
+        if let Some(uid) = uid {
+            return self.refused_job_unchanged(id, endpoint, Some(uid))
+                && !self.jobs.iter().any(|j| {
+                    j.uid.as_deref() == Some(uid) && j.id != id && j.state != "CONFIRMED"
+                });
+        }
+        // A missing discovery row in a bounded window cannot substitute for
+        // the live Matrix dispatch check. Known rows must match exactly.
+        !self.jobs.iter().any(|j| j.id == id) || self.refused_job_unchanged(id, endpoint, None)
+    }
+
     pub(super) fn unresolved(&self, uid: &str) -> bool {
         self.jobs
             .iter()
