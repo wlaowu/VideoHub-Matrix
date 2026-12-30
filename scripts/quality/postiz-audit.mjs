@@ -41,6 +41,10 @@ const allowed = [
   'GET /matrix/workstations',
   'POST /matrix/workstations/:action',
   'GET /matrix/collection',
+  'GET /matrix/collection/history',
+  'GET /matrix/collection/creators',
+  'GET /matrix/collection/works',
+  'POST /matrix/collection/settings',
   'POST /api/account/v1/workstations/pairing/:operation',
   'GET /matrix/members',
   'POST /matrix/members',
@@ -107,12 +111,39 @@ async function checkWorkspace(base, headers) {
         truncated: false,
         stats: null,
         account: null,
+        settings: null,
       });
     } else {
       assert.deepEqual(data.applications, []);
       assert.deepEqual(data.stations, []);
       assert.deepEqual(data.history, []);
     }
+  }
+  // Settings are administrative writes. Filters cannot change the tenant or turn
+  // reads into write actions, even if the account has not yet been configured.
+  for (const path of ['history', 'creators', 'works?uid=0001']) {
+    const response = await fetch(base + '/matrix/collection/' + path, { redirect: 'error' });
+    assert.equal(response.status, 403, path);
+  }
+  const settings = base + '/matrix/collection/settings';
+  for (const incomplete of [
+    { 'Content-Type': 'application/json' },
+    { cookie: headers.cookie, 'Content-Type': 'application/json', Origin: headers.Origin },
+    { ...headers, Origin: 'https://example.invalid' },
+  ]) {
+    const response = await fetch(settings, {
+      method: 'POST',
+      headers: incomplete,
+      body: JSON.stringify({
+        version: 1,
+        accountRate: 3,
+        endpointRate: 2,
+        paused: true,
+        revision: 'invalid',
+      }),
+      redirect: 'error',
+    });
+    assert.equal(response.status, 403);
   }
   const invalid = async (path) => {
     const res = await fetch(base + path, {

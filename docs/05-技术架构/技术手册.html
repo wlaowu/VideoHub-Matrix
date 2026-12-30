@@ -1390,14 +1390,14 @@
 <td>W01</td>
 <td>自主实现</td>
 <td>采集视图并入 W02 所在 Next.js 应用，共用管理会话和导航</td>
-<td>管理员经 NestJS 查看目录、原单、统计和预警。管理台不能代工作站发现和发令</td>
-<td><a href="../../server/apps/frontend/src/components/matrix/collection-data.tsx">采集视图</a></td>
+<td>查全历史执行、异常、消费及发现目录。仅管理员经 M04 改账号与接口频率、暂停或恢复新请求。不能代工作站发现或直连。</td>
+<td><a href="../../server/apps/backend/src/matrix/collection.admin.ts">管理端采集接口</a></td>
 </tr>
 <tr>
 <td>W02</td>
 <td>局部改造</td>
 <td>复用 Next.js、日历四视图和通知，保留只读</td>
-<td>管理写入仅调成员、会话与频道用例。排期需接 M10，禁止取消只读后沿用原 Post 写入</td>
+<td>管理台按权限装配成员、频道、工作站及采集用例。日历只读，排期写入另接 M10，不开放上游发帖。</td>
 <td><a href="../../server/apps/frontend/src/matrix/web.ts">请求范围</a></td>
 </tr>
 <tr>
@@ -1719,7 +1719,7 @@ Pi 智能体（后续接入）───────────────┘
 <p><a href="index.html#map-auth">图 07　设备、人员与频道授权链 ↗</a></p>
 <h2 id="server-2">运行入口与持续隔离</h2>
 <p>2026-12-28 · PM-20261228-002 · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261228-postiz-boundaries.md">隔离、回滚与剩余风险</a> · <a href="#modules-4">31 项复用决定</a></p>
-<p>PM-20261230-003 · 沿 <a href="../../server/apps/backend/src/main.ts">API 启动</a> → <a href="../../server/apps/backend/src/app.module.ts">根模块</a> → MatrixApiModule。当前 <a href="../../scripts/quality/postiz-audit.mjs">路由核验</a> 区分方法，共 34 个显式路由操作，带操作名的动态路径按一项计。此前 25 项为 12 月 28 日基线。</p>
+<p>PM-20261230-004 · 沿 <a href="../../server/apps/backend/src/main.ts">API 入口</a> → <a href="../../server/apps/backend/src/app.module.ts">根模块</a> → MatrixApiModule。按 <a href="../../scripts/quality/postiz-audit.mjs">路由检查</a> 以方法和路径计数，共 38 项。v7 的 34 项之外新增 3 个管理员查询和 1 个设置写操作。动态操作名按单条路由计。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -1730,8 +1730,8 @@ Pi 智能体（后续接入）───────────────┘
 </thead>
 <tbody><tr>
 <td>W02 运营管理台</td>
-<td><a href="../../server/apps/frontend/src/matrix/navigation.ts">管理导航</a>包含总览、工作站、博主归属、采集原单、日历、成员与频道、事件记录</td>
-<td>按管理员和运营身份过滤。不得用管理员登录或组织 Key 代替设备证明</td>
+<td><a href="../../server/apps/frontend/src/matrix/navigation.ts">统一导航</a>含运营总览、矩阵管理、采集管理、运营管理和系统管理。详见<a href="../00-项目管理中心/阅读.html#web-coverage">页面与权限</a>。</td>
+<td>管理员默认总览，运营成员默认发布日历。页面和接口分别核权。管理登录不能替代设备证明。</td>
 </tr>
 <tr>
 <td>工作站 API</td>
@@ -1740,8 +1740,8 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 <tr>
 <td>W01 采集管理台</td>
-<td>同一 Next.js 应用中 <a href="../../server/apps/frontend/src/components/matrix/collection.tsx">采集页面</a> 经 <code>GET /matrix/collection</code> 读取本矩阵结果</td>
-<td>无独立管理代理。无固定工作站、模拟充值或手工核账操作</td>
+<td><a href="../../server/apps/frontend/src/components/matrix/collection.tsx">同站采集页面</a>经<a href="../../server/apps/backend/src/matrix/collection.admin.ts">管理接口</a>查配置、原单、异常和消费，以及按站、按 UID 查博主和作品。</td>
+<td>限流与新增采集开关经权限、来源、版本和账号归属核对后写入。无独立代理、模拟充值或人工核账。</td>
 </tr>
 <tr>
 <td>编排与外部服务</td>
@@ -1756,7 +1756,7 @@ Pi 智能体（后续接入）───────────────┘
 <h2 id="server-3">S1–S3 当前运行范围</h2>
 <p><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/worklog/WORK-20261225-server-foundation.md">PM-20261225-020 工作记录</a> · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-server-foundation.md">工程验证</a></p>
 <p><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/worklog/WORK-20261226-server-access.md">S3 工作记录</a> · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-server-access.md">身份与权限验证</a></p>
-<p><strong>本期可用范围</strong>　已有本地管理员从日历的“成员与频道管理”创建或停用运营账号、分配和交接已有频道。运营人员完成首次改密并重新登录后，只读取本人负责频道的日历、列表、标签和通知。公开注册、组织邀请、第三方登录、真实 Google 授权、排期写入与发布均未开放。</p>
+<p><strong>本期可用范围</strong>　已有本地管理员从“成员与频道管理”创建或停用运营账号、分配和交接已有频道。运营人员首次登录须改密，重新登录后按权限查看日历和通知。真实 Google 授权、排期写入与发布尚未开放。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -1975,6 +1975,28 @@ Pi 智能体（后续接入）───────────────┘
 <li><code>authorize</code> 记录原单。新路径的兼容字段 <code>reservedUsdMicros</code> 为字符串 <code>&quot;0&quot;</code>，不冻结金额。Rust 校验原单及请求，<code>POST /api/account/v1/collection/dispatch</code> 在发出前再核设备、会话、归属和版本。开发回环只允许模拟，真实接口另需受控 HTTPS 配置。</li>
 <li>已放行请求按原请求和执行号查证，未决不盲发。工作站保存回执并提交，管理端 <code>GET /matrix/collection</code> 经矩阵角色校验读取结果。管理会话不能替代工作站。页面和 IPC 均不返回供应商密钥。</li>
 </ol>
+<p><strong>PM-20261230-004 · 管理端全历史查询。</strong> 工作站摘要仍受最近 100 项限制。管理员通过 <a href="../../server/libraries/nestjs-libraries/src/matrix/collection/history.ts">独立的分页查询</a>读取全量匹配结果，不能用摘要在浏览器过滤后冒充全库结果。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>口径与保护</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /matrix/collection/history</code></td>
+<td>按执行计数，等待和复用别名不重复计算。先限定矩阵，再按编号、UID、工作站 ID 和状态筛选并稳定排序。单页 1–100 条。分站及全矩阵汇总独立于页内明细。异常可与其他状态重叠。</td>
+</tr>
+<tr>
+<td><code>GET /matrix/collection/creators</code>、<code>GET /matrix/collection/works</code></td>
+<td>发现记录支持昵称、标识、站名、按站和未分配筛选。目录按本矩阵和字符串 UID 查全量作品。保留页面顺序、长 ID、分集、发布时间、时长和合集。</td>
+</tr>
+<tr>
+<td><code>POST /matrix/collection/settings</code></td>
+<td>只认当前矩阵管理员和有效来源。请求体只含 version、revision、accountRate、endpointRate、paused。两项频率为 1–2147483647 的整数。在事务内复核权限并锁定策略、账号，检查共享范围和旧版本，保存及记操作记录。并发过期返回 409，刷新后重新确认。</td>
+</tr>
+</tbody></table></div>
+<p><strong>原机接续。</strong> 首次授权被明确拒绝且确实没有取得原单或执行时，同一意图可按原请求号再次核对。若已获许可但最终发令被明确暂停或限流，只在当前后台有效会话保留匹配的待复核信息。重新操作时再次核验原分配、原意图和执行，由服务端重新作最终判断。禁止从磁盘复活发送许可。已发送、响应丢失或失权先查证，不凭待处理状态重复调用。管理页只展示已收到的证据，无法据此推断设备未上报的本机进度。</p>
 <p><a href="#overview">技术全景</a> · <a href="%E4%BE%9D%E8%B5%96%E7%B4%A2%E5%BC%95.html">上游模型与索引检索</a> · <a href="../../server/libraries/nestjs-libraries/src/database/prisma/schema.prisma">Prisma 原稿</a> · <a href="../00-项目管理中心/阅读.html#phase4">阶段四</a></p>
 <p><a href="index.html#map-stores">图 11　数据归属与两种索引 ↗</a></p>
 <h2 id="data-1">五类状态，五种恢复依据</h2>
@@ -3829,7 +3851,7 @@ Pi 智能体（后续接入）───────────────┘
 <p><strong>当前优先风险</strong>　<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261228-postiz-boundaries.md">1.01 与 1.02 复验</a>确认上游发帖未挂载，正式工作站身份仍默认拒绝。频道交接直接更新成员权限版本，目录拒绝直接更新采集执行状态。整改时须保留同事务回滚和拒绝留证两种语义。调试管理台不可直接用于生产。</p>
 <p><strong>多站共用出口待验。</strong> <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#tests/E14">原审计 E14</a> 的同接口 96 次请求在根应用中 90 次通过、6 次受限，独立模块未触发相同限制。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#tests/E15">E15</a> 的单站 250 秒成功 248/248，双站同出口 620 秒成功 90/1234。按<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/08-%E5%A4%9A%E7%AB%99%E5%90%8C%E6%AD%A5%E4%B8%8E%E5%88%86%E7%B1%BB%E9%99%90%E6%B5%81.svg">图 08</a>复测入口、登录登记、业务和供应商，不用提高单项阈值代替多站验证。</p>
 <p><strong>TikHub 直连待验。</strong> 两台工作站<a href="#data-6">共用一把模拟采集 Key</a>。验证同批查询只发一次、不同请求共享限流和余额告警、禁用一台不影响另一台、Key 失效两台都停新请求、回执丢失只补报。模拟旧额度为零不阻塞、统计不重复、402 停复与余额未知。真实余额与定价另验。</p>
-<p><a href="../00-项目管理中心/阅读.html#readiness">双端与服务依赖复核</a>已覆盖独立目录安装、Linux 与 Windows 回归、临时数据库、Redis 限流键以及 Temporal 投递和消费。<a href="../00-项目管理中心/阅读.html#catalog-test">双站模拟采集</a>已通过隔离联调，生产接入另验。版本基线见<a href="../00-项目管理中心/阅读.html#project-9">项目交接</a>。恢复工程时使用 3.0 版本及对应锁文件，另行准备隔离配置。本机证据和构建缓存不随 Git 同步。</p>
+<p><a href="../00-项目管理中心/阅读.html#readiness">双端与服务依赖复核</a>已覆盖独立目录安装、Linux 与 Windows 回归、临时数据库、Redis 限流键以及 Temporal 投递和消费。<a href="../00-项目管理中心/阅读.html#catalog-test">双站模拟采集</a>已通过隔离联调，生产接入另验。版本基线见<a href="../00-项目管理中心/阅读.html#project-10">项目交接</a>。恢复工程时使用 3.0 版本及对应锁文件，另行准备隔离配置。本机证据和构建缓存不随 Git 同步。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
