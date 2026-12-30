@@ -36,7 +36,7 @@ async function assertIsolatedBuild() {
   const modules = chunks.flatMap((chunk) => Object.keys(chunk.modules));
   assert.deepEqual(
     modules.filter((id) =>
-      /\/(?:features\/workstation\/|hooks\/useWorkstation\.|api\/(?:workstation|pendingStart)\.|contracts\/workstation\.)/.test(
+      /\/(?:features\/(?:workstation|recovery)\/|hooks\/useWorkstation\.|api\/(?:workstation|pendingStart)\.|contracts\/workstation\.)/.test(
         id.replaceAll('\\', '/'),
       ),
     ),
@@ -45,6 +45,11 @@ async function assertIsolatedBuild() {
   for (const { code } of chunks) {
     assert.equal(code.includes('#workstation'), false);
     assert.equal(code.includes('workstation-lab.pending-start'), false);
+    assert.equal(code.includes('/__recovery/'), false);
+    assert.equal(code.includes('WS-01'), false);
+    assert.equal(code.includes('VITE_MATRIX_COLLECTION_PREVIEW'), false);
+    assert.equal(code.includes('进入发现演练'), false);
+    assert.equal(code.includes('演练博主'), false);
   }
 }
 
@@ -52,10 +57,14 @@ test('默认 Web 构建不包含模拟工作站、任务指令和未确认请求
 
 test('从开发环境发起 Web 构建也必须排除模拟工作站', async (t) => {
   const previous = process.env.NODE_ENV;
+  const preview = process.env.VITE_MATRIX_COLLECTION_PREVIEW;
   t.after(() => {
     if (previous === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = previous;
+    if (preview === undefined) delete process.env.VITE_MATRIX_COLLECTION_PREVIEW;
+    else process.env.VITE_MATRIX_COLLECTION_PREVIEW = preview;
   });
   process.env.NODE_ENV = 'development';
+  process.env.VITE_MATRIX_COLLECTION_PREVIEW = '1';
   await assertIsolatedBuild();
 });

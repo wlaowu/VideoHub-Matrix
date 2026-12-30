@@ -1,4 +1,6 @@
 import path from 'node:path';
+import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { root, prepareCargo, run } from './environment.mjs';
 import { prepareDevelopment } from './development.mjs';
 
@@ -15,12 +17,26 @@ export function tauriArgs(argv) {
   return [...args, '--', ...runner];
 }
 
+export function deviceBuild(args, configured) {
+  if (args[0] !== 'build' && (args[0] !== 'dev' || !configured || args.includes('workstation-lab')))
+    return null;
+  const build = ['scripts/cargo.mjs', 'build', '--locked', '-p', 'videohub-matrix-daemon'];
+  if (args[0] === 'build' && !args.includes('--debug')) build.push('--release');
+  return build;
+}
+
 if (import.meta.main) {
   try {
     if (process.platform !== 'win32') throw new Error('此工程仅支持 Windows。');
     const args = tauriArgs(process.argv.slice(2));
     if (args[0] !== 'dev' || (await prepareDevelopment(args))) {
       const env = prepareCargo();
+      const worker = deviceBuild(
+        args,
+        Boolean(process.env.VIDEOHUB_PAIRING_WORKSPACE) ||
+          existsSync(path.join(env.CARGO_TARGET_DIR, 'debug', 'matrix-install.json')),
+      );
+      if (worker) execFileSync(process.execPath, worker, { cwd: root, stdio: 'inherit', env });
       const cli = path.join(root, 'node_modules/@tauri-apps/cli/tauri.js');
       run(process.execPath, [cli, ...args], { cwd: path.join(root, 'crates/desktop-shell'), env });
     }

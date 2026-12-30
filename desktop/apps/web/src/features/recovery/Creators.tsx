@@ -88,8 +88,14 @@ function ProfilePreview({
           添加采集
         </Button>
       )}
-      {status === 'other' && <a href="#recovery/creators">查看全部博主</a>}
-      {status === 'mine' && <a href="#recovery/mine">查看我的博主</a>}
+      {status === 'other' && (
+        <a href={workspace.embedded ? '#station/creators' : '#recovery/creators'}>查看全部博主</a>
+      )}
+      {status === 'mine' && (
+        <a href={workspace.embedded ? '#station/practice-mine' : '#recovery/mine'}>
+          {workspace.embedded ? '查看演练博主' : '查看我的博主'}
+        </a>
+      )}
     </div>
   );
 }
@@ -389,7 +395,9 @@ function CreatorList({
         <div className="rc-empty">
           <Users size={30} />
           <strong>{filter ? '没有匹配的博主' : mine ? '本机暂无博主' : '矩阵暂无博主'}</strong>
-          {!discover && !filter && <a href="#recovery/discover">前往发现页</a>}
+          {!discover && !filter && (
+            <a href={workspace.embedded ? '#station/discover' : '#recovery/discover'}>前往发现页</a>
+          )}
         </div>
       )}
     </section>

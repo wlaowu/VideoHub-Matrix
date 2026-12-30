@@ -1,5 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(all(
+    feature = "native-station",
+    not(all(debug_assertions, feature = "workstation-lab"))
+))]
+mod device;
 mod identity;
 mod single_instance;
 #[cfg(all(debug_assertions, feature = "workstation-lab"))]
@@ -17,6 +22,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Keep diagnostics local and omit payloads, paths and user data.
     diagnostic_events::set_sink(|event| eprintln!("[{}] {}", event.module, event.name));
     let builder = tauri::Builder::default();
+    #[cfg(all(
+        feature = "native-station",
+        not(all(debug_assertions, feature = "workstation-lab"))
+    ))]
+    let builder = device::configure(builder)?;
     #[cfg(all(debug_assertions, feature = "workstation-lab"))]
     let builder = workstation::configure(builder)?;
     builder

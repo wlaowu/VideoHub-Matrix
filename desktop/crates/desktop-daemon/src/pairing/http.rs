@@ -1,0 +1,153 @@
+use super::{Phase, invalid};
+use reqwest::{Client, Response};
+use serde::{Deserialize, de::DeserializeOwned};
+use serde_json::Value;
+use std::{io, time::Duration};
+use time::{OffsetDateTime, format_description::well_known::Rfc3339};
+
+pub(super) enum Failure {
+    Network,
+    Denied,
+    Stop(Phase),
+    Retry(u64),
+    Invalid,
+    Storage,
+}
+impl From<io::Error> for Failure {
+    fn from(_: io::Error) -> Self {
+        Self::Storage
+    }
+}
+pub(super) type Result<T> = std::result::Result<T, Failure>;
+
+pub(super) fn date(s: &str) -> Result<OffsetDateTime> {
+    if !s.ends_with('Z') {
+        return Err(Failure::Invalid);
+    }
+    OffsetDateTime::parse(s, &Rfc3339).map_err(|_| Failure::Invalid)
+}
+
+#[derive(Clone)]
+pub(super) struct Api {
+    client: Client,
+    base: String,
+}
+
+impl Api {
+    pub fn new(root: &str) -> io::Result<Self> {
+        let client = Client::builder()
+            .no_proxy()
+            .http1_only()
+            .redirect(reqwest::redirect::Policy::none())
+            .retry(reqwest::retry::never())
+            .connect_timeout(Duration::from_secs(6))
+            .build()
+            .map_err(|_| invalid())?;
+        Ok(Self {
+            client,
+            base: format!("{root}/api/account/v1/workstations"),
+        })
+    }
+
+    pub async fn post<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        body: &Value,
+        token: Option<&str>,
+    ) -> Result<T> {
+        let mut req = self
+            .client
+            .post(format!("{}/{path}", self.base))
+            .timeout(Duration::from_secs(12))
+            .header("Content-Type", "application/json")
+            .body(serde_json::to_vec(body).map_err(|_| Failure::Invalid)?);
+        if let Some(t) = token {
+            req = req.bearer_auth(t);
+        }
+        let response = req.send().await.map_err(|_| Failure::Network)?;
+        let mut response = checked(response)?;
+        let mut data = Vec::new();
+        while let Some(chunk) = response.chunk().await.map_err(|_| Failure::Network)? {
+            if data.len() + chunk.len() > 2 * 1024 * 1024 {
+                return Err(Failure::Invalid);
+            }
+            data.extend_from_slice(&chunk);
+        }
+        if !data.trim_ascii_start().starts_with(b"{") {
+            return Err(Failure::Invalid);
+        }
+        serde_json::from_slice(&data).map_err(|_| Failure::Invalid)
+    }
+
+    pub async fn events(&self, token: &str) -> Result<Response> {
+        let request = self
+            .client
+            .get(format!("{}/events", self.base))
+            .header("Accept", "text/event-stream")
+            .bearer_auth(token);
+        let response = tokio::time::timeout(Duration::from_secs(12), request.send())
+            .await
+            .map_err(|_| Failure::Network)?
+            .map_err(|_| Failure::Network)?;
+        let response = checked(response)?;
+        if !response
+            .headers()
+            .get("content-type")
+            .and_then(|h| h.to_str().ok())
+            .and_then(|s| s.split(';').next())
+            .is_some_and(|s| s.trim().eq_ignore_ascii_case("text/event-stream"))
+        {
+            return Err(Failure::Invalid);
+        }
+        Ok(response)
+    }
+}
+
+fn checked(response: Response) -> Result<Response> {
+    match response.status().as_u16() {
+        200 => Ok(response),
+        401 => Err(Failure::Stop(Phase::Invalid)),
+        403 => Err(Failure::Denied),
+        429 => {
+            let seconds = response
+                .headers()
+                .get("retry-after")
+                .and_then(|x| x.to_str().ok())
+                .and_then(|x| x.parse::<u32>().ok())
+                .unwrap_or(30)
+                .max(1);
+            Err(Failure::Retry(seconds.into()))
+        }
+        409 => Err(Failure::Stop(Phase::Conflict)),
+        _ => Err(Failure::Network),
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct Application {
+    pub version: u8,
+    pub request_id: String,
+    pub state: Phase,
+    pub code: Value,
+    pub expires_at: Value,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct Challenge {
+    pub version: u8,
+    pub request_id: String,
+    pub login_id: String,
+    pub nonce: String,
+    pub expires_at: String,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct Login {
+    pub version: u8,
+    pub organization_id: String,
+    pub workstation_id: String,
+    pub session_id: String,
+    pub access_token: String,
+    pub expires_at: String,
+}

@@ -5,6 +5,8 @@ publish.workspace = true
 edition = "2024"
 
 [features]
+default = ["native-station"]
+native-station = ["dep:videohub-matrix-daemon", "dep:serde_json"]
 workstation-lab = ["dep:videohub-matrix-daemon", "dep:serde_json", "tauri/tray-icon"]
 custom-protocol = ["tauri/custom-protocol"]
 

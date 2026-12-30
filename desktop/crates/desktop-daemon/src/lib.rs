@@ -1,10 +1,10 @@
-//! Local simulation. Only explicit connections may start a worker.
-//! All mutations are single-attempt, even when a reply is lost.
+//! Independent device and simulation workers share the local single-writer transport.
 mod client;
 #[cfg(debug_assertions)]
 mod collection;
 mod diagnostics;
 mod launch;
+pub mod pairing;
 pub use client::Client;
 pub use launch::{BUSY_STORE, IN_USE, INVALID_STORE, MISSING_STORE};
 mod transport;

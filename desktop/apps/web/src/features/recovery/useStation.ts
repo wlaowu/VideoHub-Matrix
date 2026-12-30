@@ -179,7 +179,7 @@ export function creatorBlocked(gate: Gate, creator: Creator) {
   );
 }
 
-export function useStation() {
+export function useStation(embedded = false) {
   const [station, setStation] = useState<Station>('WS-01');
   const [state, setState] = useState<Snapshot>();
   const [preview, setPreview] = useState<Preview>();
@@ -190,6 +190,7 @@ export function useStation() {
   const controller = useRef<AbortController | null>(null);
   const writing = useRef(false);
   const target = useRef(station);
+  const mounted = useRef(false);
 
   function select(next: Station) {
     if (writing.current || next === target.current) return;
@@ -205,7 +206,13 @@ export function useStation() {
 
   async function refresh(action = 'state', body?: Command['body']) {
     const post = action !== 'state';
-    if (writing.current || station !== target.current || (post && (!state || stale))) return;
+    if (
+      !mounted.current ||
+      writing.current ||
+      station !== target.current ||
+      (post && (!state || stale))
+    )
+      return;
     if (post) {
       writing.current = true;
       setPreview(undefined);
@@ -260,11 +267,13 @@ export function useStation() {
     }
   }
   useEffect(() => {
+    mounted.current = true;
     void refresh();
     const timer = setInterval(() => {
       if (!controller.current) void refresh();
     }, 900);
     return () => {
+      mounted.current = false;
       clearInterval(timer);
       controller.current?.abort();
     };
@@ -314,6 +323,7 @@ export function useStation() {
   }
   return {
     state,
+    embedded,
     preview,
     station,
     select,

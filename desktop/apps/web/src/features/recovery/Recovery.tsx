@@ -267,12 +267,18 @@ function Navigation({ view }: { view: View }) {
   );
 }
 
-export default function Recovery({ route }: { route: string }) {
+export default function Recovery({
+  route,
+  embedded = false,
+}: {
+  route: string;
+  embedded?: boolean;
+}) {
   const view = views.find((v) => v.route === route) ?? home;
   const overview = view.content === 'overview';
   const issues = view.content === 'issues';
   const history = view.content === 'history';
-  const workspace = useStation();
+  const workspace = useStation(embedded);
   const {
     state: s,
     station,
@@ -299,34 +305,50 @@ export default function Recovery({ route }: { route: string }) {
   const done = jobs.filter((j) => j.done).length;
   const review = jobs.filter((j) => !j.done && j.fault && j.reported && !j.settled).length;
   const balance = hold?.reason === '402';
+  const Body = embedded ? 'div' : 'main';
   return (
-    <div className="rc-shell">
-      <Navigation view={view} />
-      <main className="recovery">
-        <header>
-          <strong>VideoHub Matrix</strong>
-          <span>工作站 / {inDesktopWindow() ? '原生调试' : '浏览器预览'}</span>
-          <small>
-            <FlaskConical size={15} /> 本机隔离 · 模拟采集
-          </small>
-          <Segmented
-            label="选择调试工作站"
-            options={stations}
-            value={station}
-            onChange={select}
-            disabled={busy}
-          />
-        </header>
+    <div className={embedded ? 'station-practice' : 'rc-shell'}>
+      {!embedded && <Navigation view={view} />}
+      <Body className="recovery">
+        {embedded ? (
+          <div className="station-practice-bar" role="note">
+            <strong>
+              <FlaskConical size={16} />
+              采集演练 · {station}
+            </strong>
+            <span>模拟数据，不改变本机分配</span>
+            <a href="#station/practice-mine">演练博主</a>
+            <a href="#station/mine">返回本机分配</a>
+          </div>
+        ) : (
+          <header>
+            <strong>VideoHub Matrix</strong>
+            <span>工作站 / {inDesktopWindow() ? '原生调试' : '浏览器预览'}</span>
+            <small>
+              <FlaskConical size={15} /> 本机隔离 · 模拟采集
+            </small>
+            <Segmented
+              label="选择调试工作站"
+              options={stations}
+              value={station}
+              onChange={select}
+              disabled={busy}
+            />
+          </header>
+        )}
         <div className="rc-title">
           <div>
-            <h1>{view.title}</h1>
+            <h1>{embedded && route === '#recovery/mine' ? '演练博主' : view.title}</h1>
             <p>
-              {station} · {view.hint}
+              {!embedded && station + ' · '}
+              {embedded && route === '#recovery/mine' ? '仅展示当前演练站领取的博主。' : view.hint}
             </p>
           </div>
           {!library && (
             <div className="rc-title-actions">
-              {view.content === 'tasks' && <a href={settingsRoute}>调整自动采集</a>}
+              {view.content === 'tasks' && (
+                <a href={embedded ? '#station/settings' : settingsRoute}>调整自动采集</a>
+              )}
               <Button variant="primary" disabled={blocked} onClick={run('collect')}>
                 <Plus size={17} />
                 新建采集
@@ -336,7 +358,8 @@ export default function Recovery({ route }: { route: string }) {
         </div>
         {stale && (
           <p className="rc-warning" role="alert">
-            {station} 调试服务不可用或返回了不匹配的站点。已暂停操作，正在重新同步。
+            {station} {embedded ? '演练服务暂不可用。' : '调试服务不可用或返回了不匹配的站点。'}
+            已暂停操作，正在重新同步。
           </p>
         )}
         {message && (
@@ -349,41 +372,43 @@ export default function Recovery({ route }: { route: string }) {
             {error}
           </p>
         )}
-        <section className="rc-box rc-link" aria-label="工作站与服务端">
-          <div>
-            <Laptop />
+        {!embedded && (
+          <section className="rc-box rc-link" aria-label="工作站与服务端">
             <div>
-              <strong>桌面工作站</strong>
-              <p>Rust · SQLite</p>
+              <Laptop />
+              <div>
+                <strong>桌面工作站</strong>
+                <p>Rust · SQLite</p>
+              </div>
             </div>
-          </div>
-          <div className={online ? 'rc-online' : 'rc-wait'} role="status">
-            <Activity size={17} />
-            {!s ? '正在连接' : disabled ? '工作站已禁用' : online ? '心跳正常' : '心跳中断'}
-            <ArrowRight size={17} />
-          </div>
-          <div>
-            <Server />
+            <div className={online ? 'rc-online' : 'rc-wait'} role="status">
+              <Activity size={17} />
+              {!s ? '正在连接' : disabled ? '工作站已禁用' : online ? '心跳正常' : '心跳中断'}
+              <ArrowRight size={17} />
+            </div>
             <div>
-              <strong>Matrix 服务端</strong>
-              <p>NestJS · PostgreSQL · Redis</p>
+              <Server />
+              <div>
+                <strong>Matrix 服务端</strong>
+                <p>NestJS · PostgreSQL · Redis</p>
+              </div>
             </div>
-          </div>
-          <div className="rc-spacer">
-            <Button
-              density="compact"
-              disabled={locked}
-              onClick={run(s?.offline ? 'connect' : 'disconnect')}
-            >
-              {s?.offline ? <Wifi size={16} /> : <WifiOff size={16} />}
-              {s?.offline ? '恢复网络' : '模拟断网'}
-            </Button>
-            <Button density="compact" disabled={locked || s?.offline} onClick={run('restart')}>
-              <RotateCcw size={15} />
-              重启工作站
-            </Button>
-          </div>
-        </section>
+            <div className="rc-spacer">
+              <Button
+                density="compact"
+                disabled={locked}
+                onClick={run(s?.offline ? 'connect' : 'disconnect')}
+              >
+                {s?.offline ? <Wifi size={16} /> : <WifiOff size={16} />}
+                {s?.offline ? '恢复网络' : '模拟断网'}
+              </Button>
+              <Button density="compact" disabled={locked || s?.offline} onClick={run('restart')}>
+                <RotateCcw size={15} />
+                重启工作站
+              </Button>
+            </div>
+          </section>
+        )}
         {library && !online && s && !stale && (
           <p className="rc-warning" role="status">
             {disabled ? '工作站已禁用，等待管理员启用。' : '请先恢复网络并等待工作站心跳。'}
@@ -391,7 +416,8 @@ export default function Recovery({ route }: { route: string }) {
         )}
         {library && hold && (
           <p className="rc-warning" role="status">
-            {names[hold.reason] ?? hold.reason}，{holdLabel(hold.scope)}。请在总工作台查看恢复条件。
+            {names[hold.reason] ?? hold.reason}，{holdLabel(hold.scope)}。
+            {embedded ? <a href="#station/issues">查看演练异常</a> : '请在总工作台查看恢复条件。'}
           </p>
         )}
         {library && online && !busy && !hold && blocked && view.content !== 'settings' && (
@@ -563,11 +589,19 @@ export default function Recovery({ route }: { route: string }) {
             )}
           </div>
         )}
-        <footer>
-          <CheckCircle2 size={14} /> {s?.beat ? '上次心跳 ' + clock(s.beat) : '等待心跳'} ·
-          日常调试数据保存在本机，重启后沿用原任务。
-        </footer>
-      </main>
+        {embedded ? (
+          s?.offline && (
+            <Button disabled={locked} onClick={run('connect')}>
+              恢复演练网络
+            </Button>
+          )
+        ) : (
+          <footer>
+            <CheckCircle2 size={14} /> {s?.beat ? '上次心跳 ' + clock(s.beat) : '等待心跳'} ·
+            日常调试数据保存在本机，重启后沿用原任务。
+          </footer>
+        )}
+      </Body>
     </div>
   );
 }
