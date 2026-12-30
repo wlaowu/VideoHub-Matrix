@@ -1,7 +1,7 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import type { Response } from 'express';
 import { MatrixDevices, type DeviceContext } from '@gitroom/nestjs-libraries/matrix/devices';
-import { recoverySnapshot } from '@gitroom/nestjs-libraries/matrix/collection';
+import { liveSnapshot } from '@gitroom/nestjs-libraries/matrix/collection';
 import { deny } from './workstation.adapter';
 import { StreamLeases, type StreamLease } from './workstation.streams';
 
@@ -31,7 +31,7 @@ export class StationEvents implements OnModuleDestroy {
     res.once('close', () => this.leases.drop(lease));
     let start;
     try {
-      start = await this.devices.snapshot(actor, 'events', recoverySnapshot);
+      start = await this.devices.snapshot(actor, 'events', liveSnapshot);
       const current = await this.leases.current([lease]);
       if (res.destroyed) return;
       if (!current.has(lease.owner)) deny(503, 'AUTH_UNAVAILABLE');
@@ -74,7 +74,7 @@ export class StationEvents implements OnModuleDestroy {
         const versions = await this.devices.eventBatch(
           org,
           batch.map((s) => s.actor),
-          recoverySnapshot,
+          liveSnapshot,
         );
         // Perform the ownership check after the committed database read,
         // immediately before writing either metadata or a keepalive.

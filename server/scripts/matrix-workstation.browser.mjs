@@ -163,7 +163,7 @@ export async function verifyWorkstations({
     const user = await login('operator', 390);
     await user.goto(origin + '/workstations');
     await user.getByText('仅矩阵管理员可管理工作站。').waitFor();
-    for (const path of ['overview', 'creators', 'events', 'members']) {
+    for (const path of ['overview', 'creators', 'events', 'members', 'collection']) {
       await user.goto(origin + '/' + path);
       await user.getByText('该页面仅限矩阵管理员访问。').waitFor();
       assert.equal(await user.getByRole('article').count(), 0);

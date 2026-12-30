@@ -6,10 +6,9 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronRight,
-  ExternalLink,
+  ClipboardList,
   Moon,
   Sun,
-  FlaskConical,
   History,
   LayoutDashboard,
   Menu,
@@ -22,7 +21,7 @@ import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { LogoutComponent } from '@gitroom/frontend/components/layout/logout.component';
 import NotificationComponent from '@gitroom/frontend/components/notifications/notification.component';
 import { Button } from '@gitroom/frontend/components/matrix/ui';
-import { collectionPreview, isMatrixAdmin, matrixHome } from '@gitroom/frontend/matrix/web';
+import { isMatrixAdmin, matrixHome } from '@gitroom/frontend/matrix/web';
 import { destinations, sections, type Destination } from '@gitroom/frontend/matrix/navigation';
 
 const glyphs = {
@@ -32,6 +31,7 @@ const glyphs = {
   '/launches': CalendarDays,
   '/members': UserRoundCog,
   '/events': History,
+  '/collection': ClipboardList,
 };
 
 export function MatrixWorkspace({ route, children }: { route: Destination; children: ReactNode }) {
@@ -50,7 +50,6 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
     };
   }, [dark]);
   const [closed, setClosed] = useState<string[]>([]);
-  const [preview, setPreview] = useState<string | null>(null);
   const rail = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLDivElement>(null);
   const section = sections.find((group) => group.routes.some((path) => path === route));
@@ -59,16 +58,6 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
     setDrawer(false);
     if (section) setClosed((old) => old.filter((name) => name !== section.name));
   }, [route, section]);
-  useEffect(
-    () =>
-      setPreview(
-        collectionPreview(
-          process.env.NEXT_PUBLIC_MATRIX_COLLECTION_PREVIEW,
-          window.location.hostname,
-        ),
-      ),
-    [],
-  );
   useEffect(() => {
     if (!drawer) return;
     // Keep this in sync with workspace.css. CSS alone cannot clear inert.
@@ -160,19 +149,6 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
               </section>
             );
           })}
-          {admin && preview && (
-            <a
-              href={preview}
-              target="_blank"
-              rel="noopener noreferrer"
-              referrerPolicy="no-referrer"
-              className="vh-preview"
-            >
-              <FlaskConical size={17} />
-              采集演练 <span>本地</span>
-              <ExternalLink size={14} />
-            </a>
-          )}
         </nav>
         <div className="vh-person">
           <span className="vh-avatar">{Array.from(name)[0]?.toUpperCase()}</span>

@@ -1,5 +1,5 @@
 import { StationEvents } from './workstation.events';
-import { MatrixOrders, recoverySnapshot } from '@gitroom/nestjs-libraries/matrix/collection';
+import { MatrixOrders, liveSnapshot } from '@gitroom/nestjs-libraries/matrix/collection';
 import {
   Body,
   Controller,
@@ -47,7 +47,7 @@ export class WorkstationController {
   heartbeat(@Req() req: Request, @Body() body: Record<string, unknown>) {
     return this.adapter.run(req, (actor) => {
       input(body, []);
-      return this.devices.snapshot(actor, 'heartbeat', recoverySnapshot);
+      return this.devices.snapshot(actor, 'heartbeat', liveSnapshot);
     });
   }
   @Post('assignments')
@@ -55,7 +55,7 @@ export class WorkstationController {
   assignments(@Req() req: Request, @Body() body: Record<string, unknown>) {
     return this.adapter.run(req, (actor) => {
       input(body, []);
-      return this.devices.snapshot(actor, 'assignments', recoverySnapshot);
+      return this.devices.snapshot(actor, 'assignments', liveSnapshot);
     });
   }
   @Get('events')

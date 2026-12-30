@@ -35,6 +35,9 @@ async function run() {
     FRONTEND_URL: 'http://' + loopback + ':' + (await freePort()),
   });
   delete process.env.TEMPORAL_API_KEY;
+  delete process.env.MATRIX_TIKHUB_API_KEY;
+  process.env.NODE_ENV = 'test';
+  process.env.MATRIX_COLLECTION_PROVIDER = 'mock';
   const flags = ['--disable-config-env', '--disable-config-file'];
   const child = spawn(
     temporal,
@@ -100,6 +103,30 @@ async function run() {
       assert.equal(res.status, status, path + ' returned ' + res.status + ' expected ' + status);
       return res.json();
     };
+    if (process.argv.includes('--tls-check')) {
+      const { stationLab } = await import('./matrix-workstation.s7.mjs');
+      const { tlsLab } = await import('./matrix-collection.tls.mjs');
+      await tlsLab(await stationLab({ base, prefix, db, lab }));
+      return;
+    }
+    if (process.argv.includes('--ready')) {
+      const { stationLab } = await import('./matrix-workstation.s7.mjs');
+      const { verifyReady } = await import('./matrix-collection.ready.mjs');
+      await verifyReady(await stationLab({ base, prefix, db, lab }));
+      return;
+    }
+    if (process.argv.includes('--fees')) {
+      const { stationLab } = await import('./matrix-workstation.s7.mjs');
+      const { verifyFees } = await import('./matrix-collection.fees.mjs');
+      await verifyFees(await stationLab({ base, prefix, db, lab }));
+      return;
+    }
+    if (process.argv.includes('--unified')) {
+      const { stationLab } = await import('./matrix-workstation.s7.mjs');
+      const { unified } = await import('./matrix-collection.unified.mjs');
+      await unified(await stationLab({ base, prefix, db, lab }));
+      return;
+    }
     if (process.argv.includes('--s7')) {
       const { verifyRegressions } = await import('./matrix-workstation.s7.mjs');
       const second = await NestFactory.create(AppModule, { logger: false, abortOnError: false });

@@ -70,30 +70,10 @@ body.vh-surface {
 .vh-rail nav section:first-child {
   margin-top: 0;
 }
-.vh-preview {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #476079;
-  font-weight: 500;
-  padding: 12px 9px;
-  border-top: 1px solid var(--matrix-line);
-  margin-top: 16px;
-}
-.vh-preview span {
-  font-size: 11px;
-  border-radius: 5px;
-  background: #edf2fb;
-  color: #26559e;
-  padding: 1px 5px;
-}
 .vh-shell a:focus-visible,
 .vh-shell summary:focus-visible {
   outline: 2px solid var(--matrix-focus) !important;
   outline-offset: 3px;
-}
-.vh-preview:hover {
-  color: #165abb;
 }
 .vh-person {
   display: flex;
@@ -408,11 +388,7 @@ body.vh-surface {
 .dark .vh-shell .vh-brand strong {
   color: var(--matrix-text);
 }
-.dark .vh-shell .vh-preview {
-  color: #c7dcff;
-}
-.dark .vh-shell .vh-avatar,
-.dark .vh-shell .vh-preview span {
+.dark .vh-shell .vh-avatar {
   color: #a6caff;
   background: #263956;
 }

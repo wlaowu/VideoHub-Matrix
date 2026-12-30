@@ -1,3 +1,4 @@
+import { CollectionAdminController } from './collection.admin';
 import { StationEvents } from './workstation.events';
 import { StationAdminController } from './workstation.admin';
 import { MatrixCollectionModule } from '@gitroom/nestjs-libraries/matrix/collection';
@@ -35,6 +36,7 @@ import { SessionController } from './session.controller';
     WorkstationController,
     StationAdminController,
     CollectionController,
+    CollectionAdminController,
     AccessController,
     RootController,
     SessionController,

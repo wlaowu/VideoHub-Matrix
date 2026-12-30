@@ -16,7 +16,7 @@ const v = { version: 1 };
 const bearer = (actor) => ({ authorization: 'Bearer ' + actor.accessToken });
 const org = station.organizationId;
 
-export async function verifyRegressions({ base, peer, prefix, db, lab }) {
+export async function stationLab({ base, peer, prefix, db, lab }) {
   const origin = process.env.FRONTEND_URL;
   const password = randomBytes(18).toString('hex');
   const hashed = AuthService.hashPassword(password);
@@ -106,6 +106,11 @@ export async function verifyRegressions({ base, peer, prefix, db, lab }) {
     prefix,
     accountId,
   };
+  return test;
+}
+
+export async function verifyRegressions(args) {
+  const test = await stationLab(args);
   const failed = [];
   for (const [name, fn] of [
     ['S7-01', disabled],

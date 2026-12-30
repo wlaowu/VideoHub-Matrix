@@ -1,3 +1,5 @@
+import { staleGrant, supersede } from './ready';
+import { generation, runtime, scope, endpointAllowed, mappingRequired } from './provider';
 import { checkAccess, matchesProfile } from './catalog';
 import { requireContinuation, confirmedPage, loadCursor, storeCursor } from './pagination';
 import { recoveryLimits } from '../recovery';
@@ -66,6 +68,14 @@ export function checkedTimeout(row: MatrixSourceAttempt) {
   if (Date.now() < deadline) return 'WAIT';
   return row.checkedAt.getTime() >= deadline ? 'RECOVERY_ELIGIBLE' : 'REVIEW';
 }
+// A v7 amount alone is not proof of settlement. Keep the original v1 billing contract.
+export function verifiedCharge(
+  row: Pick<MatrixSourceAttempt, 'actual' | 'chargedAt' | 'chargeEvidence' | 'generation'>,
+) {
+  return row.generation.startsWith('v7:') && (!row.chargedAt || !row.chargeEvidence)
+    ? null
+    : row.actual;
+}
 export async function status(tx: Tx, order: Order) {
   const base = { version: 1, orderId: order.id };
   if (order.page || order.acceptedExecution) {
@@ -77,7 +87,7 @@ export async function status(tx: Tx, order: Order) {
     return {
       ...base,
       decision: 'REUSE',
-      billing: winner.actual === null ? 'ESTIMATED' : 'CHARGED',
+      billing: verifiedCharge(winner) === null ? 'ESTIMATED' : 'CHARGED',
       items,
       hasMore,
       nextPosition,
@@ -87,7 +97,10 @@ export async function status(tx: Tx, order: Order) {
     where: { orderId: order.id },
     orderBy: { number: 'desc' },
   });
-  return { ...base, decision: latest.state === 'IN_FLIGHT' ? 'WAIT' : checkedTimeout(latest) };
+  return {
+    ...base,
+    decision: ['IN_FLIGHT', 'READY'].includes(latest.state) ? 'WAIT' : checkedTimeout(latest),
+  };
 }
 export async function ownedRequest(tx: Tx, actor: DeviceContext, id: string) {
   const where = { organizationId_workstationId_requestId: requestKey(actor, id) };
@@ -111,6 +124,11 @@ export async function ownedRequest(tx: Tx, actor: DeviceContext, id: string) {
   }
   if (row.assignmentId)
     await assigned(tx, actor, row.assignmentId, assignedCreator(row.order.params));
+  if (
+    actor.tokenHash &&
+    (await mappingRequired(tx, actor.organizationId, row.order.endpoint, row.order.params))
+  )
+    fail(409, 'IDENTITY_CONFLICT');
   await checkAccess(tx, actor.organizationId, row.order);
   return row;
 }
@@ -120,23 +138,33 @@ export class MatrixOrders {
   heartbeat(actor: DeviceContext) {
     return this.devices.sync(actor, undefined, async (tx) => {
       const settings = await policy(tx, actor.organizationId);
-      return recoverySnapshot(tx, settings.accountId);
+      return recoverySnapshot(tx, settings.accountId, !!actor.tokenHash);
     });
   }
   lookup(actor: DeviceContext, id: string) {
-    return this.devices.withDevice(actor, async (tx) =>
-      status(tx, (await ownedRequest(tx, actor, identifier(id))).order),
-    );
+    return this.devices.withDevice(actor, async (tx) => {
+      if (actor.tokenHash)
+        await scope(tx, (await policy(tx, actor.organizationId)).accountId, actor);
+      return status(tx, (await ownedRequest(tx, actor, identifier(id))).order);
+    });
   }
   async authorize(actor: DeviceContext, body: Body) {
     const q = query(body);
+    const provider = runtime(actor);
+    if (provider) endpointAllowed(provider, q.endpoint, q.params, q.position);
     const { organizationId } = actor;
-    const inputHash = digest(body);
+    const inputHash = provider ? digest({ provider, body }) : digest(body);
     const run = (ticket?: Ticket) =>
       this.devices.withDevice(actor, async (tx) => {
         const settings = await policy(tx, organizationId);
         const account = await lockAccount(tx, settings.accountId);
+        if (provider) {
+          await scope(tx, account.id, actor);
+          if (settings.batchId !== q.batchId) fail(409, 'POLICY_CHANGED');
+        }
         if (q.assignmentId) await assigned(tx, actor, q.assignmentId, assignedCreator(q.params));
+        if (provider && (await mappingRequired(tx, organizationId, q.endpoint, q.params)))
+          fail(409, 'IDENTITY_CONFLICT');
         const key = requestKey(actor, q.requestId);
         if (!(await consistentInput(tx, actor, q.requestId, inputHash)))
           return conflict(tx, organizationId, q.requestId, 'REQUEST_CONFLICT', inputHash);
@@ -175,7 +203,14 @@ export class MatrixOrders {
           });
         }
         const request = { ...key, inputHash, assignmentId };
-        if (existing) {
+        const replacement =
+          provider &&
+          existing &&
+          existing.batchId === batchId &&
+          existing.policyVersion === policyVersion
+            ? await staleGrant(tx, actor, existing, assignmentId, account.keyVersion)
+            : null;
+        if (existing && !replacement) {
           await checkAccess(tx, organizationId, existing);
           if (
             (endpoint === catalog && existing.batchId !== batchId) ||
@@ -192,32 +227,43 @@ export class MatrixOrders {
         }
         if (batchId !== settings.batchId) fail(409, 'POLICY_CHANGED');
         await checkAccess(tx, organizationId, q, true);
-        await requireContinuation(
-          tx,
-          { organizationId, accountId, endpoint, params, batchId },
-          position,
-        );
+        if (!replacement)
+          await requireContinuation(
+            tx,
+            { organizationId, accountId, endpoint, params, batchId },
+            position,
+          );
         if (!ticket) return { account };
-        const reservation = await admission(tx, account, endpoint, ticket);
+        const reservation = await admission(tx, account, endpoint, ticket, !!provider);
         if (typeof reservation === 'string')
           return { version: 1, decision: 'PAUSED', reason: reservation };
-        const order = await tx.matrixSourceOrder.create({
-          data: {
-            organizationId,
-            accountId,
-            queryKey,
-            activeKey: queryKey,
-            endpoint,
-            params,
-            position: storeCursor(position),
-            batchId,
-            policyVersion,
-          },
-        });
+        if (replacement) await supersede(tx, existing.id, replacement.executionId);
+        const order =
+          existing ??
+          (await tx.matrixSourceOrder.create({
+            data: {
+              organizationId,
+              accountId,
+              queryKey,
+              activeKey: queryKey,
+              endpoint,
+              params,
+              position: storeCursor(position),
+              batchId,
+              policyVersion,
+            },
+          }));
         const orderId = order.id;
         await tx.matrixSourceRequest.create({ data: { ...request, orderId, decision: 'GRANTED' } });
         const attempt = await tx.matrixSourceAttempt.create({
-          data: { ...key, ...reservation, orderId, number: 1, generation: digest(actor.sessionId) },
+          data: {
+            ...key,
+            ...reservation,
+            orderId,
+            number: replacement ? replacement.number + 1 : 1,
+            generation: generation(actor),
+            ...(provider ? { state: 'READY' } : {}),
+          },
         });
         return {
           version: 1,

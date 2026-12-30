@@ -55,7 +55,7 @@ export async function confirmedPage(tx: Tx, order: MatrixSourceOrder) {
       state: 'PAGE',
       pageHash: order.pageHash,
     },
-    select: { actual: true },
+    select: { actual: true, chargedAt: true, chargeEvidence: true, generation: true },
   });
 }
 
