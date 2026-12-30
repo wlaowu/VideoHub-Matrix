@@ -10368,7 +10368,7 @@ npm run check:docs
 <li><strong>业务接入前。</strong> S3 内部方法假定身份已经可信。正式设备接入要在分配入口前完成身份与卡密核验，并把原单核对和已用次数接入真实事务。示范表不能直接用于迁移。</li>
 <li><strong>日历容量。</strong> 日历查询<small>（另见原稿引用的本机或源码材料）</small>将区间和重复计划分两次读取。查询时间跨度与重复展开结果仍需容量测试。先用隔离数据量出行数、延迟和峰值内存，再确定兼容现有日历的分窗或分页策略。本批没有直接改变产品查询范围。</li>
 <li><strong>通知口径。</strong> 通知服务<small>（另见原稿引用的本机或源码材料）</small>按权限过滤，频道通知仍缺逐人逐事件已读写入。按 T109–T113 补交接、重复事件和批量已读验证。界面存量三份组件有七处类型忽略标注，本次不改界面。</li>
-<li><strong>真实生产能力。</strong> 未验证实际采集、长视频 Workers、生产外部服务、Redis 与 Temporal 联调、正式发布与清理。平台自动定时后的撤权与回读风险仍见<a href="#project-15">交接</a>。</li>
+<li><strong>真实生产能力。</strong> 未验证实际采集、长视频 Workers、生产外部服务、Redis 与 Temporal 联调、正式发布与清理。平台自动定时后的撤权与回读风险仍见<a href="#project-16">交接</a>。</li>
 </ul>
 </article>
 <article id="station-access" data-label="01-01 双端协议"><div class="meta">知识库　/　43　·　01-01 双端协议<a href="../05-技术架构/04-数据与通信/工作站配对与同步接口.md">查看原稿 MD ↗</a></div><h1>01-01 工作站配对与同步接口</h1>
@@ -11911,29 +11911,33 @@ nonce
 </article>
 <article id="project" data-label="项目交接原稿"><div class="meta">知识库　/　51　·　项目交接原稿<a href="../项目交接.md">查看原稿 MD ↗</a></div><h1>VideoHub Matrix 3.0 项目交接</h1>
 <p><a href="#overview">统一方案</a> · <a href="../01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx">验收对照表</a> · <a href="../07-开发任务/tasks.md">任务台账</a> · <a href="../05-技术架构/技术手册.html#server">接入说明</a> · <a href="#directions">文档导航</a></p>
-<h2 id="project-1">当前交接 · PM-20261230-005</h2>
+<h2 id="project-1">当前交接 · PM-20261230-008</h2>
+<p><strong>第二阶段 02-01 与 02-02 已完成代码实现和隔离验证。</strong> 02-01 已接入持久化目录分组、固定分集清单、下载记录、版本摘要及旧版交付阻断。02-02 已接入 FFprobe 解析、FFmpeg stream copy/局部重编码计划、独立质检报告和一次自动重做状态机。Windows 临时源码树 <code>videohub-matrix-core</code> 24 项测试、3 个集成测试、9 个重连测试、13 个模拟测试全部通过，桌面后台库 14 项通过，Docker FFmpeg 7.1 样片验证通过。</p>
+<p>提交 <code>391d678584bdbd87c744b17aee304cc70ac1f94a</code> 已推送 <code>origin/develop</code>。本次没有混入其他会话尚未提交的 UI、服务端和图标改动。根仓 <code>npm run check:quality</code>、<code>npm run test:docs</code> 和 <code>npm run check:docs</code> 通过。<code>npm run test:collection</code> 的契约、Prisma 生成和服务端构建通过，WSL 桌面子命令因没有 Linux <code>cargo</code>（<code>spawn cargo ENOENT</code>）停止，已用 Windows <code>cargo.exe</code> 完成同等 Rust 验证。</p>
+<p><strong>第二阶段当前状态为“代码已实现、隔离验证通过、正式媒体验收待验证”。</strong> 仍需在授权范围内验证 Windows 原生 FFprobe/FFmpeg 路径、真实授权样片、长视频压力、强杀恢复和桌面页面接入。未取得这些证据前，不把阶段标为生产验收通过。</p>
+<h2 id="project-2">当前交接 · PM-20261230-005</h2>
 <p><strong>第一阶段仍未整体验收。</strong> 先打开<a href="../07-开发任务/index.html#lists/01?track=business">业务分项</a>、<a href="../07-开发任务/index.html#lists/01?track=joint">联调分项</a>或<a href="#phase1-check">校准复验记录</a>。原 52 项及旧勾选均可追溯。业务按已完成、部分完成、待验证、未开发区分，联调与正式 T 表单列。</p>
 <p><strong>PM-20261230-006 已完成两项缺口修复。</strong> <a href="../07-开发任务/index.html#lists/01-02.05">01-02.05</a> 未知单价已允许跨端确认并保留 <code>null</code>，Windows 隔离回归通过。<a href="../07-开发任务/index.html#lists/01-02.06">01-02.06</a> 采集回执入口已对齐 1 MiB，边界回归通过。详见<a href="../08-测试与验收/VER-20261230-phase1-remediation.md">修复复验</a>。重启补报、正式供应商、反向代理和正式安装仍待验证，下载链仍未开发。</p>
-<h3 id="project-2">PM-20261230-004 · 管理台整合记录</h3>
+<h3 id="project-3">PM-20261230-004 · 管理台整合记录</h3>
 <p><strong>v8 · 管理台十页已集成，隔离复验通过。</strong> <a href="#local-3">操作地图</a> · <a href="#web-coverage">八页对照与六阶段缺口</a> · <a href="#parallel-1">本轮分工</a> · <a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">阶段日志</a>。</p>
 <p>原开发入口不变。管理员从总览进采集管理，运营成员仍看日历。新增可保存的频率、暂停和恢复控制，按全历史查询原单、异常与作品，保留实际回执和已知费用。优先区分明确未发和结果不明。未实施的后续功能按对照表跟踪，不启用独立演练、模拟核账或智能体。</p>
-<h3 id="project-3">PM-20261230-003 · 上轮统一工作站与采集入口</h3>
+<h3 id="project-4">PM-20261230-003 · 上轮统一工作站与采集入口</h3>
 <p><strong>统一工作站与采集入口 v7 · 已集成，隔离复验通过。</strong> 先看<a href="#local-1">本机启动</a>、<a href="../05-技术架构/07-架构图/已确认方案/22-统一工作站与采集入口.svg">图 22</a>、<a href="#parallel-1">分工及复核</a>与<a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">开发日志</a>。本轮只处理统一入口，未接入新的智能体。</p>
 <p>当前管理台 5417、API 5418、Tauri 资源 5297。开发源仅模拟外部响应，配对、归属、授权与回执走真实程序。原 5397、5398 和固定模拟站不再运行，旧数据仍隔离保存。后续要核实生产安装、真实 TikHub 与长时间断线恢复。不要用旧库或页面操作覆盖正式验收。</p>
-<h3 id="project-4">2026-12-30 · v6 与自动检查</h3>
+<h3 id="project-5">2026-12-30 · v6 与自动检查</h3>
 <p><strong>PM-20261230-002 · Windows 自动检查。</strong> 集成版首轮 Windows 运行曾出现 SQLite 热日志与首请求等待超时。仅调整采集测试的启动和验证方式。复验见<a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">第一阶段日志</a>，远端状态以对应提交的实际检查为准。</p>
 <p><strong>01-01 产品入口整合 v6 · 已集成。</strong> 原会话 4、5 交付管理台与工作站，原会话 7、8 独立复测。先读<a href="#parallel-1">本轮分工</a>和<a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">阶段日志</a>。Windows 窗口已实际通过本机配对后进入总工作台。登录与演练分别验证，片源发现、上传、发布和生产身份不在本轮。</p>
-<h3 id="project-5">039 交接时状态 · PM-20261229-039</h3>
+<h3 id="project-6">039 交接时状态 · PM-20261229-039</h3>
 <p><strong>039 时点记录。</strong> 当轮十项整改通过隔离验收。原工作树当时尚未合入，后续由 v6 承接。旧工作站时序和 Windows 首轮超时仍单列留观，不关闭 T01、T05、T45、T11。</p>
-<h3 id="project-6">独立测试 · PM-20261229-033</h3>
+<h3 id="project-7">独立测试 · PM-20261229-033</h3>
 <p><strong>033 结束时。</strong> 会话 7、8 已正常结束并提交报告。总控核对了两端各 56 项受测输入和八项复现记录。优先处理业务拒绝中断心跳、限制漏同步及分类退避。Windows NTFS 后台与配对共 21 项通过，完整 WebView2 仍待验。见<a href="#parallel-1">复核结果及报告位置</a>。两端尚未合入，未下发整改或登记正式通过。</p>
-<h3 id="project-7">总控初验 · PM-20261229-032</h3>
+<h3 id="project-8">总控初验 · PM-20261229-032</h3>
 <p><strong>第一阶段 01-01 已收到两份 v5 交付。</strong> 4、5 正常结束。各自差异仍在原任务树，均未提交。总控在隔离副本完成双站登记、转派、禁用初验，Windows 本地目录重编复测通过。原生 WebView2 与完整异常回归尚待独测，正式业务未验收。继承<a href="#parallel-1">分工与版本</a>和<a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">初验记录</a>，不要将受测工作区等同于 develop。</p>
-<h3 id="project-8">独立测试准备 · PM-20261229-031</h3>
+<h3 id="project-9">独立测试准备 · PM-20261229-031</h3>
 <p><strong>独立测试会话已就绪。</strong> 新增 VideoHub Matrix 3.0 | Server 集成与回归测试 会话-7 和 VideoHub Matrix 3.0 | Desktop 集成与回归测试 会话-8。当时仅完成创建，后续已按 PM-20261229-033 派发测试。详见<a href="#parallel-7">会话编号登记</a>。既有 6 号为 Postiz 讨论。下文旧版的 6、7 号预留仅用于追溯当时的入库、分剧草案。</p>
-<h3 id="project-9">当前业务任务 · PM-20261229-030</h3>
+<h3 id="project-10">当前业务任务 · PM-20261229-030</h3>
 <p><strong>01-01 · 开工时记录。</strong> 用户已确认重新启动原会话 4、5。两端均已完成 v5 开工核对、正式接单和第一个失败用例。共同基线 <code>59db404</code>，另有仅调整文档格式的 <code>a9d285b</code>。会话 4 从首次申请返回 404 开始补服务端与审批页面，会话 5 从后台没有自动申请开始补原生配对与持久绑定。总控负责<a href="#station-access">共同接口</a>、<a href="#parallel-1">进度与分工</a>、联调与最终验收。入库、分剧两项草案仍未派工。没有授权真实付费、部署或发布。</p>
-<h3 id="project-10">上轮阶段审计 · PM-20261229-029</h3>
+<h3 id="project-11">上轮阶段审计 · PM-20261229-029</h3>
 <p><strong>Q11 原则已定。</strong> <a href="../00-项目管理中心/index.html#decision/DEC-015">授权范围</a>内自动执行。交接不转让 Google 授权或个人凭据。撤回发布同意、撤销 OAuth 和删除用户数据分别处理。见<a href="../05-技术架构/07-架构图/已确认方案/21-频道交接与撤权处理.svg">图 21</a>与<a href="../07-开发任务/05-频道矩阵与运营管理/01-成员权限与频道授权清单.md">实施前核对</a>。阶段审计 18 项已完成原则确认，问题仍按实际验收关闭。现有内部交接与模拟排期已复验，尚未接入真实 OAuth、代理证明、自动清除与备份防恢复。未派工，未操作真实账号。</p>
 <p><strong>PM-20261229-028 · 先定原则，实施前补细节。</strong> 已确认<a href="../00-项目管理中心/index.html#decision/DEC-020">Q15 频道匹配和 Q16 质检</a>、<a href="../00-项目管理中心/index.html#decision/DEC-001">Q17 灾备恢复</a>和<a href="../00-项目管理中心/index.html#decision/DEC-016">Q18 验收依据</a>。实施前按<a href="#progress-2">复核清单</a>补库存计算、音画容差和恢复指标。见<a href="../05-技术架构/07-架构图/已确认方案/20-创作前频道匹配与简繁选择.svg">图 20</a>。本次仅同步规则和验收依据，未派工。正式验收仍查同一份原表。Q11 后续按 PM-20261229-029 处理。</p>
 <p>2026-12-29 · <a href="../00-项目管理中心/index.html#decision/DEC-009">Q01 已裁决</a>。普通 TikHub 调用只统计调用和预计费用，取消金额预留、日月硬上限及逐笔核销。按账号每 10 分钟查余额，低于 10 / 3 美元分级预警。耗尽或 402 保留进度，确认充值可用后分批恢复。查询失败不按零，不解除已有暂停。权限、限流、原单去重与 PowerTokens 预算保留。旧代码仍需双端一起改，见<a href="../07-开发任务/01-片源发现与采集/02-作品标识与付费原单清单.md">开发清单</a>。<a href="#handover">原审计</a>保留，DATA-001 未关闭。</p>
@@ -11967,7 +11971,7 @@ nonce
 <ul>
 <li>2026-12-29 · PM-20261229-001　<a href="#progress-1">50 项精简复核</a>完成。下文按历史时间保留旧规则，涉及普通采集费用的判断以当前 DEC-009 为准。</li>
 </ul>
-<h2 id="project-11">从哪里接手</h2>
+<h2 id="project-12">从哪里接手</h2>
 <p>2026-12-28 · <strong>桌面骨架、Postiz 接入和 Server 骨架 S1–S3 已完成。双端开发规范五批已收尾。六阶段业务尚未贯通，A4 模拟链路已复验，T01–T113 仍按原表逐项验收。</strong></p>
 <ul>
 <li><p>2026-12-28 · PM-20261228-005　从<a href="../00-项目管理中心/index.html">项目管理中心</a>查看<a href="../00-项目管理中心/index.html#journal">每日记录</a>、<a href="../00-项目管理中心/index.html#diagrams">已确认方案图</a>和<a href="../00-项目管理中心/index.html#acceptance">业务验收</a>。05 按八类整理，<a href="../07-开发任务/index.html">07 开发看板</a>继续按原清单维护。<a href="../10-讨论与决策/README.md">决策原稿</a>同题追加，状态变更同步看板、原稿与验收依据。<a href="#docs-test">离线复验</a>覆盖 Windows 入口。下一步仍是<a href="../00-项目管理中心/index.html#decision/DEC-006">1.03 工作站首次配对</a>，待确认，未派工。</p>
@@ -12035,7 +12039,7 @@ nonce
 <li>PM-20261226-004 完成<a href="../07-开发任务/worklog/WORK-20261226-reliability.md">第三至第五批</a>。<a href="../06-开发规范/README.md">17 份工程规范</a>覆盖两端开发、长期运行和质量检查。快速复查用 <code>npm run check:quality</code>，隔离示范单独运行 <code>npm run test:scenarios</code>。T04、T05 已有工程证据，正式业务用例仍待执行。设备证明、原单持久化、日历容量、通知逐条已读及真实业务链路见<a href="#reliability">源码审计</a>。</li>
 <li>PM-20261226-005 完成<a href="../07-开发任务/worklog/WORK-20261226-readiness.md">开发前复核及修复</a>。修复本机配置保护、Cargo 缓存标记、到期退出、日历区间与列表计数、隔离验证的 Docker 目标和中断清理。未改变六阶段规则或业务验收状态。</li>
 </ul>
-<h2 id="project-12">首版业务边界</h2>
+<h2 id="project-13">首版业务边界</h2>
 <p>公司内部运营获授权的 YouTube 中文短剧频道。正常流程自动推进，异常只暂停受影响的剧或请求。入库后工作站离线，云端仍应能发布。首版不做供应商直交、跨博主同剧识别、多语字幕、配音或独立运营片库。第七阶段运营分析暂缓。</p>
 <table>
 <thead>
@@ -12070,14 +12074,14 @@ nonce
 </tr>
 </tbody></table>
 <p>跨阶段统一按原业务单恢复。外部写操作先登记意图和预留，事务提交后调用，按执行编号与版本确认。结果不明时先查原请求或会话。已有视频 ID 只补缺项。普通暂停保留平台定时，紧急暂停逐条撤销并回读，未确认时提示仍可能公开。</p>
-<h2 id="project-13">技术分工和复用</h2>
+<h2 id="project-14">技术分工和复用</h2>
 <ul>
 <li><a href="#postiz-original">Postiz</a> 已按 <code>326cae9</code> 引入。复用组织、授权、日历、通知和 Temporal。早期调研保留旧后端的建议已被第五阶段取代。修改版提供网络服务时按 AGPL 第 13 条<small>（另见原稿引用的本机或源码材料）</small>向交互用户显著提供免费获取对应源码的入口。</li>
 <li><a href="#spacedrive-original">Spacedrive</a> 参考后台重连、暂停恢复和文件身份核验。<a href="#cap-original">Cap</a> 参考分片、重启后核对与回执。<a href="#trigger-original">Trigger.dev</a> 参考并发、到期复查和重放保护。首版不整套引入这三个项目。复用代码前按固定提交、具体文件和依赖核对许可与测试。</li>
 <li>Pi 计划独立常驻，通过受控业务接口编排、审核和处理异常。下载、媒体处理和模型调用由业务模块执行。建议独立 Rust 后台负责本地任务写入，PostgreSQL 保存云端业务事实，Temporal 统一唤醒。Pi、Web、API 共用权限和执行检查。云端回执核对不应依赖某台工作站在线。</li>
 <li>Cloudflare Workers 拟按范围读取私有 R2 成片，沿原会话分段传给 YouTube。服务端保存会话引用、平台已确认进度和视频 ID。此路径尚未接入，需与 Postiz 自带的 Temporal 执行进程区分。</li>
 </ul>
-<h2 id="project-14">验证进度</h2>
+<h2 id="project-15">验证进度</h2>
 <table>
 <thead>
 <tr>
@@ -12118,7 +12122,7 @@ nonce
 <td>113 项业务用例按编号去重，高优先级 104 项、中优先级 9 项。尚无 Matrix 业务验收通过记录。旧账号迁移、真实设备与 Google 授权、业务工作流与持久化恢复、Windows 正式任务关窗与断电恢复、真实采集与模型效果、R2 交付、授权频道长视频和实际公开均待验证。</td>
 </tr>
 </tbody></table>
-<h2 id="project-15">优先风险与建议补测</h2>
+<h2 id="project-16">优先风险与建议补测</h2>
 <p>以下为技术复核意见，未改动六阶段原稿或验收状态。</p>
 <ol>
 <li><strong>自动上传的同意和撤回。</strong> <a href="https://developers.google.com/youtube/terms/developer-policies" target="_blank" rel="noreferrer">YouTube 开发者政策 ↗</a>要求自动上传前有具体、明确的用户同意，用户保留最终控制权。<a href="https://developers.google.com/youtube/terms/required-minimum-functionality" target="_blank" rel="noreferrer">最低功能要求 ↗</a>涉及标题、简介和可见性。建议补验授权范围、具体片单与自动补选、预览修改、取消和撤回记录。频道 OAuth、内容许可与上传同意分别核对。按<a href="../05-技术架构/技术手册.html#delivery-11">交接与撤权规则</a>验证代理、清理与恢复。内部防重不能成为永久保存受限平台数据的理由。</li>
@@ -12127,7 +12131,7 @@ nonce
 <li><strong>长视频交付与核验。</strong> 网页上传器<small>（另见原稿引用的本机或源码材料）</small>有约 1 GB 的视频上限。上游 R2 实现<small>（另见原稿引用的本机或源码材料）</small>用 Redis 暂存归属，合并后检查文件头。<a href="https://developers.cloudflare.com/r2/api/s3/api/" target="_blank" rel="noreferrer">R2 兼容表 ↗</a>列出的分片 SHA-256 为组合校验。需验证不可覆盖写入、整文件可信核验、恢复成本、Workers 分段读取与原会话续传、<a href="https://developers.google.com/youtube/v3/docs/videos/insert" target="_blank" rel="noreferrer">项目上传配额 ↗</a>及频道限制。业务服务器不经手视频正文。</li>
 <li><strong>账号与频道隔离。</strong> 注册逻辑<small>（另见原稿引用的本机或源码材料）</small>在关闭注册时仍有初始建组织等例外。通知查询<small>（另见原稿引用的本机或源码材料）</small>按组织取数并更新用户已读时间。需按 T44–T51、T109–T113 核对管理员建号、首次改密、交接后的旧请求和回调、按当前频道过滤后计数、逐人逐条已读及禁发外部通知。</li>
 </ol>
-<h2 id="project-16">建议开发顺序</h2>
+<h2 id="project-17">建议开发顺序</h2>
 <ol>
 <li>先用隔离环境和模拟外部服务，打通工作站身份、矩阵成员与频道权限、内容许可、分配编号、原单和回执。第一批覆盖 T01、T04、T05、T09、T45。阶段 0.2A 已启用 Matrix 程序标识和版本<small>（另见原稿引用的本机或源码材料）</small>，0.2B 的正式数据库和账号迁移仍暂缓。不得接入旧项目数据、签名和发布通道。</li>
 <li>尽早用一部模拟剧和一个测试频道贯通入库、排期、私密上传、定时、公开核验与延迟清理。再加双频道争抢、断线与回执丢失，重点验证 T35、T37、T41–T43、T85–T86、T89–T94。真实试点另获授权后，先私密短片，再测超过 1 GB 的长片，公开验证单独控制。</li>
