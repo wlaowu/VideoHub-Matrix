@@ -13,6 +13,7 @@ export async function verifyWorkstation(browser, output, audit) {
   const server = await desktop('vite').createServer({
     configFile: fileURLToPath(new URL('../../desktop/apps/web/vite.config.ts', import.meta.url)),
     envDir: false,
+    define: { __WORKSTATION_DEV_SERVER__: true },
     logLevel: 'error',
     server: { host: '127.0.0.1', port: 0, strictPort: false, watch: null, hmr: false, ws: false },
   });

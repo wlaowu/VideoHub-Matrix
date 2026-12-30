@@ -8687,7 +8687,7 @@ npm run test:collection
 <ul>
 <li>数字 <code>0</code> 在两端均表示未完成。改为字符串 <code>&quot;0&quot;</code> 后，桌面显示回执确认并放开该 UID 的采集按钮，管理台显示 200、已入本地库和已完成。桌面模拟检查实际发送的 POST 为零。限制数组含空项时桌面进入错误页。错误站点对照正确拒用。</li>
 <li>管理台将目录和主页的两条 403 调换顺序，首项均显示为发现接口，恢复动作均没有携带具体对象。调试代理选择首个符合项<small>（另见原稿引用的本机或源码材料）</small>，不能凭按钮标签断定操作对象。另测分配号变化，原转派确认面板按预期重置。</li>
-<li>优先补桌面<small>（另见原稿引用的本机或源码材料）</small>和管理台<small>（另见原稿引用的本机或源码材料）</small>的输入校验，统一有效状态的业务含义，按对象、原因和轮次展示及恢复。未知快照阻止相关操作，保留可核对状态。先测再抽出本端状态判断函数，保持两端独立，不因组件行数整体重写。</li>
+<li>优先补桌面<small>（另见原稿引用的本机或源码材料）</small>和<a href="https://github.com/wlaowu/VideoHub-Matrix/blob/14596d27488447eb1a8f4cf44f921179637d5bf2/server/apps/frontend/src/components/matrix/recovery/snapshot.ts" target="_blank" rel="noreferrer">管理台 ↗</a>的输入校验，统一有效状态的业务含义，按对象、原因和轮次展示及恢复。未知快照阻止相关操作，保留可核对状态。先测再抽出本端状态判断函数，保持两端独立，不因组件行数整体重写。</li>
 </ul>
 <p><a href="../08-测试与验收/复验/PM-20261229-017/ui/regression.log.txt">常规检查</a> · <a href="../08-测试与验收/复验/PM-20261229-017/ui/desktop.jsonl.txt">桌面异常快照</a> · <a href="../08-测试与验收/复验/PM-20261229-017/ui/admin.mjs">管理台实验</a> · <a href="../08-测试与验收/复验/PM-20261229-017/ui/admin.jsonl.txt">管理台记录</a></p>
 <h2 id="q09-6">复验入口与限制</h2>

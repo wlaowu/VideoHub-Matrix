@@ -1384,7 +1384,7 @@
 <td>自主实现</td>
 <td>采集页面组件可沿用，独立调试代理只供本机演示</td>
 <td>目标经受权管理 API 调 M02 至 M04，不在浏览器或代理写库。调试策略直写须隔离</td>
-<td><a href="../../server/scripts/recovery-console/app/api/workstation/route.ts">开发代理</a></td>
+<td><a href="../../scripts/quality/recovery-management.mjs">隔离管理用例</a></td>
 </tr>
 <tr>
 <td>W02</td>
@@ -1732,7 +1732,7 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 <tr>
 <td>W01 采集管理台</td>
-<td><a href="../../server/scripts/recovery-console/app/api/workstation/route.ts">Next.js 调试代理</a>经本机套接字调用<a href="../../scripts/quality/recovery-dev.mjs">隔离进程</a>，旧版调试策略与核账待调整为限流、消费统计和余额预警，初筛结果由夹具写入</td>
+<td><a href="https://github.com/wlaowu/VideoHub-Matrix/blob/14596d27488447eb1a8f4cf44f921179637d5bf2/server/scripts/recovery-console/app/api/workstation/route.ts">Next.js 调试代理</a>经本机套接字调用<a href="https://github.com/wlaowu/VideoHub-Matrix/blob/14596d27488447eb1a8f4cf44f921179637d5bf2/scripts/quality/recovery-dev.mjs">隔离进程</a>，旧版调试策略与核账待调整为限流、消费统计和余额预警，初筛结果由夹具写入</td>
 <td>未并入 W02。正式接入时按管理角色调用 NestJS 用例，不能发布调试代理</td>
 </tr>
 <tr>
@@ -2281,7 +2281,7 @@ Pi 智能体（后续接入）───────────────┘
 <p><strong>恢复时核对四项。</strong> 建议复用现有告警、等待任务和心跳，按稳定对象、原因、本轮标识及相关状态版本匹配。解除操作先核权限和最新状态，匹配才解除该项。重复解除不再次唤醒，错轮或旧版操作保留处理结果并返回当前状态。不能用上一轮充值、旧密钥、旧策略或早到的心跳覆盖新限制。字段与旧版本兼容须在派工前通过同版样例确定。</p>
 <p><strong>重新评估受影响任务。</strong> 逐项核对当前仍然适用的阻断条件。只有原因为本次故障、其他限制均解除且当前资格仍有效的任务，才从已有进度分批恢复。仍在等待的任务保留其他原因。恢复不等于发送许可，不清除手动暂停，不释放博主归属，不重置重试次数，不跳过原单核验。</p>
 <p><strong>例子。</strong> 账号上午 402，充值后恢复，下午又 402，同时目录接口被限流。上午的解除通知迟到，下午的两项限制都保留。下午充值确认后，其他获准接口恢复，目录仍等本轮限流解除。两次充值都不直接重发结果未明的请求。</p>
-<p><strong>当前差距 · <code>635acac</code>。</strong> <a href="../../server/libraries/nestjs-libraries/src/matrix/collection/alerts.ts">告警写入</a>和<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/billing.ts">恢复等待</a>仍可能复用上一轮状态。<a href="../../desktop/crates/desktop-daemon/src/collection/mod.rs">桌面请求处理</a>尚未完整区分业务拒绝和身份失效，心跳范围也未覆盖所有接口。<a href="../../server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx">管理台</a>仍以首个限制为主。上文 v1 只有范围、原因和截止时间，不能据此认定已支持轮次隔离。按<a href="../00-项目管理中心/阅读.html#a4-work-10">故障隔离与重复恢复</a>复验。</p>
+<p><strong>当前差距 · <code>635acac</code>。</strong> <a href="../../server/libraries/nestjs-libraries/src/matrix/collection/alerts.ts">告警写入</a>和<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/billing.ts">恢复等待</a>仍可能复用上一轮状态。<a href="../../desktop/crates/desktop-daemon/src/collection/mod.rs">桌面请求处理</a>尚未完整区分业务拒绝和身份失效，心跳范围也未覆盖所有接口。<a href="https://github.com/wlaowu/VideoHub-Matrix/blob/14596d27488447eb1a8f4cf44f921179637d5bf2/server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx">管理台</a>仍以首个限制为主。上文 v1 只有范围、原因和截止时间，不能据此认定已支持轮次隔离。按<a href="../00-项目管理中心/阅读.html#a4-work-10">故障隔离与重复恢复</a>复验。</p>
 <p><a href="../../desktop/contracts/fixtures/workstation-v1.json">双端工作站样例</a>定义第一批隔离联调的数据含义。样例中的身份引用来自已验证的服务端上下文，不能直接拿请求体中的编号登录。已在隔离环境验证登记、心跳、退出、分配复核和 Rust 本地重连，正式工作站身份与通信仍待接入。真实配对、设备证明签发和密钥托管方式需另验。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -2895,7 +2895,7 @@ Pi 智能体（后续接入）───────────────┘
 <p>复用现有 NestJS 守卫和 Redis 临时计数。入口先保护，业务分组必须在身份核实之后。PostgreSQL 保存分配、原单和限制事实。Redis 不可用时不能绕过供应商限速发新许可。复用已有原单与回执证据，禁止通过新请求号重放。首版无需另建推送服务或消息队列。</p>
 <p><strong>同为 429，先看谁拒绝。</strong> 区分 Matrix 入口或业务限流、发令前的共享速率限制、供应商实际响应。按明确的等待时间或 <code>Retry-After</code> 错峰重试，无提示时逐步退避。前两者本次未新发至上游，不计供应商消费。已经发出但结果不明时先查原单。供应商限制按对应范围和轮次恢复。</p>
 <p><strong>参数只供压测。</strong> 可从空闲 30 秒、工作 10 秒心跳开始对照。每分钟可试登录失败 10 次、首次申请每来源 30 次、工作站心跳 12 次、进度和博主查询各 120 次、管理用户查询 300 次。入口总量、发令、回执和重连单独量测。以同出口站数、任务量、断流恢复和转派时延校准。以上均未写入生产配置。</p>
-<p><strong>降频与在线判定必须一起验证。</strong> 旧版<a href="../../desktop/apps/web/src/features/recovery/useStation.ts">桌面调试页</a>按 4 秒判断在线，<a href="../../server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx">管理台</a>、<a href="../../server/apps/frontend/src/components/matrix/recovery/Ownership.tsx">归属视图</a>和<a href="../../scripts/quality/recovery-workspace.mjs">调试代理</a>按 4.5 秒判断。若只调低心跳频率，正常机器也可能被显示为离线。以后按服务端最后一次可信联系和统一容差显示，区分本地页面与后台断连、工作站与服务端断连。</p>
+<p><strong>降频与在线判定必须一起验证。</strong> 旧版<a href="../../desktop/apps/web/src/features/recovery/useStation.ts">桌面调试页</a>按 4 秒判断在线，<a href="https://github.com/wlaowu/VideoHub-Matrix/blob/14596d27488447eb1a8f4cf44f921179637d5bf2/server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx">管理台</a>、<a href="https://github.com/wlaowu/VideoHub-Matrix/blob/14596d27488447eb1a8f4cf44f921179637d5bf2/server/apps/frontend/src/components/matrix/recovery/Ownership.tsx">归属视图</a>和<a href="../../scripts/quality/recovery-workspace.mjs">调试代理</a>按 4.5 秒判断。若只调低心跳频率，正常机器也可能被显示为离线。以后按服务端最后一次可信联系和统一容差显示，区分本地页面与后台断连、工作站与服务端断连。</p>
 <h2 id="data-12">公司作品资源目录</h2>
 <p><strong>2026-12-29 · PM-20261229-009 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-008">DEC-008</a></strong>　<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/09-%E5%85%AC%E5%8F%B8%E4%BD%9C%E5%93%81%E8%B5%84%E6%BA%90%E7%9B%AE%E5%BD%95.svg">图 09</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/09-%E5%85%AC%E5%8F%B8%E4%BD%9C%E5%93%81%E8%B5%84%E6%BA%90%E7%9B%AE%E5%BD%95.drawio">可编辑源图</a> · <a href="../00-项目管理中心/阅读.html#catalog-work-3">跨阶段验收</a></p>
 <p>管理台从博主查到每条来源作品，按权限查看已采集范围、归剧、素材所在站、缺口和关联成片。公司共用同一套目录能力，数据按矩阵隔离。查看目录不能取得采集权或使用许可。作品进入目录、文件实际可用、成片已入库是三项独立事实。</p>

@@ -65,10 +65,14 @@ const checkFormat = pnpm(
   '../scripts/workspace.test.mjs',
   'scripts/ui-components.test.mjs',
   'apps/frontend/src/components/matrix/ui',
-  'apps/frontend/src/components/matrix/recovery',
-  'scripts/recovery-console/app',
-  'scripts/recovery-console/*.mjs',
-  'scripts/recovery-console/tsconfig.json',
+  ...(existsSync(path.join(repoRoot, 'server/scripts/recovery-console'))
+    ? [
+        'apps/frontend/src/components/matrix/recovery',
+        'scripts/recovery-console/app',
+        'scripts/recovery-console/*.mjs',
+        'scripts/recovery-console/tsconfig.json',
+      ]
+    : []),
   '../scripts/ui',
 );
 const checkBoundaries = {
@@ -213,7 +217,9 @@ const tasks = {
       env: serverEnv,
     },
     buildServer,
-    pnpm('exec', 'tsc', '--noEmit', '-p', 'scripts/recovery-console/tsconfig.json'),
+    ...(existsSync(path.join(repoRoot, 'server/scripts/recovery-console'))
+      ? [pnpm('exec', 'tsc', '--noEmit', '-p', 'scripts/recovery-console/tsconfig.json')]
+      : []),
     {
       cwd: '.',
       cmd: 'node',
