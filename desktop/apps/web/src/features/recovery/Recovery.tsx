@@ -11,7 +11,7 @@ import {
   Surface,
   Toggle,
 } from '../../components/ui';
-import { endpoints, type Job } from '../../api/collection';
+import { endpoints, type Creator, type Job } from '../../api/collection';
 import { href } from '../device/routes';
 import { Creators } from './Creators';
 import type { Workspace } from './useStation';
@@ -63,7 +63,7 @@ function cost(micros: string | null) {
   return '$' + value / 1000000n + '.' + part;
 }
 const when = (n: number) => new Date(n).toLocaleString('zh-CN', { hour12: false });
-function JobRow({ job }: { job: Job }) {
+function JobRow({ job, deferred }: { job: Job; deferred: boolean }) {
   const [text, tone] = phase[job.state];
   return (
     <li className="collection-job">
@@ -75,7 +75,8 @@ function JobRow({ job }: { job: Job }) {
         </p>
       </div>
       <div>
-        <StatusLabel tone={tone}>{text}</StatusLabel>
+        <StatusLabel tone={tone}>{deferred ? '待重新核验' : text}</StatusLabel>
+        {deferred && <p>限制解除后，请在“我的博主”重试原任务。</p>}
         {job.fault && <p>{fault(job.fault)}</p>}
       </div>
       <div>
@@ -85,7 +86,15 @@ function JobRow({ job }: { job: Job }) {
     </li>
   );
 }
-function Tasks({ jobs, page }: { jobs: Job[]; page: 'tasks' | 'issues' | 'history' }) {
+function Tasks({
+  jobs,
+  creators,
+  page,
+}: {
+  jobs: Job[];
+  creators: Creator[];
+  page: 'tasks' | 'issues' | 'history';
+}) {
   const [filter, setFilter] = useState('');
   const [selected, setPage] = useState(1);
   const term = filter.trim().toLowerCase();
@@ -122,7 +131,14 @@ function Tasks({ jobs, page }: { jobs: Job[]; page: 'tasks' | 'issues' | 'histor
       {rows.length ? (
         <ul>
           {rows.slice((current - 1) * size, current * size).map((job) => (
-            <JobRow key={job.id} job={job} />
+            <JobRow
+              key={job.id}
+              job={job}
+              deferred={
+                job.state === 'PENDING' &&
+                creators.some((c) => c.uid === job.uid && c.deferredRequestId === job.id)
+              }
+            />
           ))}
         </ul>
       ) : (
@@ -223,7 +239,7 @@ export function CollectionPage({
             />
           </Surface>
         ) : (
-          <Tasks jobs={state.jobs} page={page} />
+          <Tasks jobs={state.jobs} creators={state.creators} page={page} />
         ))
       )}
     </>

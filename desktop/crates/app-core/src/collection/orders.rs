@@ -283,6 +283,18 @@ impl Ledger {
             [&job.intent.request_id],
         ))
     }
+    /// Only after an explicit no-grant response. Keep the frozen input and
+    /// request ID. Never reopen a job which has crossed the grant boundary.
+    pub fn defer_ungranted(&self, job: &Job) -> io::Result<()> {
+        one(self.db.execute(
+            "UPDATE jobs SET started=0
+             WHERE id=?1 AND intent=?2 AND started=1 AND order_id IS NULL
+             AND page IS NULL AND recovery_id IS NULL AND evidence=0
+             AND NOT EXISTS (SELECT 1 FROM executions WHERE job=?1 OR request=?1)",
+            params![job.intent.request_id, json!(job.intent).to_string()],
+        ))
+    }
+
     pub fn remember(&self, job: &Job, order: &str) -> io::Result<()> {
         if !valid_id(order) {
             return Err(invalid());
@@ -342,6 +354,35 @@ impl Ledger {
             ],
         ))
     }
+    /// A live permit may be rechecked only while the exact persisted execution
+    /// is still unsent. Never reconstruct that permit from this predicate.
+    pub fn awaiting_dispatch(
+        &self,
+        intent: &Intent,
+        permit: &Permit,
+        key: &str,
+    ) -> io::Result<bool> {
+        self.db
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM jobs j JOIN executions e ON e.job=j.id
+             WHERE j.id=?1 AND j.intent=?2 AND j.started=1 AND j.order_id=?3
+             AND j.recovery_id IS NULL AND j.page IS NULL AND j.evidence=0
+             AND e.request=?1 AND e.order_id=?3 AND e.id=?4 AND e.key_version=?5
+             AND e.attempt=0 AND e.sent=0 AND e.receipt IS NULL AND e.reported=0
+             AND e.fault IS NULL AND NOT EXISTS(SELECT 1 FROM executions x
+             WHERE x.job=j.id AND x.id<>e.id))",
+                params![
+                    permit.request_id,
+                    json!(intent).to_string(),
+                    permit.order_id,
+                    permit.execution_id,
+                    key
+                ],
+                |r| r.get(0),
+            )
+            .map_err(storage)
+    }
+
     pub fn mark_sent(&self, job: &Job, p: &Permit) -> io::Result<()> {
         if !self.allowed(&job.intent)? {
             return Err(invalid());

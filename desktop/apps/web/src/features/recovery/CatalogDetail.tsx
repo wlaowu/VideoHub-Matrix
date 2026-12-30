@@ -45,6 +45,7 @@ export function CatalogDetail({
   if (!catalog) return null;
   const local = mine && owns(workspace, creator);
   const action = local && assignmentId?.trim() && creator.nextPosition && catalogAction(catalog);
+  const label = creator.deferredRequestId ? '重新核验并采集' : action;
   const pending = catalog.screening === 'PENDING';
   const unresolved =
     local && workspace.state?.jobs.find((j) => j.uid === uid && j.state !== 'CONFIRMED' && j.fault);
@@ -62,14 +63,19 @@ export function CatalogDetail({
           <Button
             density="compact"
             variant="primary"
-            aria-label={action + ' ' + uid}
+            aria-label={label + ' ' + uid}
             disabled={creatorBlocked(workspace, creator)}
             onClick={() => workspace.send({ action: 'collectCreator', uid, assignmentId })}
           >
-            {action}
+            {label}
           </Button>
         )}
       </div>
+      {local && creator.deferredRequestId && (
+        <p className="collection-warning" role="status">
+          上次请求未放行。请在限制解除后重新核验原任务。
+        </p>
+      )}
       {unresolved && (
         <p className="collection-warning" role="status">
           {unresolved.fault === 'CATALOG_NO_PROGRESS'

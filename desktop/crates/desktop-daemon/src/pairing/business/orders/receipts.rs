@@ -10,7 +10,7 @@ fn reply(bytes: &[u8]) -> Outcome<Value> {
 }
 
 impl Service {
-    pub(in crate::pairing::business) async fn recover(&self, mode: &str) -> Outcome<()> {
+    pub(in crate::pairing::business) async fn recover(&mut self, mode: &str) -> Outcome<()> {
         let mut db = self.ledger(mode)?;
         let jobs = db.pending().map_err(|_| "unavailable")?;
         if !jobs.iter().any(|j| j.started) || self.workspace().await?.provider != mode {

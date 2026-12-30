@@ -128,6 +128,9 @@ impl Intent {
         }
         Ok(i)
     }
+    pub fn matches_policy(&self, batch: &str, policy: &str) -> bool {
+        self.batch_id == batch && self.policy_version == policy
+    }
     pub fn is_catalog_read(&self) -> bool {
         matches!(self.endpoint.as_str(), PROFILE | CATALOG)
     }
