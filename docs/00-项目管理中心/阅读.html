@@ -6223,6 +6223,12 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 <td>已集成，正式业务验收另记</td>
 <td><a href="#parallel">工作区与实测</a></td>
 </tr>
+<tr>
+<td>PM-20261230-002</td>
+<td>Windows 采集测试稳定性</td>
+<td>本机原生串行、并发与故障注入已复验</td>
+<td><a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">第一阶段日志</a></td>
+</tr>
 </tbody></table>
 <h2 id="progress-15">维护方法</h2>
 <p><a href="../00-项目管理中心/index.html">项目管理中心</a>和<a href="../10-讨论与决策/README.md">决策记录</a>关联这里的编号。清单、模块、强化项、PM 和 T 编号由看板校验。关联关系按 DEC 原稿生成，方案确认不勾选开发分项。</p>
@@ -11042,6 +11048,7 @@ nonce
 <article id="project" data-label="项目交接原稿"><div class="meta">知识库　/　49　·　项目交接原稿<a href="../项目交接.md">查看原稿 MD ↗</a></div><h1>VideoHub Matrix 3.0 项目交接</h1>
 <p><a href="#overview">统一方案</a> · <a href="../01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx">验收对照表</a> · <a href="../07-开发任务/tasks.md">任务台账</a> · <a href="../05-技术架构/技术手册.html#server">接入说明</a> · <a href="#directions">文档导航</a></p>
 <h2 id="project-1">当前交接 · PM-20261230-001</h2>
+<p><strong>PM-20261230-002 · Windows 自动检查。</strong> 集成版首轮 Windows 运行曾出现 SQLite 热日志与首请求等待超时。仅调整采集测试的启动和验证方式。复验见<a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">第一阶段日志</a>，远端状态以对应提交的实际检查为准。</p>
 <p><strong>01-01 产品入口整合 v6 · 已集成。</strong> 原会话 4、5 交付管理台与工作站，原会话 7、8 独立复测。先读<a href="#parallel-1">本轮分工</a>和<a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">阶段日志</a>。Windows 窗口已实际通过本机配对后进入总工作台。登录与演练分别验证，片源发现、上传、发布和生产身份不在本轮。</p>
 <h3 id="project-2">039 交接时状态 · PM-20261229-039</h3>
 <p><strong>039 时点记录。</strong> 当轮十项整改通过隔离验收。原工作树当时尚未合入，后续由 v6 承接。旧工作站时序和 Windows 首轮超时仍单列留观，不关闭 T01、T05、T45、T11。</p>
