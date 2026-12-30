@@ -1,0 +1,114 @@
+"""只读复算 2026-12-25 归档数字。既不运行媒体工具，也不定义业务阈值。"""
+
+import json
+import re
+from decimal import Decimal
+from pathlib import Path
+
+
+def require(ok, label):
+    if not ok:
+        raise SystemExit(f"归档复核未通过，需复查{label}。")
+
+
+def archive():
+    for parent in Path(__file__).resolve().parents:
+        folder = parent / "docs" / "01-六阶段方案" / "依据"
+        if folder.is_dir():
+            return folder
+    raise SystemExit("请在仓内保留脚本与阶段二原稿。")
+
+
+def windows(data):
+    """比较独立的预期集序与标记，勿把按送入顺序匹配当作正确集序。"""
+    require(data["版本"] == "Windows FFmpeg 7.1 essentials", "历史工具版本")
+    six = data["六集错序对照"]
+    a, b = six["expected"], six["swap"]
+    require(a["sequence"] == [1, 2, 3, 4, 5, 6] and b["sequence"] == [1, 3, 2, 4, 5, 6],
+            "六集次序")
+    require(a["duration"] == b["duration"] == Decimal("1907.66")
+            and a["packets"] == b["packets"] == 57218 and a["DTS"] == b["DTS"] == 18
+            and a["same_unordered"] and b["same_unordered"]
+            and a["same_in_order"] and not b["same_in_order"]
+            and a["first_mismatch"] is None and b["first_mismatch"] == 10657,
+            "六集错序对照")
+    short = data["短片对照"]
+    require(len(short) == 16 and all(
+        s["exit"] == s["decoder_errors"] == 0 and s["packets"] == 150
+        and s["packet_order"] is True for s in short.values()), "短片共同字段")
+    samples = [short[k] for k in ("baseline", "swap", "repeat")]
+    fields = ("source_frame_sizes", "DTS", "decoded_audio_s")
+    require(all(row[k] == samples[0][k] for row in samples for k in fields),
+            "正序、换序和重复组的共同记录")
+    orders = []
+    for row in samples:
+        markers = row["markers"]
+        require(len(markers) == 6 and markers[::2] == markers[1::2]
+                and all(upright for _, upright in markers), "短片每秒方向与条数")
+        ids = [count for count, _ in markers[::2]]
+        require(row["tone_Hz"] == [i * 400 for i in ids], "短片标记与音调")
+        orders.append("".join(map(str, ids)))
+    require(orders == ["123", "132", "122"], "独立预期集序")
+    zero = [s for s in short.values() if s["DTS"] == 0]
+    missing, mixed, fixed = [short[k] for k in (
+        "silent-unsafe", "sampling-unsafe", "sampling-fixed")]
+    require(len(zero) == 7 and data["测试输入"]["empty.mp4"][-1] is None
+            and missing in zero and missing["tone_Hz"] == [400, 0, 1200], "缺轨负例")
+    require([s["tone_Hz"][1] for s in (mixed, fixed)] == [870, 800]
+            and [s["DTS"] for s in (mixed, fixed)] == [8, 0], "采样率对照")
+    return [
+        f"Windows 六集正序与错序均 {a['duration']} 秒、{a['packets']} 视频包，无序比较相同，有序首差第 {b['first_mismatch']} 包。",
+        f"短片 {len(short)} 组均退出 0、解码错误记录 0、150 视频包且匹配送入顺序。",
+        f"正序、换序、重复三组的解码音频时长、画面尺寸统计与告警数相同。用标记和音调分别还原为 {'、'.join(orders)}。",
+        f"DTS 零告警 {len(zero)} 组中含缺轨负例，中段 {missing['tone_Hz'][1]} Hz。混采样率修复前后中段 {mixed['tone_Hz'][1]}→{fixed['tone_Hz'][1]} Hz。",
+    ]
+
+
+def linux_rows(text):
+    rows = re.findall(
+        r"^\| (视频.音频均直接复制|复制视频，[^|]+) \| (\d+) 条 \| "
+        r"(\d+\.\d+) 秒 \| (\d+) / (\d+) \|$", text, re.M)
+    require(len(rows) == 3 and "连续重采样" in rows[1][0]
+            and "整理音轨时间" in rows[2][0], "Linux 三条处理路径")
+    return [(int(dts), Decimal(t), int(ok), int(n)) for _, dts, t, ok, n in rows]
+
+
+def timing(phase, review, seams):
+    """容器时差仅对照容器合计，不能折算成人物口型或接缝误差。"""
+    rows = linux_rows(phase)
+    require(rows == linux_rows(review), "阶段二与复审表的一致性")
+    base = re.search(r"本地 MP4 容器合计 (\d+\.\d+) 秒", phase)
+    require(base and f" / {base[1]} |" in review, "容器合计")
+    deltas = [(t - Decimal(base[1])) * 1000 for _, t, _, _ in rows]
+    warnings = [n for n, _, _, _ in rows]
+    require(deltas == [156, 156, 123] and warnings == [18, 0, 0]
+            and all(ok == n == 8 for _, _, ok, n in rows), "容器时长与音轨告警")
+    joint = re.search(r"时间戳告警归零，视频包顺序一致，但音频包少 (\d+) 个。"
+                      r"(\d+) 处接缝的视频显示时间间隔比正常多约 (\d+) 至 (\d+) 毫秒", seams)
+    require(joint and joint.groups() == ("6", "5", "148", "163")
+            and "在 5 个接缝各抽查 2 秒，均能解码" in seams, "Windows 接缝复核")
+    return [
+        f"Linux 直接复制、连续重采样、分集整理均 8 处可解码。相对容器合计 {base[1]} 秒分别多 {'、'.join(str(int(x)) for x in deltas)} 毫秒，DTS 告警分别为 {'、'.join(map(str, warnings))} 条。",
+        f"Windows 逐集重封装后告警归零，音频少 {joint[1]} 包，{joint[2]} 处接缝可解码，视频显示间隔多约 {joint[3]} 至 {joint[4]} 毫秒。",
+    ]
+
+
+def main():
+    folder = archive()
+
+    def read(name):
+        return (folder / name).read_text(encoding="utf-8")
+
+    result = windows(json.loads(read("VideoHub-Windows-拼接试验-20261225.json"),
+                                parse_float=Decimal))
+    result += timing(read("VideoHub-Phase2.md"), read("VideoHub-方案审查-20261225.md"),
+                     read("VideoHub-短剧合成耗时对照-20261225.md"))
+    print("仅复算 2026-12-25 历史归档，未运行媒体工具。", *result,
+          "这些观察值不能定作业务阈值。口型、客户端拦截与重试仍待验。", sep="\n")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, IndexError, TypeError, ArithmeticError):
+        raise SystemExit("无法读取预期的归档字段，请核对原始资料版本。") from None

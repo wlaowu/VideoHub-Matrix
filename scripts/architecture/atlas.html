@@ -869,16 +869,18 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="../00-项目管理中心/共用/exhibits.css" media="screen" />
   </head>
-  <body>
+  <body class="atlas">
     <header>
-      <div class="identity">
-        <svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M3 4H12L20 18L16 26Z" fill="#5693ff" />
-          <path d="M16 27L21 17L15 5L30 16Z" fill="#6be7d7" />
-          <path d="M3 11L12 27H3Z" fill="white" /></svg
-        >VideoHub Matrix <small>3.0</small>
-      </div>
+      <a class="identity" href="../index.html" title="返回项目文档首页">
+        <svg width="28" height="28" viewBox="0 0 42 42" aria-hidden="true">
+    <rect x="1" y="1" width="40" height="40" rx="12" fill="#113d49"/>
+    <path fill="#76d4bb" d="M9 9c0-2 2-2 4-1l20 11q4 2 0 4L13 34q-4 2-4-2v-7l10-4-10-4z"/>
+    <path fill="#fff" d="M16 14q0-2 2-1l14 7q2 1 0 2l-14 7q-2 1-2-1z"/>
+  </svg>
+        VideoHub Matrix <small>3.0</small>
+      </a>
       <nav aria-label="章节"></nav>
       <div class="push group">
         <button id="find" aria-label="搜索组件和图页">
@@ -901,7 +903,7 @@
         <button id="full" aria-label="全屏演示" title="全屏演示 F"><i data-i="screen"></i></button>
       </div>
     </header>
-    <div class="heading">
+    <div class="heading" role="region" aria-label="当前图纸">
       <span id="folio"></span>
       <div aria-live="polite">
         <div class="line">
@@ -944,7 +946,7 @@
         <i data-i="play"></i>逐步讲解
       </button>
       <span id="hint" class="aux">点组件看详情 · 滚轮缩放 · 拖动平移</span>
-      <div id="progress"></div>
+      <div id="progress" role="navigation" aria-label="图纸页码"></div>
       <button id="prev" aria-label="上一页" title="上一页 ←">
         <i data-i="left"></i><span class="secondary">上一页</span>
       </button>

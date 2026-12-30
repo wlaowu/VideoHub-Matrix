@@ -1,197 +1,135 @@
 <!doctype html>
 <html lang="zh-CN">
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>组件与依赖索引 · VideoHub Matrix 3.0</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      font:
-        16px/1.65 'Microsoft YaHei',
-        sans-serif;
-      color: #142845;
-      margin: 0 auto;
-      max-width: 1350px;
-      padding: 24px 3%;
-    }
-    a {
-      color: #2055ca;
-      text-underline-offset: 4px;
-    }
-    h1 {
-      font-size: clamp(26px, 4vw, 36px);
-      margin: 26px 0 8px;
-    }
-    p {
-      color: #465c77;
-      margin: 0 0 18px;
-    }
-    form,
-    footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-    button,
-    input,
-    select {
-      font: inherit;
-      border: 1px solid #b8cbde;
-      padding: 8px 14px;
-      background: white;
-      border-radius: 6px;
-      color: #142845;
-    }
-    input {
-      flex: auto;
-      min-width: 180px;
-    }
-    button {
-      cursor: pointer;
-    }
-    button:hover {
-      background: #e6eeff;
-    }
-    button:disabled {
-      opacity: 0.55;
-      cursor: default;
-    }
-    footer {
-      margin: 20px 0;
-    }
-    output {
-      margin-right: auto;
-      font-variant-numeric: tabular-nums;
-    }
-    section {
-      overflow: auto;
-    }
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      min-width: 820px;
-      table-layout: fixed;
-      font-size: 14px;
-    }
-    th,
-    td {
-      text-align: left;
-      padding: 10px 14px;
-      overflow-wrap: anywhere;
-      border-bottom: 1px solid #d4e0ed;
-    }
-    th {
-      background: #142845;
-      color: white;
-    }
-    td:nth-child(3) {
-      color: #005e53;
-      font-weight: 700;
-    }
-    tr:nth-child(even) {
-      background: #f6f9fd;
-    }
-  </style>
-  <a href="技术手册.html#catalog">← 技术手册</a
-  >　<a href="../03-架构演示/index.html">架构演示</a>
-  <h1>组件与依赖索引</h1>
-  <p>
-    按采用状态、技术名、包版本、表名或配置名检索。锁文件也包含其他平台的包与上游可选能力，不能据此判定服务正在运行。
-  </p>
-  <form>
-    <input
-      type="search"
-      aria-label="查找组件"
-      placeholder="例如 Docker、n8n、Workers、redis 或 Integration"
-    />
-    <select aria-label="工程范围">
-      <option value="">全部范围</option></select
-    ><select aria-label="条目类型">
-      <option value="">全部类型</option>
-    </select>
-    <button type="reset">重置</button>
-  </form>
-  <footer>
-    <output aria-live="polite"></output><button id="back">上一页</button
-    ><button id="next">下一页</button>
-  </footer>
-  <section aria-label="组件列表" tabindex="0">
-    <table>
-      <colgroup>
-        <col style="width: 14%" />
-        <col style="width: 13%" />
-        <col style="width: 24%" />
-        <col style="width: 21%" />
-        <col />
-      </colgroup>
-      <thead>
-        <tr>
-          <th>范围</th>
-          <th>类型</th>
-          <th>组件 / 模型</th>
-          <th>位置 / 版本 / 定义</th>
-          <th>用途 / 来源 / 映射</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </section>
-  <script>
-    const rows = __ARCHITECTURE_ROWS__;
-    const [scope, kind] = document.querySelectorAll('select'),
-      form = document.querySelector('form'),
-      input = document.querySelector('input');
-    const back = document.querySelector('#back'),
-      next = document.querySelector('#next'),
-      body = document.querySelector('tbody');
-    for (const [i, select] of [scope, kind].entries())
-      for (const name of new Set(rows.map((row) => row[i]))) select.add(new Option(name, name));
-    let page = 0;
-    function render() {
-      const q = input.value.trim().toLowerCase();
-      const data = rows.filter(
-        (row) =>
-          (!scope.value || scope.value === row[0]) &&
-          (!kind.value || kind.value === row[1]) &&
-          row.join(' ').toLowerCase().includes(q),
-      );
-      const start = page * 50;
-      body.replaceChildren();
-      for (const row of data.slice(start, start + 50)) {
-        const tr = body.insertRow();
-        for (const s of row) tr.insertCell().textContent = s;
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer"/>
+    <title>组件与依赖索引 · VideoHub Matrix 3.0</title>
+    <link rel="stylesheet" href="../00-项目管理中心/共用/base.css" />
+    <style>
+      body { font: 15px/1.65 var(--ui); color:var(--body) }
+      .head, main { margin:auto; max-width:1550px; padding:0 clamp(16px,4vw,70px) }
+      header { background:var(--surface); border-bottom:1px solid var(--line) }
+      .head, nav, form, .controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+      .head { justify-content: space-between; padding-block:14px }
+      nav { gap:10px 22px; font-size:14px }
+      main { padding-block:clamp(22px,4vh,44px) 70px }
+      h1 { color:var(--ink); font:650 clamp(28px,2.6vw,39px)/1.5 var(--book); margin:3px 0 6px }
+      p { color:var(--muted); font:var(--size)/1.8 var(--book); max-width:51em }
+      form { margin:24px 0 0 }
+      .filters input, select { border:1px solid var(--line); padding:9px 14px; background:var(--surface);
+        border-radius:8px; color:var(--ink); height:45px; max-width:100% }
+      .filters input { flex:1; min-width:min(300px,100%) }
+      input:focus, select:focus { border-color:var(--blue) }
+      .controls { margin:14px 0 }
+      .controls button { min-height:34px; padding-block:4px }
+      .controls button:disabled { opacity:.48; cursor:default; }
+      output { margin-right:auto; font-variant-numeric:tabular-nums; color:var(--muted) }
+      section { overflow:auto; max-height:70vh; border:1px solid var(--line); border-radius:10px; background:var(--surface); box-shadow:var(--shadow) }
+      table { border-collapse:separate; border-spacing:0; width:100%; min-width:930px; table-layout:fixed }
+      th, td { text-align:left; padding:12px 16px; overflow-wrap:anywhere; vertical-align:top }
+      th { background:var(--subtle); padding-block:13px; font-size:14px; position:sticky; top:0; color:var(--ink); box-shadow:0 1px var(--line) }
+      tr + tr td { border-top:1px solid var(--rule) }
+      td:nth-child(3) { color:var(--blue); font-weight:600 }
+      td:nth-child(4),td:nth-child(5) { font-size:14.5px }
+      td:nth-child(5) { color:var(--muted) }
+      tr:hover { background:var(--light) }
+      #empty { padding:32px 20px; text-align:center; max-width:none }
+      @media(max-width:700px) {
+        nav { width:100%; order:1; gap:15px }
+        .filters input { flex-basis:100% }
+        select { flex:1; min-width:80px; padding:6px }
+        output { flex-basis:100% }
+        section { max-height:64dvh }
       }
-      document.querySelector('output').textContent = data.length
-        ? '第 ' +
-          (start + 1) +
-          '–' +
-          Math.min(start + 50, data.length) +
-          ' 条，共 ' +
-          data.length +
-          ' 条'
-        : '未找到匹配项，可调整筛选范围';
-      back.disabled = !page;
-      next.disabled = start + 50 >= data.length;
-    }
-    form.oninput = () => {
-      page = 0;
+      @media print {
+        header, form, .controls button, .vh-mark { display:none }
+        main { padding:0 }
+        section { overflow:visible; max-height:none; border:0 }
+        table { min-width:0 }
+        th, td, td:nth-child(4), td:nth-child(5) { font-size:9pt; position:static; padding:5pt }
+        tr { break-inside:avoid }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="vh-skip" href="#inventory">跳到索引</a>
+    <header><div class="head">
+      <div id="brand"></div>
+      <nav aria-label="技术资料"><a href="技术手册.html#catalog">技术手册</a>
+        <a href="index.html">技术图册</a>
+        <a href="../03-架构演示/index.html">架构演示</a>
+        <a href="../07-开发任务/index.html#modules">架构模块</a></nav>
+      <div id="settings"></div>
+    </div></header>
+    <main tabindex="-1">
+      <div class="vh-mark">05　/　技术架构</div>
+      <h1>组件与依赖索引</h1>
+      <p>按采用状态、技术名、包版本、表名或配置名检索。锁文件也包含其他平台的包与上游可选能力，不能据此判定服务正在运行。</p>
+      <form id="inventory" class="filters" role="search">
+        <input type="search" aria-label="查找组件" placeholder="搜索 Docker、n8n、Workers、redis 或 Integration" />
+        <select aria-label="工程范围"><option value="">全部范围</option></select>
+        <select aria-label="条目类型"><option value="">全部类型</option></select>
+        <button class="vh-btn" type="reset">重置</button>
+      </form>
+      <div class="controls">
+        <output aria-live="polite"></output>
+        <button class="vh-btn" id="back">上一页</button>
+        <button class="vh-btn" id="next">下一页</button>
+      </div>
+      <section aria-label="组件列表" tabindex="0">
+        <table aria-label="当前页依赖条目">
+          <colgroup><col style="width:14%"/><col style="width:13%"/><col style="width:23%"/><col style="width:21%"/><col/></colgroup>
+          <thead><tr>
+            <th scope="col">范围</th><th scope="col">类型</th><th scope="col">组件 / 模型</th>
+            <th scope="col">位置 / 版本 / 定义</th><th scope="col">用途 / 来源 / 映射</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="empty" hidden>试试缩短关键词，或重置筛选条件。</p>
+      </section>
+    </main>
+    <script src="../00-项目管理中心/共用/reader.js"></script>
+    <script>
+      const rows = __ARCHITECTURE_ROWS__;
+      const [scope, kind] = document.querySelectorAll('select');
+      const form = document.querySelector('form'), input = form.querySelector('input');
+      const back = document.querySelector('#back'), next = document.querySelector('#next');
+      const body = document.querySelector('tbody'), pane = document.querySelector('section');
+      const terms = rows.map((r) => r.join(' ').toLowerCase());
+      for (const [i, select] of [scope, kind].entries()) {
+        for (const name of new Set(rows.map((row) => row[i]))) select.add(new Option(name, name));
+      }
+      let page = 0;
+      const limit = 50;
+      function render() {
+        const q = input.value.trim().toLowerCase();
+        const data = rows.filter((row,i) =>
+          (!scope.value || scope.value === row[0]) && (!kind.value || kind.value === row[1]) && terms[i].includes(q)
+        );
+        const start = page * limit;
+        body.replaceChildren();
+        for (const row of data.slice(start, start + limit)) {
+          const tr = body.insertRow();
+          for (const s of row) tr.insertCell().textContent = s;
+        }
+        document.querySelector('output').textContent = data.length
+          ? `第 ${start + 1}–${Math.min(start + limit, data.length)} 条，共 ${data.length} 条`
+          : '未找到匹配项，可调整筛选范围';
+        document.querySelector('#empty').hidden = data.length !== 0;
+        back.disabled = !page;
+        next.disabled = start + limit >= data.length;
+        pane.scrollTo(0, 0);
+      }
+      form.oninput = () => { page = 0; render(); };
+      form.onreset = () => { page = 0; setTimeout(render); };
+      form.onsubmit = (event) => event.preventDefault();
+      back.onclick = () => { page--; render(); };
+      next.onclick = () => { page++; render(); };
       render();
-    };
-    form.onreset = () => {
-      page = 0;
-      setTimeout(render);
-    };
-    form.onsubmit = (e) => e.preventDefault();
-    back.onclick = () => {
-      page--;
-      render();
-    };
-    next.onclick = () => {
-      page++;
-      render();
-    };
-    render();
-  </script>
+      document.querySelector('#brand').innerHTML = VH.brand('../index.html');
+      VH.options(document.querySelector('#settings'));
+      VH.position();
+    </script>
+  </body>
 </html>

@@ -1,0 +1,87 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" role="img" aria-labelledby="d03-title d03-desc" font-family="Microsoft YaHei, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, Source Han Sans SC, sans-serif" lang="zh-CN">
+  <title id="d03-title">两处写入越过了模块边界</title>
+  <desc id="d03-desc">沿真实控制器追到数据库。蓝色箭头表示调用，红色箭头指向由其他模块负责的字段。 频道交接和目录成功页已做回滚注错。目录拒绝分支还需单独注错。两处问题涉及写入责任，现有证据没有显示脏数据。</desc>
+  <rect x="0" y="0" width="1440" height="820" rx="0" fill="#FFFFFF" />
+  <rect x="40" y="27" width="64" height="64" rx="13" fill="#162F42" />
+  <text x="72" y="68.85" fill="#FFFFFF" font-size="31" font-weight="700" text-anchor="middle">03</text>
+  <text x="127" y="55.6" fill="#162F42" font-size="36" font-weight="700" text-anchor="start">两处写入越过了模块边界</text>
+  <text x="128" y="93.0" fill="#425F70" font-size="20" font-weight="400" text-anchor="start">沿真实控制器追到数据库。蓝色箭头表示调用，红色箭头指向由其他模块负责的字段。</text>
+  <text x="1400" y="50.35" fill="#0C6B62" font-size="21" font-weight="700" text-anchor="end">VideoHub Matrix 3.0</text>
+  <text x="1400" y="89.3" fill="#425F70" font-size="18" font-weight="400" text-anchor="end">PM-20261228-006   /   635acac</text>
+  <polyline points="40,114 1400,114" stroke="#CADAE0" fill="none" stroke-width="1.4" stroke-linejoin="round" data-route="rule" />
+  <polyline points="40,114 155,114" stroke="#0C6B62" fill="none" stroke-width="3.6" stroke-linejoin="round" data-route="rule" />
+  <polyline points="40,764 1400,764" stroke="#CADAE0" fill="none" stroke-width="1.4" stroke-linejoin="round" data-route="rule" />
+  <text x="40" y="797.65" fill="#425F70" font-size="19" font-weight="400" text-anchor="start">交接与成功页已验证事务回滚。拒绝分支还需单独注错，当前未发现由这两处直接写入造成的脏数据。</text>
+  <text x="1400" y="797.3" fill="#0C6B62" font-size="18" font-weight="700" text-anchor="end">E03  ·  E05  ·  E19</text>
+  <rect x="40" y="138" width="1360" height="232" rx="15" fill="#F4F8FA" stroke="#CADAE0" stroke-width="1.6" />
+  <rect x="354" y="200" width="1026" height="150" rx="11" fill="#FFFFFF" stroke="#A8CADF" stroke-width="1.5" stroke-dasharray="8 6" />
+  <rect x="40" y="392" width="1360" height="232" rx="15" fill="#F4F8FA" stroke="#CADAE0" stroke-width="1.6" />
+  <rect x="354" y="454" width="1026" height="150" rx="11" fill="#FFFFFF" stroke="#A8CADF" stroke-width="1.5" stroke-dasharray="8 6" />
+  <path d="M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7M4 21V19Q4 14 12 14Q20 14 20 19V21" fill="none" stroke="#162F42" transform="translate(59.0 157.0) scale(1.1666666666666667)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="person" />
+  <text x="99" y="179.75" fill="#162F42" font-size="25" font-weight="700" text-anchor="start">频道交接</text>
+  <text x="374" y="178.0" fill="#425F70" font-size="20" font-weight="400" text-anchor="start">同一事务内更新频道、交接记录和权限版本</text>
+  <rect x="1234" y="154.0" width="145" height="34" rx="8" fill="#FDF1EF" />
+  <text x="1306.5" y="177.3" fill="#A63D30" font-size="18" font-weight="700" text-anchor="middle" data-owner="1234 154.0 145 34">MOD-002</text>
+  <rect x="60" y="219" width="250" height="109" rx="11" fill="#EBF4FA" stroke="#A8CADF" stroke-width="1.6" />
+  <text x="185.0" y="252.85" fill="#185A83" font-size="21" font-weight="700" text-anchor="middle" data-owner="60 219 250 109">W02 运营管理台</text>
+  <text x="185.0" y="280.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="60 219 250 109">AccessController</text>
+  <text x="185.0" y="308.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="60 219 250 109">校验管理员会话</text>
+  <rect x="380" y="219" width="263" height="109" rx="11" fill="#EBF4FA" stroke="#A8CADF" stroke-width="1.6" />
+  <text x="511.5" y="252.85" fill="#185A83" font-size="21" font-weight="700" text-anchor="middle" data-owner="380 219 263 109">M09 频道与配置</text>
+  <text x="511.5" y="280.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="380 219 263 109">transfer</text>
+  <text x="511.5" y="308.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="380 219 263 109">核对当前权限与版本</text>
+  <rect x="703" y="219" width="250" height="109" rx="11" fill="#EBF4FA" stroke="#A8CADF" stroke-width="1.6" />
+  <text x="828.0" y="252.85" fill="#185A83" font-size="21" font-weight="700" text-anchor="middle" data-owner="703 219 250 109">M09 更新频道</text>
+  <text x="828.0" y="280.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="703 219 250 109">写新负责人和交接记录</text>
+  <text x="828.0" y="308.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="703 219 250 109">再调用 invalidate</text>
+  <rect x="1065" y="219" width="289" height="109" rx="11" fill="#FDF1EF" stroke="#E8B5AD" stroke-width="1.6" />
+  <text x="1209.5" y="252.85" fill="#A63D30" font-size="21" font-weight="700" text-anchor="middle" data-owner="1065 219 289 109">M01 成员权限版本</text>
+  <text x="1209.5" y="280.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="1065 219 289 109">UserOrganization</text>
+  <text x="1209.5" y="308.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="1065 219 289 109">accessRevision 加 1</text>
+  <polyline points="310,273 380,273" stroke="#185A83" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="380,273 369.0,267.0 369.0,279.0" fill="#185A83" />
+  <polyline points="643,273 703,273" stroke="#185A83" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="703,273 692.0,267.0 692.0,279.0" fill="#185A83" />
+  <polyline points="953,273 1065,273" stroke="#A63D30" fill="none" stroke-width="3.4" stroke-linejoin="round" data-route="edge" />
+  <polygon points="1065,273 1054.0,267.0 1054.0,279.0" fill="#A63D30" />
+  <text x="1009" y="255.3" fill="#A63D30" font-size="18" font-weight="700" text-anchor="middle">直写</text>
+  <path d="M5 2.5H19V22L15.5 20L12 22L8.5 20L5 22ZM8.5 7H15.5M8.5 11H15.5M8.5 15H12" fill="none" stroke="#162F42" transform="translate(59.0 411.0) scale(1.1666666666666667)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="receipt" />
+  <text x="99" y="433.75" fill="#162F42" font-size="25" font-weight="700" text-anchor="start">目录回执被拒</text>
+  <text x="374" y="432.0" fill="#425F70" font-size="20" font-weight="400" text-anchor="start">M03 和 M04 同在采集模块，M02 提供设备核验和事务</text>
+  <rect x="1234" y="408.0" width="145" height="34" rx="8" fill="#FDF1EF" />
+  <text x="1306.5" y="431.3" fill="#A63D30" font-size="18" font-weight="700" text-anchor="middle" data-owner="1234 408.0 145 34">MOD-003</text>
+  <rect x="60" y="473" width="250" height="109" rx="11" fill="#EBF4FA" stroke="#A8CADF" stroke-width="1.6" />
+  <text x="185.0" y="506.85" fill="#185A83" font-size="21" font-weight="700" text-anchor="middle" data-owner="60 473 250 109">D03 上报回执</text>
+  <text x="185.0" y="534.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="60 473 250 109">CollectionController</text>
+  <text x="185.0" y="562.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="60 473 250 109">校验工作站身份</text>
+  <rect x="380" y="473" width="263" height="109" rx="11" fill="#EBF4FA" stroke="#A8CADF" stroke-width="1.6" />
+  <text x="511.5" y="506.85" fill="#185A83" font-size="21" font-weight="700" text-anchor="middle" data-owner="380 473 263 109">M04 原单与费用</text>
+  <text x="511.5" y="534.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="380 473 263 109">MatrixReceipts.save</text>
+  <text x="511.5" y="562.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="380 473 263 109">核对执行号与当前分配</text>
+  <rect x="703" y="473" width="250" height="109" rx="11" fill="#EBF4FA" stroke="#A8CADF" stroke-width="1.6" />
+  <text x="828.0" y="506.85" fill="#185A83" font-size="21" font-weight="700" text-anchor="middle" data-owner="703 473 250 109">M03 目录判断</text>
+  <text x="828.0" y="534.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="703 473 250 109">applyCatalog</text>
+  <text x="828.0" y="562.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="703 473 250 109">身份冲突或目录无进展</text>
+  <rect x="1065" y="473" width="289" height="109" rx="11" fill="#FDF1EF" stroke="#E8B5AD" stroke-width="1.6" />
+  <text x="1209.5" y="506.85" fill="#A63D30" font-size="21" font-weight="700" text-anchor="middle" data-owner="1065 473 289 109">M04 执行状态</text>
+  <text x="1209.5" y="534.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="1065 473 289 109">MatrixSourceAttempt</text>
+  <text x="1209.5" y="562.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="1065 473 289 109">同单未收页的执行转 REVIEW</text>
+  <polyline points="310,527 380,527" stroke="#185A83" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="380,527 369.0,521.0 369.0,533.0" fill="#185A83" />
+  <polyline points="643,527 703,527" stroke="#185A83" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="703,527 692.0,521.0 692.0,533.0" fill="#185A83" />
+  <polyline points="953,527 1065,527" stroke="#A63D30" fill="none" stroke-width="3.4" stroke-linejoin="round" data-route="edge" />
+  <polygon points="1065,527 1054.0,521.0 1054.0,533.0" fill="#A63D30" />
+  <text x="1009" y="509.3" fill="#A63D30" font-size="18" font-weight="700" text-anchor="middle">直写</text>
+  <rect x="40" y="645" width="1360" height="98" rx="13" fill="#E9F6F2" stroke="#9ACDC2" stroke-width="1.6" stroke-dasharray="8 6" />
+  <path d="M2 3H9V9H2ZM15 15H22V21H15ZM15 3H22V9H15ZM9 6H15M5.5 9V18H15" fill="none" stroke="#0C6B62" transform="translate(60.0 663.0) scale(1.1666666666666667)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="flow" />
+  <text x="100" y="685.05" fill="#0C6B62" font-size="23" font-weight="700" text-anchor="start">Q09 · 方案 A</text>
+  <text x="61" y="721.65" fill="#0C6B62" font-size="19" font-weight="700" text-anchor="start">提议中</text>
+  <polyline points="281,664 281,725" stroke="#9ACDC2" fill="none" stroke-width="1.4" stroke-linejoin="round" data-route="rule" />
+  <text x="311" y="684.7" fill="#0C6B62" font-size="22" font-weight="700" text-anchor="start">M09 请 M01 更新权限版本</text>
+  <text x="311" y="720.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start">传入同一事务，交接失败时一并回滚。</text>
+  <polyline points="810,664 810,725" stroke="#9ACDC2" fill="none" stroke-width="1.4" stroke-linejoin="round" data-route="rule" />
+  <text x="842" y="684.7" fill="#0C6B62" font-size="22" font-weight="700" text-anchor="start">M03 返回拒绝原因，由 M04 写执行状态</text>
+  <text x="842" y="720.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start">保持原拒绝范围，费用、证据和回执一起提交。</text>
+</svg>

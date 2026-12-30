@@ -1,0 +1,6 @@
+{"scenario":"job","done":0,"result":["sample","—","核对回执","处理中"]}
+{"scenario":"job","done":"0","result":["sample","200","已入本地库","已完成"]}
+{"scenario":"job","done":1,"result":["sample","200","已入本地库","已完成"]}
+{"scenario":"hold-order","first":"mock.catalog.page","firstVisible":false,"message":true,"submitted":{"action":"restore","body":null}}
+{"scenario":"hold-order","first":"mock.creator.profile","firstVisible":false,"message":true,"submitted":{"action":"restore","body":null}}
+{"scenario":"assignment-change","reset":true}

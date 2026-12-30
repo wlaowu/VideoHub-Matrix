@@ -1,0 +1,215 @@
+{
+  "review": {
+    "batch": "PM-20261228-006",
+    "branch": "develop",
+    "commit": "635acacc77db3822f7b441eb33b15a326b452837",
+    "source": "docs/08-测试与验收/阶段审计/PM-20261228-006/记录.js",
+    "reviewedSha256": "63bf56f602f6628d85acf204247d84477ac26fe7f75841f5471bbbb5fa30c21b",
+    "reviewedAt": "2026-12-28T23:47:26+08:00",
+    "reviewType": "独立只读终审，对基线代码、归档证据和建议逐项复核。没有新跑业务测试。",
+    "reviewedPriority": {
+      "P0": 3,
+      "P1": 21
+    },
+    "evidenceStatus": {
+      "已验证": 20,
+      "初步发现": 4
+    },
+    "references": 221,
+    "files": 84,
+    "supplementary": 13,
+    "decisions": 18,
+    "formalCases": 113,
+    "formalStatus": "全部待执行",
+    "scope": "深核 P0 和 P1 共 24 项及 18 个决策问题，其他优先级仅抽查关联与状态。"
+  },
+  "issues": [
+    {
+      "id": "DATA-001",
+      "assessment": "保留",
+      "priority": "P0",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "BUG-001",
+      "assessment": "保留",
+      "priority": "P0",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "BUG-002",
+      "assessment": "保留并限缩表述",
+      "priority": "P0",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "PERF-001",
+      "assessment": "保留并修正关联",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "BUG-003",
+      "assessment": "保留，维持两端同一编号",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "BUG-004",
+      "assessment": "保留",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "BUG-005",
+      "assessment": "保留",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "BUG-006",
+      "assessment": "保留并注明候选上限",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "BUG-007",
+      "assessment": "保留",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "BUG-008",
+      "assessment": "保留",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "BUG-009",
+      "assessment": "保留，条件待定",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "DATA-002",
+      "assessment": "保留",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "DATA-003",
+      "assessment": "保留，限内部候选",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "BUG-010",
+      "assessment": "保留，区分两种事实",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "BUG-011",
+      "assessment": "保留现象，空页是否异常待定",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "BUG-012",
+      "assessment": "保留",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "DATA-004",
+      "assessment": "保留",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "TEST-001",
+      "assessment": "保留为演练缺口",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "REQ-001",
+      "assessment": "保留为验收缺口",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "REQ-002",
+      "assessment": "保留初步发现",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "初步发现"
+    },
+    {
+      "id": "REQ-003",
+      "assessment": "保留为验收冲突",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "已验证"
+    },
+    {
+      "id": "REQ-004",
+      "assessment": "保留初步发现",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "初步发现"
+    },
+    {
+      "id": "REQ-005",
+      "assessment": "保留初步发现",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "初步发现"
+    },
+    {
+      "id": "REQ-006",
+      "assessment": "保留初步发现",
+      "priority": "P1",
+      "currentStatus": "待确认",
+      "evidenceStatus": "初步发现"
+    }
+  ],
+  "proofSnapshots": {
+    "02/run-5.jsonl.txt": {
+      "rows": 38,
+      "sha256": "0471968099b15847646f5fd5ab746934c0fbbe96a1b5ba7b4d09b2c7750f0637"
+    },
+    "02/run-6.jsonl.txt": {
+      "rows": 38,
+      "sha256": "dd788b61e0f5dc47e877e5bcb216c543373cbca7827233178124112bffc43d7f"
+    },
+    "07/run-1.jsonl.txt": {
+      "rows": 23,
+      "sha256": "1907d87a176a405ab11b8ea099d4b2f4a49630200fc27040fbf9621c58466cb1"
+    },
+    "07/run-2.jsonl.txt": {
+      "rows": 25,
+      "sha256": "77fa5796de5d25c06397b651a839d7dff903f2099ea6edae7f8d3613b01dab47"
+    }
+  },
+  "note": "独立复核时点的摘要。reviewedSha256 属于当时草稿。正式批次吸收复核意见后，增加了实等五分钟、预算对照和双站观察。原时点补充条目数与最终引用数分列。"
+}

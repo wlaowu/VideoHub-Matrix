@@ -133,6 +133,7 @@ const tasks = {
   'test:recovery-matrix': [
     ...prepareCollection,
     { cwd: '.', cmd: process.execPath, args: ['scripts/quality/recovery-matrix.test.mjs'] },
+    { cwd: '.', cmd: process.execPath, args: ['scripts/quality/station-preview.test.mjs'] },
     {
       cwd: '.',
       cmd: process.execPath,

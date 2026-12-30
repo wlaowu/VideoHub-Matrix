@@ -1,0 +1,11 @@
+{"zone":"Asia/Shanghai","day":"2026-03-08","hours":24,"minutes":1440,"start_utc":"2026-03-07T16:00:00+00:00","end_exclusive_utc":"2026-03-08T16:00:00+00:00","edge_points":52,"sample":"02:30","instants_utc":["2026-03-07T18:30:00+00:00"],"duplicate_clock_labels":0}
+{"zone":"Asia/Shanghai","day":"2026-11-01","hours":24,"minutes":1440,"start_utc":"2026-10-31T16:00:00+00:00","end_exclusive_utc":"2026-11-01T16:00:00+00:00","edge_points":52,"sample":"01:30","instants_utc":["2026-10-31T17:30:00+00:00"],"duplicate_clock_labels":0}
+{"zone":"America/New_York","day":"2026-03-08","hours":23,"minutes":1380,"start_utc":"2026-03-08T05:00:00+00:00","end_exclusive_utc":"2026-03-09T04:00:00+00:00","edge_points":50,"sample":"02:30","instants_utc":[],"duplicate_clock_labels":0}
+{"zone":"America/New_York","day":"2026-11-01","hours":25,"minutes":1500,"start_utc":"2026-11-01T04:00:00+00:00","end_exclusive_utc":"2026-11-02T05:00:00+00:00","edge_points":54,"sample":"01:30","instants_utc":["2026-11-01T05:30:00+00:00","2026-11-01T06:30:00+00:00"],"duplicate_clock_labels":60}
+{"zone":"Europe/Berlin","day":"2026-03-29","hours":23,"minutes":1380,"start_utc":"2026-03-28T23:00:00+00:00","end_exclusive_utc":"2026-03-29T22:00:00+00:00","edge_points":50,"sample":"02:30","instants_utc":[],"duplicate_clock_labels":0}
+{"zone":"Europe/Berlin","day":"2026-10-25","hours":25,"minutes":1500,"start_utc":"2026-10-24T22:00:00+00:00","end_exclusive_utc":"2026-10-25T23:00:00+00:00","edge_points":54,"sample":"02:30","instants_utc":["2026-10-25T00:30:00+00:00","2026-10-25T01:30:00+00:00"],"duplicate_clock_labels":60}
+{"viewer":"Asia/Shanghai","shown":"2026-11-01T08:30:00+08:00","channel_day":"2026-10-31"}
+{"viewer":"UTC","shown":"2026-11-01T00:30:00+00:00","channel_day":"2026-10-31"}
+{"viewer":"Europe/Berlin","shown":"2026-11-01T01:30:00+01:00","channel_day":"2026-10-31"}
+{"viewer":"America/New_York","shown":"2026-10-31T20:30:00-04:00","channel_day":"2026-10-31"}
+{"python":"3.13.5","sample_minutes":8640,"edge_points":312,"status":"oracle-only"}

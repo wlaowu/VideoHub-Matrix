@@ -284,7 +284,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="localflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="localflow-14" value="01    采集资格">
           <mxGeometry x="323" y="142" width="320" height="33" as="geometry" />
         </mxCell>
-        <object id="localflow-d0" label="" title="仍有执行权？" detail="转派后旧机停止此任务，其他授权任务继续。旧结果只补原请求证据。新机接手不重置次数，解绑才使整台设备会话失效。" phase="1" tone="#225FD1">
+        <object id="localflow-d0" label="" title="仍有执行权？" detail="服务端决定恢复资格，本机核对文件和检查点。SSE 只提示变化。工作站通过 HTTP 拉取增量，重连先补同步分配和限制。离线只停本站需联网的步骤，已授权且素材已核验的本地制作继续。" phase="1" tone="#225FD1">
           <mxCell parent="localflow-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="330.5" y="202.5" width="305" height="155" as="geometry" />
           </mxCell>
@@ -408,7 +408,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="localflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="localflow-42" value="03    成片与创作">
           <mxGeometry x="1135" y="142" width="320" height="33" as="geometry" />
         </mxCell>
-        <object id="localflow-d2" label="" title="质检与复审通过？" detail="按完整清单验集序与接缝。有合格中文候选才调用模型。通过后绑定三项定稿和成片版本。" phase="3" tone="#007963">
+        <object id="localflow-d2" label="" title="质检与复审通过？" detail="按完整清单核对集序与接缝。有合格中文候选才调用模型。AI 故障只暂停依赖该服务的任务，其他制作继续。通过后绑定三项定稿和成片版本。" phase="3" tone="#007963">
           <mxCell parent="localflow-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1142.5" y="202.5" width="305" height="155" as="geometry" />
           </mxCell>
@@ -434,7 +434,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="1075.0" y="266.0" width="34" height="28" as="geometry" />
           </mxCell>
         </object>
-        <object id="localflow-b2" label="" title="回到有问题的环节" detail="按完整清单验集序与接缝。有合格中文候选才调用模型。通过后绑定三项定稿和成片版本。" phase="3" tone="#AA4B08">
+        <object id="localflow-b2" label="" title="回到有问题的环节" detail="按完整清单核对集序与接缝。有合格中文候选才调用模型。AI 故障只暂停依赖该服务的任务，其他制作继续。通过后绑定三项定稿和成片版本。" phase="3" tone="#AA4B08">
           <mxCell parent="localflow-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1117" y="464" width="356" height="153" as="geometry" />
           </mxCell>
@@ -487,13 +487,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="1461.75" y="266.0" width="34" height="28" as="geometry" />
           </mxCell>
         </object>
-        <mxCell parent="localflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#AA4B08;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="localflow-60" value="分支处置">
+        <mxCell parent="localflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#AA4B08;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="localflow-60" value="按范围暂停">
           <mxGeometry x="24" y="490" width="261" height="36" as="geometry" />
         </mxCell>
         <mxCell parent="localflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="localflow-61" value="保留已完成步骤">
           <mxGeometry x="24" y="540" width="270" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="localflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="localflow-62" value="仅恢复相关操作">
+        <mxCell parent="localflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="localflow-62" value="逐条解除匹配限制">
           <mxGeometry x="24" y="579" width="270" height="32" as="geometry" />
         </mxCell>
         <object id="localflow-63" label="" phase="1">
@@ -522,10 +522,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#225FD1;strokeColor=none;strokeWidth=1.4;dashed=0;dashPattern=5 4;html=0;" id="localflow-67" value="">
           <mxGeometry x="14" y="737" width="5" height="100" as="geometry" />
         </mxCell>
-        <mxCell parent="localflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="localflow-68" value="执行边界">
+        <mxCell parent="localflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="localflow-68" value="协同恢复 · 新规则待验">
           <mxGeometry x="34" y="738" width="1740" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="localflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="localflow-69" value="即使已经拿到 60 个文件，昨天刚更新也不能合成。到期只读已有记录，未解决关键缺集时仍然等待。">
+        <mxCell parent="localflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="localflow-69" value="本例 60 集齐全也须等满 15 天。恢复时核对对象、原因、故障轮次和有效版本。旧回执不能解除新故障，其他限制仍生效。">
           <mxGeometry x="34" y="772" width="1740" height="30" as="geometry" />
         </mxCell>
       </root>
@@ -648,7 +648,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="cloudflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cloudflow-27" value="02    19:40 设置并回读定时">
           <mxGeometry x="729" y="142" width="320" height="33" as="geometry" />
         </mxCell>
-        <object id="cloudflow-d1" label="" title="满足定时条件？" detail="处理成功、文案无误、封面就绪后复核频道、许可和时段。19:40 仅对从未公开的私密视频设置未来定时，回读视频 ID、频道和 20:00 时刻。" phase="2" tone="#7144B4">
+        <object id="cloudflow-d1" label="" title="满足定时条件？" detail="处理成功、文案无误、封面就绪后核对频道和时段，确认许可覆盖计划公开时刻。19:40 仅对从未公开的私密视频设置未来的 publishAt，回读视频 ID、频道和 20:00 时刻。" phase="2" tone="#7144B4">
           <mxCell parent="cloudflow-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="736.5" y="202.5" width="305" height="155" as="geometry" />
           </mxCell>
@@ -674,7 +674,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="669.0" y="266.0" width="34" height="28" as="geometry" />
           </mxCell>
         </object>
-        <object id="cloudflow-b1" label="" title="等待或异常处理" detail="处理成功、文案无误、封面就绪后复核频道、许可和时段。19:40 仅对从未公开的私密视频设置未来定时，回读视频 ID、频道和 20:00 时刻。" phase="2" tone="#AA4B08">
+        <object id="cloudflow-b1" label="" title="等待或异常处理" detail="处理成功、文案无误、封面就绪后核对频道和时段，确认许可覆盖计划公开时刻。19:40 仅对从未公开的私密视频设置未来的 publishAt，回读视频 ID、频道和 20:00 时刻。" phase="2" tone="#AA4B08">
           <mxCell parent="cloudflow-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="711" y="464" width="356" height="153" as="geometry" />
           </mxCell>
@@ -715,7 +715,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="cloudflow-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cloudflow-42" value="03    20:00 到点只查询">
           <mxGeometry x="1135" y="142" width="320" height="33" as="geometry" />
         </mxCell>
-        <object id="cloudflow-d2" label="" title="原视频已公开？" detail="计划时刻只查询平台。确认视频和频道归属无误且全部发布条件满足时，才结算并保存首次核验时间。" phase="3" tone="#007963">
+        <object id="cloudflow-d2" label="" title="原视频已公开？" detail="到点由 YouTube 执行，Matrix 只核对实际结果。确认原视频已公开、频道归属无误且全部发布条件满足时，才结算并保存首次核验时间。" phase="3" tone="#007963">
           <mxCell parent="cloudflow-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1142.5" y="202.5" width="305" height="155" as="geometry" />
           </mxCell>
@@ -741,7 +741,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="1075.0" y="266.0" width="34" height="28" as="geometry" />
           </mxCell>
         </object>
-        <object id="cloudflow-b2" label="" title="核对定时与顺延" detail="计划时刻只查询平台。确认视频和频道归属无误且全部发布条件满足时，才结算并保存首次核验时间。" phase="3" tone="#AA4B08">
+        <object id="cloudflow-b2" label="" title="核对定时与顺延" detail="到点由 YouTube 执行，Matrix 只核对实际结果。确认原视频已公开、频道归属无误且全部发布条件满足时，才结算并保存首次核验时间。" phase="3" tone="#AA4B08">
           <mxCell parent="cloudflow-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1117" y="464" width="356" height="153" as="geometry" />
           </mxCell>
@@ -1137,7 +1137,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="system-admin" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-71" value="外部客户端">
           <mxGeometry x="70" y="45.0" width="131" height="25" as="geometry" />
         </mxCell>
-        <object id="system-api" label="" title="NestJS" detail="负责归属、版本、许可、费用与发布归属。媒体文件绕开此服务，业务请求都在这里核验。" phase="123" tone="#007963">
+        <object id="system-api" label="" title="NestJS" detail="复用现有 NestJS 业务 API。SSE 单向通知工作站和管理台有变化，不能授予执行权。HTTP 处理业务操作、合并进度、低频心跳、增量与重连补同步。临发在线核验仍绑定执行号，媒体正文不经过此服务。" phase="123" tone="#007963">
           <mxCell parent="system-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="509" y="250" width="215" height="82" as="geometry" />
           </mxCell>
@@ -1151,7 +1151,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="system-api" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-74" value="NestJS">
           <mxGeometry x="70" y="12.0" width="138" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="system-api" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-75" value="API · 3000">
+        <mxCell parent="system-api" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-75" value="HTTP+SSE · 3000">
           <mxGeometry x="70" y="45.0" width="138" height="25" as="geometry" />
         </mxCell>
         <object id="system-orchestrator" label="" title="编排进程" detail="Postiz orchestrator 消费 Temporal 的 main 和平台队列。3002 是健康端口，不能用来触发发布。" phase="3" tone="#7144B4">
@@ -1205,7 +1205,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="system-pg" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-87" value="主库 · 5432">
           <mxGeometry x="70" y="45.0" width="138" height="25" as="geometry" />
         </mxCell>
-        <object id="system-redis" label="" title="Redis" detail="上游 OAuth 临时态与限流。缺失时重新鉴权，不能把缓存当成发布或结算依据。" phase="1" tone="#007963">
+        <object id="system-redis" label="" title="Redis" detail="保留 OAuth 临时态，支持 NestJS 限流计数。缺少临时授权时重新鉴权。发布、结算与执行资格依服务端业务记录判定。" phase="1" tone="#007963">
           <mxCell parent="system-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="789" y="421" width="214" height="82" as="geometry" />
           </mxCell>
@@ -1219,7 +1219,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="system-redis" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-90" value="Redis">
           <mxGeometry x="70" y="12.0" width="137" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="system-redis" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-91" value="临时态 · 6379">
+        <mxCell parent="system-redis" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-91" value="限流计数 · 6379">
           <mxGeometry x="70" y="45.0" width="137" height="25" as="geometry" />
         </mxCell>
         <object id="system-history" label="" title="工作流专库" detail="单独 PostgreSQL 实例。上游用 Elasticsearch 做工作流检索，试点建议先验证 PostgreSQL Visibility。" phase="3" tone="#7144B4">
@@ -1392,7 +1392,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="system-pi" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=15;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-121" value="受控工具">
           <mxGeometry x="70" y="45.0" width="84" height="25" as="geometry" />
         </mxCell>
-        <object id="system-tikhub" label="" title="TikHub" detail="工作站获准后直连，原单回报，长标识保留字符串。" phase="1" tone="#7144B4">
+        <object id="system-tikhub" label="" title="TikHub" detail="工作站获准后直连，按原单回报，长标识保留字符串。服务端每 10 分钟查余额，低于 10 美元预警，低于 3 美元仅显示严重预警。查询失败保留上次成功时间，未知不按零处理。" phase="1" tone="#7144B4">
           <mxCell parent="system-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1576" y="83" width="192" height="82" as="geometry" />
           </mxCell>
@@ -1406,7 +1406,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="system-tikhub" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-124" value="TikHub">
           <mxGeometry x="70" y="12.0" width="115" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="system-tikhub" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=14;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-125" value="目录直连 / 余额核对">
+        <mxCell parent="system-tikhub" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=14;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="system-125" value="目录直连 / 余额预警">
           <mxGeometry x="51" y="45.0" width="135" height="25" as="geometry" />
         </mxCell>
         <object id="system-model" label="" title="PowerTokens" detail="工作站凭 24 小时令牌直连，自动续期。中转逐笔向 Matrix 核验，未知只查原单。" phase="2" tone="#7144B4">
@@ -1809,7 +1809,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="flow-9" value="回执后工作站可离线">
           <mxGeometry x="1448" y="495" width="316" height="39" as="geometry" />
         </mxCell>
-        <object id="flow-f0" label="" title="01   发现与采集" detail="工作站直连 TikHub 发现博主。服务端去重并登记 A7，本机初筛下载。原请求登记费用，旧分配停止执行" phase="1" tone="#225FD1">
+        <object id="flow-f0" label="" title="01   发现与采集" detail="工作站直连 TikHub 发现博主。服务端去重并登记 A7，本机初筛下载。按执行号统计用量，旧分配停止执行" phase="1" tone="#225FD1">
           <mxCell parent="flow-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="45" y="95" width="458" height="204" as="geometry" />
           </mxCell>
@@ -1832,7 +1832,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="flow-f0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="flow-15" value="云端登记 A7 · 本机初筛下载">
           <mxGeometry x="17" y="105" width="424" height="44" as="geometry" />
         </mxCell>
-        <mxCell parent="flow-f0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="flow-16" value="原请求登记费用，旧分配停止执行">
+        <mxCell parent="flow-f0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="flow-16" value="按执行号统计用量，旧分配停止执行">
           <mxGeometry x="17" y="150" width="424" height="44" as="geometry" />
         </mxCell>
         <object id="flow-f1" label="" title="02   分剧与质检" detail="已有 50 集，只补 10 集。按 60 集有序清单拼接和独立质检。生成成片 V2，保留轨道与摘要依据" phase="1" tone="#225FD1">
@@ -2204,7 +2204,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="network-ops" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="network-28" value="管理网接入">
           <mxGeometry x="70" y="45.0" width="185" height="25" as="geometry" />
         </mxCell>
-        <object id="network-edge" label="" title="edge · Nginx" detail="站点与 API 同源。验证反代是否剥离 /api/，明确转发头白名单和 OAuth 回调域。" phase="1" tone="#007963">
+        <object id="network-edge" label="" title="edge · Nginx" detail="站点与 API 同源。HTTP 和 SSE 共用 443 入口，验证 SSE 事件能及时转发、断开后能够补同步。检查 /api/ 路径、转发头白名单与 OAuth 回调域。" phase="1" tone="#007963">
           <mxCell parent="network-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="436" y="98" width="298" height="82" as="geometry" />
           </mxCell>
@@ -2238,7 +2238,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="network-web" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="network-36" value="4200 / 应用网">
           <mxGeometry x="70" y="45.0" width="237" height="25" as="geometry" />
         </mxCell>
-        <object id="network-api" label="" title="api · NestJS" detail="3000 / 业务接口" phase="2" tone="#007963">
+        <object id="network-api" label="" title="api · NestJS" detail="端口 3000。复用现有 API。HTTP 负责业务、上报与同步，SSE 向工作站和管理台单向提示变更。重连后先补同步，临发仍需在线核验。" phase="2" tone="#007963">
           <mxCell parent="network-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="887" y="251" width="314" height="82" as="geometry" />
           </mxCell>
@@ -2252,7 +2252,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="network-api" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="network-39" value="api · NestJS">
           <mxGeometry x="70" y="12.0" width="237" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="network-api" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="network-40" value="3000 / 业务接口">
+        <mxCell parent="network-api" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="network-40" value="3000 / HTTP + SSE">
           <mxGeometry x="70" y="45.0" width="237" height="25" as="geometry" />
         </mxCell>
         <object id="network-orch" label="" title="orchestrator" detail="主动连接 7233。健康接口只验证命名空间，消费能力需要单独跑模拟任务。" phase="24" tone="#7144B4">
@@ -2289,7 +2289,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="network-temp" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="network-48" value="7233 / gRPC">
           <mxGeometry x="70" y="45.0" width="237" height="25" as="geometry" />
         </mxCell>
-        <object id="network-auth" label="" title="身份与策略" detail="逻辑中间件，属于 API 进程。实际接入需要核对全部写操作。" phase="1" tone="#007963">
+        <object id="network-auth" label="" title="身份与策略" detail="限流在 NestJS 内执行。入口保留兜底保护，登录和登记独立限制，内部请求按已核验的工作站或用户分别计数，外部调用按各供应商的规则限速。限流不能代替写入权限核验。" phase="1" tone="#007963">
           <mxCell parent="network-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="436" y="251" width="298" height="82" as="geometry" />
           </mxCell>
@@ -2357,7 +2357,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="network-pg" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="network-64" value="业务库 / 独立角色与命名卷">
           <mxGeometry x="70" y="45.0" width="340" height="25" as="geometry" />
         </mxCell>
-        <object id="network-redis" label="" title="redis · 6379" detail="临时授权 / 限流 / 过期" phase="3" tone="#7144B4">
+        <object id="network-redis" label="" title="redis · 6379" detail="临时授权 / 限流计数 / 过期" phase="3" tone="#7144B4">
           <mxCell parent="network-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1343" y="251" width="417" height="82" as="geometry" />
           </mxCell>
@@ -2371,7 +2371,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="network-redis" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="network-67" value="redis · 6379">
           <mxGeometry x="70" y="12.0" width="340" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="network-redis" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="network-68" value="临时授权 / 限流 / 过期">
+        <mxCell parent="network-redis" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="network-68" value="临时授权 / 限流计数 / 过期">
           <mxGeometry x="70" y="45.0" width="340" height="25" as="geometry" />
         </mxCell>
         <object id="network-pgw" label="" title="postgres-workflow · 5432" detail="工作流历史 / 独立命名卷" phase="3" tone="#7144B4">
@@ -2791,10 +2791,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBmaWxsPSIjMDA3OTYzIiBkPSJNMCAwaDExLjM3N3YxMS4zNzJIMFptMTIuNjIzIDBIMjR2MTEuMzcySDEyLjYyM1pNMCAxMi42MjNoMTEuMzc3VjI0SDBabTEyLjYyMyAwSDI0VjI0SDEyLjYyMyIvPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="auth-27" value="">
           <mxGeometry x="481" y="27" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-28" value="工作站身份">
+        <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-28" value="工作站身份 · 方案 C">
           <mxGeometry x="526" y="23" width="348" height="39" as="geometry" />
         </mxCell>
-        <object id="auth-start1" label="" title="设备签名" detail="矩阵与会话核验" phase="2" tone="#007963">
+        <object id="auth-start1" label="" title="新机自动申请" detail="安装后在本机生成私钥，限当前 Windows 用户保管。仅提交公钥，显示核对码。管理员不在线时继续等待并自动查询原申请进度，重启复用有效申请。待批期间不发业务会话、任务或采集凭据。" phase="2" tone="#007963">
           <mxCell parent="auth-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="488" y="87" width="376" height="82" as="geometry" />
           </mxCell>
@@ -2805,13 +2805,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="auth-start1" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBmaWxsPSIjMDA3OTYzIiBkPSJNMCAwaDExLjM3N3YxMS4zNzJIMFptMTIuNjIzIDBIMjR2MTEuMzcySDEyLjYyM1pNMCAxMi42MjNoMTEuMzc3VjI0SDBabTEyLjYyMyAwSDI0VjI0SDEyLjYyMyIvPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="auth-30" value="">
           <mxGeometry x="14" y="20.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="auth-start1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-31" value="设备签名">
+        <mxCell parent="auth-start1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-31" value="新机自动申请">
           <mxGeometry x="70" y="12.0" width="299" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="auth-start1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-32" value="矩阵与会话核验">
+        <mxCell parent="auth-start1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-32" value="待批时自动查询进度">
           <mxGeometry x="70" y="45.0" width="299" height="25" as="geometry" />
         </mxCell>
-        <object id="auth-guard1" label="" title="校验依据" detail="工作站 ID + 分配号。同机复用，转派换号。密钥限当前 Windows 用户" phase="2" tone="#007963">
+        <object id="auth-guard1" label="" title="管理员核对并批准" detail="管理员核对本矩阵申请、设备记录与现场核对码，只批准本次申请和公钥。原机签署一次性挑战，服务端验签并核对批准和禁用状态后自动登记。禁用持续生效，解绑释放旧分配，解绑或重装丢证明须重新申请并核查。" phase="2" tone="#007963">
           <mxCell parent="auth-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="488" y="239" width="376" height="171" as="geometry" />
           </mxCell>
@@ -2825,19 +2825,19 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="auth-guard1" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMwMDc5NjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNMjAgMTNjMCA1LTMuNSA3LjUtNy42NiA4Ljk1YTEgMSAwIDAgMS0uNjctLjAxQzcuNSAyMC41IDQgMTggNCAxM1Y2YTEgMSAwIDAgMSAxLTFjMiAwIDQuNS0xLjIgNi4yNC0yLjcyYTEuMTcgMS4xNyAwIDAgMSAxLjUyIDBDMTQuNTEgMy44MSAxNyA1IDE5IDVhMSAxIDAgMCAxIDEgMXoiLz48cGF0aCBkPSJtOSAxMmwyIDJsNC00Ii8+PC9nPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="auth-35" value="">
           <mxGeometry x="15" y="12" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="auth-guard1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-36" value="校验依据">
+        <mxCell parent="auth-guard1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-36" value="管理员核对并批准">
           <mxGeometry x="59" y="9" width="307" height="36" as="geometry" />
         </mxCell>
-        <mxCell parent="auth-guard1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-37" value="工作站 ID + 分配号">
+        <mxCell parent="auth-guard1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-37" value="核对本矩阵申请、设备与核对码">
           <mxGeometry x="17" y="60" width="342" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="auth-guard1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-38" value="同机复用，转派换号">
+        <mxCell parent="auth-guard1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-38" value="原机签名，验签后自动登记">
           <mxGeometry x="17" y="94" width="342" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="auth-guard1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-39" value="密钥限当前 Windows 用户">
+        <mxCell parent="auth-guard1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-39" value="禁用优先，解绑或丢证明须重审">
           <mxGeometry x="17" y="128" width="342" height="33" as="geometry" />
         </mxCell>
-        <object id="auth-end1" label="" title="允许执行" detail="旧机不得补传或清理" phase="2" tone="#007963">
+        <object id="auth-end1" label="" title="日常自动认证" detail="绑定有效且可证明原身份时，启动、改名与重连复用工作站 ID，再核当前会话与分配。退出仅清本次会话。换机时管理员确认新设备并转派，分配号随之更新，旧机只补原单证据，不得再付费、交付或清理。" phase="2" tone="#007963">
           <mxCell parent="auth-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="488" y="484" width="376" height="82" as="geometry" />
           </mxCell>
@@ -2848,10 +2848,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="auth-end1" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMwMDc5NjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNMi41ODYgMTcuNDE0QTIgMiAwIDAgMCAyIDE4LjgyOFYyMWExIDEgMCAwIDAgMSAxaDNhMSAxIDAgMCAwIDEtMXYtMWExIDEgMCAwIDEgMS0xaDFhMSAxIDAgMCAwIDEtMXYtMWExIDEgMCAwIDEgMS0xaC4xNzJhMiAyIDAgMCAwIDEuNDE0LS41ODZsLjgxNC0uODE0YTYuNSA2LjUgMCAxIDAtNC00eiIvPjxjaXJjbGUgY3g9IjE2LjUiIGN5PSI3LjUiIHI9Ii41IiBmaWxsPSIjMDA3OTYzIi8+PC9nPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="auth-41" value="">
           <mxGeometry x="14" y="20.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="auth-end1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-42" value="允许执行">
+        <mxCell parent="auth-end1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-42" value="日常自动认证">
           <mxGeometry x="70" y="12.0" width="299" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="auth-end1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-43" value="旧机不得补传或清理">
+        <mxCell parent="auth-end1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-43" value="绑定有效，启动、改名和重连复用 ID">
           <mxGeometry x="70" y="45.0" width="299" height="25" as="geometry" />
         </mxCell>
         <object id="auth-44" label="" phase="2">
@@ -2893,7 +2893,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-52" value="平台授权">
           <mxGeometry x="974" y="23" width="348" height="39" as="geometry" />
         </mxCell>
-        <object id="auth-start2" label="" title="Google OAuth" detail="组织与 state 关联" phase="3" tone="#7144B4">
+        <object id="auth-start2" label="" title="Google OAuth" detail="组织与 state 关联。撤回发布同意、暂停业务和撤销 Google OAuth 分开处理。仅停受影响的新操作，按用户及实际授权复核共用该授权的所有绑定。应用内撤销 OAuth 时立即请求 Google 撤销令牌，自撤销起尽快删除相关授权数据，最迟 7 个日历日。Google 权限页撤销则自撤销起尽快清理相应 API 数据，最迟 30 个日历日。主动删数据或销户，从请求或销户起尽快清除相关用户数据，最迟 7 个日历日。数据清理不修改或删除平台视频。" phase="3" tone="#7144B4">
           <mxCell parent="auth-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="936" y="87" width="376" height="82" as="geometry" />
           </mxCell>
@@ -3009,7 +3009,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="auth-start3" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="auth-80" value="平台、地区、用途、期限">
           <mxGeometry x="70" y="45.0" width="299" height="25" as="geometry" />
         </mxCell>
-        <object id="auth-guard3" label="" title="校验依据" detail="许可范围与发布次数。具体片单与用户同意。复核撤权与自动补选范围" phase="4" tone="#AA4B08">
+        <object id="auth-guard3" label="" title="校验依据" detail="核许可范围、发布次数、具体片单与上传同意，复核撤权与自动补选范围。必要授权由人完成，程序只在授权范围内自动执行。目标是一次明确授权，范围内新作自动发布。平台适用条件待核实。" phase="4" tone="#AA4B08">
           <mxCell parent="auth-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1384" y="239" width="376" height="171" as="geometry" />
           </mxCell>
@@ -3189,7 +3189,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="windows-12" value="本机工作区">
           <mxGeometry x="1355" y="23" width="414" height="39" as="geometry" />
         </mxCell>
-        <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="windows-13" value="当前为临时模拟库">
+        <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="windows-13" value="模拟任务与采集回执分库">
           <mxGeometry x="1447" y="23" width="316" height="39" as="geometry" />
         </mxCell>
         <object id="windows-w0" label="" title="React 19 · TypeScript 7" detail="Vite 8 / Tailwind 4 / Radix" phase="1" tone="#225FD1">
@@ -3354,7 +3354,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="873.0" y="195.0" width="66" height="28" as="geometry" />
           </mxCell>
         </object>
-        <object id="windows-d2" label="" title="app-core · domain / ops" detail="校验修订号 / 推进状态 / 生成新快照" phase="3" tone="#007963">
+        <object id="windows-d2" label="" title="app-core · domain / ops" detail="domain、ops 和 infra 分别管理状态、操作和持久化。校验修订号，推进任务状态并生成新快照。" phase="3" tone="#007963">
           <mxCell parent="windows-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="653" y="396" width="506" height="82" as="geometry" />
           </mxCell>
@@ -3450,7 +3450,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="windows-s0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="windows-70" value="会话秘密仅当前用户可用">
           <mxGeometry x="70" y="45.0" width="359" height="25" as="geometry" />
         </mxCell>
-        <object id="windows-s1" label="" title="SQLite · tasks" detail="sequence 主键 / id 唯一 / state" phase="3" tone="#7144B4">
+        <object id="windows-s1" label="" title="SQLite · tasks" detail="模拟任务库用 sequence 作主键，id 唯一。采集回执另库存储。模拟任务能从写锁恢复，不代表采集库同步、响应保存和确认回写已通过验证。" phase="3" tone="#7144B4">
           <mxCell parent="windows-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1320" y="244" width="436" height="82" as="geometry" />
           </mxCell>
@@ -3467,7 +3467,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="windows-s1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="windows-74" value="sequence 主键 / id 唯一 / state">
           <mxGeometry x="70" y="45.0" width="359" height="25" as="geometry" />
         </mxCell>
-        <object id="windows-s2" label="" title="rusqlite · infra" detail="STRICT / synchronous = FULL" phase="3" tone="#7144B4">
+        <object id="windows-s2" label="" title="rusqlite · infra" detail="目标是在采集库忙时保住同一执行的响应。仅对可恢复且确认回滚的本地操作有限退避。提交结果不明先按执行号核对，超过等待上限提示待核对，不能再请求供应商。损坏或版本不符另报，禁止自动重建。" phase="3" tone="#7144B4">
           <mxCell parent="windows-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1320" y="396" width="436" height="82" as="geometry" />
           </mxCell>
@@ -4132,7 +4132,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-13" value="3002 健康检查">
           <mxGeometry x="1446" y="22" width="316" height="39" as="geometry" />
         </mxCell>
-        <object id="postiz-front" label="" title="管理端 · 已接入" detail="成员管理 / 频道交接 / 只读日历。日、周、月、列表与通知铃铛。React 19 · TS 5.5 · Tailwind 3" phase="1" tone="#225FD1">
+        <object id="postiz-front" label="" title="管理端 · 已接入" detail="成员管理、频道交接、只读日历和通知铃铛已接入。保留日、周、月、列表与原筛选。PM-20261229-021 复现过去的失败记录漏查。未读 12 条，旧版标题误取预览数 10。采集管理台仍独立调试，调试代理不能用作正式入口。" phase="1" tone="#225FD1">
           <mxCell parent="postiz-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="38" y="88" width="403" height="171" as="geometry" />
           </mxCell>
@@ -4158,7 +4158,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="postiz-front" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-20" value="React 19 · TS 5.5 · Tailwind 3">
           <mxGeometry x="17" y="128" width="369" height="33" as="geometry" />
         </mxCell>
-        <object id="postiz-change" label="" title="管理端 · 待补齐" detail="正式设备管理与分组继承。共享片库 / 排期冲突 / 异常。按人逐条已读与授权复核" phase="1" tone="#225FD1">
+        <object id="postiz-change" label="" title="管理端 · 待补齐" detail="Q10 已确认、待实施。每轮固定查询时点，时间与唯一 ID 稳定排序，逐页核对频道权限。计划、上传进度与实际公开分开，证据不足标待核对。保留失败原因和历史。未读按当前权限独立计数，最近 10 条仅预览。失败提示重试，未知不填零。按人逐条已读并复核授权。" phase="1" tone="#225FD1">
           <mxCell parent="postiz-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="38" y="328" width="403" height="171" as="geometry" />
           </mxCell>
@@ -4181,7 +4181,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="postiz-change" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-26" value="共享片库 / 排期冲突 / 异常">
           <mxGeometry x="17" y="94" width="369" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="postiz-change" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-27" value="按人逐条已读与授权复核">
+        <mxCell parent="postiz-change" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-27" value="发布日历 → 列表 → 发布记录">
           <mxGeometry x="17" y="128" width="369" height="33" as="geometry" />
         </mxCell>
         <object id="postiz-upload" label="" title="大文件直传" detail="桌面上传 R2，跳过 Web 上传器" phase="1" tone="#225FD1">
@@ -4218,7 +4218,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="postiz-ctrl" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-35" value="输入校验 / 业务身份 / 频道权限 / 版本 / 限流">
           <mxGeometry x="70" y="45.0" width="555" height="25" as="geometry" />
         </mxCell>
-        <object id="postiz-m0" label="" title="身份与分配" detail="设备、成员、授权" phase="2" tone="#007963">
+        <object id="postiz-m0" label="" title="身份与分配" detail="设备、成员和授权分工。目标由 M01 在 M09 传入的原事务内更新相关成员权限版本，限定本矩阵、按成员去重。" phase="2" tone="#007963">
           <mxCell parent="postiz-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="585" y="234" width="305" height="82" as="geometry" />
           </mxCell>
@@ -4235,7 +4235,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="postiz-m0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-39" value="设备、成员、授权">
           <mxGeometry x="70" y="45.0" width="228" height="25" as="geometry" />
         </mxCell>
-        <object id="postiz-m1" label="" title="来源与许可" detail="作品、地区、期限" phase="2" tone="#007963">
+        <object id="postiz-m1" label="" title="来源与许可" detail="作品、地区、期限。采集时 M03 判定目录及冲突，维护自己的目录数据，把判定结果交由 M04 处理，不直接修改执行状态。" phase="2" tone="#007963">
           <mxCell parent="postiz-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="912" y="234" width="305" height="82" as="geometry" />
           </mxCell>
@@ -4320,7 +4320,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="postiz-m5" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="postiz-59" value="执行、会话、结算">
           <mxGeometry x="70" y="45.0" width="228" height="25" as="geometry" />
         </mxCell>
-        <object id="postiz-repo" label="" title="Prisma · 共享领域服务与仓储" detail="PostgreSQL 短事务 / Redis 临时授权 / 待发送事件" phase="3" tone="#007963">
+        <object id="postiz-repo" label="" title="Prisma · 共享领域服务与仓储" detail="沿用 PostgreSQL 原事务和锁顺序。目录业务拒绝由 M04 保存执行状态、冲突和拒绝回执，提交成功才返回 409。写失败整笔回滚，不能假报业务拒绝。可单独隔离的作品按图 15 处理。Redis 保存临时授权。" phase="3" tone="#007963">
           <mxCell parent="postiz-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="585" y="541" width="632" height="82" as="geometry" />
           </mxCell>
@@ -5528,13 +5528,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVGRDEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNMyA3VjVhMiAyIDAgMCAxIDItMmgybTEwIDBoMmEyIDIgMCAwIDEgMiAydjJtMCAxMHYyYTIgMiAwIDAgMS0yIDJoLTJNNyAyMUg1YTIgMiAwIDAgMS0yLTJ2LTIiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIzIi8+PHBhdGggZD0ibTE2IDE2bC0xLjktMS45Ii8+PC9nPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="source-3" value="">
           <mxGeometry x="33" y="27" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-4" value="工作站发现 · Matrix 去重与预留">
+        <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-4" value="工作站发现 · Matrix 去重与限流　　每 10 分钟查余额，低于 10 美元预警，低于 3 美元严重预警">
           <mxGeometry x="78" y="23" width="1692" height="39" as="geometry" />
         </mxCell>
         <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-5" value="T01–T12">
           <mxGeometry x="1448" y="23" width="316" height="39" as="geometry" />
         </mxCell>
-        <object id="source-p0" label="" title="本机发现" detail="搜索 / 指定 / 推荐 / 热榜" phase="1" tone="#225FD1">
+        <object id="source-p0" label="" title="自动记录来源" detail="搜索记录关键词，相似推荐记录种子博主或代表作，热榜记录榜单，三者自动关联已有结果。指定导入记录入口类型和定位线索，批量另存批次与原始行号。各方式记录工作站、发现时间并核实 UID，不为记来源另发付费请求，不要求人工证明或审批。" phase="1" tone="#225FD1">
           <mxCell parent="source-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="38" y="96" width="360" height="82" as="geometry" />
           </mxCell>
@@ -5545,13 +5545,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="source-p0" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVGRDEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJNMiA1aDIwTTYgMTJoMTJtLTkgN2g2Ii8+PC9zdmc+;html=0;strokeColor=none;fillColor=none;" id="source-7" value="">
           <mxGeometry x="14" y="20.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="source-p0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-8" value="本机发现">
+        <mxCell parent="source-p0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-8" value="自动记录来源">
           <mxGeometry x="70" y="12.0" width="283" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="source-p0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-9" value="搜索 / 指定 / 推荐 / 热榜">
+        <mxCell parent="source-p0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-9" value="搜索、导入、相似推荐、热榜">
           <mxGeometry x="70" y="45.0" width="283" height="25" as="geometry" />
         </mxCell>
-        <object id="source-p1" label="" title="登记归属" detail="矩阵 + 平台 + UID 原文" phase="1" tone="#225FD1">
+        <object id="source-p1" label="" title="合并来源与归属" detail="矩阵、平台和可靠 UID 原文确定唯一档案。首次有效发现计一次新增，后续命中单列，首次及后续来源都保留。认领、转派、刷新和同一事件重放都不增加命中。只浏览不领取，后续命中不改变已有归属、不触发重采。" phase="1" tone="#225FD1">
           <mxCell parent="source-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="492" y="96" width="360" height="82" as="geometry" />
           </mxCell>
@@ -5562,7 +5562,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="source-p1" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVGRDEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNMTIgMTBhMiAyIDAgMCAwLTIgMmMwIDEuMDItLjEgMi41MS0uMjYgNE0xNCAxMy4xMmMwIDIuMzggMCA2LjM4LTEgOC44OG00LjI5LS45OGMuMTItLjYuNDMtMi4zLjUtMy4wMk0yIDEyYTEwIDEwIDAgMCAxIDE4LTZNMiAxNmguMDFtMTkuNzkgMGMuMi0yIC4xMzEtNS4zNTQgMC02Ii8+PHBhdGggZD0iTTUgMTkuNUM1LjUgMTggNiAxNSA2IDEyYTYgNiAwIDAgMSAuMzQtMm0yLjMxIDEyYy4yMS0uNjYuNDUtMS4zMi41Ny0yTTkgNi44YTYgNiAwIDAgMSA5IDUuMnYyIi8+PC9nPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="source-11" value="">
           <mxGeometry x="14" y="20.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="source-p1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-12" value="登记归属">
+        <mxCell parent="source-p1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-12" value="合并来源与归属">
           <mxGeometry x="70" y="12.0" width="283" height="33" as="geometry" />
         </mxCell>
         <mxCell parent="source-p1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-13" value="矩阵 + 平台 + UID 原文">
@@ -5573,7 +5573,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </object>
-        <object id="source-p2" label="" title="登记目录原单" detail="输入摘要与预算预留" phase="2" tone="#225FD1">
+        <object id="source-p2" label="" title="登记目录原单" detail="原单保存输入摘要。普通请求和补发都复用临发前的在线核验，绑定本次执行号。已找回可用原页则取消未发请求，仅当前获权方可复用。既有权限、暂停、Key 版本和限流检查均通过后才能发送。" phase="2" tone="#225FD1">
           <mxCell parent="source-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="946" y="96" width="360" height="82" as="geometry" />
           </mxCell>
@@ -5587,7 +5587,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="source-p2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-17" value="登记目录原单">
           <mxGeometry x="70" y="12.0" width="283" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="source-p2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-18" value="输入摘要与预算预留">
+        <mxCell parent="source-p2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-18" value="绑定执行号 · 发送前核验">
           <mxGeometry x="70" y="45.0" width="283" height="25" as="geometry" />
         </mxCell>
         <object id="source-19" label="" phase="1">
@@ -5633,7 +5633,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </object>
-        <object id="source-check" label="" title="核对付费与预算" detail="请求未发出或确认未计费" phase="2" tone="#AA4B08">
+        <object id="source-check" label="" title="能否切换接口？" detail="确认未发出或未计费" phase="2" tone="#AA4B08">
           <mxCell parent="source-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="928" y="286" width="363" height="82" as="geometry" />
           </mxCell>
@@ -5644,10 +5644,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="source-check" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNBQTRCMDgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNMjAgMTNjMCA1LTMuNSA3LjUtNy42NiA4Ljk1YTEgMSAwIDAgMS0uNjctLjAxQzcuNSAyMC41IDQgMTggNCAxM1Y2YTEgMSAwIDAgMSAxLTFjMiAwIDQuNS0xLjIgNi4yNC0yLjcyYTEuMTcgMS4xNyAwIDAgMSAxLjUyIDBDMTQuNTEgMy44MSAxNyA1IDE5IDVhMSAxIDAgMCAxIDEgMXoiLz48cGF0aCBkPSJtOSAxMmwyIDJsNC00Ii8+PC9nPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="source-29" value="">
           <mxGeometry x="14" y="20.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="source-check" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-30" value="核对付费与预算">
+        <mxCell parent="source-check" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-30" value="能否切换接口？">
           <mxGeometry x="70" y="12.0" width="286" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="source-check" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-31" value="请求未发出或确认未计费">
+        <mxCell parent="source-check" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-31" value="确认未发出或未计费">
           <mxGeometry x="70" y="45.0" width="286" height="25" as="geometry" />
         </mxCell>
         <object id="source-alt" label="" title="切换 Web" detail="仅获准的首屏回退" phase="2" tone="#AA4B08">
@@ -5667,7 +5667,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="source-alt" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-35" value="仅获准的首屏回退">
           <mxGeometry x="70" y="45.0" width="250" height="25" as="geometry" />
         </mxCell>
-        <object id="source-unknown" label="" title="原单待核对" detail="402 / 429 / 金额不明" phase="2" tone="#BD3549">
+        <object id="source-unknown" label="" title="原单待核对" detail="余额不足或 402 仅停该账号的付费调用，保留队列和游标。确认充值可用后分批恢复。单接口故障只停该接口，429 按范围等待，结果不明先查原单，均不切备用接口。若 Key 失效，所有共用该 Key 的工作站暂停 TikHub 调用。" phase="2" tone="#BD3549">
           <mxCell parent="source-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="37" y="286" width="356" height="82" as="geometry" />
           </mxCell>
@@ -5681,7 +5681,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="source-unknown" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-38" value="原单待核对">
           <mxGeometry x="70" y="12.0" width="279" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="source-unknown" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-39" value="402 / 429 / 金额不明">
+        <mxCell parent="source-unknown" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-39" value="402 / 429 / 结果不明">
           <mxGeometry x="70" y="45.0" width="279" height="25" as="geometry" />
         </mxCell>
         <object id="source-40" label="" phase="2">
@@ -5740,13 +5740,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDc5NjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJNMTIgMjF2LThtLTcgMy43NDhBNyA3IDAgMSAxIDE1LjcxIDloMS43OWE0LjUgNC41IDAgMCAxIDEuNSA4Ljc0Mk05IDE4bDMgM2wzLTMiLz48L3N2Zz4=;html=0;strokeColor=none;fillColor=none;" id="source-50" value="">
           <mxGeometry x="33" y="442" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-51" value="工作站初筛 → 按授权下载">
+        <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-51" value="工作站初筛 → 按授权下载　　按发现方式统计新增博主、初筛通过数、同批新增博主的初筛通过率、已核验入库剧数（待实施）">
           <mxGeometry x="78" y="438" width="1692" height="39" as="geometry" />
         </mxCell>
         <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-52" value="T13–T20">
           <mxGeometry x="1448" y="438" width="316" height="39" as="geometry" />
         </mxCell>
-        <object id="source-dl" label="" title="本机下载" detail="并行 2 条 · 每批最多 30 条" phase="4" tone="#007963">
+        <object id="source-dl" label="" title="本机下载" detail="每批最多 30 条，默认并行 2 条。失败时只暂停该视频，其他可用视频继续。原有重试仍受次数限制，重试耗尽后进入整剧复核。" phase="4" tone="#007963">
           <mxCell parent="source-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="38" y="511" width="360" height="82" as="geometry" />
           </mxCell>
@@ -5785,7 +5785,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </object>
-        <object id="source-assign" label="" title="核对归属" detail="每机 1 位执行 + 2 位排队" phase="3" tone="#007963">
+        <object id="source-assign" label="" title="核对归属" detail="单博主异常只停该博主相关任务。解除限制时核对对象、原因、故障轮次和有效版本。同一接口第二轮限流期间收到第一轮的恢复回执，第二轮仍生效。解除接口限制也不能清除账号暂停。" phase="3" tone="#007963">
           <mxCell parent="source-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="946" y="511" width="360" height="82" as="geometry" />
           </mxCell>
@@ -5807,7 +5807,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </object>
-        <object id="source-list" label="" title="初筛与目录核对" detail="60 天增量 / 游标不动留缺口" phase="3" tone="#007963">
+        <object id="source-list" label="" title="初筛与目录核对" detail="初筛和目录分别登记原单。每轮最多读最近 20 条，普通公开作品才进入候选。按博主每 60 天核增量，游标不动保留缺口。按首次发现时间选同批新增博主，跟踪初筛通过率和首次入库剧数。跨日通过和入库的发生日统计与此视图不可相加，待接入不填零。以后可按关键词、种子和榜单分析发现成本及获授权的播放收益，供 Pi 优化发现策略。" phase="3" tone="#007963">
           <mxCell parent="source-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1400" y="511" width="360" height="82" as="geometry" />
           </mxCell>
@@ -5870,10 +5870,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#007963;strokeColor=none;strokeWidth=1.4;dashed=0;dashPattern=5 4;html=0;" id="source-79" value="">
           <mxGeometry x="15" y="706" width="5" height="119" as="geometry" />
         </mxCell>
-        <mxCell parent="source-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-80" value="单集临时失败">
+        <mxCell parent="source-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-80" value="单集失败只停该视频">
           <mxGeometry x="35" y="707" width="541" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="source-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=18;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-81" value="首次外最多再试 3 次。整机断网不消耗次数。">
+        <mxCell parent="source-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=18;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="source-81" value="最多再试 3 次，断网不扣次数。耗尽后整剧复核。">
           <mxGeometry x="35" y="741" width="541" height="30" as="geometry" />
         </mxCell>
         <mxCell parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#FFF6EA;strokeColor=none;strokeWidth=1.4;dashed=0;dashPattern=5 4;html=0;" id="source-82" value="">
@@ -5914,7 +5914,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.4;dashed=0;dashPattern=5 4;html=0;" id="assignment-1" value="">
           <mxGeometry x="0" y="0" width="1800" height="860" as="geometry" />
         </mxCell>
-        <object id="assignment-lane0" label="" title="工作站 A" detail="A 尚未解绑，转派后不能推进旧任务。" phase="1234" tone="#225FD1">
+        <object id="assignment-lane0" label="" title="工作站 A" detail="转派后 A 只能补报 P3 的迟到结果，不能推进或清理旧任务。留证回执只确认已收证据，不能据此把任务标为成功。请求发出后只能查原结果，不能保证撤回。" phase="1234" tone="#225FD1">
           <mxCell parent="assignment-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="21" y="14" width="304" height="82" as="geometry" />
           </mxCell>
@@ -5940,7 +5940,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell id="assignment-6" parent="assignment-paths" edge="1" source="assignment-lane0" target="assignment-z0" value="" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;rounded=1;arcSize=10;strokeColor=#A9BDD6;strokeWidth=1.6;endArrow=none;endFill=1;startArrow=none;startFill=1;endSize=8;startSize=7;dashed=1;dashPattern=5 4;html=0;jumpStyle=arc;jumpSize=10;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <object id="assignment-lane1" label="" title="归属与费用 API" detail="登记归属和原单。重连先同步，付费、上传、入账和清理在线核验。" phase="1234" tone="#007963">
+        <object id="assignment-lane1" label="" title="归属与原单 API" detail="普通请求与补发复用发送前最后一次在线核验，绑定当前执行号。已找回可用原页则取消未发请求，仅有权方复用。转派后旧站停本任务，账号暂停停相关发送，Key 变更先同步再核验。条件满足才发送，不增加人工审批。" phase="1234" tone="#007963">
           <mxCell parent="assignment-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="385" y="14" width="304" height="82" as="geometry" />
           </mxCell>
@@ -5951,7 +5951,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="assignment-lane1" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU1IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NSI+PHBhdGggZmlsbD0iI2UwMjM0ZSIgZD0iTTE1MC43MzYgMGMtMS44NTEgMC0zLjU3LjM5Ny01LjE1Ny45MjZjMy4zNzIgMi4yNDcgNS4yMjMgNS4yMjIgNi4xNDggOC41OTRjLjA2Ny40NjMuMTk5Ljc5NC4yNjUgMS4yNTZjLjA2Ni4zOTcuMTMyLjc5NC4xMzIgMS4xOWMuMjY1IDUuODE4LTEuNTIgNi41NDUtMi43NzcgOS45ODNjLTEuOTE3IDQuNDMtMS4zODggOS4xOS45MjYgMTMuMDI0Yy4xOTguNDYzLjQ2My45OTIuNzkzIDEuNDU1Yy0yLjUxMi0xNi43MjcgMTEuNDM4LTE5LjIzOSAxNC4wMTYtMjQuNDYyYy4xOTgtNC41NjEtMy41Ny03LjYwMy02LjU0NS05LjcxOEMxNTUuNjk0LjUyOCAxNTMuMTE2IDAgMTUwLjczNiAwbTIxLjAyMyAzLjc2OGMtLjI2NCAxLjUyMS0uMDY2IDEuMTI0LS4xMzIgMS45MThjLS4wNjYuNTI5LS4wNjYgMS4xOS0uMTMyIDEuNzE5Yy0uMTMyLjUyOC0uMjY0IDEuMDU3LS40NjMgMS41ODZjLS4xMzIuNTMtLjMzIDEuMDU4LS41MjggMS41ODdjLS4yNjUuNTI5LS40NjMuOTkyLS43MjggMS41MmMtLjE5OC4yNjUtLjMzLjUzLS41MjkuNzk0bC0uMzk2LjU5NWMtLjMzLjQ2My0uNjYxLjkyNi0uOTkyIDEuMzIyYy0uMzk3LjM5Ny0uNzI3Ljg2LTEuMTkgMS4xOXYuMDY2Yy0uMzk3LjMzMS0uNzkzLjcyOC0xLjI1NiAxLjA1OGMtMS4zODggMS4wNTgtMi45NzUgMS44NTEtNC40MyAyLjg0M2MtLjQ2Mi4zMy0uOTI1LjU5NS0xLjMyMi45OTJjLS40NjMuMzMtLjg2LjY2LTEuMjU2IDEuMDU4Yy0uNDYzLjM5Ni0uNzkzLjc5My0xLjE5IDEuMjU2Yy0uMzMuMzk2LS43MjcuODYtLjk5MiAxLjMyMmMtLjMzLjQ2My0uNjYuOTI1LS45MjUgMS4zODhjLS4yNjUuNTMtLjQ2My45OTItLjcyOCAxLjUyYy0uMTk4LjUzLS4zOTYuOTkzLS41MjggMS41MjFjLS4xOTkuNTk1LS4zMzEgMS4xMjQtLjQ2MyAxLjY1M2MtLjA2Ni4yNjUtLjA2Ni41OTUtLjEzMi44NmMtLjA2Ny4yNjQtLjA2Ny41MjktLjEzMi43OTNjMCAuNTI5LS4wNjcgMS4xMjQtLjA2NyAxLjY1M2MwIC4zOTcgMCAuNzkzLjA2NyAxLjE5YzAgLjUyOS4wNjYgMS4wNTguMTk4IDEuNjUzYy4wNjYuNTI5LjE5OCAxLjA1Ny4zMyAxLjU4NmMuMTk5LjUzLjMzMSAxLjA1OC41MyAxLjU4N2MuMTMxLjMzLjMzLjY2MS40NjIuOTI2TDEzOS42MyAzNS4wNGExNjMgMTYzIDAgMCAwLTcuNjY5LTEuOTg0bC00LjE2NS0uOTkxYy0zLjk2Ny0uNzk0LTgtMS4zODktMTIuMDMyLTEuNzg1Yy0uMTMyIDAtLjE5OS0uMDY3LS4zMy0uMDY3YTExOCAxMTggMCAwIDAtMTEuODM1LS41OTVjLTIuOTA5IDAtNS44MTguMTMyLTguNjYuMzNjLTQuMDM0LjI2NS04LjA2Ni43OTQtMTIuMSAxLjQ1NWMtLjk5MS4xMzMtMS45ODMuMzMxLTIuOTc0LjUzYy0yLjA1LjM5Ni00LjAzMy44NTktNS45NSAxLjMyMmwtMi45NzYuNzkzYy0uOTkxLjM5Ny0xLjkxNy44Ni0yLjg0MiAxLjI1NmwtMi4xODIuOTkyYy0uMTMyLjA2Ni0uMjY1LjA2Ni0uMzMuMTMyYy0uNjYyLjMzLTEuMjU3LjU5NS0xLjg1Mi45MjVhMyAzIDAgMCAwLS40NjMuMTk5Yy0uNzI3LjMzLTEuNDU0LjcyNy0yLjA0OSAxLjA1OGMtLjQ2My4xOTgtLjkyNi40NjItMS4zMjIuNjZhNiA2IDAgMCAxLS41OTUuMzMxYy0uNTk1LjMzLTEuMTkuNjYxLTEuNzIuOTkycS0uODkxLjQ5NS0xLjU4Ni45OTJjLS40NjMuMzMtLjkyNS41OTUtMS4zMjIuOTI1Yy0uMDY2LjA2Ni0uMTMyLjA2Ni0uMTk5LjEzMmMtLjM5Ni4yNjUtLjg1OS41OTUtMS4yNTYuOTI2bC0uMTMyLjEzMmwtLjk5MS43OTNjLS4xMzMuMDY3LS4yNjUuMTk5LS4zOTcuMjY1Yy0uMzMuMjY0LS42NjEuNTk1LS45OTIuODZjLS4wNjYuMTMxLS4xOTguMTk4LS4yNjQuMjY0Yy0uMzk3LjM5Ny0uNzk0LjcyNy0xLjE5IDEuMTI0Yy0uMDY3IDAtLjA2Ny4wNjYtLjEzMi4xMzJjLS4zOTcuMzMtLjc5NC43MjctMS4xOSAxLjEyNGMtLjA2Ny4wNjYtLjA2Ny4xMzItLjEzMy4xMzJjLS4zMy4zMy0uNjYuNjYxLS45OTEgMS4wNThjLS4xMzIuMTMyLS4zMy4yNjQtLjQ2My4zOTZjLS4zMy4zOTctLjcyNy43OTQtMS4xMjQgMS4xOWMtLjA2Ni4xMzMtLjE5OC4xOTktLjI2NS4zMzFjLS41MjguNTI5LS45OTEgMS4wNTgtMS41MiAxLjU4N2wtLjE5OC4xOThjLTEuMDU4IDEuMTI0LTIuMTgyIDIuMjQ4LTMuMzcyIDMuMjRhMzggMzggMCAwIDEtMy43MDMgMi45MDlhNTAgNTAgMCAwIDEtMy45NjYgMi41MTJhNDAgNDAgMCAwIDEtNC4xNjUgMS45ODNhNDggNDggMCAwIDEtNC4yOTggMS41ODdjLTIuNzc2LjU5NS01LjYyIDEuNzE5LTguMDY1IDEuOTE3Yy0uNTMgMC0xLjEyNC4xMzItMS42NTMuMTk4YTY3IDY3IDAgMCAwLTEuNjUzLjM5N2wtMS41ODcuNTk1Yy0uNTI5LjE5OC0xLjA1Ny40NjMtMS41ODYuNzI3Yy0uNDYzLjMzLS45OTIuNTk1LTEuNDU1LjkyNmMtLjQ2My4zMy0uOTI1LjcyNy0xLjMyMiAxLjEyNGMtLjQ2My4zMy0uOTI2Ljc5My0xLjMyMiAxLjE5Yy0uMzk3LjQ2My0uNzk0Ljg2LTEuMTI0IDEuMzIyYy0uMzMuNTI5LS43MjcuOTkyLS45OTIgMS41MmMtLjMzLjQ2NC0uNjYxLjk5Mi0uOTI2IDEuNTIxYy0uMjY0LjU5NS0uNTI4IDEuMTI0LS43MjcgMS43MmE1MSA1MSAwIDAgMC0uNTk1IDEuNzE4Yy0uMTMyLjUyOS0uMjY0IDEuMDU4LS4zMyAxLjU4N2MwIC4wNjYtLjA2Ny4xMzItLjA2Ny4xOThjLS4xMzIuNTk1LS4xMzIgMS4zODktLjE5OCAxLjc4NWMtLjA2Ni40NjMtLjEzMi44Ni0uMTMyIDEuMzIyYzAgLjI2NSAwIC41OTUuMDY2Ljg2Yy4wNjYuNDYzLjEzMi44Ni4yNjUgMS4yNTZjLjEzMi4zOTcuMjY0Ljc5My40NjMgMS4xOXYuMDY2Yy4xOTguMzk3LjQ2Mi43OTQuNzI3IDEuMTljLjI2NC4zOTcuNTI5Ljc5NC44NiAxLjE5Yy4zMy4zMy43MjYuNzI4IDEuMTIzIDEuMDU4Yy4zOTcuMzk3Ljc5NC43MjcgMS4yNTYgMS4wNThjMS41ODcgMS4zODggMS45ODQgMS44NTEgNC4wMzMgMi45MDljLjMzLjE5OC42NjEuMzMgMS4wNTguNTI5Yy4wNjYgMCAuMTMyLjA2Ni4xOTguMDY2YzAgLjEzMiAwIC4xOTguMDY3LjMzYy4wNjYuNTMuMTk4IDEuMDU4LjMzIDEuNTg3Yy4xMzIuNTk1LjMzIDEuMTI0LjUyOSAxLjU4N2MuMTk4LjM5Ny4zMy43OTMuNTI5IDEuMTljLjA2Ni4xMzIuMTMyLjI2NS4xOTguMzNjLjI2NS41My41My45OTIuNzk0IDEuNDU1bC45OTEgMS4zODhjLjMzLjM5Ny43MjcuODYgMS4xMjQgMS4yNTdzLjc5NC43MjcgMS4yNTYgMS4xMjNjMCAwIC4wNjcuMDY3LjEzMi4wNjdjLjM5Ny4zMy43OTQuNjYgMS4xOS45MjVjLjQ2My4zMy45MjYuNTk1IDEuNDU1Ljg2Yy40NjMuMjY0Ljk5Mi41MjkgMS41Mi43MjdjLjM5Ny4xOTguODYuMzMgMS4zMjMuNDYzYy4wNjYuMDY2LjEzMi4wNjYuMjY0LjEzMmMuMjY1LjA2Ni41OTUuMTMyLjg2LjE5OGMtLjE5OSAzLjU3LS4yNjUgNi45NDIuMjY0IDguMTMyYy41OTUgMS4zMjIgMy41MDQtMi43MSA2LjQxMy03LjMzOGMtLjM5NiA0LjU2MS0uNjYgOS45MTYgMCAxMS41MDNjLjcyNyAxLjY1MyA0LjY5NC0zLjUwNCA4LjEzMi05LjE5YzQ2Ljg3NC0xMC44NDIgODkuNjQ4IDIxLjU1MyA5NC4xNDQgNjcuMzAzYy0uODYtNy4xNC05LjY1Mi0xMS4xMDctMTMuNjg1LTEwLjExNWMtMS45ODQgNC44OTItNS4zNTUgMTEuMTczLTEwLjc3NiAxNS4wNzNjLjQ2Mi00LjM2My4yNjQtOC44NTktLjY2Mi0xMy4yMjJjLTEuNDU0IDYuMDgyLTQuMjk3IDExLjc2OC04LjE5OCAxNi42NmMtNi4yOC40NjMtMTIuNTYtMi41NzgtMTUuODY3LTcuMTRjLS4yNjQtLjE5OC0uMzMtLjU5NS0uNTI4LS44NmMtLjE5OS0uNDYyLS4zOTctLjkyNS0uNTMtMS4zODhhNS41IDUuNSAwIDAgMS0uMzk2LTEuMzg4Yy0uMDY2LS40NjMtLjA2Ni0uOTI2LS4wNjYtMS40NTV2LS45OTFjLjA2Ni0uNDYzLjE5OC0uOTI2LjMzLTEuMzg5cy4yNjUtLjkyNS40NjMtMS4zODhjLjI2NS0uNDYzLjQ2My0uOTI2Ljc5My0xLjM4OGMxLjEyNC0zLjE3NCAxLjEyNC01Ljc1Mi0uOTI1LTcuMjczYTcuNSA3LjUgMCAwIDAtMS4yNTYtLjY2Yy0uMjY1LS4wNjctLjU5NS0uMi0uODYtLjI2NWMtLjE5OC0uMDY3LS4zMy0uMTMzLS41MjktLjE5OWMtLjQ2Mi0uMTMyLS45MjUtLjI2NC0xLjM4OC0uMzNhNSA1IDAgMCAwLTEuMzg4LS4xOTljLS40NjMtLjA2Ni0uOTkyLS4xMzItMS40NTUtLjEzMmMtLjMzIDAtLjY2LjA2Ni0uOTkyLjA2NmMtLjUyOCAwLS45OTEuMDY3LTEuNDU0LjE5OWMtLjQ2My4wNjYtLjkyNi4xMzItMS4zODguMjY0Yy0uNDYzLjEzMi0uOTI2LjI2NS0xLjM4OS40NjNzLS44Ni4zOTctMS4zMjIuNTk1Yy0uMzk3LjE5OC0uNzkzLjQ2My0xLjI1Ni42NjFjLTE1LjQwNCAxMC4wNS02LjIxNSAzMy41ODUgNC4yOTcgNDAuMzk1Yy0zLjk2Ny43MjctOCAxLjU4Ny05LjEyMyAyLjQ0NmwtLjEzMi4xMzJjMi44NDIgMS43MiA1LjgxNyAzLjE3NCA4LjkyNSA0LjQzYzQuMjMxIDEuMzg4IDguNzI3IDIuNjQ0IDEwLjcxIDMuMTczdi4wNjZhNjQgNjQgMCAwIDAgMTYuNjYgMS4xOWMyOS4yODgtMi4wNSA1My4yODctMjQuMzI5IDU3LjY1LTUzLjY4M2MuMTMyLjU5NS4yNjUgMS4xMjQuMzk3IDEuNzE5Yy4xOTggMS4xOS40NjMgMi40NDYuNTk1IDMuNzAydi4wNjdjLjEzMi41OTUuMTk4IDEuMTkuMjY1IDEuNzE5di4yNjRjLjA2Ni41OTUuMTMyIDEuMTkuMTMyIDEuNzE5Yy4wNjYuNzI3LjEzMiAxLjQ1NC4xMzIgMi4xODJ2MS4wNTdjMCAuMzMxLjA2Ni43MjguMDY2IDEuMDU4YzAgLjM5Ny0uMDY2Ljc5NC0uMDY2IDEuMTl2LjkyNmMwIC40NjMtLjA2Ni44Ni0uMDY2IDEuMzIyYzAgLjI2NSAwIC41MjktLjA2Ny44NmMwIC40NjItLjA2Ni45MjUtLjA2NiAxLjQ1NGMtLjA2Ni4xOTgtLjA2Ni4zOTctLjA2Ni41OTVjLS4wNjYuNTI5LS4xMzIuOTkyLS4xOTkgMS41MmMwIC4xOTkgMCAuMzk3LS4wNjYuNTk2Yy0uMDY2LjY2LS4xOTggMS4yNTYtLjI2NCAxLjkxN3YuMTMyYy0uMTMyLjU5NS0uMjY1IDEuMjU3LS4zOTcgMS44NTJ2LjE5OGwtLjM5NyAxLjc4NWMwIC4wNjYtLjA2Ni4xOTgtLjA2Ni4yNjRjLS4xMzIuNTk1LS4yNjQgMS4xOS0uNDYzIDEuNzg2di4xOThjLS4xOTguNjYxLS4zOTYgMS4yNTYtLjUyOCAxLjg1MWMtLjA2Ny4wNjYtLjA2Ny4xMzItLjA2Ny4xMzJsLS41OTUgMS45ODNjLS4yNjQuNjYyLS40NjIgMS4yNTctLjcyNyAxLjkxOGMtLjI2NC42Ni0uNDYzIDEuMzIyLS43MjcgMS45MTdjLS4yNjUuNjYxLS41MyAxLjI1Ni0uNzkzIDEuOTE3aC0uMDY3Yy0uMjY0LjU5NS0uNTI5IDEuMjU2LS44NiAxLjg1MWEzIDMgMCAwIDEtLjE5OC40NjNjLS4wNjYuMDY3LS4wNjYuMTMyLS4xMzIuMTk5Yy00LjI5NyA4LjY2LTEwLjY0NCAxNi4yNjMtMTguNTc3IDIyLjIxM2MtLjUzLjMzLTEuMDU4LjcyOC0xLjU4NyAxLjEyNGMtLjEzMi4xMzItLjMzLjE5OS0uNDYzLjMzYy0uNDYzLjMzMS0uOTI1LjY2Mi0xLjQ1NC45OTJsLjE5OC4zOTdoLjA2NmwyLjc3Ny0uMzk3aC4wNjZjMS43Mi0uMjY0IDMuNDM4LS41OTUgNS4xNTctLjkyNWMuNDYzLS4wNjYuOTkyLS4xOTggMS40NTQtLjMzYy4zMzEtLjA2Ny41OTUtLjEzMy45MjYtLjE5OWMuNDYzLS4wNjYuOTI2LS4xOTggMS4zODgtLjI2NWMuMzk3LS4xMzIuNzk0LS4xOTggMS4xOS0uMzNjNi42MTItMS41ODcgMTMuMDI1LTMuNzY5IDE5LjE3My02LjM0N2MtMTAuNTEyIDE0LjM0Ni0yNC41OTQgMjUuOTE2LTQxLjA1NiAzMy41MTljNy42MDMtLjUyOSAxNS4yMDYtMS43ODUgMjIuNTQ1LTMuOWMyNi42NDMtNy44NjggNDkuMDU1LTI1Ljc4NCA2Mi40NzYtNDkuOTE1YTEwNS41IDEwNS41IDAgMCAxLTE3Ljc4NSA0Mi41MWExMDQgMTA0IDAgMCAwIDE3LjY1Mi0xNC42NzdjMTQuODEtMTUuNDcgMjQuNTI4LTM1LjEwNiAyNy44MzQtNTYuMTk2YTEwNS4zIDEwNS4zIDAgMCAxIDEuOTE3IDMxLjg2N2M0Ny43MzMtNjYuNTc2IDMuOTY3LTEzNS41OTctMTQuMzQ2LTE1My43NzhjLS4wNjctLjEzMi0uMTMyLS4xOTgtLjEzMi0uMzNjLS4wNjcuMDY2LS4wNjcuMDY2LS4wNjcuMTMyYzAtLjA2NyAwLS4wNjctLjA2Ni0uMTMyYzAgLjc5My0uMDY2IDEuNTg2LS4xMzIgMi4zOGMtLjE5OCAxLjUyLS4zOTcgMi45NzUtLjY2MSA0LjQzYy0uMzMgMS40NTQtLjcyNyAyLjkwOC0xLjEyNCA0LjM2M2E1NSA1NSAwIDAgMS0xLjU4NyA0LjIzYTU3IDU3IDAgMCAxLTEuOTgzIDQuMDM0Yy0uNzI3IDEuMjU2LTEuNTIgMi41NzgtMi4zOCAzLjc2OGE1MSA1MSAwIDAgMS0yLjcxIDMuNTdjLS45OTMgMS4xOS0yLjA1IDIuMjQ4LTMuMTA4IDMuMzA2YTQzIDQzIDAgMCAxLTEuOTE3IDEuNjUyYy0uNTMuNDYzLS45OTIuODYtMS41MjEgMS4zMjNjLTEuMTkuOTI1LTIuMzggMS43ODUtMy43MDIgMi41NzhjLTEuMjU2Ljc5My0yLjU3OSAxLjU4Ny0zLjkgMi4yNDhjLTEuMzkuNjYxLTIuNzc4IDEuMjU2LTQuMTY2IDEuODUxYTQ3IDQ3IDAgMCAxLTQuMjk3IDEuMzg4YTUzIDUzIDAgMCAxLTQuNDMuOTkyYy0xLjUyLjI2NS0zLjA0LjM5Ny00LjQ5NS41MjljLTEuMDU4LjA2Ni0yLjExNi4xMzItMy4xNzQuMTMyYy0xLjUyIDAtMy4wNDEtLjEzMi00LjQ5NS0uMjY0Yy0xLjUyMS0uMTMzLTMuMDQyLS4zMzEtNC40OTYtLjY2MmMtMS41Mi0uMjY0LTIuOTc1LS42Ni00LjQzLTEuMTIzaC0uMDY2YzEuNDU1LS4xMzMgMi45MS0uMjY1IDQuMzY0LS41M2E0OCA0OCAwIDAgMCA0LjQzLS45OTFhNDcgNDcgMCAwIDAgNC4yOTYtMS4zODhjMS40NTUtLjUzIDIuODQzLTEuMTkgNC4xNjYtMS44NTJjMS4zODgtLjY2IDIuNjQ0LTEuMzg4IDMuOTY2LTIuMTgxYzEuMjU2LS44NiAyLjUxMy0xLjcyIDMuNzAzLTIuNjQ1YTM2IDM2IDAgMCAwIDMuMzcxLTIuOTc1YzEuMTI0LS45OTIgMi4xMTYtMi4xMTUgMy4xMDgtMy4yNGE2NSA2NSAwIDAgMCAyLjc3Ni0zLjU3Yy4xMzItLjE5OC4yNjUtLjQ2Mi4zOTctLjY2Yy42NjEtMS4wNTggMS4zMjItMi4xMTYgMS45MTctMy4xNzRhNDYgNDYgMCAwIDAgMS45ODQtNC4wMzNhNDYgNDYgMCAwIDAgMS41ODYtNC4yM2MuNDYzLTEuMzkuNzk0LTIuODQ0IDEuMTI0LTQuMjk4Yy4yNjUtMS41Mi41My0yLjk3NS42NjEtNC40M2MuMTMyLTEuNTIuMjY1LTMuMDQuMjY1LTQuNDk1YzAtMS4wNTgtLjA2Ni0yLjExNi0uMTMyLTMuMTc0Yy0uMTMyLTEuNTItLjMzLTIuOTc1LS41My00LjQzYTQ4IDQ4IDAgMCAwLS45OS00LjQyOWMtLjQ2NC0xLjM4OC0uOTI2LTIuODQzLTEuNDU1LTQuMjMxYy0uNTMtMS4zODgtMS4xOS0yLjc3Ny0xLjg1MS00LjA5OWMtLjcyOC0xLjMyMi0xLjQ1NS0yLjY0NS0yLjI0OC0zLjlhNzMgNzMgMCAwIDAtMi42NDUtMy42MzdhMTQwIDE0MCAwIDAgMC0zLjA0MS0zLjM3MmE0MSA0MSAwIDAgMC0xLjcxOS0xLjY1MmExMjIgMTIyIDAgMCAwLTkuMTktNi40OGExMiAxMiAwIDAgMC0xLjMyMi0uNjZjLTIuMTgxLTEuMzg5LTQuMjMtMi4xMTYtNi4yOC0yLjc3NyIvPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="assignment-8" value="">
           <mxGeometry x="14" y="20.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="assignment-lane1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="assignment-9" value="归属与费用 API">
+        <mxCell parent="assignment-lane1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="assignment-9" value="归属与原单 API">
           <mxGeometry x="70" y="12.0" width="227" height="33" as="geometry" />
         </mxCell>
         <mxCell parent="assignment-lane1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="assignment-10" value="校验当前设备与分配">
@@ -5966,7 +5966,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell id="assignment-11" parent="assignment-paths" edge="1" source="assignment-lane1" target="assignment-z1" value="" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;rounded=1;arcSize=10;strokeColor=#A9BDD6;strokeWidth=1.6;endArrow=none;endFill=1;startArrow=none;startFill=1;endSize=8;startSize=7;dashed=1;dashPattern=5 4;html=0;jumpStyle=arc;jumpSize=10;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <object id="assignment-lane2" label="" title="业务库" detail="同一矩阵、平台与 UID 只有一个活动轮次。" phase="1234" tone="#007963">
+        <object id="assignment-lane2" label="" title="业务库" detail="同一矩阵、平台与 UID 只有一个活动轮次。P3 的补发次数跨重启、转派、换机、换 Key 和跨日保留。补发不设单笔及每日金额上限。补发申请被拒或未成立也保留原始请求号，不能只查新号。" phase="1234" tone="#007963">
           <mxCell parent="assignment-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="749" y="14" width="304" height="82" as="geometry" />
           </mxCell>
@@ -5980,7 +5980,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="assignment-lane2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="assignment-14" value="业务库">
           <mxGeometry x="70" y="12.0" width="227" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="assignment-lane2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="assignment-15" value="原轮次和计费原单">
+        <mxCell parent="assignment-lane2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="assignment-15" value="原轮次和执行编号">
           <mxGeometry x="70" y="45.0" width="227" height="25" as="geometry" />
         </mxCell>
         <mxCell parent="assignment-paths" vertex="1" style="fillColor=none;strokeColor=none;opacity=0;" id="assignment-t2" value="">
@@ -5992,7 +5992,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell id="assignment-16" parent="assignment-paths" edge="1" source="assignment-lane2" target="assignment-z2" value="" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;rounded=1;arcSize=10;strokeColor=#A9BDD6;strokeWidth=1.6;endArrow=none;endFill=1;startArrow=none;startFill=1;endSize=8;startSize=7;dashed=1;dashPattern=5 4;html=0;jumpStyle=arc;jumpSize=10;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <object id="assignment-lane3" label="" title="TikHub" detail="响应不明时不得自动改用备用接口。" phase="1234" tone="#AA4B08">
+        <object id="assignment-lane3" label="" title="TikHub" detail="只读补发沿用同一接口、参数和游标。结果不明时不得切换备用接口。两次调用都可能收费，按执行编号统计，页面只推进一次。" phase="1234" tone="#AA4B08">
           <mxCell parent="assignment-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1113" y="14" width="304" height="82" as="geometry" />
           </mxCell>
@@ -6018,7 +6018,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell id="assignment-21" parent="assignment-paths" edge="1" source="assignment-lane3" target="assignment-z3" value="" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;rounded=1;arcSize=10;strokeColor=#A9BDD6;strokeWidth=1.6;endArrow=none;endFill=1;startArrow=none;startFill=1;endSize=8;startSize=7;dashed=1;dashPattern=5 4;html=0;jumpStyle=arc;jumpSize=10;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <object id="assignment-lane4" label="" title="工作站 B" detail="等待原请求可核实。" phase="1234" tone="#7144B4">
+        <object id="assignment-lane4" label="" title="工作站 B" detail="按 DEC-010 先查原单、已存页、回执和有效缓存。服务端记超时满 5 分钟后重新取证，确认原执行已结束、无结果、扣费未知，权限和限流正常，发出前仍无可用原页才可补发。与图 15 有后页的空页共用一次补发。正常空末页无需重试。再失败只挂起该博主当前任务，保留进度，继续凭 P3 查迟到结果，不发第三包。账号、接口故障按原范围暂停。" phase="1234" tone="#7144B4">
           <mxCell parent="assignment-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1477" y="14" width="304" height="82" as="geometry" />
           </mxCell>
@@ -6154,7 +6154,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="598.5" y="311.33333333333337" width="241" height="26" as="geometry" />
           </mxCell>
         </object>
-        <object id="assignment-49" label="05   核验 A7 · 预留费用" phase="2">
+        <object id="assignment-49" label="05   按执行号核验 A7" phase="2">
           <mxCell parent="assignment-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;">
             <mxGeometry x="598.5" y="310.33333333333337" width="241" height="28" as="geometry" />
           </mxCell>
@@ -6229,7 +6229,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="867.5" y="460.8333333333333" width="431" height="26" as="geometry" />
           </mxCell>
         </object>
-        <object id="assignment-64" label="08   新机获 A8，发现 P3 尚未确认，暂停重复付费" phase="3">
+        <object id="assignment-64" label="08   A8 先查 P3，记超时满 5 分钟再核查" phase="3">
           <mxCell parent="assignment-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;">
             <mxGeometry x="867.5" y="459.8333333333333" width="431" height="28" as="geometry" />
           </mxCell>
@@ -6279,7 +6279,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="243.5" y="560.5" width="223" height="26" as="geometry" />
           </mxCell>
         </object>
-        <object id="assignment-74" label="10   补报原单证据" phase="3">
+        <object id="assignment-74" label="10   旧站补证，不推进" phase="3">
           <mxCell parent="assignment-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;">
             <mxGeometry x="243.5" y="559.5" width="223" height="28" as="geometry" />
           </mxCell>
@@ -6354,7 +6354,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="869.0" y="710.0" width="428" height="26" as="geometry" />
           </mxCell>
         </object>
-        <object id="assignment-89" label="13   A8 读取已核实的结果 · 只补确实缺失的文件" phase="4">
+        <object id="assignment-89" label="13   原页已采纳，取消未发请求 · A8 只落一页" phase="4">
           <mxCell parent="assignment-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;">
             <mxGeometry x="869.0" y="709.0" width="428" height="28" as="geometry" />
           </mxCell>
@@ -6387,10 +6387,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#AA4B08;strokeColor=none;strokeWidth=1.4;dashed=0;dashPattern=5 4;html=0;" id="assignment-97" value="">
           <mxGeometry x="613" y="770" width="5" height="71" as="geometry" />
         </mxCell>
-        <mxCell parent="assignment-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#AA4B08;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="assignment-98" value="费用不变量">
+        <mxCell parent="assignment-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#AA4B08;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="assignment-98" value="只读超时与有后页的空页共用一次补发">
           <mxGeometry x="633" y="771" width="543" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="assignment-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="assignment-99" value="转派不改变 P3。结果未知只查原单。">
+        <mxCell parent="assignment-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="assignment-99" value="同原单最多补发一次，可能收费两次，只推进一页。">
           <mxGeometry x="633" y="805" width="543" height="30" as="geometry" />
         </mxCell>
         <mxCell parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#F0F6FF;strokeColor=none;strokeWidth=1.4;dashed=0;dashPattern=5 4;html=0;" id="assignment-100" value="">
@@ -6428,10 +6428,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="cursor-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#50E0CD;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-4" value="异常 01    /    分页">
           <mxGeometry x="89" y="38" width="257" height="48" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#FFFFFF;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-5" value="第 1 页返回 A，第 2 页返回 B，第 3 页又返回 A。先判断本次范围是否已覆盖，再决定是否继续翻页。">
+        <mxCell parent="cursor-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#FFFFFF;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-5" value="hasMore=true，空页重试仍空时，后继一致有效才记缺口续读。若先 B 后 C，即使都有效也只停该博主本轮。">
           <mxGeometry x="354" y="38" width="1394" height="48" as="geometry" />
         </mxCell>
-        <object id="cursor-page" label="" title="保存本页结果" detail="先核对接口、作者、排序和查询条件。异常空页、预算用尽或达到接口上限不能标为完成。" phase="1" tone="#225FD1">
+        <object id="cursor-page" label="" title="留存本页证据" detail="公司作品资源目录按矩阵汇集，核对接口、作者、排序与条件。页面和博主可信时，单项缺作品 ID、同项 ID 矛盾或归属冲突且可独立定位，仅隔离该条。部分异常时确认正常项和异常登记后续页。全部隔离时逐条留证，只停该博主本次采集，不翻页。整页损坏或游标异常仍停该分页。仅采集回执整页 JSON 上限为 1 MiB，当前 HTTP 入口仍为 100 KiB。超限保留原页，不截断、不推进、不因补报重采。" phase="1" tone="#225FD1">
           <mxCell parent="cursor-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="24" y="209" width="288" height="82" as="geometry" />
           </mxCell>
@@ -6442,13 +6442,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="cursor-page" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVGRDEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJNMiA1aDIwTTYgMTJoMTJtLTkgN2g2Ii8+PC9zdmc+;html=0;strokeColor=none;fillColor=none;" id="cursor-7" value="">
           <mxGeometry x="14" y="20.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-page" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-8" value="保存本页结果">
+        <mxCell parent="cursor-page" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-8" value="留存本页证据">
           <mxGeometry x="70" y="12.0" width="211" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-page" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-9" value="作品、回执、游标和范围">
+        <mxCell parent="cursor-page" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-9" value="作品、异常与分页证据分记">
           <mxGeometry x="70" y="45.0" width="211" height="25" as="geometry" />
         </mxCell>
-        <object id="cursor-last" label="" title="已到明确末页？" detail="首次建目录必须到明确末页。增量核对也可以在末页正常结束。" phase="2" tone="#007963">
+        <object id="cursor-last" label="" title="已到明确末页？" detail="博主作品目录请求成功、结构正常、原始列表为空且 hasMore=false，按正常末页结束，不付费重试。首次建目录须到明确末页，增量也可在末页结束。余额不足或接口页数受限不能算正常结束。未补缺口不标完整。作品类型、主页与合集位置、置顶、普通合集名称、话题与搜索推荐词仍待补齐。互动量按需。原始 JSON、源视频、临时地址、封面缓存、技术参数和 AI 中间结果留在本机。" phase="2" tone="#007963">
           <mxCell parent="cursor-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="382.5" y="172.5" width="307" height="155" as="geometry" />
           </mxCell>
@@ -6459,7 +6459,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="cursor-last" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-11" value="已到明确末页？">
           <mxGeometry x="0" y="61.5" width="307" height="32" as="geometry" />
         </mxCell>
-        <object id="cursor-joined" label="" title="增量已连续衔接？" detail="同源同排序，排除置顶与重复项，连续衔接上次完整核对过的作品，且相关缺口均已核对。" phase="2" tone="#007963">
+        <object id="cursor-joined" label="" title="增量已连续衔接？" detail="同源同排序，排除置顶与重复项，连续衔接上次完整核对过的作品，且相关缺口均已核对，增量才可提前结束。单条旧作不足为据，后续增量自动核对未补缺口。剧与集号、下载和素材位置、授权、成片版本和入库状态按进度分别更新。标题、发布时间、集号、合集、话题、推荐词、时长缺失时保留未知，不拦整页。" phase="2" tone="#007963">
           <mxCell parent="cursor-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="813.0" y="172.5" width="344" height="155" as="geometry" />
           </mxCell>
@@ -6470,7 +6470,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="cursor-joined" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-13" value="增量已连续衔接？">
           <mxGeometry x="0" y="61.5" width="344" height="32" as="geometry" />
         </mxCell>
-        <object id="cursor-valid" label="" title="游标能前进？" detail="仍需翻页却缺游标、无进展或出现循环时，停止本轮分页并显示未读完。" phase="3" tone="#AA4B08">
+        <object id="cursor-valid" label="" title="游标前进且无冲突？" detail="目录新规则待实施。仅博主作品目录接口返回的原始列表为空且 hasMore=true 才走空页分支。游标缺失、不前进或 A → B → A 循环立即停页。可解析的原始列表非空却全部需隔离，不重试、不翻页，保留全部异常记录并提示检查接口数据格式，原因仍待核实。" phase="3" tone="#AA4B08">
           <mxCell parent="cursor-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1286.5" y="172.5" width="323" height="155" as="geometry" />
           </mxCell>
@@ -6478,7 +6478,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="cursor-valid" vertex="1" style="rhombus;fillColor=#FFF6EA;strokeColor=#AA4B08;strokeWidth=1.6;" id="cursor-14" value="">
           <mxGeometry x="0" y="0" width="323" height="155" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-valid" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#AA4B08;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-15" value="游标能前进？">
+        <mxCell parent="cursor-valid" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#AA4B08;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-15" value="游标前进且无冲突？">
           <mxGeometry x="0" y="61.5" width="323" height="32" as="geometry" />
         </mxCell>
         <object id="cursor-16" label="" phase="1">
@@ -6516,7 +6516,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="1162.75" y="236.0" width="118" height="28" as="geometry" />
           </mxCell>
         </object>
-        <object id="cursor-next" label="" title="取下一页" detail="原接口、作者、排序、条件保持不变" phase="3" tone="#225FD1">
+        <object id="cursor-next" label="" title="正常续页，有后页空页才重试" detail="仅原始空页且 hasMore=true、游标合法前进时，等 5～10 秒。获准后用原单、同条件和原请求游标重试一次，与超时共用一次补发。无冲突且重试正常才清零连续计数。仍空且有后页时，前后两个下一页游标必须一致且有效向前，先记缺口再续读。连续两个不同页重试仍空，记缺口后停采。" phase="3" tone="#225FD1">
           <mxCell parent="cursor-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1314" y="417" width="443" height="82" as="geometry" />
           </mxCell>
@@ -6527,10 +6527,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="cursor-next" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVGRDEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJtMTcgMmw0IDRsLTQgNCIvPjxwYXRoIGQ9Ik0zIDExdi0xYTQgNCAwIDAgMSA0LTRoMTRNNyAyMmwtNC00bDQtNCIvPjxwYXRoIGQ9Ik0yMSAxM3YxYTQgNCAwIDAgMS00IDRIM204LThoMXY0Ii8+PC9nPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="cursor-24" value="">
           <mxGeometry x="14" y="20.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-next" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-25" value="取下一页">
+        <mxCell parent="cursor-next" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-25" value="正常续页，有后页空页才重试">
           <mxGeometry x="70" y="12.0" width="366" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-next" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-26" value="原接口、作者、排序、条件保持不变">
+        <mxCell parent="cursor-next" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-26" value="等 5～10 秒，获准后按原游标重试一次">
           <mxGeometry x="70" y="45.0" width="366" height="25" as="geometry" />
         </mxCell>
         <object id="cursor-27" label="" phase="3">
@@ -6570,12 +6570,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="877.0" y="132" width="146" height="26" as="geometry" />
           </mxCell>
         </object>
-        <object id="cursor-32" label="逐页确认后再保存" phase="3">
+        <object id="cursor-32" label="复核游标再续页" phase="3">
           <mxCell parent="cursor-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;">
             <mxGeometry x="877.0" y="131" width="146" height="28" as="geometry" />
           </mxCell>
         </object>
-        <object id="cursor-full" label="" title="本次读到末页" detail="保存实际已读范围。按覆盖范围更新核对时间。首次建目录至此结束" phase="2" tone="#007963">
+        <object id="cursor-full" label="" title="到达末页 · 原始列表为空时" detail="首次首页显示「暂无可见作品」，增量首页显示「暂无新内容」。此前已读多页且无缺口显示「已读完」。保留历史、异常与缺口，不能据此认定停更或失效。按原计划继续核对，按已覆盖范围更新时间，未覆盖不标完整。每页另记来源、条件、工作站、时间、批次、请求与返回游标、数量、是否还有后页、原单、执行号、回执号及校验摘要。作品、回执与已读范围一起确认后才翻页。" phase="2" tone="#007963">
           <mxCell parent="cursor-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="359" y="432" width="354" height="189" as="geometry" />
           </mxCell>
@@ -6589,19 +6589,19 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="cursor-full" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMwMDc5NjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIvPjxwYXRoIGQ9Im0xNiA5bC01LjUgNS41TDggMTIiLz48L2c+PC9zdmc+;html=0;strokeColor=none;fillColor=none;" id="cursor-35" value="">
           <mxGeometry x="15" y="12" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-full" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-36" value="本次读到末页">
+        <mxCell parent="cursor-full" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-36" value="到达末页 · 原始列表为空时">
           <mxGeometry x="59" y="9" width="285" height="36" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-full" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-37" value="保存实际已读范围">
+        <mxCell parent="cursor-full" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-37" value="首次首页　暂无可见作品">
           <mxGeometry x="17" y="60" width="320" height="39" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-full" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-38" value="按覆盖范围更新核对时间">
+        <mxCell parent="cursor-full" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-38" value="增量首页　暂无新内容">
           <mxGeometry x="17" y="100" width="320" height="39" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-full" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-39" value="首次建目录至此结束">
+        <mxCell parent="cursor-full" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-39" value="已读多页且无缺口　已读完">
           <mxGeometry x="17" y="140" width="320" height="39" as="geometry" />
         </mxCell>
-        <object id="cursor-partial" label="" title="本次增量覆盖完成" detail="同来源、同排序、排除置顶重复。连续衔接且相关缺口已检查。不改写历史目录是否读完" phase="2" tone="#007963">
+        <object id="cursor-partial" label="" title="本次增量覆盖完成" detail="同来源、同排序，排除置顶重复。连续衔接且相关缺口已检查，不改写历史目录是否读完。隔离项在 SQLite 留原文，服务端登记原因和定位，仅分待修复与已修复。优先利用本机、既有记录和后续增量核对，不为修复单独付费。身份归属不明不得进入生产。" phase="2" tone="#007963">
           <mxCell parent="cursor-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="797" y="432" width="376" height="189" as="geometry" />
           </mxCell>
@@ -6657,7 +6657,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="968.0" y="365.75" width="34" height="28" as="geometry" />
           </mxCell>
         </object>
-        <object id="cursor-halt" label="" title="A → B → A    停止本次分页" detail="标为未读完，保留上次成功核对时间" phase="3" tone="#BD3549">
+        <object id="cursor-halt" label="" title="游标缺失、不前进、循环或冲突即停" detail="同页的两个下一页游标不一致，即使都有效也保留两次响应和旧进度，不选任一游标。若一次空列表、一次超时，不论先后，唯一游标也不用，后续正常增量自动核对。保留两次执行证据和已有进度，不发第三次请求。只暂停该博主本次采集，标记未读完。去重、已读范围与上次成功核对时间均保留。未读范围可能涉及本剧时只停该剧交付。同页两次都空只算一个异常页。" phase="3" tone="#BD3549">
           <mxCell parent="cursor-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1314" y="553" width="443" height="104" as="geometry" />
           </mxCell>
@@ -6665,10 +6665,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="cursor-halt" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#FFF0F2;strokeColor=#F0AEBA;strokeWidth=1.4;dashed=0;dashPattern=5 4;html=0;" id="cursor-53" value="">
           <mxGeometry x="0" y="0" width="443" height="104" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-halt" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#BD3549;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-54" value="A → B → A    停止本次分页">
+        <mxCell parent="cursor-halt" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#BD3549;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-54" value="游标缺失、不前进、循环或冲突即停">
           <mxGeometry x="17" y="10" width="409" height="34" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-halt" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-55" value="标为未读完，保留上次成功核对时间">
+        <mxCell parent="cursor-halt" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-55" value="空页遇超时也停。留两次证据，不选游标、不发第三包">
           <mxGeometry x="17" y="48" width="409" height="52" as="geometry" />
         </mxCell>
         <object id="cursor-56" label="" phase="3">
@@ -6692,16 +6692,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="1225.0" y="472" width="34" height="28" as="geometry" />
           </mxCell>
         </object>
-        <mxCell parent="cursor-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=23;fontStyle=1;fontColor=#AA4B08;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-59" value="不能用单条旧作收尾">
+        <mxCell parent="cursor-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=23;fontStyle=1;fontColor=#AA4B08;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-59" value="作品 ID 或归属异常">
           <mxGeometry x="30" y="455" width="305" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=18;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-60" value="未读范围可能涉及本剧时">
+        <mxCell parent="cursor-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=18;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-60" value="19 条正常、1 条隔离，确认再续">
           <mxGeometry x="30" y="516" width="308" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=18;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-61" value="暂停该剧交付，其他剧继续">
+        <mxCell parent="cursor-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=18;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-61" value="全隔离只停该博主本轮，逐条留证">
           <mxGeometry x="30" y="553" width="308" height="32" as="geometry" />
         </mxCell>
-        <object id="cursor-restart" label="" title="重建前必须同时满足三项" detail="确认游标失效、原请求已核实、预算允许" phase="4" tone="#AA4B08">
+        <object id="cursor-restart" label="" title="重建前必须同时满足三项" detail="确认游标失效、原请求已核实、当前仍获授权" phase="4" tone="#AA4B08">
           <mxCell parent="cursor-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="26" y="725" width="515" height="82" as="geometry" />
           </mxCell>
@@ -6715,10 +6715,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="cursor-restart" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-64" value="重建前必须同时满足三项">
           <mxGeometry x="70" y="12.0" width="438" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="cursor-restart" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-65" value="确认游标失效、原请求已核实、预算允许">
+        <mxCell parent="cursor-restart" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="cursor-65" value="确认游标失效、原请求已核实、当前仍获授权">
           <mxGeometry x="70" y="45.0" width="438" height="25" as="geometry" />
         </mxCell>
-        <object id="cursor-replay" label="" title="首屏另建分页记录" detail="保留去重和旧进度，不复用失效游标" phase="4" tone="#225FD1">
+        <object id="cursor-replay" label="" title="首屏另建分页记录" detail="正常中断从最后确认页的下一页恢复。重建时保留去重和旧进度，不复用失效游标。" phase="4" tone="#225FD1">
           <mxCell parent="cursor-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="677" y="725" width="457" height="82" as="geometry" />
           </mxCell>
@@ -8520,7 +8520,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="creative-33" value="仅一套字形">
           <mxGeometry x="1448" y="338" width="316" height="39" as="geometry" />
         </mxCell>
-        <object id="creative-match" label="" title="中文候选" detail="许可 / 题材 / 字形。无候选零调用。候选失效停付费" phase="1" tone="#225FD1">
+        <object id="creative-match" label="" title="服务端中文候选" detail="付费前，服务端沿用排期的频道内容匹配条件，核对频道状态、中文受众、许可、题材、画面方向、时长和视频类型。不因当日名额用完剔除候选，也不提前占位。指定频道合格就跟随其字形。未指定时，候选只支持一种就用该字形，多种则优先看频道实际需求和可用库存。矩阵默认字形仅在合格候选支持时兜底。每剧只做一套，无合格候选就不调用模型。库存算法实施前再定。候选失效停止后续付费。" phase="1" tone="#225FD1">
           <mxCell parent="creative-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="42" y="426" width="249" height="195" as="geometry" />
           </mxCell>
@@ -8534,10 +8534,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="creative-match" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVGRDEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNMTggMjFhOCA4IDAgMCAwLTE2IDAiLz48Y2lyY2xlIGN4PSIxMCIgY3k9IjgiIHI9IjUiLz48cGF0aCBkPSJNMjIgMjBjMC0zLjM3LTItNi41LTQtOGE1IDUgMCAwIDAtLjQ1LTguMyIvPjwvZz48L3N2Zz4=;html=0;strokeColor=none;fillColor=none;" id="creative-36" value="">
           <mxGeometry x="15" y="12" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="creative-match" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="creative-37" value="中文候选">
+        <mxCell parent="creative-match" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="creative-37" value="服务端中文候选">
           <mxGeometry x="59" y="9" width="180" height="36" as="geometry" />
         </mxCell>
-        <mxCell parent="creative-match" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="creative-38" value="许可 / 题材 / 字形">
+        <mxCell parent="creative-match" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="creative-38" value="多字形看需求与库存">
           <mxGeometry x="17" y="60" width="215" height="41" as="geometry" />
         </mxCell>
         <mxCell parent="creative-match" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="creative-39" value="无候选零调用">
@@ -9606,7 +9606,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </object>
-        <object id="race-r02" label="" title="生成 V3" detail="重合成、质检、复审" phase="2" tone="#AA4B08">
+        <object id="race-r02" label="" title="生成 V3" detail="重新合成、质检和复审。仅当 V2 因补集失效且从未入库，同剧 V3 正式入库后，服务端才自动逐一核对旧版 R2 对象。只回收旧版独占且无未决操作的成片和废弃封面。新版复用的封面保留，引用或结果不明就保留待查。" phase="2" tone="#AA4B08">
           <mxCell parent="race-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="615" y="453" width="235" height="110" as="geometry" />
           </mxCell>
@@ -9689,7 +9689,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </object>
-        <object id="race-r12" label="" title="保持 V2" detail="不自动再次入库或发布" phase="3" tone="#007963">
+        <object id="race-r12" label="" title="保持 V2" detail="不自动再次入库或发布。已入库版本和处理失败占用不走旧版回收。失败时保留成片。首次核实实际公开且全部发布条件通过满 1 小时，复查版本与引用后只清理同版成片。最终封面长期保留。" phase="3" tone="#007963">
           <mxCell parent="race-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1519" y="453" width="235" height="110" as="geometry" />
           </mxCell>
@@ -9740,12 +9740,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="28" y="715" width="5" height="115" as="geometry" />
           </mxCell>
         </object>
-        <object id="race-46" label="文件清理 · 左侧" phase="4">
+        <object id="race-46" label="V2 补集失效且从未入库 · 本机保留分集、草稿与新版输入" phase="4">
           <mxCell parent="race-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#AA4B08;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;">
             <mxGeometry x="48" y="716" width="810" height="32" as="geometry" />
           </mxCell>
         </object>
-        <object id="race-47" label="没有有效 M2 回执，保留本机分集、草稿与新版输入。" phase="4">
+        <object id="race-47" label="V3 入库后逐项核实，仅清独占且无未决的旧成片与废弃封面，复用图保留。" phase="4">
           <mxCell parent="race-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;">
             <mxGeometry x="48" y="750" width="810" height="30" as="geometry" />
           </mxCell>
@@ -9760,12 +9760,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="932" y="715" width="5" height="115" as="geometry" />
           </mxCell>
         </object>
-        <object id="race-50" label="文件清理 · 右侧" phase="4">
+        <object id="race-50" label="V2 已入库 · 本机只清 M2 独占且未变文件，保留后补集" phase="4">
           <mxCell parent="race-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;">
             <mxGeometry x="952" y="716" width="810" height="32" as="geometry" />
           </mxCell>
         </object>
-        <object id="race-51" label="仅清理 M2 独占且身份未变的文件。后来补回的集始终保留。" phase="4">
+        <object id="race-51" label="公开核验满 1 小时后再复查，仅清同版 R2 成片，最终封面长期保留。" phase="4">
           <mxCell parent="race-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;">
             <mxGeometry x="952" y="750" width="810" height="30" as="geometry" />
           </mxCell>
@@ -9833,7 +9833,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="channel-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="channel-14" value="01    人员权限">
           <mxGeometry x="323" y="142" width="320" height="33" as="geometry" />
         </mxCell>
-        <object id="channel-d0" label="" title="仍有该频道权限？" detail="负责人交接后旧人无法再读取频道数据。旧请求不得通过缓存或历史会话继续写入。分组不授予权限。" phase="1" tone="#225FD1">
+        <object id="channel-d0" label="" title="仍有该频道权限？" detail="交接后原负责人失去权限，旧会话与缓存不能继续写入，分组不授予权限。方案 A 待实施。交接、确认授权或授权状态变化时，M09 在原事务内调用 M01，仅更新本矩阵相关成员的权限版本，每人递增一次。状态不变不重复更新。写失败则整笔回滚。" phase="1" tone="#225FD1">
           <mxCell parent="channel-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="330.5" y="202.5" width="305" height="155" as="geometry" />
           </mxCell>
@@ -9849,7 +9849,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </object>
-        <object id="channel-b0" label="" title="拒绝旧操作" detail="负责人交接后旧人无法再读取频道数据。旧请求不得通过缓存或历史会话继续写入。分组不授予权限。" phase="1" tone="#AA4B08">
+        <object id="channel-b0" label="" title="拒绝旧操作" detail="交接后原负责人失去权限，旧会话与缓存不能继续写入，分组不授予权限。方案 A 待实施。交接、确认授权或授权状态变化时，M09 在原事务内调用 M01，仅更新本矩阵相关成员的权限版本，每人递增一次。状态不变不重复更新。写失败则整笔回滚。" phase="1" tone="#AA4B08">
           <mxCell parent="channel-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="305" y="464" width="356" height="153" as="geometry" />
           </mxCell>
@@ -9869,7 +9869,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="channel-b0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#AA4B08;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="channel-22" value="旧页面、详情和通知重新鉴权">
           <mxGeometry x="17" y="60" width="322" height="41" as="geometry" />
         </mxCell>
-        <mxCell parent="channel-b0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="channel-23" value="原发布单与历史继续保留">
+        <mxCell parent="channel-b0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="channel-23" value="保留原发布单和内部业务依据">
           <mxGeometry x="17" y="102" width="322" height="41" as="geometry" />
         </mxCell>
         <object id="channel-24" label="" phase="1">
@@ -9957,7 +9957,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="channel-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="channel-42" value="03    执行前复核">
           <mxGeometry x="1135" y="142" width="320" height="33" as="geometry" />
         </mxCell>
-        <object id="channel-d2" label="" title="授权与许可有效？" detail="若原授权仍有效且可继续使用，不要求重复授权。频道暂停不会因重新授权自动解除。" phase="3" tone="#007963">
+        <object id="channel-d2" label="" title="授权与许可有效？" detail="交接复核原频道、平台授权和原单上传同意。有效且可沿用就不重复授权，无法核实先停新上传。交接只改内部权限。接任人和管理员须有当前内部权限，且为原授权人或其明确批准的代理，才可在获准范围内查看受限数据。资格未核实不展示。重新授权不自动解除频道暂停。" phase="3" tone="#007963">
           <mxCell parent="channel-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1142.5" y="202.5" width="305" height="155" as="geometry" />
           </mxCell>
@@ -9983,7 +9983,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="1075.0" y="266.0" width="34" height="28" as="geometry" />
           </mxCell>
         </object>
-        <object id="channel-b2" label="" title="暂停新增上传" detail="若原授权仍有效且可继续使用，不要求重复授权。频道暂停不会因重新授权自动解除。" phase="3" tone="#AA4B08">
+        <object id="channel-b2" label="" title="暂停新增上传" detail="交接复核原频道、平台授权和原单上传同意。有效且可沿用就不重复授权，无法核实先停新上传。交接只改内部权限。接任人和管理员须有当前内部权限，且为原授权人或其明确批准的代理，才可在获准范围内查看受限数据。资格未核实不展示。重新授权不自动解除频道暂停。" phase="3" tone="#AA4B08">
           <mxCell parent="channel-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1117" y="464" width="356" height="153" as="geometry" />
           </mxCell>
@@ -11850,7 +11850,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="publish-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=29;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-6" value="17:00">
           <mxGeometry x="43" y="78" width="271" height="45" as="geometry" />
         </mxCell>
-        <object id="publish-t0" label="" title="队列放行" detail="默认提前 3 小时" phase="1" tone="#225FD1">
+        <object id="publish-t0" label="" title="进入队列" detail="Matrix 负责排期，默认提前 180 分钟入队。取得矩阵和频道两级并发位置后才开始上传。" phase="1" tone="#225FD1">
           <mxCell parent="publish-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="43" y="146" width="271" height="82" as="geometry" />
           </mxCell>
@@ -11861,10 +11861,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="publish-t0" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU1IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NSI+PHBhdGggZD0iTTE3Mi44ODIgODIuNDg3QzE2Ni44MjggMzcuNTUzIDE1MS41NiAwIDEyOCAwYy0yMy40OTQgMC0zOC44MjggMzcuNTUzLTQ0Ljg4MiA4Mi40ODdDMzcuODQgODguNDk1IDAgMTAzLjY0NyAwIDEyNy4wMjdjMCAyMy4zMTcgMzcuODQgMzguNTMzIDgzLjExOCA0NC41NDJjNi4wNTQgNDQuOTM0IDIxLjMyMiA4Mi40ODcgNDQuODgyIDgyLjQ4N2MyMy40OTQgMCAzOC44MjgtMzcuNTUzIDQ0Ljg4Mi04Mi40ODdDMjE4LjE1OSAxNjUuNTYgMjU2IDE1MC40MSAyNTYgMTI3LjAyOHMtMzcuODQtMzguNTk4LTgzLjExOC00NC41NDFtLTkxLjIxMiA3NS44OWMtNDMuMzY5LTYuMjA1LTY4LjcwNi0yMC40NDMtNjguNzA2LTMxLjQxNXMyNS4yNzEtMjUuMjEgNjguNzA2LTMxLjQxM2MtLjk4NyAxMC4zODQtMS40NDggMjAuOTY0LTEuNDQ4IDMxLjQxM3MuNDYgMjEuMDk2IDEuNDQ4IDMxLjQxNE0xMjggMTIuOGMxMS4wNTYgMCAyNS40MDIgMjUuMDc5IDMxLjY1NCA2OC4xODNjLTEwLjQ2NC0uOTgtMjEuMTI1LTEuNDM2LTMxLjY1NC0xLjQzNnMtMjEuMTkuNTIyLTMxLjY1NCAxLjQzNkMxMDIuNTk3IDM3Ljk0NCAxMTYuOTQ0IDEyLjggMTI4IDEyLjhtNDYuMzMgMTQ1LjU3NWMtMi4xMDYuMzI3LTEwLjkyNCAxLjMwNy0xMy4wOTYgMS41NjhjLS4xOTggMi4yMi0xLjI1IDEwLjkwNy0xLjU4IDEyLjk5N2MtNi4yNTIgNDMuMDM5LTIwLjU5OCA2OC4xODMtMzEuNjU0IDY4LjE4M3MtMjUuNDAzLTI1LjA3OS0zMS42NTQtNjguMTgzYy0uMzMtMi4wOS0xLjMxNy0xMC44NDItMS41OC0xMi45OTdjLS45ODctMTAuMTg4LTEuNjQ1LTIxLjE2LTEuNjQ1LTMyLjk4MmMwLTExLjgyLjU5Mi0yMi43MjcgMS42NDUtMzIuOThjMTAuMjY2LS45OCAyMS4zMjItMS42MzQgMzMuMjM0LTEuNjM0YzExLjkxMSAwIDIyLjkwMi41ODggMzMuMjM0IDEuNjMzYzIuMjM3LjE5NiAxMC45OSAxLjI0IDEzLjA5NiAxLjU2OGM0My4zNjggNi4yMDQgNjguNzA1IDIwLjQ0MiA2OC43MDUgMzEuNDEzcy0yNS4zMzcgMjUuMjEtNjguNzA1IDMxLjQxNCIvPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="publish-8" value="">
           <mxGeometry x="14" y="20.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="publish-t0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-9" value="队列放行">
+        <mxCell parent="publish-t0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-9" value="进入队列">
           <mxGeometry x="70" y="12.0" width="194" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="publish-t0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-10" value="默认提前 3 小时">
+        <mxCell parent="publish-t0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-10" value="默认提前 180 分钟">
           <mxGeometry x="70" y="45.0" width="194" height="25" as="geometry" />
         </mxCell>
         <mxCell parent="publish-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=29;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-11" value="公开前">
@@ -11895,7 +11895,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="publish-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=29;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-17" value="20:00">
           <mxGeometry x="765" y="78" width="271" height="45" as="geometry" />
         </mxCell>
-        <object id="publish-t2" label="" title="计划时刻" detail="查平台 · 禁止重传" phase="2" tone="#225FD1">
+        <object id="publish-t2" label="" title="YouTube 执行" detail="到点由 YouTube 执行，Matrix 只核对实际结果。按原频道和视频 ID 查询，禁止重传。" phase="2" tone="#225FD1">
           <mxCell parent="publish-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="765" y="146" width="271" height="82" as="geometry" />
           </mxCell>
@@ -11906,10 +11906,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="publish-t2" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMTgwIiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjE4MCI+PHBhdGggZmlsbD0icmVkIiBkPSJNMjUwLjM0NiAyOC4wNzVBMzIuMTggMzIuMTggMCAwIDAgMjI3LjY5IDUuNDE4QzIwNy44MjQgMCAxMjcuODcgMCAxMjcuODcgMFM0Ny45MTIuMTY0IDI4LjA0NiA1LjU4MkEzMi4xOCAzMi4xOCAwIDAgMCA1LjM5IDI4LjI0Yy02LjAwOSAzNS4yOTgtOC4zNCA4OS4wODQuMTY1IDEyMi45N2EzMi4xOCAzMi4xOCAwIDAgMCAyMi42NTYgMjIuNjU3YzE5Ljg2NiA1LjQxOCA5OS44MjIgNS40MTggOTkuODIyIDUuNDE4czc5Ljk1NSAwIDk5LjgyLTUuNDE4YTMyLjE4IDMyLjE4IDAgMCAwIDIyLjY1Ny0yMi42NTdjNi4zMzgtMzUuMzQ4IDguMjkxLTg5LjEtLjE2NC0xMjMuMTM0Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0ibTEwMi40MjEgMTI4LjA2bDY2LjMyOC0zOC40MThsLTY2LjMyOC0zOC40MTh6Ii8+PC9zdmc+;html=0;strokeColor=none;fillColor=none;" id="publish-19" value="">
           <mxGeometry x="14" y="20.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="publish-t2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-20" value="计划时刻">
+        <mxCell parent="publish-t2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-20" value="YouTube 执行">
           <mxGeometry x="70" y="12.0" width="194" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="publish-t2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-21" value="查平台 · 禁止重传">
+        <mxCell parent="publish-t2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-21" value="Matrix 核验 · 禁止重传">
           <mxGeometry x="70" y="45.0" width="194" height="25" as="geometry" />
         </mxCell>
         <object id="publish-22" label="" phase="2">
@@ -11977,7 +11977,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="1400.5" y="173.0" width="83" height="28" as="geometry" />
           </mxCell>
         </object>
-        <object id="publish-upload" label="" title="设置定时前" detail="视频为私密状态。核实处理结果与封面。设置 publishAt 后回读" phase="2" tone="#7144B4">
+        <object id="publish-upload" label="" title="设置定时前" detail="仅限从未公开的私密视频。核实处理成功、封面就绪且许可覆盖计划公开时刻，设置未来的 publishAt 并回读。" phase="2" tone="#7144B4">
           <mxCell parent="publish-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="43" y="423" width="289" height="192" as="geometry" />
           </mxCell>
@@ -12132,7 +12132,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             </mxGeometry>
           </mxCell>
         </object>
-        <object id="publish-sweep" label="" title="仅本次成片" detail="确认无其他引用。删除对象并回查。确认后标记已清理" phase="4" tone="#AA4B08">
+        <object id="publish-sweep" label="" title="仅本次成片" detail="确认无其他引用。删除对象并回查。确认后标记已清理。内部业务依据与平台 API 数据分开。不得为留史或防重永久保存平台数据或视频 ID。清理数据不修改或删除平台视频。禁止设置全桶统一过期。" phase="4" tone="#AA4B08">
           <mxCell parent="publish-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1487" y="423" width="271" height="192" as="geometry" />
           </mxCell>
@@ -12206,10 +12206,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#007963;strokeColor=none;strokeWidth=1.4;dashed=0;dashPattern=5 4;html=0;" id="publish-87" value="">
           <mxGeometry x="1038" y="723" width="5" height="111" as="geometry" />
         </mxCell>
-        <mxCell parent="publish-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-88" value="长期保留">
+        <mxCell parent="publish-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-88" value="自有定稿与内部业务依据长期保留">
           <mxGeometry x="1058" y="724" width="688" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="publish-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-89" value="最终 AI 封面、标题、简介、发布记录与防重记录。禁止设置全桶统一过期。">
+        <mxCell parent="publish-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="publish-89" value="自有封面、文案和最少防重记录保留。API 数据及视频 ID 按期清理。">
           <mxGeometry x="1058" y="758" width="688" height="30" as="geometry" />
         </mxCell>
       </root>
@@ -12232,7 +12232,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="slip-notes" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1MEUwQ0QiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiB4PSIzIiB5PSIzIiByeD0iMiIvPjxwYXRoIGQ9Ik03IDExdjRhMiAyIDAgMCAwIDIgMmg0Ii8+PHJlY3Qgd2lkdGg9IjgiIGhlaWdodD0iOCIgeD0iMTMiIHk9IjEzIiByeD0iMiIvPjwvZz48L3N2Zz4=;html=0;strokeColor=none;fillColor=none;" id="slip-3" value="">
           <mxGeometry x="33" y="43" width="38" height="38" as="geometry" />
         </mxCell>
-        <mxCell parent="slip-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#50E0CD;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="slip-4" value="排期样例    /    本地日历">
+        <mxCell parent="slip-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#50E0CD;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="slip-4" value="本例按频道当地时间">
           <mxGeometry x="89" y="38" width="257" height="48" as="geometry" />
         </mxCell>
         <mxCell parent="slip-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#FFFFFF;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="slip-5" value="09:00、12:00、15:00 三条错过。18:00 和 21:00 均已有正常排期，恢复后先保护这两个位置。">
@@ -12379,7 +12379,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="slip-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="slip-36" value="18:00">
           <mxGeometry x="1156" y="163" width="274" height="47" as="geometry" />
         </mxCell>
-        <object id="slip-a3" label="" title="R4   正常排期" detail="时间和剧目保持不变" phase="2" tone="#225FD1">
+        <object id="slip-a3" label="" title="R4   正常排期" detail="时间和剧目保持不变。计划时刻以 UTC 存储，另保留频道地区时区。日历按浏览器显示，时区有差异时并列标注频道当地时间。既有排期不因夏令时或规则变更重算 UTC。" phase="2" tone="#225FD1">
           <mxCell parent="slip-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1156" y="256" width="274" height="113" as="geometry" />
           </mxCell>
@@ -12393,7 +12393,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="slip-a3" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="slip-39" value="时间和剧目保持不变">
           <mxGeometry x="17" y="48" width="240" height="61" as="geometry" />
         </mxCell>
-        <object id="slip-b3" label="" title="新剧可用" detail="重新核许可和余量" phase="4" tone="#7144B4">
+        <object id="slip-b3" label="" title="新剧可用" detail="按频道当地的计划公开日重查许可和名额，提前上传不占上传日名额。自动时段不存在就找下一合法空位。重复时段默认取第一次，只发布一次。图示为已确认、待实施的目标。" phase="4" tone="#7144B4">
           <mxCell parent="slip-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1156" y="539" width="274" height="113" as="geometry" />
           </mxCell>
@@ -12424,7 +12424,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="slip-a4" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="slip-46" value="时间和剧目保持不变">
           <mxGeometry x="17" y="48" width="240" height="61" as="geometry" />
         </mxCell>
-        <object id="slip-b4" label="" title="新剧可用" detail="重新核许可和余量" phase="4" tone="#7144B4">
+        <object id="slip-b4" label="" title="新剧可用" detail="按频道当地的计划公开日重查许可和名额，提前上传不占上传日名额。自动时段不存在就找下一合法空位。重复时段默认取第一次，只发布一次。图示为已确认、待实施的目标。" phase="4" tone="#7144B4">
           <mxCell parent="slip-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1467" y="539" width="274" height="113" as="geometry" />
           </mxCell>
@@ -12456,7 +12456,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#225FD1;strokeColor=none;strokeWidth=1.4;dashed=0;dashPattern=5 4;html=0;" id="slip-55" value="">
           <mxGeometry x="19" y="741" width="5" height="93" as="geometry" />
         </mxCell>
-        <mxCell parent="slip-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="slip-56" value="一天只有五个名额">
+        <mxCell parent="slip-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="slip-56" value="频道当地日 · 每日五个名额">
           <mxGeometry x="39" y="742" width="1729" height="32" as="geometry" />
         </mxCell>
         <mxCell parent="slip-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="slip-57" value="次日 3 个原单优先，最多接收 2 部新剧。若 R1 仍有有效平台定时，先将它移出顺延候选，继续沿用原安排。">
@@ -12485,7 +12485,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="failed-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#50E0CD;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-4" value="异常 04    /    补选">
           <mxGeometry x="89" y="38" width="257" height="48" as="geometry" />
         </mxCell>
-        <mxCell parent="failed-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#FFFFFF;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-5" value="R1 收到上游 ready。只有平台明确返回 failed 且原视频不会占名额时，才能考虑另选一部剧。">
+        <mxCell parent="failed-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#FFFFFF;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-5" value="R1 收到上游 ready。只有平台明确返回 failed，并确认原视频未公开、无有效定时且无未决结果，才允许补选。">
           <mxGeometry x="354" y="38" width="1394" height="48" as="geometry" />
         </mxCell>
         <object id="failed-start" label="" title="核原视频" detail="频道 A · 视频 Y1" phase="1" tone="#225FD1">
@@ -12505,7 +12505,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="failed-start" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-9" value="频道 A · 视频 Y1">
           <mxGeometry x="70" y="54.0" width="173" height="25" as="geometry" />
         </mxCell>
-        <object id="failed-finish" label="" title="新单 R9" detail="独立预留并关联 R1" phase="4" tone="#007963">
+        <object id="failed-finish" label="" title="新单 R9" detail="新单预留许可并关联 R1 和原始空位，建单成功才计次。重复通知、服务重启和并发调度均不增加替补机会。R9 明确失败就保留占用并告警，普通轮排不再填此位。" phase="4" tone="#007963">
           <mxCell parent="failed-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1510" y="230" width="272" height="100" as="geometry" />
           </mxCell>
@@ -12582,7 +12582,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="failed-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-27" value="02    时段是否可释放">
           <mxGeometry x="729" y="142" width="320" height="33" as="geometry" />
         </mxCell>
-        <object id="failed-d1" label="" title="未公开且无定时？" detail="失败时保留 R1、原频道归属、许可预留和 R2 成片。明确未公开且无有效定时后仅释放时段。" phase="2" tone="#7144B4">
+        <object id="failed-d1" label="" title="已确认不占原时段？" detail="保留 R1、原视频 ID、原频道归属、许可预留和 R2 成片，不重传、不顺延、不结算。核实未公开、无有效定时且无未决结果后才允许补选。证据不足继续保留名额。" phase="2" tone="#7144B4">
           <mxCell parent="failed-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="736.5" y="202.5" width="305" height="155" as="geometry" />
           </mxCell>
@@ -12590,7 +12590,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="failed-d1" vertex="1" style="rhombus;fillColor=#F5F1FD;strokeColor=#7144B4;strokeWidth=1.6;" id="failed-28" value="">
           <mxGeometry x="0" y="0" width="305" height="155" as="geometry" />
         </mxCell>
-        <mxCell parent="failed-d1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-29" value="未公开且无定时？">
+        <mxCell parent="failed-d1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-29" value="已确认不占原时段？">
           <mxGeometry x="0" y="61.5" width="305" height="32" as="geometry" />
         </mxCell>
         <object id="failed-30" label="" phase="1">
@@ -12608,7 +12608,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="669.0" y="266.0" width="34" height="28" as="geometry" />
           </mxCell>
         </object>
-        <object id="failed-b1" label="" title="保留时段待核对" detail="失败时保留 R1、原频道归属、许可预留和 R2 成片。明确未公开且无有效定时后仅释放时段。" phase="2" tone="#AA4B08">
+        <object id="failed-b1" label="" title="保留时段待核对" detail="保留 R1、原视频 ID、原频道归属、许可预留和 R2 成片，不重传、不顺延、不结算。核实未公开、无有效定时且无未决结果后才允许补选。证据不足继续保留名额。" phase="2" tone="#AA4B08">
           <mxCell parent="failed-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="711" y="464" width="356" height="153" as="geometry" />
           </mxCell>
@@ -12649,7 +12649,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="failed-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-42" value="03    同频道当日补选">
           <mxGeometry x="1135" y="142" width="320" height="33" as="geometry" />
         </mxCell>
-        <object id="failed-d2" label="" title="仍有合格空位？" detail="按频道当地日期找未来空位，授权、暂停、许可、题材和字形都须符合。无合格剧或剩余名额时不结转。" phase="3" tone="#007963">
+        <object id="failed-d2" label="" title="有空位和合格剧？" detail="先处理可顺延原单，只用原频道当地当日的未来空位。临时从共享片库严格匹配，选首次核验入库最早的合格剧，同刻按稳定剧 ID 升序，不建候补库。复核授权、暂停、题材和字形。自动替补须核实内容许可与上传同意覆盖新作品，不能直接沿用原剧的同意。无合格剧或可用时段就留空，不跨日。" phase="3" tone="#007963">
           <mxCell parent="failed-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1142.5" y="202.5" width="305" height="155" as="geometry" />
           </mxCell>
@@ -12657,7 +12657,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="failed-d2" vertex="1" style="rhombus;fillColor=#EAF9F5;strokeColor=#007963;strokeWidth=1.6;" id="failed-43" value="">
           <mxGeometry x="0" y="0" width="305" height="155" as="geometry" />
         </mxCell>
-        <mxCell parent="failed-d2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-44" value="仍有合格空位？">
+        <mxCell parent="failed-d2" vertex="1" style="text;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-44" value="有空位和合格剧？">
           <mxGeometry x="0" y="61.5" width="305" height="32" as="geometry" />
         </mxCell>
         <object id="failed-45" label="" phase="2">
@@ -12675,7 +12675,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry x="1075.0" y="266.0" width="34" height="28" as="geometry" />
           </mxCell>
         </object>
-        <object id="failed-b2" label="" title="当天留空" detail="按频道当地日期找未来空位，授权、暂停、许可、题材和字形都须符合。无合格剧或剩余名额时不结转。" phase="3" tone="#AA4B08">
+        <object id="failed-b2" label="" title="当天留空" detail="先处理可顺延原单，只用原频道当地当日的未来空位。临时从共享片库严格匹配，选首次核验入库最早的合格剧，同刻按稳定剧 ID 升序，不建候补库。复核授权、暂停、题材和字形。自动替补须核实内容许可与上传同意覆盖新作品，不能直接沿用原剧的同意。无合格剧或可用时段就留空，不跨日。" phase="3" tone="#AA4B08">
           <mxCell parent="failed-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1117" y="464" width="356" height="153" as="geometry" />
           </mxCell>
@@ -12766,7 +12766,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="failed-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#225FD1;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-68" value="执行边界">
           <mxGeometry x="34" y="738" width="1740" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="failed-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-69" value="同一失败单最多关联一张有效替补单。重复通知、服务重启和并发调度都不能多占名额，原剧归属继续保留。">
+        <mxCell parent="failed-notes" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="failed-69" value="每个原始空位最多自动替补一次。替补明确失败则保留两剧占用并站内告警，普通轮排也不再填此位。其他空位照常，缺额不跨日。">
           <mxGeometry x="34" y="772" width="1740" height="30" as="geometry" />
         </mxCell>
       </root>
@@ -12830,7 +12830,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="pause-row0" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#476582;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="pause-15" value="结果未知">
           <mxGeometry x="1302" y="1" width="458" height="75.66666666666667" as="geometry" />
         </mxCell>
-        <object id="pause-row1" label="" title="19:30  紧急暂停" detail="仅针对本系统尚未执行的定时。其他来源视频保持原样。" phase="1" tone="#225FD1">
+        <object id="pause-row1" label="" title="19:30  紧急暂停" detail="撤权只停受影响的操作。紧急暂停或撤权时，权限允许才尝试撤销受影响且尚未执行的本系统定时。其他来源视频保持原样。" phase="1" tone="#225FD1">
           <mxCell parent="pause-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="16" y="285.6666666666667" width="1768" height="77.66666666666667" as="geometry" />
           </mxCell>
@@ -12899,7 +12899,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="pause-row3" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#007963;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="pause-33" value="已撤销">
           <mxGeometry x="1302" y="1" width="458" height="75.66666666666667" as="geometry" />
         </mxCell>
-        <object id="pause-row4" label="" title="分支 B  查询超时" detail="提醒通过 Web 站内发送，失败只补通知，不重执发布。" phase="3" tone="#BD3549">
+        <object id="pause-row4" label="" title="分支 B  查询超时" detail="回读核实才算撤销，失联仍可能公开。提醒通过 Web 站内发送，失败只补通知，不重执发布。" phase="3" tone="#BD3549">
           <mxCell parent="pause-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="16" y="542.6666666666667" width="1768" height="77.66666666666667" as="geometry" />
           </mxCell>
@@ -12922,7 +12922,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="pause-row4" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#BD3549;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="pause-39" value="仍可能公开，请到 Studio 核查">
           <mxGeometry x="1302" y="1" width="458" height="75.66666666666667" as="geometry" />
         </mxCell>
-        <object id="pause-row5" label="" title="分支 C  实际已公开" detail="已公开的按原单核验。恢复操作必须使用现有视频 ID。" phase="4" tone="#7144B4">
+        <object id="pause-row5" label="" title="分支 C  实际已公开" detail="已公开不自动转私密或删除。按原单核验，恢复操作必须使用现有视频 ID。" phase="4" tone="#7144B4">
           <mxCell parent="pause-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="16" y="628.3333333333334" width="1768" height="77.66666666666667" as="geometry" />
           </mxCell>
@@ -13173,7 +13173,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </object>
-        <object id="exceptions-r20" label="" title="封面上传失败" detail="确认失败才重试" phase="2" tone="#476582">
+        <object id="exceptions-r20" label="" title="封面设置结果" detail="thumbnails.set 成功就记录原频道、视频 ID 和封面版本并继续。回执不明先查原视频，查询异常或状态不明则稍后自动核对，不盲目重试或覆盖。" phase="2" tone="#476582">
           <mxCell parent="exceptions-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="32" y="401" width="287" height="110" as="geometry" />
           </mxCell>
@@ -13184,13 +13184,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="exceptions-r20" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiM0NzY1ODIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJtMTIuMjk2IDMuNDY0bDMuMDIgMy45NTZNMjAuMiA2TDMgMTFsLS45LTIuNGMtLjMtMS4xLjMtMi4yIDEuMy0yLjVsMTMuNS00YzEuMS0uMyAyLjIuMyAyLjUgMS4zek0zIDExaDE4djhhMiAyIDAgMCAxLTIgMkg1YTIgMiAwIDAgMS0yLTJ6bTMuMTgtNS43MjRsMy4xIDMuODk5Ii8+PC9zdmc+;html=0;strokeColor=none;fillColor=none;" id="exceptions-53" value="">
           <mxGeometry x="14" y="34.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="exceptions-r20" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-54" value="封面上传失败">
+        <mxCell parent="exceptions-r20" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-54" value="封面设置结果">
           <mxGeometry x="70" y="26.0" width="210" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="exceptions-r20" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-55" value="确认失败才重试">
+        <mxCell parent="exceptions-r20" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-55" value="成功留证，未知先查">
           <mxGeometry x="70" y="59.0" width="210" height="25" as="geometry" />
         </mxCell>
-        <object id="exceptions-r21" label="" title="同一原图计数" detail="首次外最多 3 次" phase="2" tone="#225FD1">
+        <object id="exceptions-r21" label="" title="明确临时失败" detail="用同一张已审核的原图，首次外最多重试 3 次。成功即停，不重新生图，不重传视频，服务重启不重置次数。" phase="2" tone="#225FD1">
           <mxCell parent="exceptions-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="432" y="401" width="353" height="110" as="geometry" />
           </mxCell>
@@ -13201,10 +13201,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="exceptions-r21" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVGRDEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJtMjEgMjFsLTQuMzQtNC4zNCIvPjxjaXJjbGUgY3g9IjExIiBjeT0iMTEiIHI9IjgiLz48L2c+PC9zdmc+;html=0;strokeColor=none;fillColor=none;" id="exceptions-57" value="">
           <mxGeometry x="14" y="34.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="exceptions-r21" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-58" value="同一原图计数">
+        <mxCell parent="exceptions-r21" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-58" value="明确临时失败">
           <mxGeometry x="70" y="26.0" width="276" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="exceptions-r21" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-59" value="首次外最多 3 次">
+        <mxCell parent="exceptions-r21" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-59" value="同图首次外最多重试 3 次">
           <mxGeometry x="70" y="59.0" width="276" height="25" as="geometry" />
         </mxCell>
         <object id="exceptions-60" label="" phase="2">
@@ -13212,7 +13212,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </object>
-        <object id="exceptions-r22" label="" title="耗尽或仅封面被拒" detail="核准自动封面才可降级" phase="2" tone="#007963">
+        <object id="exceptions-r22" label="" title="重试耗尽或只拒自定义" detail="确认无自定义图且自动图可用才沿用。核实 hasCustomThumbnail 为 false、thumbnailsAvailability 为 available。记录 YouTube 自动封面，保留原 AI 图。其他条件通过照常发布。" phase="2" tone="#007963">
           <mxCell parent="exceptions-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="900" y="401" width="357" height="110" as="geometry" />
           </mxCell>
@@ -13223,10 +13223,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="exceptions-r22" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDc5NjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJNMTMgNWg4bS04IDdoOG0tOCA3aDhNMyAxN2wyIDJsNC00TTMgN2wyIDJsNC00Ii8+PC9zdmc+;html=0;strokeColor=none;fillColor=none;" id="exceptions-62" value="">
           <mxGeometry x="14" y="34.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="exceptions-r22" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-63" value="耗尽或仅封面被拒">
+        <mxCell parent="exceptions-r22" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-63" value="重试耗尽或只拒自定义">
           <mxGeometry x="70" y="26.0" width="280" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="exceptions-r22" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-64" value="核准自动封面才可降级">
+        <mxCell parent="exceptions-r22" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-64" value="无自定义且自动图可用才沿用">
           <mxGeometry x="70" y="59.0" width="280" height="25" as="geometry" />
         </mxCell>
         <object id="exceptions-65" label="" phase="2">
@@ -13234,7 +13234,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </object>
-        <object id="exceptions-r23" label="" title="缺字段仍待核实" detail="不能仅凭响应缺失降级" phase="2" tone="#BD3549">
+        <object id="exceptions-r23" label="" title="已有合规自定义图" detail="回执不明先查，已有合规自定义图则保留，标记版本未核实，不归因于指定 AI 图，无需比图或人工复审。其他条件通过照常发布。不能仅凭 hasCustomThumbnail 为 true 清理成片，仍按原公开核验、等待和引用复查规则处理。" phase="2" tone="#BD3549">
           <mxCell parent="exceptions-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="1372" y="401" width="394" height="110" as="geometry" />
           </mxCell>
@@ -13245,10 +13245,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="exceptions-r23" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNCRDM1NDkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNMjAgMTNjMCA1LTMuNSA3LjUtNy42NiA4Ljk1YTEgMSAwIDAgMS0uNjctLjAxQzcuNSAyMC41IDQgMTggNCAxM1Y2YTEgMSAwIDAgMSAxLTFjMiAwIDQuNS0xLjIgNi4yNC0yLjcyYTEuMTcgMS4xNyAwIDAgMSAxLjUyIDBDMTQuNTEgMy44MSAxNyA1IDE5IDVhMSAxIDAgMCAxIDEgMXoiLz48cGF0aCBkPSJtOSAxMmwyIDJsNC00Ii8+PC9nPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" id="exceptions-67" value="">
           <mxGeometry x="14" y="34.0" width="42" height="42" as="geometry" />
         </mxCell>
-        <mxCell parent="exceptions-r23" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-68" value="缺字段仍待核实">
+        <mxCell parent="exceptions-r23" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-68" value="已有合规自定义图">
           <mxGeometry x="70" y="26.0" width="317" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="exceptions-r23" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-69" value="不能仅凭响应缺失降级">
+        <mxCell parent="exceptions-r23" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-69" value="回执不明则保留，标版本未核实">
           <mxGeometry x="70" y="59.0" width="317" height="25" as="geometry" />
         </mxCell>
         <object id="exceptions-70" label="" phase="2">
@@ -13273,7 +13273,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="exceptions-r30" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-74" value="明确 failed">
           <mxGeometry x="70" y="59.0" width="210" height="25" as="geometry" />
         </mxCell>
-        <object id="exceptions-r31" label="" title="未公开且无有效定时" detail="满足两项才释放时段" phase="3" tone="#225FD1">
+        <object id="exceptions-r31" label="" title="未公开且无有效定时" detail="还须排除未决结果" phase="3" tone="#225FD1">
           <mxCell parent="exceptions-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="432" y="550" width="353" height="110" as="geometry" />
           </mxCell>
@@ -13287,7 +13287,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="exceptions-r31" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-77" value="未公开且无有效定时">
           <mxGeometry x="70" y="26.0" width="276" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="exceptions-r31" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-78" value="满足两项才释放时段">
+        <mxCell parent="exceptions-r31" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-78" value="还须排除未决结果">
           <mxGeometry x="70" y="59.0" width="276" height="25" as="geometry" />
         </mxCell>
         <object id="exceptions-79" label="" phase="3">
@@ -13295,7 +13295,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </object>
-        <object id="exceptions-r32" label="" title="当日同频道未来空位" detail="另单关联 · 最多补 1 部" phase="3" tone="#007963">
+        <object id="exceptions-r32" label="" title="当日同频道未来空位" detail="另单关联，每个原始空位最多自动替补一次。替补明确失败只停该空位并告警，普通轮排不再填，其他照常。" phase="3" tone="#007963">
           <mxCell parent="exceptions-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="900" y="550" width="357" height="110" as="geometry" />
           </mxCell>
@@ -13309,7 +13309,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="exceptions-r32" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-82" value="当日同频道未来空位">
           <mxGeometry x="70" y="26.0" width="280" height="33" as="geometry" />
         </mxCell>
-        <mxCell parent="exceptions-r32" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-83" value="另单关联 · 最多补 1 部">
+        <mxCell parent="exceptions-r32" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="exceptions-83" value="每个原始空位最多补一次">
           <mxGeometry x="70" y="59.0" width="280" height="25" as="geometry" />
         </mxCell>
         <object id="exceptions-84" label="" phase="3">
@@ -14007,7 +14007,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="restore-stop" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=16;fontStyle=0;fontColor=#4B627B;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="restore-39" value="登记 / 出站写 / 删除">
           <mxGeometry x="70" y="45.0" width="208" height="25" as="geometry" />
         </mxCell>
-        <object id="restore-pitr" label="" title="时间点恢复" detail="隔离业务库与流程库" phase="2" tone="#225FD1">
+        <object id="restore-pitr" label="" title="时间点恢复" detail="隔离业务库与流程库。恢复前核对撤权和删除记录，禁止已删除的数据重新出现。" phase="2" tone="#225FD1">
           <mxCell parent="restore-parts" vertex="1" style="group;html=0;connectable=1;recursiveResize=0;container=1;">
             <mxGeometry x="398" y="416" width="292" height="82" as="geometry" />
           </mxCell>
@@ -14948,7 +14948,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <mxCell parent="1" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM3MTQ0QjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNMTIgOFY0SDgiLz48cmVjdCB3aWR0aD0iMTYiIGhlaWdodD0iMTIiIHg9IjQiIHk9IjgiIHJ4PSIyIi8+PHBhdGggZD0iTTIgMTRoMm0xNiAwaDJtLTctMXYybS02LTJ2MiIvPjwvZz48L3N2Zz4=;html=0;strokeColor=none;fillColor=none;" id="tokens-3" value="">
           <mxGeometry x="33" y="27" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="tokens-4" value="01  工作站会话 · 到期前自动续期">
+        <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#122A43;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="tokens-4" value="01  PowerTokens 访问令牌 · 到期前自动续期">
           <mxGeometry x="78" y="23" width="1692" height="39" as="geometry" />
         </mxCell>
         <mxCell parent="1" vertex="1" style="text;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=1;fontColor=#7144B4;fillColor=none;strokeColor=none;spacing=0;spacingTop=0;spacingBottom=0;spacingLeft=0;spacingRight=0;" id="tokens-5" value="仅用于模型访问">

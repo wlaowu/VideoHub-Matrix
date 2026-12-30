@@ -1,0 +1,116 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" role="img" aria-labelledby="d04-title d04-desc" font-family="Microsoft YaHei, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, Source Han Sans SC, sans-serif" lang="zh-CN">
+  <title id="d04-title">从主页预览到目录确认</title>
+  <desc id="d04-desc">第一阶段的指定博主导入。主页身份与作品目录分别申请原单，预览后由用户确认添加。 主线限定调试程序、模拟身份和回环收包。标为红色的支路已复现。已知归属或已确认的前页可以复用，转派后必须以新分配重新核对。</desc>
+  <rect x="0" y="0" width="1440" height="820" rx="0" fill="#FFFFFF" />
+  <rect x="40" y="27" width="64" height="64" rx="13" fill="#162F42" />
+  <text x="72" y="68.85" fill="#FFFFFF" font-size="31" font-weight="700" text-anchor="middle">04</text>
+  <text x="127" y="55.6" fill="#162F42" font-size="36" font-weight="700" text-anchor="start">从主页预览到目录确认</text>
+  <text x="128" y="93.0" fill="#425F70" font-size="20" font-weight="400" text-anchor="start">第一阶段的指定博主导入。主页身份与作品目录分别申请原单，预览后由用户确认添加。</text>
+  <text x="1400" y="50.35" fill="#0C6B62" font-size="21" font-weight="700" text-anchor="end">VideoHub Matrix 3.0</text>
+  <text x="1400" y="89.3" fill="#425F70" font-size="18" font-weight="400" text-anchor="end">PM-20261228-006   /   635acac</text>
+  <polyline points="40,114 1400,114" stroke="#CADAE0" fill="none" stroke-width="1.4" stroke-linejoin="round" data-route="rule" />
+  <polyline points="40,114 155,114" stroke="#0C6B62" fill="none" stroke-width="3.6" stroke-linejoin="round" data-route="rule" />
+  <polyline points="40,764 1400,764" stroke="#CADAE0" fill="none" stroke-width="1.4" stroke-linejoin="round" data-route="rule" />
+  <text x="40" y="797.65" fill="#425F70" font-size="19" font-weight="400" text-anchor="start">隔离样例完成一次身份查询和两次目录请求，得到两页、三部去重作品。真实后页、正式初筛和下载待验。</text>
+  <text x="1400" y="797.3" fill="#0C6B62" font-size="18" font-weight="700" text-anchor="end">E08  ·  E09  ·  E10  ·  E11</text>
+  <rect x="40" y="144" width="274" height="106" rx="11" fill="#EBF4FA" stroke="#A8CADF" stroke-width="1.6" />
+  <circle cx="71" cy="169.0" r="16" fill="#185A83" stroke-width="1.6" />
+  <text x="71" y="175.3" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle" data-owner="40 144 274 106">1</text>
+  <text x="97" y="176.7" fill="#185A83" font-size="22" font-weight="700" text-anchor="start" data-owner="40 144 274 106">粘贴主页链接</text>
+  <text x="58" y="203.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="40 144 274 106">校验抖音主页路径</text>
+  <text x="58" y="231.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="40 144 274 106">提取 secUserId</text>
+  <rect x="365" y="144" width="312" height="106" rx="11" fill="#EBF4FA" stroke="#A8CADF" stroke-width="1.6" />
+  <circle cx="396" cy="169.0" r="16" fill="#185A83" stroke-width="1.6" />
+  <text x="396" y="175.3" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle" data-owner="365 144 312 106">2</text>
+  <text x="422" y="176.7" fill="#185A83" font-size="22" font-weight="700" text-anchor="start" data-owner="365 144 312 106">核实博主身份</text>
+  <text x="383" y="203.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="365 144 312 106">优先复用已有映射</text>
+  <text x="383" y="231.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="365 144 312 106">缺少时申请原单查主页</text>
+  <rect x="728" y="144" width="282" height="106" rx="11" fill="#EBF4FA" stroke="#A8CADF" stroke-width="1.6" />
+  <circle cx="759" cy="169.0" r="16" fill="#185A83" stroke-width="1.6" />
+  <text x="759" y="175.3" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle" data-owner="728 144 282 106">3</text>
+  <text x="785" y="176.7" fill="#185A83" font-size="22" font-weight="700" text-anchor="start" data-owner="728 144 282 106">预览后确认添加</text>
+  <text x="746" y="203.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="728 144 282 106">展示 UID 与已有归属</text>
+  <text x="746" y="231.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="728 144 282 106">确认后申请认领</text>
+  <rect x="1061" y="144" width="339" height="106" rx="11" fill="#EBF4FA" stroke="#A8CADF" stroke-width="1.6" />
+  <circle cx="1092" cy="169.0" r="16" fill="#185A83" stroke-width="1.6" />
+  <text x="1092" y="175.3" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle" data-owner="1061 144 339 106">4</text>
+  <text x="1118" y="176.7" fill="#185A83" font-size="22" font-weight="700" text-anchor="start" data-owner="1061 144 339 106">核对当前归属</text>
+  <text x="1079" y="203.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="1061 144 339 106">按矩阵、平台和 UID 去重</text>
+  <text x="1079" y="231.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="1061 144 339 106">可认领时由服务端返回分配号</text>
+  <polyline points="314,197 365,197" stroke="#185A83" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="365,197 354.0,191.0 354.0,203.0" fill="#185A83" />
+  <polyline points="677,197 728,197" stroke="#185A83" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="728,197 717.0,191.0 717.0,203.0" fill="#185A83" />
+  <polyline points="1010,197 1061,197" stroke="#185A83" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="1061,197 1050.0,191.0 1050.0,203.0" fill="#185A83" />
+  <rect x="40" y="302" width="637" height="94" rx="11" fill="#FDF1EF" stroke="#E8B5AD" stroke-width="1.6" />
+  <path d="M12 2.5L22 20.5H2ZM12 9V13M12 16.8V17.1" fill="none" stroke="#A63D30" transform="translate(57.5 320.5) scale(1.125)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="alert" />
+  <text x="94" y="341.35" fill="#A63D30" font-size="21" font-weight="700" text-anchor="start" data-owner="40 302 637 94">BUG-003  ·  收到主页后才发现博主被限制</text>
+  <text x="58" y="370.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="40 302 637 94">403 导致回执回滚、执行仍在途，工作站停止无关采集。</text>
+  <polyline points="521,250 521,302" stroke="#A63D30" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="521,302 527.0,291.0 515.0,291.0" fill="#A63D30" />
+  <rect x="728" y="302" width="443" height="94" rx="11" fill="#F4F8FA" stroke="#CADAE0" stroke-width="1.6" />
+  <path d="M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7M4 21V19Q4 14 12 14Q20 14 20 19V21" fill="none" stroke="#425F70" transform="translate(745.5 320.5) scale(1.125)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="person" />
+  <text x="782" y="341.35" fill="#425F70" font-size="21" font-weight="700" text-anchor="start" data-owner="728 302 443 94">其他工作站已认领</text>
+  <text x="746" y="370.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="728 302 443 94">只展示归属，不重复派单。</text>
+  <polyline points="1114,250 1114,302" stroke="#425F70" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="1114,302 1120.0,291.0 1108.0,291.0" fill="#425F70" />
+  <rect x="1061" y="453" width="339" height="106" rx="11" fill="#E9F6F2" stroke="#9ACDC2" stroke-width="1.6" />
+  <circle cx="1092" cy="478.0" r="16" fill="#0C6B62" stroke-width="1.6" />
+  <text x="1092" y="484.3" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle" data-owner="1061 453 339 106">5</text>
+  <text x="1118" y="485.7" fill="#0C6B62" font-size="22" font-weight="700" text-anchor="start" data-owner="1061 453 339 106">按分配申请目录页</text>
+  <text x="1079" y="512.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="1061 453 339 106">首屏从游标 0 开始</text>
+  <text x="1079" y="540.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="1061 453 339 106">获准后由后台读模拟页</text>
+  <polyline points="1230,250 1230,453" stroke="#0C6B62" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="1230,453 1236.0,442.0 1224.0,442.0" fill="#0C6B62" />
+  <text x="1250" y="355.65" fill="#0C6B62" font-size="19" font-weight="700" text-anchor="start">本机持有</text>
+  <rect x="728" y="453" width="282" height="106" rx="11" fill="#E9F6F2" stroke="#9ACDC2" stroke-width="1.6" />
+  <circle cx="759" cy="478.0" r="16" fill="#0C6B62" stroke-width="1.6" />
+  <text x="759" y="484.3" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle" data-owner="728 453 282 106">6</text>
+  <text x="785" y="485.7" fill="#0C6B62" font-size="22" font-weight="700" text-anchor="start" data-owner="728 453 282 106">先落盘再上报</text>
+  <text x="746" y="512.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="728 453 282 106">保存返回页和回执</text>
+  <text x="746" y="540.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="728 453 282 106">关联原单与执行号</text>
+  <rect x="365" y="453" width="312" height="106" rx="11" fill="#E9F6F2" stroke="#9ACDC2" stroke-width="1.6" />
+  <circle cx="396" cy="478.0" r="16" fill="#0C6B62" stroke-width="1.6" />
+  <text x="396" y="484.3" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle" data-owner="365 453 312 106">7</text>
+  <text x="422" y="485.7" fill="#0C6B62" font-size="22" font-weight="700" text-anchor="start" data-owner="365 453 312 106">核验并确认页面</text>
+  <text x="383" y="512.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="365 453 312 106">核对归属、游标与作品标识</text>
+  <text x="383" y="540.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="365 453 312 106">去重后写入并确认一次</text>
+  <rect x="40" y="453" width="274" height="106" rx="11" fill="#E9F6F2" stroke="#9ACDC2" stroke-width="1.6" />
+  <circle cx="71" cy="478.0" r="16" fill="#0C6B62" stroke-width="1.6" />
+  <text x="71" y="484.3" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle" data-owner="40 453 274 106">8</text>
+  <text x="97" y="485.7" fill="#0C6B62" font-size="22" font-weight="700" text-anchor="start" data-owner="40 453 274 106">本机保存进度</text>
+  <text x="58" y="512.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="40 453 274 106">核对确认回执</text>
+  <text x="58" y="540.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="40 453 274 106">判断是否还有下一页</text>
+  <polyline points="1061,506 1010,506" stroke="#0C6B62" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="1010,506 1021.0,512.0 1021.0,500.0" fill="#0C6B62" />
+  <polyline points="728,506 677,506" stroke="#0C6B62" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="677,506 688.0,512.0 688.0,500.0" fill="#0C6B62" />
+  <polyline points="365,506 314,506" stroke="#0C6B62" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="314,506 325.0,512.0 325.0,500.0" fill="#0C6B62" />
+  <polyline points="177,559 177,627 1230,627 1230,559" stroke="#0C6B62" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="1230,559 1224.0,570.0 1236.0,570.0" fill="#0C6B62" />
+  <text x="349" y="602.65" fill="#0C6B62" font-size="19" font-weight="700" text-anchor="middle">有下一页且模拟初筛通过</text>
+  <text x="695" y="602.65" fill="#0C6B62" font-size="19" font-weight="700" text-anchor="middle">按已确认的游标续采</text>
+  <text x="1049" y="602.65" fill="#0C6B62" font-size="19" font-weight="700" text-anchor="middle">转派后用新分配复用前页</text>
+  <rect x="40" y="669" width="274" height="76" rx="11" fill="#E9F6F2" stroke="#9ACDC2" stroke-width="1.6" />
+  <text x="177.0" y="699.35" fill="#0C6B62" font-size="21" font-weight="700" text-anchor="middle" data-owner="40 669 274 76">目录已读完</text>
+  <text x="177.0" y="728.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="40 669 274 76">无下一页，停止请求</text>
+  <polyline points="80,559 80,669" stroke="#0C6B62" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="80,669 86.0,658.0 74.0,658.0" fill="#0C6B62" />
+  <rect x="365" y="669" width="435" height="76" rx="11" fill="#FFF6E6" stroke="#DFC28A" stroke-width="1.6" />
+  <path d="M8 2H16L22 8V16L16 22H8L2 16V8ZM7.5 12H16.5" fill="none" stroke="#88560F" transform="translate(382.5 678.5) scale(1.125)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="stop" />
+  <text x="419" y="699.35" fill="#88560F" font-size="21" font-weight="700" text-anchor="start" data-owner="365 669 435 76">身份冲突或整页循环</text>
+  <text x="383" y="728.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="365 669 435 76">拒绝并留证，不推进目录游标。</text>
+  <rect x="823" y="669" width="577" height="76" rx="11" fill="#FDF1EF" stroke="#E8B5AD" stroke-width="1.6" />
+  <path d="M12 2.5L22 20.5H2ZM12 9V13M12 16.8V17.1" fill="none" stroke="#A63D30" transform="translate(840.5 678.5) scale(1.125)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="alert" />
+  <text x="877" y="699.35" fill="#A63D30" font-size="21" font-weight="700" text-anchor="start" data-owner="823 669 577 76">BUG-006  ·  HTTP 回执过大</text>
+  <text x="841" y="728.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="823 669 577 76">102,401 字节返回 413，服务端仍记为执行中。</text>
+  <rect x="513" y="621" width="16" height="12" rx="0" fill="#FFFFFF" />
+  <polyline points="521,559 521,669" stroke="#88560F" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="8 6" data-route="edge" />
+  <polygon points="521,669 527.0,658.0 515.0,658.0" fill="#88560F" />
+  <rect x="861" y="621" width="16" height="12" rx="0" fill="#FFFFFF" />
+  <polyline points="869,559 869,669" stroke="#A63D30" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="8 6" data-route="edge" />
+  <polygon points="869,669 875.0,658.0 863.0,658.0" fill="#A63D30" />
+</svg>

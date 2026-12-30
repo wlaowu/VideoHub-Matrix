@@ -1,0 +1,39 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from datetime import datetime
+import json,sys,re,hashlib
+root=Path.cwd()
+here=Path(__file__).parent
+target=here/sys.argv[1]
+target.mkdir(exist_ok=False, parents=True)
+sets=[(1440,900),(1366,768),(1920,1080),(2560,1440)]
+if sys.argv[1]=='before': sets=sets[:1]
+files=sorted(Path("docs").rglob('*.html'))
+if len(sys.argv)>2: files=[p for p in files if any(f in str(p) for f in sys.argv[2:])]
+allsets=[]
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--disable-dev-shm-usage'])
+    for j,name in enumerate(files):
+      for w,h in sets:
+        ctx=browser.new_context(viewport={'width':w,'height':h},offline=True,locale='zh-CN', reduced_motion='reduce')
+        page=ctx.new_page()
+        errs=[]
+        net=[]
+        page.on('pageerror',lambda e:errs.append('err: '+str(e)[:90]))
+        page.on('console',lambda m:errs.append('console: '+m.text[:160]) if m.type=='error' else None)
+        page.on('request',lambda r:net.append(r.url.split('?')[0][:70]) if r.url.startswith('http') else None)
+        page.goto(name.resolve().as_uri(),wait_until='load')
+        page.evaluate('document.fonts.ready')
+        page.wait_for_timeout(160)
+        data=page.evaluate("""() => ({title:document.title,h1:document.querySelector('h1')?.innerText?.slice(0,80),width:document.documentElement.scrollWidth,height:document.body.scrollHeight,images:[...document.images].filter(i=>!i.naturalWidth&&i.loading!=='lazy').length,fonts:[...new Set([...document.querySelectorAll('p,h1,h2,td,nav a')].map(n=>getComputedStyle(n).fontFamily))].slice(0,6),visible:document.body.innerText.length,links:document.links.length})""")
+        outfile=target/(str(name).replace('/','_')+f'-{w}.png')
+        page.screenshot(path=outfile,animations='disabled')
+        ctx.close()
+        row=dict(file=str(name),sha256=hashlib.sha256(name.read_bytes()).hexdigest(),w=w,h=h,errors=errs,net=net,**data)
+        if errs or net or data['width']>w or data['images']:print(name,w,errs[:3],net[:3],data['width'],data['images'],flush=True)
+        allsets.append(row)
+        (target/'report.json').write_text(json.dumps(allsets,ensure_ascii=False,indent=2))
+    print(len(allsets),browser.version,datetime.now().isoformat(timespec='seconds'))
+    browser.close()
+if any(r['errors'] or r['net'] or r['width']>r['w'] or r['images'] for r in allsets):
+    raise SystemExit(1)

@@ -1,0 +1,58 @@
+{
+  "baseline": "635acacc77db3822f7b441eb33b15a326b452837",
+  "documentSha256": "178ef5dee9ef24a2b389e15c3bc0204ae3d0b5305f074987e531f5c1b8db8da5",
+  "checklistCount": 22,
+  "steps": 119,
+  "checked": 21,
+  "phases": 6,
+  "caseByStatus": {
+    "待执行": 113
+  },
+  "casePhaseEdges": 154,
+  "phaseModules": 81,
+  "moduleByTag": {
+    "已有入口": 15,
+    "方案阶段": 11,
+    "仅验证": 5
+  },
+  "caseModuleEdges": 276,
+  "outOfPhase": 3,
+  "otherChecklist": 30,
+  "evidenceRefs": 390,
+  "uniqueEvidenceRefs": 338,
+  "logicalEdges": 100,
+  "logicalStrongCycles": [
+    [
+      "D06",
+      "D07",
+      "D08",
+      "M05"
+    ],
+    [
+      "D09",
+      "M06",
+      "X05"
+    ],
+    [
+      "M03",
+      "M04"
+    ]
+  ],
+  "crossPhase": {
+    "M02": [
+      "T45"
+    ],
+    "M07": [
+      "T44"
+    ],
+    "X06": [
+      "T05"
+    ]
+  },
+  "scope": [
+    "原始验收表按正式 T 编号计数，跨阶段只算一次。stage 与 module 的边数用于反查，不能作为完成数。",
+    "M02 协助 T45 管理权限，M07 为 T44 提供入库依据，X06 为 T05 提供恢复验证。跨阶段关联保留原表归属。",
+    "另有 30 个模块和验收编号的关系涉及其他主清单。协同不自动改变数据写入权，双向业务依赖也不直接证明源码循环。",
+    "正式验收状态、开发勾选、工程验证分别追踪。113 项正式验收均待执行。"
+  ]
+}

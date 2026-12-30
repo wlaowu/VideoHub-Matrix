@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from decisions import read_topics
+from review import resolved_topics
 
 TEMPLATE = Path(__file__).resolve().parents[2] / "docs/10-讨论与决策/模板/决策记录.md"
 BOARD = {
@@ -91,6 +92,26 @@ class ArchiveTests(unittest.TestCase):
         (self.docs / "图.svg").touch()
         with self.assertRaisesRegex(ValueError, "缺少源图或预览"):
             read_topics(self.docs, BOARD)
+
+
+class ResolutionTests(unittest.TestCase):
+    def test_only_confirmed_exact_references_count_once_in_their_batch(self):
+        pages = [{"id": key, "href": key + "/index.html"} for key in ("first", "second")]
+        proposals = [{"batch": p["id"], "id": "Q01"} for p in pages]
+        url = "../second/index.html#decisions/Q01"
+        topic = dict(id="DEC-009", status="已确认", sources=[("已裁决 Q01", url)])
+
+        def results(*topics):
+            return resolved_topics(topics, pages, proposals)
+
+        self.assertEqual(results(topic), {"second/Q01": "DEC-009"})
+        self.assertEqual(results(dict(topic, sources=[("仅引用", url)])), {})
+        with self.assertRaisesRegex(ValueError, "重复裁决"):
+            results(topic, dict(topic, id="DEC-010"))
+        for change in [dict(status="待确认"), dict(sources=[("已裁决 Q02", url)]),
+                       dict(sources=[("已裁决 Q01", url.replace("second", "other"))])]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                results(dict(topic, **change))
 
 
 if __name__ == "__main__":

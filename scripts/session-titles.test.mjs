@@ -40,3 +40,45 @@ test('a stale, missing or unregistered task title blocks the document check', ()
   assert.throws(() => checkBriefs(records, [briefs[0], [briefs[1][0], briefs[0][1]]]));
   assert.throws(() => checkBriefs(records, [...briefs, ['PM-20261226-099', briefs[0][1]]]));
 });
+
+test('专职测试接续已有讨论会话，未建会话的任务草案不占号', () => {
+  const actual = rows.replace(
+    '<!-- sessions:end -->',
+    [
+      '- 研究 · Postiz 底座功能讨论',
+      '- 测试 · Server 集成与回归测试',
+      '- 测试 · Desktop 集成与回归测试',
+      '<!-- sessions:end -->',
+    ].join('\n'),
+  );
+  const records = sessionTitles(actual, ['下一会话']);
+  assert.deepEqual(
+    records.slice(2).map((r) => r.name),
+    [
+      'VideoHub Matrix 3.0 | Postiz 底座功能讨论 会话-6',
+      'VideoHub Matrix 3.0 | Server 集成与回归测试 会话-7',
+      'VideoHub Matrix 3.0 | Desktop 集成与回归测试 会话-8',
+      'VideoHub Matrix 3.0 | 下一会话 会话-9',
+    ],
+  );
+});
+
+test('待编号仅适用于明确未派工、未建工作树的讨论稿', () => {
+  const pm = 'PM-20261227-001';
+  const draft = [
+    '**讨论稿 v0.1 · 未派工。**',
+    '| 批次、PM、任务书版本、状态 | B · ' + pm + ' · v0.1 · 待讨论 |',
+    '| 会话标题与责任人 | 待派工时分配 |',
+    '| 分支与独立工作目录 | 均未创建。无派工基线。 |',
+  ].join('\n');
+  checkBriefs([], [[pm, draft]]);
+  for (const invalid of [
+    draft.replace('未派工', '已派工'),
+    draft.replace('待讨论', '开发中'),
+    draft.replace('均未创建', '已创建'),
+    draft.replace('待派工时分配', 'Desktop 会话-7'),
+    draft.replace(pm, 'PM-20261227-002'),
+  ])
+    assert.throws(() => checkBriefs([], [[pm, invalid]]));
+  assert.throws(() => checkBriefs([{ key: pm, name: '已登记' }], [[pm, draft]]));
+});

@@ -1,0 +1,19 @@
+[i18next 版本提示已省略]
+week America/New_York spring {"counts":{"control":1,"after-gap":2,"last-ms":0},"display":"week","start":"2026-03-02T05:00:00+00:00","end":"2026-03-09T03:59:59+00:00"}
+week America/New_York fall {"counts":{"control":1,"fold-second":0},"display":"week","start":"2026-10-26T04:00:00+00:00","end":"2026-11-02T04:59:59+00:00"}
+week Asia/Shanghai spring {"counts":{"control":1,"after-gap":1,"last-ms":0},"display":"week","start":"2026-03-01T16:00:00+00:00","end":"2026-03-08T15:59:59+00:00"}
+week Asia/Shanghai fall {"counts":{"control":1,"fold-second":1},"display":"week","start":"2026-10-25T16:00:00+00:00","end":"2026-11-01T15:59:59+00:00"}
+✔ Read-only Matrix weekly calendar at DST boundaries (685.871195ms)
+desktop initial view week
+day precision {"counts":{"control":1,"late":0},"display":"day","start":"2026-03-31T16:00:00+00:00","end":"2026-04-01T15:59:59+00:00"}
+Prisma stub {"order":{"publishDate":"asc"},"displayed":101,"unique":100,"includesPastError":false,"includesPastPublished":false}
+✔ Desktop first visit in a fresh session, display date precision (126.342253ms)
+✔ Real list query with simulated Prisma rows and two valid tie orders (1.486917ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5296.258672

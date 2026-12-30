@@ -1,0 +1,16 @@
+{"case":"baseline","sends":2,"receipts":2,"restart_added_sends":0}
+{"case":"scope","scope":"mock.creator.page","during":{"authorizations":1,"sends":1,"checked_assignments":true},"after_release":1}
+{"case":"scope","scope":"mock.creator.profile","during":{"authorizations":0,"sends":0,"checked_assignments":false},"after_release":1}
+{"case":"scope","scope":"mock.catalog.page","during":{"authorizations":0,"sends":0,"checked_assignments":false},"after_release":1}
+{"case":"scope","scope":"account","during":{"authorizations":0,"sends":0,"checked_assignments":true},"after_release":1}
+{"case":"obsolete","status":200,"server_holds":0,"old_evidence":1,"old_reported":0,"other_started":1,"other_done":1,"provider_sends_before_restart":2,"provider_sends_after_restart":2}
+{"case":"obsolete","status":500,"server_holds":0,"old_evidence":1,"old_reported":0,"other_started":1,"other_done":1,"provider_sends_before_restart":2,"provider_sends_after_restart":2}
+{"case":"obsolete","status":402,"server_holds":0,"old_evidence":1,"old_reported":0,"other_started":0,"other_done":0,"provider_sends_before_restart":1,"provider_sends_after_restart":1}
+{"case":"obsolete","status":403,"server_holds":0,"old_evidence":1,"old_reported":0,"other_started":0,"other_done":0,"provider_sends_before_restart":1,"provider_sends_after_restart":1}
+{"case":"denied","code":"IDENTITY_CONFLICT","heartbeat_attempts":3,"background_alive":true,"other_done":1}
+{"case":"denied","code":"CREATOR_BLOCKED","heartbeat_attempts":1,"background_alive":true,"other_done":0}
+{"case":"denied","code":"STATION_DENIED","heartbeat_attempts":1,"background_alive":true,"other_done":0}
+{"case":"denied","code":"UNAUTHORIZED","heartbeat_attempts":1,"background_alive":true,"other_done":0}
+{"case":"blocked_profile_receipt","restarts":1,"before_and_after_heartbeats":2,"reports":2,"provider_sends":1,"other_started":0}
+{"case":"lock","db":"simulation.sqlite3","exit_while_locked":null,"local_resumed_without_restart":true,"original_task_recovers":true}
+{"case":"lock","db":"collection.sqlite3","exit_while_locked":21,"local_resumed_without_restart":false,"original_task_recovers":true}

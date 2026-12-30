@@ -1,0 +1,220 @@
+<mxfile host="Electron">
+  <diagram name="Q10  发布日历与记录" id="q10-calendar-history">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="940" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="base" parent="0" value="画布与分区" />
+        <mxCell id="nodes" parent="0" value="隔离场景、实测与建议" />
+        <mxCell id="flow" parent="0" value="问题与建议关系" />
+        <mxCell id="notes" parent="0" value="确认范围" />
+        <mxCell id="canvas" parent="base" style="rounded=1;absoluteArcSize=1;arcSize=0;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.6;html=0;" vertex="1" value="">
+          <mxGeometry x="0" y="0" width="1600" height="940" as="geometry" />
+        </mxCell>
+        <mxCell id="brand" parent="base" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#2158CF;strokeColor=none;strokeWidth=1.6;html=0;" vertex="1" value="">
+          <mxGeometry x="48" y="38" width="8" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="caption" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=18;fontStyle=1;fontColor=#2158CF;spacing=0;" vertex="1" value="VIDEOHUB MATRIX   /   3.0      ·      质量审计    Q10     /     频道与运营管理">
+          <mxGeometry x="76" y="32" width="940" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=43;fontStyle=1;fontColor=#102742;spacing=0;" vertex="1" value="发布日历与发布记录">
+          <mxGeometry x="74" y="60" width="790" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#7043B4;spacing=0;" vertex="1" value="历史保留已确认    /    技术整改待实施与复验">
+          <mxGeometry x="861" y="42" width="687" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="meta" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#47617F;spacing=0;" vertex="1" value="2026-12-29   /   PM-20261229-021   /   DEC-002    ·    清单 05-04">
+          <mxGeometry x="823" y="83" width="725" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="label-0" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=23;fontStyle=1;fontColor=#2158CF;spacing=0;" vertex="1" value="验证场景">
+          <mxGeometry x="48" y="128" width="398" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="label-1" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=23;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="当前版本 · 隔离实测">
+          <mxGeometry x="510" y="128" width="488" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="label-2" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=23;fontStyle=1;fontColor=#7043B4;spacing=0;" vertex="1" value="技术建议 · 待实施">
+          <mxGeometry x="1062" y="128" width="490" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="day" parent="nodes" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#EFF5FF;strokeColor=#ABC7FF;strokeWidth=1.6;html=0;collapsible=0;" vertex="1" value="">
+          <mxGeometry x="48" y="183" width="398" height="216" as="geometry" />
+        </mxCell>
+        <mxCell id="day-icon" parent="day" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJTVkdyRG91NmR3ZyIgeDE9IjU1LjYzMyUiIHgyPSI4My4yMjglIiB5MT0iNTYuMzg1JSIgeTI9Ijk2LjA4JSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9IlNWRzlvblRPYnRCIiB4MT0iNTAlIiB4Mj0iNDkuOTUzJSIgeTE9IjAlIiB5Mj0iNzMuNDM4JSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD48Y2lyY2xlIGlkPSJTVkdONWVRcWVNSyIgY3g9IjEyOCIgY3k9IjEyOCIgcj0iMTI4Ii8+PC9kZWZzPjxtYXNrIGlkPSJTVkdNWDJ3R2R2bSIgZmlsbD0iI2ZmZiI+PHVzZSBocmVmPSIjU1ZHTjVlUXFlTUsiLz48L21hc2s+PGcgbWFzaz0idXJsKCNTVkdNWDJ3R2R2bSkiPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyOCIgcj0iMTI4Ii8+PHBhdGggZmlsbD0idXJsKCNTVkdyRG91NmR3ZykiIGQ9Ik0yMTIuNjM0IDIyNC4wMjhMOTguMzM1IDc2LjhINzYuOHYxMDIuMzU3aDE3LjIyOFY5OC42OEwxOTkuMTEgMjM0LjQ0NmExMjggMTI4IDAgMCAwIDEzLjUyNC0xMC40MTgiLz48cGF0aCBmaWxsPSJ1cmwoI1NWRzlvblRPYnRCKSIgZD0iTTE2My41NTYgNzYuOGgxNy4wNjd2MTAyLjRoLTE3LjA2N3oiLz48L2c+PC9zdmc+;html=0;strokeColor=none;fillColor=none;" vertex="1" value="">
+          <mxGeometry x="21" y="17" width="35" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="day-title" parent="day" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#2158CF;spacing=0;" vertex="1" value="01   日期与时区">
+          <mxGeometry x="66" y="11" width="319" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="day-0" parent="day" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="纽约周视图跨夏令时切换日">
+          <mxGeometry x="22" y="60" width="361" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="day-1" parent="day" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="上海对照日末的最后一毫秒">
+          <mxGeometry x="22" y="95" width="361" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="day-2" parent="day" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="检查同一发布记录出现几次">
+          <mxGeometry x="22" y="130" width="361" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="day-test" parent="nodes" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#FFF6EB;strokeColor=#F3C893;strokeWidth=1.6;html=0;collapsible=0;" vertex="1" value="">
+          <mxGeometry x="510" y="183" width="488" height="216" as="geometry" />
+        </mxCell>
+        <mxCell id="day-test-title" parent="day-test" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="周视图重复显示或漏掉记录">
+          <mxGeometry x="22" y="11" width="453" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="day-test-0" parent="day-test" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="纽约春季 03:30，同一条显示两次">
+          <mxGeometry x="22" y="60" width="451" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="day-test-1" parent="day-test" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="纽约秋季第二个 01:30 未显示">
+          <mxGeometry x="22" y="95" width="451" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="day-test-2" parent="day-test" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="上海 23:59:59.999 被漏掉">
+          <mxGeometry x="22" y="130" width="451" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="day-plan" parent="nodes" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#F5F1FE;strokeColor=#D7C6FA;strokeWidth=1.6;html=0;collapsible=0;" vertex="1" value="">
+          <mxGeometry x="1062" y="183" width="490" height="216" as="geometry" />
+        </mxCell>
+        <mxCell id="day-plan-title" parent="day-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#7043B4;spacing=0;" vertex="1" value="分开处理时刻、名额和展示">
+          <mxGeometry x="22" y="11" width="455" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="day-plan-0" parent="day-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="UTC 定位时刻，按频道当地日计算名额">
+          <mxGeometry x="22" y="60" width="453" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="day-plan-1" parent="day-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="浏览器时区只用于展示">
+          <mxGeometry x="22" y="95" width="453" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="day-plan-2" parent="day-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="当地日初到次日日初，左闭右开">
+          <mxGeometry x="22" y="130" width="453" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="day-plan-3" parent="day-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="夏令时切换日可为 23 或 25 小时">
+          <mxGeometry x="22" y="165" width="453" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="list" parent="nodes" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#EFF5FF;strokeColor=#ABC7FF;strokeWidth=1.6;html=0;collapsible=0;" vertex="1" value="">
+          <mxGeometry x="48" y="421" width="398" height="183" as="geometry" />
+        </mxCell>
+        <mxCell id="list-icon" parent="list" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjY0IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI2NCI+PHBhdGggZD0iTTI1NS4wMDggMTU4LjA4NmMtMS41MzUtNC42NDktNS41NTYtNy44ODctMTAuNzU2LTguNjY0Yy0yLjQ1Mi0uMzY2LTUuMjYtLjIxLTguNTgzLjQ3NWMtNS43OTIgMS4xOTUtMTAuMDg5IDEuNjUtMTMuMjI1IDEuNzM4YzExLjgzNy0xOS45ODUgMjEuNDYyLTQyLjc3NSAyNy4wMDMtNjQuMjI4YzguOTYtMzQuNjg5IDQuMTcyLTUwLjQ5Mi0xLjQyMy01Ny42NEMyMzMuMjE3IDEwLjg0NyAyMTEuNjE0LjY4MyAxODUuNTUyLjM3MmMtMTMuOTAzLS4xNy0yNi4xMDggMi41NzUtMzIuNDc1IDQuNTQ5Yy01LjkyOC0xLjA0Ni0xMi4zMDItMS42My0xOC45OS0xLjczOGMtMTIuNTM3LS4yLTIzLjYxNCAyLjUzMy0zMy4wNzkgOC4xNWMtNS4yNC0xLjc3Mi0xMy42NS00LjI3LTIzLjM2Mi01Ljg2NGMtMjIuODQyLTMuNzUtNDEuMjUyLS44MjgtNTQuNzE4IDguNjg1QzYuNjIyIDI1LjY3Mi0uOTM3IDQ1LjY4NC40NjEgNzMuNjM0Yy40NDQgOC44NzQgNS40MDggMzUuODc0IDEzLjIyNCA2MS40OGM0LjQ5MiAxNC43MTggOS4yODIgMjYuOTQgMTQuMjM3IDM2LjMzYzcuMDI3IDEzLjMxNSAxNC41NDYgMjEuMTU2IDIyLjk4NyAyMy45NzJjNC43MzEgMS41NzYgMTMuMzI3IDIuNjggMjIuMzY4LTQuODVjMS4xNDYgMS4zODggMi42NzUgMi43NjcgNC43MDQgNC4wNDhjMi41NzcgMS42MjUgNS43MjggMi45NTMgOC44NzUgMy43NGMxMS4zNDEgMi44MzUgMjEuOTY0IDIuMTI2IDMxLjAyNy0xLjg0OGMuMDU2IDEuNjEyLjA5OSAzLjE1Mi4xMzUgNC40ODJjLjA2IDIuMTU3LjEyIDQuMjcyLjE5OSA2LjI1Yy41MzcgMTMuMzc0IDEuNDQ3IDIzLjc3MyA0LjE0MyAzMS4wNDljLjE0OC40LjM0NyAxLjAxLjU1NyAxLjY1N2MxLjM0NSA0LjExOCAzLjU5NCAxMS4wMTIgOS4zMTYgMTYuNDExYzUuOTI1IDUuNTkzIDEzLjA5MiA3LjMwOCAxOS42NTYgNy4zMDhjMy4yOTIgMCA2LjQzMy0uNDMyIDkuMTg4LTEuMDIyYzkuODItMi4xMDUgMjAuOTczLTUuMzExIDI5LjA0MS0xNi43OTljNy42MjgtMTAuODYgMTEuMzM2LTI3LjIxNyAxMi4wMDctNTIuOTlxLjEzLTEuMDk0LjI0NC0yLjA4OGwuMTYtMS4zNjJsMS43OTcuMTU4bC40NjMuMDMxYzEwLjAwMi40NTYgMjIuMjMyLTEuNjY1IDI5Ljc0My01LjE1NGM1LjkzNS0yLjc1NCAyNC45NTQtMTIuNzk1IDIwLjQ3Ni0yNi4zNTEiLz48cGF0aCBmaWxsPSIjMzM2NzkxIiBkPSJNMjM3LjkwNiAxNjAuNzIyYy0yOS43NCA2LjEzNS0zMS43ODUtMy45MzQtMzEuNzg1LTMuOTM0YzMxLjQtNDYuNTkzIDQ0LjUyNy0xMDUuNzM2IDMzLjItMTIwLjIxMWMtMzAuOTA0LTM5LjQ4NS04NC4zOTktMjAuODExLTg1LjI5Mi0yMC4zMjdsLS4yODcuMDUyYy01Ljg3Ni0xLjIyLTEyLjQ1MS0xLjk0Ni0xOS44NDItMi4wNjdjLTEzLjQ1Ni0uMjItMjMuNjY0IDMuNTI4LTMxLjQxIDkuNDAyYzAgMC05NS40My0zOS4zMTQtOTAuOTkxIDQ5LjQ0NGMuOTQ0IDE4Ljg4MiAyNy4wNjQgMTQyLjg3MyA1OC4yMTggMTA1LjQyMmMxMS4zODctMTMuNjk1IDIyLjM5LTI1LjI3NCAyMi4zOS0yNS4yNzRjNS40NjQgMy42MyAxMi4wMDYgNS40ODIgMTguODY0IDQuODE3bC41MzMtLjQ1MmMtLjE2NiAxLjctLjA5IDMuMzYzLjIxMyA1LjMzMmMtOC4wMjYgOC45NjctNS42NjcgMTAuNTQxLTIxLjcxMSAxMy44NDRjLTE2LjIzNSAzLjM0Ni02LjY5OCA5LjMwMi0uNDcxIDEwLjg2YzcuNTQ5IDEuODg3IDI1LjAxMyA0LjU2MSAzNi44MTMtMTEuOTU4bC0uNDcgMS44ODVjMy4xNDQgMi41MTkgNS4zNTIgMTYuMzgzIDQuOTgyIDI4Ljk1MmMtLjM3IDEyLjU2OC0uNjE3IDIxLjE5NyAxLjg2IDI3LjkzN2MyLjQ3OSA2Ljc0IDQuOTQ4IDIxLjkwNSAyNi4wNCAxNy4zODZjMTcuNjIzLTMuNzc3IDI2Ljc1Ni0xMy41NjQgMjguMDI3LTI5Ljg5Yy45MDEtMTEuNjA2IDIuOTQyLTkuODkgMy4wNy0yMC4yNjdsMS42MzctNC45MTJjMS44ODctMTUuNzMzLjMtMjAuODA5IDExLjE1Ny0xOC40NDhsMi42NC4yMzJjNy45OS4zNjMgMTguNDUtMS4yODYgMjQuNTg5LTQuMTM5YzEzLjIxOC02LjEzNCAyMS4wNTgtMTYuMzc3IDguMDI0LTEzLjY4NnoiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTA4LjA3NiA4MS41MjVjLTIuNjgtLjM3My01LjEwNy0uMDI4LTYuMzM1LjkwMmMtLjY5LjUyMy0uOTA0IDEuMTI5LS45NjIgMS41NDZjLS4xNTQgMS4xMDUuNjIgMi4zMjcgMS4wOTYgMi45NTdjMS4zNDYgMS43ODQgMy4zMTIgMy4wMSA1LjI1OCAzLjI4cS40MjMuMDU5Ljg0Mi4wNThjMy4yNDUgMCA2LjE5Ni0yLjUyNyA2LjQ1Ni00LjM5MmMuMzI1LTIuMzM2LTMuMDY2LTMuODkzLTYuMzU1LTQuMzVtODguNzg0LjA3M2MtLjI1Ni0xLjgzMS0zLjUxNC0yLjM1My02LjYwNi0xLjkyM2MtMy4wODguNDMtNi4wODIgMS44MjQtNS44MzIgMy42NTljLjIgMS40MjcgMi43NzcgMy44NjMgNS44MjcgMy44NjNxLjM4NyAwIC43OC0uMDU0YzIuMDM2LS4yODIgMy41My0xLjU3NSA0LjI0LTIuMzJjMS4wOC0xLjEzNiAxLjcwNi0yLjQwMiAxLjU5MS0zLjIyNSIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0yNDcuODAyIDE2MC4wMjVjLTEuMTM0LTMuNDI5LTQuNzg0LTQuNTMyLTEwLjg0OC0zLjI4Yy0xOC4wMDUgMy43MTYtMjQuNDUzIDEuMTQyLTI2LjU3LS40MTdjMTMuOTk1LTIxLjMyIDI1LjUwOC00Ny4wOTIgMzEuNzE5LTcxLjEzN2MyLjk0Mi0xMS4zOSA0LjU2Ny0yMS45NjggNC43LTMwLjU5Yy4xNDctOS40NjMtMS40NjUtMTYuNDE3LTQuNzg5LTIwLjY2NWMtMTMuNDAyLTE3LjEyNS0zMy4wNzItMjYuMzExLTU2Ljg4Mi0yNi41NjNjLTE2LjM2OS0uMTg0LTMwLjE5OSA0LjAwNS0zMi44OCA1LjE4M2MtNS42NDYtMS40MDQtMTEuODAxLTIuMjY2LTE4LjUwMi0yLjM3NmMtMTIuMjg4LS4xOTktMjIuOTEgMi43NDMtMzEuNzA0IDguNzRjLTMuODItMS40MjItMTMuNjkyLTQuODExLTI1Ljc2NS02Ljc1NmMtMjAuODcyLTMuMzYtMzcuNDU4LS44MTQtNDkuMjk0IDcuNTcxYy0xNC4xMjMgMTAuMDA2LTIwLjY0MyAyNy44OTItMTkuMzggNTMuMTZjLjQyNSA4LjUwMSA1LjI2OSAzNC42NTMgMTIuOTEzIDU5LjY5OGMxMC4wNjIgMzIuOTY0IDIxIDUxLjYyNSAzMi41MDggNTUuNDY0YzEuMzQ3LjQ0OSAyLjkuNzYzIDQuNjEzLjc2M2M0LjE5OCAwIDkuMzQ1LTEuODkyIDE0LjctOC4zM2E1MzAgNTMwIDAgMCAxIDIwLjI2MS0yMi45MjZjNC41MjQgMi40MjggOS40OTQgMy43ODQgMTQuNTc3IDMuOTJxLjAxNi4yLjAzNS4zOThhMTE4IDExOCAwIDAgMC0yLjU3IDMuMTc1Yy0zLjUyMiA0LjQ3MS00LjI1NSA1LjQwMi0xNS41OTIgNy43MzZjLTMuMjI1LjY2Ni0xMS43OSAyLjQzMS0xMS45MTYgOC40MzVjLS4xMzYgNi41NiAxMC4xMjUgOS4zMTUgMTEuMjk0IDkuNjA3YzQuMDc0IDEuMDIgNy45OTkgMS41MjMgMTEuNzQyIDEuNTIzYzkuMTAzIDAgMTcuMTE0LTIuOTkyIDIzLjUxNi04Ljc4MWMtLjE5NyAyMy4zODYuNzc4IDQ2LjQzIDMuNTg2IDUzLjQ1MWMyLjMgNS43NDggNy45MTggMTkuNzk1IDI1LjY2NCAxOS43OTRjMi42MDQgMCA1LjQ3LS4zMDMgOC42MjMtLjk3OWMxOC41MjEtMy45NyAyNi41NjQtMTIuMTU2IDI5LjY3NS0zMC4yMDNjMS42NjUtOS42NDUgNC41MjItMzIuNjc2IDUuODY2LTQ1LjAzYzIuODM2Ljg4NSA2LjQ4NyAxLjI5IDEwLjQzNCAxLjI4OWM4LjIzMiAwIDE3LjczMS0xLjc0OSAyMy42ODgtNC41MTRjNi42OTItMy4xMDggMTguNzY4LTEwLjczNCAxNi41NzgtMTcuMzZtLTQ0LjEwNi04My40OGMtLjA2MSAzLjY0Ny0uNTYzIDYuOTU4LTEuMDk1IDEwLjQxNGMtLjU3MyAzLjcxNy0xLjE2NSA3LjU2LTEuMzE0IDEyLjIyNWMtLjE0NyA0LjU0LjQyIDkuMjYuOTY4IDEzLjgyNWMxLjEwOCA5LjIyIDIuMjQ1IDE4LjcxMi0yLjE1NiAyOC4wNzhhMzcgMzcgMCAwIDEtMS45NS00LjAwOWMtLjU0Ny0xLjMyNi0xLjczNS0zLjQ1Ni0zLjM4LTYuNDA0Yy02LjM5OS0xMS40NzYtMjEuMzg0LTM4LjM1LTEzLjcxMy00OS4zMTZjMi4yODUtMy4yNjQgOC4wODQtNi42MiAyMi42NC00LjgxM20tMTcuNjQ0LTYxLjc4N2MyMS4zMzQuNDcxIDM4LjIxIDguNDUyIDUwLjE1OCAyMy43MmM5LjE2NCAxMS43MTEtLjkyNyA2NC45OTgtMzAuMTQgMTEwLjk2OWExNzEgMTcxIDAgMCAwLS44ODYtMS4xMTdsLS4zNy0uNDYyYzcuNTQ5LTEyLjQ2NyA2LjA3My0yNC44MDIgNC43NTktMzUuNzM4Yy0uNTQtNC40ODgtMS4wNS04LjcyNy0uOTItMTIuNzA5Yy4xMzQtNC4yMi42OTItNy44NCAxLjIzMi0xMS4zNGMuNjYzLTQuMzEzIDEuMzM4LTguNzc2IDEuMTUyLTE0LjAzN2MuMTM5LS41NTIuMTk1LTEuMjA0LjEyMi0xLjk3OGMtLjQ3NS01LjA0NS02LjIzNS0yMC4xNDQtMTcuOTc1LTMzLjgxYy02LjQyMi03LjQ3NS0xNS43ODctMTUuODQtMjguNTc0LTIxLjQ4MmM1LjUtMS4xNCAxMy4wMjEtMi4yMDMgMjEuNDQyLTIuMDE2TTY2LjY3NCAxNzUuNzc4Yy01LjkgNy4wOTQtOS45NzQgNS43MzQtMTEuMzE0IDUuMjg4Yy04LjczLTIuOTEyLTE4Ljg2LTIxLjM2NC0yNy43OTEtNTAuNjI0Yy03LjcyOC0yNS4zMTgtMTIuMjQ0LTUwLjc3Ny0xMi42MDItNTcuOTE2Yy0xLjEyOC0yMi41NzggNC4zNDUtMzguMzEzIDE2LjI2OC00Ni43NjljMTkuNDA0LTEzLjc2IDUxLjMwNi01LjUyNCA2NC4xMjUtMS4zNDdjLS4xODQuMTgyLS4zNzYuMzUyLS41NTguNTM3Yy0yMS4wMzYgMjEuMjQ0LTIwLjUzNyA1Ny41NC0yMC40ODUgNTkuNzU5Yy0uMDAyLjg1Ni4wNyAyLjA2OC4xNjggMy43MzVjLjM2MiA2LjEwNSAxLjAzNiAxNy40NjctLjc2NCAzMC4zMzRjLTEuNjcyIDExLjk1NyAyLjAxNCAyMy42NiAxMC4xMTEgMzIuMTA5YTM2IDM2IDAgMCAwIDIuNjE3IDIuNDY4Yy0zLjYwNCAzLjg2LTExLjQzNyAxMi4zOTYtMTkuNzc1IDIyLjQyNm0yMi40NzktMjkuOTkzYy02LjUyNi02LjgxLTkuNDktMTYuMjgyLTguMTMzLTI1Ljk5YzEuOS0xMy41OTIgMS4xOTktMjUuNDMuODIyLTMxLjc5Yy0uMDUzLS44OS0uMS0xLjY3LS4xMjctMi4yODVjMy4wNzMtMi43MjUgMTcuMzE0LTEwLjM1NSAyNy40Ny04LjAyOGM0LjYzNCAxLjA2MSA3LjQ1OCA0LjIxNyA4LjYzMiA5LjY0NWM2LjA3NiAyOC4xMDMuODA0IDM5LjgxNi0zLjQzMiA0OS4yMjljLS44NzMgMS45MzktMS42OTggMy43NzItMi40MDIgNS42NjhsLS41NDYgMS40NjZjLTEuMzgyIDMuNzA2LTIuNjY4IDcuMTUyLTMuNDY1IDEwLjQyNGMtNi45MzgtLjAyLTEzLjY4Ny0yLjk4NC0xOC44MTktOC4zNG0xLjA2NSAzNy45Yy0yLjAyNi0uNTA2LTMuODQ4LTEuMzg1LTQuOTE3LTIuMTE0Yy44OTMtLjQyIDIuNDgyLS45OTIgNS4yMzgtMS41NmMxMy4zMzctMi43NDUgMTUuMzk3LTQuNjgzIDE5Ljg5NS0xMC4zOTRjMS4wMzEtMS4zMSAyLjItMi43OTQgMy44MTktNC42MDJsLjAwMi0uMDAyYzIuNDExLTIuNyAzLjUxNC0yLjI0MiA1LjUxNC0xLjQxMmMxLjYyMS42NyAzLjIgMi43MDIgMy44NCA0LjkzOGMuMzAzIDEuMDU2LjY0MyAzLjA2LS40NyA0LjYyYy05LjM5NiAxMy4xNTYtMjMuMDg4IDEyLjk4Ny0zMi45MjEgMTAuNTI2bTY5Ljc5OSA2NC45NTJjLTE2LjMxNiAzLjQ5Ni0yMi4wOTMtNC44MjktMjUuOS0xNC4zNDZjLTIuNDU3LTYuMTQ0LTMuNjY1LTMzLjg1LTIuODA4LTY0LjQ0N2MuMDExLS40MDctLjA0Ny0uOC0uMTU5LTEuMTdhMTUuNCAxNS40IDAgMCAwLS40NTYtMi4xNjJjLTEuMjc0LTQuNDUyLTQuMzc5LTguMTc2LTguMTA0LTkuNzJjLTEuNDgtLjYxMy00LjE5Ni0xLjczOC03LjQ2LS45MDNjLjY5Ni0yLjg2OCAxLjkwMy02LjEwNyAzLjIxMi05LjYxNGwuNTQ5LTEuNDc1Yy42MTgtMS42NjMgMS4zOTQtMy4zODYgMi4yMTQtNS4yMWM0LjQzMy05Ljg0OCAxMC41MDQtMjMuMzM3IDMuOTE1LTUzLjgxYy0yLjQ2OC0xMS40MTQtMTAuNzEtMTYuOTg4LTIzLjIwNC0xNS42OTNjLTcuNDkuNzc1LTE0LjM0MyAzLjc5Ny0xNy43NjEgNS41M2MtLjczNS4zNzItMS40MDcuNzMyLTIuMDM1IDEuMDgyYy45NTQtMTEuNSA0LjU1OC0zMi45OTIgMTguMDQtNDYuNTljOC40ODktOC41NiAxOS43OTQtMTIuNzg4IDMzLjU2OC0xMi41NmMyNy4xNC40NDQgNDQuNTQ0IDE0LjM3MiA1NC4zNjYgMjUuOTc5YzguNDY0IDEwLjAwMSAxMy4wNDcgMjAuMDc2IDE0Ljg3NiAyNS41MWMtMTMuNzU1LTEuMzk5LTIzLjExIDEuMzE2LTI3Ljg1MiA4LjA5NmMtMTAuMzE3IDE0Ljc0OCA1LjY0NCA0My4zNzIgMTMuMzE1IDU3LjEyOWMxLjQwNyAyLjUyMSAyLjYyMSA0LjcgMy4wMDMgNS42MjZjMi40OTggNi4wNTQgNS43MzIgMTAuMDk2IDguMDkzIDEzLjA0NmMuNzI0LjkwNCAxLjQyNiAxLjc4MSAxLjk2IDIuNTQ3Yy00LjE2NiAxLjIwMS0xMS42NDkgMy45NzYtMTAuOTY3IDE3Ljg0N2MtLjU1IDYuOTYtNC40NjEgMzkuNTQ2LTYuNDQ4IDUxLjA1OWMtMi42MjMgMTUuMjEtOC4yMiAyMC44NzUtMjMuOTU3IDI0LjI1bTY4LjEwNC03Ny45MzZjLTQuMjYgMS45NzctMTEuMzg5IDMuNDYtMTguMTYxIDMuNzc5Yy03LjQ4LjM1LTExLjI4OC0uODM4LTEyLjE4NC0xLjU2OWMtLjQyLTguNjQ0IDIuNzk3LTkuNTQ3IDYuMjAyLTEwLjUwM2MuNTM1LS4xNSAxLjA1Ny0uMjk3IDEuNTYxLS40NzNxLjQ2OS4zODMgMS4wMzIuNzU2YzYuMDEyIDMuOTY4IDE2LjczNSA0LjM5NiAzMS44NzQgMS4yNzFsLjE2Ni0uMDMzYy0yLjA0MiAxLjkwOS01LjUzNiA0LjQ3MS0xMC40OSA2Ljc3MiIvPjwvc3ZnPg==;html=0;strokeColor=none;fillColor=none;" vertex="1" value="">
+          <mxGeometry x="21" y="17" width="35" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="list-title" parent="list" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#2158CF;spacing=0;" vertex="1" value="02   列表分页与历史">
+          <mxGeometry x="66" y="11" width="319" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="list-0" parent="list" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="同一时刻 501 条，每页 100 条">
+          <mxGeometry x="22" y="60" width="361" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="list-1" parent="list" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="翻页期间时钟前移">
+          <mxGeometry x="22" y="95" width="361" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="list-2" parent="list" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="回查已过计划时间的异常记录">
+          <mxGeometry x="22" y="130" width="361" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="list-test" parent="nodes" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#FFF6EB;strokeColor=#F3C893;strokeWidth=1.6;html=0;collapsible=0;" vertex="1" value="">
+          <mxGeometry x="510" y="421" width="488" height="183" as="geometry" />
+        </mxCell>
+        <mxCell id="list-test-title" parent="list-test" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="返回 501 行，只有 500 个不同 ID">
+          <mxGeometry x="22" y="11" width="453" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="list-test-0" parent="list-test" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="同刻记录中重复一条，漏掉一条">
+          <mxGeometry x="22" y="60" width="451" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="list-test-1" parent="list-test" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="跨页时间下界变化时也可能漏项">
+          <mxGeometry x="22" y="95" width="451" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="list-test-2" parent="list-test" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="已过计划时间的异常仍在库中，列表找不到">
+          <mxGeometry x="22" y="130" width="451" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="list-plan" parent="nodes" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#F5F1FE;strokeColor=#D7C6FA;strokeWidth=1.6;html=0;collapsible=0;" vertex="1" value="">
+          <mxGeometry x="1062" y="421" width="490" height="183" as="geometry" />
+        </mxCell>
+        <mxCell id="list-plan-title" parent="list-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#7043B4;spacing=0;" vertex="1" value="固定查询时点，稳定排序">
+          <mxGeometry x="22" y="11" width="455" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="list-plan-0" parent="list-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="按时间和唯一 ID 排序，固定同刻记录顺序">
+          <mxGeometry x="22" y="60" width="453" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="list-plan-1" parent="list-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="每页重新核验当前频道权限">
+          <mxGeometry x="22" y="95" width="453" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="list-plan-2" parent="list-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="允许按权限回查已过计划时间的异常">
+          <mxGeometry x="22" y="130" width="453" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="notice" parent="nodes" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#EFF5FF;strokeColor=#ABC7FF;strokeWidth=1.6;html=0;collapsible=0;" vertex="1" value="">
+          <mxGeometry x="48" y="626" width="398" height="183" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-icon" parent="notice" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJTVkdyRG91NmR3ZyIgeDE9IjU1LjYzMyUiIHgyPSI4My4yMjglIiB5MT0iNTYuMzg1JSIgeTI9Ijk2LjA4JSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9IlNWRzlvblRPYnRCIiB4MT0iNTAlIiB4Mj0iNDkuOTUzJSIgeTE9IjAlIiB5Mj0iNzMuNDM4JSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD48Y2lyY2xlIGlkPSJTVkdONWVRcWVNSyIgY3g9IjEyOCIgY3k9IjEyOCIgcj0iMTI4Ii8+PC9kZWZzPjxtYXNrIGlkPSJTVkdNWDJ3R2R2bSIgZmlsbD0iI2ZmZiI+PHVzZSBocmVmPSIjU1ZHTjVlUXFlTUsiLz48L21hc2s+PGcgbWFzaz0idXJsKCNTVkdNWDJ3R2R2bSkiPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyOCIgcj0iMTI4Ii8+PHBhdGggZmlsbD0idXJsKCNTVkdyRG91NmR3ZykiIGQ9Ik0yMTIuNjM0IDIyNC4wMjhMOTguMzM1IDc2LjhINzYuOHYxMDIuMzU3aDE3LjIyOFY5OC42OEwxOTkuMTEgMjM0LjQ0NmExMjggMTI4IDAgMCAwIDEzLjUyNC0xMC40MTgiLz48cGF0aCBmaWxsPSJ1cmwoI1NWRzlvblRPYnRCKSIgZD0iTTE2My41NTYgNzYuOGgxNy4wNjd2MTAyLjRoLTE3LjA2N3oiLz48L2c+PC9zdmc+;html=0;strokeColor=none;fillColor=none;" vertex="1" value="">
+          <mxGeometry x="21" y="17" width="35" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-title" parent="notice" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#2158CF;spacing=0;" vertex="1" value="03   消息提醒">
+          <mxGeometry x="66" y="11" width="319" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-0" parent="notice" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="12 条未读，预览仅取最近 10 条">
+          <mxGeometry x="22" y="60" width="361" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-1" parent="notice" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="模拟通知列表返回 HTTP 503">
+          <mxGeometry x="22" y="95" width="361" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-2" parent="notice" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="仅用键盘尝试打开提醒">
+          <mxGeometry x="22" y="130" width="361" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-test" parent="nodes" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#FFF6EB;strokeColor=#F3C893;strokeWidth=1.6;html=0;collapsible=0;" vertex="1" value="">
+          <mxGeometry x="510" y="626" width="488" height="183" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-test-title" parent="notice-test" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="未读数不准，加载失败误报为空">
+          <mxGeometry x="22" y="11" width="453" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-test-0" parent="notice-test" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="面板显示 10，实际未读 12">
+          <mxGeometry x="22" y="60" width="451" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-test-1" parent="notice-test" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="读取失败仍显示「暂无通知」">
+          <mxGeometry x="22" y="95" width="451" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-test-2" parent="notice-test" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="按 Tab 键时焦点跳过通知铃铛">
+          <mxGeometry x="22" y="130" width="451" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-plan" parent="nodes" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#F5F1FE;strokeColor=#D7C6FA;strokeWidth=1.6;html=0;collapsible=0;" vertex="1" value="">
+          <mxGeometry x="1062" y="626" width="490" height="183" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-plan-title" parent="notice-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#7043B4;spacing=0;" vertex="1" value="未读总数与最近列表分开">
+          <mxGeometry x="22" y="11" width="455" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-plan-0" parent="notice-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="独立读取未读总数，预览只展示最近消息">
+          <mxGeometry x="22" y="60" width="453" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-plan-1" parent="notice-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="区分读取失败和无消息，提供重试入口">
+          <mxGeometry x="22" y="95" width="453" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-plan-2" parent="notice-plan" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="支持键盘聚焦、打开和关闭通知">
+          <mxGeometry x="22" y="130" width="453" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="day-check" parent="flow" edge="1" source="day" target="day-test" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;strokeColor=#2158CF;strokeWidth=2.6;endArrow=block;endFill=1;endSize=10;html=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="day-proposal" parent="flow" edge="1" source="day-test" target="day-plan" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;strokeColor=#7043B4;strokeWidth=2.6;endArrow=block;endFill=1;endSize=10;html=0;dashed=1;dashPattern=4 3;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="list-check" parent="flow" edge="1" source="list" target="list-test" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;strokeColor=#2158CF;strokeWidth=2.6;endArrow=block;endFill=1;endSize=10;html=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="list-proposal" parent="flow" edge="1" source="list-test" target="list-plan" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;strokeColor=#7043B4;strokeWidth=2.6;endArrow=block;endFill=1;endSize=10;html=0;dashed=1;dashPattern=4 3;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-check" parent="flow" edge="1" source="notice" target="notice-test" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;strokeColor=#2158CF;strokeWidth=2.6;endArrow=block;endFill=1;endSize=10;html=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="notice-proposal" parent="flow" edge="1" source="notice-test" target="notice-plan" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;strokeColor=#7043B4;strokeWidth=2.6;endArrow=block;endFill=1;endSize=10;html=0;dashed=1;dashPattern=4 3;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" parent="base" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#102742;strokeColor=none;strokeWidth=1.6;html=0;" vertex="1" value="">
+          <mxGeometry x="48" y="833" width="1504" height="79" as="geometry" />
+        </mxCell>
+        <mxCell id="scope-header" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#9CD6FF;spacing=0;" vertex="1" value="已确认入口">
+          <mxGeometry x="72" y="850" width="149" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="scope-path" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=23;fontStyle=1;fontColor=#FFFFFF;spacing=0;" vertex="1" value="发布日历   →   列表   →   发布记录">
+          <mxGeometry x="241" y="850" width="395" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="footer-line" parent="base" style="rounded=1;absoluteArcSize=1;arcSize=0;fillColor=#557592;strokeColor=none;strokeWidth=1.6;html=0;collapsible=0;" vertex="1" value="">
+          <mxGeometry x="640" y="852" width="2" height="41" as="geometry" />
+        </mxCell>
+        <mxCell id="scope-rule" parent="notes" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#FFFFFF;spacing=0;" vertex="1" value="保留发布历史。调整卡片展示位置不改实际发布时间，也不触发重新上传。">
+          <mxGeometry x="671" y="851" width="855" height="42" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

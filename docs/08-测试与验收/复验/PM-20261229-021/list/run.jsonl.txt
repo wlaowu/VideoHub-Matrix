@@ -1,0 +1,19 @@
+{"caseName":"source-match","files":["apps/backend/src/matrix/calendar.controller.ts","libraries/helpers/src/utils/posts.list.minify.ts","libraries/nestjs-libraries/src/database/prisma/posts/posts.read.repository.ts","libraries/nestjs-libraries/src/dtos/posts/get.posts.list.dto.ts","libraries/nestjs-libraries/src/matrix/calendar/index.ts","libraries/nestjs-libraries/src/matrix/channels/index.ts"],"typescript":"5.5.4"}
+{"caseName":"isolated","time":"2026-12-29T11:04:05.705Z","node":"v22.24.0","postgres":"16.16","redis":"redis:8.2.10-bookworm","nest":"11.2.7","prisma":"6.5.0","source":"MatrixApiModule, local login + GET /posts/list","clock":"Node Date only, 2031-05-05 12:00 UTC"}
+{"caseName":"same-time","size":101,"limit":100,"bodyEdit":false,"returned":101,"distinct":101,"missing":0,"repeated":0,"stableFixedDistinct":101}
+{"caseName":"same-time","size":101,"limit":20,"bodyEdit":false,"returned":101,"distinct":100,"missing":1,"repeated":1,"stableFixedDistinct":101}
+{"caseName":"same-time","size":201,"limit":100,"bodyEdit":false,"returned":201,"distinct":201,"missing":0,"repeated":0,"stableFixedDistinct":201}
+{"caseName":"same-time","size":201,"limit":20,"bodyEdit":false,"returned":201,"distinct":197,"missing":4,"repeated":4,"stableFixedDistinct":201}
+{"caseName":"same-time","size":201,"limit":100,"bodyEdit":true,"returned":201,"distinct":200,"missing":1,"repeated":1,"stableFixedDistinct":201}
+{"caseName":"same-time","size":301,"limit":100,"bodyEdit":false,"returned":301,"distinct":301,"missing":0,"repeated":0,"stableFixedDistinct":301}
+{"caseName":"same-time","size":301,"limit":20,"bodyEdit":false,"returned":301,"distinct":295,"missing":6,"repeated":6,"stableFixedDistinct":301}
+{"caseName":"same-time","size":501,"limit":100,"bodyEdit":false,"returned":501,"distinct":500,"missing":1,"repeated":1,"stableFixedDistinct":501}
+{"caseName":"same-time","size":501,"limit":20,"bodyEdit":false,"returned":501,"distinct":490,"missing":11,"repeated":11,"stableFixedDistinct":501}
+{"caseName":"clock","input":102,"limit":100,"advanceMs":1500,"apiFrozenDistinct":102,"apiTotals":[102,101],"returned":[100,1],"missed":1,"stillFutureMs":99500,"stableMovingDistinct":101,"stableFixedDistinct":102}
+{"caseName":"existing-filter","state":"all","total":3,"labels":["later","future-plan","future-draft"],"priorErrorCount":0,"hasErrorField":false,"hasPublishedAtField":false}
+{"caseName":"existing-filter","state":"scheduled","total":1,"labels":["future-plan"],"priorErrorCount":0,"hasErrorField":false,"hasPublishedAtField":false}
+{"caseName":"existing-filter","state":"draft","total":1,"labels":["future-draft"],"priorErrorCount":0,"hasErrorField":false,"hasPublishedAtField":false}
+{"caseName":"existing-filter","state":"published","total":1,"labels":["historical-release"],"priorErrorCount":0,"hasErrorField":false,"hasPublishedAtField":false,"actualMinusListedMs":10000,"listedIsPlan":true}
+{"caseName":"error-history","errorQueryRejected":400,"priorErrorsInCalendar":2,"calendarCuratedReason":true,"readOnlyAllErrorsByRole":{"A":3,"B":2,"admin":5},"deniedChannelsOnlyTotal":0,"foreignOrDeletedOrOtherPlatform":0}
+{"caseName":"transfer","limit":1,"beforeTotals":[3,1,4],"afterTotals":[0,4,4],"publishedAfter":[0,1],"beforePage":0,"afterPage":1,"oldReaderRows":0,"oldReaderFixedTimeRows":0,"newReaderHistoryControl":5}
+{"caseName":"result","baselineObserved":true,"changedBusiness":false}

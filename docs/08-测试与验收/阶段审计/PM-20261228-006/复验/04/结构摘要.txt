@@ -1,0 +1,929 @@
+{
+  "counts": {
+    "desktop": {
+      "files": 61,
+      "lines": 6126,
+      "any": 0,
+      "nonNull": 0,
+      "emptyCatch": 0,
+      "console": 4,
+      "suppress": 0,
+      "functions": 436
+    },
+    "tests": {
+      "files": 40,
+      "lines": 6836,
+      "any": 0,
+      "nonNull": 0,
+      "emptyCatch": 0,
+      "console": 5,
+      "suppress": 0,
+      "functions": 697
+    },
+    "tool": {
+      "files": 34,
+      "lines": 6516,
+      "any": 0,
+      "nonNull": 0,
+      "emptyCatch": 1,
+      "console": 42,
+      "suppress": 0,
+      "functions": 458
+    },
+    "lab": {
+      "files": 16,
+      "lines": 2619,
+      "any": 0,
+      "nonNull": 0,
+      "emptyCatch": 0,
+      "console": 8,
+      "suppress": 0,
+      "functions": 308
+    },
+    "other": {
+      "files": 872,
+      "lines": 154144,
+      "any": 1161,
+      "nonNull": 481,
+      "emptyCatch": 116,
+      "console": 240,
+      "suppress": 210,
+      "functions": 7623
+    },
+    "matrix": {
+      "files": 54,
+      "lines": 6434,
+      "any": 1,
+      "nonNull": 1,
+      "emptyCatch": 1,
+      "console": 1,
+      "suppress": 0,
+      "functions": 437
+    }
+  },
+  "source": {
+    "edges": 3524,
+    "roots": [
+      {
+        "root": "server/apps/backend/src/main.ts",
+        "files": 50,
+        "cycles": []
+      },
+      {
+        "root": "server/apps/orchestrator/src/main.ts",
+        "files": 7,
+        "cycles": []
+      },
+      {
+        "root": "desktop/apps/web/src/main.tsx",
+        "files": 53,
+        "cycles": []
+      },
+      {
+        "root": "server/apps/frontend/src/app/(app)/(site)/launches/page.tsx",
+        "files": 242,
+        "cycles": [
+          [
+            "server/apps/frontend/src/components/launches/missing-release.modal.tsx",
+            "server/apps/frontend/src/components/launches/statistics.tsx"
+          ],
+          [
+            "server/apps/frontend/src/components/third-parties/third-party.function.tsx",
+            "server/apps/frontend/src/components/third-parties/providers/heygen.provider.tsx",
+            "server/apps/frontend/src/components/third-parties/third-party.media.tsx"
+          ],
+          [
+            "server/apps/frontend/src/components/videos/providers/seedance.provider.tsx",
+            "server/apps/frontend/src/components/videos/providers/image-text-slides.provider.tsx",
+            "server/apps/frontend/src/components/videos/video.render.component.tsx",
+            "server/apps/frontend/src/components/launches/ai.video.tsx",
+            "server/apps/frontend/src/components/media/media.component.tsx",
+            "server/apps/frontend/src/components/launches/helpers/media.settings.component.tsx"
+          ],
+          [
+            "server/apps/frontend/src/components/new-launch/manage.modal.tsx",
+            "server/apps/frontend/src/components/new-launch/add.edit.modal.tsx"
+          ]
+        ]
+      }
+    ],
+    "similar": []
+  },
+  "noTypes": {
+    "edges": 2901,
+    "roots": [
+      {
+        "root": "server/apps/backend/src/main.ts",
+        "files": 42,
+        "cycles": []
+      },
+      {
+        "root": "server/apps/orchestrator/src/main.ts",
+        "files": 7,
+        "cycles": []
+      },
+      {
+        "root": "desktop/apps/web/src/main.tsx",
+        "files": 53,
+        "cycles": []
+      },
+      {
+        "root": "server/apps/frontend/src/app/(app)/(site)/launches/page.tsx",
+        "files": 241,
+        "cycles": [
+          [
+            "server/apps/frontend/src/components/launches/missing-release.modal.tsx",
+            "server/apps/frontend/src/components/launches/statistics.tsx"
+          ],
+          [
+            "server/apps/frontend/src/components/third-parties/third-party.function.tsx",
+            "server/apps/frontend/src/components/third-parties/providers/heygen.provider.tsx",
+            "server/apps/frontend/src/components/third-parties/third-party.media.tsx"
+          ],
+          [
+            "server/apps/frontend/src/components/videos/providers/seedance.provider.tsx",
+            "server/apps/frontend/src/components/videos/providers/image-text-slides.provider.tsx",
+            "server/apps/frontend/src/components/videos/video.render.component.tsx",
+            "server/apps/frontend/src/components/launches/ai.video.tsx",
+            "server/apps/frontend/src/components/media/media.component.tsx",
+            "server/apps/frontend/src/components/launches/helpers/media.settings.component.tsx"
+          ]
+        ]
+      }
+    ]
+  },
+  "hotspots": {
+    "desktop": {
+      "byBranches": [
+        {
+          "file": "desktop/apps/web/src/features/recovery/Recovery.tsx",
+          "name": "Recovery",
+          "start": 270,
+          "end": 573,
+          "size": 304,
+          "branches": 56
+        },
+        {
+          "file": "desktop/apps/web/src/components/ui/Pagination.tsx",
+          "name": "Pagination",
+          "start": 6,
+          "end": 124,
+          "size": 119,
+          "branches": 31
+        },
+        {
+          "file": "desktop/apps/web/src/components/ui/DateField.tsx",
+          "name": "callback",
+          "start": 211,
+          "end": 273,
+          "size": 63,
+          "branches": 30
+        },
+        {
+          "file": "desktop/apps/web/src/hooks/useWorkstation.ts",
+          "name": "useWorkstation",
+          "start": 22,
+          "end": 153,
+          "size": 132,
+          "branches": 29
+        },
+        {
+          "file": "desktop/apps/web/src/features/recovery/useStation.ts",
+          "name": "checkSnapshot",
+          "start": 86,
+          "end": 137,
+          "size": 52,
+          "branches": 25
+        },
+        {
+          "file": "desktop/apps/web/src/features/workstation/Workstation.tsx",
+          "name": "WorkstationView",
+          "start": 31,
+          "end": 175,
+          "size": 145,
+          "branches": 23
+        },
+        {
+          "file": "desktop/apps/web/src/features/recovery/useStation.ts",
+          "name": "refresh",
+          "start": 206,
+          "end": 261,
+          "size": 56,
+          "branches": 20
+        },
+        {
+          "file": "desktop/apps/web/src/features/recovery/useStation.ts",
+          "name": "send",
+          "start": 278,
+          "end": 314,
+          "size": 37,
+          "branches": 20
+        }
+      ],
+      "bySize": [
+        {
+          "file": "desktop/apps/web/src/components/ui/DateField.tsx",
+          "name": "DateField",
+          "start": 65,
+          "end": 502,
+          "size": 438,
+          "branches": 12
+        },
+        {
+          "file": "desktop/apps/web/src/features/recovery/Recovery.tsx",
+          "name": "Recovery",
+          "start": 270,
+          "end": 573,
+          "size": 304,
+          "branches": 56
+        },
+        {
+          "file": "desktop/apps/web/src/components/ConfirmationDialog.tsx",
+          "name": "ConfirmationDialog",
+          "start": 73,
+          "end": 240,
+          "size": 168,
+          "branches": 12
+        },
+        {
+          "file": "desktop/apps/web/src/features/workstation/TaskTable.tsx",
+          "name": "TaskTable",
+          "start": 129,
+          "end": 293,
+          "size": 165,
+          "branches": 6
+        },
+        {
+          "file": "desktop/apps/web/src/features/recovery/useStation.ts",
+          "name": "useStation",
+          "start": 182,
+          "end": 331,
+          "size": 150,
+          "branches": 6
+        },
+        {
+          "file": "desktop/apps/web/src/features/workstation/Workstation.tsx",
+          "name": "WorkstationView",
+          "start": 31,
+          "end": 175,
+          "size": 145,
+          "branches": 23
+        },
+        {
+          "file": "desktop/apps/web/src/features/recovery/Creators.tsx",
+          "name": "CreatorList",
+          "start": 256,
+          "end": 397,
+          "size": 142,
+          "branches": 8
+        },
+        {
+          "file": "desktop/apps/web/src/hooks/useWorkstation.ts",
+          "name": "useWorkstation",
+          "start": 22,
+          "end": 153,
+          "size": 132,
+          "branches": 29
+        }
+      ],
+      "files": [
+        {
+          "file": "desktop/apps/web/src/features/recovery/Recovery.tsx",
+          "lines": 573
+        },
+        {
+          "file": "desktop/apps/web/src/components/ui/DateField.tsx",
+          "lines": 502
+        },
+        {
+          "file": "desktop/apps/web/src/features/recovery/Creators.tsx",
+          "lines": 450
+        },
+        {
+          "file": "desktop/apps/web/src/features/recovery/useStation.ts",
+          "lines": 333
+        },
+        {
+          "file": "desktop/apps/web/src/features/workstation/TaskTable.tsx",
+          "lines": 293
+        },
+        {
+          "file": "desktop/apps/web/src/components/ConfirmationDialog.tsx",
+          "lines": 240
+        },
+        {
+          "file": "desktop/apps/web/src/components/ui/Select.tsx",
+          "lines": 213
+        },
+        {
+          "file": "desktop/apps/web/src/features/workstation/Workstation.tsx",
+          "lines": 208
+        }
+      ]
+    },
+    "matrix": {
+      "byBranches": [
+        {
+          "file": "server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx",
+          "name": "RecoveryConsole",
+          "start": 285,
+          "end": 529,
+          "size": 245,
+          "branches": 53
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/matrix/collection/receipts.ts",
+          "name": "callback",
+          "start": 50,
+          "end": 198,
+          "size": 149,
+          "branches": 34
+        },
+        {
+          "file": "server/apps/frontend/src/components/matrix/recovery/snapshot.ts",
+          "name": "refresh",
+          "start": 90,
+          "end": 143,
+          "size": 54,
+          "branches": 28
+        },
+        {
+          "file": "server/apps/frontend/src/components/matrix/ui/pagination.tsx",
+          "name": "Pagination",
+          "start": 66,
+          "end": 213,
+          "size": 148,
+          "branches": 20
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/matrix/collection/orders.ts",
+          "name": "callback",
+          "start": 136,
+          "end": 231,
+          "size": 96,
+          "branches": 20
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/matrix/session/index.ts",
+          "name": "resolve",
+          "start": 94,
+          "end": 149,
+          "size": 56,
+          "branches": 20
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/matrix/recovery/index.ts",
+          "name": "apply",
+          "start": 127,
+          "end": 220,
+          "size": 94,
+          "branches": 19
+        },
+        {
+          "file": "server/apps/frontend/src/components/matrix/access.tsx",
+          "name": "AccessForms",
+          "start": 36,
+          "end": 260,
+          "size": 225,
+          "branches": 18
+        }
+      ],
+      "bySize": [
+        {
+          "file": "server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx",
+          "name": "RecoveryConsole",
+          "start": 285,
+          "end": 529,
+          "size": 245,
+          "branches": 53
+        },
+        {
+          "file": "server/apps/frontend/src/components/matrix/access.tsx",
+          "name": "AccessForms",
+          "start": 36,
+          "end": 260,
+          "size": 225,
+          "branches": 18
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/matrix/collection/receipts.ts",
+          "name": "save",
+          "start": 46,
+          "end": 199,
+          "size": 154,
+          "branches": 0
+        },
+        {
+          "file": "server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx",
+          "name": "Navigation",
+          "start": 134,
+          "end": 283,
+          "size": 150,
+          "branches": 4
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/matrix/collection/receipts.ts",
+          "name": "callback",
+          "start": 50,
+          "end": 198,
+          "size": 149,
+          "branches": 34
+        },
+        {
+          "file": "server/apps/frontend/src/components/matrix/ui/pagination.tsx",
+          "name": "Pagination",
+          "start": 66,
+          "end": 213,
+          "size": 148,
+          "branches": 20
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/database/prisma/posts/posts.read.repository.ts",
+          "name": "getPosts",
+          "start": 82,
+          "end": 218,
+          "size": 137,
+          "branches": 9
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/matrix/collection/recovery.ts",
+          "name": "authorize",
+          "start": 28,
+          "end": 151,
+          "size": 124,
+          "branches": 1
+        }
+      ],
+      "files": [
+        {
+          "file": "server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx",
+          "lines": 529
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/matrix/devices/index.ts",
+          "lines": 362
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/database/prisma/posts/posts.read.repository.ts",
+          "lines": 331
+        },
+        {
+          "file": "server/apps/frontend/src/components/matrix/recovery/Finance.tsx",
+          "lines": 316
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/matrix/collection/input.ts",
+          "lines": 283
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/matrix/collection/billing.ts",
+          "lines": 267
+        },
+        {
+          "file": "server/libraries/nestjs-libraries/src/matrix/channels/index.ts",
+          "lines": 262
+        },
+        {
+          "file": "server/apps/frontend/src/components/matrix/access.tsx",
+          "lines": 260
+        }
+      ]
+    },
+    "lab": {
+      "byBranches": [
+        {
+          "file": "scripts/quality/recovery-workspace.mjs",
+          "name": "act",
+          "start": 251,
+          "end": 374,
+          "size": 124,
+          "branches": 28
+        },
+        {
+          "file": "server/scripts/recovery-console/app/api/workstation/route.ts",
+          "name": "bridge",
+          "start": 55,
+          "end": 122,
+          "size": 68,
+          "branches": 20
+        },
+        {
+          "file": "scripts/quality/recovery-dev.mjs",
+          "name": "serve",
+          "start": 17,
+          "end": 59,
+          "size": 43,
+          "branches": 19
+        },
+        {
+          "file": "scripts/quality/recovery-management.mjs",
+          "name": "execute",
+          "start": 96,
+          "end": 168,
+          "size": 73,
+          "branches": 18
+        },
+        {
+          "file": "scripts/quality/recovery-catalog.mjs",
+          "name": "collect",
+          "start": 99,
+          "end": 175,
+          "size": 77,
+          "branches": 16
+        },
+        {
+          "file": "scripts/quality/recovery-workspace.mjs",
+          "name": "snapshot",
+          "start": 133,
+          "end": 195,
+          "size": 63,
+          "branches": 11
+        },
+        {
+          "file": "scripts/quality/collection-lab.mjs",
+          "name": "scenario",
+          "start": 50,
+          "end": 272,
+          "size": 223,
+          "branches": 10
+        },
+        {
+          "file": "scripts/quality/recovery-catalog.mjs",
+          "name": "mockCatalog",
+          "start": 43,
+          "end": 63,
+          "size": 21,
+          "branches": 10
+        }
+      ],
+      "bySize": [
+        {
+          "file": "scripts/quality/collection-limits.mjs",
+          "name": "verifyLimits",
+          "start": 11,
+          "end": 386,
+          "size": 376,
+          "branches": 6
+        },
+        {
+          "file": "scripts/quality/recovery-workspace.mjs",
+          "name": "workspace",
+          "start": 34,
+          "end": 376,
+          "size": 343,
+          "branches": 6
+        },
+        {
+          "file": "scripts/quality/collection-lab.mjs",
+          "name": "lab",
+          "start": 43,
+          "end": 274,
+          "size": 232,
+          "branches": 0
+        },
+        {
+          "file": "scripts/quality/collection-lab.mjs",
+          "name": "scenario",
+          "start": 50,
+          "end": 272,
+          "size": 223,
+          "branches": 10
+        },
+        {
+          "file": "scripts/quality/recovery-management.mjs",
+          "name": "management",
+          "start": 25,
+          "end": 170,
+          "size": 146,
+          "branches": 0
+        },
+        {
+          "file": "scripts/quality/recovery-workspace.mjs",
+          "name": "act",
+          "start": 251,
+          "end": 374,
+          "size": 124,
+          "branches": 28
+        },
+        {
+          "file": "scripts/quality/recovery-catalog.mjs",
+          "name": "catalogOperations",
+          "start": 65,
+          "end": 177,
+          "size": 113,
+          "branches": 0
+        },
+        {
+          "file": "scripts/quality/collection-recovery.mjs",
+          "name": "verifyRecovery",
+          "start": 5,
+          "end": 105,
+          "size": 101,
+          "branches": 1
+        }
+      ],
+      "files": [
+        {
+          "file": "scripts/quality/collection-limits.mjs",
+          "lines": 386
+        },
+        {
+          "file": "scripts/quality/recovery-workspace.mjs",
+          "lines": 376
+        },
+        {
+          "file": "scripts/quality/postiz-audit.mjs",
+          "lines": 356
+        },
+        {
+          "file": "scripts/quality/collection-a4.mjs",
+          "lines": 286
+        },
+        {
+          "file": "scripts/quality/collection-lab.mjs",
+          "lines": 274
+        },
+        {
+          "file": "scripts/quality/recovery-catalog.mjs",
+          "lines": 177
+        },
+        {
+          "file": "scripts/quality/scenarios.mjs",
+          "lines": 172
+        },
+        {
+          "file": "scripts/quality/recovery-management.mjs",
+          "lines": 170
+        }
+      ]
+    }
+  },
+  "rust": {
+    "files": [
+      {
+        "path": "desktop/crates/app-core/src/collection/orders.rs",
+        "lines": 488,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/transport.rs",
+        "lines": 456,
+        "parserErrors": false,
+        "unwrap": 49
+      },
+      {
+        "path": "desktop/crates/app-core/src/collection/page.rs",
+        "lines": 351,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/lib.rs",
+        "lines": 344,
+        "parserErrors": false,
+        "unwrap": 16
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/collection/mod.rs",
+        "lines": 293,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/desktop-shell/src/single_instance.rs",
+        "lines": 277,
+        "parserErrors": false,
+        "unwrap": 12
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/collection/report.rs",
+        "lines": 275,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/collection/collect.rs",
+        "lines": 272,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/desktop-shell/src/workstation.rs",
+        "lines": 262,
+        "parserErrors": false,
+        "unwrap": 5
+      },
+      {
+        "path": "desktop/crates/app-core/src/secure.rs",
+        "lines": 240,
+        "parserErrors": false,
+        "unwrap": 19
+      },
+      {
+        "path": "desktop/crates/app-core/src/collection/catalog.rs",
+        "lines": 239,
+        "parserErrors": false,
+        "unwrap": 10
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/diagnostics.rs",
+        "lines": 203,
+        "parserErrors": false,
+        "unwrap": 16
+      },
+      {
+        "path": "desktop/crates/app-core/src/simulation/domain.rs",
+        "lines": 170,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/app-core/src/collection/mod.rs",
+        "lines": 167,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/app-core/src/settings/store.rs",
+        "lines": 157,
+        "parserErrors": false,
+        "unwrap": 22
+      },
+      {
+        "path": "desktop/crates/app-core/src/simulation/infra.rs",
+        "lines": 151,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/client.rs",
+        "lines": 148,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/app-core/src/reconnect.rs",
+        "lines": 138,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/collection/http.rs",
+        "lines": 119,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/desktop-shell/src/identity.rs",
+        "lines": 113,
+        "parserErrors": false,
+        "unwrap": 3
+      },
+      {
+        "path": "desktop/crates/app-core/src/collection_recovery.rs",
+        "lines": 102,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/app-core/src/simulation/ops.rs",
+        "lines": 93,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/launch.rs",
+        "lines": 74,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/app-core/src/settings/model.rs",
+        "lines": 66,
+        "parserErrors": false,
+        "unwrap": 3
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/main.rs",
+        "lines": 41,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/desktop-shell/src/main.rs",
+        "lines": 35,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/app-core/src/diagnostic_events.rs",
+        "lines": 26,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/app-core/src/simulation/mod.rs",
+        "lines": 8,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/app-core/src/lib.rs",
+        "lines": 7,
+        "parserErrors": false,
+        "unwrap": 0
+      },
+      {
+        "path": "desktop/crates/app-core/src/settings/mod.rs",
+        "lines": 5,
+        "parserErrors": false,
+        "unwrap": 0
+      }
+    ],
+    "functions": 234,
+    "peaks": [
+      {
+        "path": "desktop/crates/desktop-daemon/src/collection/collect.rs",
+        "name": "process",
+        "start": 120,
+        "size": 78,
+        "decisions": 27,
+        "propagate": 14
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/collection/report.rs",
+        "name": "report",
+        "start": 135,
+        "size": 83,
+        "decisions": 23,
+        "propagate": 14
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/lib.rs",
+        "name": "serve_ipc",
+        "start": 159,
+        "size": 107,
+        "decisions": 23,
+        "propagate": 5
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/collection/report.rs",
+        "name": "receipt",
+        "start": 62,
+        "size": 72,
+        "decisions": 22,
+        "propagate": 4
+      },
+      {
+        "path": "desktop/crates/app-core/src/collection/orders.rs",
+        "name": "parse",
+        "start": 49,
+        "size": 38,
+        "decisions": 21,
+        "propagate": 2
+      },
+      {
+        "path": "desktop/crates/app-core/src/collection/page.rs",
+        "name": "parse",
+        "start": 92,
+        "size": 39,
+        "decisions": 21,
+        "propagate": 1
+      },
+      {
+        "path": "desktop/crates/app-core/src/collection/page.rs",
+        "name": "parse",
+        "start": 263,
+        "size": 51,
+        "decisions": 20,
+        "propagate": 2
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/collection/report.rs",
+        "name": "confirm",
+        "start": 219,
+        "size": 56,
+        "decisions": 20,
+        "propagate": 5
+      },
+      {
+        "path": "desktop/crates/app-core/src/collection/page.rs",
+        "name": "valid",
+        "start": 180,
+        "size": 46,
+        "decisions": 19,
+        "propagate": 0
+      },
+      {
+        "path": "desktop/crates/desktop-daemon/src/launch.rs",
+        "name": "connect_or_launch",
+        "start": 16,
+        "size": 58,
+        "decisions": 18,
+        "propagate": 3
+      }
+    ],
+    "similar": []
+  }
+}

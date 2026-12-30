@@ -3,6 +3,7 @@ import path from 'node:path';
 
 async function buildGuide() {
   const { marked } = await import('../../server/node_modules/marked/lib/marked.esm.js');
+  const { libraryFields, headingKey } = await import('./library.mjs');
   const guide = path.resolve(import.meta.dirname, '../../docs/05-技术架构');
   const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
   const chapters = [
@@ -36,6 +37,7 @@ async function buildGuide() {
           .replace(/[（）()]/g, '')
           .replace(/\s+/g, '-');
         targets.set(file + '#' + slug, anchor);
+        targets.set(file + '#' + headingKey(heading), anchor);
         return '<' + tag + ' id="' + anchor + '">' + heading + '</' + tag + '>';
       });
   }
@@ -53,6 +55,10 @@ async function buildGuide() {
         '</a>',
     )
     .join('');
+  const { fields: fieldsForLibrary, targets: books } = await libraryFields(
+    path.dirname(guide),
+    targets,
+  );
   const body = chapters
     .map(({ id, file, label, html: content }, i) => {
       const html = content
@@ -63,6 +69,8 @@ async function buildGuide() {
             ? file + url
             : path.posix.join(path.posix.dirname(file), url);
           const key = decodeURI(href);
+          if (attr === 'href' && key.startsWith('../') && books.has(key.slice(3)))
+            return 'href="../00-项目管理中心/阅读.html#' + books.get(key.slice(3)) + '"';
           const target = targets.get(key);
           if (!target && targets.has(key.split('#')[0])) throw Error('手册章节不存在 ' + key);
           return attr + '="' + (target ? '#' + target : href) + '"';
@@ -86,7 +94,7 @@ async function buildGuide() {
       );
     })
     .join('\n');
-  const fields = { nav, body };
+  const fields = { title: '技术手册', nav, body };
   const result = read(import.meta.dirname, 'reader.html').replace(
     /<!--(\w+)-->/g,
     (_, key) => fields[key] ?? '',
@@ -95,6 +103,16 @@ async function buildGuide() {
     if (read(guide, '技术手册.html').replaceAll('\r\n', '\n') !== result.replaceAll('\r\n', '\n'))
       throw Error('技术手册已过期，请运行 npm run docs:build');
   } else fs.writeFileSync(path.join(guide, '技术手册.html'), result);
+
+  const html = read(import.meta.dirname, 'reader.html').replace(
+    /<!--(\w+)-->/g,
+    (_, key) => fieldsForLibrary[key] ?? '',
+  );
+  const dest = path.resolve(guide, '../00-项目管理中心/阅读.html');
+  if (process.argv.includes('--check-guide')) {
+    if (read(dest).replaceAll('\r\n', '\n') !== html.replaceAll('\r\n', '\n'))
+      throw Error('知识库阅读页已过期，请运行 npm run docs:build');
+  } else fs.writeFileSync(dest, html);
 }
 
 const args = process.argv.slice(2);

@@ -1,0 +1,20 @@
+{"scenario":"P01-guard","status":{"200":90,"429":6},"firstRejected":91,"accepted":{"n":90,"p50":6.47,"p95":9.32,"max":24.84},"rejectedByStation":[2,2,2],"head429":{"fields":["statusCode","message"],"retry":"60"}}
+{"scenario":"P01-standalone","n":96,"p50":5.65,"p95":7.6,"max":12.07,"accepted":96}
+{"scenario":"P02-wait","sameMs":288.1,"otherMs":9.3,"blocked":1}
+{"scenario":"P02-oneOrg","parallel":8,"n":120,"p50":8.55,"p95":14.17,"max":21.4,"rps":567.4}
+{"scenario":"P02-differentOrgs","parallel":8,"n":120,"p50":3.68,"p95":4.89,"max":5.19,"rps":1928.7}
+{"scenario":"P03-calendar","size":201,"rows":201,"unique":201}
+{"scenario":"P03-calendar","size":503,"rows":503,"unique":503}
+{"scenario":"P03-calendar","size":2003,"rows":2003,"unique":2003}
+{"scenario":"P04-heartbeat-0","parallel":1,"n":50,"p50":5.24,"p95":6.38,"max":6.46,"rps":188.5}
+{"scenario":"P04-basic-0","parallel":1,"n":50,"p50":2.08,"p95":2.62,"max":3.73,"rps":467.1}
+{"scenario":"P04-heartbeat-1000","parallel":1,"n":50,"p50":6.03,"p95":6.76,"max":7.93,"rps":163.9}
+{"scenario":"P04-basic-1000","parallel":1,"n":50,"p50":2.03,"p95":3.82,"max":4.44,"rps":448.6}
+{"scenario":"P04-heartbeat-10000","parallel":1,"n":50,"p50":10,"p95":11.78,"max":12.47,"rps":98.6}
+{"scenario":"P04-basic-10000","parallel":1,"n":50,"p50":2.16,"p95":3.09,"max":3.86,"rps":437.5}
+{"scenario":"P04-concurrent-10000","parallel":8,"n":80,"p50":47.69,"p95":83.08,"max":101.68,"rps":97.8}
+{"scenario":"P04-plan","total":10000,"type":"Seq Scan","actual":10000,"hits":371}
+{"scenario":"P04-heartbeat-50000","parallel":1,"n":50,"p50":26.6,"p95":28.76,"max":31.5,"rps":37.7}
+{"scenario":"P04-basic-50000","parallel":1,"n":50,"p50":2.19,"p95":2.6,"max":3.11,"rps":445.2}
+{"scenario":"P04-concurrent-50000","parallel":8,"n":80,"p50":118.32,"p95":214.86,"max":234.24,"rps":36.9}
+{"scenario":"P04-plan","total":50000,"type":"Seq Scan","actual":50000,"hits":1852}

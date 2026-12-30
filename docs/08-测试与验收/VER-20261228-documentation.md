@@ -31,3 +31,7 @@
 - [第二次 Windows 检查](https://github.com/wlaowu/VideoHub-Matrix/actions/runs/52308546518)已过格式检查，发现离线导航测试用的临时项目缺少新入口。本地复现后补齐最小项目，新增错误的 DEC、日期、强化项、技术图页、演示页和缺失 SVG 反例。文档测试同时执行[文档证据测试](../../desktop/tests/document-evidence.test.mjs)，保留原有缺链接、目录越界和原件变更检查。
 - 在决策切换后立即搜索，原实现可能在 Esc 时回到上一份决策。新增同一轮导航与输入的浏览器回归用例，复现后改为在首次搜索时随浏览器历史记录保存当前地址。退出搜索需返回输入前的决策。
 - 本次未改运行时业务、派发新任务或执行真实收费、上传与发布。未做 Windows 安装验收或 PowerPoint 人工逐页放映。首批架构强化仍为 1.01、1.02 已完成，1.03 待复核。八项完成后的[联调收尾图](../07-开发任务/02-混合架构与进度总览.md#第一批收尾图示)仍待真实结果。
+
+## 后续核对
+
+PM-20261228-006 在前批留存的 Actions 返回记录中复核了最终提交 `635acacc77db3822f7b441eb33b15a326b452837`。[Desktop QA](https://github.com/wlaowu/VideoHub-Matrix/actions/runs/52309972314) 和 [Postiz workspace](https://github.com/wlaowu/VideoHub-Matrix/actions/runs/52309972330) 的事件均为 pull_request，结果均为 success。保留前两次失败及其复验经过。本条只补记该提交的工程检查，新一批工作尚未提交，正式验收状态不变。

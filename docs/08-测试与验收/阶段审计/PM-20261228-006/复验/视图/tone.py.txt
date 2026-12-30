@@ -1,0 +1,54 @@
+"""对实际 SVG 文字取色，隐藏字形再读背景。只对页面副本添加临时测量样式。"""
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from PIL import Image
+from statistics import median
+from io import BytesIO
+from collections import Counter
+import math,json,sys,re,datetime
+now=lambda:datetime.datetime.now().astimezone().isoformat(timespec='seconds')
+def L(rgb):
+    c=[x/255 for x in rgb]
+    return .05+sum(y*(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4) for v,y in zip(c,[.2126,.7152,.0722]))
+def ratio(fg,bg):
+    a,b=sorted([L(fg),L(bg)])
+    return b/a
+testing={'start':now(),'rows':[]}
+with sync_playwright() as driver:
+    b=driver.chromium.launch(executable_path='/usr/bin/chromium',headless=True)
+    for v in ('03-架构演示','05-技术架构'):
+        page=b.new_page(viewport=dict(width=1920,height=1080),offline=True,locale='zh-CN',reduced_motion='reduce')
+        page.goto((Path('docs')/v/'index.html').resolve().as_uri());page.evaluate("document.fonts.ready")
+        page.add_style_tag(content="""#paper{display:block!important;position:fixed!important;inset:0!important;z-index:9999999!important;transform:none!important;width:1920px!important;height:1080px!important;background:white!important;padding:0!important}#paper>svg{display:none!important}#paper>svg.active{position:absolute!important;inset:0!important;transform:none!important;display:block!important;width:1920px!important;height:1080px!important}#paper>svg.active text{visibility:hidden!important}*{transition:none!important;animation:none!important}""")
+        count=page.locator('#paper>svg').count()
+        for i in range(count):
+            texts=page.evaluate("""idx=>{
+                const svgs=[...document.querySelectorAll('#paper>svg')];svgs.forEach((svg,j)=>svg.classList.toggle('active',j===idx));
+                return [...svgs[idx].querySelectorAll('text')].filter(t=>t.textContent.trim()&&t.getBoundingClientRect().width).map(t=>{
+                    let {x,y,width:w,height:h}=t.getBoundingClientRect(),style=getComputedStyle(t);
+                    let a=+style.fillOpacity,p=t;
+                    while(p){a*=+getComputedStyle(p).opacity;p=p.parentElement;}
+                    return [x,y,w,h,style.fill,a,t.textContent.slice(0,42)]})
+                }""",i)
+            img=Image.open(BytesIO(page.screenshot())).convert('RGB')
+            if not texts:raise Exception('missing text')
+            low=[];minima=[];unknown=0
+            for x,y,w,h,col,a,label in texts:
+                if a==0:continue
+                if not col.startswith('rgb(') or x < -1 or y < -1 or x+w>1921 or y+h>1081:unknown+=1;continue
+                fg=tuple(map(int,re.findall(r'\d+',col)))
+                pairs=[]
+                for dx in [.18,.35,.52,.69,.86]:
+                    for dy in [.36,.64]:
+                        bg=img.getpixel((int(x+w*dx),int(y+h*dy)))
+                        pairs.append((ratio([p*a+q*(1-a) for p,q in zip(fg,bg)],bg),bg))
+                r=median([p[0]for p in pairs])
+                minima.append(r)
+                if r<4.5:low.append([round(r,3),col,a,Counter(c for _,c in pairs).most_common(1)[0][0],label])
+            testing['rows'].append(dict(plate=v[:2],i=i+1,n=len(minima),unknown=unknown,min=round(min(minima),3),low=low))
+        page.close()
+    b.close()
+testing['end']=now()
+output=Path(sys.argv[1]);output.write_text(json.dumps(testing,ensure_ascii=False,indent=2)+'\n')
+print(len(testing['rows']),sum(a['n']for a in testing['rows']),sum(a['unknown']for a in testing['rows']),sum(len(a['low'])for a in testing['rows']),Counter((b[0],b[1],b[2],str(b[3])) for a in testing['rows'] for b in a['low']).most_common(10))
+

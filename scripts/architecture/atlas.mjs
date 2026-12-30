@@ -42,9 +42,15 @@ export async function exportDeck({ brief = false } = {}) {
   const canvas = brief ? [1921, 1081] : [1801, 861];
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vh-atlas-'));
   const exported = path.join(temp, 'all.svg');
-  const html = path.join(temp, 'index.html');
+  const html = path.join(temp, path.basename(dir), 'index.html');
   let browser;
   try {
+    // Render in the same directory layout as the offline document center.
+    const shared = path.join('00-项目管理中心', '共用');
+    fs.mkdirSync(path.dirname(html));
+    fs.mkdirSync(path.join(temp, shared), { recursive: true });
+    for (const file of ['exhibits.css', 'wenkai.css'])
+      fs.copyFileSync(path.join(docs, shared, file), path.join(temp, shared, file));
     execFileSync(
       process.env.DRAWIO_BIN || 'drawio',
       [

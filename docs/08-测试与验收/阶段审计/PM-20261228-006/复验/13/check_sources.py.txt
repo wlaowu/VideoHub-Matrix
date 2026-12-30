@@ -1,0 +1,70 @@
+"""Run with python3 -IB at repository root. Validates locations, not the interpretation."""
+import json
+import re
+from collections import Counter
+from functools import cache
+from hashlib import sha256
+from pathlib import Path
+from subprocess import check_output
+
+batch = Path("docs/08-测试与验收/阶段审计/PM-20261228-006")
+snapshot = (batch / "记录.js").read_text()
+data = json.loads(snapshot.removeprefix("globalThis.VHAudit = ").removesuffix(";\n"))
+original = data["meta"]["commit"]
+assert original == "635acacc77db3822f7b441eb33b15a326b452837"
+
+
+@cache
+def source(path):
+    assert ".." not in path.parts and not path.is_absolute()
+    if path.is_relative_to(batch):
+        assert path.resolve() == Path.cwd() / path
+        return path.read_bytes()
+    return check_output(["git", "show", original + ":" + path.as_posix()])
+
+
+c = Counter()
+paths, links, bounds = set(), set(), set()
+for group, keys in {
+    "modules": ["evidence", "testRefs"],
+    "issues": ["refs"],
+    "stages": ["refs"],
+    "diagrams": ["refs"],
+    "tests": ["refs"],
+}.items():
+    for line in data[group]:
+        for key in keys:
+            for ref in line[key]:
+                path, _, numbers = ref.partition(":")
+                f = Path(path)
+                body = source(f)
+                assert body, ref
+                c[group] += 1
+                paths.add(path)
+                links.add(ref)
+                if numbers:
+                    assert re.fullmatch(r"\d+(-\d+)?", numbers), ref
+                    first, *last = map(int, numbers.split("-"))
+                    length = len(body.decode("utf-8-sig").splitlines())
+                    assert 1 <= first <= (last or [first])[0] <= length, (ref, length)
+                    bounds.add(ref)
+
+review = json.loads((batch / "复验/13/高优先级复核.txt").read_text())
+high = {row["id"] for row in data["issues"] if row["priority"] in ("P0", "P1")}
+assert high == {row["id"] for row in review["issues"]}
+for name, proof in review["proofSnapshots"].items():
+    raw = source(batch / "复验" / name)
+    assert sha256(raw).hexdigest() == proof["sha256"]
+    assert len(raw.splitlines()) == proof["rows"]
+
+print(json.dumps({
+    "commit": original,
+    "checked": dict(c),
+    "total": sum(c.values()),
+    "distinctPaths": len(paths),
+    "distinctReferences": len(links),
+    "distinctLineReferences": len(bounds),
+    "highPriorityIds": len(high),
+    "proofFiles": len(review["proofSnapshots"]),
+    "boundary": "核对原提交与本批附件的路径和行号，并与独立复核原始记录摘要对照。语义判断及正式验收需另外核实。"
+}, ensure_ascii=False, indent=2))

@@ -40,6 +40,7 @@ function pageAnchors(file) {
       for (const id of [
         'home',
         'decisions',
+        'archive',
         'journal',
         'diagrams',
         'acceptance',
@@ -52,7 +53,8 @@ function pageAnchors(file) {
         for (const event of topic.events) ids.add('journal/' + event.day);
       }
     } else {
-      for (const id of ['home', 'map', 'lists/checked', 'lists/open', 'work/goals']) ids.add(id);
+      for (const id of ['home', 'queue', 'map', 'lists/checked', 'lists/open', 'work/goals'])
+        ids.add(id);
       for (const key of ['lists', 'modules', 'work', 'cases', 'tasks']) {
         ids.add(key);
         for (const row of snapshot[key]) ids.add(key + '/' + row.id);
@@ -60,6 +62,41 @@ function pageAnchors(file) {
       for (const phase of snapshot.phases)
         for (const key of ['lists', 'modules', 'cases']) ids.add(key + '/' + phase.id);
       for (const batch of snapshot.batches) ids.add('work/' + batch.id);
+    }
+  }
+  if (/^docs\/08-测试与验收\/阶段审计\/PM-\d{8}-\d{3}\/index\.html$/.test(route)) {
+    const source = path.join(path.dirname(file), '记录.js');
+    assertDirectPathWithinBoundary(root, source);
+    const match = fs
+      .readFileSync(source, 'utf8')
+      .match(/^globalThis\.VHAudit = (\{[\s\S]*\});\s*$/);
+    if (!match) throw new Error('无效的审计快照 ' + route);
+    const data = JSON.parse(match[1]);
+    if (data.meta.id !== path.basename(path.dirname(file)))
+      throw new Error('审计编号错误 ' + route);
+    for (const id of [
+      'home',
+      'overview',
+      'architecture',
+      'code',
+      'flows',
+      'performance',
+      'debt',
+      'roadmap',
+      'archive',
+      'gallery',
+    ])
+      ids.add(id);
+    for (const [key, rows] of Object.entries({
+      issues: data.issues,
+      decisions: data.decisions,
+      modules: data.modules,
+      tests: data.tests,
+      requirements: data.stages,
+      maps: data.diagrams,
+    })) {
+      ids.add(key);
+      for (const row of rows) ids.add(key + '/' + row.id);
     }
   }
   if (['docs/03-架构演示/index.html', 'docs/05-技术架构/index.html'].includes(route)) {
@@ -158,7 +195,12 @@ function walkMarkdown(directory) {
     const relative = path.relative(root, file).split(path.sep).join('/');
     if (relative === 'desktop/tmp' || relative === 'desktop/tools/cache') continue;
     if (entry.isDirectory()) walkMarkdown(file);
-    else if (entry.name.endsWith('.md')) checkSource(file);
+    else if (
+      entry.name.endsWith('.md') ||
+      relative === 'docs/00-项目管理中心/阅读.html' ||
+      /^docs\/08-测试与验收\/阶段审计\/PM-\d{8}-\d{3}\/index\.html$/.test(relative)
+    )
+      checkSource(file);
   }
 }
 

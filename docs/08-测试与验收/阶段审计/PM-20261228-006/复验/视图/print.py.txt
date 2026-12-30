@@ -1,0 +1,85 @@
+"""DOM and raster checks of actual Chromium PDF output, from repository root."""
+from pathlib import Path
+import sys, json, re, datetime
+from playwright.sync_api import sync_playwright
+import pypdfium2 as pdfium
+from PIL import Image, ImageOps, ImageChops
+
+doc = Path('docs').resolve()
+files = {
+    'home':'index.html',
+    'portal':'00-项目管理中心/index.html',
+    'board':'07-开发任务/index.html',
+    'audit':'08-测试与验收/阶段审计/PM-20261228-006/index.html',
+    'guide':'05-技术架构/技术手册.html',
+    'reader':'00-项目管理中心/阅读.html',
+    'brief':'03-架构演示/index.html',
+    'atlas':'05-技术架构/index.html',
+    'inventory':'05-技术架构/依赖索引.html',
+}
+target=Path(sys.argv[1])
+target.mkdir(exist_ok=False,parents=True)
+views=sys.argv[2:] or [*files,'reader#phase1','reader#interactive','guide#catalog','guide*','reader*','portal#archive','board#queue','board#lists/01-03','audit#issues/DATA-001','audit#decisions/Q01','audit#performance','audit#maps/01','audit#modules/M04','audit#issues']
+results={'started':datetime.datetime.now().astimezone().isoformat(timespec='seconds'),'rows':[],'errors':[]}
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True)
+    results['version']=browser.version
+    page=browser.new_page(offline=True,viewport={'width':1366,'height':768},reduced_motion='reduce',locale='zh-CN')
+    page.on('pageerror',lambda e:results['errors'].append([view,'error',str(e)[:80]]))
+    page.on('console',lambda m:results['errors'].append([view,'console',m.text[:120]]) if m.type=='error' else None)
+    page.on('request',lambda r:results['errors'].append([view,'nonfile']) if r.url.startswith('http') else None)
+    for view in views:
+        name=re.sub(r'[^a-zA-Z0-9.]+','-',view)
+        base,_,frag=view.rstrip('*').partition('#')
+        whole=view.endswith('*')
+        slides=base in ('brief','atlas')
+        page.goto((doc/files[base]).as_uri()+('#'+frag if frag else ''))
+        page.evaluate('document.fonts.ready')
+        if whole:
+            # intercept just the print dialog. page.pdf drives Chromium printing next.
+            page.evaluate('window.print=()=>{window.printWasRequested=true}')
+            page.locator('.vh-tools>.vh-btn').click()
+            page.locator('.vh-all').click()
+            assert page.evaluate('window.printWasRequested')
+        page.emulate_media(media='print')
+        page.evaluate('document.fonts.ready')
+        page.wait_for_timeout(100)
+        detail=page.evaluate("""() => ({
+          articles:[...document.querySelectorAll('#chapters-body>article')].filter(n=>n.offsetWidth).length,
+          tables:[...document.querySelectorAll('table')].filter(n=>n.offsetWidth&&n.scrollWidth>n.parentElement.clientWidth+4).length,
+          badText:/undefined|未找到该编号/.test(document.body.innerText)
+        })""")
+        if base in ('guide','reader'):
+            if detail['articles']!=({'guide':11,'reader':43}[base] if whole else 1):results['errors'].append([view,'article_count',detail['articles']])
+        out=target/(name+'.pdf')
+        page.pdf(path=out,prefer_css_page_size=True,print_background=True,format='A4')
+        if whole:assert not page.locator('.print-all').count()
+        page.emulate_media(media='screen')
+        pdf=pdfium.PdfDocument(out)
+        blank=[]
+        edges=[]
+        pages=[]
+        for n in range(len(pdf)):
+            leaf=pdf[n]
+            w,h=map(round,leaf.get_size())
+            if not slides and (abs(w-595)>2 or abs(h-842)>2):results['errors'].append([view,'format',w,h])
+            image=leaf.render(scale=1.15).to_pil().convert('RGB')
+            gray=ImageOps.grayscale(image)
+            ink=gray.point(lambda x:255 if x<158 else 0)
+            box=ink.getbbox()
+            if not box:blank.append(n+1)
+            if not slides and box and(box[0]<4 or box[2]>image.width-4):edges.append(n+1)
+            if n<3 or box is None or n==len(pdf)-1 or n+1 in edges:image.save(target/(name+'-'+str(n+1)+'.png'))
+            pages.append([w,h,box])
+            leaf.close()
+        if blank or edges or detail['badText']:results['errors'].append([view,'print',blank[:4],edges[:4]])
+        if slides and len(pages)!=({'brief':20,'atlas':38}[base]):results['errors'].append([view,'slides',len(pages)])
+        results['rows'].append(dict(view=view,count=len(pages),format=pages[0][:2],blank=blank,edges=edges,**detail))
+        print(view,len(pdf),pages[0][:2],blank[:4],edges[:4],detail,flush=True)
+        pdf.close()
+        (target/'report.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+    browser.close()
+results['finished']=datetime.datetime.now().astimezone().isoformat(timespec='seconds')
+(target/'report.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+print('errors',results['errors'][:6])
+if results['errors']:raise SystemExit(1)

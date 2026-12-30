@@ -1,357 +1,60 @@
 <!doctype html>
-<html lang="zh-CN">
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="referrer" content="no-referrer" /><title>技术手册 · VideoHub Matrix 3.0</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      --side: 279px;
-      color: #142845;
-      background: #fff;
-      margin: 0;
-      font:
-        16px/1.85 'Microsoft YaHei',
-        'PingFang SC',
-        sans-serif;
-    }
-    a {
-      color: #174fbe;
-      text-underline-offset: 4px;
-      text-decoration-thickness: 1px;
-    }
-    button,
-    input {
-      cursor: pointer;
-      font: inherit;
-      color: inherit;
-    }
-    input {
-      cursor: text;
-    }
-    :focus-visible {
-      outline: 3px solid #478cef;
-      outline-offset: 3px;
-    }
-    aside {
-      background: #102440;
-      color: #f0f6ff;
-      position: fixed;
-      inset: 0 auto 0 0;
-      width: var(--side);
-      overflow: auto;
-      padding: 28px 20px;
-    }
-    aside a {
-      text-decoration: none;
-      color: inherit;
-      display: block;
-    }
-    .brand {
-      font: 700 19px Arial;
-      letter-spacing: -0.5px;
-      margin-bottom: 24px;
-    }
-    .brand i {
-      font: inherit;
-      display: inline-grid;
-      place-items: center;
-      background: #2860d8;
-      border-radius: 6px;
-      color: #fff;
-      width: 29px;
-      height: 29px;
-      font-size: 14px;
-      margin-right: 6px;
-    }
-    input {
-      background: #1a3355;
-      border: 1px solid #516784;
-      width: 100%;
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 14px;
-    }
-    input::placeholder {
-      color: #c1d0e4;
-    }
-    nav a,
-    #results a {
-      font-size: 14px;
-      padding: 7px 9px;
-      border-radius: 6px;
-      line-height: 1.66;
-      margin: 3px 0;
-    }
-    nav b {
-      display: inline-block;
-      width: 29px;
-      color: #a2b5d4;
-      font: 13px monospace;
-    }
-    nav a.active,
-    nav a:hover,
-    #results a:hover {
-      background: #254b82;
-      color: white;
-    }
-    nav a.active b {
-      color: #8dffdb;
-    }
-    nav small {
-      display: block;
-      color: #93efd7;
-      font-weight: 700;
-      margin: 22px 0 6px 9px;
-    }
-    #results {
-      padding-top: 12px;
-      font-size: 14px;
-    }
-    main {
-      margin-left: var(--side);
-      overflow-wrap: anywhere;
-    }
-    header {
-      display: flex;
-      gap: 23px;
-      align-items: center;
-      padding: 12px 4.5%;
-      border-bottom: 1px solid #d8e3ed;
-      font-size: 14px;
-      position: sticky;
-      top: 0;
-      background: #fff;
-      z-index: 1;
-    }
-    header a {
-      text-decoration: none;
-    }
-    header a:first-of-type {
-      margin-right: auto;
-    }
-    header a:last-child {
-      background: #2055ca;
-      border-radius: 6px;
-      color: white;
-      padding: 6px 15px;
-    }
-    article {
-      display: none;
-      max-width: 1210px;
-      padding: 34px 4.5% 65px;
-      margin: auto;
-    }
-    article.active {
-      display: block;
-    }
-    #overview > p:first-of-type {
-      display: none;
-    }
-    .meta {
-      color: #006e63;
-      font-size: 14px;
-      font-weight: bold;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .meta a {
-      font-weight: 400;
-      text-decoration: none;
-    }
-    h1 {
-      font-size: clamp(27px, 3vw, 38px);
-      letter-spacing: -0.02em;
-      line-height: 1.35;
-      margin: 14px 0 16px;
-    }
-    h2 {
-      font-size: 24px;
-      line-height: 1.4;
-      margin: 46px 0 18px;
-      border-top: 1px solid #d4e0ed;
-      padding-top: 22px;
-      scroll-margin-top: 75px;
-    }
-    p {
-      margin: 14px 0;
-    }
-    li + li {
-      margin-top: 8px;
-    }
-    code,
-    pre {
-      font:
-        14px/1.65 Consolas,
-        monospace;
-      background: #edf2f9;
-      color: #15436f;
-    }
-    pre {
-      padding: 16px;
-      overflow: auto;
-    }
-    .wide {
-      overflow: auto;
-      border: 1px solid #d4e0ed;
-      border-radius: 8px;
-    }
-    table {
-      font-size: 15px;
-      line-height: 1.72;
-      width: 100%;
-      min-width: 690px;
-      border-collapse: collapse;
-    }
-    th,
-    td {
-      text-align: left;
-      vertical-align: top;
-      padding: 13px 16px;
-    }
-    th {
-      background: #e8eff9;
-    }
-    td {
-      border-top: 1px solid #dae3ed;
-    }
-    td:first-child {
-      width: 20%;
-      font-weight: bold;
-      color: #163a64;
-    }
-    td:nth-child(2) {
-      width: 36%;
-    }
-    tr:nth-child(even) {
-      background: #f7fafd;
-    }
-    a[href^='index.html#map-'] {
-      display: block;
-      padding: 11px 18px;
-      margin: 18px 0;
-      background: #f0f6ff;
-      border-left: 4px solid #1a5bd5;
-      border-radius: 4px;
-      text-decoration: none;
-      font-weight: bold;
-    }
-    a[href^='index.html#map-']:hover {
-      background: #deebff;
-    }
-    #menu {
-      display: none;
-    }
-    header button {
-      border: 0;
-      background: none;
-      padding: 0;
-    }
-    @media (max-width: 940px) {
-      main {
-        margin: 0;
-      }
-      aside {
-        display: none;
-        z-index: 3;
-        width: min(90vw, 340px);
-        box-shadow: 0 0 0 120vw #07193280;
-      }
-      body.open aside {
-        display: block;
-      }
-      #menu {
-        display: block;
-      }
-      header {
-        gap: 12px;
-        justify-content: space-between;
-      }
-      header a:first-of-type {
-        margin: 0;
-      }
-      header a:last-child {
-        padding: 6px 9px;
-      }
-      article {
-        padding-top: 22px;
-      }
-      .meta {
-        font-size: 13px;
-      }
-    }
-    @media (max-width: 480px) {
-      body {
-        font-size: 15px;
-      }
-      h1 {
-        font-size: 24px;
-      }
-      h2 {
-        font-size: 21px;
-      }
-      header {
-        font-size: 13px;
-        gap: 6px;
-      }
-      .meta {
-        flex-wrap: wrap;
-      }
-      td,
-      th {
-        padding: 10px;
-      }
-      .wide {
-        max-height: 75vh;
-      }
-      th {
-        position: sticky;
-        top: 0;
-      }
-    }
-    @media print {
-      aside,
-      header,
-      .meta {
-        display: none;
-      }
-      main {
-        margin: 0;
-      }
-      article {
-        display: block;
-        break-before: page;
-      }
-      table {
-        min-width: 0;
-        font-size: 11px;
-      }
-      tr {
-        break-inside: avoid;
-      }
-      .wide,
-      pre {
-        overflow: visible;
-      }
-    }
-  </style>
-  <aside>
-    <a href="../00-项目管理中心/index.html" class="brand"><i>▶</i> VideoHub Matrix 3.0</a>
-    <input type="search" aria-label="搜索技术手册" placeholder="搜索正文，例如 Redis" />
-    <div id="results" aria-live="polite" hidden></div>
-    <nav><small>架构与选型</small><a href="#overview"><b>01</b>技术全景</a><a href="#catalog"><b>02</b>组件与版本清单</a><a href="#deploy"><b>03</b>部署拓扑与网络</a><small>应用与模块</small><a href="#modules"><b>04</b>项目目录与模块边界</a><a href="#desktop"><b>05</b>Desktop 工作站</a><a href="#server"><b>06</b>服务端与 Web 管理台</a><small>数据与执行</small><a href="#data"><b>07</b>数据模型与跨端协议</a><a href="#media"><b>08</b>媒体生产与智能体</a><a href="#delivery"><b>09</b>入库排期与发布恢复</a><small>运维与验收</small><a href="#ops"><b>10</b>运维监控与灾难恢复</a><a href="#risks"><b>11</b>验证路径与风险</a></nav>
-  </aside>
-  <main>
-    <header>
-      <button id="menu" aria-expanded="false">☰ 目录</button><a href="../00-项目管理中心/index.html">管理中心</a
-      ><a href="依赖索引.html">依赖索引</a><a href="index.html">技术图册 →</a>
-    </header>
-    <article id="overview" data-label="技术全景"><div class="meta">技术手册　/　01　·　技术全景<a href="README.md">原稿 MD ↗</a></div><h1>VideoHub Matrix 3.0 技术架构全景</h1>
-<p><strong><a href="index.html">打开 38 页技术图册</a></strong> · <a href="08-%E6%8A%80%E6%9C%AF%E6%BC%94%E7%A4%BA/VideoHub-Matrix-%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84.pptx">可编辑 PPTX</a> · <a href="08-%E6%8A%80%E6%9C%AF%E6%BC%94%E7%A4%BA/VideoHub-Matrix-%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84.pdf">投屏 PDF</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/VideoHub-Matrix-3.0.drawio">编辑 draw.io 源图</a> · <a href="%E6%8A%80%E6%9C%AF%E6%89%8B%E5%86%8C.html">全文技术手册</a> · <a href="../03-%E6%9E%B6%E6%9E%84%E6%BC%94%E7%A4%BA/index.html">20 页架构演示</a> · <a href="#catalog">组件与版本清单</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E5%85%AD%E9%98%B6%E6%AE%B5%E7%BB%9F%E4%B8%80%E6%96%B9%E6%A1%88.md">六阶段统一方案</a></p>
+<html lang="zh-CN" data-home="../index.html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>技术手册 · VideoHub Matrix 3.0</title>
+    <link rel="stylesheet" href="../00-项目管理中心/共用/base.css">
+    <link rel="stylesheet" href="../00-项目管理中心/共用/frame.css">
+    <link rel="stylesheet" href="../00-项目管理中心/共用/book.css">
+  </head>
+  <body class="vh-frame book">
+    <a href="#part" class="vh-skip">跳到正文</a>
+    <aside class="vh-rail" id="rail">
+      <div id="brand"></div>
+      <nav aria-label="篇目" id="chapters"><small>架构与选型</small><a href="#overview"><b>01</b>技术全景</a><a href="#catalog"><b>02</b>组件与版本清单</a><a href="#deploy"><b>03</b>部署拓扑与网络</a><small>应用与模块</small><a href="#modules"><b>04</b>项目目录与模块边界</a><a href="#desktop"><b>05</b>Desktop 工作站</a><a href="#server"><b>06</b>服务端与 Web 管理台</a><small>数据与执行</small><a href="#data"><b>07</b>数据模型与跨端协议</a><a href="#media"><b>08</b>媒体生产与智能体</a><a href="#delivery"><b>09</b>入库排期与发布恢复</a><small>运维与验收</small><a href="#ops"><b>10</b>运维监控与灾难恢复</a><a href="#risks"><b>11</b>验证路径与风险</a></nav>
+      <footer>
+        <a href="../00-项目管理中心/index.html">管理中心</a>
+        <a href="../05-技术架构/技术手册.html">技术手册</a>
+        <a href="../05-技术架构/依赖索引.html">依赖索引</a>
+        <a href="../05-技术架构/index.html">技术图册</a>
+      </footer>
+    </aside>
+    <div class="vh-work">
+      <header class="vh-head">
+        <button id="navButton" class="vh-btn" type="button" aria-expanded="true" aria-controls="rail" aria-label="切换目录"></button>
+        <div class="vh-crumb"><a href="../index.html">文档中心</a><span>/</span><b id="volume">技术手册</b></div>
+        <label class="vh-find"><input type="search" id="q" aria-label="搜索技术手册" autocomplete="off" placeholder="搜索本册标题和正文"><kbd>/</kbd></label>
+        <button type="button" class="vh-btn" aria-label="专注阅读" title="专注阅读" id="focus" aria-pressed="false"></button>
+        <div id="prefs"></div>
+      </header>
+      <main id="part" data-start tabindex="-1">
+        <section id="results" aria-live="polite" hidden></section>
+        <div id="read">
+          <div id="chapters-body"><article id="overview" data-label="技术全景"><div class="meta">技术手册　/　01　·　技术全景<a href="README.md">原稿 MD ↗</a></div><h1>VideoHub Matrix 3.0 技术架构全景</h1>
+<p><strong><a href="index.html">打开 38 页技术图册</a></strong> · <a href="08-%E6%8A%80%E6%9C%AF%E6%BC%94%E7%A4%BA/VideoHub-Matrix-%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84.pptx">可编辑 PPTX</a> · <a href="08-%E6%8A%80%E6%9C%AF%E6%BC%94%E7%A4%BA/VideoHub-Matrix-%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84.pdf">投屏 PDF</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/VideoHub-Matrix-3.0.drawio">编辑 draw.io 源图</a> · <a href="%E6%8A%80%E6%9C%AF%E6%89%8B%E5%86%8C.html">全文技术手册</a> · <a href="../03-%E6%9E%B6%E6%9E%84%E6%BC%94%E7%A4%BA/index.html">20 页架构演示</a> · <a href="#catalog">组件与版本清单</a> · <a href="../00-项目管理中心/阅读.html#overview">六阶段统一方案</a></p>
+<p><strong>2026-12-29 · PM-20261229-002 至 006</strong>　更新图 01、03、04、05。普通采集不预留金额、不设日月消费上限、不逐笔核销。按执行统计，按账号预警与停复。原单仍用于权限、去重与恢复。<a href="#data-sub-7">费用口径</a>与<a href="#data-sub-6">补发例外</a>分开核对。图 01、03 共用发送前最后检查，找回、转派、暂停或换 Key 均不沿用旧许可。图 03 已同步等满 5 分钟重查、同单至多一次、不设金额限制、再次失败只挂当前任务的目标。</p>
+<p>图 03、04 补充了<a href="#data-sub-14">拒绝、留证和重启后的恢复路径</a>。查本站关联的原请求，复用原单已采纳页。旧分配只能留证，不能更新当前任务。图 04 同步<a href="#data-sub-4">七类故障范围与恢复轮次</a>，旧解除不清新故障。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/07-%E5%B7%A5%E4%BD%9C%E7%AB%99%E9%A6%96%E6%AC%A1%E9%85%8D%E5%AF%B9.svg">图 07 · 工作站首次配对</a>　新机自动申请，管理台批准后原设备自动登记，之后日常自动认证。审批与转派分开执行。方案已确认，正式功能待接入。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/08-%E5%A4%9A%E7%AB%99%E5%90%8C%E6%AD%A5%E4%B8%8E%E5%88%86%E7%B1%BB%E9%99%90%E6%B5%81.svg">图 08 · 多站同步与分类限流</a>　<a href="#data-11">按业务分组</a>，复用 NestJS 和 Redis。HTTP 取回事实，SSE 提醒变更。待实施与压测。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/09-%E5%85%AC%E5%8F%B8%E4%BD%9C%E5%93%81%E8%B5%84%E6%BA%90%E7%9B%AE%E5%BD%95.svg">图 09 · 公司作品资源目录</a>　<a href="#data-12">同步范围与回执上限</a>。按矩阵共享目录，分开追溯本地素材和成片入库。基础字段已隔离验证，扩展待实施。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/10-%E7%A9%BA%E9%A1%B5%E9%87%8D%E8%AF%95%E4%B8%8E%E5%B8%A6%E7%BC%BA%E5%8F%A3%E7%BB%AD%E9%87%87.svg">图 10 · 空页重试与带缺口续采</a>　<a href="#data-13">非末页空页规则</a>。<a href="#data-15">正常末页</a>结束本轮，不重试。非末页重试与超时共用次数。同一空页两次后继冲突只停该博主本次采集。同页一次空列表、一次超时，保留现场并停止本次采集。已确认，待实施。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/11-%E5%8D%95%E6%9D%A1%E4%BD%9C%E5%93%81%E9%9A%94%E7%A6%BB%E4%B8%8E%E4%BF%AE%E5%A4%8D.svg">图 11 · 单条作品隔离与修复</a>　<a href="#data-14">一页 20 条的处理示例</a>。部分异常单独隔离，整页身份异常只暂停该博主本次采集，提示检查格式。修复不单独付费。已确认，待实施。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/12-%E5%8D%9A%E4%B8%BB%E6%9D%A5%E6%BA%90%E4%B8%8E%E5%8F%91%E7%8E%B0%E6%95%88%E6%9E%9C.svg">图 12 · 博主来源与发现效果</a>　<a href="#data-16">如何记录和统计</a>。首次来源计新增，后续命中另列。基础分析待实施，Pi 优化为长期目标。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/13-%E5%90%8C%E8%BF%9B%E7%A8%8B%E4%BA%8B%E5%8A%A1%E4%B8%8E%E5%88%86%E5%BA%93%E6%81%A2%E5%A4%8D.svg">图 13 · 同进程事务与分库恢复</a>　<a href="#data-17">Q09 方案 A</a>已确认。模块在原事务内写入各自数据，桌面分库退避。待实施与复验。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/14-%E5%8F%91%E5%B8%83%E6%97%A5%E5%8E%86%E4%B8%8E%E6%97%B6%E9%97%B4%E8%A7%84%E5%88%99.svg">图 14 · 发布日历与时间规则</a>　<a href="#server-11">Q10 简化方案 A</a>已确认。按频道当地日计算名额，跨页稳定检索，保留异常历史与站内提醒。待实施。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/15-%E5%8F%91%E5%B8%83%E6%8E%88%E6%9D%83%E4%B8%8E%E8%87%AA%E5%8A%A8%E6%89%A7%E8%A1%8C.svg">图 15 · 发布授权与自动执行</a>　<a href="#delivery-6">Q11 已确认的人工边界</a>。必要授权由人完成，程序在有效范围内执行。批量同意适用范围与真实授权待验。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/16-%E5%B9%B3%E5%8F%B0%E5%AE%9A%E6%97%B6%E4%B8%8E%E6%92%A4%E9%94%80%E6%A0%B8%E9%AA%8C.svg">图 16 · 平台定时与撤销核验</a>　<a href="#delivery-7">Matrix 排期与 YouTube 执行</a>。到点只读，未确认撤销仍可能公开。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/17-%E5%90%8C%E4%B8%80%E5%8F%91%E5%B8%83%E7%A9%BA%E4%BD%8D%E5%8F%AA%E6%9B%BF%E8%A1%A5%E4%B8%80%E6%AC%A1.svg">图 17 · 同一发布空位只替补一次</a>　<a href="#delivery-8">候补从哪里来</a>。从共享片库按现有规则选片，连续失败只停止相关空位。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/18-%E5%B0%81%E9%9D%A2%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%9B%9E%E6%89%A7%E6%A0%B8%E5%AF%B9.svg">图 18 · 封面设置与回执核对</a>　<a href="#delivery-9">封面能否继续使用</a>。合规现图可用时继续发布，未知版本不归因。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/19-%E8%A1%A5%E9%9B%86%E5%90%8E%E6%97%A7%E7%89%88%E6%96%87%E4%BB%B6%E6%B8%85%E7%90%86.svg">图 19 · 补集后旧版文件清理</a>　<a href="#delivery-10">何时可清旧文件</a>。新版正式入库后才复核旧版，复用原封面时只清符合条件的旧成片。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/20-%E5%88%9B%E4%BD%9C%E5%89%8D%E9%A2%91%E9%81%93%E5%8C%B9%E9%85%8D%E4%B8%8E%E7%AE%80%E7%B9%81%E9%80%89%E6%8B%A9.svg">图 20 · 创作前频道匹配与简繁选择</a>　<a href="#media-3">候选与字形</a>。先筛合格频道，每剧一套。库存计算规则实施前复核。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/21-%E9%A2%91%E9%81%93%E4%BA%A4%E6%8E%A5%E4%B8%8E%E6%92%A4%E6%9D%83%E5%A4%84%E7%90%86.svg">图 21 · 频道交接与撤权处理</a>　<a href="#delivery-11">交接、撤权与用户删除</a>。先核实际授权，再确定操作范围和数据处置期限。</p>
+<p><a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#maps">实装与提议对照</a> · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#modules">31 个逻辑职责</a> · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#performance">隔离性能基线</a></p>
+<p>图册保留六阶段目标流程。当前可运行边界和异常实测见 PM-20261228-006。审计图与讨论提议保存在验证批次中，正式决策另查已确认方案图。</p>
 <p><a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html">项目管理中心</a> · <a href="../10-%E8%AE%A8%E8%AE%BA%E4%B8%8E%E5%86%B3%E7%AD%96/README.md">讨论与决策</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/index.html">开发看板</a></p>
-<p>技术原稿按职责分为 01 总体架构、02 桌面端、03 服务端、04 数据与通信、05 媒体与智能体、06 部署与运维。07 架构图保存可编辑图源、讲稿、许可与已确认方案，08 技术演示保存 PDF 和 PPTX。运行手册与本地调试步骤在 <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">09 部署与运维</a>。</p>
+<p>技术原稿按职责分为 01 总体架构、02 桌面端、03 服务端、04 数据与通信、05 媒体与智能体、06 部署与运维。07 架构图保存可编辑图源、讲稿、许可与已确认方案，08 技术演示保存 PDF 和 PPTX。运行手册与本地调试步骤在 <a href="../00-项目管理中心/阅读.html#local">09 部署与运维</a>。</p>
 <h2 id="overview-1">给技术团队讲解</h2>
 <p>双击本目录的 <code>index.html</code> 即可离线演示。用方向键翻页，按 G 打开目录，Ctrl+K 搜索组件，S 切换讲解，空格前进，F 全屏，Z 只看图纸。单击节点查看职责与限制。滚轮或双指缩放，拖动平移，按 0 复位。跨文档链接与下载需保留相对目录。</p>
 <p><strong>投屏建议</strong>　先放第 1 至 3 页。先请听众判断第 60 集刚更新能不能合成，再问上传回包丢失能不能重传。第 4 页回到系统拓扑，点组件进入对应细节。PowerPoint 每页的演讲者备注含四段讲稿，页脚留有一个可复现的评审问题。示例中的 D17、A7、V2、M2 和 R1 分别代表稳定剧、分配、成片版本、交付清单和原发布单。各异常页是独立分支。</p>
@@ -462,7 +165,7 @@
 <tr>
 <td>后端与权限</td>
 <td>NestJS 11、Express、JWT、bcrypt、Prisma 6、Google OAuth 2.0</td>
-<td>频道权限、采集预算和原单已隔离验证。9 个工作站与采集操作缺正式证明时均拒绝。真实 OAuth 和内容许可待接</td>
+<td>频道权限、旧版原单已隔离验证。费用简化待复验。9 个工作站与采集操作缺正式证明时均拒绝。真实 OAuth 和内容许可待接</td>
 </tr>
 <tr>
 <td>业务数据与检索</td>
@@ -522,7 +225,7 @@
 </thead>
 <tbody><tr>
 <td>Windows 工作站</td>
-<td><a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-desktop.md">模拟任务验收</a>覆盖 Rust 独立后台、SQLite 持久化、暂停、重连、原生关窗与托盘退出重试。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261227-creator-catalog.md">原生调试</a>已复验主页与目录，双站隔离已测转派续采</td>
+<td><a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-desktop.md">模拟任务验收</a>覆盖 Rust 独立后台、SQLite 持久化、暂停、重连、原生关窗与托盘退出重试。<a href="../00-项目管理中心/阅读.html#catalog-test">原生调试</a>已复验主页与目录，双站隔离已测转派续采</td>
 <td>正式设备证明与采集 IPC、真实断电、正式安装升级与媒体生产</td>
 </tr>
 <tr>
@@ -532,7 +235,7 @@
 </tr>
 <tr>
 <td>集成链路</td>
-<td><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-%E7%9F%AD%E5%89%A7%E5%90%88%E6%88%90%E8%80%97%E6%97%B6%E5%AF%B9%E7%85%A7-20261225.md">样片实验</a>提供拼接方案的局部证据</td>
+<td><a href="../00-项目管理中心/阅读.html#timing">样片实验</a>提供拼接方案的局部证据</td>
 <td>Pi、R2 四项交付、Workers 长视频、YouTube 回读均待接入或实测。T01–T113 全部待执行</td>
 </tr>
 </tbody></table></div>
@@ -549,7 +252,7 @@
 </thead>
 <tbody><tr>
 <td>控制</td>
-<td>浏览器经 Next.js 使用 NestJS。工作站与 Pi 走受控业务接口。API 核身份、权限、许可、预算和原单</td>
+<td>浏览器经 Next.js 使用 NestJS。工作站与 Pi 走受控业务接口。API 核身份、权限、许可和原单。模型另验预算</td>
 <td>手动、自动、批量和智能体执行同一规则。客户端传来的“已授权”不能代替服务端核验</td>
 </tr>
 <tr>
@@ -628,32 +331,32 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/Postiz-Architecture.md">Postiz</a></td>
+<td><a href="../00-项目管理中心/阅读.html#postiz">Postiz</a></td>
 <td>326cae9，AGPL v3</td>
 <td>服务端实际源码。保留组织、授权、日历与 Temporal 入口。修改后网络交互须处理对应源码提供义务</td>
 </tr>
 <tr>
-<td><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/Spacedrive-Architecture.md">Spacedrive</a></td>
+<td><a href="../00-项目管理中心/阅读.html#spacedrive">Spacedrive</a></td>
 <td>3a26b22，本次快照 Apache-2.0</td>
 <td>借鉴独立后台、快照和恢复。Windows 试验存在失败和忽略项，当前 Rust 后台独立实现</td>
 </tr>
 <tr>
-<td><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Cap-20261225.md">Cap</a></td>
+<td><a href="../00-项目管理中心/阅读.html#cap">Cap</a></td>
 <td>41e0cdc，主体 AGPL v3，部分组件 MIT</td>
 <td>借鉴探测、编码、分片与完成确认的分工。单轮补传不足以证明重启后可恢复</td>
 </tr>
 <tr>
-<td><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Trigger-20261225.md">Trigger.dev</a></td>
+<td><a href="../00-项目管理中心/阅读.html#trigger">Trigger.dev</a></td>
 <td>33ff850，根许可 Apache-2.0，部分包 MIT</td>
 <td>借鉴原单、执行、等待和重放。保留 Temporal，长期剧归属由业务库约束，不能依赖有期限的去重缓存</td>
 </tr>
 </tbody></table></div>
-<p>业务修改回到<a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E5%85%AD%E9%98%B6%E6%AE%B5%E7%BB%9F%E4%B8%80%E6%96%B9%E6%A1%88.md">统一方案</a>和阶段原稿。架构说明直接更新本目录 Markdown。通用演示独立维护<a href="../03-%E6%9E%B6%E6%9E%84%E6%BC%94%E7%A4%BA/README.md">原稿</a>。实施记录按<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/tasks.md">任务台账</a>追溯。</p>
+<p>业务修改回到<a href="../00-项目管理中心/阅读.html#overview">统一方案</a>和阶段原稿。架构说明直接更新本目录 Markdown。通用演示独立维护<a href="../00-项目管理中心/阅读.html#brief-notes">原稿</a>。实施记录按<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/tasks.md">任务台账</a>追溯。</p>
 <h2 id="overview-9">修改图册并重新导出</h2>
 <ol>
 <li>用 draw.io Desktop 打开<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/VideoHub-Matrix-3.0.drawio">多页源图</a>。页面分区域、连线、组件、注释四层。双击文字修改，移动组件组时原生连接线跟随。保留 1800 × 860 白色画布、图页 ID 和分层。节点的自定义数据 title、detail、phase、tone 对应显示名、解释、讲解步骤和强调色。</li>
 <li>在<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E8%AE%B2%E8%A7%A3.json">逐页讲稿</a>中按图页顺序维护标题、状态、导语、手册锚点、四步讲稿与页脚评审问题。保存未压缩 XML。图标内嵌，浏览无需联网。</li>
-<li>生成图册需要本机 draw.io Desktop、Chromium 和 server 工作区已安装的 Playwright。已验证 draw.io Desktop 33.0.9。用环境变量 DRAWIO_BIN 与 CHROMIUM 指定可执行文件。仓根运行 <code>node scripts/architecture/atlas.mjs</code>，输出图册首页和带书签的 PDF。使用 Python 3.11 以上及 python-pptx 1.0.2 运行 <code>python3 scripts/architecture/atlas-pptx.py</code> 导出 PowerPoint，品牌图标由本仓 server 的 sharp 从内嵌 SVG 转成透明 PNG，节点文字和图形保持可编辑。导出器支持本图册使用的矩形、菱形、分段连线、纯文本和内嵌 SVG。新增复杂图形或改变现有样式前，先核对导出器是否支持，并对照导出的 PPTX 检查。组件清单或模型变更后先运行 <code>node scripts/architecture/inventory.mjs</code> 重建依赖索引。更新手册和管理中心时运行 <code>npm run docs:build</code>，保留 03 的导出物。再按<a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/README.md#%E5%88%B7%E6%96%B0%E4%B8%8E%E6%A3%80%E6%9F%A5">刷新与检查</a>复核。</li>
+<li>生成图册需要本机 draw.io Desktop、Chromium 和 server 工作区已安装的 Playwright。已验证 draw.io Desktop 33.0.9。用环境变量 DRAWIO_BIN 与 CHROMIUM 指定可执行文件。仓根运行 <code>node scripts/architecture/atlas.mjs</code>，输出图册首页和带书签的 PDF。使用 Python 3.11 以上及 python-pptx 1.0.2 运行 <code>python3 scripts/architecture/atlas-pptx.py</code> 导出 PowerPoint，品牌图标由本仓 server 的 sharp 从内嵌 SVG 转成透明 PNG，节点文字和图形保持可编辑。导出器支持本图册使用的矩形、菱形、分段连线、纯文本和内嵌 SVG。新增复杂图形或改变现有样式前，先核对导出器是否支持，并对照导出的 PPTX 检查。组件清单或模型变更后先运行 <code>node scripts/architecture/inventory.mjs</code> 重建依赖索引。更新手册和管理中心时运行 <code>npm run docs:build</code>，保留 03 的导出物。再按<a href="../00-项目管理中心/阅读.html#maintain-2">刷新与检查</a>复核。</li>
 <li>图标来源为 <a href="https://github.com/gilbarbara/logos">SVG Logos</a> 和 <a href="https://github.com/simple-icons/simple-icons">Simple Icons</a> 的 CC0 图集，以及 <a href="https://github.com/lucide-icons/lucide">Lucide</a> 的 ISC 图集。对应 Iconify JSON 包版本依次为 1.2.21、1.2.107、1.2.169。图标用于识别技术产品，商标权归各自权利人。许可随<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/VideoHub-Matrix-3.0.drawio">源图</a>、HTML 和<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%9B%BE%E6%A0%87%E8%AE%B8%E5%8F%AF.txt">许可说明</a>保留。</li>
 </ol>
 <h2 id="overview-10">已确认方案图</h2>
@@ -670,31 +373,31 @@
 <tbody><tr>
 <td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.svg">01 · TikHub 授权与直连</a></td>
 <td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-004">DEC-004</a></td>
-<td>2026-12-26 · PM-20261226-020 · <a href="#data-6">工作站直连方案 B</a></td>
-<td>T02、T05、T09–T11 · PM-20261226-026 · <a href="#data-sub-5">费用方案 B</a> · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-a4.md">模拟估算、核账和账单去重已验</a>，真实账单待验</td>
+<td>2026-12-29 · PM-20261229-004 · <a href="#data-6">工作站直连方案 B</a></td>
+<td>T02、T05、T09–T11 · PM-20261229-002 · <a href="#data-sub-7">统计与余额预警</a> · <a href="../00-项目管理中心/阅读.html#a4">旧版隔离证据</a>，新规则待同版复验</td>
 </tr>
 <tr>
 <td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.svg">02 · 博主发现与共享归属</a></td>
 <td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-008">DEC-008</a></td>
-<td>2026-12-26 · PM-20261226-025 · <a href="#data-sub-7">三个博主入口</a></td>
-<td>T02、T03、T05 · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261227-creator-catalog.md">归属提示、并发去重与转派续采已隔离复验</a>，认领来源、完整可见范围和真实双机待验</td>
+<td>2026-12-26 · PM-20261226-025 · <a href="#data-sub-9">三个博主入口</a></td>
+<td>T02、T03、T05 · <a href="../00-项目管理中心/阅读.html#catalog-test">归属提示、并发去重与转派续采已隔离复验</a>，认领来源、完整可见范围和真实双机待验</td>
 </tr>
 <tr>
 <td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.svg">03 · TikHub 超时恢复</a></td>
 <td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-010">DEC-010</a></td>
-<td>2026-12-26 · PM-20261226-028 · <a href="#data-sub-4">异常恢复方案 B</a></td>
-<td>T09–T11 · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-a4.md">等待、限额与双执行回执已隔离验证</a>，真实查单和扣费待验</td>
+<td>2026-12-29 · PM-20261229-003 至 005 · <a href="#data-sub-6">异常恢复方案 B</a></td>
+<td>T09–T11 · <a href="../00-项目管理中心/阅读.html#a4">旧版隔离记录</a>，新规则、到期取证与双执行防重待验</td>
 </tr>
 <tr>
 <td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.svg">04 · 工作站协同恢复</a></td>
 <td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-003">DEC-003</a></td>
-<td>2026-12-27 · PM-20261227-003 · <a href="#data-sub-3">工作站协议</a></td>
-<td>A4-11 · T05、T09–T11 · 隔离验证，真实设备、余额采集和生产接入待验</td>
+<td>2026-12-29 · PM-20261229-006 · <a href="#data-sub-3">工作站协议</a></td>
+<td>A4-11 · T05、T09–T11 · 旧版隔离验证，<a href="#data-sub-14">按原单续采</a>、真实设备与余额采集待验</td>
 </tr>
 <tr>
 <td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.svg">05 · 混合架构与执行边界</a></td>
 <td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-001">DEC-001</a></td>
-<td>2026-12-28 · PM-20261228-001 · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/02-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E8%BF%9B%E5%BA%A6%E6%80%BB%E8%A7%88.md">模块与四批强化</a></td>
+<td>2026-12-28 · PM-20261228-001 · <a href="../00-项目管理中心/阅读.html#progress">模块与四批强化</a></td>
 <td>T01–T113 · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261228-postiz-boundaries.md">写入规范与两项整改</a> · 正式身份、恢复、长片与容量待验</td>
 </tr>
 <tr>
@@ -703,8 +406,98 @@
 <td>2026-12-26 · PM-20261226-014 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-005">DEC-005</a> · <a href="#data-7">协议</a></td>
 <td>T31、T32 · 令牌、真实中转与逐笔核验待接入</td>
 </tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/07-%E5%B7%A5%E4%BD%9C%E7%AB%99%E9%A6%96%E6%AC%A1%E9%85%8D%E5%AF%B9.svg">07 · 工作站首次配对</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/07-%E5%B7%A5%E4%BD%9C%E7%AB%99%E9%A6%96%E6%AC%A1%E9%85%8D%E5%AF%B9.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-006">DEC-006</a></td>
+<td>2026-12-29 · PM-20261229-007 · <a href="#data-10">配对方案 C</a></td>
+<td>T01、T05、T45 · 等待、批准、自动认证、禁用和换机待实施与复验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/08-%E5%A4%9A%E7%AB%99%E5%90%8C%E6%AD%A5%E4%B8%8E%E5%88%86%E7%B1%BB%E9%99%90%E6%B5%81.svg">08 · 多站同步与分类限流</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/08-%E5%A4%9A%E7%AB%99%E5%90%8C%E6%AD%A5%E4%B8%8E%E5%88%86%E7%B1%BB%E9%99%90%E6%B5%81.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-003">DEC-003</a></td>
+<td>2026-12-29 · PM-20261229-008 · <a href="#data-11">多站通信与限流</a></td>
+<td>T01、T10、T11 · 同出口、断流补查、分类退避待实施与复验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/09-%E5%85%AC%E5%8F%B8%E4%BD%9C%E5%93%81%E8%B5%84%E6%BA%90%E7%9B%AE%E5%BD%95.svg">09 · 公司作品资源目录</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/09-%E5%85%AC%E5%8F%B8%E4%BD%9C%E5%93%81%E8%B5%84%E6%BA%90%E7%9B%AE%E5%BD%95.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-008">DEC-008</a></td>
+<td>2026-12-29 · PM-20261229-009 · <a href="#data-12">同步范围</a></td>
+<td>T04、T05、T08、T09、T21、T34 · 字段、1 MiB 边界与跨阶段关联待验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/10-%E7%A9%BA%E9%A1%B5%E9%87%8D%E8%AF%95%E4%B8%8E%E5%B8%A6%E7%BC%BA%E5%8F%A3%E7%BB%AD%E9%87%87.svg">10 · 空页重试与带缺口续采</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/10-%E7%A9%BA%E9%A1%B5%E9%87%8D%E8%AF%95%E4%B8%8E%E5%B8%A6%E7%BC%BA%E5%8F%A3%E7%BB%AD%E9%87%87.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-008">DEC-008</a></td>
+<td>2026-12-29 · PM-20261229-010、013、015、016 · <a href="#data-13">非末页空页</a></td>
+<td>T08、T09、T23 · 按原单重试、游标冲突、混合异常、缺口核对与<a href="#data-15">末页提示</a>待验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/11-%E5%8D%95%E6%9D%A1%E4%BD%9C%E5%93%81%E9%9A%94%E7%A6%BB%E4%B8%8E%E4%BF%AE%E5%A4%8D.svg">11 · 单条作品隔离与修复</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/11-%E5%8D%95%E6%9D%A1%E4%BD%9C%E5%93%81%E9%9A%94%E7%A6%BB%E4%B8%8E%E4%BF%AE%E5%A4%8D.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-008">DEC-008</a></td>
+<td>2026-12-29 · PM-20261229-011、012 · <a href="#data-14">作品隔离</a></td>
+<td>T04、T08、T21、T23 · 单条定位、回执重放、修复去重与<a href="#data-sub-26">全页暂停提示</a>待验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/12-%E5%8D%9A%E4%B8%BB%E6%9D%A5%E6%BA%90%E4%B8%8E%E5%8F%91%E7%8E%B0%E6%95%88%E6%9E%9C.svg">12 · 博主来源与发现效果</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/12-%E5%8D%9A%E4%B8%BB%E6%9D%A5%E6%BA%90%E4%B8%8E%E5%8F%91%E7%8E%B0%E6%95%88%E6%9E%9C.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-008">DEC-008</a></td>
+<td>2026-12-29 · PM-20261229-014 · <a href="#data-16">多来源与统计</a></td>
+<td>T02、T03、T12、T34 · 来源关联、首次贡献、重报去重与效果统计待验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/13-%E5%90%8C%E8%BF%9B%E7%A8%8B%E4%BA%8B%E5%8A%A1%E4%B8%8E%E5%88%86%E5%BA%93%E6%81%A2%E5%A4%8D.svg">13 · 同进程事务与分库恢复</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/13-%E5%90%8C%E8%BF%9B%E7%A8%8B%E4%BA%8B%E5%8A%A1%E4%B8%8E%E5%88%86%E5%BA%93%E6%81%A2%E5%A4%8D.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-013">DEC-013</a></td>
+<td>2026-12-29 · PM-20261229-018 · <a href="#data-17">Q09 方案 A</a></td>
+<td>T03、T05、T08–T10、T47、T50、T51、T110 · 另验锁恢复、回滚和拒绝留证</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/14-%E5%8F%91%E5%B8%83%E6%97%A5%E5%8E%86%E4%B8%8E%E6%97%B6%E9%97%B4%E8%A7%84%E5%88%99.svg">14 · 发布日历与时间规则</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/14-%E5%8F%91%E5%B8%83%E6%97%A5%E5%8E%86%E4%B8%8E%E6%97%B6%E9%97%B4%E8%A7%84%E5%88%99.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-002">DEC-002</a></td>
+<td>2026-12-29 · PM-20261229-022 · <a href="#server-11">Q10 方案 A</a></td>
+<td>T59、T63、T72、T73、T75、T78、T109–T113 · 时区、发布记录和通知待验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/15-%E5%8F%91%E5%B8%83%E6%8E%88%E6%9D%83%E4%B8%8E%E8%87%AA%E5%8A%A8%E6%89%A7%E8%A1%8C.svg">15 · 发布授权与自动执行</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/15-%E5%8F%91%E5%B8%83%E6%8E%88%E6%9D%83%E4%B8%8E%E8%87%AA%E5%8A%A8%E6%89%A7%E8%A1%8C.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-015">DEC-015</a></td>
+<td>2026-12-29 · PM-20261229-023 · <a href="#delivery-6">Q11 授权原则</a></td>
+<td>T46、T51、T85、T89、T99、T101、T102 · 频道、替补、撤回与交接待验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/16-%E5%B9%B3%E5%8F%B0%E5%AE%9A%E6%97%B6%E4%B8%8E%E6%92%A4%E9%94%80%E6%A0%B8%E9%AA%8C.svg">16 · 平台定时与撤销核验</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/16-%E5%B9%B3%E5%8F%B0%E5%AE%9A%E6%97%B6%E4%B8%8E%E6%92%A4%E9%94%80%E6%A0%B8%E9%AA%8C.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-015">DEC-015</a></td>
+<td>2026-12-29 · PM-20261229-024 · <a href="#delivery-7">Q12 方案 A</a></td>
+<td>T37、T63–T71 · 定时与撤销隔离验证，正式平台待验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/17-%E5%90%8C%E4%B8%80%E5%8F%91%E5%B8%83%E7%A9%BA%E4%BD%8D%E5%8F%AA%E6%9B%BF%E8%A1%A5%E4%B8%80%E6%AC%A1.svg">17 · 同一发布空位只替补一次</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/17-%E5%90%8C%E4%B8%80%E5%8F%91%E5%B8%83%E7%A9%BA%E4%BD%8D%E5%8F%AA%E6%9B%BF%E8%A1%A5%E4%B8%80%E6%AC%A1.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-020">DEC-020</a></td>
+<td>2026-12-29 · PM-20261229-025 · <a href="#delivery-8">Q13 方案 A</a></td>
+<td>T39、T40、T73、T99–T102 · 片库、占用及替补待验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/18-%E5%B0%81%E9%9D%A2%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%9B%9E%E6%89%A7%E6%A0%B8%E5%AF%B9.svg">18 · 封面设置与回执核对</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/18-%E5%B0%81%E9%9D%A2%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%9B%9E%E6%89%A7%E6%A0%B8%E5%AF%B9.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-015">DEC-015</a></td>
+<td>2026-12-29 · PM-20261229-026 · <a href="#delivery-9">Q14 简化流程</a></td>
+<td>T38、T42、T64、T95–T98 · 回执、归因与清理待验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/19-%E8%A1%A5%E9%9B%86%E5%90%8E%E6%97%A7%E7%89%88%E6%96%87%E4%BB%B6%E6%B8%85%E7%90%86.svg">19 · 补集后旧版文件清理</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/19-%E8%A1%A5%E9%9B%86%E5%90%8E%E6%97%A7%E7%89%88%E6%96%87%E4%BB%B6%E6%B8%85%E7%90%86.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-015">DEC-015</a></td>
+<td>2026-12-29 · PM-20261229-027 · <a href="#delivery-10">Q14 旧版回收</a></td>
+<td>T34、T35、T42、T43、T100 · 隔离验证，真实 R2 待验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/20-%E5%88%9B%E4%BD%9C%E5%89%8D%E9%A2%91%E9%81%93%E5%8C%B9%E9%85%8D%E4%B8%8E%E7%AE%80%E7%B9%81%E9%80%89%E6%8B%A9.svg">20 · 创作前频道匹配与简繁选择</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/20-%E5%88%9B%E4%BD%9C%E5%89%8D%E9%A2%91%E9%81%93%E5%8C%B9%E9%85%8D%E4%B8%8E%E7%AE%80%E7%B9%81%E9%80%89%E6%8B%A9.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-020">DEC-020</a></td>
+<td>2026-12-29 · PM-20261229-028 · <a href="#media-3">Q15 频道匹配</a></td>
+<td>T30、T39、T79、T80 · 候选一致性与库存选择待验</td>
+</tr>
+<tr>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/21-%E9%A2%91%E9%81%93%E4%BA%A4%E6%8E%A5%E4%B8%8E%E6%92%A4%E6%9D%83%E5%A4%84%E7%90%86.svg">21 · 频道交接与撤权处理</a></td>
+<td><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/21-%E9%A2%91%E9%81%93%E4%BA%A4%E6%8E%A5%E4%B8%8E%E6%92%A4%E6%9D%83%E5%A4%84%E7%90%86.drawio">draw.io</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-015">DEC-015</a></td>
+<td>2026-12-29 · PM-20261229-029 · <a href="#delivery-11">Q11 交接与撤权</a></td>
+<td>T46、T47、T50、T51、T78、T109、T110 · 正式授权与删除待验</td>
+</tr>
 </tbody></table></div>
-<p><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/index.html#work/1">第一批强化与参考图</a> · <a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E9%9C%80%E6%B1%82%E5%A4%8D%E6%A0%B8%E4%B8%8E%E5%8F%98%E6%9B%B4%E8%A7%84%E8%8C%83.md#%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%9E%B6%E6%9E%84%E5%9B%BE%E5%BD%92%E6%A1%A3">图稿归档规则</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">阶段与源码验收对照</a></p>
+<p><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/index.html#work/1">第一批强化与参考图</a> · <a href="../00-项目管理中心/阅读.html#review-4">图稿归档规则</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">阶段与源码验收对照</a></p>
 </article>
 <article id="catalog" data-label="组件与版本清单"><div class="meta">技术手册　/　02　·　组件与版本清单<a href="01-总体架构/组件与版本清单.md">原稿 MD ↗</a></div><h1>组件、版本与启用范围</h1>
 <p><a href="%E4%BE%9D%E8%B5%96%E7%B4%A2%E5%BC%95.html">打开可筛选的依赖索引</a> · <a href="#overview">技术全景</a> · <a href="#deploy">端口与部署</a></p>
@@ -1158,11 +951,11 @@
 <li><strong>基础设施</strong>　Windows 文件系统与本机磁盘、Linux 存储卷、网络带宽、内网 DNS、证书、HTTPS、授时、防火墙、镜像仓库、备份目的地、密钥托管和访问审计应单独登记责任与恢复方式。</li>
 <li><strong>配置</strong>　数据库与缓存用 DATABASE_URL、REDIS_URL。Temporal 另有 TEMPORAL_ADDRESS、TEMPORAL_NAMESPACE、TEMPORAL_TLS、TEMPORAL_API_KEY、EXCLUDE_QUEUE 与 WORKER_CONCURRENCY_DIVIDER。API 和编排健康端口由 PORT、ORCHESTRATOR_PORT 指定。不能把进程级并发分摊当作矩阵级调度。</li>
 <li><strong>外部服务</strong>　TikHub、文本与图像模型、Google OAuth、YouTube API、R2 与 Workers 需独立开通范围、额度、费用预警、停用和回执核对。Pi 与 Workers 尚无本仓运行包。Postiz 保留上游 <a href="../../server/apps/frontend/src/components/public-api/public.component.tsx">n8n 节点链接</a>。Matrix 3.0 不引入 n8n，持久化调度沿用 Temporal。</li>
-<li><strong>文档工具</strong>　离线浏览无需安装开发环境。<a href="#overview">技术图册</a>用 draw.io Desktop 导出。通用演示使用 Node、YAML、Marked、Playwright、Chromium、Python 与 python-pptx，详见<a href="../03-%E6%9E%B6%E6%9E%84%E6%BC%94%E7%A4%BA/README.md">导出方法</a>。这组工具不进入生产拓扑。</li>
+<li><strong>文档工具</strong>　离线浏览无需安装开发环境。<a href="#overview">技术图册</a>用 draw.io Desktop 导出。通用演示使用 Node、YAML、Marked、Playwright、Chromium、Python 与 python-pptx，详见<a href="../00-项目管理中心/阅读.html#brief-notes">导出方法</a>。这组工具不进入生产拓扑。</li>
 </ul>
 </article>
 <article id="deploy" data-label="部署拓扑与网络"><div class="meta">技术手册　/　03　·　部署拓扑与网络<a href="06-部署与运维/部署拓扑与网络.md">原稿 MD ↗</a></div><h1>部署拓扑与网络</h1>
-<p><a href="#overview">技术全景</a> · <a href="#server">服务端应用</a> · <a href="#catalog">组件版本</a> · <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">本地联调</a> · <a href="#ops">生产运维设计</a></p>
+<p><a href="#overview">技术全景</a> · <a href="#server">服务端应用</a> · <a href="#catalog">组件版本</a> · <a href="../00-项目管理中心/阅读.html#local">本地联调</a> · <a href="#ops">生产运维设计</a></p>
 <h2 id="deploy-1">Docker 还是 Kubernetes</h2>
 <p><strong>首版建议 Docker Engine + Docker Compose，单台 Linux x64 作为试点。</strong> 控制面不经手视频，编解码已分散在 Windows 工作站，首要瓶颈是外部配额、磁盘、带宽和状态一致性。当前没有证据表明需要多节点调度。该方案允许宿主机故障时停服恢复，不承诺高可用。</p>
 <div class="wide" tabindex="0"><table>
@@ -1275,7 +1068,8 @@
 <ul>
 <li><strong>域名和入口</strong>　内网 DNS 或公司受控入口解析一个稳定 HTTPS 地址。对应设置 FRONTEND_URL、NEXT_PUBLIC_BACKEND_URL 与 BACKEND_INTERNAL_URL。验证代理头、SameSite、Secure Cookie、Origin、CSRF、OAuth 回调白名单、证书续期与时间同步。站点不承接成片流量。</li>
 <li><strong>Google</strong>　管理台绑定频道走用户授权，回调验证一次性 state、发起组织、当前操作者及实际频道 ID。刷新令牌只在获准服务端持有。Worker 只获得本次最小传输授权。外部视频会话地址按凭据保护。</li>
-<li><strong>TikHub 与模型</strong>　工作站经出站 HTTPS 直连 TikHub 做发现、目录分页和取址。Matrix API 负责去重、归属、限流、预算、原单与对账。服务端仅就账号管理查询余额等状态。所有工作站共用一把 TikHub 采集专用 Key，见<a href="#data-6">直连条件</a>。所有模型请求只经 PowerTokens。工作站向 Matrix 服务端领取有效期 24 小时的模型访问令牌，到期前自动续期。工作站向服务端上报状态，直接通过 HTTPS 向 PowerTokens 发送模型输入并接收结果。Matrix 服务端负责<a href="#media-4">核权、预算与对账</a>，不代理工作站的模型流量。PowerTokens 受理前通过固定的 HTTPS 地址向 Matrix 服务端<a href="#media-sub-1">逐笔核验工作站和业务原单</a>，只传核验信息。双方验证服务身份，不接受工作站提供的回调地址。核验不可用时暂停本次调用。模型长期密钥仅留服务端。不把原片自动上传给模型。</li>
+<li><strong>多站提醒 · 待验证</strong>　<a href="#data-11">HTTP 与 SSE</a> 共用既有 HTTPS 入口。仅通知路由核对 Nginx 缓冲、压缩与首条事件刷新，读取超时覆盖保活间隔。核验 <a href="../../server/apps/backend/src/matrix/http.ts">NestJS 中间件</a> 后端输出和经过代理的到达时间、断流释放、重连错峰、等待提示可读性。按可信代理链识别来源，禁止依赖客户端自报 IP。保活不刷新工作站在线时间，不额外开端口。</li>
+<li><strong>TikHub 与模型</strong>　工作站经出站 HTTPS 直连 TikHub 做发现、目录分页和取址。Matrix API 负责去重、归属、限流、原单、消费统计与余额预警。服务端仅就账号管理查询余额等状态。所有工作站共用一把 TikHub 采集专用 Key，见<a href="#data-6">直连条件</a>。所有模型请求只经 PowerTokens。工作站向 Matrix 服务端领取有效期 24 小时的模型访问令牌，到期前自动续期。工作站向服务端上报状态，直接通过 HTTPS 向 PowerTokens 发送模型输入并接收结果。Matrix 服务端负责<a href="#media-4">核权、预算与对账</a>，不代理工作站的模型流量。PowerTokens 受理前通过固定的 HTTPS 地址向 Matrix 服务端<a href="#media-sub-1">逐笔核验工作站和业务原单</a>，只传核验信息。双方验证服务身份，不接受工作站提供的回调地址。核验不可用时暂停本次调用。模型长期密钥仅留服务端。不把原片自动上传给模型。</li>
 <li><strong>边缘与 R2</strong>　工作站使用限对象、限动作、短期签名。建议 Worker 使用只读能力或受控范围授权。删除使用独立角色。开发、联调、生产的桶、命名空间、OAuth 客户端与身份全部分离。</li>
 <li><strong>配置</strong>　<a href="../../server/.env.example">上游变量样例</a>只用于查字段。私密配置按服务在运行时注入，避免进入 Docker 构建上下文、镜像层、日志、浏览器脚本和源码。TLS、数据库角色和备份解密密钥分开轮换。</li>
 </ul>
@@ -1289,10 +1083,10 @@
 </ol>
 <h2 id="deploy-5">启动顺序与健康检查</h2>
 <p>先准备 DNS、授时、证书、内部网络、命名卷和独立凭据。再核验 PG、Redis、工作流存储的读写权限和目标环境，单独执行受审迁移。随后验证 Temporal 命名空间与查询，启动 API、编排进程及 Web。用允许的模拟任务穿过入口、数据库和活动队列，最后放行工作站。停机时先停止新派单，核对传输状态、保存检查点，再逐层退出。</p>
-<p><a href="../../server/apps/orchestrator/src/health.controller.ts">内部健康接口</a>会连接 Temporal 并描述命名空间。HTTP 200 只能证明该次连通，无法证明有人消费队列。联调步骤见<a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">09 本地联调</a>。本页没有发起构建镜像、启动服务或写库操作。</p>
+<p><a href="../../server/apps/orchestrator/src/health.controller.ts">内部健康接口</a>会连接 Temporal 并描述命名空间。HTTP 200 只能证明该次连通，无法证明有人消费队列。联调步骤见<a href="../00-项目管理中心/阅读.html#local">09 本地联调</a>。本页没有发起构建镜像、启动服务或写库操作。</p>
 </article>
 <article id="modules" data-label="项目目录与模块边界"><div class="meta">技术手册　/　04　·　项目目录与模块边界<a href="01-总体架构/项目目录与模块边界.md">原稿 MD ↗</a></div><h1>VideoHub Matrix 3.0 项目目录与模块边界</h1>
-<p><a href="#overview">架构总图</a> · <a href="#catalog">组件清单</a> · <a href="#deploy">部署与运维</a> · <a href="../%E9%A1%B9%E7%9B%AE%E4%BA%A4%E6%8E%A5.md">项目交接</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E5%85%AD%E9%98%B6%E6%AE%B5%E7%BB%9F%E4%B8%80%E6%96%B9%E6%A1%88.md">六阶段统一方案</a> · <a href="#desktop">工作站架构</a> · <a href="#server">Postiz 接入</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/tasks.md">任务台账</a></p>
+<p><a href="#overview">架构总图</a> · <a href="#catalog">组件清单</a> · <a href="#deploy">部署与运维</a> · <a href="../00-项目管理中心/阅读.html#project">项目交接</a> · <a href="../00-项目管理中心/阅读.html#overview">六阶段统一方案</a> · <a href="#desktop">工作站架构</a> · <a href="#server">Postiz 接入</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/tasks.md">任务台账</a></p>
 <p>从仓根打开整个项目。桌面端和服务端独立安装、构建、打包。仓根负责统一命令和跨端检查。六阶段是业务流程，代码按运行位置、状态归属和部署方式组织。</p>
 <h2 id="modules-1">仓根目录</h2>
 <div class="wide" tabindex="0"><table>
@@ -1368,7 +1162,7 @@
 <td>Temporal 唤醒发布单，沿原会话上传，核对公开状态、结算与延迟清理</td>
 </tr>
 </tbody></table></div>
-<p>表中是目标分工。开发进度看<a href="../%E9%A1%B9%E7%9B%AE%E4%BA%A4%E6%8E%A5.md">交接记录</a>，业务结果看<a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">验收对照表</a>。</p>
+<p>表中是目标分工。开发进度看<a href="../00-项目管理中心/阅读.html#project">交接记录</a>，业务结果看<a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">验收对照表</a>。</p>
 <h2 id="modules-3">现有工程入口</h2>
 <p>服务端按 <a href="#server">S1–S3 运行范围</a> 装配。共享策略放在 <a href="../../server/libraries/helpers/src/matrix/">helpers/src/matrix</a>，服务端领域放在 <a href="../../server/libraries/nestjs-libraries/src/matrix/">nestjs-libraries/src/matrix</a>，通过各自的 <code>index.ts</code> 公开能力。HTTP 路由和 Temporal 活动分别放在 <a href="../../server/apps/backend/src/matrix/">API 适配层</a>和<a href="../../server/apps/orchestrator/src/matrix/">编排适配层</a>。已有上游功能以实际装配清单为准。</p>
 <div class="wide" tabindex="0"><table>
@@ -1407,8 +1201,8 @@
 <td>仓根命令委派、跨端验证、Linux 与 Windows 自动检查。各端专用脚本留在各端。保留 Postiz 上游的许可、来源和工程文件。</td>
 </tr>
 <tr>
-<td><a href="../README.md">docs</a></td>
-<td>项目文档统一入口。具体任务与验收按 <a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/workflow.md">PM 编号登记</a>，各端保留本地 README、AGENTS 和上游资料。</td>
+<td><a href="../00-项目管理中心/阅读.html#directions">docs</a></td>
+<td>项目文档统一入口。具体任务与验收按 <a href="../00-项目管理中心/阅读.html#workflow">PM 编号登记</a>，各端保留本地 README、AGENTS 和上游资料。</td>
 </tr>
 </tbody></table></div>
 <h2 id="modules-4">模块复用与写入权</h2>
@@ -1449,7 +1243,7 @@
 <td>M04</td>
 <td>自主实现</td>
 <td>共用 Prisma 和 Redis，隔离上游积分结算和自动退额</td>
-<td>采集服务持有请求、执行、回执、预算和告警。补发由 recovery 同事务限额。模型账本待建</td>
+<td>采集服务持有请求、执行、回执、预计费用与余额告警。补发由 recovery 在原单事务中限次，不按价格拦截。模型账本待建</td>
 <td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/orders.ts">签发</a></td>
 </tr>
 <tr>
@@ -1463,14 +1257,14 @@
 <td>M06</td>
 <td>自主实现</td>
 <td>隔离上游 AI、通用工具和生成入口</td>
-<td>目标由创作用例管理规则、审核与次数快照，向 M04 申请，D09 保留产出。禁止旁路调用</td>
+<td>目标由创作用例使用 M09 合格候选确定简繁、管理审核与次数快照。向 M04 申请，D09 保留产出</td>
 <td><a href="#media">模型规则</a></td>
 </tr>
 <tr>
 <td>M07</td>
 <td>自主实现</td>
 <td>参考上游媒体元数据，不沿用服务端上传和公共 URL</td>
-<td>目标由片库用例核验同版四项，写唯一回执、素材可用性和清理记录。X03 只交验证结果</td>
+<td>片库用例负责四项核验、唯一回执与清理意图。已隔离复验补集旧文件回收，正式入库待接</td>
 <td><a href="#delivery">入库协议</a></td>
 </tr>
 <tr>
@@ -1478,13 +1272,13 @@
 <td>自主实现</td>
 <td>频道 OAuth 不能证明素材使用及发布许可</td>
 <td>目标由许可用例写授权范围、预留、释放与结算。M10 和 M11 在本地事务中调用，清理前复核</td>
-<td><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase4.md">许可与占用</a></td>
+<td><a href="../00-项目管理中心/阅读.html#phase4">许可与占用</a></td>
 </tr>
 <tr>
 <td>M09</td>
 <td>局部改造</td>
 <td>沿用 Integration 及平台 ID，保留授权适配参考，隔离通用连接路由</td>
-<td>MatrixChannels 写负责人、授权请求和交接历史，权限版本应委托 M01，分组继承待建</td>
+<td>MatrixChannels 写负责人、授权请求和交接历史，权限版本应委托 M01。创作与排期共用匹配条件，筛选和分组继承待建</td>
 <td><a href="../../server/libraries/nestjs-libraries/src/matrix/channels/index.ts">频道</a></td>
 </tr>
 <tr>
@@ -1498,7 +1292,7 @@
 <td>M11</td>
 <td>自主实现</td>
 <td>仅参考发布适配，不复用上游保存后异步启动和覆盖同名工作流</td>
-<td>目标由发布用例写原单、待投递记录、外部会话和核验证据。执行器只回报结果，结算调用 M08</td>
+<td>定时与撤销逻辑已隔离复验。目标由发布用例写原单、待投递记录、外部会话和核验证据。执行器只回报结果，结算调用 M08</td>
 <td><a href="#delivery">发布恢复</a></td>
 </tr>
 <tr>
@@ -1555,7 +1349,7 @@
 <td>自主实现</td>
 <td>参考 Cap 媒体处理，优先 FFmpeg 兼容轨道复制</td>
 <td>目标由生产任务写临时成片，经 D04 确认文件身份，不自行判定质检通过</td>
-<td><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-%E7%9F%AD%E5%89%A7%E5%90%88%E6%88%90%E8%80%97%E6%97%B6%E5%AF%B9%E7%85%A7-20261225.md">拼接试验</a></td>
+<td><a href="../00-项目管理中心/阅读.html#timing">拼接试验</a></td>
 </tr>
 <tr>
 <td>D08</td>
@@ -1617,7 +1411,7 @@
 <td>X03</td>
 <td>自主实现</td>
 <td>复用对象存储协议，限制对象与版本，隔离公有媒体路径</td>
-<td>目标由受限上传方写对象，校验器独立核验后交 M07 记录，不能自行删除</td>
+<td>受限上传方写对象。校验器向 M07 交证据，执行器只按 M07 已核实的单对象意图操作</td>
 <td><a href="#data-8">对象校验</a></td>
 </tr>
 <tr>
@@ -1644,7 +1438,7 @@
 </tbody></table></div>
 <h2 id="modules-5">后续独立进程</h2>
 <ul>
-<li><strong>Pi 智能体</strong>计划在 <code>agent/</code> 独立运行。通过受控 API 或工具编排、审核和处理异常。与人工操作共用身份、预算、版本和幂等校验，不直接改本地任务库或云端发布状态。</li>
+<li><strong>Pi 智能体</strong>计划在 <code>agent/</code> 独立运行。通过受控 API 或工具编排、审核和处理异常。与人工操作共用身份、版本和幂等校验，模型调用另验预算，不直接改本地任务库或云端发布状态。</li>
 <li><strong>Cloudflare Workers</strong> 计划在 <code>workers/</code> 独立构建。按服务端签发的任务从私有 R2 分段读取并续传至 YouTube。服务端掌握发布单、上传会话与确认进度，不中转大文件。真实长视频传输仍待专项验证。</li>
 </ul>
 <p>上述目录在对应工程开始实施时建立。工作站后台、Pi、Temporal 和 Workers 各有独立生命周期。新增跨进程操作时先确定谁能写入最终状态，调用结果不明时回到原请求核对，避免重复付费、上传或清理。</p>
@@ -1653,12 +1447,12 @@
 <li>仓根及桌面使用 Node.js 24.x 与 npm。桌面保留 npm 和 Cargo 锁文件。服务端由 <a href="../../scripts/postiz-tools/package.json">postiz-tools</a> 提供固定 Node.js 和 pnpm，沿用上游 pnpm 锁文件。安装与构建命令见<a href="../../README.md">仓根说明</a>。</li>
 <li><a href="../../.vscode/settings.json">VS Code 工作区设置</a>在仓根打开时生效。资源管理器、搜索与文件监听排除本机工具状态、构建缓存、测试报告与证据目录。查历史资料可在仓根终端按编号访问 <code>artifacts/PM-…/</code>。上传目录只排除 <code>server/uploads/</code>，保留 Web 上传路由和其他同名源码。业务模块中的 <code>target</code>、<code>artifacts</code> 也可正常搜索。</li>
 <li><a href="../../.gitignore">Git 忽略规则</a>覆盖仓根的 <code>.agents/</code>、<code>.aws/</code>、<code>.codex/</code>，以及本地环境文件、私钥、Wrangler 状态与构建产物。模板只放占位值。个人配置、片源和发布素材留在各自工作区。隐藏目录不会删除文件，忽略规则也无法取消已有跟踪。</li>
-<li>在 Git 工作树运行 <code>npm run check:workspace</code>，核对上述三个本机目录未进入 Git 索引，再用示例路径验证 Git 和编辑器规则。<a href="../../.github/workflows/youtube-unified.yml">Linux 工作流</a>在安装依赖前执行相同检查。调整目录后还要运行 <code>npm run check:docs</code> 和 <code>npm run check:contracts</code>。工程验证用 <code>npm run check:all</code>。Windows 原生验证按<a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E6%A1%8C%E9%9D%A2%E7%AB%AF/verification.md">桌面规范</a>执行。生产部署、签名与发布需单独授权。</li>
+<li>在 Git 工作树运行 <code>npm run check:workspace</code>，核对上述三个本机目录未进入 Git 索引，再用示例路径验证 Git 和编辑器规则。<a href="../../.github/workflows/youtube-unified.yml">Linux 工作流</a>在安装依赖前执行相同检查。调整目录后还要运行 <code>npm run check:docs</code> 和 <code>npm run check:contracts</code>。工程验证用 <code>npm run check:all</code>。Windows 原生验证按<a href="../00-项目管理中心/阅读.html#desktop">桌面规范</a>执行。生产部署、签名与发布需单独授权。</li>
 </ol>
 </article>
 <article id="desktop" data-label="Desktop 工作站"><div class="meta">技术手册　/　05　·　Desktop 工作站<a href="02-桌面端架构/Desktop.md">原稿 MD ↗</a></div><h1>VideoHub Matrix 桌面工作站架构</h1>
-<p>2026-12-25 · PM-20261225-012 · <a href="../README.md">文档导航</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E5%85%AD%E9%98%B6%E6%AE%B5%E7%BB%9F%E4%B8%80%E6%96%B9%E6%A1%88.md">六阶段统一方案</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/tasks.md">工程台账</a></p>
-<p>本文记录目标架构和实施顺序。骨架见<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-desktop.md">工程验收</a>，采集进展见<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261227-creator-catalog.md">双端隔离验收</a>与<a href="#data-3">写入边界</a>。产品规则仍由六阶段方案和各阶段原稿维护。模拟验证不计入 T01–T113。</p>
+<p>2026-12-25 · PM-20261225-012 · <a href="../00-项目管理中心/阅读.html#directions">文档导航</a> · <a href="../00-项目管理中心/阅读.html#overview">六阶段统一方案</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/tasks.md">工程台账</a></p>
+<p>本文记录目标架构和实施顺序。骨架见<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-desktop.md">工程验收</a>，采集进展见<a href="../00-项目管理中心/阅读.html#catalog-test">双端隔离验收</a>与<a href="#data-3">写入边界</a>。产品规则仍由六阶段方案和各阶段原稿维护。模拟验证不计入 T01–T113。</p>
 <h2 id="desktop-1">技术分层与本地接口</h2>
 <p><a href="#overview">技术全景</a> · <a href="#catalog">完整版本与依赖</a> · <a href="#media">媒体管线</a> · <a href="#data">跨端协议</a></p>
 <p><a href="index.html#map-windows">架构图 · 桌面进程与本机存储</a></p>
@@ -1742,7 +1536,7 @@ Pi 智能体（后续接入）───────────────┘
          ├─ 业务 API → Postiz 二开服务 → PostgreSQL / Temporal
          └─ 成片与封面 → 私有 R2 → 云端传输 → YouTube
 </code></pre>
-<p>Pi 通过业务接口发出请求，与人工操作共用权限、版本、预算及重放校验。Pi 不直接写任务库。云端传输拟采用 Cloudflare Workers，真实长视频仍待授权联调。Temporal 负责编排，Windows 后台只执行分给本机的工作。</p>
+<p>Pi 通过业务接口发出请求，与人工操作共用权限、版本及重放校验，模型调用另验预算。Pi 不直接写任务库。云端传输拟采用 Cloudflare Workers，真实长视频仍待授权联调。Temporal 负责编排，Windows 后台只执行分给本机的工作。</p>
 <h2 id="desktop-3">五个项目分别借鉴什么</h2>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -1753,17 +1547,17 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </thead>
 <tbody><tr>
-<td><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/Spacedrive-Architecture.md">Spacedrive</a></td>
+<td><a href="../00-项目管理中心/阅读.html#spacedrive">Spacedrive</a></td>
 <td>外壳连接独立后台，重连先取快照。业务操作和公共执行设施分开</td>
 <td>检查后台身份与协议，同工作区只允许一个写入方。测试关闭窗口、重连、人工暂停和异常中断。保留 Tauri，独立实现所需模块</td>
 </tr>
 <tr>
-<td><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Cap-20261225.md">Cap</a></td>
+<td><a href="../00-项目管理中心/阅读.html#cap">Cap</a></td>
 <td>媒体探测、编码与交付分工，已确认结果分步保存</td>
 <td>恢复时先查原会话。真实 R2 交付另存对象版本、片号、长度和摘要，合并未知先核对。采用设计思路，保留本机 FFmpeg</td>
 </tr>
 <tr>
-<td><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Trigger-20261225.md">Trigger.dev</a></td>
+<td><a href="../00-项目管理中心/阅读.html#trigger">Trigger.dev</a></td>
 <td>区分原业务单与执行，暂停、并发、重复请求和到期复查分别处理</td>
 <td>重放不得重置次数、重新计费或重做已确认步骤。沿用云端 Temporal</td>
 </tr>
@@ -1820,8 +1614,8 @@ Pi 智能体（后续接入）───────────────┘
 <ol>
 <li>先查原工作区的后台，再执行身份与协议握手。重复启动连接原后台。拒绝未知版本、错误身份和非法参数。轻量查询读取任务快照，重连重新取数。后续高频进度事件仅用于提示刷新。</li>
 <li>工作站、分配编号、原业务请求、执行编号、成片版本和交付回执分别记录。日志只输出允许字段，异步处理显式传任务标识。日志不能作为重传或清理依据。</li>
-<li>本地持久化只记录本机事实。人工暂停跨重启保留。恢复时复核授权、分配、版本、磁盘文件和远端回执，确证未完成才继续。服务端转派后原机失去执行资格。</li>
-<li>先记意图，释放数据库事务再调用外部服务。付费、分片合并、上传、清理结果未知时停在原单核对。只有模拟任务的纯本地步骤允许直接从已提交进度恢复。</li>
+<li>正式接入按<a href="#data-10">首次配对方案 C</a>自动申请、待批查进度，原机证明通过后自动登记。绑定有效时重启、改名均自动认证。证明丢失则重新申请。调试直登只用于隔离测试。本地持久化只记录本机事实。人工暂停跨重启保留。区分 Matrix 设备失效和单博主拒绝，后者不能清除工作站会话。<a href="#data-11">多站同步</a>由后台保持低频心跳并监听 SSE，HTTP 批量补查后逐条核对<a href="#data-sub-4">有效故障与恢复轮次</a>，失效的解除通知不改变现状。恢复时复核授权、分配、版本、磁盘文件和远端回执，确证未完成才继续。服务端转派后原机失去执行资格。现有<a href="../../desktop/crates/desktop-daemon/src/collection/http.rs">回环请求</a>的两秒总超时不适合长连接。待补独立读超时与断线退避，窗口刷新不重开订阅。</li>
+<li>先记意图，释放数据库事务再调用外部服务。TikHub 补发被拒、仅留证或重启时<a href="#data-sub-14">恢复原任务</a>，保留原请求号和已确认的原生游标。新申请号不覆盖原号，留证不等于采集完成。付费、分片合并、上传、清理结果未知时停在原单核对。只有模拟任务的纯本地步骤允许直接从已提交进度恢复。</li>
 <li>窗口断开不取消任务。完整退出前停止接单、确认子进程退出并保存检查点。托盘需能区分关闭窗口与退出后台。账号退出、升级、掉电和系统重启要分别验证。</li>
 <li>阶段 0.2A 已隔离程序身份与运行目录，0.2B 暂缓。验证入口使用隔离的模拟工作区，不扫描旧目录、不迁移旧库、不读取业务凭据。默认启动维持最小权限。</li>
 </ol>
@@ -1865,9 +1659,9 @@ Pi 智能体（后续接入）───────────────┘
 <td>崩溃后续跑、人工暂停不反弹、已完成不重做、正常退出不遗留进程</td>
 </tr>
 </tbody></table></div>
-<p>界面复杂后再按需采用 React Router、Zustand、TanStack Virtual、React Hook Form、Vitest 与 Testing Library。网络、媒体和正式 IPC 按场景评估 Reqwest、tokio-util、Specta、文件摘要与类型生成。新增依赖应有运行入口、失败处理和验证。桌面测试按<a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E6%A1%8C%E9%9D%A2%E7%AB%AF/verification.md">验证规范</a>执行。</p>
+<p>界面复杂后再按需采用 React Router、Zustand、TanStack Virtual、React Hook Form、Vitest 与 Testing Library。网络、媒体和正式 IPC 按场景评估 Reqwest、tokio-util、Specta、文件摘要与类型生成。新增依赖应有运行入口、失败处理和验证。桌面测试按<a href="../00-项目管理中心/阅读.html#desktop">验证规范</a>执行。</p>
 <h2 id="desktop-7">已接入的开发入口</h2>
-<p><a href="../../desktop/README.md">启动说明</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/worklog/WORK-20261225-desktop.md">实施记录</a> · <a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E6%A1%8C%E9%9D%A2%E7%AB%AF/verification.md">验证方法</a></p>
+<p><a href="../../desktop/README.md">启动说明</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/worklog/WORK-20261225-desktop.md">实施记录</a> · <a href="../00-项目管理中心/阅读.html#desktop">验证方法</a></p>
 <p><code>npm.cmd run dev:workstation</code> 先检查开发端口。仅当端口被占用且核验为同一用户、路径、版本及工作站窗口时尝试唤醒原窗口。首次启动构建同目录的后台程序，复查端口后启用调试功能 <code>workstation-lab</code>。默认窗口和发布构建均不注册此操作。Windows 使用本机命名管道，每次启动更新会话，端点信息由当前用户的 DPAPI 保护。Linux 进程测试在临时私有目录使用 Unix 域套接字。请求只接受版本、会话和明确的命令参数。启动程序和工作目录由本机代码决定。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -1899,6 +1693,7 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p>单工作区最多保留 100 条模拟记录。正常情况下每 500 毫秒推进当前任务一步。当前任务暂停或完成时，同一事务将最早的排队任务转为执行。恢复的任务按原顺序等待，不中断正在执行的任务。界面每秒查询一次，任务执行独立于页面刷新。使用操作系统文件锁、目录标记和 SQLite 版本识别保护原数据。只有首次创建目录时能初始化任务库。已有目录缺库、库文件损坏或版本未知时停止加载，保留原件。验证目录位于临时区，仅用于模拟。正式的工作站身份、目录迁移和用户数据管理仍按后续阶段执行。</p>
+<p><strong>PM-20261229-017 · <a href="../00-项目管理中心/阅读.html#q09">采集库锁复验</a>。</strong> 下方模拟库的退避逻辑仅适用于模拟任务。调试采集库在分配同步遇锁可带停后台，在首次保存返回页时遇锁则可能留下已发送标记但没有本地回执。两库已分开，运行故障仍能相互影响。<a href="#data-17">Q09 方案 A</a>已确认，待实施。分库退避，仅重试可恢复的本地写入，原单状态不明先查证，不因存储忙重发外部请求。</p>
 <h3 id="desktop-sub-3">模拟任务的保护范围</h3>
 <ul>
 <li><strong>身份</strong>　外壳与后台的本地通信协议为第 2 版，进度快照仍为第 1 版。每次后台重启更新 <code>instanceId</code>，同一模拟工作区使用稳定的 <code>workspaceId</code>。两者均为公开编号。后台首次建库时生成 <code>workspace.id</code>。已有库缺少标记时，只有能验证旧版会话格式才允许补建。标记完好且仅会话缺失时，沿用原编号重新建立会话。现存的第 2 版会话必须与标记指向同一工作区。编号冲突、标记损坏、会话不可读或二者同时遗失时，后台停止启动，保留原库与现有文件。更新开发程序前先正常退出旧后台。</li>
@@ -1937,7 +1732,7 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 <tr>
 <td>W01 采集管理台</td>
-<td><a href="../../server/scripts/recovery-console/app/api/workstation/route.ts">Next.js 调试代理</a>经本机套接字调用<a href="../../scripts/quality/recovery-dev.mjs">隔离进程</a>，调试策略直接更新预算与速率，模拟核账调用业务服务，初筛结果由夹具写入</td>
+<td><a href="../../server/scripts/recovery-console/app/api/workstation/route.ts">Next.js 调试代理</a>经本机套接字调用<a href="../../scripts/quality/recovery-dev.mjs">隔离进程</a>，旧版调试策略与核账待调整为限流、消费统计和余额预警，初筛结果由夹具写入</td>
 <td>未并入 W02。正式接入时按管理角色调用 NestJS 用例，不能发布调试代理</td>
 </tr>
 <tr>
@@ -1947,6 +1742,8 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p><a href="../../server/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts">上游帖子服务</a>存在保存后异步启动、忽略部分异常和替换同名工作流的路径。该服务未装入 Matrix。保留只读查询，未来排期和发布按 Matrix 原单、待投递记录、确认和查单机制另行实现。<a href="../../server/libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts">YouTube 适配器</a>的会话查询可参考，其 ready 分支也可能结束于超时或处理失败，不能作为已公开证据。</p>
+<p><strong>Q12 方案 A</strong>　<a href="../../server/libraries/nestjs-libraries/src/matrix/publishing/index.ts">Matrix 定时执行入口</a> 独立使用仓内 Google SDK 的视频查询与更新接口，未恢复 Postiz 发帖工作流。现有编排仍只有就绪探针。实际客户端与持久化原单未装配，详见<a href="../00-项目管理中心/阅读.html#q12">复验范围</a>。</p>
+<p><strong>Q14 封面流程</strong>　<a href="../../server/libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts">上游 YouTube 适配器</a>调过 <code>thumbnails.set</code>。Matrix 当前定时逻辑只接收素材就绪结果，尚未接入封面回执与查询。按<a href="#delivery-9">简化流程</a>复用 Google SDK，单独验证权限、重试上限和结果不明的处理。</p>
 <p>运行使用仓根声明的构建与启动入口。上游通用 dev 会带入其他应用，PM2 脚本有清理进程、同步数据库等行为，原 Compose 拉取原版镜像。上线前须核对镜像来源、实际启动命令、服务及队列，不能直接套用这些默认值。</p>
 <h2 id="server-3">S1–S3 当前运行范围</h2>
 <p><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/worklog/WORK-20261225-server-foundation.md">PM-20261225-020 工作记录</a> · <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-server-foundation.md">工程验证</a></p>
@@ -1989,11 +1786,13 @@ Pi 智能体（后续接入）───────────────┘
 <p><strong>会话边界</strong>　<a href="../../server/libraries/nestjs-libraries/src/matrix/session/index.ts">会话服务</a>只接受已激活、未删除的本地账号和有效的组织成员。管理员为 ADMIN 或 SUPERADMIN。运营账号必须是管理员明确创建并标记为 <code>matrixOperator</code> 的 USER。旧 USER 默认没有权限。首次改密前只允许改密和退出。密码用 bcrypt 保存，初始和新密码均至少 8 个字符且最多 72 字节。</p>
 <p>当前采用每个成员关系一个有效 Web 会话，同矩阵同时只允许一个 SUPERADMIN 会话。多组织取最早加入的有效组织，时间相同按成员 ID 排序。新登录替换旧会话，24 小时后失效。每次请求核对 HttpOnly Cookie、会话编号、组织和资格。管理写入检查 Origin、JSON、CSRF，并在事务中再次核权。退出撤销服务端会话。旧 Cookie 需重新登录。</p>
 <p><strong>交接与缓存</strong>　<a href="../../server/apps/backend/src/matrix/access.controller.ts">权限接口</a>从当前身份取得矩阵和操作人。交接提交频道记录 ID、接任成员 ID 和确认时的版本。事务锁定组织，复核版本和接任资格，更新负责人，登记交接双方与当时操作人，同时递增相关成员的权限版本。旧请求返回冲突。日历、列表、标签和通知在数据库查询时使用<a href="../../server/libraries/nestjs-libraries/src/matrix/channels/index.ts">同一频道范围</a>。后台权限立即变更，前台活跃窗口约每 15 秒、恢复焦点或网络时复查，版本变化重建数据缓存。频道通知没有逐条已读回执时保守显示未读，原 Postiz 阅读时间仅适用于无频道的旧通知。</p>
-<p><strong>授权边界</strong>　频道归矩阵所有。交接保留频道 ID、平台凭据、原排期和暂停标志。当前 Web 交接没有 Google 核验结果，原授权已失效则保持失效，其余标为待核验。服务内部按发起会话、请求、频道 ID、权限范围及版本核验，回调有效期暂定 10 分钟。Google 授予与复核尚未开放 HTTP 入口。设备接口的实际范围见<a href="#server-2">入口清单</a>。真实 Google OAuth、凭据加密与刷新适配、上传执行前的原单复核另行接入。</p>
-<p><strong>采集工作站</strong>　<a href="../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts">工作站服务</a>要求上游先核验矩阵权限和设备证明。按矩阵分别核对工作站身份、会话与分配。退出仅清除匹配会话，解绑释放目标设备的分配，禁用还须持续拒绝重新登记。转派保持博主记录，替换分配编号。受保护写入与核权在同一事务中执行。桌面凭据、设备证明和真实任务尚未接通。</p>
+<p><strong>授权边界</strong>　频道归矩阵所有。交接保留频道 ID、平台凭据、原排期和暂停标志。当前 Web 交接没有 Google 核验结果，原授权已失效则保持失效，其余标为待核验。服务内部按发起会话、请求、频道 ID、权限范围及版本核验，回调有效期暂定 10 分钟。Google 授予与复核尚未开放 HTTP 入口。设备接口的实际范围见<a href="#server-2">入口清单</a>。真实 Google OAuth、凭据加密与刷新适配、上传执行前的原单复核另行接入。按<a href="#delivery-6">Q11 已确认原则</a>，管理员指定接任者后自动核验。原绑定可继续使用不代表接任者自动获准查看全部平台数据。</p>
+<p><strong>Q11 现状。</strong> <a href="../../server/apps/backend/src/matrix/access.controller.ts">内部交接入口</a>调用 <a href="../../server/libraries/nestjs-libraries/src/matrix/channels/index.ts">MatrixChannels</a>，没有可信平台核验时保留 INVALID 或进入 UNKNOWN。现有内部权限过滤不能证明代理获批。<a href="#delivery-11">授权与撤权</a>仍需接入授权主体、数据来源、实际撤销和清除证据。</p>
+<p><strong>采集工作站</strong>　正式接入须按<a href="#data-10">首次配对方案 C</a>先批准新设备。管理端复用组织和成员权限，批准只允许原机完成登记。日常认证查有效绑定，不重复审批。<a href="../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts">工作站服务</a>要求上游先核验矩阵权限和设备证明。按矩阵分别核对工作站身份、会话与分配。退出仅清除匹配会话，解绑释放目标设备的分配，禁用还须持续拒绝重新登记。转派保持博主记录，替换分配编号。受保护写入与核权在同一事务中执行。桌面凭据、设备证明和真实任务尚未接通。</p>
 <p><strong>历史日历兼容</strong>　<a href="../../server/libraries/nestjs-libraries/src/database/prisma/posts/posts.read.repository.ts">只读查询</a>把空、零或负间隔视为单次记录。日历按查询起止时刻筛选，包含两端。列表沿用状态、时间与频道过滤，分页与总数共用条件。两者均向前端返回空的重复间隔，数据库保留原值。正间隔只在日历内展开。此处理不创建新排期，也不授予重复发布资格。</p>
+<p><strong>发布日历与记录 · <a href="../00-项目管理中心/阅读.html#q10">Q10 隔离复验</a>。</strong> 当前列表使用时间单键排序和偏移分页，除已发布外每页更新查询下界。旧异常仍能在日期范围接口找到，列表可能漏项。<a href="#server-11">方案 A</a>复用只读查询、频道权限和四视图，固定一轮查询的时间条件，按时间及唯一 ID 排序，当前权限逐页核验。计划公开、实际公开和平台核验需分别展示。日历按展示时区取当地日初到次日日初，频道名额按频道当地日期计算。通知最近十条不代表未读总数。方案已确认，未实装。</p>
 <p><strong>任务隔离</strong>　<a href="../../server/libraries/nestjs-libraries/src/matrix/config.ts">服务端配置</a>要求显式填写 Temporal 地址和独立命名空间。历史工作流继续保留在原环境，本次启动不会迁移、终止或补投这些任务。未来切换已有环境前，须单独清点未结单、处理旧执行者并验证交接。旧的 <code>RUN_CRON</code>、<code>MCP_ONLY</code> 和平台隐藏选项不能开启未装配的入口。</p>
-<p><strong>开发顺序</strong>　新增模块先明确可读数据、允许的写操作和失败恢复依据。先补行为测试，再按最少依赖装配。调用外部服务的任务先做原单与回执核对。格式、边界和行为检查见<a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E6%9C%8D%E5%8A%A1%E7%AB%AF/verification.md">服务端验证</a>。</p>
+<p><strong>开发顺序</strong>　新增模块先明确可读数据、允许的写操作和失败恢复依据。先补行为测试，再按最少依赖装配。调用外部服务的任务先做原单与回执核对。格式、边界和行为检查见<a href="../00-项目管理中心/阅读.html#server">服务端验证</a>。</p>
 <h2 id="server-4">上游能力对照</h2>
 <p>以下为原版 Postiz 的源码与复用建议。表中入口不一定在 Matrix 运行时启用。</p>
 <div class="wide" tabindex="0"><table>
@@ -2041,8 +1840,10 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p><strong>采集与费用管理。</strong> <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-reuse.md">A 批次第 02 轮底座专项审计</a>逐项追踪公共 API、MCP、Webhook、第三方服务、额度、限流和工作流。工作站接入沿用 Matrix 组织、设备与存储模块。普通 Postiz 组织 Key 无法证明设备身份。上游按调用异常退额会提前释放待核对预算。两者不能直接用于采集授权和扣费。</p>
+<p><strong>多站实时提醒与限流。</strong> <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-003">DEC-003</a> 复用 NestJS、RxJS 与现有 Redis。上游 <code>326cae9</code> 的 <a href="../../server/libraries/nestjs-libraries/src/chat/start.mcp.ts">MCP SSE</a> 服务于 MCP 会话，<a href="../../server/libraries/nestjs-libraries/src/integrations/social/nostr.provider.ts">Nostr 客户端</a> 用于出站连接。<a href="../../server/apps/backend/src/matrix/api.module.ts">Matrix API</a> 仍未装配工作站通知。保留原路由隔离，采用 NestJS 的 <code>@Sse()</code> 支持按有效会话通知。工作站在后台订阅，管理台按登录范围订阅。不把上游组织密钥放进订阅地址。单实例可在事务成功后提醒，遗漏由 HTTP 版本核对补齐。</p>
+<p><strong>现有两处计数。</strong> <a href="../../server/apps/backend/src/app.module.ts">根模块</a> 注册全局 ThrottlerGuard。<code>matrix:api:</code> 当前按 IP 和控制器方法计数，每 60 秒 90 次。<a href="../../server/apps/backend/src/matrix/workstation.controller.ts">同步接口</a> 的心跳与不同分配查询共用一个方法。<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/limits.ts">采集限速</a> 则用 <code>matrix:collection:</code> 按账号、接口原子检查秒级流量，并在数据库复核。后者可沿用。前者待按<a href="#data-sub-19">四类请求</a>调整，工作站限流键只能来自核验后的身份。</p>
 <h2 id="server-5">采集模块接入方案</h2>
-<p>PM-20261226-022 · A 批次第 02 轮建议。基于 <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-reuse.md">PM-021 的固定版本与实测反例</a>。PM-20261226-028 已在 Matrix API 模块注册<a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">只读补发服务</a>，复用工作站事务和归属校验。补发记录和账号日额度已用临时 PostgreSQL 验证。PM-023 已接入<a href="../../server/apps/backend/src/matrix/api.module.ts">工作站和采集控制器</a>与<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/index.ts">原单服务</a>。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-a4.md">隔离验收</a>使用可信测试连接，正式设备证明和外部供应商尚未接入。</p>
+<p>PM-20261226-022 · A 批次第 02 轮建议。基于 <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-reuse.md">PM-021 的固定版本与实测反例</a>。PM-20261226-028 已在 Matrix API 模块注册<a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">只读补发服务</a>，复用工作站事务和归属校验。原补发记录与日额度已用临时 PostgreSQL 验证。PM-20261229-003 改为仅按原单限次，取消补发价格门槛及账号日金额限制，仍待实现复验。PM-023 已接入<a href="../../server/apps/backend/src/matrix/api.module.ts">工作站和采集控制器</a>与<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/index.ts">原单服务</a>。<a href="../00-项目管理中心/阅读.html#a4">隔离验收</a>使用可信测试连接，正式设备证明和外部供应商尚未接入。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2063,7 +1864,7 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 <tr>
 <td><a href="../../server/libraries/nestjs-libraries/src/matrix/storage/index.ts">MatrixStorageModule</a> → Prisma → PostgreSQL</td>
-<td>复用连接、事务和现有组织关系，借鉴 reserveCredit 先预留</td>
+<td>复用连接、事务和组织关系。普通采集不接积分预留与退额</td>
 <td>已有<a href="#data-9">采集原单与执行记录</a>。上游 useCredit 回调抛错自动退额，并发 chargeCredits 可能唯一键冲突，不能直接结算供应商费用</td>
 </tr>
 <tr>
@@ -2079,14 +1880,14 @@ Pi 智能体（后续接入）───────────────┘
 <tr>
 <td>桌面后台 → TikHub</td>
 <td>参考官方 REST 参数及错误分类</td>
-<td>只向本地模拟服务发包。后端不代搜。上游第三方仓储和可能退回明文的加密路径不托管共享密钥。公共 API、MCP、Webhook 不参与此次授权、回执或核销</td>
+<td>只向本地模拟服务发包。后端不代搜。上游第三方仓储和可能退回明文的加密路径不托管共享密钥。公共 API、MCP、Webhook 不参与此次授权、回执或统计</td>
 </tr>
 </tbody></table></div>
-<p><strong>验证顺序。</strong> 先从隔离 HTTP 入口验证身份和拒绝路径，再用真实事务竞争同页与有限预算，最后接入双后台和独立模拟账单。依次核对<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/05-A%E6%89%B9%E6%AC%A1%E8%81%94%E8%B0%83%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95.md">联调验收清单</a>。保留 Postiz AGPLv3 许可及源码提供义务的部署前复核。</p>
+<p><strong>验证顺序。</strong> 先从隔离 HTTP 入口验证身份和拒绝路径，再用真实事务验证同页去重和不同页限流，最后接入双后台验证调用量、估费和余额停复。依次核对<a href="../00-项目管理中心/阅读.html#a4-work">联调验收清单</a>。保留 Postiz AGPLv3 许可及源码提供义务的部署前复核。</p>
 <h2 id="server-6">模块与权限怎样落地</h2>
-<p>已确认采用<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.svg">混合架构</a>。保留模块化业务核心，采集、视频生产与云端发布按工作负载分别治理。详见<a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/02-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E8%BF%9B%E5%BA%A6%E6%80%BB%E8%A7%88.md#%E6%A8%A1%E5%9D%97%E4%B8%8E%E5%8A%9F%E8%83%BD">功能边界与进度</a>。Postiz 原发帖写入和发帖工作流继续隔离。Matrix 计划在同一短事务保存业务原单和待投递记录，提交后按稳定标识唤醒 Temporal。漏投可补查，外部结果不明先核对原请求。此机制尚未实施。</p>
+<p>已确认采用<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/05-%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.svg">混合架构</a>。保留模块化业务核心，采集、视频生产与云端发布按工作负载分别治理。详见<a href="../00-项目管理中心/阅读.html#progress-9">功能边界与进度</a>。Postiz 原发帖写入和发帖工作流继续隔离。Matrix 计划在同一短事务保存业务原单和待投递记录，提交后按稳定标识唤醒 Temporal。漏投可补查，外部结果不明先核对原请求。此机制尚未实施。</p>
 <p>在现有 NestJS 共享库中按职责组织成员与设备、片源与许可、创作与计费、交付与片库、频道与排期、发布与核对、通知与审计。控制器验证输入和身份，领域服务检查版本与不变量，仓储执行短事务。Temporal 活动和 Pi 工具调用同一用例，避免绕过权限。首版保留三个运行单元，暂不把每个领域拆成独立微服务。</p>
-<p>管理台按人员职责显示工作站与博主分配、共享片库、频道与分组、排期日历、发布与待核对、调度配置和站内通知。服务端负责访问控制，列表、计数、导出与详情执行同一范围过滤。无频道权限者只见占用，旧会话不能靠缓存恢复已撤销权限。</p>
+<p><a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-002">PM-20261229-020 · 发布日历与发布记录</a>已确认名称与范围，正式历史回查待接入。管理台按人员职责显示工作站与博主分配、共享片库、频道与分组、发布日历（含列表中的发布记录）、发布与待核对、调度配置和站内通知。服务端负责访问控制，列表、计数、导出与详情执行同一范围过滤。共享片库对无目标频道权限的人员仅显示占用。日历和通知的记录、计数与详情均排除无权频道，旧会话不能靠缓存恢复已撤销权限。</p>
 <h2 id="server-7">上游来源</h2>
 <ul>
 <li>固定到 <a href="https://github.com/gitroomhq/postiz-app/tree/326cae9e8efc97794a8d75a42301b92425e0de50">gitroomhq/postiz-app 的 326cae9</a>，以完整提交号识别版本。<a href="../../server/postiz.upstream.json">来源清单</a>保留 Git 树标识、原始归档地址和 SHA-256。引入时逐个核对了 1,115 个文件的 Git 对象摘要和执行权限。</li>
@@ -2120,15 +1921,47 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <h2 id="server-9">联调前的准备</h2>
-<p>按<a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">本地联调说明</a>核对 PostgreSQL、Redis、Temporal、服务地址、数据库初始化和健康检查。验证范围见<a href="../06-%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/%E6%9C%8D%E5%8A%A1%E7%AB%AF/verification.md">服务端验证</a>。</p>
+<p>按<a href="../00-项目管理中心/阅读.html#local">本地联调说明</a>核对 PostgreSQL、Redis、Temporal、服务地址、数据库初始化和健康检查。验证范围见<a href="../00-项目管理中心/阅读.html#server">服务端验证</a>。</p>
 <h2 id="server-10">后续开发边界</h2>
 <ul>
 <li>从 <a href="../../server/apps/frontend/">Web 入口</a>、<a href="../../server/apps/backend/">API</a>、<a href="../../server/apps/orchestrator/">任务编排</a> 进入对应应用。桌面 <a href="../../server/contracts/fixtures/">十组契约夹具</a> 单独保留，字节一致只验证样例，工作站与采集接口已经隔离联调，正式设备证明待接入。</li>
 <li>沿用六阶段业务方案。真实 Google 频道授权、共享片库、排期规则、R2 和 Workers 发布与回执核验属于后续改造。当前接入验证不使用真实频道、付费服务或生产配置。</li>
 </ul>
+<h2 id="server-11">发布日历与时间规则</h2>
+<p><strong>PM-20261229-022 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-002">Q10 方案 A</a> 已确认，待实施。</strong> <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/14-%E5%8F%91%E5%B8%83%E6%97%A5%E5%8E%86%E4%B8%8E%E6%97%B6%E9%97%B4%E8%A7%84%E5%88%99.svg">图 14</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/14-%E5%8F%91%E5%B8%83%E6%97%A5%E5%8E%86%E4%B8%8E%E6%97%B6%E9%97%B4%E8%A7%84%E5%88%99.drawio">可编辑源图</a> · <a href="../00-项目管理中心/阅读.html#q10">整改前实测</a></p>
+<p>继续使用 Postiz 的日、周、月和列表。无偏好时首次打开今天的日视图。后续优先使用明确的日期和视图链接，否则恢复上次视图。每个入口均按当前频道权限显示。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>依据</th>
+<th>用途</th>
+<th>必须保持</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UTC 时刻</td>
+<td>存储、执行和跨端核对</td>
+<td>分开计划公开、实际公开与首次核验。缺少实际公开证据时显示待核对，不能用计划时间或写库时间冒充</td>
+</tr>
+<tr>
+<td>频道当地日期</td>
+<td>按分组继承或频道独立时区安排时段与当日名额</td>
+<td>提前私密上传不占上传日的公开名额。更换浏览器时区、拖动已公开卡片的展示位置，不改变实际公开或统计</td>
+</tr>
+<tr>
+<td>展示时区</td>
+<td>默认浏览器时区，和频道不同时并列频道日期、时间和时区</td>
+<td>取当地日初至次日日初，含起点、不含终点，保留毫秒。按真实时刻唯一归格。月视图覆盖显示的 42 天</td>
+</tr>
+</tbody></table></div>
+<p><strong>排期与改期。</strong> 频道使用地区时区规则。自动排期跳过不存在的当地时段，按已有名额与顺延规则寻找下一合法空位。重复时段只占一次，默认选择第一次，已排单保留原 UTC 时刻。手动改期时，不存在的时刻提示重选，重复时刻明确显示偏移以区分两个瞬间。不能因时间回拨生成第二张发布单。日历显示相同钟点的不同真实记录仍要逐条展示。</p>
+<p><strong>跨区示例。</strong> 同一时刻为 2026-11-01 00:30 UTC，纽约频道当地是 10 月 31 日 20:30，上海浏览器是 11 月 1 日 08:30。频道占用 10 月 31 日的名额。纽约春季切换日的 02:30 不存在，不能静默改成 03:30。秋季切换日的 01:30 出现两次，自动排期默认只用第一次。</p>
+<p><strong>发布记录。</strong> 同一轮无变更的列表，固定首屏查询时间条件，按时间和唯一 ID 同向排序，每页 100 条，前端分组保持服务端顺序。每页、总数、详情均重新核对权限。历史查询不因计划时间已过就排除失败和待核对项，保留失败原因。切换筛选或交接时清除失效范围的缓存并重新查询。实时新增、删除和改期仍可能改变结果集合，应检测变化、刷新后重查，不把固定时点当成跨页数据快照。</p>
+<p><strong>站内通知。</strong> 本人可见未读总数单独获取，最近 10 条只作预览。成功且为空才显示暂无通知，读取失败提示重试。无权时清除旧数据。打开列表不清空未读，点开单条仅标记本人已读。键盘可聚焦和打开铃铛，关闭后焦点返回。提醒重试不触发业务重发。</p>
+<p><strong>验收入口。</strong> <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/05-%E9%A2%91%E9%81%93%E7%9F%A9%E9%98%B5%E4%B8%8E%E8%BF%90%E8%90%A5%E7%AE%A1%E7%90%86/03-%E6%8E%92%E6%9C%9F%E4%BA%8B%E5%8A%A1%E4%B8%8E%E5%AE%9A%E6%97%B6%E6%92%A4%E9%94%80%E6%B8%85%E5%8D%95.md">频道时段与名额</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/05-%E9%A2%91%E9%81%93%E7%9F%A9%E9%98%B5%E4%B8%8E%E8%BF%90%E8%90%A5%E7%AE%A1%E7%90%86/04-%E8%BF%90%E8%90%A5%E6%97%A5%E5%8E%86%E4%B8%8E%E8%87%AA%E5%8A%A8%E8%BD%AE%E6%8E%92%E6%B8%85%E5%8D%95.md">日历与发布历史</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/06-%E8%87%AA%E5%8A%A8%E5%8F%91%E5%B8%83%E4%B8%8E%E5%BC%82%E5%B8%B8%E6%81%A2%E5%A4%8D/03-%E5%B9%B6%E5%8F%91%E8%B0%83%E5%BA%A6%E4%B8%8E%E7%AB%99%E5%86%85%E9%80%9A%E7%9F%A5%E6%B8%85%E5%8D%95.md">站内通知</a>。</p>
 </article>
 <article id="data" data-label="数据模型与跨端协议"><div class="meta">技术手册　/　07　·　数据模型与跨端协议<a href="04-数据与通信/数据模型与跨端协议.md">原稿 MD ↗</a></div><h1>数据库、索引与跨端协议</h1>
-<p><a href="#overview">技术全景</a> · <a href="%E4%BE%9D%E8%B5%96%E7%B4%A2%E5%BC%95.html">上游模型与索引检索</a> · <a href="../../server/libraries/nestjs-libraries/src/database/prisma/schema.prisma">Prisma 原稿</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase4.md">阶段四</a></p>
+<p><a href="#overview">技术全景</a> · <a href="%E4%BE%9D%E8%B5%96%E7%B4%A2%E5%BC%95.html">上游模型与索引检索</a> · <a href="../../server/libraries/nestjs-libraries/src/database/prisma/schema.prisma">Prisma 原稿</a> · <a href="../00-项目管理中心/阅读.html#phase4">阶段四</a></p>
 <p><a href="index.html#map-stores">图 11　数据归属与两种索引 ↗</a></p>
 <h2 id="data-1">五类状态，五种恢复依据</h2>
 <div class="wide" tabindex="0"><table>
@@ -2259,20 +2092,20 @@ Pi 智能体（后续接入）───────────────┘
 <tr>
 <td>M04</td>
 <td>MatrixSourceIntent、MatrixSourceRequest、MatrixSourceOrder、MatrixSourceAttempt、MatrixSourceConflict、MatrixSourceReceipt</td>
-<td>授权、补发、回执、查单证据及内部核账。目录拒绝时 M03 目前也直接修改执行状态，待收口</td>
+<td>授权、补发、回执、查单证据及调用统计。目录拒绝时 M03 目前也直接修改执行状态，待收口</td>
 </tr>
 <tr>
 <td>M04</td>
 <td>MatrixTikHubRecovery、MatrixTikHubRecoveryDay、MatrixSourceAlert</td>
-<td>通过采集 recovery 适配器和回执记录补发、当日额度及供应商限制。不是成员找回密码</td>
+<td>按原单登记补发与供应商限制。RecoveryDay 仅为旧版日额度记录，目标不再读写该计数</td>
 </tr>
 <tr>
 <td>M04</td>
 <td>MatrixSourceAccount、MatrixSourceWait、MatrixSourceBill</td>
-<td>仅内部 SourceBilling 维护账号、受影响请求和账单。正式管理写入口未接，账单合计不分摊为单笔实扣</td>
+<td>旧版 SourceBilling 仍有账单写入；目标仅维护账号余额、告警与受影响请求。保留旧证据，停止写入核销记录</td>
 </tr>
 </tbody></table></div>
-<p>共 23 个可写模型，包括 20 个 Matrix 模型和 3 个上游模型。第 21 个 Matrix 模型 MatrixSourcePolicy 在现行业务中只读，每个组织一行，记录账号、版本和批次。价格、预算、余额与速率在 MatrixSourceAccount。换 Key 保留账号身份。正式允许更换计费账号前，先验证已有原单、策略外键和执行记录仍指向原账号，防止改写历史计费归属。Organization 用于查询和加锁。日历的 Post、标签和 Notifications 当前只读。</p>
+<p>共 23 个可写模型，包括 20 个 Matrix 模型和 3 个上游模型。第 21 个 Matrix 模型 MatrixSourcePolicy 在现行业务中只读，每个组织一行，记录账号、版本和批次。价格、余额与速率在 MatrixSourceAccount。旧日月额度字段不再作为目标执行条件。换 Key 保留账号身份。正式允许更换计费账号前，先验证已有原单、策略外键和执行记录仍指向原账号，防止改写历史计费归属。Organization 用于查询和加锁。日历的 Post、标签和 Notifications 当前只读。</p>
 <h3 id="data-sub-1">同一操作的提交边界</h3>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -2294,13 +2127,13 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 <tr>
 <td>新原单</td>
-<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/orders.ts">authorize</a> 先核设备、分配、策略和输入摘要，已有结果直接复用。需新发时释放连接取 Redis 票据，再开短事务重验、核预算，写原单、申请、执行与预留</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/orders.ts">authorize</a> 先核设备、分配、策略和输入摘要，已有结果直接复用。需新发时释放连接取 Redis 票据，再开短事务重验身份、暂停和速率，写原单、申请与执行。旧预留检查待移除</td>
 <td>第一次事务可留下 intent。票据不是付费许可，Redis 和数据库不做分布式提交。限流或暂停不能产生新发送权</td>
 </tr>
 <tr>
 <td>限次补发</td>
-<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/recovery.ts">SourceRecovery</a> 与 <a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">MatrixRecovery</a> 复核旧执行和查单证据，补发日额度、普通预算、新执行与补发记录一起提交</td>
-<td>按路径先组织、共享账号、原单，再更新当日计数。拒绝普通预留时整笔回滚，不消耗补发次数。无确认不能直接重发</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/recovery.ts">SourceRecovery</a> 与 <a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">MatrixRecovery</a> 复核旧执行和查单证据，同一原单的唯一补发记录与新执行一起提交</td>
+<td>按路径先组织、共享账号、原单，再核对执行与结果状态。执行登记失败时整笔回滚，不消耗补发次数。无确认不能直接重发</td>
 </tr>
 <tr>
 <td>回执入账</td>
@@ -2308,16 +2141,17 @@ Pi 智能体（后续接入）───────────────┘
 <td>末笔落库失败全回滚。确定性目录冲突可先提交限制、冲突及回执证据，控制器再返回 409。区分拒绝留证和异常回滚</td>
 </tr>
 <tr>
-<td>核账与恢复</td>
-<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/billing.ts">SourceBilling</a> 按账号核对执行和实扣证据，账单独立去重。affected 批量登记等待项，resumeBatch 另锁账号挑选</td>
-<td>告警解除不授权重发。心跳是提示快照，仍须重新核权和预算。不得将多个不同事务描述为一次原子恢复</td>
+<td>余额与恢复</td>
+<td><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/billing.ts">SourceBilling</a> 原有核销流程待退出，按账号保留余额检查和提醒。affected 批量登记等待项，resumeBatch 另锁账号挑选</td>
+<td>告警解除不授权重发。心跳是提示快照，仍须重新核权并检查暂停和速率。不得将多个不同事务描述为一次原子恢复</td>
 </tr>
 </tbody></table></div>
+<p><strong>PM-20261229-017 · <a href="../00-项目管理中心/阅读.html#q09">Q09 实测与建议</a>。</strong> 频道三类变更提交前故障、目录三类拒绝的回执写入故障均整体回滚。仍有两处直接写入。M09 应在原事务调用 M01 处理成员版本，M03 应将判断交回 M04 统一写执行和拒绝证据。拒绝留证成功后才在控制器返回 409。已选<a href="#data-17">方案 A</a>，上述整改待实施。旧版跨博主冲突仍会拒绝整页。</p>
 <h3 id="data-sub-2">桌面与调试写入</h3>
 <ul>
 <li>D01 的 <a href="../../desktop/crates/app-core/src/simulation/infra.rs">TaskStore</a> 单独管理 simulation.sqlite3 的 tasks。D03、D11 共用调试工作站持有的 <a href="../../desktop/crates/app-core/src/collection/mod.rs">Ledger</a>，由后台单写 collection.sqlite3。React 页面不打开写连接。</li>
 <li>本地会话与归属使用 binding、assignments、other_owners。任务与回执证据使用 jobs、executions、provider_positions、invalid_page_evidence、matrix_tikhub_recovery_claim。目录投影使用 catalog_creators、catalog_works、catalog_projection_history。包含按需建表，不代表正式媒体库。</li>
-<li><a href="../../desktop/crates/app-core/src/collection/orders.rs">本地发送</a>的补发占用、执行登记和已发送标记分步提交。收到结果后先保留回执与位置，确认后再一起推进投影、页与已报状态。进程中断先查同一执行。已保存结果只补报。SQLite、PostgreSQL 与供应商之间没有跨库事务。</li>
+<li><a href="../../desktop/crates/app-core/src/collection/orders.rs">本地发送</a>的补发占用、执行登记和已发送标记分步提交。收到结果后先保留回执与位置，确认后再一起推进投影、页与已报状态。本地发送标记不是上游收包证据。进程中断先查同一执行。已保存结果只补报。SQLite、PostgreSQL 与供应商之间没有跨库事务。</li>
 <li><a href="../../scripts/quality/recovery-management.mjs">调试控制台</a>直接调整模拟账号策略，<a href="../../server/scripts/matrix-collection.catalog-fixture.mjs">初筛样例</a>直接更新模拟博主。两者限隔离夹具，正式管理请求必须经过受保护的业务入口。</li>
 </ul>
 <h2 id="data-4">跨端操作与幂等</h2>
@@ -2338,7 +2172,7 @@ Pi 智能体（后续接入）───────────────┘
 <tr>
 <td>请求付费</td>
 <td>原业务键、输入摘要、发现范围或已有分配、版本与项目</td>
-<td>先登记与预留，再释放连接调用。超时返回待核对，查同一请求</td>
+<td>先登记原单，模型调用另验预算，再释放连接调用。超时返回待核对，查同一请求</td>
 </tr>
 <tr>
 <td>登记成片或补集</td>
@@ -2363,9 +2197,9 @@ Pi 智能体（后续接入）───────────────┘
 </tbody></table></div>
 <p>建议将写请求绑定调用身份、原业务键、预期修订号和输入摘要。业务冲突返回当前可读快照，权限变化拒绝继续，外部未知返回核对入口。密钥、会话 URL、设备凭据和签名链接不得进入日志、队列搜索属性或错误正文。</p>
 <h2 id="data-5">工作站协议 v1</h2>
-<p>正式身份接入待复核，见 <a href="#data-10">1.03 工作站首次配对方案讨论</a>。下文的隔离联调使用测试身份。</p>
+<p>正式接入采用<a href="#data-10">工作站首次配对</a>方案 C，程序待实施。下文隔离联调使用已核验的测试身份，不能略过生产审批。</p>
 <h3 id="data-sub-3">心跳与恢复资格</h3>
-<p>PM-20261227-003 · 2026-12-27 · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.svg">流程预览</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.drawio">编辑源图</a> · <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md#%E5%B7%A5%E4%BD%9C%E7%AB%99%E7%83%AD%E5%8A%A0%E8%BD%BD">本机操作</a></p>
+<p>PM-20261227-003 · 2026-12-27 · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.svg">流程预览</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/04-%E5%B7%A5%E4%BD%9C%E7%AB%99%E5%8D%8F%E5%90%8C%E6%81%A2%E5%A4%8D.drawio">编辑源图</a> · <a href="../00-项目管理中心/阅读.html#local-1">本机操作</a></p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2377,7 +2211,7 @@ Pi 智能体（后续接入）───────────────┘
 <tbody><tr>
 <td>文件、进程、回执断点、网络可达性</td>
 <td>工作站</td>
-<td>先校验已有证据。普通本地步骤可按有效快照继续，重连先同步，手动暂停不自动解除</td>
+<td>先校验已有证据。离线只停受影响的联网操作，已授权且核验过的本地步骤可按有效快照继续，重连先同步，手动暂停不自动解除</td>
 </tr>
 <tr>
 <td>工作站禁用、会话、博主归属</td>
@@ -2385,9 +2219,9 @@ Pi 智能体（后续接入）───────────────┘
 <td>禁用或会话失效不自行抢回。转派后只阻止旧分配，迟到回执仅核对原请求</td>
 </tr>
 <tr>
-<td>余额、预算、接口权限、限流</td>
+<td>余额不足、接口权限、限流</td>
 <td>Matrix</td>
-<td>402 等余额复核。403、429 明确接口时只限该接口，否则按账号。持续限流待复核，客户端不能用本机时钟绕过</td>
+<td>402 只停该账号付费请求。Key 失效则所有站停用该 Key。403、429 明确接口时只限该接口，否则按账号。持续限流待复核，客户端不能用本机时钟绕过</td>
 </tr>
 <tr>
 <td>结果不明、已发送未确认</td>
@@ -2395,8 +2229,59 @@ Pi 智能体（后续接入）───────────────┘
 <td>先查回执和原请求，禁止从心跳推断未扣费。只读超时另走方案 B，AI、交付、清理各按本阶段规则</td>
 </tr>
 </tbody></table></div>
-<p>普通 v1 心跳保持原样。调试工作站以 <code>recoverySync</code> 显式启用扩展，向 <code>POST /api/account/v1/workstations/sync</code> 提交 <code>{&quot;version&quot;:1,&quot;recovery&quot;:true}</code>，不得同时传分配号。服务端在现有设备事务内核对身份与会话，按矩阵绑定的账号返回 <code>recovery.{version,keyVersion,holds}</code>。每项含 <code>scope</code>、<code>reason</code>、<code>until</code>，截止为 UTC 或空。字段样例见<a href="../../desktop/contracts/fixtures/collection-v1.json">双端契约</a>。没有下发密钥、余额明细或执行许可。</p>
-<p>同步失败、版本不符时不启动新的付费请求。新故障回执确认后作废旧快照，未确认的本地限制继续有效。下一次有效心跳可解除已核销的历史限制。仍须单独查询原分配，并经服务端事务核验与原单授权。重复心跳不会创建执行记录。真实供应商余额采集与 Windows 正式工作站尚未接入。</p>
+<p><strong>隔离基线。</strong> 以下为现有 v1 行为。<a href="#data-11">多站同步与分类限流</a>尚待实施。调试工作站以 <code>recoverySync</code> 显式启用扩展，向 <code>POST /api/account/v1/workstations/sync</code> 提交 <code>{&quot;version&quot;:1,&quot;recovery&quot;:true}</code>，不得同时传分配号。服务端在现有设备事务内核对身份与会话，按矩阵绑定的账号返回 <code>recovery.{version,keyVersion,holds}</code>。每项含 <code>scope</code>、<code>reason</code>、<code>until</code>，截止为 UTC 或空。字段样例见<a href="../../desktop/contracts/fixtures/collection-v1.json">双端契约</a>。没有下发密钥、余额明细或执行许可。</p>
+<p>同步失败、版本不符时不启动新的付费请求。新故障回执确认后作废旧快照，未确认的本地限制继续有效。目标协议按版本取回服务端确认恢复的对应轮次。不同原因、不同轮次及人工暂停继续独立判断。仍须单独查询原分配，并经服务端事务核验与原单授权。重复心跳不会创建执行记录。心跳成功不等于本次执行获准发送。真实供应商余额采集与 Windows 正式工作站尚未接入。</p>
+<h3 id="data-sub-4">故障范围与恢复轮次</h3>
+<p><strong>PM-20261229-006 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-003">DEC-003</a> 已确认，双端待改。</strong> 服务端记录每次故障并决定共享限制的解除资格。工作站保存本地故障、已有结果和检查点，断网时本地处理，重连后同步。先按错误来源、业务原因和受影响对象判定范围，不能只看 HTTP 状态码。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>故障对象</th>
+<th>暂停什么</th>
+<th>继续什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>视频文件</td>
+<td>仅该视频的传输。可恢复错误最多再试 3 次，耗尽后按原规则复核所属剧，复核通过前不交付该剧</td>
+<td>其他分集、其他剧及可独立运行的分析。断网不占重试次数</td>
+</tr>
+<tr>
+<td>博主</td>
+<td>单个博主受限、被拉黑或不可访问，仅停止该博主受影响的采集。拒绝结论可查，保留原单证据</td>
+<td>工作站心跳、其他博主。全部步骤等待时按原规则让出执行名额</td>
+</tr>
+<tr>
+<td>TikHub 接口</td>
+<td>已明确范围的 403 或 429 只限制该账号对应接口，遵守服务端等待截止。供应商未明确接口时按账号复核</td>
+<td>其他仍获准的接口及本地步骤</td>
+</tr>
+<tr>
+<td>共享 Key</td>
+<td>失效后所有使用它的工作站停止通过该 Key 发起 TikHub 请求。旧版恢复不得回拨新 Key</td>
+<td>Matrix 心跳、凭据同步和无关服务。新版本验证成功仍需核对其他限制</td>
+</tr>
+<tr>
+<td>付费账号</td>
+<td>余额耗尽或 402 只停该账号新付费调用。低余额预警本身不暂停</td>
+<td>凭据有效时继续查余额、复用已有结果。确认充值可用只解除本轮余额限制</td>
+</tr>
+<tr>
+<td>工作站</td>
+<td>离线时只停该站依赖网络的操作。设备禁用或会话失效另按身份规则阻止受保护操作</td>
+<td>其他工作站。离线且快照仍可信时继续本地制作，不自动转派</td>
+</tr>
+<tr>
+<td>AI 服务</td>
+<td>只暂停依赖该服务的步骤，保留输入、输出和次数。已发且结果不明查原单，不盲目切模型</td>
+<td>不依赖该服务的下载、合成和质检。人工复核、授权及最终交付条件不变</td>
+</tr>
+</tbody></table></div>
+<p><strong>一次故障只解除一次。</strong> 同对象同原因的一轮故障按事件去重，保留原记录与受影响任务。告警可以聚合，不能合并解除资格。已恢复后再触发时另开新一轮，同一任务必须重新可见、可恢复。同轮新的有效限制可以延后等待截止，重复或旧消息不得缩短等待。新一轮 429 从本轮重新计数，不沿用上轮连续次数。</p>
+<p><strong>恢复时核对四项。</strong> 建议复用现有告警、等待任务和心跳，按稳定对象、原因、本轮标识及相关状态版本匹配。解除操作先核权限和最新状态，匹配才解除该项。重复解除不再次唤醒，错轮或旧版操作保留处理结果并返回当前状态。不能用上一轮充值、旧密钥、旧策略或早到的心跳覆盖新限制。字段与旧版本兼容须在派工前通过同版样例确定。</p>
+<p><strong>重新评估受影响任务。</strong> 逐项核对当前仍然适用的阻断条件。只有原因为本次故障、其他限制均解除且当前资格仍有效的任务，才从已有进度分批恢复。仍在等待的任务保留其他原因。恢复不等于发送许可，不清除手动暂停，不释放博主归属，不重置重试次数，不跳过原单核验。</p>
+<p><strong>例子。</strong> 账号上午 402，充值后恢复，下午又 402，同时目录接口被限流。上午的解除通知迟到，下午的两项限制都保留。下午充值确认后，其他获准接口恢复，目录仍等本轮限流解除。两次充值都不直接重发结果未明的请求。</p>
+<p><strong>当前差距 · <code>635acac</code>。</strong> <a href="../../server/libraries/nestjs-libraries/src/matrix/collection/alerts.ts">告警写入</a>和<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/billing.ts">恢复等待</a>仍可能复用上一轮状态。<a href="../../desktop/crates/desktop-daemon/src/collection/mod.rs">桌面请求处理</a>尚未完整区分业务拒绝和身份失效，心跳范围也未覆盖所有接口。<a href="../../server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx">管理台</a>仍以首个限制为主。上文 v1 只有范围、原因和截止时间，不能据此认定已支持轮次隔离。按<a href="../00-项目管理中心/阅读.html#a4-work-10">故障隔离与重复恢复</a>复验。</p>
 <p><a href="../../desktop/contracts/fixtures/workstation-v1.json">双端工作站样例</a>定义第一批隔离联调的数据含义。样例中的身份引用来自已验证的服务端上下文，不能直接拿请求体中的编号登录。已在隔离环境验证登记、心跳、退出、分配复核和 Rust 本地重连，正式工作站身份与通信仍待接入。真实配对、设备证明签发和密钥托管方式需另验。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -2408,7 +2293,7 @@ Pi 智能体（后续接入）───────────────┘
 </thead>
 <tbody><tr>
 <td>登记</td>
-<td>服务端验证当前操作者的矩阵权限和设备证明，得到 organizationId 与 identityRef</td>
+<td>正式流程先核有效批准或既有绑定，再验证矩阵权限、禁用状态和原设备证明，得到 organizationId 与 identityRef</td>
 <td>返回 workstationId、sessionId。会话凭据另行安全传递。并发登记只保留一台同身份工作站，最新会话有效</td>
 </tr>
 <tr>
@@ -2430,11 +2315,11 @@ Pi 智能体（后续接入）───────────────┘
 <p>会话无效返回 401 SESSION_INVALID，禁用、无权或跨矩阵返回 403 STATION_DENIED。已验证身份的旧分配返回 409 ASSIGNMENT_CHANGED，不披露新负责人。核验不可用返回 503 AUTH_UNAVAILABLE。无法识别的版本、响应或错误一律暂停受影响操作并保留原任务。只读核验恢复后再判断是否可执行。</p>
 <h2 id="data-6">TikHub 工作站直连（方案 B）</h2>
 <p>已确认的分工见图 01。<a href="#data-9">采集原单协议草案</a>列出字段、接口和失败处理，模拟交付范围以 A4 记录为准。</p>
-<p><strong>已确认分工，未接入真实接口。</strong> Web 维护策略、黑名单、预算、工作站状态和人工转移入口。工作站自主执行发现、初筛、目录更新和取址。服务端不代理这些查询，也不维护独立的发现任务。账号余额检查是管理操作。</p>
+<p><strong>已确认分工，未接入真实接口。</strong> Web 维护策略、黑名单、调用统计与余额告警、工作站状态和人工转移入口。工作站自主执行发现、初筛、目录更新和取址。服务端不代理这些查询，也不维护独立的发现任务。账号余额检查是管理操作。</p>
 <p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.svg">打开图 01 · TikHub 授权与直连</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/01-TikHub%E6%8E%88%E6%9D%83%E4%B8%8E%E7%9B%B4%E8%BF%9E.drawio">编辑 draw.io 源图</a></p>
-<img src="07-架构图/已确认方案/01-TikHub授权与直连.svg" width="100%" alt="工作站向 Matrix 申请授权，直连 TikHub 获取数据并上报结果。共用一把采集 Key，逐笔费用核对待验。" />
+<img src="07-架构图/已确认方案/01-TikHub授权与直连.svg" width="100%" alt="工作站向 Matrix 申请授权，直连 TikHub 获取数据并上报结果。共用一把采集 Key，按执行统计并按账号预警。" />
 
-<p><strong>首版已确认，所有工作站共用一把 TikHub 采集专用 API Key。</strong> 由管理员在服务端统一配置。第 03 步按原单返回执行许可，首次配置或换 Key 时才向获准的桌面后台同步凭据。第 04 步由工作站使用共享 Key 直连。第 07 步表示定期对账。账单获取方式、覆盖范围与逐笔查询能力仍待验证。</p>
+<p><strong>首版已确认，所有工作站共用一把 TikHub 采集专用 API Key。</strong> 由管理员在服务端统一配置。第 03 步按原单返回执行许可，首次配置或换 Key 时才向获准的桌面后台同步凭据。第 04 步直连前，工作站复用最后一次在线检查，核对原单和本次执行。第 06 步按执行去重统计，第 07 步按共享账号检查余额。真实余额查询和自动恢复另验。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2445,35 +2330,71 @@ Pi 智能体（后续接入）───────────────┘
 </thead>
 <tbody><tr>
 <td>1 同步</td>
-<td>工作站启动时自动登记，按唯一 ID 上报心跳，拉取规则、当前归属与暂停项</td>
+<td>新机批准后自动登记，已绑定设备启动时自动认证，按唯一 ID 上报心跳，拉取规则、当前归属与暂停项</td>
 <td>在线状态用于展示。全部离线时不轮询平台，不自动转派。恢复后按原批次续做</td>
 </tr>
 <tr>
 <td>2 发现前登记</td>
-<td>工作站提交来源、批次、接口、查询参数摘要、分页位置及业务键。服务端由会话确定矩阵，核权限、策略、限速和预算</td>
+<td>工作站提交来源、批次、接口、查询参数摘要、分页位置及业务键。服务端由会话确定矩阵，核权限、策略、限速和暂停范围</td>
 <td>未得到 UID 时用发现范围，不要求已有分配。手动与定时重叠先合并在途查询，已读页复用。服务端返回原单号和唯一执行资格，其他调用方等待或取结果</td>
 </tr>
 <tr>
 <td>3 客户端直连</td>
-<td>获准的桌面后台先持久化原单，再携共享采集 Key 通过 HTTPS 请求 TikHub。成功先落盘，再回报原单号、官方请求号、来源、标识、摘要和游标</td>
-<td>结果上报丢失只补报。查询超时或扣费不明保留预留，先查原单、已存结果及可用缓存。余额差和日汇总不能证明单笔费用</td>
+<td>获准的桌面后台先持久化原单和许可，最后检查通过后才携共享采集 Key 通过 HTTPS 请求 TikHub。成功先落盘，再回报原单号、官方请求号、来源、标识、摘要和游标</td>
+<td>结果上报丢失只补报。查询超时或扣费不明保留原执行与证据，先查原单、已存结果及可用缓存。余额差和日汇总不能证明单笔费用</td>
 </tr>
 <tr>
 <td>4 添加与归属</td>
-<td>用户点击添加或本机自动策略选中后，按矩阵、平台和原始 UID 登记。服务端在事务内合并来源、校验黑名单、确认唯一归属和活动轮次</td>
+<td>用户点击添加或本机自动策略选中后，按矩阵、平台和原始 UID 登记，关联<a href="#data-16">已有发现或指定导入依据</a>。服务端在事务内合并来源、校验黑名单、确认唯一归属和活动轮次</td>
 <td>浏览不占用。无可靠 UID 留候选。首个成功登记者获分配，其他机器复用结果。同机重复添加不轮换编号，合法人工转移须更换编号</td>
 </tr>
 <tr>
 <td>5 初筛与采集</td>
-<td>归属机按原分配申请后续目录和取址原单，复用首屏，按需经 PowerTokens 初筛。每笔付费先预留，TikHub 成功计预计费用，热榜每天一次，目录每 60 天增量</td>
+<td>归属机按原分配申请后续目录和取址原单，复用首屏，按需经 PowerTokens 初筛。PowerTokens 保留独立预算，TikHub 成功计预计费用，热榜每天一次，目录每 60 天增量</td>
 <td>重启、换机、凭据轮换均不产生新付费机会。迟到结果只给原单补证据，不能推进新分配。已有归属的增量由原机执行</td>
 </tr>
 </tbody></table></div>
 <p><strong>减少重复核权。</strong> 工作站启动、重连和定期同步时核对当前归属。原会话、素材许可、任务与文件身份仍可信时，短时断网可继续本地分剧、合成和质检，不逐步请求服务器。新下载、付费、上传、入库和清理须联网复核。已知退出、禁用、转派、暂停或许可失效立即作用于相关操作。仅心跳超时不改变归属。首版不引入多重身份验证或复杂设备授权系统。</p>
 <p><strong>多密钥已确认。</strong> 2026-12-26 用户确认同一账号可在 <a href="https://user.tikhub.io/dashboard/api">TikHub 控制台</a>创建多把 API Key。列表提供权限范围、状态、过期时间及编辑、删除入口。官方 <a href="https://docs.tikhub.io/104396394d0.md">APIKeyData</a> 列出对应字段。<a href="https://docs.tikhub.io/186826050e0.md">用户信息示例</a>将密钥信息与账号余额分列。未使用正式凭据验证。</p>
-<p><strong>工作站身份与计费分开。</strong> 不为每台机器创建 Key。Matrix 用设备会话和原单识别调用方，在同一账号下统一限流、预留和核销。禁用某台机器时停止向它发放新许可，其他工作站照常执行。共享 Key 失效时所有工作站暂停新 TikHub 请求。更新凭据后先核对原单，换 Key 不提供新的补发次数。</p>
-<h3 id="data-sub-4">TikHub 异常恢复方案 B</h3>
-<p>2026-12-26 · PM-20261226-027 已确认。TikHub <strong>只读采集请求发出后超时</strong>，自动核对仍无可用结果且扣费不明时，允许在次数和费用双重限制内自动补发。供应商可能对两次都收费。Matrix 只让一个有效结果推进任务，按实际执行次数分别核对费用。<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.svg">流程图 03</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.drawio">draw.io 源图</a></p>
+<p><strong>工作站身份与计费分开。</strong> 不为每台机器创建 Key。Matrix 用设备会话和原单识别调用方，在同一账号下统一限流、统计调用并检查余额。禁用某台机器时停止向它发放新许可，其他工作站照常执行。共享 Key 失效时所有工作站暂停新 TikHub 请求。更新凭据后先核对原单，换 Key 不提供新的补发次数。</p>
+<h3 id="data-sub-5">发送前最后检查</h3>
+<p><strong>PM-20261229-004 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-004">DEC-004</a> 已确认，双端待改。</strong> 普通请求和补发都使用现有最后一次在线核验。201 GRANTED 只对指定执行有效，不能代替发送前复核。无需新审批、独立服务或额外一轮常规轮询。分剧、合成等本地步骤沿用原有条件。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>最后核验时的事实</th>
+<th>未发请求如何处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>已有同页有效结果</td>
+<td>取消未发请求。先检查权限，有权方复用服务端结果或补报本地页。旧站不得读取新归属的数据</td>
+</tr>
+<tr>
+<td>设备禁用、会话失效或博主转派</td>
+<td>停止旧执行，不妨碍其他有效分配。未取得 UID 的发现请求复核发现范围，不虚构分配</td>
+</tr>
+<tr>
+<td>账号或接口暂停、被限流</td>
+<td>仅阻止对应范围。恢复后按原单重验，不能仅凭旧许可或一次成功心跳直接发送</td>
+</tr>
+<tr>
+<td>Key 版本已变化</td>
+<td>旧版本不可发。同步当前凭据后按原单重新核验。换 Key 不新增补发次数，不向界面、日志暴露凭据</td>
+</tr>
+<tr>
+<td>复核失败、响应丢失或无法确定是否已开始</td>
+<td>不盲发，先查原单、执行和本地证据。不能视作一次新的只读超时</td>
+</tr>
+<tr>
+<td>无可复用结果且仍有执行资格</td>
+<td>只有与本次许可完全匹配的执行能取得一次发送权。不得重复计费、扣减同一张限流票据或重复增加补发次数</td>
+</tr>
+</tbody></table></div>
+<p><strong>可阻止的边界。</strong> 建议在现有核验中携带原单号、执行号及许可版本，服务端按可信会话复查权限、当前策略与原页。核验与成功页确认按原单排序，事务内不调用供应商。工作站落盘后、开始直连前仍要检查本机已知的取消、转派或找回结果。发现变化立即停发。若发送已开始，不能承诺远端撤回。只核对原执行，失败不自动复制新单。迟到的合法结果只推进一次，失去归属的回执仅留证。确切报文在同版派工前定稿。</p>
+<p><strong>当前差距。</strong> <code>635acac</code> 的<a href="../../desktop/crates/desktop-daemon/src/collection/collect.rs">桌面发送路径</a>已在 grant 落盘后调用 current，再执行 mark_sent 和外部请求。current 主要核对设备、会话或归属，未完整校验本次执行的原页、账号暂停与 Key 版本。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#tests/E23">旧版 E23</a> 已复现原页先找回仍补发，<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#tests/E24">E24</a> 已复现暂停后仍发送。新规则不能按旧样例标记通过。</p>
+<h3 id="data-sub-6">TikHub 异常恢复方案 B</h3>
+<p><strong>2026-12-29 · PM-20261229-003 已确认，待同版实施。</strong> 工作站发出指定 TikHub 只读请求后超时，允许同一原单多付一次查询费用换取自动恢复。取消单笔与账号每日补发金额上限。前后两次调用分别统计，最多接纳一次页面结果。<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.svg">流程图 03</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/03-TikHub%E8%B6%85%E6%97%B6%E6%81%A2%E5%A4%8D.drawio">draw.io 源图</a></p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2490,61 +2411,61 @@ Pi 智能体（后续接入）───────────────┘
 <td>证实未发或未计费时走普通恢复。仍在执行、官方限流、余额不足、权限异常、人工暂停或无法核验状态时不补发。已确认扣费但缺结果仍查原单，不借异常策略再付费</td>
 </tr>
 <tr>
-<td>3. 判断补发资格</td>
-<td>仅允许明确列入只读范围的原接口、原参数、原游标。原调用已在后台结束并记录超时，等待期到达后再次查结果。服务端复核最新会话、当前归属或发现权限、策略、账号及接口限速、余额、日月预算、补发次数和额外费用上限。未配置安全上限、价格上界未知或任一条件不满足均不发</td>
+<td>3. 到期后重新核查</td>
+<td>服务端记录超时满 300000 毫秒后，重新核查原单、持久化页、待报回执与有效缓存。必须能证明本次核查从到期后开始、关联同一原单与前次执行。到期前查无结果但到期后才写库或获锁不合格。查单失败、状态不明或原请求仍在执行，不发</td>
 </tr>
 <tr>
-<td>4. 在原单授权</td>
-<td>事务内锁定原单和账号，核对前次执行号，保留其预留，按本次价格上界再预留。原子登记补发次数、额外额度和新执行号。服务端只向获准者返回一次发送许可。竞争者查原单。客户端不得自行重放，禁用 SDK、HTTP 和队列自动重发</td>
+<td>4. 只补发一次</td>
+<td>当前次执行已结束、查无结果且扣费不明时，复核会话、分配或发现权限、账号、接口、限速与原参数和游标。在原单内原子登记唯一补发机会和新执行号，获准方发送一次，其他申请方查原单。不得由 SDK、HTTP 或队列自动重试</td>
 </tr>
 <tr>
-<td>5. 收齐或停止</td>
-<td>首个符合当前权限和页身份的成功结果只确认一次。另一份结果仅补证，不覆盖游标。执行费用各记一次。再次超时且次数已尽时停止发送并合并告警，仍允许找回结果、对账和处理无关任务</td>
+<td>5. 收齐或暂停</td>
+<td>发送前找回可用原页则不再发。两份结果都到时只有第一份合法结果推进，另一份留证。补发失败只挂起该博主当前任务，保留原单和游标，可继续找回或补报。发现前仅停对应查询。其他任务照常，账号或接口级限制按实际范围执行</td>
 </tr>
 </tbody></table></div>
-<p><strong>已确认的补发参数（PM-20261226-028）。</strong> 从服务端记录超时起等待 5 分钟，每原单最多额外 1 次，额外费用每原单最多 0.01 美元、每个共享 TikHub 账号每日最多 1 美元。账号上限独立于普通日月预算，即使普通预算不限也受约束。次数、等待截止和原单累计上界跨重启、转派、换 Key 和跨日保留。按授权时间计入账号当日补发上限，同一笔补发只在普通预算中计一次，附加上限只作约束。</p>
-<p><strong>实现范围。</strong> <a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">服务端</a>只接受原单、前次执行、申请号及版本和原因。以服务端时间判断 300000 毫秒边界，补发按价格上界而非估算值计入限额。每单限 10000 微美元，同一计费账号的所有工作站和矩阵每天合计限 1000000 微美元。当前实现按北京时间零点切日，正式接入前复核账期。补发额度按已签发许可累计，迟到回执不释放补发次数。</p>
-<p>在同一 PostgreSQL 事务内复核工作站及任务范围，要求 <code>RecoveryLedger</code> 锁定原单并读取查单证据。<code>MatrixTikHubRecoveryDay</code> 原子累计账号当日额度，普通预算预留及新执行登记成功后才写 <code>MatrixTikHubRecovery</code>。任一步失败回滚。现有采集适配器已在隔离环境校验原查询、分配或发现范围、限速和普通预算。真实供应商查单及正式数据库迁移仍待验证。</p>
-<p><a href="../../desktop/crates/app-core/src/collection_recovery.rs">桌面端</a>只接受当前会话匹配的 201 GRANTED，核对新旧执行号、原单、申请、Key 版本和预留金额，在 SQLite 中先占用一次发送权。重复或重启后不再放行。调用方仍须在发送前复查归属、取消和已找回页。两端<a href="../../desktop/contracts/fixtures/collection-v1.json">共享样例</a>现已包含工作站、归属、原单和补发的隔离输入，见 <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/05-A%E6%89%B9%E6%AC%A1%E8%81%94%E8%B0%83%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95.md#%E9%9A%94%E7%A6%BB%E6%8E%A5%E5%8F%A3">A4 隔离接口</a>。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-a4.md">A4</a> 已用模拟供应商验证采集 HTTP、补发及双执行回执合并。正式查单、发送和扣费另验。</p>
-<p><strong>适用边界。</strong> 该例外不授予跨接口回退权。App V3 切 Web 仍限首屏服务故障、确认未发或未计费且预算允许。PowerTokens、文件下载、上传、发布与任何外部写操作均按各自规则恢复。</p>
-<h3 id="data-sub-5">TikHub 费用方案 B</h3>
-<p>2026-12-26 · PM-20261226-026 已确认。图 01 的直连方式不变。Matrix 按原单管理预算，正常成功后自动记录预计费用，定期核对官方账单。PowerTokens 仍按独立规则处理。</p>
+<p><strong>次数边界。</strong> 同页<a href="#data-13">非末页空页重试</a>与只读超时共用一次补发机会，合计最多两次上游调用。授权响应丢失后只查原单，不能据此再签一次。重启、跨日、转派、换 Key 和换批次不重置。补发资格不取决于估价是否可得、旧金额累计或账期。无价格时只将金额标为未知。已确认扣费但缺结果时保留证据并查原单，不凭此例外再次付款。</p>
+<p><strong>存量差异 · <code>635acac</code>。</strong> <a href="../../server/libraries/nestjs-libraries/src/matrix/recovery/index.ts">补发服务</a>仍校验单笔上界和账号日累计。<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/recovery.ts">原单适配器</a>与<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/billing.ts">查单证据</a>还需区分等待、核查开始和写库时间。旧版 WAIT 不得视为到期复查完成。新规则以 <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-010">DEC-010</a> 为准。旧隔离结果不替代新规则验收。</p>
+<p><strong>事务边界。</strong> 在 PostgreSQL 中由 <code>RecoveryLedger</code> 锁定原单，核对最新执行、已有结果、当前授权和到期后查单证据。保留 <code>MatrixTikHubRecovery</code> 对原单、前次执行与申请的防重约束。新执行与唯一补发记录同事务提交或回滚。历史 <code>MatrixTikHubRecoveryDay</code> 与预留字段保留证据，但不再参与放行或生成新占用。外部查询不持有数据库锁。</p>
+<p><a href="../../desktop/crates/app-core/src/collection_recovery.rs">桌面端</a>仍要求旧版 reservedUsdMicros 为正额。新协议取消该金额前置条件，仍只接受当前会话匹配的 201 GRANTED，核对新旧执行号、原单、申请、凭据版本和补发序号，在 SQLite 中先占用一次发送权。重复或重启后不再放行。调用方仍须在发送前复查归属、取消和已找回页。两端<a href="../../desktop/contracts/fixtures/collection-v1.json">共享样例</a>现已包含工作站、归属、原单和补发的隔离输入，见 <a href="../00-项目管理中心/阅读.html#a4-work-4">A4 隔离接口</a>。<a href="../00-项目管理中心/阅读.html#a4">A4</a> 已用模拟供应商验证采集 HTTP、补发及双执行回执合并。正式查单、发送和扣费另验。</p>
+<p><strong>适用边界。</strong> 该例外不授予跨接口回退权。App V3 切 Web 仍限首屏服务故障、确认未发或未计费且当前仍有权限。PowerTokens、文件下载、上传、发布与任何外部写操作均按各自规则恢复。</p>
+<h3 id="data-sub-7">TikHub 费用方案 B</h3>
+<p><strong>2026-12-29 · PM-20261229-002 已确认，待同版实施。</strong> 保留直连、原单去重和技术限流。取消普通采集的逐笔金额预留、冻结释放、日月消费上限与逐笔核销。管理员不审批费用，实际扣费以 TikHub 为准。原 12 月 26 日预算方案只用于解释历史记录。见 <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-009">DEC-009</a>。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
-<th>收到的证据</th>
-<th>原单和预算怎么处理</th>
-<th>是否继续生产</th>
+<th>事件</th>
+<th>如何统计</th>
+<th>对采集的影响</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>已许可，尚未收到有效结果</td>
-<td>按价格上界预留一次</td>
-<td>仅获许可的工作站可以发送</td>
+<td>获得发送许可</td>
+<td>只登记原单与执行号。授权数不计为调用数</td>
+<td>原分配、权限、账号、接口和限流有效才可发送</td>
 </tr>
 <tr>
-<td>Matrix 核验并持久化成功页</td>
-<td>同一事务将预留转成一笔预计费用，保留调用时的接口、价格版本、计价单位和原预算周期</td>
-<td>立即确认原页，允许复用和续读，无需等待官方逐笔凭据</td>
+<td>发出请求、收到结果</td>
+<td>以有发送证据的 executionId 去重。核验成功页后按该次调用时价格估算一次。未知金额单列</td>
+<td>复用、查单、补报不增加调用或估值。只有符合权限的有效结果推进一次</td>
 </tr>
 <tr>
-<td>收包或扣费不明</td>
-<td>保留异常预留，查原单、落盘结果和可用缓存。不能推定成功或退款</td>
-<td>只暂停依赖该结果的操作。找到原响应就补报，否则仅符合上文恢复条件的只读超时可限次限额补发</td>
+<td>响应丢失或异常</td>
+<td>留存原单、执行与待报结果。已发送但无结果不按成功估算，也不填零</td>
+<td>先查原单、本机页及有效缓存。不得以取消核销为由重发。只读补发例外另查 DEC-010</td>
 </tr>
 <tr>
-<td>只有账号汇总</td>
-<td>同一账号、期间、币种及费用口径下比较账单与内部记录，保留差异。缺账单显示未取得，不按零处理</td>
-<td>不影响已完成结果，不把汇总摊成单笔实扣，不释放异常预留</td>
+<td>每 10 分钟检查一次共享账号</td>
+<td>低于 10 美元普通预警，低于 3 美元仅显示严重预警。查询失败显示未知和上次成功时间</td>
+<td>低但可用时不中断。查询失败本身不新增暂停，也不解除旧暂停</td>
 </tr>
 <tr>
-<td>可靠单笔证据</td>
-<td>确认实扣后替换该笔预算占用，原估值留作对比。证实未发或未计费才释放相应占用</td>
-<td>费用修正不重采，缺少结果时仍按原单恢复条件处理</td>
+<td>余额耗尽或返回 402</td>
+<td>同账号同原因合并告警，保留任务和游标，继续查余额</td>
+<td>只停该账号的新付费请求。确认充值可用后先核对原单、会话、分配和其他限制再分批恢复。可再次暂停。无关接口和本地处理继续</td>
 </tr>
 </tbody></table></div>
 <p><strong>核对范围。</strong> <a href="https://docs.tikhub.io/4579297m0.md">官方认证说明</a>列出 Bearer 请求头、令牌过期和权限错误。<a href="https://docs.tikhub.io/186826051e0.md">每日用量</a>是账号级统计，不能单独证明某笔请求已扣费。供应商逐笔核对能力待验，结果不明保留原单。PowerTokens 的 24 小时授权规则保持独立。</p>
-<p>Matrix 的许可与预算约束内部客户端。停发许可不会在供应商侧注销共享 Key。凭据由桌面后台保管，不进入 WebView、任务记录、日志或 Git。隔离联调只用模拟 Key。</p>
+<p>Matrix 的许可与限流约束内部客户端。停发许可不会在供应商侧注销共享 Key。凭据由桌面后台保管，不进入 WebView、任务记录、日志或 Git。隔离联调只用模拟 Key。</p>
 <h2 id="data-7">PowerTokens 跨端协议 v1</h2>
 <p><a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-005">DEC-005 授权选择</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/06-PowerTokens%E5%B7%A5%E4%BD%9C%E7%AB%99%E6%8E%88%E6%9D%83.svg">时序图</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/06-PowerTokens%E5%B7%A5%E4%BD%9C%E7%AB%99%E6%8E%88%E6%9D%83.drawio">可编辑源图</a></p>
 <p><a href="../../server/contracts/fixtures/powertokens-v1.json">脱敏样例</a>与<a href="#media-sub-1">工作站授权规则</a>配套。下表是 Matrix 建议的逻辑操作与字段，尚未接入真实中转。所有调用使用 HTTPS。版本字段 version 为 1，时间为 UTC，金额使用非负十进制整数字符串，单位为人民币微元。服务端从受信身份推导矩阵，拒绝客户端指定其他租户。设备会话、模型令牌和服务身份互不可替代。</p>
@@ -2593,17 +2514,19 @@ Pi 智能体（后续接入）───────────────┘
 <h2 id="data-8">四项交付的确认点</h2>
 <p><a href="index.html#map-receipt">图 21　四项交付、断点与唯一回执 ↗</a></p>
 <p>成片、最终 AI 封面分别核对不可混淆的对象键与版本、字节数和完整摘要。标题、简介按实际审核的 UTF-8 字节计算，不能在审核后自行改换行或空白。建议不可变对象键绑定交付版本，不能假定桶已启用某种版本机制。</p>
-<p>匹配回执只解锁本分配、本清单、本机任务独占文件的清理，包括生成草稿。导入、共享、同路径被替换及后补文件保留。对象缺失或回应超时先查原单，不重复生成。完整摘要的可信来源与大对象核验成本仍是联调前置问题。</p>
+<p>对工作站而言，匹配回执只解锁本分配、本清单、本机任务独占文件的清理，包括生成草稿。导入、共享、同路径被替换及后补文件保留。对象缺失或回应超时先查原单，不重复生成。完整摘要的可信来源与大对象核验成本仍是联调前置问题。</p>
+<p><strong>补集后的云端清理。</strong> <a href="#delivery-10">Q14 规则</a>由 M07 接收已提交的 <code>matrixId、dramaId、receiptId</code> 引用。回执正文、版本、旧清单失效原因、是否曾入库和引用均由可信存储复查，客户端不传删除目标。<code>supersededBy</code> 须指向同一补集替代链最终生效的清单。物理键在同桶内唯一且永不复用。旧对象的独立核验与写入封锁均有证明才允许操作。</p>
+<p>隔离适配器使用对象元数据 <code>matrix-object-id</code>、<code>sha256</code> 与库内证据交叉核对，缺项停止。对象键、长度、ETag 和完整摘要共同绑定删除意图。完成记录保留原身份以供重复投递查询。字段和约束须随正式入库协议复核，未改 Prisma 模型。</p>
 <h2 id="data-9">采集原单协议草案</h2>
-<p>PM-20261226-022 · PM-029 已按<a href="../../server/contracts/fixtures/collection-v1.json">工作站与原单样例</a>完成<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-collection-a4.md">A4 隔离验收</a>。已接入工作站登记与同步、博主查询与归属、原单与回执。下文仍包含目标能力，实际范围见验收记录。正式身份、真实价格和逐笔证据待核实。</p>
-<h3 id="data-sub-6">哪一台机器可以请求</h3>
+<p>PM-20261226-022 · PM-029 已按<a href="../../server/contracts/fixtures/collection-v1.json">工作站与原单样例</a>完成<a href="../00-项目管理中心/阅读.html#a4">A4 隔离验收</a>。已接入工作站登记与同步、博主查询与归属、原单与回执。下文仍包含目标能力，实际范围见验收记录。正式身份、真实价格和逐笔证据待核实。</p>
+<h3 id="data-sub-8">哪一台机器可以请求</h3>
 <ol>
-<li>启动、重连和定期同步只取本机有效的分配、策略版本、暂停原因和凭据版本。心跳只更新在线时间。离线不转派。正式接入拟由管理员确认<a href="#data-10">首次配对</a>，后续由仍有效的已绑定设备自动认证。本次只用进程内注入的可信测试身份，正式部署无此入口。设备证明的签发、撤销及 Windows DPAPI 托管另验。</li>
+<li>启动、重连、SSE 变更提示和定期同步只取本机有效的分配、策略版本、暂停原因和凭据版本。心跳只更新在线时间。离线不转派。正式接入须由管理员批准<a href="#data-10">首次配对</a>，后续由仍有效的已绑定设备自动认证。本次只用进程内注入的可信测试身份，正式部署无此入口。设备证明的签发、撤销及 Windows DPAPI 托管另验。</li>
 <li>点击添加前若无 UID，用 <code>discovery</code> 范围校验操作者、设备、策略、批次、接口和允许的筛选条件。仅浏览不分配。取得可靠原始 UID 后，手动或自动添加在同一事务内核对黑名单、合并来源、登记唯一归属。重复发现保留来源，重复添加返回当前归属提示，不泄露其他工作站的执行凭据。</li>
 <li>指定博主已归属时用 <code>assigned</code>，必须匹配平台、UID、会话和原分配。B 可以查看共享结果。只有执行 A 的任务或越权查询原单时才拒绝。两台都获准的发现请求才能竞争同一执行许可。发现、首屏和归属采集若实际调用相同，先核权再复用，切换入口不能产生第二次付费。</li>
-<li>共享采集 Key 仅首次配置或轮换时经受保护通道同步给获准后台。它不能替代 Matrix 许可。撤销设备可截断新的 Matrix 许可，无法撤回已复制的共享 Key 或已经发出的请求。故预算约束适用于遵守协议的后台。独立对账和必要时轮换仍需保留。</li>
+<li>共享采集 Key 仅首次配置或轮换时经受保护通道同步给获准后台。它不能替代 Matrix 许可。撤销设备可截断新的 Matrix 许可，无法撤回已复制的共享 Key 或已经发出的请求。因此原单和限流只约束受控后台。必要时仍须轮换共享 Key。</li>
 </ol>
-<h3 id="data-sub-7">博主库的三个入口</h3>
+<h3 id="data-sub-9">博主库的三个入口</h3>
 <p>2026-12-26 已确认。<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.svg">图 02 · 博主发现与共享归属</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/02-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%BD%92%E5%B1%9E.drawio">可编辑源图</a></p>
 <ul>
 <li><strong>发现博主</strong>支持搜索、推荐、热榜与指定导入，优先查共享库，自动识别已有博主。</li>
@@ -2611,29 +2534,29 @@ Pi 智能体（后续接入）───────────────┘
 <li><strong>全部博主</strong>查看本矩阵所有已发现记录，包括未分配和其他工作站负责的博主。由服务端按权限汇总归属工作站、已有 AI 评级、采集进度及历史成果。读取复用已有数据，不能取得执行资格或触发付费。</li>
 </ul>
 <p>三个入口共享同一份博主身份与归属。下方批量查询用于命中比对，完整分页列表及历史详情另行设计，A4 只验摘要和权限边界。</p>
-<h3 id="data-sub-8">主页导入与作品目录联调</h3>
-<p>PM-20261227-008 · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/03-%E5%8D%9A%E4%B8%BB%E5%8F%91%E7%8E%B0%E4%B8%8E%E7%9B%AE%E5%BD%95%E5%A2%9E%E9%87%8F%E6%B8%85%E5%8D%95.md#%E6%8C%87%E5%AE%9A%E5%8D%9A%E4%B8%BB%E5%AF%BC%E5%85%A5%E4%B8%8E%E4%BD%9C%E5%93%81%E7%9B%AE%E5%BD%95%E9%87%87%E9%9B%86">第一阶段清单 03，方式二</a>。本节约定隔离开发输入，见 <a href="../../desktop/contracts/fixtures/collection-v1.json">collection-v1 的 catalog</a> 和<a href="../../server/contracts/fixtures/collection-v1.json">服务端副本</a>。沿用现有 Matrix 工作站、领取、原单、回执、查单、重放及错误协议。两个新模拟接口名仅供回环提供方识别。旧的发现和仅含作品 ID 的请求、响应与摘要保持原样。</p>
+<h3 id="data-sub-10">主页导入与作品目录联调</h3>
+<p>PM-20261227-008 · <a href="../00-项目管理中心/阅读.html#catalog-work-1">第一阶段清单 03，方式二</a>。本节约定隔离开发输入，见 <a href="../../desktop/contracts/fixtures/collection-v1.json">collection-v1 的 catalog</a> 和<a href="../../server/contracts/fixtures/collection-v1.json">服务端副本</a>。沿用现有 Matrix 工作站、领取、原单、回执、查单、重放及错误协议。两个新模拟接口名仅供回环提供方识别。旧的发现和仅含作品 ID 的请求、响应与摘要保持原样。</p>
 <ol>
 <li>工作站在「发现博主」统一搜索框识别标准 HTTPS 抖音主页，提取路径 <code>/user/&lt;secUserId&gt;</code> 中的标识。只接受 <code>www.douyin.com</code> 或 <code>douyin.com</code>，禁止凭据、非默认端口、额外路径和伪造域名。可忽略尾斜线、分享参数及片段。标识为 1 至 256 位 ASCII 字母、数字、下划线或连字符，区分大小写。禁止打开链接、跟随跳转或将 URL 用作请求地址。</li>
 <li>先查本矩阵已核实映射。未命中时按 <code>catalog.profile.intent</code> 发起 discovery 原单。模拟响应只有一条匹配当前标识的 IMPORT 记录，终页无下一页游标。按平台和 UID 去重，映射冲突待确认，不覆盖、不派单。成功预览不领取。确认「添加采集」沿用 claim，服务端核对限制和归属。归属他机时仅提供已授权的共享视图。</li>
 <li>目录沿用 assigned 原单，<code>catalog.first.intent</code> 绑定当前分配、UID 和对应 secUserId。先核权再查缓存。工作站用 secUserId 对应 App V3 的 <code>sec_user_id</code>，游标从文本 <code>&quot;0&quot;</code> 开始。固定每页最多 20 条、普通频道、默认排序。模拟回包在 <code>page</code> 外加同级 <code>providerRequestId</code>，沿用现有 PAGE 回执。只对新接口接受新字段。回执哈希覆盖完整规范页，字段名排序规则不变。</li>
-<li>作品的 workId、非空 mixId 和游标保持十进制文本。title 是标题文本，episode 是明确的正整数集号或 null，publishedAt 是 UTC 毫秒精度 ISO 时间，durationMs 是正整数毫秒，mixId 未知为 null。按矩阵、平台、作品 ID 去重。归属或身份冲突不推进，迟到结果仅留证。不得将合集顺序填为集号。模拟两页含一条重复记录，合并得到 <code>catalog.view</code> 的三条作品。归档的 20 条 App 记录另作首屏回放，续页和游标均为模拟。</li>
-<li>同轮初筛和建目录复用首屏。初筛 PENDING 可读首屏，PASSED 才能申请后页。初筛结果和黑名单来自可信隔离数据，浏览器不能设置。页、进度与回执一致落库，重启先查原单或补回执。hasMore 为真而缺游标、游标循环、异常空页或预算中断均不能报完成。其他博主继续。初筛、费用和目录进度独立表示。</li>
+<li>旧版隔离报文中，作品的 workId、非空 mixId 和游标保持十进制文本。title 是标题文本，episode 是明确的正整数集号或 null，publishedAt 是 UTC 毫秒精度 ISO 时间，durationMs 是正整数毫秒，mixId 未知为 null。按矩阵、平台、作品 ID 去重。归属或身份冲突不推进，迟到结果仅留证。不得将合集顺序填为集号。模拟两页含一条重复记录，合并得到 <code>catalog.view</code> 的三条作品。归档的 20 条 App 记录另作首屏回放，续页和游标均为模拟。</li>
+<li>同轮初筛和建目录复用首屏。初筛 PENDING 可读首屏，PASSED 才能申请后页。初筛结果和黑名单来自可信隔离数据，浏览器不能设置。页、进度与回执一致落库，重启先查原单或补回执。hasMore 为真而缺游标、游标循环、异常空页或账号暂停均不能报完成。其他博主继续。初筛、费用和目录进度独立表示。<a href="#data-13">非末页重试</a>与<a href="#data-15">正常末页空列表</a>待实施，不能用旧模拟结果证明已接通。</li>
 </ol>
 <p><strong>首轮目录的判定及恢复</strong>　<a href="../../desktop/contracts/fixtures/collection-v1.json">共享反例</a>见 <code>catalog.checks</code>，由<a href="../../scripts/quality/recovery-catalog.test.mjs">双端联调测试</a>验证。</p>
 <ul>
-<li>作品时长和已知集号均限 1 至 2,147,483,647 的整数，未知集号使用 null。昵称与标题不得含 U+0000，不能全由 Unicode White_Space 和 U+FEFF 组成。保留有效文本。首次建目录时同一作品以第一条确认记录为准，后页不得拼接或覆盖字段。原始页、摘要和回执分别保留，后续主动刷新策略另验。</li>
-<li>同矩阵、账号、博主和批次内，仍有后页且与任一已确认页的完整作品 ID 集合相同，至少有两部不同作品，判为无进展。顺序和游标变化不影响判定。单条置顶、部分重叠、明确末页分别验证。未确认页不得推进计数或游标。</li>
-<li>身份冲突和无进展返回确定拒绝 <code>409 IDENTITY_CONFLICT</code> 或 <code>409 CATALOG_NO_PROGRESS</code>。同一执行可查回拒绝结论。客户端持久记录，保留核账依据，不随重启反复上报。旧非法页先查原执行，只有明确无回执时才按原执行补报 <code>UNKNOWN / INVALID_PAGE</code>，不得改成新付费请求。仅暂停受影响的博主或接口，账户级限制仍生效。</li>
-<li>已核实主页先查矩阵映射。同账号跨批次再次申请相同身份时，服务端核验原页、映射和当前权限后复用，证据不符不得重新预占。目录缓存仍受批次和归属约束。转派后旧站失去执行资格，新站凭当前分配从首屏起复用已确认页，补全本地记录后才请求首个未确认页。不得信任浏览器提供的游标、初筛或费用。</li>
+<li>以下为旧版 v1 隔离约束。作品时长和已知集号均限 1 至 2,147,483,647 的整数，未知集号使用 null。昵称与标题不得含 U+0000，不能全由 Unicode White_Space 和 U+FEFF 组成。保留有效文本。首次建目录时同一作品以第一条确认记录为准，后页不得拼接或覆盖字段。原始页、摘要和回执分别保留，后续主动刷新策略另验。</li>
+<li>同矩阵、账号、博主和批次内，仍有后页且与任一已确认页的完整作品 ID 集合相同，至少有两部不同作品，判为无进展。顺序和游标变化不影响判定。单条置顶、部分重叠、明确末页分别验证。未确认页不得推进计数或游标。新方案仅在已登记缺口并确认续读位置后允许跨过对应空页，不能扩大已核实范围。</li>
+<li>旧版身份冲突和无进展返回确定拒绝 <code>409 IDENTITY_CONFLICT</code> 或 <code>409 CATALOG_NO_PROGRESS</code>。同一执行可查回拒绝结论。客户端持久记录，保留请求与失败证据，不随重启反复上报。旧非法页先查原执行，只有明确无回执时才按原执行补报 <code>UNKNOWN / INVALID_PAGE</code>，不得改成新付费请求。仅暂停受影响的博主或接口，账户级限制仍生效。已确认的<a href="#data-14">单条作品隔离</a>另行同版接入，不放宽整页身份、权限或无进展检查。</li>
+<li>已核实主页先查矩阵映射。同账号跨批次再次申请相同身份时，服务端核验原页、映射和当前权限后复用，证据不符不得重复授权。目录缓存仍受批次和归属约束。转派后旧站失去执行资格，新站凭当前分配从首屏起复用已确认页，补全本地记录后才请求首个未确认页。不得信任浏览器提供的游标、初筛或费用。</li>
 </ul>
 <p><strong>开发入口适配</strong>　总控维护 <code>scripts/quality/recovery-*.mjs</code>、回环提供方和双端验收。沿用已有站点隔离、请求头和快照。以下两处是开发适配约定，不注册为生产路由。</p>
 <ul>
 <li>工作站发送 <code>previewCreator</code>，正文仅含 secUserId。当前站快照可选 <code>preview</code> 为 null 或含 uid、secUserId、displayName、blocked 的对象。仅显示与当前输入及工作站匹配的结果。添加沿用 <code>claim {uid}</code>，采集或续读沿用 <code>collectCreator {uid,assignmentId}</code>。提供方和后台决定是否有可读下一页，浏览器不提交费用、游标或初筛结果。</li>
-<li>会话 4 从 collection 公共入口导出 <code>catalogSnapshot(tx, organizationId)</code>，返回本矩阵的 <code>{uid, catalog, nextPosition}[]</code>。nextPosition 仅供后台使用。总控按 uid 合并到两端 <code>creators[].catalog</code>，结构见 view。无映射时省略。status 分 UNREAD（未读）、INCOMPLETE（未读完）、COMPLETE（确认末页），pages 只计已确认目录页。已有 completed 字段仍表示任务数。缺少 catalog 的旧快照保持原行为。未获分配的浏览者不能取得执行凭据。</li>
+<li>会话 4 从 collection 公共入口导出 <code>catalogSnapshot(tx, organizationId)</code>，返回本矩阵的 <code>{uid, catalog, nextPosition}[]</code>。nextPosition 仅供后台使用。总控按 uid 合并到两端 <code>creators[].catalog</code>，结构见 view。无映射时省略。旧版快照的 status 分 UNREAD（未读）、INCOMPLETE（未读完）、COMPLETE（确认末页），pages 只计已确认目录页。已有 completed 字段仍表示任务数。缺少 catalog 的旧快照保持原行为。未获分配的浏览者不能取得执行凭据。</li>
 </ul>
-<h3 id="data-sub-9">B 再次发现 A 看过的博主</h3>
-<p>按<a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase1.md#%E5%90%8C%E4%B8%80%E5%8D%9A%E4%B8%BB%E7%9A%84%E5%B9%B6%E5%8F%91%E9%87%87%E9%9B%86">第一阶段的并发归属与交互规则</a>，同矩阵先查共享博主库和已有缓存。用户查看博主卡片时，可以复用代表作、已有 AI 评级和归属摘要。查询不领取任务。下表的状态名及提示文案为建议。</p>
+<h3 id="data-sub-11">B 再次发现 A 看过的博主</h3>
+<p>按<a href="../00-项目管理中心/阅读.html#phase1-8">第一阶段的并发归属与交互规则</a>，同矩阵先查共享博主库和已有缓存。用户查看博主卡片时，可以复用代表作、已有 AI 评级和归属摘要。查询不领取任务。下表的状态名及提示文案为建议。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2672,7 +2595,7 @@ Pi 智能体（后续接入）───────────────┘
 }
 </code></pre>
 <p>这是 <a href="../../server/contracts/fixtures/collection-v1.json">creators/claim 的响应</a>，使用 result。lookup 的单项使用 state。ownerLabel 只用于界面显示，不是响应字段。现有 MatrixWorkstation 没有显示名字段，模拟时用受控别名，缺失时提示“已由其他工作站负责”。不下发其他机器的 assignmentId、会话、原单明细或本机路径。原任务携带的旧分配被拒绝时仍按工作站 v1 处理，错误中不返回新负责人。</p>
-<h3 id="data-sub-10">最小存储与约束</h3>
+<h3 id="data-sub-12">最小存储与约束</h3>
 <p>复用现有组织、成员、工作站与分配。下表描述目标逻辑记录，实际拆表与写入方见<a href="#data-3">当前写入权与事务</a>。所有外键和读取都校验矩阵归属。由数据库约束保证唯一性，Redis 丢失不得影响原单。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
@@ -2684,18 +2607,18 @@ Pi 智能体（后续接入）───────────────┘
 </thead>
 <tbody><tr>
 <td>PostgreSQL · 共享博主与来源</td>
-<td>组织、平台、原始 UID 唯一，记录首次和最近命中时间、可见摘要。来源按博主、入口和来源引用去重</td>
+<td>组织、平台、原始 UID 唯一，记录首次和最近命中时间、可见摘要。来源按博主、入口和有效来源引用核对。认领与发现结果不能重复计数</td>
 <td>首次发现可无分配。与现有 MatrixAssignment 按原键关联，仅活动分配决定归属，转移后不依赖旧缓存</td>
 </tr>
 <tr>
-<td>PostgreSQL · MatrixSourcePolicy</td>
-<td>组织、稳定计费账号、凭据引用与版本、策略版本、接口价格上界、日月上限、时区、暂停范围与截止时间。账号内策略版本唯一</td>
-<td>仅管理员可改。换 Key 不换计费账号。首版一把 Key 对应一个计费账号，跨矩阵共用同一外部账号前须统一预算锁</td>
+<td>PostgreSQL · MatrixSourcePolicy / MatrixSourceAccount</td>
+<td>组织策略关联稳定账号，保留共享凭据引用和版本、价格、余额快照、暂停范围及速率</td>
+<td>换 Key 不换计费账号。统一限流和余额预警。旧日月金额字段不得参与普通授权、心跳或恢复</td>
 </tr>
 <tr>
 <td>PostgreSQL · MatrixSourceOrder</td>
 <td>orderId、组织、账号、查询键、批次、复用轮次、页摘要、可复用条目、原始游标和结果状态。同查询键最多一张未决单</td>
-<td>用可空 activeKey 唯一约束拦截在途请求。同一原单记录补发次数、额外占用及唯一成功执行号。无结果或尚有异常执行待核对时保持该键，已接收页优先复用，不因前次费用未知阻塞续页。全部处理完再清空，同轮次仍命中已存页。显式重扫记录新单及前单关联</td>
+<td>用可空 activeKey 唯一约束拦截在途请求。同一原单记录补发次数、关联执行和唯一成功执行号。无结果且执行未决或仍有在途请求时保留该键。已获有效页且无可继续发送的在途执行时，保留证据、解除在途占用。仅费用未知不算执行未决。原轮次复用已存页，下一轮合法更新不等核销。显式重扫关联前单</td>
 </tr>
 <tr>
 <td>PostgreSQL · MatrixSourceRequest</td>
@@ -2704,18 +2627,18 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 <tr>
 <td>PostgreSQL · MatrixSourceAttempt</td>
-<td>executionId 唯一，原单与尝试序号联合唯一。发起机、会话代次、原分配、凭据版本、价格快照、预留上界、预计额、可空实际额、预算日/月、计费状态、retryAt、供应商请求号、证据引用、receiptId 和回执摘要</td>
-<td>每单同时最多一个有效发送许可，允许前次已超时但费用未决。记录前次执行号、补发原因及等待截止，同一前次执行至多产生一个后继。receiptId 在矩阵内唯一，同执行只能确认一份成功页。未知结果后收到可信补证时追加记录，不覆盖旧证据。原单锁下追加尝试，保留历史。计费变动附操作者、依据和时间</td>
+<td>executionId 唯一，原单与尝试序号联合唯一。保留发起机、会话代次、原分配、凭据版本、调用时间、价格快照、可空预计额、供应商请求号、重试时间、证据引用和回执摘要</td>
+<td>同单同时最多一个有效发送许可。前次执行至多一个后继，同执行只确认一次。迟到证据不覆盖已确认结果。补发不重复推进</td>
 </tr>
 <tr>
-<td>PostgreSQL · 账号账单</td>
-<td>计费账号、期间起止与时区、币种、统计口径、来源版本、官方金额、内部可比金额与差额</td>
-<td>同版重复导入幂等。修订保留旧版，仅最新有效版参与对比。没有可靠匹配时不跨账号或期间抵扣差额，不回填单笔实扣</td>
+<td>旧记录兼容</td>
+<td>旧日月金额、占用、核销与账单证据只读保留</td>
+<td>不分摊实际扣费，不再导入账单核销。不用旧占用或账差冻结新请求，不清空原始记录</td>
 </tr>
 <tr>
 <td>SQLite · 后台恢复记录</td>
-<td>按矩阵、工作站、任务、requestId 隔离。保存原分配、查询参数、原单、执行号、发送标记、待报页及已确认游标</td>
-<td>请求前写意图，发往上游前原子标记一次。页和待报记录同事务落盘。只在收到对应确认后移动本机进度</td>
+<td>按矩阵、工作站、本地任务和分配代次隔离。持久化本站原始 requestId、orderId、查询条件、补发申请号、各次 executionId 和 receiptId、发送标记、待报页与已确认游标</td>
+<td>补发不覆盖原请求号。只在当前有权且取得合法结果后，原子保存确认页、推进游标与完成状态。仅留证只结束本次回执处理</td>
 </tr>
 <tr>
 <td>Redis · 账号与接口速率</td>
@@ -2724,10 +2647,10 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p><strong>两个不同的键。</strong> requestId 对应某台机器的一次业务申请。查询键由服务端对组织、稳定计费账号、接口及版本、规范化实际参数和原生分页位置计算。按字段白名单补齐默认值、对象键排序，数组保序，原始标识与游标逐字保留。排除触发方式、机器、会话、分配、批次、Key 版本和重试次数。查未决单跨轮次，复用已完成页限获准轮次及有效范围。新轮次不得绕过未决单。补发沿用同一查询键与 orderId。切换接口需要原路径结论明确。不得接受任意 URL、客户端自报价或自行声明的权限。</p>
-<p><strong>预算计算建议。</strong> 同一执行只取一个口径。无单笔实扣证明时，正常成功按保守上界占用，预计费用与预算上界分别展示，不重复预留。已有可信逐笔金额则用实扣替代。账号汇总仅用于对照，不能再叠加整张账单。若可比账单提示低估，先核对价格与余额，无法保证上界时暂停相应新许可。对账频率和账单来源待实测后确定，余额检查的十分钟间隔不等于账单周期。</p>
-<p><strong>一次预留。</strong> 先按固定顺序锁组织、账号和原单，事务内重验会话与分配，先查重再算额度。建议 UTC 存时刻，按固定矩阵时区取自然日和月的左闭右开区间，预留时固化周期。USD 百万分之一美元为一个单位，传十进制非负整数字符串，库用 BigInt。两个上限独立，null 不限，0 禁止正额新单。两个周期分别检查 <code>已确认实扣 + 仍按估计占用的金额 + 在途及异常预留 + 本次上界 ≤ 上限</code>。无可靠价格上界不放行。跨期补证回原周期，旧单不释放、不重开。若实扣超过预留，如实登记并暂停相关新许可，交管理员核对。限流可保守少发，不能用缓存余额替代事务。提交成功才回许可，事务内不访问供应商。</p>
-<h3 id="data-sub-11">候选 HTTP 接口</h3>
-<p>桌面后台通过 HTTPS 访问 <code>/api/account/v1/</code>，由受信会话解析组织和工作站。正式会话用独立设备凭据，不能用浏览器 Cookie、组织 Key 或请求体编号代替。所有请求和响应带 <code>version: 1</code>（GET 可用路径版本），时间用 UTC ISO 8601。拟限每页 100 条、JSON 1 MiB，超限保留原结果待处理，禁止截断后推进。下表 9 个相对路径已装配。正式凭据、供应商接入、管理员补证及载荷大小限制仍须独立验证。</p>
+<p><strong>统计口径。</strong> 按账号和发起工作站查看调用量、成功和未决次数、已知预计费用。发送标记本身不能证明供应商收到请求。无法确认是否发出的记录独立列出。缺少价格或结果不作零费用推定。按原执行时间统计，跨日补报不重复计数。费用采用整数微美元，传输用十进制字符串。管理查询可按日、月展示趋势，授权与心跳不得扫描账期累加金额。</p>
+<p><strong>存量衔接。</strong> 事务内先核会话与分配，复用已确认结果，检查账号暂停和速率。提交后才发许可，事务内不访问供应商。旧日月上限包括 0 值、历史占用与仅由对账差额引起的限制不再拦截。对纯旧额度等待项重新核权，不能解除人工、402、401、403、429、禁用或转派限制。原请求结果未明继续查证。用有效结果和执行状态决定在途占用与续采，不能等待人工核销。</p>
+<h3 id="data-sub-13">候选 HTTP 接口</h3>
+<p>桌面后台通过 HTTPS 访问 <code>/api/account/v1/</code>，由受信会话解析组织和工作站。正式会话用独立设备凭据，不能用浏览器 Cookie、组织 Key 或请求体编号代替。所有请求和响应带 <code>version: 1</code>（GET 可用路径版本），时间用 UTC ISO 8601。<a href="#data-12">采集回执</a>整份 JSON 上限已定为 1 MiB，入口待改。通用页最多 100 条，指定主页目录、V5 等仍遵守各自更低的条数限制。超限保留原结果，禁止截断后推进。下表 9 个相对路径已装配。正式凭据、供应商接入、管理员补证及载荷大小限制仍须独立验证。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -2758,7 +2681,7 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 <tr>
 <td>GET collection/requests/{requestId}</td>
-<td>限原申请工作站和当前合法范围。丢许可响应时按本地 requestId 查询</td>
+<td>限原申请工作站和当前合法范围。确认申请是否成立用本站对应 requestId，恢复进度查本站关联原单的原始 requestId</td>
 <td>200 返回 orderId、decision，只有 REUSE 带 billing 和页，不补发许可。本机未成单可返回 404，只有他站同号且本机无意图时拒绝 403</td>
 </tr>
 <tr>
@@ -2773,7 +2696,7 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p><a href="../../desktop/crates/desktop-daemon/src/collection/report.rs">桌面补报</a>确认回执不存在后，正常情况只重报本地同份回执。非法目录页须先查原回执，确认 404 NOT_FOUND 后保留旧证据，再转 UNKNOWN 补报。仅收到 400 INVALID_INPUT 不足以证明未入账。两种情况均不重发供应商请求。</p>
-<p>下面是模拟同一条链路的四条报文。接口别名限定在模拟适配器，数字串、金额和供应商号均为测试数据。摘要由服务端按规范化页重算。采集夹具已包含模拟页摘要和失败样例。</p>
+<p>以下为普通查询的目标报文。<code>635acac</code> 的 <a href="../../server/libraries/nestjs-libraries/src/matrix/collection/orders.ts">服务端</a>仍签发 reservedUsdMicros，<a href="../../desktop/crates/app-core/src/collection/orders.rs">桌面许可解析</a>仍要求正值。新普通许可不依赖金额，仍要通过最后检查，兼容读取旧字段也不产生占用。两个版本不得错配，双端夹具和实际程序同版通过后才切换。下方补发报文同样不含金额门槛。两个示例仅表达目标字段，兼容版本须在派工前定版。接口别名、数字串与供应商号均为样例，页摘要由服务端重算。</p>
 <pre><code class="language-json">{
   &quot;version&quot;: 1,
   &quot;requestId&quot;: &quot;req-a&quot;,
@@ -2792,8 +2715,7 @@ Pi 智能体（后续接入）───────────────┘
   &quot;requestId&quot;: &quot;req-a&quot;,
   &quot;orderId&quot;: &quot;order-1&quot;,
   &quot;executionId&quot;: &quot;exec-1&quot;,
-  &quot;keyVersion&quot;: &quot;k1&quot;,
-  &quot;reservedUsdMicros&quot;: &quot;2000&quot;
+  &quot;keyVersion&quot;: &quot;k1&quot;
 }
 </code></pre>
 <pre><code class="language-json">{
@@ -2821,8 +2743,41 @@ Pi 智能体（后续接入）───────────────┘
 }
 </code></pre>
 <p>发现变体改用 <code>scope=discovery</code>、<code>endpoint=mock.discovery.page</code> 和 <code>params={&quot;platform&quot;:&quot;douyin&quot;,&quot;query&quot;:&quot;样例&quot;}</code>，省略 assignmentId 和 UID。两机各自生成 requestId，另一方只得 WAIT 和同一 orderId。可复用时只回筛选后的最小页，禁止回传其他设备身份、缓存链接、签名地址或密钥。</p>
-<p><strong>查单与再次申请。</strong> WAIT 表示在途，REUSE 表示结果可复用，REVIEW 表示待核对，PAUSED 表示暂停。均不授予发送权。正常 ESTIMATED 不进入 REVIEW。证实未发或未计费且无可用结果时，目标协议预留 RETRY_ALLOWED。共享夹具和桌面可识别该值，当前服务端未签发该结果。只读超时经自动核对仍未明时，可按上文恢复方案返回 RECOVERY_ELIGIBLE。按目标协议，两种资格都须以新 requestId 关联原 orderId 和前次 executionId，再申请 authorize。只有新许可可发送。未知状态停止该操作。</p>
-<p><strong>候选补发报文。</strong> 下例是前述 exec-1 未返回成功页的另一条测试路径。不能接在成功 ACK 之后。服务端按原单恢复冻结的查询，客户端不能修改接口、页或费用。示例按每次 2000 微美元上界计算，原单合计占用 4000，额外预算只占 2000。</p>
+<p><strong>查单与再次申请。</strong> WAIT 表示在途，REUSE 表示结果可复用，REVIEW 表示待核对，PAUSED 表示暂停。均不授予发送权。正常 ESTIMATED 不进入 REVIEW。证实未发或未计费且无可用结果时，目标协议预留 RETRY_ALLOWED。共享夹具和桌面可识别该值，当前服务端未签发该结果。指定只读查询超时，满 5 分钟后重新核查成功、原执行已结束、仍无结果且扣费不明时，才可按上文条件返回 RECOVERY_ELIGIBLE。按目标协议，两种资格都须以新 requestId 关联原 orderId 和前次 executionId，再申请 authorize。只有新许可可发送。未知状态停止该操作。</p>
+<h3 id="data-sub-14">按原单恢复采集</h3>
+<p><strong>PM-20261229-005 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-010">DEC-010</a> 已确认，待双端实施。</strong> 原始采集任务决定“哪一页还没完成”，服务端原单决定“哪份结果已被采纳”。申请号用于查询某次申请，执行号标识具体调用，回执号用来查收件情况。三者均不能代替当前分配或页面确认。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>情况</th>
+<th>当前有权的工作站怎么做</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>补发申请被拒，或经核实新号未成立</td>
+<td>不循环查询新号。用本站原始请求号查询关联原单。新号 404 不代表原单不存在，也不给新的发送权。遇到 401、403、分配冲突或网络异常，先恢复资格与连接，不能换号绕过</td>
+</tr>
+<tr>
+<td>返回 <code>EVIDENCE_ONLY</code></td>
+<td>只确认这份回执已留证，不能用它的页或游标覆盖进度。仍有权且任务未完成时保留待办，回查原单。如果权限已失效，只按原规则补证，不能读取或推进</td>
+</tr>
+<tr>
+<td>原执行或补发已产生有效页</td>
+<td>服务端只采纳首份符合权限、查询和页身份的结果。本机收到该页的有效确认或经授权的 <code>REUSE</code> 后，校验原单与页摘要，按同一查询链的原生分页位置只保存、推进一次。重复结果只补证，执行统计独立</td>
+</tr>
+<tr>
+<td>两次均失败或结果仍未明</td>
+<td>不推进，不同于“已读完”。两次失败暂停本任务、保留已确认页与游标。仍在途或结果不明时仅等待核对。迟到结果可按原单恢复，查单或重启不增加补发次数，不发第三包</td>
+</tr>
+<tr>
+<td>工作站重启或转派</td>
+<td>恢复原任务与待报回执，先同步权限和当前分配。旧机不读新结果。转派后新站只能用本机在新分配下合法关联的请求查询，转回原机也不得复活旧分配。无关任务按当前有效限制执行</td>
+</tr>
+</tbody></table></div>
+<p><strong>同一原单，各查各的申请。</strong> 例如 A、B 同时发现同一页，各自登记 <code>req-a</code> 和 <code>req-b</code>，服务端将合法竞争者关联到同一原单。A 的补发号 <code>req-recover</code> 未成立时，A 查 <code>req-a</code>，B 只查 <code>req-b</code>。原单号仅用于核对关联，不提供绕过授权的全局查询。矩阵和工作站不能通过互借执行号取得对方的补发资格。业务去重键不因换机改变。本地待办要能区分不同分配，上一页按已确认的原生游标定位，不按 SQLite 入队顺序猜测。</p>
+<p><strong>同版协议建议。</strong> 现有 v1 的 REUSE 未返回 <code>pageSha256</code>，桌面仅在字段存在时比对。建议新版由 Matrix 附上已采纳页的摘要，工作站按现有页摘要口径对收到的规范化内容重算，并核对原单、查询链和位置。缺少约定的摘要、内容不一致或原单不匹配时保留待核对任务，不推进、不重发。这里校验的是原单采纳的页，不能把另一份仅留证的迟到页当成校验基准。字段和旧版兼容须在同版派工前确定。</p>
+<p><strong>基线缺口。</strong> <code>635acac</code> 的<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/orders.ts">查单入口</a>按组织、工作站和请求号查单并核权。<a href="../../desktop/crates/desktop-daemon/src/collection/collect.rs">桌面查询</a>可能始终优先查未成立的补发号，<a href="../../desktop/crates/desktop-daemon/src/collection/report.rs">留证路径</a>和<a href="../../desktop/crates/app-core/src/collection/orders.rs">本机待办</a>可能让尚未完成的任务退出查询。旧版反例见 <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#tests/E10">E10</a> 和 <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#tests/E11">E11</a>。目标按<a href="../00-项目管理中心/阅读.html#a4-work-12">原单续采验收</a>复验。</p>
+<p><strong>目标补发报文。</strong> 下例是 exec-1 未返回成功页的另一条路径，不能接在成功 ACK 之后。服务端恢复冻结的查询，客户端不得修改接口、页或次数。保留原单号、前次执行号和补发序号，不要求报价或金额预留。</p>
 <pre><code class="language-json">{
   &quot;version&quot;: 1,
   &quot;requestId&quot;: &quot;req-recover&quot;,
@@ -2839,26 +2794,417 @@ Pi 智能体（后续接入）───────────────┘
   &quot;executionId&quot;: &quot;exec-2&quot;,
   &quot;previousExecutionId&quot;: &quot;exec-1&quot;,
   &quot;keyVersion&quot;: &quot;k1&quot;,
-  &quot;reservedUsdMicros&quot;: &quot;2000&quot;,
   &quot;recoveryNumber&quot;: 1
 }
 </code></pre>
-<p><strong>并发和迟到。</strong> 事务内再次检测是否已有结果、是否有新执行、前次是否属于该原单。重复申请只返回现状。若原页在补发之前恢复，撤销尚未发送的许可，只有确证未发才释放对应预留。若已经发出，两个执行分别核对。旧分配只能补证。不得因同页已确认而丢弃另一笔费用，也不得因前笔尚待核对而重复推进。</p>
-<p><strong>失败语义。</strong> 沿用工作站四类错误。另拟 400 INVALID_INPUT、409 REQUEST_CONFLICT、409 RECEIPT_CONFLICT、409 POLICY_CHANGED、413 PAGE_TOO_LARGE、429 RATE_LIMITED、503 LIMIT_UNAVAILABLE。预算耗尽或账号暂停返回 200 PAUSED 并附 reason，有确定时间才给 retryAt。未创建执行的暂停可在条件恢复后按原号复核。错误示例 <code>{&quot;version&quot;:1,&quot;code&quot;:&quot;ASSIGNMENT_CHANGED&quot;,&quot;requestId&quot;:&quot;req-a&quot;}</code>。未知字段中涉及身份、金额与执行权的写入一律拒绝。未知版本、状态或响应不完整时保持原单，不发送、不推进。供应商 401 与 Matrix 会话 401 分开处理。</p>
-<h3 id="data-sub-12">收到结果和确认费用分开</h3>
+<p><strong>并发和迟到。</strong> 事务内核对原单、前次执行和已有结果，重复申请只返回现状。若原页在请求发出前恢复，停止未发许可并复用原页。已经发出的执行分别留证与统计。旧分配只能补证，页只推进一次。缺少预计费用不得阻塞有效页的后续采集。</p>
+<p><strong>失败语义。</strong> 沿用工作站四类错误。另拟 400 INVALID_INPUT、409 REQUEST_CONFLICT、409 RECEIPT_CONFLICT、409 POLICY_CHANGED、413 PAGE_TOO_LARGE、429 RATE_LIMITED、503 LIMIT_UNAVAILABLE。账号或接口暂停返回 200 PAUSED 并附 reason，有确定时间才给 retryAt。未创建执行的暂停可在条件恢复后按原号复核。错误示例 <code>{&quot;version&quot;:1,&quot;code&quot;:&quot;ASSIGNMENT_CHANGED&quot;,&quot;requestId&quot;:&quot;req-a&quot;}</code>。未知字段中涉及身份、金额与执行权的写入一律拒绝。未知版本、状态或响应不完整时保持原单，不发送、不推进。供应商 401 与 Matrix 会话 401 分开处理。</p>
+<h3 id="data-sub-15">收到结果和确认费用分开</h3>
 <ul>
-<li><strong>发送权</strong>仅属首次通过事务的调用。后台对 executionId 原子抢占，检查会话、分配快照和凭据版本仍匹配，禁用 HTTP 自动重试与重定向。丢许可、崩溃或转派本身不构成补发资格。只读超时例外必须重新通过原单核验，旧执行号不能再次发送。</li>
-<li><strong>采集 v1 边界。</strong> <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/01-%E7%89%87%E6%BA%90%E5%8F%91%E7%8E%B0%E4%B8%8E%E9%87%87%E9%9B%86/05-A%E6%89%B9%E6%AC%A1%E8%81%94%E8%B0%83%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95.md#%E5%8F%8C%E7%AB%AF%E8%BE%B9%E7%95%8C%E6%8A%A5%E6%96%87">双端边界报文</a>固定异常字段 error、当前失败确认 ACK 与 REVIEW、迟到补证、已核实费用 CHARGED、末页空位置及 V5 字符串页码。模拟适配器不得改写两端业务报文。</li>
+<li><strong>发送权</strong>仅属首次通过事务、且通过<a href="#data-sub-5">发送前最后检查</a>的匹配执行。后台对 executionId 原子抢占，检查会话、分配快照和凭据版本仍匹配，禁用 HTTP 自动重试与重定向。丢许可、崩溃或转派本身不构成补发资格。只读超时或非末页空页重试必须重新通过原单核验，旧执行号不能再次发送。</li>
+<li><strong>采集 v1 边界。</strong> <a href="../00-项目管理中心/阅读.html#a4-work-5">双端边界报文</a>固定异常字段 error、当前失败确认 ACK 与 REVIEW、迟到补证、旧费用状态 CHARGED 的只读兼容、末页空位置及 V5 字符串页码。模拟适配器不得改写两端业务报文。</li>
 <li><strong>页状态</strong>从等待到已接收或待核对。失败回执用 <code>outcome=UNKNOWN</code> 或 <code>ERROR</code>，附错误类别、可选官方请求号与等待截止，无成功页就不推进。已接收的页可按权限复用。旧分配的有效会话只允许向自己原执行补证，不能读取新分配或推进。补证不得覆盖既有成功结果。</li>
-<li><strong>费用状态</strong>建议用 RESERVED 表示已预留，正常成功时进入 ESTIMATED，异常未决保留 RESERVED 并标记 REVIEW。按 executionId 幂等记账，原 ACK 重放不再计费。可信逐笔证明或有凭据的人工核对可转为 CHARGED 或 RELEASED，优先于迟到的估算。冲突证据留待核对，不能改写原结果。只有汇总账单时无需人工逐笔确认正常成功单。</li>
-<li><strong>示例</strong>中预留上界为 2000 微美元，成功预计 1800，实际额未知。此时在途预留为 0，预算占用仍是 2000。若取得可靠逐笔实扣 1500 的凭据，预算占用改为 1500。若只收到账号合计 1500 的账单，不能据此改写任何单笔实扣。</li>
+<li><strong>统计状态</strong>按执行号记录。成功且价格可得时显示预计费用，金额缺失不影响有效回执。REVIEW 表示需核对请求结果，不能依据旧 CHARGED、RELEASED 或人工核销决定结果是否可用。已知实扣的旧证据仍可防止误补发。</li>
+<li><strong>无价成功页 · 兼容提议</strong>　当前 <a href="../../desktop/crates/desktop-daemon/src/collection/report.rs">v1 客户端</a>要求成功确认中的预计金额是字符串。新版建议在已核验成功的 ACK 及相应查单、复用结果里用 <code>billing=UNPRICED</code> 配合显式 <code>estimatedUsdMicros=null</code>。优先保证有效页与费用解耦。未协商版本、缺键、其他状态与金额矛盾、摘要或原单不符时不推进。具体报文与旧版过渡必须在派工前用同版夹具定版。该示例不代表当前 v1 已支持。</li>
+<li><strong>示例</strong>　首个执行的许可响应重放一次，实际发出一次，成功回执重放两次。若调用时单价为 1800 微美元，最终计 1 次调用、1 次成功、预计 1800 微美元。其他工作站复用不增加次数或金额。</li>
 </ul>
-<h2 id="data-10">工作站首次配对方案讨论</h2>
-<p><strong>1.03 待复核。</strong> <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-006">DEC-006 工作站首次配对</a> · <a href="../10-%E8%AE%A8%E8%AE%BA%E4%B8%8E%E5%86%B3%E7%AD%96/2026/12%E6%9C%88/DEC-006-%E5%B7%A5%E4%BD%9C%E7%AB%99%E9%A6%96%E6%AC%A1%E9%85%8D%E5%AF%B9.md">讨论原稿与变更记录</a></p>
-<p>PM-20261228-004 倾向方案 C，尚未定稿或实施。现行<a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase1.md#%E8%B4%A6%E5%8F%B7%E4%B8%8E%E5%B7%A5%E4%BD%9C%E7%AB%99%E6%8E%88%E6%9D%83">第一阶段规则</a>要求核验矩阵、操作者权限和设备证明后自动登记。首次审批、解绑重审、重装丢失证明的处理尚待确认。管理登录不能替代设备证明，正式身份入口默认拒绝。</p>
+<h2 id="data-10">工作站首次配对</h2>
+<p><strong>1.03 · 方案 C 双端开发中，未验收。</strong> <a href="04-数据与通信/%E5%B7%A5%E4%BD%9C%E7%AB%99%E9%85%8D%E5%AF%B9%E4%B8%8E%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3.md">PM-20261229-030 双端接入协议</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-006">DEC-006</a> · <a href="../10-%E8%AE%A8%E8%AE%BA%E4%B8%8E%E5%86%B3%E7%AD%96/2026/12%E6%9C%88/DEC-006-%E5%B7%A5%E4%BD%9C%E7%AB%99%E9%A6%96%E6%AC%A1%E9%85%8D%E5%AF%B9.md">原三案与变更记录</a> · <a href="../00-项目管理中心/阅读.html#a4-work-1">验收场景</a></p>
+<p>PM-20261229-007 · 统一内部安装。新机自动提交配对申请，管理员只需首次核对该设备。有效绑定的工作站以后自动认证。按<a href="../00-项目管理中心/阅读.html#phase1-5">第一阶段</a>和<a href="../00-项目管理中心/阅读.html#phase5-3">第五阶段</a>分别核验设备身份与管理员权限。</p>
+<p><a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/07-%E5%B7%A5%E4%BD%9C%E7%AB%99%E9%A6%96%E6%AC%A1%E9%85%8D%E5%AF%B9.svg">打开图 07</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/07-%E5%B7%A5%E4%BD%9C%E7%AB%99%E9%A6%96%E6%AC%A1%E9%85%8D%E5%AF%B9.drawio">编辑 draw.io 源图</a></p>
+<img src="07-架构图/已确认方案/07-工作站首次配对.svg" width="100%" alt="新机申请并等待批准，原机证明身份后登记，日常自动认证。禁用、重装和换机另行处理。" />
+
+<h3 id="data-sub-16">新机与日常启动</h3>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>工作站</th>
+<th>Matrix 与管理员</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>安装与申请</td>
+<td>使用公司配置的可信地址和矩阵提示。本机生成并保护设备私钥，提交公钥及申请。安装包不带通用长期登记密钥</td>
+<td>服务端核实申请所属矩阵，限制申请频率，保存申请状态。未批准时不下发业务会话、分配或采集凭据</td>
+</tr>
+<tr>
+<td>等待与批准</td>
+<td>只显示申请进度、核对码和必要提示。管理员不在线就等待。自动查询，重启或断网后先查原申请，不重复创建</td>
+<td>本矩阵有权管理员核对工作站记录及现场核对码，批准或拒绝并留痕。批准绑定本次申请、矩阵和公钥，不能用电脑名、IP 或管理登录代替设备证明</td>
+</tr>
+<tr>
+<td>原机登记</td>
+<td>获批后原设备自动完成一次性挑战证明。回包丢失先查申请结果</td>
+<td>在事务中重验批准有效性、当前权限、设备证明及禁用状态。批准只消费一次。并发或重放不得重复建站、重复领任务或顶掉后来已建立的会话</td>
+</tr>
+<tr>
+<td>日常认证</td>
+<td>重启、改名、重连时证明原身份，沿用工作站 ID。无日常人工登录。被替换的旧会话不得自动抢回</td>
+<td>绑定有效且未禁用时自动认证，随后再取当前分配。心跳标识在线，不授予执行权。有效的不同工作站互不挤占</td>
+</tr>
+</tbody></table></div>
+<h3 id="data-sub-17">设备状态变化</h3>
+<ul>
+<li><strong>退出、离线和禁用</strong>　退出只清匹配会话，离线不转派。禁用优先于待批、批准和已登记状态，阻止重登、续期及受保护操作。拒绝或到期的申请不能靠迟到批准生效。解禁只移除禁用，原绑定仍有效时重新验证，旧会话和已释放分配不自动恢复。</li>
+<li><strong>解绑与重装</strong>　解绑使原证明失去绑定，重新加入须再申请。重装后若原证明仍可核实且绑定有效，按原身份启动。证明丢失则重新申请，管理员核对原记录及禁用历史，未能确认不得自动接管。新密钥本身不足以识别是否为同一台旧机器。</li>
+<li><strong>换机</strong>　管理员先确认新机已获批、已自动登记，再核对待移交的任务和本地素材，明确转派并换分配编号。仅批准新机不转移任何任务。新机按现有原单和进度恢复，不假定原文件已到位。旧站仅按有效权限补交原执行证据，不能继续推进。</li>
+<li><strong>仍待验证</strong>　申请有效期、状态查询节奏、凭据保护范围、会话期限和续期均未定技术参数。工作站会话与 PowerTokens 的 24 小时令牌各自独立。保持内用，无商业激活、设备数限制或日常多因素登录。</li>
+</ul>
+<p><strong>基线差距。</strong> <code>635acac</code> 的<a href="../../server/apps/backend/src/matrix/workstation.adapter.ts">身份适配器</a>默认拒绝缺少可信身份的请求。<a href="../../server/apps/backend/src/matrix/workstation.controller.ts">登记控制器</a>目前没有正式待批流程。<a href="../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts">设备服务</a>重登会清除撤销标记，单凭该标记不能区分解绑和禁用后的原绑定。<a href="../../desktop/crates/desktop-daemon/src/collection/mod.rs">桌面调试后台</a>直登模拟身份不代表正式配对。后续需分别核验绑定、禁用和分配，不能直接把隔离接口对外开放。</p>
+<h2 id="data-11">多站同步与分类限流</h2>
+<p><strong>2026-12-29 · PM-20261229-008 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-003">DEC-003</a> 已确认，待双端实施。</strong> <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/08-%E5%A4%9A%E7%AB%99%E5%90%8C%E6%AD%A5%E4%B8%8E%E5%88%86%E7%B1%BB%E9%99%90%E6%B5%81.svg">图 08</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/08-%E5%A4%9A%E7%AB%99%E5%90%8C%E6%AD%A5%E4%B8%8E%E5%88%86%E7%B1%BB%E9%99%90%E6%B5%81.drawio">可编辑源图</a> · <a href="../00-项目管理中心/阅读.html#a4-work-2">完整应用验收</a></p>
+<p>同一办公室内，A 工作站连续刷新博主目录，B 的心跳和回执应正常。A、B 真正使用同一 TikHub 账号时，才共同消耗该账号的调用额度。限速约束请求频率，消费只做统计和余额预警。</p>
+<h3 id="data-sub-18">HTTP 处理操作，SSE 提醒变化</h3>
+<ol>
+<li>待批设备只低频查询配对进度。认证成功后，工作站后台通过 HTTP 取本机有效快照，管理台按当前用户的矩阵权限查询。按会话复用通知流，避免每个任务单独建连。</li>
+<li>服务端在变更提交后通过 SSE 通知范围与版本，如博主转派、暂停与解除、策略或凭据版本变化。流按有效会话和可见范围过滤，失效或撤权须关闭或收窄。通知不携带密钥、证明或业务载荷，不直接启动、重放或放行任务。</li>
+<li>收到限制先暂停受影响操作，合并变更后按版本通过 HTTP 批量取回差异。断流、重连、版本跳跃或定期比对发现漏报时主动补查。无法补齐则重新取受影响范围的快照。旧版和重复消息不回拨状态。SSE 断开但 HTTP 正常时可继续核验，不把通知流断开当成工作站离线。</li>
+<li>空闲时只发低频心跳及必要的版本核对，工作时合并普通进度。关键回执、异常、暂停等及时走 HTTP。SSE 保活、页面刷新均不替代设备心跳。失去联网核验时，已授权本地制作按有效快照继续。付费、交付、清理仍要在线核权。</li>
+</ol>
+<h3 id="data-sub-19">四类请求分别计数</h3>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>范围</th>
+<th>可信依据</th>
+<th>超出时怎么处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>入口保护</td>
+<td>NestJS 按可信来源 IP 保留宽松保护，覆盖未知来源、异常突发与反复建连</td>
+<td>达到保护线时入口可以拒绝该来源。阈值应容纳正常多机突发，不能把整间办公室视为一台工作站</td>
+</tr>
+<tr>
+<td>登录与登记</td>
+<td>登录失败分来源与目标账号控制，首次申请按来源控制。待批查询单列，不能信任自报设备编号</td>
+<td>只让相应入口等待。重试复用申请，不重复生成设备</td>
+</tr>
+<tr>
+<td>已认证业务</td>
+<td>先核会话和矩阵，再按工作站或管理用户、操作组分别计数。心跳、查询、进度、发令、回执互相隔离</td>
+<td>仅对应请求退避。SSE 控制并发流数与重连频率，流内事件不逐条计为新 HTTP 请求</td>
+</tr>
+<tr>
+<td>供应商调用</td>
+<td>TikHub 沿用共享账号总速率和接口速率，跨站合计。PowerTokens 独立执行其限制</td>
+<td>只影响对应账号、服务或接口。普通心跳、查本地库、补报回执不消耗新调用名额</td>
+</tr>
+</tbody></table></div>
+<p>复用现有 NestJS 守卫和 Redis 临时计数。入口先保护，业务分组必须在身份核实之后。PostgreSQL 保存分配、原单和限制事实。Redis 不可用时不能绕过供应商限速发新许可。复用已有原单与回执证据，禁止通过新请求号重放。首版无需另建推送服务或消息队列。</p>
+<p><strong>同为 429，先看谁拒绝。</strong> 区分 Matrix 入口或业务限流、发令前的共享速率限制、供应商实际响应。按明确的等待时间或 <code>Retry-After</code> 错峰重试，无提示时逐步退避。前两者本次未新发至上游，不计供应商消费。已经发出但结果不明时先查原单。供应商限制按对应范围和轮次恢复。</p>
+<p><strong>参数只供压测。</strong> 可从空闲 30 秒、工作 10 秒心跳开始对照。每分钟可试登录失败 10 次、首次申请每来源 30 次、工作站心跳 12 次、进度和博主查询各 120 次、管理用户查询 300 次。入口总量、发令、回执和重连单独量测。以同出口站数、任务量、断流恢复和转派时延校准。以上均未写入生产配置。</p>
+<p><strong>降频与在线判定必须一起验证。</strong> 旧版<a href="../../desktop/apps/web/src/features/recovery/useStation.ts">桌面调试页</a>按 4 秒判断在线，<a href="../../server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx">管理台</a>、<a href="../../server/apps/frontend/src/components/matrix/recovery/Ownership.tsx">归属视图</a>和<a href="../../scripts/quality/recovery-workspace.mjs">调试代理</a>按 4.5 秒判断。若只调低心跳频率，正常机器也可能被显示为离线。以后按服务端最后一次可信联系和统一容差显示，区分本地页面与后台断连、工作站与服务端断连。</p>
+<h2 id="data-12">公司作品资源目录</h2>
+<p><strong>2026-12-29 · PM-20261229-009 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-008">DEC-008</a></strong>　<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/09-%E5%85%AC%E5%8F%B8%E4%BD%9C%E5%93%81%E8%B5%84%E6%BA%90%E7%9B%AE%E5%BD%95.svg">图 09</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/09-%E5%85%AC%E5%8F%B8%E4%BD%9C%E5%93%81%E8%B5%84%E6%BA%90%E7%9B%AE%E5%BD%95.drawio">可编辑源图</a> · <a href="../00-项目管理中心/阅读.html#catalog-work-3">跨阶段验收</a></p>
+<p>管理台从博主查到每条来源作品，按权限查看已采集范围、归剧、素材所在站、缺口和关联成片。公司共用同一套目录能力，数据按矩阵隔离。查看目录不能取得采集权或使用许可。作品进入目录、文件实际可用、成片已入库是三项独立事实。</p>
+<h3 id="data-sub-20">每次同步什么</h3>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>粒度</th>
+<th>同步内容</th>
+<th>复用与更新</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>每条作品</td>
+<td>平台、博主 UID、作品 ID、原始标题、原始发布时间、时长、普通合集 ID 和名称、话题、搜索推荐词 <code>suggest_words</code>、作品类型、是否置顶、主页位置、合集位置</td>
+<td>矩阵内按平台和作品 ID 去重。ID 按原文保留。标识冲突不得覆盖。记录来源，保留首次确认的完整资料。位置按来源区分，不拿置顶、页内位置或合集序号推算集号</td>
+</tr>
+<tr>
+<td>每页一份</td>
+<td>工作站、采集时间、批次、来源接口与必要查询条件、请求游标与下一位置、返回条数、<code>hasMore</code>、原单号、执行号、回执号、校验摘要及处理结果</td>
+<td>能从会话和原单核实的字段直接关联，避免每条重复上传。保留原生分页语义。页与回执确认后才更新已读范围。不得将采集时间当作发布时间</td>
+</tr>
+<tr>
+<td>有变化时</td>
+<td>所属候选剧与已确认剧、识别集号、下载状态、素材所在工作站及可用性、授权记录引用、关联成片版本及入库回执、异常状态和原因</td>
+<td>后续业务产生后再更新受影响的记录。区分标题线索与正式集号。支持暂不可用、确认丢失、已清理等状态。未产生的业务事实留空，不用默认成功补齐</td>
+</tr>
+</tbody></table></div>
+<p>工作站按授权和清理规则在本地保留原始响应与源视频。临时下载地址、原始封面缓存、编码与音轨参数、AI 分析中间过程不随回执上传。点赞、评论、收藏等动态数据按需采集。第四阶段按原规则将最终成片和最终封面直传私有 R2。</p>
+<p><strong>示例。</strong> A 已确认前 29 页，第 30 页回执被拒。管理员把博主转派给 B 后，B 核权复用已确认范围，先查原单和第 30 页证据。A 的素材盘离线时只能标记暂不可用。B 不得凭目录认定本机有文件，也不能用 A 的旧许可提交。已有原页优先补报，未确认前不跳到第 31 页。</p>
+<h3 id="data-sub-21">谁负责更新</h3>
+<p>沿用现有模块。M03 维护博主与作品关系和目录进度，M02 核对工作站及分配，M04 维护原单、执行及采集回执。D03 保存本地页，D04、D05 核实文件与下载。D06 提供归剧线索，M05 关联剧和版本。M08 提供许可依据，M07 提供同版入库回执。W01 按权限展示。后续状态引用各自负责模块的记录，不能由采集请求自行确认许可或入库。</p>
+<h3 id="data-sub-22">采集回执的字节边界</h3>
+<p>仅 <code>POST /api/account/v1/collection/receipts</code> 采用 <strong>1 MiB（1,048,576 字节）</strong>。按整份 UTF-8 JSON 正文计算，包含外层字段、全部作品与分页证据。其他接口保持原限制。条数另验，指定博主目录仍最多 20 条，V5 最多 10 条。该限制不适用于供应商原始返回或视频文件。</p>
+<ul>
+<li><strong>现状。</strong> <a href="../../server/apps/backend/src/main.ts">入口</a>与<a href="../../server/apps/backend/src/matrix/http.ts">中间件</a>沿用默认解析上限。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#issues/BUG-006">隔离复验</a>中 102,400 字节通过，102,401 字节被拒。<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/input.ts">业务校验</a>对成功页重新序列化后检查 1 MiB，不能证明入口按原始正文放行。</li>
+<li><strong>目标。</strong> 仅对该路由对齐反向代理、请求解析与业务校验。超限返回可识别的 413，保留原页和原单，先查回执。禁止截断、写入半页、跳页或为了补报重新付费。接收回执失败不能证明供应商没有收费。</li>
+<li><strong>待验。</strong> 正式供应商载荷分布、中文与多字节正文、完整代理链及旧客户端兼容。按 <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#decisions/Q08">Q08 原审计</a>复验混合异常与恢复条件。非末页空页与单条作品隔离分开处理。</li>
+</ul>
+<p><strong>代码范围 · <code>635acac</code>。</strong> <a href="../../server/libraries/nestjs-libraries/src/database/prisma/schema.prisma">作品模型</a>已有矩阵、平台、博主 UID、作品 ID、标题、集号线索、发布时间、时长、普通合集 ID、首次出现页与页内位置。<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/catalog.ts">目录逻辑</a>已有基础去重和进度。当前隔离接口的 <code>firstPage</code>、<code>itemIndex</code> 不能替代跨轮主页与合集位置。话题、推荐词、合集名称、置顶、类型和完整业务关联待接入。既有隔离样例不因此放宽校验。</p>
+<h2 id="data-13">空页重试与带缺口续采</h2>
+<p><strong>2026-12-29 · PM-20261229-010、015、016 · 已确认，待双端实施。</strong> <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/10-%E7%A9%BA%E9%A1%B5%E9%87%8D%E8%AF%95%E4%B8%8E%E5%B8%A6%E7%BC%BA%E5%8F%A3%E7%BB%AD%E9%87%87.svg">图 10</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/10-%E7%A9%BA%E9%A1%B5%E9%87%8D%E8%AF%95%E4%B8%8E%E5%B8%A6%E7%BC%BA%E5%8F%A3%E7%BB%AD%E9%87%87.drawio">编辑源图</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-008">目录规则</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-010">原单补发</a> · <a href="../00-项目管理中心/阅读.html#catalog-work-5">验收示例</a></p>
+<p>明确无后页时按<a href="#data-15">正常末页空列表</a>结束本轮。以下仅处理博主作品目录的非末页空页。接口确实返回空的原始作品列表，且明确表示还有下一页。过滤或去重后没有新作品、字段缺失、损坏响应、空末页、搜索与推荐都不能直接套用。页号只用于讲解，实际按同一查询链的原生请求位置识别。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>当前结果</th>
+<th>下一步</th>
+<th>保留的事实</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>提示有后页，后继游标缺失、无进展或循环</td>
+<td>首次和重试都先检查。立即停止本次分页，不能猜测位置或跳到下一页</td>
+<td>保留原请求和最后确认的位置，标未读完。已有缺口继续可见</td>
+</tr>
+<tr>
+<td>首次空页，后继有效且未访问</td>
+<td>等待 5～10 秒，核对原单、已存结果、本机分配、账号、Key 和限流。仍有资格才获准按原接口、原参数、原请求游标重试一次</td>
+<td>保留首次空页与返回位置。不得把返回的后继游标作为重试输入</td>
+</tr>
+<tr>
+<td>同页两次执行，一次非末页空列表，一次超时</td>
+<td>两种顺序均只暂停该博主本次采集。不能采用唯一游标，不请求后页，不发第三次请求</td>
+<td>留存空页响应与超时证据、原单及上次确认位置。标未读完，后续增量自动核对</td>
+</tr>
+<tr>
+<td>同一空页原位重试，两次都返回后继但不一致</td>
+<td>优先判定冲突，只暂停该博主本次采集。不选任一后继，不切换接口，不发第三次请求</td>
+<td>两次响应分别留证，保留此前确认位置、缺口、已读范围和核对时间，显示未读完</td>
+</tr>
+<tr>
+<td>无游标冲突且正常取得有效作品页</td>
+<td>依原流程确认作品与分页回执，按该页结果继续或结束</td>
+<td>连续空页计数清零，不清除以前的缺口</td>
+</tr>
+<tr>
+<td>同一页两次都为空，均有后页且后继一致、有效且向前</td>
+<td>先持久登记该页缺口和允许续读的位置。确认成功、仍有读后页资格才续采</td>
+<td>同一请求位置只记一个缺口。显示「存在缺口」，不将该页算作已读</td>
+</tr>
+<tr>
+<td>连续第二个不同页也重试仍空，后继一致有效</td>
+<td>记录第二处缺口并停止该博主本次采集，不请求第三页。其他博主照常执行</td>
+<td>保留两处缺口、已读范围和各次执行。重复回执、重启或转派不产生新的计数</td>
+</tr>
+</tbody></table></div>
+<p><strong>一次补发，两种等待条件。</strong> 空页已收到响应，等待 5～10 秒。只读超时仍按<a href="#data-sub-6">恢复方案 B</a>满 5 分钟后复核。服务端在同一原单内只给一次补发机会。两次发送可能都收费，分别统计，丢回执先查原单。限流、暂停、转派、未通过初筛或未获授权都不能被短等待绕过。空页和超时先后出现也不得发第三次，不能把一次超时算成第二份空页证据。</p>
+<p><strong>举例。</strong> 已确认第 1～29 页。第 30 页重试仍为空且后继一致有效，确认缺口后允许读第 31 页。若第 31 页正常，第 32 页又重试仍空，两处缺口并不连续。若第 31 页也连续两次为空，则第 30、31 页共发四次，到此停止，不读第 32 页。</p>
+<p><strong>同页游标冲突 · PM-20261229-015。</strong> 比较同一博主、同一原单和查询链、原请求位置相同的两次响应。保留原生游标，按原接口约定核对完整值，不按大小、先后或新旧推断哪一个更可信。</p>
+<ul>
+<li>第 30 页两次都以 A 请求，首次指向 B，重试指向 C。即使 B 和 C 都合法且未访问，仍无法确定安全的续读位置。两次响应关联各自的执行号。A 留作上次确认的续读位置，不重发 A，不向 B 或 C 请求。此前 29 页保留，其他博主继续。</li>
+<li>若两次都从 A 指向同一个有效、未访问的 B，且两页响应均为空并明确有后页，才按上表判断能否带缺口续读。相同输入的重试不计作两个连续空页。不同页正常从 A 到 B 再到 C，不属于同页冲突。</li>
+<li>工作站按授权保留原始响应，服务端保存必要的执行与分页证据。回执重放、迟到和重启不得将冲突改写成成功或自动选择分支。保留原单和已用补发次数，不能借新请求号再次付费。仅能确认续读依据不足，不能据此断定接口已变。</li>
+</ul>
+<p><strong>空页与超时 · PM-20261229-016。</strong> 已确认前 29 页，第 30 页从 A 请求。首次空页返回 B、原位重试超时，或首次超时按原条件获准补发后返回指向 B 的空页，均只有一次可核实的空响应。B 只留证，不更新续读位置，不登记可跨越的缺口。保持既有缺口、人工暂停和成功核对时间。重启或换机先核权查原单，回执丢失只补报，后续正常增量优先复用已有资料。不得换接口、换请求号或另开付费轮询。其他博主继续。</p>
+<h3 id="data-sub-23">下次如何核对缺口</h3>
+<p>工作站保存原请求位置、返回位置及两次执行的证据。服务端按原单去重，分别记录已核实范围、缺口和允许继续读取的位置。缺口未确认、落盘失败或确认丢失时先查原单，不按本地猜测翻页。换机核实新分配后复用已确认进度，不借旧机身份发请求。</p>
+<p>按现有 60 天增量计划或手动刷新核对未覆盖区间，优先复用已保存资料。新旧游标须遵循各自查询链，不能凭页码相同、末页或一条旧作品判断已补齐。不另设轮询或以换批次重置旧单补发次数。覆盖证据成立才解除相应缺口。仍有缺口就保留提示，不更新对应完整核对时间。15 天完结计时独立，缺口可能影响某剧时按既有规则暂停该剧交付。</p>
+<p><strong>旧版与待验证项。</strong> <code>635acac</code> 的<a href="../../desktop/crates/app-core/src/collection/page.rs">桌面校验</a>和<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/input.ts">服务端目录</a>拒绝空作品页。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#issues/BUG-011">旧模拟入口</a>却可能直接确认空页。<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/recovery.ts">补发服务</a>仅识别超时。<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/pagination.ts">分页链</a>与<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/catalog.ts">目录进度</a>尚不能区分缺口与成功覆盖。现有分页检查能识别已访问位置，尚未实现同页两次后继冲突的完整留证和停止流程。空页混合超时按上表处理，不能把超时或缺失字段当成第二个可比较的游标。</p>
+<h2 id="data-14">单条作品隔离与修复</h2>
+<p><strong>2026-12-29 · PM-20261229-011、012 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-008">DEC-008</a> 已确认，待双端实施。</strong> <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/11-%E5%8D%95%E6%9D%A1%E4%BD%9C%E5%93%81%E9%9A%94%E7%A6%BB%E4%B8%8E%E4%BF%AE%E5%A4%8D.svg">图 11</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/11-%E5%8D%95%E6%9D%A1%E4%BD%9C%E5%93%81%E9%9A%94%E7%A6%BB%E4%B8%8E%E4%BF%AE%E5%A4%8D.drawio">可编辑源图</a> · <a href="../00-项目管理中心/阅读.html#catalog-work-8">验收清单</a></p>
+<p>第 30 页返回 20 条作品，第 8 条没有作品 ID。工作站保留该条原始位置和原因，其余 19 条照常处理。服务端确认 19 条处理结果和 1 条异常记录后，工作站可继续读第 31 页，无需等第 8 条修复。</p>
+<h3 id="data-sub-24">先核对页面，再逐条判断</h3>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>判断范围</th>
+<th>情况</th>
+<th>处置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>整页</td>
+<td>无法可靠解析条目边界、请求与博主身份不符、当前分配失效、游标无效或重复整页无进展</td>
+<td>依原规则停止受影响分页并保留证据，禁止拆出部分作品绕过整页校验</td>
+</tr>
+<tr>
+<td>作品身份清楚</td>
+<td>缺标题、发布时间、集号、普通合集 ID、话题、推荐词或时长</td>
+<td>保留未知，允许进入正常目录。无原始发布时间不参与完结计时，不能填采集时间。获准下载后可用 FFprobe 补时长，不为补字段另行下载</td>
+</tr>
+<tr>
+<td>单条身份异常</td>
+<td>缺作品 ID、同一条含两个冲突 ID、该作品与已核实博主归属冲突</td>
+<td>隔离该条，记录「待修复」。禁止覆盖原归属，未确认前不参与下载、分剧、合成或发布</td>
+</tr>
+<tr>
+<td>正常重复或剧目不明</td>
+<td>作品 ID 与归属一致的重复条目，或暂时无法确定属于哪一部剧</td>
+<td>沿用去重、候选归剧规则。不能把候选剧歧义当作作品身份异常</td>
+</tr>
+</tbody></table></div>
+<h3 id="data-sub-25">一份回执如何保住 20 个原始位置</h3>
+<ol>
+<li><strong>工作站留原件。</strong> 在原始响应解析阶段识别同一条内冲突的 <code>workId</code>，防止转为普通对象后丢掉前值。SQLite 按授权保留原始数据、页、原位置与原因。无作品 ID 时以原单、执行和原始页内位置定位，不编造作品 ID，不改用过滤后的序号。</li>
+<li><strong>服务端核对同一页。</strong> Matrix 根据已核验的会话、分配和原单复核作品归属。PostgreSQL 记录异常编号、矩阵、博主、工作站、原单、执行、原始位置、原因与状态。可关联原页摘要，原始响应不随回执上传。正常与隔离条目应覆盖全部输入位置，不得遗漏或重复。原始条数仍受每页上限约束，含异常摘要的整份回执仍限 1 MiB。</li>
+<li><strong>两类结果一起确认。</strong> 仅部分条目异常时，同一页的正常项、异常登记、回执和续读位置须一致提交。写入失败不推进，丢确认先查原回执，重放不重复登记、计费或推进。补报不重新调用 TikHub。混合页读到末页仍有异常时显示「已翻至末页，存在异常」。未决分页缺口继续单独显示。</li>
+<li><strong>分开处理空页。</strong> 原始列表非空，即使过滤或隔离后没有可入目录的条目，也不能启动非末页空页重试。全部作品身份异常时按<a href="#data-sub-26">全页暂停规则</a>处理。</li>
+</ol>
+<h3 id="data-sub-26">全页身份异常</h3>
+<p><strong>PM-20261229-012 · 已确认，待实施。</strong> <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/11-%E5%8D%95%E6%9D%A1%E4%BD%9C%E5%93%81%E9%9A%94%E7%A6%BB%E4%B8%8E%E4%BF%AE%E5%A4%8D.svg">图 11</a> · <a href="../00-项目管理中心/阅读.html#catalog-work-9">验收示例</a></p>
+<p>判定使用原始条目数。页与博主可核验，原始列表非空，每一条都因作品 ID 缺失、同条 ID 冲突或单条博主归属冲突必须隔离，才触发本规则。原因可以不同。只返回 1 条且该条身份异常也适用。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>同页输入</th>
+<th>本次处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>20 条全部身份异常</td>
+<td>全部留证，暂停该博主本次采集，提示检查接口数据格式</td>
+</tr>
+<tr>
+<td>19 条已有可信作品，1 条身份异常</td>
+<td>按部分隔离处理。即使新增作品为零，也不触发全页暂停。另验分页是否有进展</td>
+</tr>
+<tr>
+<td>全部缺标题或时长，身份可信</td>
+<td>缺项保留未知，仍按正常作品规则处理</td>
+</tr>
+<tr>
+<td>原始列表确实为空或页面无法可靠解析</td>
+<td>先按原始空页或整页损坏规则判断，不虚构作品记录</td>
+</tr>
+</tbody></table></div>
+<p>工作站按授权保存原页、原始位置及原因。服务端按原单与执行关联全部待修复记录。确认丢失先查原回执，重报只补证，不能把留证当成页成功。保留最后确认的续读位置、已读范围与核对时间，不因有效后继游标而翻页，也不因末页标志而报完成。禁止触发 5～10 秒空页重试、切换接口或自动重采。重启后仍按原任务核对。</p>
+<p>在现有博主详情中汇总一次异常，保留逐条查看入口。例如「本页 20 条作品均无法确认身份，已暂停该博主本次采集。请检查接口数据格式。」接口格式变化只是待排查的可能原因。该提示不要求逐条审批，也不改变博主归属、账号或其他博主的采集状态。条目仍只用「待修复」「已修复」两种状态。</p>
+<h3 id="data-sub-27">怎样从待修复转为已修复</h3>
+<p>依次重解析本地原件、核对已有作品目录和历史记录及可用缓存、利用正常增量采集取得的新证据。首版不为修复单独发起付费请求。仅当能可靠关联原异常、确认作品身份和博主归属后，按矩阵、平台与作品 ID 去重，关联已有作品或补入一条，再记「已修复」。保留原回执和摘要，不靠相似标题、同一页位置或昵称猜测身份。</p>
+<p>证据不足保持「待修复」。换机后原始数据可能仍在旧工作站，服务端摘要仅供定位。修复不替代当前授权或分配核验。部分隔离时只有影响具体短剧完整性才提醒人工，其他作品和无关剧继续。全页身份异常则直接提示检查格式。复用「我的博主」「全部博主」和管理台「博主管理」，按权限查看异常详情，不增加一级菜单或独立服务。</p>
+<p><strong>实际差距 · <code>635acac</code>。</strong> <a href="../../desktop/crates/desktop-daemon/src/collection/report.rs">桌面响应解析</a>先转普通 JSON 对象，<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#issues/DATA-007">重复键反例</a>会丢失前一个 ID。<a href="../../desktop/crates/app-core/src/collection/page.rs">页面校验</a>和<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/input.ts">服务端输入</a>仍有整页失败路径。<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/catalog.ts">目录写入</a>会整页拒绝跨博主作品冲突。后续还要同版核对<a href="../../server/libraries/nestjs-libraries/src/database/prisma/schema.prisma">必填列</a>、<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/pagination.ts">历史页复用</a>、<a href="../../desktop/apps/web/src/features/recovery/catalog.ts">桌面字段</a>和<a href="../../desktop/apps/web/src/features/recovery/CatalogDetail.tsx">展示</a>。原模拟样例和旧页留证不改写。</p>
+<h2 id="data-15">正常末页空列表</h2>
+<p><strong>PM-20261229-013 · 2026-12-29 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-008">DEC-008</a> 已确认，待双端实施。</strong> <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/10-%E7%A9%BA%E9%A1%B5%E9%87%8D%E8%AF%95%E4%B8%8E%E5%B8%A6%E7%BC%BA%E5%8F%A3%E7%BB%AD%E9%87%87.svg">图 10</a> · <a href="../00-项目管理中心/阅读.html#catalog-work-4">T08 验收</a></p>
+<p>仅当博主作品目录请求成功、业务响应和归属可核实、原始作品数组明确为空，且接口明确表示没有下一页时，才按正常末页处理。Matrix 回执使用 <code>items=[]</code>、<code>hasMore=false</code>、<code>nextPosition=null</code>。不能将缺字段、接口报错、无法解析、过滤后无新增或全部隔离转换为正常空末页。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>本轮位置</th>
+<th>两端提示</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首次采集的第一页</td>
+<td>暂无可见作品</td>
+<td>保存本次结果，不据此淘汰博主或推断已经停更</td>
+</tr>
+<tr>
+<td>增量检查的第一页</td>
+<td>暂无新内容</td>
+<td>保留历史作品、素材关联与下一次检查计划</td>
+</tr>
+<tr>
+<td>已读多页后到达末页</td>
+<td>已读完</td>
+<td>结束本轮。只有实际核实覆盖的范围才可更新成功核对时间</td>
+</tr>
+<tr>
+<td>此前有缺口或待修复项</td>
+<td>保留「存在缺口」或「存在异常」与详情</td>
+<td>明确本轮翻页已结束。未核实的范围不能报完整，不自动消除异常</td>
+</tr>
+</tbody></table></div>
+<p>按原单确认末页，不发起额外付费请求，不切备用接口，不删历史，不认定博主失效。回执确认丢失时只查原单或补报本地结果，保持原 60 天增量计划和手动刷新入口。末页表示本轮没有更多可读页，不证明某部剧已完结或收齐。</p>
+<p><strong>实现差距 · <code>635acac</code>。</strong> <a href="../../desktop/crates/app-core/src/collection/page.rs">桌面解析</a>、<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/input.ts">服务端输入</a>与<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/pagination.ts">已确认页复用</a>仍拒绝空作品列表。<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/catalog.ts">目录快照</a>和<a href="../../desktop/apps/web/src/features/recovery/catalog.ts">桌面展示校验</a>还需区分本轮结果、历史作品总数与未决缺口。不能仅凭本地作品数或空游标判定本轮完成。</p>
+<h2 id="data-16">博主来源与发现效果</h2>
+<p><strong>2026-12-29 · PM-20261229-014 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-008">DEC-008</a> 已确认，待双端实施。</strong> <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/12-%E5%8D%9A%E4%B8%BB%E6%9D%A5%E6%BA%90%E4%B8%8E%E5%8F%91%E7%8E%B0%E6%95%88%E6%9E%9C.svg">图 12</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/12-%E5%8D%9A%E4%B8%BB%E6%9D%A5%E6%BA%90%E4%B8%8E%E5%8F%91%E7%8E%B0%E6%95%88%E6%9E%9C.drawio">可编辑源图</a> · <a href="../00-项目管理中心/阅读.html#catalog-work-10">验收示例</a></p>
+<p><strong>一个例子。</strong> 工作站 A 搜索关键词发现某位博主，工作站 B 后来经相似推荐再次命中。此人随后上榜，又被员工从表格导入。四次独立有效命中产生一份档案。搜索贡献一位新增，相似推荐、热榜、指定导入各记一次后续命中。若 B 成为实际采集方，首次来源仍为搜索。</p>
+<h3 id="data-sub-28">四种来源各自关联什么</h3>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>发现方式</th>
+<th>工作站自动保留</th>
+<th>服务端如何核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>关键词搜索</td>
+<td>关键词、搜索结果页和命中作品线索</td>
+<td>关联已采纳查询结果，按作品作者或结果中的可靠 UID 核对</td>
+</tr>
+<tr>
+<td>指定导入</td>
+<td>输入方式与必要定位信息。主页保留账号标识，视频分享保留作品 ID，Excel、TXT 保留导入批次与原始行号</td>
+<td>用已核实的账号映射、已确认导入行或对应的身份查询结果核实 UID。重名、冲突和暂缺可靠标识的输入仍为候选</td>
+</tr>
+<tr>
+<td>相似推荐</td>
+<td>种子博主或代表作、推荐路径、命中结果</td>
+<td>关联原推荐查询，核对起点、命中博主及其对应关系</td>
+</tr>
+<tr>
+<td>热榜发现</td>
+<td>榜单类型、日期、命中作品及作者</td>
+<td>关联相应榜单结果，核对作品和作者 UID</td>
+</tr>
+</tbody></table></div>
+<p>四种方式均记录矩阵、平台、可靠 UID、工作站、发现时间、来源类型与可追溯引用。手动点击关键词搜索仍归搜索，粘贴主页链接归指定导入。入口共用搜索框不改变发现方式。批量输入去重时保留原行依据，无需保存整份上传文件来证明来源。</p>
+<h3 id="data-sub-29">来源、认领与重放</h3>
+<ul>
+<li>工作站负责发现，Matrix 复用已有采集回执或导入记录，校验来源与当前矩阵和目标 UID 一致。不能只凭 <code>SEARCH</code> 等标签和 UID 断言命中。自动来源找不到对应结果时先回查原记录，证据不符不得凭该声明认领或启动后续采集。已有有效归属和其他合法来源不受影响。</li>
+<li>导入依据由客户端随现有导入流程生成，无须额外填写、上传证明或审批。为确定未知账号所需的既有查询仍遵守授权、限流与原单规则。登记来源不额外请求 TikHub，不通过改报导入绕过核实。</li>
+<li>先记录有效发现，浏览不领取。已归他机也能补充来源，不改分配，不重复派单、初筛或采集。已有目录与已确认结果按权限复用。来源记录不授予访问其他工作站原始回执的权限。</li>
+<li>同一结果经刷新、认领、回执重放、缓存复用或恢复后仍是一次命中。新查询或再次导入确有独立证据时才记后续命中。并发首次登记只确定一个有效首来源，其余真实来源仍保留。转派、改名、再次命中不能改写首次贡献。无可靠历史证据不倒推首来源。</li>
+</ul>
+<h3 id="data-sub-30">发现效果如何读</h3>
+<p>管理台按权限对照四种方式，支持今日、近 7 天、累计。沿用<a href="../00-项目管理中心/阅读.html#phase1-14">第一阶段成果统计</a>记录各事件发生日。发现效果按首次发现时间选取同一批博主，显示统计截止时间，避免把以前发现、今天才通过的博主计入今天新增的通过率。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>计算依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>新增博主</td>
+<td>矩阵内按平台和可靠 UID 去重，每位只归首次有效发现方式</td>
+</tr>
+<tr>
+<td>后续命中</td>
+<td>另列真实的再次命中次数，不计入新增，也不把来源表行数直接当次数</td>
+</tr>
+<tr>
+<td>初筛通过与通过率</td>
+<td>这批新增中截至观察时点首次通过的去重人数，除以该批新增去重人数。无新增显示「—」，待评估不冒充通过或拒绝</td>
+</tr>
+<tr>
+<td>成片入库</td>
+<td>这批博主关联的剧首次取得有效入库回执时，按博主与稳定剧 ID 计一次。补集、改标题、换版本或重复回执不重复计，未接通时显示待接入</td>
+</tr>
+</tbody></table></div>
+<p><strong>分步落地。</strong> 先完成四来源追溯与基础效果对照。后续比较关键词、推荐种子、榜单和每发现一位优质博主的成本。保留已有调用量与预计费用口径，单笔请求只计一次，费用未分清不填零。待发布关联和合法数据授权齐备后再分析 YouTube 播放量与收益。积累足够数据后，由 <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-019">Pi</a> 通过受控工具优化策略。来源关联不证明因果，不据样本表直接调整生产配置。</p>
+<h3 id="data-sub-31">现有代码与待补范围</h3>
+<p><a href="../../server/libraries/nestjs-libraries/src/database/prisma/schema.prisma">Prisma 模型</a>已有 <code>MatrixSourceCreator</code> 和 <code>MatrixCreatorSource</code>。沿用一份博主档案和多条来源关系，M03 负责汇集，M04 提供可采纳的查询结果，M02 独立核定归属，M07 提供有效入库回执。现阶段未形成完整的首来源、初筛通过历史和跨阶段统计。</p>
+<p><a href="../../server/libraries/nestjs-libraries/src/matrix/collection/receipts.ts">模拟发现回执</a>和<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/catalog.ts">主页导入</a>用原单号记录来源，<a href="../../server/libraries/nestjs-libraries/src/matrix/collection/creators.ts">认领</a>还会按批次登记。同一次发现不能因此变成两次命中。<a href="../../desktop/crates/desktop-daemon/src/collection/collect.rs">桌面</a>发现已有归属时可跳过认领，来源补充不能只依赖认领路径。旧模拟入口的<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#issues/REQ-007">REQ-007 反例</a>仍待复验，不能作为真实平台行为的证明。</p>
+<h2 id="data-17">同进程事务与分库恢复</h2>
+<p><strong>2026-12-29 · PM-20261229-018 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-013">Q09 方案 A 已确认</a>，待实施。</strong> <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/13-%E5%90%8C%E8%BF%9B%E7%A8%8B%E4%BA%8B%E5%8A%A1%E4%B8%8E%E5%88%86%E5%BA%93%E6%81%A2%E5%A4%8D.svg">图 13</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/13-%E5%90%8C%E8%BF%9B%E7%A8%8B%E4%BA%8B%E5%8A%A1%E4%B8%8E%E5%88%86%E5%BA%93%E6%81%A2%E5%A4%8D.drawio">编辑源图</a> · <a href="../00-项目管理中心/阅读.html#q09">整改前实测</a></p>
+<p>服务端沿用 NestJS 模块和 PostgreSQL 短事务。发起用例保留事务与锁顺序，通过模块公开操作传入同一个 Prisma 事务客户端。外部调用留在事务外。桌面 SQLite 的本地写入、服务端原单和供应商响应各有独立的确认依据。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>目标调用与写入</th>
+<th>必须保持的行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/05-%E9%A2%91%E9%81%93%E7%9F%A9%E9%98%B5%E4%B8%8E%E8%BF%90%E8%90%A5%E7%AE%A1%E7%90%86/01-%E6%88%90%E5%91%98%E6%9D%83%E9%99%90%E4%B8%8E%E9%A2%91%E9%81%93%E6%8E%88%E6%9D%83%E6%B8%85%E5%8D%95.md">频道与成员</a></td>
+<td>M09 处理交接、授权确认和授权状态变更，调用 M01 更新当前矩阵相关成员的权限版本</td>
+<td>M01 统一筛选、去重。同一人只加一次，无关成员和其他矩阵不变。重复确认或状态不变不重复递增。末笔失败全部回滚</td>
+</tr>
+<tr>
+<td><a href="../00-项目管理中心/阅读.html#a4-work">目录与原单</a></td>
+<td>M03 写本域目录并返回判断，M04 管理同单执行状态、冲突证据与回执</td>
+<td>确定的整页业务拒绝先提交证据，再由控制器返回 409。技术失败整体回滚。Q08 可隔离的单条异常按原规则处理，不能整页拒绝</td>
+</tr>
+<tr>
+<td><a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/00-%E5%BC%80%E5%8F%91%E5%87%86%E5%A4%87%E4%B8%8E%E8%81%94%E8%B0%83/01-%E9%9A%94%E7%A6%BB%E7%8E%AF%E5%A2%83%E4%B8%8E%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E6%B8%85%E5%8D%95.md">工作站存储</a></td>
+<td>D11 保留当前执行与已收到的响应，只对可恢复的本地写入有限退避。采集库忙时停止依赖它的派发，IPC 与无关本地任务继续</td>
+<td>首次保存、待报、确认回写分开处理。状态不明先查原单，不能因库忙重发外部请求。恢复前复核会话与分配。损坏、错库、绑定不符保持拒绝</td>
+</tr>
+</tbody></table></div>
+<p>优先验证首次保存响应和同步遇锁。两处服务端改动各自验证提交、回滚与重放。恢复页面随对应功能核对未知状态、多个限制及切换对象。旧版复验中的持锁时长仅为试验条件。方案选择不改变原单补发、费用或授权规则，也不代表整改已通过。</p>
 </article>
 <article id="media" data-label="媒体生产与智能体"><div class="meta">技术手册　/　08　·　媒体生产与智能体<a href="05-媒体与智能体/媒体生产与智能体.md">原稿 MD ↗</a></div><h1>媒体生产与智能体</h1>
-<p><a href="#overview">总体架构</a> · <a href="#desktop">工作站进程</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase1.md">阶段一</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase2.md">阶段二</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase3.md">阶段三</a></p>
+<p><a href="#overview">总体架构</a> · <a href="#desktop">工作站进程</a> · <a href="../00-项目管理中心/阅读.html#phase1">阶段一</a> · <a href="../00-项目管理中心/阅读.html#phase2">阶段二</a> · <a href="../00-项目管理中心/阅读.html#phase3">阶段三</a></p>
 <p>以下为目标模块。当前独立 Rust 后台只运行模拟任务。真实采集、FFmpeg 管线、模型网关、Pi 和本机生产工作区均待实施。Windows 工作站负责执行，云端保留分配、许可、计费和原请求的记录。</p>
 <p><a href="index.html#map-source">图 13　自主采集与计费防重 ↗</a></p>
 <h2 id="media-1">从博主到完整分集表</h2>
@@ -2874,7 +3220,7 @@ Pi 智能体（后续接入）───────────────┘
 <tbody><tr>
 <td>发现与目录 · 工作站</td>
 <td>关键词、指定博主、相似推荐、热榜进入同一轮。保留发现来源，按平台与 UID 归属，按平台与作品 ID 去重。长 ID 原样存字符串</td>
-<td>TikHub App V3 优先。仅首屏服务故障且确认未发出或未计费才在预算内切 Web。续页沿用原接口。402、429 或扣费不明不能触发备用扣费</td>
+<td>TikHub App V3 优先。仅首屏服务故障且确认未发出或未计费才可在原授权和速率范围内切 Web。续页沿用原接口。402、429 或扣费不明不能触发备用扣费</td>
 </tr>
 <tr>
 <td>内容初筛 · 工作站</td>
@@ -2889,7 +3235,7 @@ Pi 智能体（后续接入）───────────────┘
 <tr>
 <td>下载 · 工作站</td>
 <td>授权、地址、文件身份、许可范围与本机剩余空间。默认并行 2 条，每批最多 30 条，默认预留 10 GB</td>
-<td>单集失败首次外最多再试 3 次。整机断网不扣次数。地址确证过期且预算许可允许才另补取一次。耗尽进入整剧复核</td>
+<td>单集失败首次外最多再试 3 次。整机断网不扣次数。地址确证过期且授权与次数允许才另补取一次。耗尽进入整剧复核</td>
 </tr>
 <tr>
 <td>分剧 · 工作站</td>
@@ -2906,7 +3252,8 @@ Pi 智能体（后续接入）───────────────┘
 <li>FFmpeg 输出临时成片。检查可解码性、集序、音画连续性、首尾、中段、每个接缝及水印抽检范围。失败沿原单最多自动重合成一次，再失败保留证据。过检后登记成片版本及摘要，禁止未完成文件进入创作。</li>
 <li>客户端记住已完成的分集和版本。目录迁移先核实新副本，掉盘先等挂载。补集或换文件产生新版，需重新合成质检。<a href="#data">交付与补集并发处理</a>由服务端判定先后。</li>
 </ol>
-<p><a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-%E7%9F%AD%E5%89%A7%E5%90%88%E6%88%90%E8%80%97%E6%97%B6%E5%AF%B9%E7%85%A7-20261225.md">六集实测</a>中直接拼接中位数 1.58 秒，有 18 条音频时间戳告警。仅修音轨耗时 31.66 秒，告警清零。调换第 2、3 集后总时长和包数相同，包内容出现差异。验收需要检查读入次序与接缝，这组样本不能外推全链路产能。</p>
+<p><a href="../00-项目管理中心/阅读.html#timing">六集实测</a>中直接拼接中位数 1.58 秒，有 18 条音频时间戳告警。仅修音轨耗时 31.66 秒，告警清零。调换第 2、3 集后总时长和包数相同，包内容出现差异。验收需要检查读入次序与接缝，这组样本不能外推全链路产能。</p>
+<p><strong>Q16 · 质检先定证据。</strong> <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/%E5%A4%8D%E9%AA%8C/09/synthetic.txt">隔离对照</a>里五个样例均为 150 个视频包、约 6.02 秒，仍可出现错序、重复、缺音轨或有意静音。240 毫秒是刻意注入的偏差，不能作为生产容差。直接复制与重编码都要对照真实输入、分集次序、有效音视频边界和接缝。缺失采样与实际存在但全为零的采样分开判断。实施前用合成对照和获授权样片校准，无法确认的只暂停该剧。</p>
 <h2 id="media-3">创作与审核使用同一版本</h2>
 <p><a href="index.html#map-creative">图 19　Pi 决策、模型调用与整套审核 ↗</a></p>
 <div class="wide" tabindex="0"><table>
@@ -2919,7 +3266,7 @@ Pi 智能体（后续接入）───────────────┘
 </thead>
 <tbody><tr>
 <td>候选与字形</td>
-<td>核实际频道、许可、题材和中文受众。指定频道跟随设置，未指定从支持字形中优先选矩阵默认。只做一套，候选不占频道</td>
+<td>服务端按成片属性、许可和频道要求筛选。指定频道先核对。未指定时，只有一种合格字形就采用，多种合格时优先需求与可用库存，默认值仅用于兜底。每剧一套，不占频道</td>
 <td>无候选时文案、生图零调用。候选失效停后续付费，保留已有结果。首版不生成字幕或配音</td>
 </tr>
 <tr>
@@ -2938,6 +3285,28 @@ Pi 智能体（后续接入）───────────────┘
 <td>原响应丢失先查账，跨天、换机、转派、换配置都不重置。首版一个主模型，预留备用设置</td>
 </tr>
 </tbody></table></div>
+<p><strong>Q15 · 创作前匹配。</strong> <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/20-%E5%88%9B%E4%BD%9C%E5%89%8D%E9%A2%91%E9%81%93%E5%8C%B9%E9%85%8D%E4%B8%8E%E7%AE%80%E7%B9%81%E9%80%89%E6%8B%A9.svg">图 20</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/20-%E5%88%9B%E4%BD%9C%E5%89%8D%E9%A2%91%E9%81%93%E5%8C%B9%E9%85%8D%E4%B8%8E%E7%AE%80%E7%B9%81%E9%80%89%E6%8B%A9.drawio">可编辑源图</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-020">DEC-020</a></p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>时点</th>
+<th>责任与规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首次付费前</td>
+<td>工作站提交已质检的成片属性。Matrix 服务端统一核对频道可用性、中文受众、授权、题材、类型、时长、方向和简繁要求。启用条件要同时满足。指定频道不符合时不擅自换台付费</td>
+</tr>
+<tr>
+<td>选择一套素材</td>
+<td>合格指定频道按其设置。未指定且简繁皆可，优先考虑各自实际需求与可用库存。无法区分时只在合格候选支持的字形中使用矩阵默认值。无候选保留成片，文案和生图零调用</td>
+</tr>
+<tr>
+<td>生成与排期</td>
+<td>工作站按确定字形经 PowerTokens 制作。今天已排满不影响长期适配，制作阶段不提前占用。正式排期再核授权、同字形、许可、归属、当日名额与时段。候选失效暂停后续付费并保留成果，不自动付费做第二套</td>
+</tr>
+</tbody></table></div>
+<p>例如，45 分钟的竖屏甜宠剧只符合简体频道时，即使该频道今天已满、矩阵默认繁体，也只制作简体。库存天数、共享库存如何去重及需求计算留到 03-01 实施前用样本复核，不按频道总数直接定比例。</p>
 <h2 id="media-4">模型接入边界</h2>
 <p><strong>首版已确认，尚未接入。</strong> Matrix 的工作站、服务端和 Pi 只通过 PowerTokens 使用模型，覆盖博主初筛、分剧与剧情分析、文案、图片、审核和智能体自身推理。PowerTokens 负责上游厂商接入、路由和实际计费。Matrix 负责业务权限、候选频道、模型能力、生成次数、预算预留和原单核对。首版不开放厂商直连、自定义中转地址或绕过 PowerTokens 的备用路径。</p>
 <p><strong>工作站直连流程（方案 B）</strong>　工作站任务的输入和输出不经过 Matrix 服务端，减少图片等大文件占用的带宽和长连接。服务端自身任务和 Pi 的运行位置不由这条路径决定。</p>
@@ -2983,8 +3352,9 @@ Pi 智能体（后续接入）───────────────┘
 <p><strong>接入前验证。</strong> 复用模型准入、限额、计费和消费流水能力。逐笔核验、任务与中转请求号的双向查询、未执行证明和结果补领需分别验证。消费流水能辅助对账，不能证明图片已保存。无法补领时保留原单与已有素材，暂停受影响步骤。</p>
 <ul>
 <li>模型调用接口与厂商协议分开。可复用 2.0 的结构化解析、素材指纹和回执测试，不能沿用其自定义服务入口或向工作站下发长期模型密钥。Postiz 自带的模型调用也须遵守同一限制。</li>
-<li>备用模型默认关闭，将来启用也只能在 PowerTokens 内按<a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase1.md">阶段一</a>的条件切换。请求结果不明时保留原单和已保存的素材，不更换模型或请求号重发。幂等编号不能保证补领结果，无法确认时只暂停受影响任务。</li>
+<li>备用模型默认关闭，将来启用也只能在 PowerTokens 内按<a href="../00-项目管理中心/阅读.html#phase1">阶段一</a>的条件切换。请求结果不明时保留原单和已保存的素材，不更换模型或请求号重发。幂等编号不能保证补领结果，无法确认时只暂停受影响任务。</li>
 </ul>
+<p><strong>后续发现策略。</strong> <a href="#data-16">博主来源与发现效果</a>的数据充分后，Pi 可在已授权范围内优化关键词、种子与发现策略。具体查找仍由工作站执行。首版统计不依赖 Pi，尚未接入播放和收益数据。</p>
 <h2 id="media-5">Pi 如何参与一次封面重做</h2>
 <p>Pi 计划作为长期运行的独立进程。业务模块提供受控工具。人工与 Pi 共用权限和约束，工具返回必要的摘要、证据引用与可执行动作。Pi 的语言判断不能覆盖硬性许可、上限、暂停和版本检查。</p>
 <ol>
@@ -2996,7 +3366,7 @@ Pi 智能体（后续接入）───────────────┘
 <p><strong>建议的最小权限。</strong> 首批只开放读任务证据、请求单项生成、提交审核意见、核对原单。禁止任意命令执行、直写数据库、直接清理对象和绕开排期发布。外部标题、评论和模型输出均作为不可信数据，工具逐项校验结构和目标范围。Pi 的运行位置、推理授权方式与工具协议待验证。</p>
 </article>
 <article id="delivery" data-label="入库排期与发布恢复"><div class="meta">技术手册　/　09　·　入库排期与发布恢复<a href="05-媒体与智能体/入库排期与发布恢复.md">原稿 MD ↗</a></div><h1>入库、频道排期与云端发布恢复</h1>
-<p><a href="#data">状态与协议</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase4.md">第四阶段</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase5.md">第五阶段</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase6.md">第六阶段</a></p>
+<p><a href="#data">状态与协议</a> · <a href="../00-项目管理中心/阅读.html#phase4">第四阶段</a> · <a href="../00-项目管理中心/阅读.html#phase5">第五阶段</a> · <a href="../00-项目管理中心/阅读.html#phase6">第六阶段</a></p>
 <h2 id="delivery-1">哪个组件执行哪一步</h2>
 <p><a href="index.html#map-temporal">图 25　原单、事务事件与 Temporal ↗</a></p>
 <p><strong>建议的交付方式</strong>　NestJS 在一次短事务中保存业务状态与待发送事件，提交后由投递程序以稳定工作流标识通知 Temporal。活动调用平台前复查执行权，提交后用原单和版本条件更新。若数据库已提交而工作流未启动，扫描未确认事件并查询原流程。若平台已接受请求而活动超时，核实远端后补记结果。重试次数、幂等与许可均由业务层判断。</p>
@@ -3005,8 +3375,8 @@ Pi 智能体（后续接入）───────────────┘
 <p>共享片库按同一部剧显示一次。题材、类型、时长、画幅方向、来源平台、发布状态与采集来源可组合筛选。未知值仍可查。频道候选、片库可用、正式占用和公开结算是四个不同时间点。</p>
 <p><a href="index.html#map-schedule">图 24　频道轮转与并发占用 ↗</a></p>
 <ul>
-<li><strong>权限</strong>　管理员建号，运营首次改密后自行授权 Google。频道归矩阵。原负责人撤权后旧请求与旧回调失效。授权未核实暂停新上传。每频道最多一组，选剧、时间、每日数量逐项继承或独立，分组不授予权限。离组保留生效值，转组仅继承项随新组变动。</li>
-<li><strong>空位</strong>　按频道当地日期计额，默认均匀排期，可设固定时刻。建议保存 IANA 时区、原始当地日、UTC 时刻和适用规则版本。测试跨日、夏令时重叠与跳时，歧义策略须在实现前确认。草稿不占位，已公开不能拖动重发。</li>
+<li><strong>权限</strong>　管理员建号，运营首次改密后自行授权 Google。频道归矩阵。原负责人撤权后旧请求与旧回调失效。授权未核实暂停新上传。交接和自动执行按<a href="#delivery-6">发布授权范围</a>分别核验。每频道最多一组，选剧、时间、每日数量逐项继承或独立，分组不授予权限。离组保留生效值，转组仅继承项随新组变动。</li>
+<li><strong>空位</strong>　按频道当地日期计额，默认均匀排期，可设固定时刻。建议保存 IANA 时区、原始当地日、UTC 时刻和适用规则版本。按<a href="#server-11">Q10 方案 A</a>处理夏令时。自动排期跳过不存在的时段并找下一合法空位，重复时段只排一次，默认用首次。已有排期保留原 UTC 时刻。草稿不占位，已公开不能拖动重发。</li>
 <li><strong>顺序</strong>　先核可顺延原单，再对合格频道轮流各取一部。最早首次核验入库者优先，同刻稳定剧 ID 升序。严格匹配许可、题材和字形。保存轮转位置，缺额不结转。</li>
 <li><strong>并发</strong>　手动、自动、批量共用事务。矩阵和稳定剧唯一归属，胜方预留许可与时段，败方不扣次数。取消与发起上传串行。已经私密上传、有有效会话、状态未知或已发布时保留原频道。</li>
 </ul>
@@ -3035,15 +3405,15 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p><a href="https://developers.cloudflare.com/r2/objects/multipart-objects/">Cloudflare 分片规则</a>规定常规片为 5 MiB 至 5 GiB，末片例外，最多 10,000 片。<a href="https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol">YouTube 续传协议</a>要求非末块按 256 KiB 的倍数切分。两段可独立选块。可从 8、16、32 MiB 对照测试起步，避免缓存整片视频。<a href="https://developers.cloudflare.com/workers/platform/limits/">Workers 限制</a>中每个 isolate 的 128 MB 内存会被并发请求共享，另核套餐 CPU、子请求、连接和断连行为。上述数字用于设计实验，尚无本项目吞吐结论。</p>
-<p><strong>已有局部证据</strong>　<a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-R2-Workers-%E5%8F%AF%E8%A1%8C%E6%80%A7%E5%A4%8D%E6%A0%B8-20261225.html">本地 Workers 试验</a>用 workerd、Miniflare 与模拟 HTTP 接收器验证 16 MiB 分块，约 1 GiB 和 2 GiB 的样本均能从已接收的 21 MiB 恢复。真实 R2 读取、FixedLengthStream 发送、Google 上传会话与套餐限制仍待独立联调。首轮真实验证需另获授权，限定私密测试片，关闭自动公开。</p>
+<p><strong>已有局部证据</strong>　<a href="../00-项目管理中心/阅读.html#workers">本地 Workers 试验</a>用 workerd、Miniflare 与模拟 HTTP 接收器验证 16 MiB 分块，约 1 GiB 和 2 GiB 的样本均能从已接收的 21 MiB 恢复。真实 R2 读取、FixedLengthStream 发送、Google 上传会话与套餐限制仍待独立联调。首轮真实验证需另获授权，限定私密测试片，关闭自动公开。</p>
 <p>建议每次边缘调用只处理有界范围。业务端限制凭据、对象、允许的会话目标、偏移、长度、过期和执行编号，拒绝任意 URL 转发。确认偏移只单调前进。旧调用超时不能证明已停传。对最后一段回执丢失、范围不一致、令牌刷新和 Worker 中断分别注入故障。</p>
 <h2 id="delivery-4">上传调度与清理时间</h2>
 <p><a href="index.html#map-publish">图 29　公开核验与清理时钟 ↗</a></p>
-<p>Web 可调整矩阵并发、频道并发、提前量、续传次数、队列优先级、每日发布数量。两级并发无固定预设，调低后不打断在传任务，新分配按新值。提前量与续传上限按原发布单保存。队列优先变化不能抢占正在传输的任务。具体生效时点按<a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/%E4%BE%9D%E6%8D%AE/VideoHub-Phase6.md">调度配置原稿</a>执行。</p>
+<p>Web 可调整矩阵并发、频道并发、提前量、续传次数、队列优先级、每日发布数量。两级并发无固定预设，调低后不打断在传任务，新分配按新值。提前量与续传上限按原发布单保存。队列优先变化不能抢占正在传输的任务。具体生效时点按<a href="../00-项目管理中心/阅读.html#phase6">调度配置原稿</a>执行。</p>
 <ol>
 <li>默认提前 3 小时入队。私密上传、处理和封面就绪后再设置定时并回读。计划时刻只查询，不再次启动上传。错过时先查平台，有有效定时则沿用，未公开且无有效定时、允许继续的原单才可顺延。</li>
 <li>首次核实原频道和视频 ID 匹配、处理成功、封面就绪且实际公开，才结算一次并记录首次确认时间。通知、队列成功和播放链接都不触发清理倒计时。</li>
-<li>满 60 分钟后重新核对版本、对象和引用，只删除本次 R2 成片。确认删除后再标记已清理。最终封面、标题、简介、发布记录与防重记录长期保留。不能用全桶按上传时间过期代替业务判断。</li>
+<li>满 60 分钟后重新核对版本、对象和引用，只删除本次 R2 成片。确认删除后再标记已清理。公司独立持有且具有留存依据的最终素材、发布和防重记录按原规则保留。受平台限制的字段另按授权与删除要求处理。不能用全桶按上传时间过期代替业务判断。</li>
 </ol>
 <h2 id="delivery-5">异常时保留什么</h2>
 <p><a href="index.html#map-exceptions">图 33　发布异常、暂停与补位 ↗</a></p>
@@ -3064,11 +3434,11 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 <tr>
 <td>封面失败</td>
-<td>同一张原图首次外最多重试 3 次。用尽或仅封面被拒且确认平台自动封面可用、允许发布时才降级，标注来源。回执不明或字段缺失先核对</td>
+<td><a href="#delivery-9">封面设置与回执核对</a>。明确临时失败才重试同图，首次外最多 3 次。回执不明先查，已有合规图保留并标明来源，查询不明自动复查</td>
 </tr>
 <tr>
 <td>处理明确 failed</td>
-<td>保留原单、成片、频道归属与许可预留，不重传、不顺延、不结算。确认未公开且无有效定时后只释放时段。同频道当日未来空位最多补一部，另单预留并关联</td>
+<td>保留原单、成片、频道归属与许可预留，不重传、不顺延、不结算。确认未公开且无有效定时后只释放时段。按<a href="#delivery-8">原始空位</a>最多自动换片一次，另单核验许可、预留并关联</td>
 </tr>
 <tr>
 <td>暂停</td>
@@ -3079,9 +3449,225 @@ Pi 智能体（后续接入）───────────────┘
 <td>授权失效、续传耗尽、处理失败、待人工核对或撤销未确认时，仅在 Web 提醒当前有权人员。按事件去重、每人逐条已读，发送失败只补通知</td>
 </tr>
 </tbody></table></div>
+<h2 id="delivery-6">发布授权与自动执行</h2>
+<p><strong>2026-12-29 · PM-20261229-023 · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-015">DEC-015</a></strong>　<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/15-%E5%8F%91%E5%B8%83%E6%8E%88%E6%9D%83%E4%B8%8E%E8%87%AA%E5%8A%A8%E6%89%A7%E8%A1%8C.svg">图 15</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/15-%E5%8F%91%E5%B8%83%E6%8E%88%E6%9D%83%E4%B8%8E%E8%87%AA%E5%8A%A8%E6%89%A7%E8%A1%8C.drawio">编辑源图</a> · <a href="../00-项目管理中心/阅读.html#upload-work-2">验收清单</a></p>
+<p>已确认由人完成必要授权，程序执行授权范围内的日常任务。工作站上传成片到私有 R2、频道绑定、在 YouTube 上传和定时公开是不同操作。管理员打开自动发布开关，不能据此推定新入库作品均获准发布。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>人员负责</th>
+<th>程序负责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首次绑定与必要重授</td>
+<td>有权人通过 Google 选择频道并同意所需权限，确认频道名称和 ID</td>
+<td>校验实际频道、有效权限及当前绑定。已获离线访问且刷新凭据有效时自动续期，临时故障先自动复核</td>
+</tr>
+<tr>
+<td>自动上传与定时</td>
+<td>有权人事先明确同意具体操作和覆盖内容，能够控制标题、说明、可见性和公开安排</td>
+<td>校验内部权限、素材和配乐许可、频道 OAuth、该次操作是否在已同意范围内。满足后按原单自动排期、上传、续传、定时和核验，不重复审批</td>
+</tr>
+<tr>
+<td>自动替补</td>
+<td>在适用的同意流程中明确允许的候补范围</td>
+<td>平台明确处理失败且确认未公开、无有效定时后，核对同频道候补作品、版本、许可、同意和剩余合法空位。通过才另建关联原单。仅原片获准时不上传另一部</td>
+</tr>
+<tr>
+<td>负责人交接</td>
+<td>管理员指定接任者。需新增代理授权或重新绑定时，由有权人完成</td>
+<td>撤销旧负责人内部权限，保留原单和排期。核对原频道 ID、Google 授权能否继续使用，以及接任者是否为授权用户或明确获批代理。内部交接不转移频道所有权或个人凭据</td>
+</tr>
+</tbody></table></div>
+<p><strong>一次授权后如何处理新作品。</strong> 产品目标是让有权人一次明确选择频道、后续哪些内容可以发布、允许的操作、可见性和排期规则。服务端对每部成片自动检查当前有效的授权、素材和配乐许可，原单记下适用的授权依据和本次核对结果。范围内的新作品无需逐部审批。改期、换片、换频道或更换成片版本时按实际内容复核，不能沿用不再适用的结果。</p>
+<p>例如，频道 A 的授权明确包含指定系列后续获许可的成片。两部新作入库后，若该方式满足平台要求且两部都符合规则，系统自动排期。仅同意私密上传时，系统不得擅自设置公开时间。撤回授权后停止依赖它的新操作，已提交给平台的任务先回查。</p>
+<p><strong>替补示例。</strong> 已同意甲在频道 A 发布，乙也符合题材、库存和时段要求。只有原片失败已核实、候补乙在明确同意范围内且其他条件通过，系统才自动补选。无法证实时保留原记录，不越权上传，不为补足日上限临时换片。其他已获准任务照常执行。</p>
+<p><strong>异常与撤回。</strong> 沿用自动发布开关、暂停和撤销能力。范围不明时只暂停依赖该权限的动作，先核原单、授权与平台状态。授权被撤销时停止依赖该授权的新操作。暂停、撤销平台定时和撤销 OAuth 分别记录，不能把本地暂停当作 YouTube 已取消。已返回视频 ID 时不得重新上传。</p>
+<p><strong>上线前待验证。</strong> 核实上述持续授权方式能否满足平台对事先具体、明确同意的要求。公开条款未明确规定必须逐部点击，也未普遍认可对未来所有作品的一次性授权。需验证授权主体、频道、内容版本、标题、说明、可见性、时间、补选范围及撤回能否追溯。已获准的上传不增加重复确认。正式 Google 通路、代理范围、数据留存及撤回结果另验。未验证的范围不得自动放行。</p>
+<h3 id="delivery-sub-1">平台核对依据</h3>
+<p>2026-12-29 核对 <a href="https://developers.google.com/youtube/terms/developer-policies">YouTube 开发者政策</a>、<a href="https://developers.google.com/youtube/terms/required-minimum-functionality">最低功能要求</a>和 <a href="https://developers.google.com/youtube/v3/guides/auth/server-side-web-apps">OAuth 离线访问</a>。平台要求用户对上传等动作事先具体、明确同意，保留对发布数据的最终控制，并清楚识别频道与可见性。上传界面应允许选择公开、私密或不公开列出。可自动刷新令牌不代表扩大同意范围。</p>
+<p>具体撤销入口和期限见<a href="#delivery-11">频道交接与撤权处理</a>。按数据来源、授权主体和当前用途判断可见性与留存，不能以内部使用推定豁免。</p>
+<h2 id="delivery-7">平台定时与撤销核验</h2>
+<p><strong>Q12 方案 A · PM-20261229-024</strong>　<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/16-%E5%B9%B3%E5%8F%B0%E5%AE%9A%E6%97%B6%E4%B8%8E%E6%92%A4%E9%94%80%E6%A0%B8%E9%AA%8C.svg">图 16</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/16-%E5%B9%B3%E5%8F%B0%E5%AE%9A%E6%97%B6%E4%B8%8E%E6%92%A4%E9%94%80%E6%A0%B8%E9%AA%8C.drawio">编辑源图</a> · <a href="../00-项目管理中心/阅读.html#q12">隔离复验</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-015">DEC-015</a></p>
+<p><strong>Matrix 决定何时发布，YouTube 按已接受的定时执行。</strong> 假设计划北京时间 20:00 公开，17:00 是默认入队时刻。成片私密上传、处理、标题、简介和封面均就绪后，核对原单版本、频道、具体同意和覆盖计划时刻的许可。只对从未公开的原视频提交未来的 <code>status.publishAt</code>，保持 <code>privacyStatus=private</code>。回读频道 ID、视频 ID、可见性和 UTC 时刻，不能用写响应代替。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>遇到什么</th>
+<th>Matrix 应该怎么做</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>20:00 到点或断网后重连</td>
+<td>查原频道和原视频，记录回读时间及平台可提供的公开时间。仍有定时或证据不足时继续核对，不另发公开指令</td>
+</tr>
+<tr>
+<td>普通暂停</td>
+<td>停止新提交，已生效的定时保持</td>
+</tr>
+<tr>
+<td>紧急暂停或许可撤回</td>
+<td>只拦截受影响的操作。对照本系统原单，仍有撤销权限才逐条尝试，保留其他设置</td>
+</tr>
+<tr>
+<td>撤销未确认</td>
+<td>提示“仍可能公开，请到 YouTube Studio 核对”。保留原单与占用，禁止重传或换频道。仅私密、无定时且无在途未决写入才确认已撤</td>
+</tr>
+<tr>
+<td>停止期间发现视频已公开</td>
+<td>记录事实和异常，核实实际公开时间及撤权先后。不得推断一定是撤权后公开，不自动转私密、下架或删除</td>
+</tr>
+</tbody></table></div>
+<p><a href="../../server/libraries/nestjs-libraries/src/matrix/publishing/index.ts">服务端执行入口</a>从已有视频 ID 开始，依赖调用方提供可信原单、一次性执行权和已授权的 Google 客户端。现阶段只在隔离测试中执行。真实排期事务、分段上传、Google 授权、工作流唤醒、告警和公开后的结算清理均另验。</p>
+<h2 id="delivery-8">同一发布空位只替补一次</h2>
+<p><strong>Q13 方案 A · PM-20261229-025</strong>　<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/17-%E5%90%8C%E4%B8%80%E5%8F%91%E5%B8%83%E7%A9%BA%E4%BD%8D%E5%8F%AA%E6%9B%BF%E8%A1%A5%E4%B8%80%E6%AC%A1.svg">图 17</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/17-%E5%90%8C%E4%B8%80%E5%8F%91%E5%B8%83%E7%A9%BA%E4%BD%8D%E5%8F%AA%E6%9B%BF%E8%A1%A5%E4%B8%80%E6%AC%A1.drawio">可编辑源图</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-020">DEC-020</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/06-%E8%87%AA%E5%8A%A8%E5%8F%91%E5%B8%83%E4%B8%8E%E5%BC%82%E5%B8%B8%E6%81%A2%E5%A4%8D/02-%E5%B0%81%E9%9D%A2%E5%A4%84%E7%90%86%E4%B8%8E%E5%8F%91%E5%B8%83%E6%A0%B8%E9%AA%8C%E6%B8%85%E5%8D%95.md">清单 06-02</a></p>
+<p><strong>候补视频是共享片库中另一部可发布的成片。</strong> 只有需要替补时才选。无需专门的候补库，不提前占用作品或许可，不预传备用片。首版没有替补次数配置。</p>
+<p>例如，甜宠频道计划今天 20:00 发布短剧 C。D 和 E 均合格，D 先入库。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>时点或事件</th>
+<th>Matrix 如何处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>18:30，C 处理失败</td>
+<td>核对原频道和视频 ID。仅当 YouTube 的 <code>processingDetails.processingStatus</code> 明确为 <code>failed</code>、未公开、无有效定时且没有未决结果时，才腾出原排期名额。保留 C 的视频 ID、原单、R2 成片、归属和许可预留</td>
+</tr>
+<tr>
+<td>同频道当日仍有名额和未来空位</td>
+<td>保留已有排期和已核准的顺延优先权，遵守多频道轮转。选 D，建立关联单并单独预留许可。成功建单才用掉一次机会。按原规则入队，仍以计划时间为准</td>
+</tr>
+<tr>
+<td>D 正常处理</td>
+<td>照常定时，实际公开并核验后只结算 D。原剧 C 保留异常记录</td>
+</tr>
+<tr>
+<td>D 也明确处理失败</td>
+<td>停止这个空位的自动补选，在 Web 站内提醒。普通轮排不能填回 E。C 和 D 均保留占用与诊断，不计成功。E 仍可参加其他合格空位的正常分配</td>
+</tr>
+<tr>
+<td>没有合格候补或当天没有可用空位</td>
+<td>留空，不放宽频道条件，不挤占已有排期，不把缺额结转次日</td>
+</tr>
+</tbody></table></div>
+<p><strong>候选顺序。</strong> 只选同版成片、最终封面、标题、简介已核验入库的可选作品。题材、类型、时长、方向及简繁符合频道设置，频道授权、具体发布同意和覆盖计划时刻的许可均有效。符合条件的作品按首次核验入库时间升序，同一时刻按稳定剧 ID 排序。只同意原片不自动覆盖候补。已获准的新作不重复审批。</p>
+<p><strong>重试与替补。</strong> 断线续传、重试封面、等待处理和查单沿用原单，不消耗替补机会。超时、状态缺失、<code>terminated</code> 或只收到上游 <code>ready</code> 时先核查，不触发补选。版权限制、平台拒绝或频道失权走相应异常处理，不能靠换片绕过。</p>
+<p><strong>实现建议，待开发。</strong> M10 保留原始空位标识，同一原始空位的关联单共用一次机会。普通轮排与补选核对同一记录，不按失败单号重新计数。M11 核实失败证据，M07 和 M08 复核可选性、归属与许可，随关联建单在同一事务完成占用。重复回执、并发、重启均复用已成功的结果。失败剧继续归属原频道，授权人员可查失败原因与补选关系，其他人只见已占用。异常通知按原单去重。</p>
+<p><strong>当前进度。</strong> Q12 执行逻辑只核对已有视频的定时与撤销。替补选片、占用事务和异常页面尚未接入。</p>
+<h2 id="delivery-9">封面设置与回执核对</h2>
+<p><strong>Q14 简化流程 · PM-20261229-026</strong>　<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/18-%E5%B0%81%E9%9D%A2%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%9B%9E%E6%89%A7%E6%A0%B8%E5%AF%B9.svg">图 18</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/18-%E5%B0%81%E9%9D%A2%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%9B%9E%E6%89%A7%E6%A0%B8%E5%AF%B9.drawio">可编辑源图</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-015">DEC-015</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/06-%E8%87%AA%E5%8A%A8%E5%8F%91%E5%B8%83%E4%B8%8E%E5%BC%82%E5%B8%B8%E6%81%A2%E5%A4%8D/02-%E5%B0%81%E9%9D%A2%E5%A4%84%E7%90%86%E4%B8%8E%E5%8F%91%E5%B8%83%E6%A0%B8%E9%AA%8C%E6%B8%85%E5%8D%95.md">清单 06-02</a></p>
+<p>例如，一部剧原定 20:00 公开。Matrix 发送封面后连接中断，随后用原上传账号查到该视频已有自定义封面。只要现图合规可用、其余发布条件通过，保留现图并继续原排期，无需重新传图或找人审批。记录“已有自定义封面，版本未核实”，不将这次表现算到某一张 AI 图上。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>Google 返回的证据</th>
+<th>Matrix 下一步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://developers.google.com/youtube/v3/docs/thumbnails/set">thumbnails.set</a> 成功</td>
+<td>记录原单、频道、视频 ID、审核图版本和成功回执，结束设置</td>
+</tr>
+<tr>
+<td>明确的临时失败</td>
+<td>首次之外最多自动重试 3 次，只对原视频设置同一张审核图，成功即停。重启或消息重复不重置次数</td>
+</tr>
+<tr>
+<td>写入超时、响应丢失或原因不明的 403</td>
+<td>用原上传账号核对权限、频道和视频 ID，调用 <a href="https://developers.google.com/youtube/v3/docs/videos/list">videos.list</a> 查封面状态，不盲目重发</td>
+</tr>
+<tr>
+<td>回执不明，<code>hasCustomThumbnail=true</code></td>
+<td>保留已有合规自定义图，标明版本未核实。仅凭此字段无法证明采用了指定 AI 图</td>
+</tr>
+<tr>
+<td>重试用尽或平台明确只拒自定义封面，且 <code>hasCustomThumbnail=false</code>、<code>thumbnailsAvailability=available</code></td>
+<td>沿用 YouTube 自动封面，保留审核原图，单独记录来源，不计指定 AI 图效果</td>
+</tr>
+<tr>
+<td>查询暂时失败、关键字段缺失或自动图尚未就绪</td>
+<td>只让该视频等待并自动复查。缺失不等于 false，仅有缩略图网址也不算证明</td>
+</tr>
+</tbody></table></div>
+<p><strong>发布与归因分开。</strong> <a href="https://developers.google.com/youtube/v3/docs/videos#contentDetails.hasCustomThumbnail">自定义图标记</a>只对上传者可见。保留已可用的图后，迟到的重试不再覆盖。正常保留视频级数据。没有同版证据，不把点击效果归给指定 AI 图。已知违规、授权失效、视频处理失败或频道暂停仍按原限制处理。封面异常不换剧、不重传视频、不重新生图。</p>
+<p><strong>清理条件不变。</strong> 入库仍须四项同版且封面已审核。已有图只能说明封面可用，不能单独启动清理。仅在实际公开且首次全部发布核验通过满 1 小时后，复查该单成片的对象版本、引用与状态，再按原规则处理。保留封面原图、文案和发布记录。未入库的旧版对象不套用这一时钟。</p>
+<p><strong>当前进度。</strong> 已确认规则，待开发和业务验收。仓内 Google SDK 137.1.0 已在模拟传输下构造一次封面设置和四次查询，用于核对接口和字段，未连接真实频道。正式发布服务仍需接入回执记录和重查。</p>
+<h2 id="delivery-10">补集后旧版文件清理</h2>
+<p><strong>Q14 · PM-20261229-027</strong>　<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/19-%E8%A1%A5%E9%9B%86%E5%90%8E%E6%97%A7%E7%89%88%E6%96%87%E4%BB%B6%E6%B8%85%E7%90%86.svg">图 19</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/19-%E8%A1%A5%E9%9B%86%E5%90%8E%E6%97%A7%E7%89%88%E6%96%87%E4%BB%B6%E6%B8%85%E7%90%86.drawio">可编辑源图</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-015">DEC-015</a> · <a href="../00-项目管理中心/阅读.html#q14">旧版回收复验</a></p>
+<p>假设旧版 V1 已上传，补集先于入库确认提交。V2 正式入库后，若继续使用 V1 的封面，就只回收符合条件的旧成片。若封面也换了，旧图需单独核对，不能随成片一起无条件删除。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>检查结果</th>
+<th>服务端处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>仅完成上传、回执丢失或新版未正式入库</td>
+<td>等待并查权威入库记录。不能据客户端未收到回执推断旧版没有入库</td>
+</tr>
+<tr>
+<td>同剧替代新版已入库，旧版仅因补集失效、从未入库</td>
+<td>立即逐项检查旧成片和旧封面，不等新版公开。符合条件时自动清理，无需审批</td>
+</tr>
+<tr>
+<td>新版复用、其他任务引用、传输合并中、未完成分片、身份未知、处理失败占用</td>
+<td>保留相应对象。检查当前使用情况，不扫描整个存储桶</td>
+</tr>
+<tr>
+<td>旧版已经正式入库</td>
+<td>补集不覆盖或删除。仍遵循实际公开且全部核验通过满 1 小时后复查同版成片的规则，保留最终封面</td>
+</tr>
+<tr>
+<td>删除回执丢失或服务重启</td>
+<td>查原清理意图和完整对象键。已确认消失才补记完成。存在或结果不明时保持待核，不重发不确定的删除</td>
+</tr>
+</tbody></table></div>
+<p><strong>执行边界。</strong> M07 以矩阵、稳定剧 ID 和新版入库回执定位替代关系，校验旧清单、独占归属及不可复用的完整键。X03 核对大小、整文件摘要绑定、对象标识和 ETag。短事务登记删除意图并阻止新引用、旧版入库和键复用。事务提交后复核对象和授权条件，逐件删除并回查。不得把客户端自报摘要或分片 ETag 当作整文件校验证据。</p>
+<p><strong>已验证范围。</strong> <a href="../../server/libraries/nestjs-libraries/src/matrix/library/index.ts">处理入口</a>与 <a href="../../server/libraries/nestjs-libraries/src/matrix/library/r2.ts">S3 适配器</a>只接入了隔离测试。正式回执事务仍须可靠投递，存储侧须封住全部写入方及未过期上传授权。重复事件复用原意图，不能用多次查询替代写保护。</p>
+<h2 id="delivery-11">频道交接与撤权处理</h2>
+<p><strong>Q11 · PM-20261229-029</strong>　<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/21-%E9%A2%91%E9%81%93%E4%BA%A4%E6%8E%A5%E4%B8%8E%E6%92%A4%E6%9D%83%E5%A4%84%E7%90%86.svg">图 21</a> · <a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/21-%E9%A2%91%E9%81%93%E4%BA%A4%E6%8E%A5%E4%B8%8E%E6%92%A4%E6%9D%83%E5%A4%84%E7%90%86.drawio">可编辑源图</a> · <a href="../00-%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83/index.html#decision/DEC-015">DEC-015</a> · <a href="../07-%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1/05-%E9%A2%91%E9%81%93%E7%9F%A9%E9%98%B5%E4%B8%8E%E8%BF%90%E8%90%A5%E7%AE%A1%E7%90%86/01-%E6%88%90%E5%91%98%E6%9D%83%E9%99%90%E4%B8%8E%E9%A2%91%E9%81%93%E6%8E%88%E6%9D%83%E6%B8%85%E5%8D%95.md">05-01 验收清单</a></p>
+<p><strong>例子。</strong> 甲把频道 A 交给乙。系统收回甲对应的内部权限，保留公司原单、暂停和排期状态。乙可以接手内部工作。受限 YouTube 数据只对同时具备公司权限、且本人是授权用户或经其明确批准的代理开放。管理员同样适用。未核实的字段不得出现在详情、日历、通知或导出里。交接不交出个人凭据，也不自动撤销 Google 授权。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>立即处理</th>
+<th>数据和后续操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>暂停运营或撤回具体发布同意</td>
+<td>停止受影响的新操作。普通暂停保留平台原定时</td>
+<td>按撤回范围核对在途操作。仍有权时才尝试撤销匹配定时，未确认仍可能公开。不得假定已撤 OAuth</td>
+</tr>
+<tr>
+<td>在 Matrix 内撤销 Google 授权</td>
+<td>立即停用并请求 Google 撤销令牌。区分本地停用和平台确认</td>
+<td>尽快删除依据该同意访问或保存的授权数据，最迟自撤销起 7 个日历日</td>
+</tr>
+<tr>
+<td>从 Google 安全设置撤销</td>
+<td>定期核验授权，识别失效后停止依赖它的操作，核实实际影响范围</td>
+<td>尽快删除基于该授权访问或保存的相关用户 API 数据，最迟自撤销起 30 个日历日。不能从发现日重新起算</td>
+</tr>
+<tr>
+<td>用户请求删除已存数据或删除账号</td>
+<td>提供明确入口，核实关联范围。终止访问的请求同时执行相应撤权</td>
+<td>从请求或销户起尽快清除适用的关联用户数据，最迟 7 个日历日。删除 Matrix 数据不会删除 YouTube 视频</td>
+</tr>
+</tbody></table></div>
+<p><strong>核对范围。</strong> 同一用户对同一个 Google 项目授予的权限可能跨多个 OAuth 客户端。撤销会影响该用户在该项目下的授权范围和已签令牌，不能只按当前频道行处理。先核对共用授权的绑定，独立授权不受牵连。临时断网不证明撤销。撤销请求结果不明时不恢复调用。多个期限同时适用时遵守较早期限。</p>
+<p><strong>数据边界。</strong> 对账号、频道 ID、视频 ID、统计、回调及其副本按来源核对。不能仅因写进发布历史就永久保留平台字段。仅有独立合法依据且不属于本次应删范围的最少内部记录可保留，例如公司自有剧号、内部执行状态和禁止重发标记。平台标识已按要求清除时，不能把空 ID 当成从未发布。缓存、索引、日志、导出、备份均纳入清理与验证。还原时先隔离并重放已生效的删除和撤权决定，再核验开放。</p>
+<p><strong>持续使用。</strong> 授权仍有效时，也要按字段类别复核刷新或删除周期。一般 API 数据适用 30 日刷新或删除规则。允许较长保存的已授权统计、Analytics 或 Reporting 数据须满足同意用途，并每 30 日核实访问权限。有效期检查不能替代撤权后的清除。隐私说明要提供 Google 权限管理链接和本系统删除说明。</p>
+<p><strong>上线前验证。</strong> 以可识别的频道、作品范围、版本、标题、说明、可见性、排期和替补条件验证用户能事先知情、控制和撤回。普通 OAuth 登录不能证明已同意自动上传。连续新作是否满足平台要求要在真实接入前核实，不以这次讨论作为真实上传或删除授权。</p>
+<p>2026-12-29 复核 <a href="https://developers.google.com/youtube/terms/developer-policies">YouTube 开发者政策 III.A、III.D、III.E、III.I</a>、<a href="https://developers.google.com/youtube/terms/required-minimum-functionality">上传最低功能要求</a>、<a href="https://developers.google.com/identity/protocols/oauth2/web-server#tokenrevoke">Google OAuth 撤销范围</a>和 <a href="https://security.google.com/settings/security/permissions">Google 权限管理入口</a>。实际接入前再核对届时条款。</p>
 </article>
 <article id="ops" data-label="运维监控与灾难恢复"><div class="meta">技术手册　/　10　·　运维监控与灾难恢复<a href="06-部署与运维/运维监控与灾难恢复.md">原稿 MD ↗</a></div><h1>运维、监控与灾难恢复</h1>
-<p><a href="#deploy">部署拓扑</a> · <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">本地环境</a> · <a href="#server">上游接入</a> · <a href="#risks">验证计划</a></p>
+<p><a href="#deploy">部署拓扑</a> · <a href="../00-项目管理中心/阅读.html#local">本地环境</a> · <a href="#server">上游接入</a> · <a href="#risks">验证计划</a></p>
 <p>以下是首版试点的运维设计。仓内现有工程检查与上游诊断入口可复用。生产监控、备份、镜像构建、容灾切换和告警值班尚未建设。</p>
 <h2 id="ops-1">日常运行看什么</h2>
 <p><a href="index.html#map-ops">图 34　遥测、告警与故障定位 ↗</a></p>
@@ -3178,6 +3764,33 @@ Pi 智能体（后续接入）───────────────┘
 </tr>
 </tbody></table></div>
 <p><strong>恢复顺序</strong>　先封锁新派单、出站写入和自动删除。平台已接受的定时仍可能公开，须单独核对。隔离恢复业务库、流程库及配置，先只读比较原单、上传会话、视频 ID 和对象。排除重复执行后以模拟任务验证消费者，再小范围恢复新任务。结算和清理最后放行。单机事故不能依靠同一磁盘上的备份。</p>
+<p><strong>Q17 · 从旧备份恢复。</strong> 仅适用于恢复到过去时点的事故。普通断网或进程重启仍按既有流程恢复。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/%E5%A4%8D%E9%AA%8C/04/backup5.txt">隔离还原记录</a>中，备份后已禁用的工作站在旧副本上由拒绝变为可用，重施禁用才再次拒绝。当前<a href="../../server/apps/orchestrator/src/health.controller.ts">编排健康接口</a>只确认能访问命名空间。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>重新开放前</th>
+<th>要看到的证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>身份和访问</td>
+<td>隔离环境仅限获准核查。用可信的最新变更核对禁用、转派、撤销和会话。无法证实当前权限时，受限资料也不能开放只读</td>
+</tr>
+<tr>
+<td>付费与传输</td>
+<td>按原单和执行号核对已发请求、受理记录与上传会话。未决单留待核查，不能靠回滚后的计数再次扣费或重传</td>
+</tr>
+<tr>
+<td>发布和清理</td>
+<td>先以原视频 ID 查平台定时和实际公开，以清单核实对象和引用。恢复后已完成的外部动作不能再执行。结算和删除最后开放</td>
+</tr>
+<tr>
+<td>逐步恢复</td>
+<td>按业务验证真实消费能力，用模拟任务核对去重、异常原因和下一步。满足条件的范围独立恢复，未知项继续隔离</td>
+</tr>
+</tbody></table></div>
+<p>恢复目标、权威记录来源、演练规模和开放顺序的操作细节在 4.01 前结合真实环境复核。当前没有完成生产异机演练。</p>
+<p><strong>Q11 撤权与删除。</strong> 备份不延长平台数据留存期限。还原前核对实际撤销时间和受影响授权，按<a href="#delivery-11">数据处置规则</a>复查主库、缓存、派生副本和恢复结果。已清除的记录不能因还原而重新出现。删除结果不明时保持隔离。</p>
 <p><strong>验收指标</strong>　分别记录最近能恢复到的时点与事故发生时间之差（实际 RPO）、发生故障到可安全恢复业务的时间（实际 RTO）。目标值需结合可接受的停机与数据损失决定，当前未承诺数值。若单机恢复演练无法满足，再引入独立数据库、备用宿主和多节点部署。</p>
 <h2 id="ops-3">容量和扩容怎么估</h2>
 <ul>
@@ -3196,12 +3809,13 @@ Pi 智能体（后续接入）───────────────┘
 </ol>
 </article>
 <article id="risks" data-label="验证路径与风险"><div class="meta">技术手册　/　11　·　验证路径与风险<a href="01-总体架构/验证路径与风险.md">原稿 MD ↗</a></div><h1>验证路径与主要风险</h1>
-<p><a href="../%E9%A1%B9%E7%9B%AE%E4%BA%A4%E6%8E%A5.md">当前交接</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">业务验收表</a> · <a href="../09-%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4/%E6%9C%AC%E5%9C%B0%E8%81%94%E8%B0%83.md">本机联调</a></p>
+<p><a href="../00-项目管理中心/阅读.html#project">当前交接</a> · <a href="../01-%E5%85%AD%E9%98%B6%E6%AE%B5%E6%96%B9%E6%A1%88/VideoHub-%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%BA%90%E7%A0%81%E9%AA%8C%E6%94%B6%E5%AF%B9%E7%85%A7.xlsx">业务验收表</a> · <a href="../00-项目管理中心/阅读.html#local">本机联调</a></p>
 <p><a href="index.html#map-gates">图 37　评审结论与验证顺序 ↗</a></p>
 <h2 id="risks-1">开工前的检查结果</h2>
 <p><strong>当前优先风险</strong>　<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261228-postiz-boundaries.md">1.01 与 1.02 复验</a>确认上游发帖未挂载，正式工作站身份仍默认拒绝。频道交接直接更新成员权限版本，目录拒绝直接更新采集执行状态。整改时须保留同事务回滚和拒绝留证两种语义。调试管理台不可直接用于生产。</p>
-<p><strong>TikHub 直连待验。</strong> 两台工作站<a href="#data-6">共用一把模拟采集 Key</a>。验证同批查询只发一次、不同请求共享预算和限流、禁用一台不影响另一台、Key 失效两台都停新请求、回执丢失只补报。另验真实费用核对能力。</p>
-<p><a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261226-readiness.md">双端与服务依赖复核</a>已覆盖独立目录安装、Linux 与 Windows 回归、临时数据库、Redis 限流键以及 Temporal 投递和消费。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261227-creator-catalog.md">双站模拟采集</a>已通过隔离联调，生产接入另验。版本基线见<a href="../%E9%A1%B9%E7%9B%AE%E4%BA%A4%E6%8E%A5.md#%E4%BB%8E%E5%93%AA%E9%87%8C%E6%8E%A5%E6%89%8B">项目交接</a>。恢复工程时使用 3.0 版本及对应锁文件，另行准备隔离配置。本机证据和构建缓存不随 Git 同步。</p>
+<p><strong>多站共用出口待验。</strong> <a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#tests/E14">原审计 E14</a> 的同接口 96 次请求在根应用中 90 次通过、6 次受限，独立模块未触发相同限制。<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/%E9%98%B6%E6%AE%B5%E5%AE%A1%E8%AE%A1/PM-20261228-006/index.html#tests/E15">E15</a> 的单站 250 秒成功 248/248，双站同出口 620 秒成功 90/1234。按<a href="07-%E6%9E%B6%E6%9E%84%E5%9B%BE/%E5%B7%B2%E7%A1%AE%E8%AE%A4%E6%96%B9%E6%A1%88/08-%E5%A4%9A%E7%AB%99%E5%90%8C%E6%AD%A5%E4%B8%8E%E5%88%86%E7%B1%BB%E9%99%90%E6%B5%81.svg">图 08</a>复测入口、登录登记、业务和供应商，不用提高单项阈值代替多站验证。</p>
+<p><strong>TikHub 直连待验。</strong> 两台工作站<a href="#data-6">共用一把模拟采集 Key</a>。验证同批查询只发一次、不同请求共享限流和余额告警、禁用一台不影响另一台、Key 失效两台都停新请求、回执丢失只补报。模拟旧额度为零不阻塞、统计不重复、402 停复与余额未知。真实余额与定价另验。</p>
+<p><a href="../00-项目管理中心/阅读.html#readiness">双端与服务依赖复核</a>已覆盖独立目录安装、Linux 与 Windows 回归、临时数据库、Redis 限流键以及 Temporal 投递和消费。<a href="../00-项目管理中心/阅读.html#catalog-test">双站模拟采集</a>已通过隔离联调，生产接入另验。版本基线见<a href="../00-项目管理中心/阅读.html#project-7">项目交接</a>。恢复工程时使用 3.0 版本及对应锁文件，另行准备隔离配置。本机证据和构建缓存不随 Git 同步。</p>
 <div class="wide" tabindex="0"><table>
 <thead>
 <tr>
@@ -3212,12 +3826,12 @@ Pi 智能体（后续接入）───────────────┘
 </thead>
 <tbody><tr>
 <td>正式身份接入前</td>
-<td>将工作站身份证明、会话和分配接到受控接口。分别验证退出、解绑和持续禁用</td>
+<td>验证首次自动申请、待批重启、原机自动登记、日常认证、换机与丢证重审。分别验证退出、解绑和持续禁用</td>
 <td>T01、T05、T45 中的身份场景。同机不重复登记，不同设备互不挤占，旧会话不能提交，管理登录不能代替设备身份</td>
 </tr>
 <tr>
 <td>接入付费调用前</td>
-<td>保留 ID 原文，按原单持久化请求、预算与回执。先用模拟上游验证</td>
+<td>保留 ID 原文，按原单持久化请求、执行和回执，区分采集统计与模型预算。先用模拟上游验证</td>
 <td>T04、T09。相邻长整数不合并，请求结果不明时能查原单，重启、换机和重放不重复发起付费调用</td>
 </tr>
 <tr>
@@ -3249,12 +3863,12 @@ Pi 智能体（后续接入）───────────────┘
 <tr>
 <td>1 身份与执行</td>
 <td>工作站验证目录隔离、原生关窗、账号绑定、分配与原请求</td>
-<td>旧机迟到、重复领取、暂停后重启、响应丢失。仅当前分配可执行，原单最多扣费一次。T01–T15</td>
+<td>旧机迟到、重复领取、暂停后重启、响应丢失。仅当前分配可执行，每次执行最多发送一次，同一页只推进一次。目录非末页空页与指定只读超时共用一次补发。两次可能均收费，带缺口续采不得误报完整。T01–T15</td>
 </tr>
 <tr>
 <td>2 本地生产</td>
 <td>授权样片下载、分剧、补集、探测、合成、质检，先接模拟模型</td>
-<td>50 集只补 10 集，交换集序应检出。无候选零付费，封面重做不重写文案。T16–T36</td>
+<td>50 集只补 10 集，交换集序应检出。区分缺轨和静音。创作与排期同条件匹配，无候选零付费，封面重做不重写文案。T16–T36</td>
 </tr>
 <tr>
 <td>3 同版交付</td>
@@ -3274,81 +3888,26 @@ Pi 智能体（后续接入）───────────────┘
 <tr>
 <td>6 运维演练</td>
 <td>停机恢复、凭据轮换、工作流重放、容量与费用边界</td>
-<td>恢复库比平台落后时逐单核对。记录实测 RPO、RTO、吞吐、费用与剩余风险，再决定扩容</td>
+<td>旧副本先隔离，核实禁用与转派、外部结果及实际队列消费后分批开放。记录实测 RPO、RTO、吞吐、费用与剩余风险，再决定扩容</td>
 </tr>
 </tbody></table></div>
 <h2 id="risks-3">哪些证据仍然缺失</h2>
 <ul>
-<li><strong>上传同意与撤权</strong>　按<a href="https://developers.google.com/youtube/terms/developer-policies">平台开发者政策</a>和<a href="https://developers.google.com/youtube/terms/required-minimum-functionality">最低功能要求</a>分别核验频道 OAuth、作品许可、用户对自动上传及补选范围的具体同意。测试预览、修改、撤回、授权失效与已生效定时并发。平台撤销未确认时仍可能公开。长期防重记录与需按政策刷新或删除的平台数据分开存储。</li>
+<li><strong>上传同意与撤权</strong>　<a href="#delivery-6">必要授权由人完成，范围内自动执行</a>。验证一次明确授权后，范围内的新作品能否自动发布。自动发布开关不能单独证明覆盖未来作品。按<a href="https://developers.google.com/youtube/terms/developer-policies">平台开发者政策</a>和<a href="https://developers.google.com/youtube/terms/required-minimum-functionality">最低功能要求</a>分别核验频道 OAuth、作品许可、用户对自动上传及补选范围的具体同意。测试预览、修改、撤回、授权失效与已生效定时并发。平台撤销未确认时仍可能公开。长期防重记录与需按政策刷新或删除的平台数据分开存储。</li>
 <li><strong>上线前阻断项</strong>　<a href="#deploy">上游 Compose 风险</a>包括 latest、示例凭据、启动推库、开发配置与持久卷。当前缺少本仓生产镜像、迁移、TLS、备份和恢复验证。</li>
+<li><strong>平台定时</strong>　<a href="../00-项目管理中心/阅读.html#q12">Q12 隔离复验</a>覆盖原视频定时、失联、撤销和迟到回读。仍需真实验证平台是否清除定时、保留状态字段及认可条件更新。不得把过去时刻补交给平台。</li>
+<li><strong>失效旧版回收</strong>　<a href="../00-项目管理中心/阅读.html#q14">Q14 隔离测试</a>通过。正式接入前确认所有写方均不能改写旧键，真实 R2 条件删除能力仍待验证。疑似重复键和未决请求都保留。</li>
 <li><strong>误发布与数据丢失</strong>　上游流程 ready 与实际处理成功语义不同。上传未知、处理失败、有效定时、紧急撤销未确认必须分开建模。任何一个都不能凭队列状态直接清理。</li>
 <li><strong>费用与授权</strong>　不明请求必须先核对。确认作品与配乐在平台、地区、期限和用途上有许可。平台额度、内容审核、OAuth 权限及模型供应方式需单独核实。</li>
 <li><strong>工程证据</strong>　<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-desktop.md">工作站模拟</a>与<a href="../08-%E6%B5%8B%E8%AF%95%E4%B8%8E%E9%AA%8C%E6%94%B6/VER-20261225-postiz.md">服务端接入</a>只覆盖所列范围。方案页、样例、演示和锁文件均不计入 T01–T113。业务结果只回填统一验收表。</li>
 </ul>
-</article>
-  </main>
-  <script>
-    const $ = (s) => document.querySelector(s),
-      all = (s) => [...document.querySelectorAll(s)];
-    function menu(open) {
-      document.body.classList.toggle('open', open);
-      $('#menu').setAttribute('aria-expanded', open);
-    }
-    function show() {
-      const target = document.getElementById(location.hash.slice(1)) || $('#overview');
-      const article = target.closest('article') || $('#overview');
-      all('article').forEach((a) => a.classList.toggle('active', a === article));
-      all('nav a').forEach((a) => a.classList.toggle('active', a.hash === '#' + article.id));
-      document.title = article.dataset.label + ' · VideoHub Matrix 3.0';
-      menu(false);
-      if (target.matches('h2, h3')) target.scrollIntoView();
-      else window.scrollTo(0, 0);
-    }
-    window.onhashchange = show;
-    show();
-    $('#menu').onclick = () => {
-      menu(true);
-      $('input').focus();
-    };
-    $('main').addEventListener('click', (e) => {
-      if (!e.target.closest('#menu')) menu(false);
-    });
-    $('aside').onclick = (e) => {
-      const a = e.target.closest('a');
-      if (a) {
-        menu(false);
-        if (a.hash === location.hash) show();
-      }
-    };
-    const sections = [];
-    for (const article of all('article')) {
-      let item;
-      for (const el of article.children) {
-        if (/^H[12]$/.test(el.tagName)) {
-          item = { title: el.textContent, id: el.id || article.id, text: '' };
-          sections.push(item);
-        }
-        if (item) item.text += ' ' + el.textContent.toLowerCase();
-      }
-    }
-    $('input').oninput = (e) => {
-      const q = e.target.value.trim().toLowerCase(),
-        out = $('#results');
-      $('nav').hidden = !!q;
-      out.hidden = !q;
-      out.replaceChildren();
-      if (!q) return;
-      const hits = sections.filter((row) => row.text.includes(q));
-      out.textContent = hits.length + ' 个段落';
-      for (const row of hits) {
-        const a = document.createElement('a');
-        a.href = '#' + row.id;
-        a.textContent = row.title;
-        out.append(a);
-      }
-    };
-    window.onkeydown = (e) => {
-      if (e.key === 'Escape') menu(false);
-    };
-  </script>
+</article><div class="paging" id="paging"></div></div>
+          <div id="outline"><b>本页目录</b><nav id="toc" aria-label="本页目录"></nav></div>
+        </div>
+      </main>
+    </div>
+    <script src="../00-项目管理中心/共用/reader.js"></script>
+    <script src="../00-项目管理中心/共用/frame.js"></script>
+    <script src="../00-项目管理中心/共用/book.js"></script>
+  </body>
 </html>

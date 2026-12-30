@@ -1,0 +1,27 @@
+Current status Counter({'待执行': 113}) priority Counter({'高': 104, '中': 9})
+Cross-stage count {'01': 26, '02': 15, '03': 9, '04': 15, '05': 51, '06': 38}
+Stage links 154 unique 113
+Changed name 1 T01
+Changed action 7 T01,T02,T05,T09,T10,T11,T31
+Changed expected 9 T01,T02,T05,T09,T10,T11,T31,T45,T48
+Changed priority 0 
+Exact keyword 批准 none
+Exact keyword 同意 T96
+Exact keyword 自动补选范围 none
+Exact keyword 撤回 none
+Exact keyword 夏令时 T59,T63
+Exact keyword 跨时区 none
+Exact keyword 自动封面 T96,T97,T98,T112
+Exact keyword 转码失败 none
+Exact keyword 水印 T33
+Exact keyword 已收费 none
+Exact keyword 字形 T30
+Exact keyword 过期 T18,T31,T71,T92
+Synthetic policy examples only
+wall-clock 2026-03-08T02:30 valid UTC []
+wall-clock 2026-11-01T01:30 valid UTC ['2026-11-01T05:30:00+00:00', '2026-11-01T06:30:00+00:00']
+wall-clock 2026-12-01T01:30 valid UTC ['2026-12-01T06:30:00+00:00']
+All failed, same slot, sufficient separate rights, limit per failed order orders A->B->C->D->E held reservations 5
+All failed, same slot, sufficient separate rights, limit per original slot orders A->B held reservations 2
+Eligibility fields ('locale', 'subject') chosen script 繁 compatible recipients later 0
+Eligibility fields ('locale', 'subject', 'format', 'duration') chosen script 简 compatible recipients later 1

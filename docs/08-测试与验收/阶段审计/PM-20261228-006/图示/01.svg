@@ -1,0 +1,106 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" role="img" aria-labelledby="d01-title d01-desc" font-family="Microsoft YaHei, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, Source Han Sans SC, sans-serif" lang="zh-CN">
+  <title id="d01-title">系统装配与接入边界</title>
+  <desc id="d01-desc">采集已在隔离环境联通。正式工作站证明尚未接入，默认拒绝无证明请求。 工作站默认构建只展示启动页。采集调试台与正式运营入口分开。编排进程只加载就绪探针，尚无发布工作流。</desc>
+  <rect x="0" y="0" width="1440" height="820" rx="0" fill="#FFFFFF" />
+  <rect x="40" y="27" width="64" height="64" rx="13" fill="#162F42" />
+  <text x="72" y="68.85" fill="#FFFFFF" font-size="31" font-weight="700" text-anchor="middle">01</text>
+  <text x="127" y="55.6" fill="#162F42" font-size="36" font-weight="700" text-anchor="start">系统装配与接入边界</text>
+  <text x="128" y="93.0" fill="#425F70" font-size="20" font-weight="400" text-anchor="start">采集已在隔离环境联通。正式工作站证明尚未接入，默认拒绝无证明请求。</text>
+  <text x="1400" y="50.35" fill="#0C6B62" font-size="21" font-weight="700" text-anchor="end">VideoHub Matrix 3.0</text>
+  <text x="1400" y="89.3" fill="#425F70" font-size="18" font-weight="400" text-anchor="end">PM-20261228-006   /   635acac</text>
+  <polyline points="40,114 1400,114" stroke="#CADAE0" fill="none" stroke-width="1.4" stroke-linejoin="round" data-route="rule" />
+  <polyline points="40,114 155,114" stroke="#0C6B62" fill="none" stroke-width="3.6" stroke-linejoin="round" data-route="rule" />
+  <polyline points="40,764 1400,764" stroke="#CADAE0" fill="none" stroke-width="1.4" stroke-linejoin="round" data-route="rule" />
+  <text x="40" y="797.65" fill="#425F70" font-size="19" font-weight="400" text-anchor="start">根应用复验覆盖 25 个显式操作。27 个未挂载的上游请求返回 404，9 个无设备证明的请求返回 403。</text>
+  <text x="1400" y="797.3" fill="#0C6B62" font-size="18" font-weight="700" text-anchor="end">E05  ·  E07  ·  E10  ·  E17</text>
+  <rect x="40" y="139" width="394" height="464" rx="16" fill="#F4F8FA" stroke="#CADAE0" stroke-width="1.6" />
+  <path d="M4 3.5H20Q22 3.5 22 5.5V15Q22 17 20 17H4Q2 17 2 15V5.5Q2 3.5 4 3.5ZM8 21H16M12 17V21M5.5 7.5L8.5 10L5.5 12.5M12 13H16" fill="none" stroke="#185A83" transform="translate(60.0 160.0) scale(1.1666666666666667)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="screen" />
+  <text x="100" y="182.75" fill="#185A83" font-size="25" font-weight="700" text-anchor="start">Windows 工作站</text>
+  <text x="61" y="215.65" fill="#425F70" font-size="19" font-weight="400" text-anchor="start">默认只显示启动页，采集走调试入口。</text>
+  <rect x="60" y="236" width="354" height="73" rx="11" fill="#FFFFFF" stroke="#A8CADF" stroke-width="1.6" />
+  <path d="M4 3.5H20Q22 3.5 22 5.5V18.5Q22 20.5 20 20.5H4Q2 20.5 2 18.5V5.5Q2 3.5 4 3.5ZM2 9H22M6 6.3H6.5M10 6.3H10.5M8 9V20M11.5 13H18M11.5 16.5H15" fill="none" stroke="#185A83" transform="translate(77.5 244.0) scale(1.125)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="web" />
+  <text x="114" y="265.2" fill="#185A83" font-size="22" font-weight="700" text-anchor="start" data-owner="60 236 354 73">React 采集页</text>
+  <text x="78" y="294.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="60 236 354 73">Tauri 窗口或浏览器</text>
+  <rect x="60" y="373" width="354" height="79" rx="11" fill="#FFFFFF" stroke="#A8CADF" stroke-width="1.6" />
+  <path d="M4 3H20Q21.5 3 21.5 4.5V9Q21.5 10.5 20 10.5H4Q2.5 10.5 2.5 9V4.5Q2.5 3 4 3ZM4 13.5H20Q21.5 13.5 21.5 15V19.5Q21.5 21 20 21H4Q2.5 21 2.5 19.5V15Q2.5 13.5 4 13.5ZM6.5 6.8H7M6.5 17.2H7M13 6.8H17.5M13 17.2H17.5" fill="none" stroke="#185A83" transform="translate(77.5 384.0) scale(1.125)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="server" />
+  <text x="114" y="405.2" fill="#185A83" font-size="22" font-weight="700" text-anchor="start" data-owner="60 373 354 79">独立 Rust 后台</text>
+  <text x="78" y="434.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="60 373 354 79">保存许可、发送请求、补报回执</text>
+  <polyline points="237,309 237,373" stroke="#185A83" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="237,373 243.0,362.0 231.0,362.0" fill="#185A83" />
+  <text x="254" y="345.3" fill="#185A83" font-size="18" font-weight="400" text-anchor="start">Vite 调试代理</text>
+  <rect x="60" y="509" width="157" height="76" rx="11" fill="#EBF4FA" stroke="#A8CADF" stroke-width="1.6" />
+  <text x="138.5" y="539.35" fill="#185A83" font-size="21" font-weight="700" text-anchor="middle" data-owner="60 509 157 76">SQLite</text>
+  <text x="138.5" y="568.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="60 509 157 76">进度与证据</text>
+  <rect x="232" y="509" width="182" height="76" rx="11" fill="#FFF6E6" stroke="#DFC28A" stroke-width="1.6" />
+  <text x="323.0" y="539.35" fill="#88560F" font-size="21" font-weight="700" text-anchor="middle" data-owner="232 509 182 76">模拟 TikHub</text>
+  <text x="323.0" y="568.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="232 509 182 76">仅本机回环</text>
+  <polyline points="139,452 139,509" stroke="#185A83" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="139,509 145.0,498.0 133.0,498.0" fill="#185A83" />
+  <polygon points="139,452 133.0,463.0 145.0,463.0" fill="#185A83" />
+  <polyline points="323,452 323,509" stroke="#88560F" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="323,509 329.0,498.0 317.0,498.0" fill="#88560F" />
+  <polygon points="323,452 317.0,463.0 329.0,463.0" fill="#88560F" />
+  <rect x="558" y="139" width="426" height="464" rx="16" fill="#E9F6F2" stroke="#9ACDC2" stroke-width="1.6" />
+  <path d="M4 3H20Q21.5 3 21.5 4.5V9Q21.5 10.5 20 10.5H4Q2.5 10.5 2.5 9V4.5Q2.5 3 4 3ZM4 13.5H20Q21.5 13.5 21.5 15V19.5Q21.5 21 20 21H4Q2.5 21 2.5 19.5V15Q2.5 13.5 4 13.5ZM6.5 6.8H7M6.5 17.2H7M13 6.8H17.5M13 17.2H17.5" fill="none" stroke="#0C6B62" transform="translate(578.0 160.0) scale(1.1666666666666667)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="server" />
+  <text x="618" y="182.75" fill="#0C6B62" font-size="25" font-weight="700" text-anchor="start">NestJS 业务核心</text>
+  <text x="579" y="215.65" fill="#425F70" font-size="19" font-weight="400" text-anchor="start">Postiz 二开 · API 装配了 8 个模块</text>
+  <rect x="578" y="236" width="386" height="73" rx="11" fill="#FFFFFF" stroke="#9ACDC2" stroke-width="1.6" />
+  <path d="M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7M4 21V19Q4 14 12 14Q20 14 20 19V21" fill="none" stroke="#0C6B62" transform="translate(595.5 244.0) scale(1.125)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="person" />
+  <text x="632" y="265.2" fill="#0C6B62" font-size="22" font-weight="700" text-anchor="start" data-owner="578 236 386 73">运营接口</text>
+  <text x="596" y="294.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="578 236 386 73">成员、会话、频道、日历、通知</text>
+  <rect x="578" y="373" width="386" height="79" rx="11" fill="#FFFFFF" stroke="#9ACDC2" stroke-width="1.6" />
+  <path d="M12 2Q16 5 21 5V10Q21 18 12 22Q3 18 3 10V5Q8 5 12 2ZM8 11.5L11 14.5L16.5 9" fill="none" stroke="#0C6B62" transform="translate(595.5 384.0) scale(1.125)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="guard" />
+  <text x="632" y="405.2" fill="#0C6B62" font-size="22" font-weight="700" text-anchor="start" data-owner="578 373 386 79">工作站接口</text>
+  <text x="596" y="434.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="578 373 386 79">设备、采集、恢复</text>
+  <text x="771" y="346.65" fill="#0C6B62" font-size="19" font-weight="700" text-anchor="middle">设备证明由隔离测试注入</text>
+  <rect x="578" y="509" width="198" height="76" rx="11" fill="#E9F6F2" stroke="#9ACDC2" stroke-width="1.6" />
+  <text x="677.0" y="539.35" fill="#0C6B62" font-size="21" font-weight="700" text-anchor="middle" data-owner="578 509 198 76">PostgreSQL</text>
+  <text x="677.0" y="568.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="578 509 198 76">Prisma 业务事务</text>
+  <rect x="792" y="509" width="172" height="76" rx="11" fill="#E9F6F2" stroke="#9ACDC2" stroke-width="1.6" />
+  <text x="878.0" y="539.35" fill="#0C6B62" font-size="21" font-weight="700" text-anchor="middle" data-owner="792 509 172 76">Redis</text>
+  <text x="878.0" y="568.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="middle" data-owner="792 509 172 76">临时限流</text>
+  <polyline points="677,452 677,509" stroke="#0C6B62" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="677,509 683.0,498.0 671.0,498.0" fill="#0C6B62" />
+  <polyline points="878,452 878,509" stroke="#0C6B62" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="878,509 884.0,498.0 872.0,498.0" fill="#0C6B62" />
+  <rect x="1088" y="139" width="312" height="464" rx="16" fill="#F4F8FA" stroke="#CADAE0" stroke-width="1.6" />
+  <path d="M4 3.5H20Q22 3.5 22 5.5V18.5Q22 20.5 20 20.5H4Q2 20.5 2 18.5V5.5Q2 3.5 4 3.5ZM2 9H22M6 6.3H6.5M10 6.3H10.5M8 9V20M11.5 13H18M11.5 16.5H15" fill="none" stroke="#185A83" transform="translate(1107.0 160.0) scale(1.1666666666666667)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="web" />
+  <text x="1147" y="182.75" fill="#185A83" font-size="25" font-weight="700" text-anchor="start">Web 与编排</text>
+  <text x="1108" y="215.65" fill="#425F70" font-size="19" font-weight="400" text-anchor="start">两个管理入口独立装配</text>
+  <rect x="1108" y="236" width="272" height="73" rx="11" fill="#FFFFFF" stroke="#A8CADF" stroke-width="1.6" />
+  <path d="M3 5H21V21H3ZM3 10H21M8 2V7M16 2V7M7.5 14H8M12 14H12.5M16.5 14H17M7.5 17.5H8M12 17.5H12.5" fill="none" stroke="#185A83" transform="translate(1125.5 244.0) scale(1.125)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="calendar" />
+  <text x="1162" y="264.85" fill="#185A83" font-size="21" font-weight="700" text-anchor="start" data-owner="1108 236 272 73">W02 运营管理台</text>
+  <text x="1126" y="294.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="1108 236 272 73">Next.js · 日历只读</text>
+  <rect x="1108" y="345" width="272" height="105" rx="11" fill="#FFFFFF" stroke="#DFC28A" stroke-width="1.6" />
+  <path d="M7 2V8M17 2V8M4 8H20V10Q20 17 12 17Q4 17 4 10ZM12 17V22" fill="none" stroke="#88560F" transform="translate(1125.5 356.0) scale(1.125)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="plug" />
+  <text x="1162" y="376.85" fill="#88560F" font-size="21" font-weight="700" text-anchor="start" data-owner="1108 345 272 105">W01 采集调试台</text>
+  <text x="1126" y="404.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="1108 345 272 105">本机管理套接字</text>
+  <text x="1126" y="432.15" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="1108 345 272 105">仅连接隔离环境</text>
+  <rect x="1108" y="479" width="272" height="106" rx="11" fill="#FFFFFF" stroke="#DFC28A" stroke-width="1.6" />
+  <path d="M20 13A8 8 0 1 1 4 13A8 8 0 1 1 20 13M12 5V2M9 2H15M18 7L20.5 4.5M12 8.5V13L15 15" fill="none" stroke="#88560F" transform="translate(1125.5 490.5) scale(1.125)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="timer" />
+  <text x="1162" y="511.35" fill="#88560F" font-size="21" font-weight="700" text-anchor="start" data-owner="1108 479 272 106">Temporal 编排</text>
+  <text x="1126" y="538.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="1108 479 272 106">仅有就绪探针</text>
+  <text x="1126" y="566.65" fill="#162F42" font-size="19" font-weight="400" text-anchor="start" data-owner="1108 479 272 106">业务工作流未实施</text>
+  <polyline points="1108,272 964,272" stroke="#185A83" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="964,272 975.0,278.0 975.0,266.0" fill="#185A83" />
+  <text x="1036" y="255.3" fill="#185A83" font-size="18" font-weight="700" text-anchor="middle">HTTP</text>
+  <polyline points="414,412 578,412" stroke="#0C6B62" fill="none" stroke-width="2.8" stroke-linejoin="round" data-route="edge" />
+  <polygon points="578,412 567.0,406.0 567.0,418.0" fill="#0C6B62" />
+  <polygon points="414,412 425.0,418.0 425.0,406.0" fill="#0C6B62" />
+  <text x="496" y="392.65" fill="#0C6B62" font-size="19" font-weight="700" text-anchor="middle">HTTP</text>
+  <text x="496" y="446.3" fill="#0C6B62" font-size="18" font-weight="400" text-anchor="middle">原单与回执</text>
+  <rect x="40" y="626" width="1360" height="115" rx="13" fill="#FFF6E6" stroke="#DFC28A" stroke-width="1.7" stroke-dasharray="8 6" />
+  <path d="M7 2V8M17 2V8M4 8H20V10Q20 17 12 17Q4 17 4 10ZM12 17V22" fill="none" stroke="#88560F" transform="translate(61.0 653.0) scale(1.1666666666666667)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" data-icon="plug" />
+  <text x="101" y="675.05" fill="#88560F" font-size="23" font-weight="700" text-anchor="start">尚未接通</text>
+  <text x="61" y="713.65" fill="#88560F" font-size="19" font-weight="400" text-anchor="start">需单独验证</text>
+  <polyline points="236,649 236,718" stroke="#DFC28A" fill="none" stroke-width="1.4" stroke-linejoin="round" data-route="rule" />
+  <text x="259" y="673.7" fill="#162F42" font-size="22" font-weight="700" text-anchor="start">正式身份与真实采集</text>
+  <text x="259" y="713.65" fill="#425F70" font-size="19" font-weight="400" text-anchor="start">设备证明、TikHub 计费</text>
+  <polyline points="602,649 602,718" stroke="#DFC28A" fill="none" stroke-width="1.4" stroke-linejoin="round" data-route="rule" />
+  <text x="625" y="673.7" fill="#162F42" font-size="22" font-weight="700" text-anchor="start">媒体生产与模型调用</text>
+  <text x="625" y="713.65" fill="#425F70" font-size="19" font-weight="400" text-anchor="start">分剧、质检、Pi 与 PowerTokens</text>
+  <polyline points="1017,649 1017,718" stroke="#DFC28A" fill="none" stroke-width="1.4" stroke-linejoin="round" data-route="rule" />
+  <text x="1040" y="673.7" fill="#162F42" font-size="22" font-weight="700" text-anchor="start">云端交付与发布</text>
+  <text x="1040" y="713.65" fill="#425F70" font-size="19" font-weight="400" text-anchor="start">私有 R2、Workers、YouTube</text>
+</svg>

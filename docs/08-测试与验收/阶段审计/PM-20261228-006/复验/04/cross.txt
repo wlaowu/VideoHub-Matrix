@@ -1,0 +1,7 @@
+{"scenario":"C01-no-refresh","stations":8,"orgs":2,"balance":8000,"cap":null,"first":{"GRANTED":4,"BALANCE":4},"second":{"BALANCE":8},"_sum":{"reserved":"8000"},"_count":4}
+{"scenario":"C01-refresh","stations":8,"orgs":2,"balance":8000,"cap":null,"first":{"GRANTED":4,"BALANCE":4},"second":{"GRANTED":4,"BALANCE":4},"_sum":{"reserved":"16000"},"_count":8}
+{"scenario":"C01-refresh-cap","stations":8,"orgs":2,"balance":8000,"cap":"8000","first":{"GRANTED":4,"BALANCE":4},"second":{"DAILY":8},"_sum":{"reserved":"8000"},"_count":4}
+{"scenario":"C02-same-time","start":302001,"end":302014,"checkedMs":2,"result":"REVIEW","attempts":1}
+{"scenario":"C02-cross-time","start":299602,"end":300264,"checkedMs":2,"result":"GRANTED","attempts":2}
+{"scenario":"C03-same-slot","edit":false,"returned":201,"distinct":201,"repeated":0}
+{"scenario":"C03-same-slot","edit":true,"returned":201,"distinct":200,"repeated":1}

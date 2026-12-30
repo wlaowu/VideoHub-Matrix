@@ -1,0 +1,16 @@
+Node v24.21.0 PostgreSQL 16.16 Prisma 6.5.0 127.0.0.1:56917
+matrix/channels/index.ts SHA256 6e0fcc5171370b39bdaead5b014aa91b1535ab3cadc200bb8234d93646f3c81a
+matrix/session/index.ts SHA256 ff8c3e61d4bda8d7db66ed80cc19d3aafaa18d1ee314797eb2331b3be5a0de80
+database/prisma/schema.prisma SHA256 83ae71df48e9c229d55c25a877f2cdec16b4984981ebcba630e642cafa830c79
+VERSION ORDER admin,admin2,super,former,next,unrelated,remoteAdmin,remoteUser
+PASS initial confirmGrant 1,1,1,1,0,0,0,0
+PASS deferred failure transfer witness 1 rollback channel, transfers, grant confirmations and 8 revisions
+PASS transfer old -> new, actor recorded, versions 1,1,1,1,1,0,0,0
+PASS stale transfer 409, stale former grant callback 409, cross-org target 403, no mutation
+PASS deferred failure confirmGrant witness 2 rollback channel, transfers, grant confirmations and 8 revisions
+PASS reauthorize and repeat, versions 1,1,1,0,1,0,0,0
+PASS deferred failure recheck witness 3 rollback channel, transfers, grant confirmations and 8 revisions
+PASS recheck status change and unchanged, versions 1,1,1,0,1,0,0,0
+PASS concurrent transfer 1 commit 1 conflict 409, versions 1,1,1,1,1,0,0,0
+PASS Q09 MOD-002 channel side, no real supplier, no persistent database
+CLEANUP disposable PostgreSQL stopped (--rm, tmpfs)

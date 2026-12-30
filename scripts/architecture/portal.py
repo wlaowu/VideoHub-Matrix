@@ -39,6 +39,8 @@ def library(docs, decisions):
         path = docs / relative
         if path.suffix.lower() not in (".html", ".md", ".pptx", ".pdf", ".svg", ".drawio", ".xlsx"):
             continue
+        if relative.startswith("08-测试与验收/阶段审计/") or relative == "00-项目管理中心/阅读.html":
+            continue  # Batches are indexed by review.py. The reader uses the existing references.
         if relative.startswith("10-讨论与决策/20") or relative == "00-项目管理中心/index.html":
             continue  # Decision pages are indexed from their full source below.
         if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(docs):

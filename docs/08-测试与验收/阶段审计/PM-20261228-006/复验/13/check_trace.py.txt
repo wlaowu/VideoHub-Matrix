@@ -1,0 +1,185 @@
+"""Offline consistency review. Use a clean 635acac history and the requested batch snapshot.
+Read-only input, JSON emitted on stdout. Run at repository root via python3 -IB check_trace.py.
+"""
+import collections
+import hashlib
+import io
+import json
+import re
+import subprocess
+from functools import cache
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+REV = '635acacc77db3822f7b441eb33b15a326b452837'
+DOCS = Path('docs')
+BATCH = DOCS / '08-测试与验收/阶段审计/PM-20261228-006'
+WBS = DOCS / '07-开发任务'
+snap = (BATCH / '记录.js').read_bytes()
+audit = json.loads(snap.decode().removeprefix('globalThis.VHAudit = ').removesuffix(';\n'))
+assert audit['meta']['commit'] == REV
+
+@cache
+def baseline(path):
+    return subprocess.check_output(['git','show',REV+':'+str(path)])
+
+def read(path):
+    return baseline(path).decode('utf-8-sig')
+
+board = json.loads(read(WBS/'index.html').split('<script id="snapshot" type="application/json">')[1].split('</script>')[0])
+
+def table(items):
+    out = {r['id']:r for r in items}
+    assert len(out) == len(items)
+    return out
+
+def get_records(source):
+    return tuple(table(source[key]) for key in ('modules','lists','cases'))
+
+M, L, T = get_records(audit)
+M0, L0, T0 = get_records(board)
+A = table(audit['stages'])
+assert M.keys() == M0.keys() and L.keys() == L0.keys() and T.keys() == T0.keys()
+assert len(M) == 31 and len(A) == 6 and len(L)==22 and len(T)==113
+assert set(M) == {g+f'{n:02d}' for g,end in [('M',12),('D',11),('W',2),('X',6)] for n in range(1,end+1)}
+assert sorted(A) == [f'{i:02d}' for i in range(1,7)]
+
+def actual_book():
+    path = DOCS/'01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx'
+    zipped = baseline(path)
+    assert zipped == path.read_bytes()
+    with ZipFile(io.BytesIO(zipped)) as z:
+        names = ET.fromstring(z.read('xl/workbook.xml')).findall('.//{*}sheet')
+        assert names[3].get('name') == '113 项验收'
+        strings = [''.join(s.itertext()) for s in ET.fromstring(z.read('xl/sharedStrings.xml'))]
+        rows = ET.fromstring(z.read('xl/worksheets/sheet4.xml')).findall('.//{*}row')
+        answer={}
+        for r in rows:
+            values={}
+            for c in r.findall('{*}c'):
+                val=c.findtext('{*}v','')
+                values[c.get('r')[0]]=strings[int(val)] if c.get('t')=='s' else val
+            if re.fullmatch('T[0-9]+',values.get('A','')):
+                fields = dict(zip('id status name priority stages area ref action expected'.split(),[values[k] for k in 'ABCDEFGHI']))
+                fields['stages']=[stage.zfill(2) for stage in fields['stages'].split('、')]
+                assert fields['id'] not in answer
+                answer[fields['id']]=fields|{'row':r.get('r')}
+        return answer
+
+book=actual_book()
+assert len(book)==113
+assert set(book)==set(T0)
+assert set(T) == {f'T{i:02d}' for i in range(1,114)}
+raw_links=[]
+for key,l in L.items():
+    source=L0[key]
+    assert (l['name'],l['status']) == (source['name'],source['status'])
+    lines=read(WBS/source['path']).splitlines()
+    marks=[]
+    for n,line in enumerate(lines,1):
+        match=re.match(r'^\s*[-*] \[([xX ])\]',line)
+        if match:marks.append(match[1]!=' ')
+        if re.match(r'^\|\s*T\d+\s*\|',line):
+            cid,title,stages=[s.strip() for s in line.strip('|').split('|')[:3]]
+            assert cid in T
+            assert title==book[cid]['name']
+            assert [x.strip().zfill(2) for x in stages.split('、')]==book[cid]['stages']
+            raw_links.append((cid,key,n))
+    assert l['checked']==sum(marks) and l['total']==len(marks)
+    assert marks==[s[0] for s in source['steps']]
+assert len(raw_links)==len(book)
+assert {k for k,_,_ in raw_links}==set(book)
+cases=[]
+for cid,key,n in raw_links:
+    row=T0[cid]
+    assert all(row[k]==book[cid][k] for k in book[cid] if k!='row')
+    assert all(v==row[k] for k,v in T[cid].items())
+    assert key==row['list'] and key[:2] in row['stages']
+    assert all((cid in a['cases'])==(stage in row['stages']) for stage,a in A.items())
+    cases.append(dict(id=cid,row=book[cid]['row'],source=str(WBS/L0[key]['path'])+':'+str(n),
+                     phases=row['stages'],status=row['status'],modules=[k for k,m in M.items() if cid in m['cases']]))
+assert all(r['modules'] for r in cases)
+
+evidence=[]
+for s in [*M.values(),*A.values()]:
+    for field in ('evidence','testRefs','refs'):
+        for loc in s.get(field,[]):
+            m=re.fullmatch('(.+?):([0-9]+)(?:-([0-9]+))?',loc)
+            source=Path(m[1] if m else loc)
+            if source.is_relative_to(BATCH):
+                buf=source.read_bytes()
+            else:buf=baseline(source)
+            exists=bool(buf)
+            if m:
+                assert 0<int(m[2])<=int(m[3] or m[2])<=len(buf.splitlines()),loc
+            assert exists
+            evidence.append((s['id'],field,loc))
+for key,row in M.items():
+    base=M0[key]
+    for f in ['name','role','mode','lists']: assert row[f]==base[f]
+    assert set(row['phase'])=={s[:2] for s in row['lists']}
+    assert set(row['steps'])=={s['id'] for s in board['work'] if key in s['modules']}
+    assert set(row['from'])=={name for name,m in M.items() if key in m['up']}
+    assert all((key in a['modules'])==(stage in row['phase']) for stage,a in A.items())
+    assert set(row['issues'])=={i['id'] for i in audit['issues'] if key in i['modules']}
+    assert set(row['checks'])<=table(audit['tests']).keys()
+for s,a in A.items():
+    assert set(a['lists'])=={l for l in L if l.startswith(s+'-')}
+    assert set(a['issues'])=={i['id'] for i in audit['issues'] if set(i['cases'])&set(a['cases'])}
+for group in (M,A):
+    assert all(len(r['cases'])==len(set(r['cases'])) for r in group.values())
+
+# Correlate formal T, issues, engineering tests and work separately.
+I = table(audit['issues'])
+E = table(audit['tests'])
+W = table(board['work'])
+for k,i in I.items():
+    assert set(i['modules']) <= M.keys()
+    assert set(i['checks']) <= E.keys()
+    assert set(i['work']) <= W.keys()
+    assert set(i['cases']) <= T.keys()
+    assert set(i['lists']) == {T[c]['list'] for c in i['cases']}
+for k,e in E.items():
+    assert set(e['issues']) == {qid for qid,i in I.items() if k in i['checks']}
+for k,m in M.items():
+    assert set(m['up']) <= M.keys()
+    assert set(m['cases']) <= T.keys()
+    assert set(m['phase']) <= (set(A) | {'00'})
+    assert set(m['phase']) == {name[:2] for name in m['lists']}
+    assert len(m['up']) == len(set(m['up']))
+for k,a in A.items():
+    assert set(a['cases']) <= T.keys()
+    assert set(a['modules']) <= M.keys()
+
+def logical(k):
+    return set(M[k]['up'])
+
+def reachable(k):
+    todo=list(logical(k));seen=set()
+    while todo:
+        node=todo.pop()
+        if node in seen:continue
+        seen.add(node)
+        todo.extend(logical(node)-seen)
+    return seen
+
+cycles={tuple(sorted(key for key in M if k in reachable(key) and key in reachable(k))) for k in M}
+def trace(code):
+    m=M[code]
+    return dict(id=code,tag=m['tag'],phase=m['phase'],count=len(m['cases']),
+                unrelatedPhase=[c for c in m['cases'] if not set(T[c]['stages'])&set(m['phase'])],
+                checklistElsewhere=[c for c in m['cases'] if T[c]['list'] not in m['lists']],
+                usesOtherOwner=[c for c in m['up'] if c not in m['from']])
+collateral = [trace(k) for k in M]
+result=dict(baseline=REV,documentSha256=hashlib.sha256(snap).hexdigest(),checklistCount=len(L),
+            steps=sum(i['total'] for i in L.values()),checked=sum(i['checked'] for i in L.values()),
+            phases=len(A),caseByStatus=collections.Counter(c['status'] for c in cases),
+            casePhaseEdges=sum(len(c['phases']) for c in cases),phaseModules=sum(len(m['phase']) for m in M.values()),
+            moduleByTag=collections.Counter(m['tag'] for m in M.values()),caseModuleEdges=sum(len(c['modules']) for c in cases),
+            outOfPhase=sum(len(c['unrelatedPhase'])for c in collateral),
+            otherChecklist=sum(len(c['checklistElsewhere'])for c in collateral),
+            evidenceRefs=len(evidence),uniqueEvidenceRefs=len({x[-1]for x in evidence}),
+            logicalEdges=sum(len(r['up'])for r in M.values()),
+            logicalStrongCycles=sorted(c for c in cycles if len(c)>1),modules=collateral,cases=sorted(cases,key=lambda r:int(r['id'][1:])))
+print(json.dumps(result,ensure_ascii=False,indent=2))

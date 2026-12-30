@@ -1,0 +1,150 @@
+"""Read original 2026-12-25 lab, verify dependencies, replay offline into a fresh private directory."""
+import base64
+from datetime import datetime
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import zipfile
+
+OUT = Path(__file__).resolve().parent
+OLD = OUT.parents[1] / 'PM-20261225-010'
+LAB = OLD / '研究附件/R2-Workers'
+ARCHIVE = OLD / 'VideoHub-Matrix-20261223-original.zip'
+EXPECTED = 'e151d36ae051e4d0ad329cea4d879ff8423e541354238a15499f4ef7ff59c627'
+MiB = 1024 * 1024
+if not __debug__ or sys.platform != 'linux' or platform.machine() != 'x86_64' or platform.libc_ver()[0] != 'glibc':
+    raise SystemExit('Requires Linux x86_64 glibc and Python assertions')
+assert OUT.name == '10-transfer' and OUT.parent.name == 'PM-20261228-006'
+assert shutil.disk_usage(OUT).free > 6 * 1024 * MiB
+node = shutil.which('node')
+assert node and Path(node).is_absolute()
+def log(*s):
+    print(*s, flush=True)
+
+def verify_source():
+    with ARCHIVE.open('rb') as f:
+        assert hashlib.file_digest(f, 'sha256').hexdigest() == EXPECTED
+    with zipfile.ZipFile(ARCHIVE) as outer:
+        data = outer.read('VideoHub-Matrix-20261223/VideoHub-R2-Workers-可行性复核-20261225.zip')
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        assert len(z.namelist()) == 8
+        files = {k:z.read(k) for k in z.namelist()}
+    for name, data in files.items():
+        assert name == Path(name).name and data == (LAB/name).read_bytes()
+        log('archived', name, hashlib.sha256(data).hexdigest())
+    assert files['report.html'] == (OUT.parents[2]/'docs/01-六阶段方案/依据/VideoHub-R2-Workers-可行性复核-20261225.html').read_bytes()
+    log('outer_sha256', EXPECTED, 'all_8_entries_exact', 'report_exact')
+    return files
+
+def unpack_local(files, root):
+    # No npm or installer. Select only dependency edges for this Linux build.
+    lock = json.loads(files['package-lock.json'])['packages']
+    todo, local = [''], {}
+    while todo:
+        path = todo.pop()
+        if path in local:
+            continue
+        info = lock[path]
+        local[path] = info
+        for name in info.get('dependencies', {}):
+            todo.append('node_modules/' + name)
+        for name in info.get('optionalDependencies', {}):
+            dep = lock['node_modules/' + name]
+            if all(expected in dep.get(field, [expected]) for field, expected in [('os','linux'),('cpu','x64'),('libc','glibc')]):
+                todo.append('node_modules/' + name)
+    del local['']
+    assert {'node_modules/miniflare','node_modules/workerd','node_modules/@cloudflare/workerd-linux-64'} <= local.keys()
+    for name, info in local.items():
+        algo, value = info['integrity'].split('-')
+        assert algo == 'sha512' and info['resolved'].startswith('https://registry.npmjs.org/')
+        digest = base64.b64decode(value,validate=True).hex()
+        blob = Path.home()/'.npm/_cacache/content-v2/sha512'/digest[:2]/digest[2:4]/digest[4:]
+        data = blob.read_bytes()
+        assert hashlib.sha512(data).hexdigest() == digest
+        dest = root / name
+        assert dest.resolve().is_relative_to(root/'node_modules')
+        top = Path(name).name if name in {'node_modules/@types/node','node_modules/@types/ws'} else 'package'
+        with tarfile.open(fileobj=io.BytesIO(data),mode='r:gz') as t:
+            for item in t:
+                if item.isdir():
+                    continue
+                assert item.isfile() and item.name.startswith(top+'/') and '..' not in Path(item.name).parts
+                target = dest/Path(item.name).relative_to(top)
+                assert target.resolve().is_relative_to(dest)
+                target.parent.mkdir(parents=True,exist_ok=True)
+                with target.open('xb') as out:
+                    shutil.copyfileobj(t.extractfile(item),out)
+                target.chmod(0o700 if item.mode & 0o111 else 0o600)
+        assert json.loads((dest/'package.json').read_text())['version'] == info['version']
+    log('verified_cache_sha512',len(local),'miniflare',local['node_modules/miniflare']['version'],
+        'workerd',local['node_modules/workerd']['version'],'no_install_scripts')
+
+def check(events, n):
+    assert [row['name'] for row in events] == ['source','first','partial-503' if n==1024 else 'mid-stream-drop','restarted','ack-lost','verified']
+    src, first, fail, resumed, lost, result = events
+    total, chunk, accepted = n*MiB+12345, 16*MiB, 21*MiB
+    assert src['total']==total and src['chunk']==chunk and src['run']=='fixed' and chunk % (256*1024)==0
+    assert first['offset']==fail['offset']==chunk and resumed['offset']==accepted
+    assert lost['code']==0 and lost['statusAfterProbe']==201
+    full, tail = divmod(total-accepted, chunk)
+    expected_parts=2 + full + int(tail>0)
+    assert result['parts']==expected_parts and result['acks']==expected_parts-2 and result['queries']==3
+    assert result['workerdLaunches']==2 and result['completed']==1 and result['stream']=='fixed' and result['bytes']==total
+    assert all(result[k] is True for k in ('hashMatch','contentLength','sourceChangeBlocked'))
+    extra = result['receivedWireBytes'] - total
+    assert 0 <= extra <= 11*MiB and (n!=1024 or extra==11*MiB)
+    return dict(full_after_restart=full,tail_bytes=tail,wire_minus_accepted=extra)
+
+# No inherited secrets or host network. ip runs inside a disposable user + network namespace.
+launch = """
+set -eu
+/usr/sbin/ip link set lo up
+test "$(/usr/sbin/ip -o link show | wc -l)" -eq 1
+test -z "$(/usr/sbin/ip route show)"
+test -z "$(/usr/sbin/ip -6 route show)"
+/usr/sbin/ip -br addr show
+exec /usr/bin/setpriv --no-new-privs --bounding-set=-all --inh-caps=-all --ambient-caps=-all "$@" 
+"""
+
+def main():
+    os.umask(0o077)
+    log('start', datetime.now().astimezone().isoformat(timespec='seconds'))
+    files = verify_source()
+    with tempfile.TemporaryDirectory(dir=OUT, prefix='offline-') as d:
+        root = Path(d)
+        env = {'PATH':'/usr/bin:/usr/sbin:/bin', 'HOME':d,'TMPDIR':d,'MINIFLARE_CACHE_DIR':d+'/cache',
+               'NODE_ENV':'test', 'LANG':'C.UTF-8'}
+        version = subprocess.check_output([node,'--version'], env=env, cwd=d, text=True).strip()
+        log('node',version)
+        assert version=='v24.21.0'
+        unpack_local(files,root)
+        for n in [1024,2048]:
+            history=json.loads(files[f'results-fixed-{n}.json'])
+            log('history',n,json.dumps(history),check(history,n))
+            with tempfile.TemporaryDirectory(dir=d,prefix='run-') as wd:
+                for k in ['worker.mjs','lab.cjs','package.json']:
+                    (Path(wd)/k).write_bytes(files[k])
+                args=['/usr/bin/unshare','--user','--map-current-user','--keep-caps','--net','/bin/sh','-c',launch,'isolated',node,'--no-global-search-paths','lab.cjs',str(n),'fixed']
+                run_env = env | ({'MID_DROP':'yes'} if n==2048 else {})
+                log('replay',n,'new_namespace=loopback_only', 'MID_DROP' in run_env)
+                subprocess.run(args,env=run_env,cwd=wd,check=True,timeout=240)
+                replay=json.loads((Path(wd)/f'results-fixed-{n}.json').read_bytes())
+                values=check(replay,n)
+                assert replay[:-1] == history[:-1]
+                for k in replay[-1].keys() | history[-1].keys():
+                    if k != 'receivedWireBytes':
+                        assert history[-1][k] == replay[-1][k]
+                log('checked',n,values,'other_fields_match_history')
+    assert not root.exists()
+    log('cleaned',datetime.now().astimezone().isoformat(timespec='seconds'))
+
+if __name__ == '__main__':
+    main()

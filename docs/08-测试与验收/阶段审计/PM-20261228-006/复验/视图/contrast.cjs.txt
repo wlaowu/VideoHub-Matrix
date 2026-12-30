@@ -1,0 +1,77 @@
+// Recheck ambiguous foregrounds identified by reading-check.cjs in disposable tabs, without file writes in docs.
+const fs = require('node:fs');
+const { chromium } = require(process.cwd() + '/server/node_modules/playwright');
+const { pathToFileURL } = require('node:url');
+const { resolve } = require('node:path');
+const assert = require('node:assert/strict');
+const views={board:'07-开发任务/index.html',reader:'00-项目管理中心/阅读.html',guide:'05-技术架构/技术手册.html',atlas:'05-技术架构/index.html',brief:'03-架构演示/index.html'};
+const previous = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const output = process.argv[3];
+assert(!fs.existsSync(output));
+const data = {start: new Date().toISOString(), runs: [], errors: []};
+(async () => {
+  const browser = await chromium.launch({executablePath:'/usr/bin/chromium', headless:true});
+  try {
+    for (const record of previous.checks.filter(i=>i.incomplete.includes('color-contrast'))) {
+      const p = await browser.newPage({offline:true, viewport:{width:1366,height:768},reducedMotion:'reduce',locale:'zh-CN'});
+      await p.addInitScript({path:'server/node_modules/axe-core/axe.min.js'});
+      p.on('request',r=>{if(/^https?:/.test(r.url())) data.errors.push('network')});
+      p.on('pageerror',e=>data.errors.push(e.message.slice(0,80)));
+      const [k,h] = record.view.split('#');
+      await p.goto(pathToFileURL(resolve('docs', views[k])).href + (h?'#'+h:''));
+      await p.evaluate(t=>document.documentElement.setAttribute('data-tone',t),record.theme);
+      await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(125);
+      const measured = await p.evaluate(async()=>{
+        const ax = await axe.run(document,{preload:false,elementRef:true,runOnly:{type:'rule',values:['color-contrast']}});
+        const samples = [];
+        function rgba(s) {
+          const ns = s.match(/[0-9.]+/g).map(Number);
+          if(ns.length===3)ns.push(1);
+          return ns;
+        }
+        function mix(a,b) {return a.slice(0,3).map((v,i)=>v*a[3]+b[i]*(1-a[3])).concat(1)}
+        function luminosity(c) {
+          return c.slice(0,3).reduce((sum,v,i)=>{
+            const f=v/255;return sum+[.2126,.7152,.0722][i]*(f<=.04045?f/12.92:((f+.055)/1.055)**2.4);
+          },.05);
+        }
+        for(const item of ax.incomplete.flatMap(i=>i.nodes)){
+          const el=item.element || document.querySelector(item.target[0]);
+          if(!el){samples.push({type:'unknown'});continue;}
+          if(el instanceof SVGElement){samples.push({type:'svg'});continue;}
+          el.scrollIntoView({behavior:'instant',block:'center',inline:'center'});
+          const text=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
+          const range=document.createRange();range.selectNodeContents(text||el);
+          const r=range.getBoundingClientRect(),ctrl=el.closest('a,button')||el;
+          const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+          let bg=[255,255,255,1],unsupported=false;
+          for(const node of (function(){const a=[];for(let e=el;e;e=e.parentElement)a.unshift(e);return a})()){
+            const cs=getComputedStyle(node);
+            if(cs.backgroundImage!=='none'||cs.opacity!=='1'||cs.mixBlendMode!=='normal')unsupported=true;
+            bg=mix(rgba(cs.backgroundColor),bg);
+          }
+          const fg=mix(rgba(getComputedStyle(el).color),bg);
+          const a=luminosity(fg),b=luminosity(bg);
+          const clickable=!!top&&(ctrl.contains(top)||top===el||top.contains(el));
+          const type=el.closest('#chapters,#rail')?'rail':el.closest('#toc')?'toc':el.getAttribute('role')==='img'?'symbol':el.closest('td')?'cell':'other';
+          samples.push({type,clickable,background:bg.slice(0,3),foreground:fg.slice(0,3),unsupported,
+            ratio:Math.floor(1000*Math.max(a,b)/Math.min(a,b))/1000, selector:item.target[0]});
+        }
+        return {samples, violations:ax.violations.map(v=>v.id)};
+      });
+      await p.close();
+      data.runs.push({view:record.view,theme:record.theme,expected:record.manual.find(i=>i.id==='color-contrast').total,...measured});
+    }
+  } finally {
+    await browser.close();data.end=new Date().toISOString();
+    fs.writeFileSync(output, JSON.stringify(data));
+  }
+  const rows=data.runs.flatMap(v=>v.samples);
+  console.log(data.runs.length,rows.length,data.errors.length,data.runs.filter(v=>v.violations.length).length);
+  for (const g of new Set(rows.map(i=>i.type))){
+    const entries=rows.filter(i=>i.type===g);
+    console.log(g,entries.length,entries.filter(x=>x.unsupported).length,entries.filter(x=>x.clickable===false).length,Math.min(...entries.map(x=>x.ratio)));
+  }
+  if(data.errors.length || data.runs.some(v=>v.violations.length)||rows.some(s=>s.type==='unknown'||(!s.unsupported&&s.ratio<4.5)))process.exitCode=1;
+})().catch(e=>{console.error(e);process.exitCode=1});
+

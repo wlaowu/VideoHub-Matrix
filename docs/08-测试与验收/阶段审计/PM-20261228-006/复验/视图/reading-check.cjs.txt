@@ -1,0 +1,87 @@
+// Offline reading checks. Run with the repository's own Playwright and axe-core from the repo root.
+const fs=require('node:fs');
+const root=process.cwd();
+const {pathToFileURL}=require('node:url');
+const { chromium }=require(root+'/server/node_modules/playwright');
+const assert=require('node:assert/strict');
+const reportFile=process.argv[2];
+const views={
+ home:'index.html', board:'07-开发任务/index.html', portal:'00-项目管理中心/index.html', reader:'00-项目管理中心/阅读.html',
+ guide:'05-技术架构/技术手册.html', atlas:'05-技术架构/index.html', brief:'03-架构演示/index.html',
+ inventory:'05-技术架构/依赖索引.html', audit:'08-测试与验收/阶段审计/PM-20261228-006/index.html'
+};
+const extra=['home','portal','portal#archive','portal#decision/DEC-006','portal#acceptance','portal#journal','portal#diagrams','portal#library',
+ 'board','board#queue','board#lists/01-03','board#modules','board#cases/T31','board#tasks/PM-20261228-006',
+ 'reader','reader#handover','reader#phase1','reader#validation','guide','guide#catalog',
+ 'audit','audit#issues','audit#issues/BUG-001','audit#decisions','audit#decisions/Q01','audit#decisions/Q03','audit#maps',
+ 'audit#maps/01','audit#modules/M04','audit#requirements/01','audit#architecture','audit#performance','audit#tests/E23','audit#archive','audit#flows',
+ 'inventory','brief','atlas'];
+const darkViews=['home','portal','portal#archive','board','board#queue','board#lists/01-03','reader#handover','guide','audit','audit#issues','audit#decisions/Q01','audit#performance','inventory'];
+const broad=process.argv[3]==='--full';
+function gather(key){
+ const source=fs.readFileSync('docs/'+views[key],'utf8');
+ return JSON.parse(source.match(/<script id="snapshot" type="application\/json">([\s\S]+?)<\/script>/)[1]);
+}
+function fullRoutes(){
+ const pages=new Set([...extra]);
+ const records=JSON.parse(fs.readFileSync('docs/'+views.audit.replace('index.html','记录.js'),'utf8').match(/^globalThis\.VHAudit = (\{[\s\S]+\});\s*$/)[1]);
+ for(const section of ['code','requirements','architecture','modules','tests','debt','roadmap','gallery','overview']) pages.add('audit#'+section);
+ for(const section of ['issues','decisions','tests','modules','diagrams','stages']) for(const r of records[section])pages.add('audit#'+({diagrams:'maps',stages:'requirements'}[section]||section)+'/'+r.id);
+ for(const name of ['guide','reader']){
+   const contents=fs.readFileSync('docs/'+views[name],'utf8');
+   for(const row of contents.matchAll(/<article id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)) if(!row[2].includes('data-preview='))pages.add(name+'#'+row[1]);
+ }
+ const ids=gather('board');
+ for (const name of ['cases','lists','work','tasks','map','modules']){
+   pages.add('board#'+name);
+   if(ids[name])pages.add('board#'+name+'/'+ids[name][0].id);
+ }
+ for(const list of ids.lists)pages.add('board#lists/'+list.id);
+ for (const name of ['library/evidence','decisions','search/T31'])pages.add('portal#'+name);
+ return [...pages];
+}
+const data={start:new Date().toISOString(),checks:[],errors:[]};
+(async()=>{
+  assert.ok(!fs.existsSync(reportFile));
+  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true});
+  const ctx=await browser.newContext({offline:true,viewport:{width:1366,height:768},reducedMotion:'reduce',locale:'zh-CN'});
+  const p=await ctx.newPage();
+  await p.addInitScript({path:root+'/server/node_modules/axe-core/axe.min.js'});
+  let view;
+  p.on('request',r=>{if(/^https?:/.test(r.url())) data.errors.push([view,'nonfile'])});
+  p.on('pageerror',e=>data.errors.push([view,'page',e.message.slice(0,120)]));
+  p.on('console',m=>{if(m.type()==='error') data.errors.push([view,'console',m.text().slice(0,120)])});
+  try {
+    for (const theme of ['day','evening']) {
+      const targets=broad ? theme==='day'?fullRoutes():darkViews : process.argv[3]?process.argv.slice(3):theme==='day'?extra:darkViews;
+      for(view of targets){
+        const [key,frag]=view.split('#');
+        await p.goto(pathToFileURL(root+'/docs/'+views[key]).href+(frag?'#'+frag:''));
+        if(theme==='evening'){
+          const button=p.locator('[data-value="evening"]');
+          if(!await button.count())continue;
+          await p.evaluate(()=>document.documentElement.setAttribute('data-tone','evening'));
+        }else await p.evaluate(()=>document.documentElement.setAttribute('data-tone','day'));
+        await p.evaluate(()=>document.fonts.ready);
+        await p.waitForTimeout(65);
+        const r=await p.evaluate(async()=>{
+          const r=await axe.run(document,{preload:false,runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']},
+          resultTypes:['violations','incomplete']});
+          return {version:axe.version,passes:r.passes.length,incomplete:r.incomplete.map(i=>i.id),manual:r.incomplete.map(v=>({id:v.id,total:v.nodes.length,nodes:v.nodes.slice(0,5).map(n=>[n.target.join(' '),n.failureSummary?.slice(-215)])})),violations:r.violations.map(v=>({
+            id:v.id,impact:v.impact,count:v.nodes.length,tags:v.tags.slice(0,5),
+            nodes:v.nodes.slice(0,18).map(n=>({target:n.target.join(' '),text:n.failureSummary.slice(0,240)}))
+          }))};
+        });
+        if(r.violations.length)console.log(theme,view,r.violations.map(v=>v.id+'/'+v.count).join(','));
+        data.checks.push({theme,view,...r});
+        fs.writeFileSync(reportFile,JSON.stringify(data,null,2));
+      }
+    }
+  }finally{
+    await browser.close();data.end=new Date().toISOString();
+    fs.writeFileSync(reportFile,JSON.stringify(data,null,2));
+    console.log('loads',data.checks.length,'errors',data.errors.length,'violations',data.checks.reduce((a,b)=>a+b.violations.length,0));
+    if(data.errors.length||data.checks.some(c=>c.violations.length))process.exitCode=1;
+  }
+})().catch(e=>{console.error(e.stack);process.exitCode=1});
+

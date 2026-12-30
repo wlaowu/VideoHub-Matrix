@@ -57,30 +57,40 @@ async function serve(operations, req, res, admin, origin) {
     });
   }
 }
-export async function runLab(port, ready, profile) {
+// Each explicitly started development origin enforces its own Host and Origin.
+// The desktop never proxies a browser request to the admin socket.
+function previewServer(operations, port, native) {
+  const origin = 'http://' + host + ':' + port;
+  return createServer({
+    ...(native && {
+      cacheDir: fileURLToPath(new URL('../../desktop/node_modules/.vite-station', import.meta.url)),
+      define: { 'import.meta.env.VITE_MATRIX_COLLECTION_PREVIEW': JSON.stringify('1') },
+    }),
+    configFile: fileURLToPath(new URL('../../desktop/apps/web/vite.config.ts', import.meta.url)),
+    envDir: false,
+    server: { host, port, strictPort: true, cors: false, open: false },
+    plugins: [
+      {
+        name: 'matrix-local-recovery',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            if (!req.url.startsWith(originPath)) return next();
+            void serve(operations, req, res, false, origin);
+          });
+        },
+      },
+    ],
+  });
+}
+
+export async function runLab(port, ready, profile, nativePort) {
   const origin = 'http://' + host + ':' + port;
   const { scenario, close } = await lab(profile);
   try {
     await scenario('recovery-dev', async (context) => {
       const operations = await workspace(context, profile);
-      const vite = await createServer({
-        configFile: fileURLToPath(
-          new URL('../../desktop/apps/web/vite.config.ts', import.meta.url),
-        ),
-        envDir: false,
-        server: { host, port, strictPort: true, cors: false, open: false },
-        plugins: [
-          {
-            name: 'matrix-local-recovery',
-            configureServer(server) {
-              server.middlewares.use((req, res, next) => {
-                if (!req.url.startsWith(originPath)) return next();
-                void serve(operations, req, res, false, origin);
-              });
-            },
-          },
-        ],
-      });
+      const vite = await previewServer(operations, port, false);
+      let native;
       // Only the Next server can make management requests. No admin verbs on Vite.
       const dir = join(homedir(), '.cache', 'videohub-matrix');
       mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -88,17 +98,23 @@ export async function runLab(port, ready, profile) {
       const admin = createHttpServer((req, res) => void serve(operations, req, res, true, origin));
       try {
         await vite.listen();
+        if (nativePort) {
+          native = await previewServer(operations, nativePort, true);
+          await native.listen();
+        }
         if (existsSync(socket) && statSync(socket).isSocket()) unlinkSync(socket);
         admin.listen(socket);
         await once(admin, 'listening');
         chmodSync(socket, 0o600);
         console.log('Matrix · ' + origin + '/#recovery');
-        if (ready) await ready(origin);
+        const nativeOrigin = native && 'http://' + host + ':' + nativePort;
+        if (nativeOrigin) console.log('Matrix · ' + nativeOrigin + ' · 原生工作台采集演练');
+        if (ready) await ready(origin, nativeOrigin);
         else await once(vite.httpServer, 'close');
       } finally {
         admin.closeAllConnections();
         admin.close();
-        await vite.close();
+        await Promise.all([native?.close(), vite.close()]);
       }
     });
   } finally {
@@ -110,4 +126,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url))
     5398,
     undefined,
     join(homedir(), '.local', 'state', 'videohub-matrix', 'recovery-v2'),
+    process.env.MATRIX_NATIVE_PREVIEW === '1' ? 5297 : undefined,
   );

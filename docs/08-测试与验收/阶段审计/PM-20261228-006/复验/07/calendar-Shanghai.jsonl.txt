@@ -1,0 +1,5 @@
+{"zone":"America/New_York","day":"2026-03-08","minutes":1380,"miss":0,"once":1320,"twice":60,"excludedHourEndInstants":23,"omittedTailMs":999}
+{"zone":"America/New_York","day":"2026-11-01","minutes":1500,"miss":60,"once":1440,"twice":0,"excludedHourEndInstants":25,"omittedTailMs":999}
+{"zone":"Europe/Berlin","day":"2026-03-29","minutes":1380,"miss":0,"once":1320,"twice":60,"excludedHourEndInstants":23,"omittedTailMs":999}
+{"zone":"Europe/Berlin","day":"2026-10-25","minutes":1500,"miss":60,"once":1440,"twice":0,"excludedHourEndInstants":25,"omittedTailMs":999}
+{"zone":"Asia/Shanghai","day":"2026-03-08","minutes":1440,"miss":0,"once":1440,"twice":0,"excludedHourEndInstants":24,"omittedTailMs":999}

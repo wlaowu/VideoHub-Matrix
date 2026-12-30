@@ -1,0 +1,7 @@
+{"test": "ample", "grant": true, "probe": {"at": "saved-before-send", "next": [], "lookup": "WAIT"}, "finalStatus": 200, "packets": 1, "attempts": 1, "occupied": [2000], "estimated": [1800]}
+{"test": "exact-balance", "grant": true, "probe": {"at": "saved-before-send", "next": ["BALANCE"], "lookup": "WAIT"}, "finalStatus": 200, "packets": 1, "attempts": 1, "occupied": [2000], "estimated": [1800]}
+{"test": "exact-day", "grant": true, "probe": {"at": "saved-before-send", "next": ["DAILY"], "lookup": "WAIT"}, "finalStatus": 200, "packets": 1, "attempts": 1, "occupied": [2000], "estimated": [1800]}
+{"test": "exact-month", "grant": true, "probe": {"at": "saved-before-send", "next": ["MONTHLY"], "lookup": "WAIT"}, "finalStatus": 200, "packets": 1, "attempts": 1, "occupied": [2000], "estimated": [1800]}
+{"test": "paused-after", "grant": true, "probe": {"at": "saved-before-send", "next": ["POLICY"], "lookup": "WAIT"}, "finalStatus": 200, "packets": 1, "attempts": 1, "occupied": [2000], "estimated": [1800]}
+{"test": "paused-before", "grant": false, "probe": {"at": "before-grant", "next": ["POLICY"]}, "finalStatus": null, "packets": 0, "attempts": 0, "occupied": [], "estimated": []}
+{"test": "insufficient-before", "grant": false, "probe": {"at": "before-grant", "next": ["BALANCE"]}, "finalStatus": null, "packets": 0, "attempts": 0, "occupied": [], "estimated": []}

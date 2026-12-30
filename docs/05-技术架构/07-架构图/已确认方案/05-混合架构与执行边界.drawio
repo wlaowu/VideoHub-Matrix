@@ -22,7 +22,7 @@
         <mxCell id="base-legend" parent="base" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontStyle=1;fontColor=#AD5308;spacing=0;" vertex="1" value="分工已确认    /    六阶段尚未贯通">
           <mxGeometry x="950" y="42" width="598" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="base-meta" parent="base" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#47617F;spacing=0;" vertex="1" value="2026-12-28      /      PM-20261228-001      /      T01–T113">
+        <mxCell id="base-meta" parent="base" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=right;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=17;fontStyle=0;fontColor=#47617F;spacing=0;" vertex="1" value="2026-12-29      /      PM-20261229-002      /      T01–T113">
           <mxGeometry x="950" y="83" width="598" height="30" as="geometry" />
         </mxCell>
         <mxCell id="hub" parent="nodes" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#EFF5FF;strokeColor=#ABC7FF;strokeWidth=1.6;html=0;collapsible=0;" vertex="1" value="">
@@ -94,10 +94,10 @@
         <mxCell id="api-base" parent="api" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="复用自托管 Postiz 的组织、授权和日历">
           <mxGeometry x="24" y="75" width="385" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="api-guard" parent="api" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="核验分配、权限、许可与版本">
+        <mxCell id="api-guard" parent="api" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="登记原单，核验分配、权限、许可与版本">
           <mxGeometry x="24" y="116" width="385" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="api-order" parent="api" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="登记原单、预留预算、核对费用与回执">
+        <mxCell id="api-order" parent="api" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="按执行估算采集费，按原单核验模型预算">
           <mxGeometry x="24" y="151" width="385" height="32" as="geometry" />
         </mxCell>
         <mxCell id="api-copy" parent="api" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=19;fontStyle=0;fontColor=#102742;spacing=0;" vertex="1" value="标题、简介与交付清单经 API 入库">
@@ -331,7 +331,7 @@
         <mxCell id="end-status" parent="end" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=1;fontColor=#9CD8FF;spacing=0;" vertex="1" value="验证进度">
           <mxGeometry x="25" y="67" width="131" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="end-status-note" parent="end" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#FFFFFF;spacing=0;" vertex="1" value="采集与回执已通过隔离联调。真实供应商、媒体生产、入库与发布待验，执行单元划分与队列参数待定。">
+        <mxCell id="end-status-note" parent="end" style="text;fillColor=none;strokeColor=none;whiteSpace=nowrap;html=0;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#FFFFFF;spacing=0;" vertex="1" value="双站采集与回执已隔离联调。简化后的采集规则待复验，真实供应商、媒体生产、入库和发布待验。">
           <mxGeometry x="160" y="67" width="1320" height="44" as="geometry" />
         </mxCell>
       </root>

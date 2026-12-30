@@ -9,6 +9,7 @@ from zipfile import ZipFile
 
 from decisions import board_links, decision_index, local_url, read_topics
 from portal import portal_data
+from review import audit_index
 
 ROOT = Path(__file__).resolve().parents[2] / "docs"
 TASKS = ROOT / "07-开发任务"
@@ -205,8 +206,10 @@ def main():
                                index.read_text(encoding="utf-8"), flags=re.S)
     require(count == 1, "缺少唯一的决策目录生成区")
     pages = {index: directory, PAGE: embed(PAGE, data), home: embed(home, portal_data(ROOT, data, items))}
+    path, output = audit_index(ROOT, data, items)
+    pages[path] = output
     for path, output in pages.items():
-        if path.read_text(encoding="utf-8") != output:
+        if not path.exists() or path.read_text(encoding="utf-8") != output:
             require(not args.check, f"{path.name} 数据已过期，请运行 npm run docs:build")
             path.write_text(output, encoding="utf-8")
     steps = [tick for row in data["lists"] for tick, _ in row["steps"]]

@@ -1,0 +1,41 @@
+source_matches_control_if_present True
+sha256 8444e6dcd665fc010ee0c285608f2c5ca7f0c9cc6359aac5259fa1da85673310 server/apps/backend/src/app.module.ts
+sha256 64a0ff44e218ccab73d9c45ef4cbb0214e1fc828742e66d87be127c76ac320e4 server/apps/backend/src/matrix/api.module.ts
+sha256 e6f6586c6668787408755f96bbbc553493d04ffa49127185c2935a29f14fd05d server/apps/backend/src/matrix/calendar.controller.ts
+sha256 f8afc37370f8ad57273310353549f073fd2b04df6bf27ab35668fa322696ae4a server/apps/orchestrator/src/app.module.ts
+sha256 e90467d4a798b48722547d53454b0ac0faf24a881391373acbd047a49b1ce7f3 server/apps/orchestrator/src/matrix/readiness.workflow.ts
+MatrixApiModule MatrixMembersModule MatrixChannelsModule MatrixDevicesModule MatrixCollectionModule MatrixRecoveryModule MatrixSessionModule MatrixCalendarModule MatrixNotificationsModule
+Calendar_GET /integrations/list /posts /posts/list /posts/tags
+Temporal matrixReadinessWorkflow
+sha256 aa229017f1bc961aa61d5416b5c11d0a2b80ff960588cfa4f8a0bfc5e9043292 desktop/crates/desktop-daemon/src/lib.rs
+sha256 83ae71df48e9c229d55c25a877f2cdec16b4984981ebcba630e642cafa830c79 server/libraries/nestjs-libraries/src/database/prisma/schema.prisma
+sha256 70d6f3a187d4d71e3e727adaf03385105738ab5cd01f20d9e4678f61829060f8 server/libraries/nestjs-libraries/src/temporal/matrix.module.ts
+sha256 847d6dc07c303efb7107e55ea8a45ca977ad69a4c0be9170fddc328f70512d9b server/apps/frontend/src/components/media/new.uploader.tsx
+sha256 fe19196db9490f448ccf6408369323b941d34599b48cf0565e995305546cbcf8 server/libraries/nestjs-libraries/src/upload/r2.uploader.ts
+sha256 092d03e55e62caaca79e9ee70370e4cc98efc53e7aa7727ecf6bf415501dd820 server/libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts
+sha256 e8164caeaa7313fbc797ec5cc2b4d309790c1a0666db030e2fd4727f14f07403 docs/01-六阶段方案/VideoHub-六阶段统一方案.md
+sha256 753f5a59f0763114a3870166ed8a23cad486256d466a70ace8adc2d52ab75045 docs/01-六阶段方案/依据/VideoHub-Phase4.md
+sha256 4f77a2ece510b559f677713eceb5a002e97155256573089564ca8f389b06ad18 docs/01-六阶段方案/依据/VideoHub-Phase5.md
+sha256 3b0fe329a70c412dffc090a6ea654f5dfb2c6ba83d2c43c7b4ac2143e25151ed docs/01-六阶段方案/依据/VideoHub-Phase6.md
+sha256 7e3e901bdd4aafcdb7e25aa0c180144c1b4f88caf63413cc2eb164465b2913e4 docs/01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx
+sheet4 38 T35 待执行 部分文件或回执丢失
+sheet4 40 T37 待执行 一剧一频道与许可争用
+sheet4 41 T38 待执行 视频已上传但封面失败
+sheet4 44 T41 待执行 取消排期与上传恢复
+sheet4 66 T63 待执行 按公开时刻提前 180 分钟
+sheet4 67 T64 待执行 核验素材后交给 YouTube 定时
+sheet4 88 T85 待执行 长剧入库与单次上传
+sheet4 92 T89 待执行 从平台确认的断点续传
+sheet4 93 T90 待执行 默认配置下同一发布单最多自动重试 3 次
+sheet4 94 T91 待执行 末段回执丢失时先查原单
+sheet4 95 T92 待执行 智能体查回原单的完成凭证
+sheet4 96 T93 待执行 相似视频和空结果转人工
+sheet4 97 T94 待执行 转人工后收到迟到回执
+sheet4 107 T104 待执行 提前量与每日数量分别生效
+sheet4 108 T105 待执行 按发布单保留续传上限
+sheet4 109 T106 待执行 多执行端共用并发名额
+sheet4 110 T107 待执行 运行中调低、调高与暂停
+sheet4 111 T108 待执行 切换队列顺序与断线核对
+T63 I66 默认分别于 17:00 与前日 22:00 开始私密上传。切换夏令时仍相隔实际 180 分钟。名额归公开日。提前量调整只影响新排期。
+T104 I107 旧单改期后 18:00 入队，旧触发失效。新单 19:00 入队。满载时等待。每日上限调低后不撤已有单、不新增当天排期，独立设置不受分组调整影响。
+rules | 17:00 入队 | 默认提前 3 小时。复核原单、暂停状态、授权、许可及版本。两级并发均有余量且取得唯一执行权才能私密上传。 | 无空位则排队。20:00 原触发不能再发一次视频。 | T63、T85、T106–T108 | **示例。** 两个频道的剧都在 17:00 进入队列。如果甲频道已达自身上限，矩阵还有空位，乙频道可以先传。到达准备时间但没有空位的剧继续排队，不消耗重试次数。错过公开时间按第五阶段核实后处理，不能强制公开或重复上传。
