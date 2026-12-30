@@ -95,6 +95,16 @@
 .ui-segmented {
   flex-wrap: wrap;
 }
+.ui-segmented .ui-button[aria-pressed='true'] {
+  background: var(--selected);
+  border-color: var(--selected-border);
+  color: var(--accent);
+}
+@media (forced-colors: active) {
+  .ui-segmented .ui-button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}
 .ui-toggle {
   position: relative;
   display: flex;

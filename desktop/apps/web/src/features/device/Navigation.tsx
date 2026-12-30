@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Button, IconButton, StatusLabel, type StatusTone } from '../../components/ui';
 import logo from '../../../../../crates/desktop-shell/icons/source.svg';
-import { groups, home, href, rehearsal, type Destination, type Group, type PageId } from './routes';
+import { groups, home, href, type Destination, type Group, type PageId } from './routes';
 
 export function Brand() {
   return (
@@ -28,16 +28,14 @@ type Props = {
   deviceName: string;
   status: string;
   tone: StatusTone;
+  simulated?: boolean;
   children: ReactNode;
 };
 
-export function StationLayout({ page, deviceName, status, tone, children }: Props) {
-  const practiceMine = page === 'practice-mine' ? rehearsal : null;
-  const active = practiceMine ? 'discover' : page;
+export function StationLayout({ page, deviceName, status, tone, children, simulated }: Props) {
+  const active = page;
   const section = groups.find((g) => g.pages.some((p) => p.id === active));
-  const title = practiceMine
-    ? practiceMine.mine
-    : (section?.pages.find((p) => p.id === active)?.title ?? home.title);
+  const title = section?.pages.find((p) => p.id === active)?.title ?? home.title;
   const [compact, setCompact] = useState(false);
   const [closed, setClosed] = useState<Group[]>([]);
   const [mobile, setMobile] = useState(false);
@@ -179,6 +177,7 @@ export function StationLayout({ page, deviceName, status, tone, children }: Prop
             <ChevronRight size={13} />
             <strong>{title}</strong>
           </div>
+          {simulated && <span className="source-mode">模拟数据源</span>}
           <a
             className="station-name"
             href={href('info')}

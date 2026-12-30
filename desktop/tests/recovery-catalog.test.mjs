@@ -9,7 +9,9 @@ const { homepage, first, view } = fixture.catalog;
 const { creatorUid: uid, secUserId } = first.intent.params;
 const creator = {
   uid,
-  owner: 'WS-01',
+  owner: '本机',
+  workstationId: 'station-a',
+  nextPosition: { cursor: '101' },
   assignmentId: 'assignment-7',
   sources: ['IMPORT'],
   completed: 9,
@@ -63,18 +65,22 @@ test('统一搜索仅提取标准主页的原始标识，拒绝伪造链接和 U
 });
 
 test('只有当前预览与现有映射匹配且无归属、无限制时才能添加', () => {
-  const row = { ...creator, owner: null, assignmentId: null };
-  assert.equal(catalog.previewStatus(preview, [row], 'WS-01'), 'available');
-  assert.equal(catalog.previewStatus(preview, [creator], 'WS-01'), 'mine');
-  assert.equal(catalog.previewStatus(preview, [creator], 'WS-02'), 'other');
-  assert.equal(catalog.previewStatus({ ...preview, blocked: true }, [row], 'WS-01'), 'blocked');
+  const row = { ...creator, owner: null, workstationId: null, assignmentId: null };
+  assert.equal(catalog.previewStatus(preview, [row], 'station-a'), 'available');
+  assert.equal(catalog.previewStatus(preview, [creator], 'station-a'), 'mine');
+  assert.equal(catalog.previewStatus(preview, [creator], 'station-b'), 'other');
+  assert.equal(catalog.previewStatus({ ...preview, blocked: true }, [row], 'station-a'), 'blocked');
   assert.equal(
-    catalog.previewStatus(preview, [{ ...row, catalog: { ...view, blocked: true } }], 'WS-01'),
+    catalog.previewStatus(preview, [{ ...row, catalog: { ...view, blocked: true } }], 'station-a'),
     'blocked',
   );
-  assert.equal(catalog.previewStatus(preview, [{ ...row, uid: '456' }], 'WS-01'), 'conflict');
+  assert.equal(catalog.previewStatus(preview, [{ ...row, uid: '456' }], 'station-a'), 'conflict');
   assert.equal(
-    catalog.previewStatus(preview, [{ ...row, catalog: { ...view, secUserId: 'other' } }], 'WS-01'),
+    catalog.previewStatus(
+      preview,
+      [{ ...row, catalog: { ...view, secUserId: 'other' } }],
+      'station-a',
+    ),
     'conflict',
   );
   assert(!catalog.matchesPreview(preview, { ...preview, uid: '1' }));
@@ -103,11 +109,13 @@ test('目录快照仅接受可核验的文本 ID、进度和元数据', () => {
 });
 
 const workspace = {
-  station: 'WS-01',
+  station: 'station-a',
+  assignments: [{ creatorUid: uid, assignmentId: creator.assignmentId }],
+  holds: [],
   online: true,
   blocked: false,
   locked: false,
-  state: { creators: [creator], jobs: [] },
+  state: { provider: 'mock', creators: [creator], jobs: [] },
 };
 const render = (component, props) => renderToStaticMarkup(createElement(component, props));
 const detail = (change = {}, mine = true, who = creator) =>
@@ -125,7 +133,7 @@ test('目录详情显示完整元数据，未知集号不推断，已读页独�
   assert.match(html, /3 部作品/);
   assert.match(html, /01:29/);
   assert.doesNotMatch(html, /继续采集|读取首屏/);
-  const list = render(Creators, { workspace, route: '#recovery/mine' });
+  const list = render(Creators, { workspace, page: 'creators' });
   assert.match(list, /9 次/);
   assert.match(list, /作品目录/);
 });
@@ -142,15 +150,18 @@ test('仅有效本机分配可读首屏，初筛通过后可续读，共享结�
     detail({ ...more, blocked: true }),
     detail(more, false),
     detail(more, true, { ...creator, assignmentId: null }),
-    detail(more, true, { ...creator, owner: 'WS-02' }),
+    detail(more, true, { ...creator, owner: '其他站', workstationId: 'station-b' }),
   ])
     assert.doesNotMatch(html, /继续采集|读取首屏/);
   const shared = render(Creators, {
     workspace: {
       ...workspace,
-      state: { jobs: [], creators: [{ ...creator, owner: null, assignmentId: null }] },
+      state: {
+        jobs: [],
+        creators: [{ ...creator, owner: null, workstationId: null, assignmentId: null }],
+      },
     },
-    route: '#recovery/creators',
+    page: 'creators',
   });
   assert.match(shared, /作品目录/);
   assert.doesNotMatch(shared, /添加采集|立即采集/);
@@ -192,10 +203,8 @@ test('未决记录只暂停对应博主，账户、接口、过期与站点锁�
     id: 'collision',
     endpoint: 'mock.creator.profile',
     uid: null,
-    reported: 0,
-    done: 0,
+    state: 'PENDING',
     fault: null,
-    sent: 1,
   };
   const more = { ...creator, catalog: { ...view, status: 'INCOMPLETE' } };
   function disabled(jobs = [], holds = [], flags = {}) {
@@ -203,7 +212,7 @@ test('未决记录只暂停对应博主，账户、接口、过期与站点锁�
     const html = render(CatalogDetail, {
       creator: more,
       mine: true,
-      workspace: { ...workspace, state, ...flags },
+      workspace: { ...workspace, state, holds: holds.map((h) => h.scope), ...flags },
     });
     const button = html.match(/<button[^>]+aria-label="继续采集 [^>]+>/)?.[0];
     assert.ok(button);
@@ -214,20 +223,26 @@ test('未决记录只暂停对应博主，账户、接口、过期与站点锁�
   assert(disabled([{ ...pending, uid, endpoint: 'mock.catalog.page' }]));
   assert(
     disabled([
-      { ...pending, uid, endpoint: 'mock.catalog.page', reported: 1, fault: 'CATALOG_NO_PROGRESS' },
+      {
+        ...pending,
+        uid,
+        endpoint: 'mock.catalog.page',
+        state: 'FAILED',
+        fault: 'CATALOG_NO_PROGRESS',
+      },
     ]),
   );
-  assert(!disabled([{ ...pending, uid: '001', reported: 1, fault: 'IDENTITY_CONFLICT' }]));
+  assert(!disabled([{ ...pending, uid: '001', state: 'FAILED', fault: 'IDENTITY_CONFLICT' }]));
   const timeout = {
     ...pending,
     uid,
     endpoint: 'mock.catalog.page',
-    reported: 1,
+    state: 'REVIEW',
     fault: 'READ_TIMEOUT',
   };
   assert(disabled([timeout]));
   assert(!disabled([{ ...timeout, uid: '001' }]));
-  assert(!disabled([{ ...timeout, settled: true }]));
+  assert(!disabled([{ ...timeout, state: 'CONFIRMED' }]));
   assert(disabled([], [{ scope: 'account' }]));
   assert(disabled([], [{ scope: 'mock.catalog.page' }]));
   assert(!disabled([], [{ scope: 'mock.creator.profile' }]));

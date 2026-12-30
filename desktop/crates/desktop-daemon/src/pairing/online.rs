@@ -69,6 +69,7 @@ impl Device<'_> {
     pub(super) fn project(&self, v: &mut View) {
         if self.proof.can_display_assignments() {
             v.policy_unavailable = self.proof.recovery.is_none();
+            v.key_version = self.proof.recovery.as_ref().map(|r| r.key_version.clone());
             v.revision = self.proof.assignments.revision.clone();
             v.assignments = self.proof.assignments.current.values().cloned().collect();
             v.retired = self.proof.assignments.retired.len();
@@ -209,6 +210,7 @@ impl Device<'_> {
     // One task owns both transports. Responses are committed serially, and an
     // old stream cannot deliver into a new session after this future returns.
     pub(super) async fn connected(&mut self) -> Result<()> {
+        let refresh = self.refresh.clone();
         let remaining = (self.access()?.expiry - OffsetDateTime::now_utc()).whole_milliseconds();
         if remaining <= 0 {
             return Err(Failure::Stop(Phase::Invalid));
@@ -247,6 +249,11 @@ impl Device<'_> {
                     pending = Some(current.max(pending.unwrap_or_default()));
                     check_limits = true;
                     due = Instant::now();
+                }
+                _ = refresh.notified() => {
+                    pending=Some(current.max(pending.unwrap_or_default()));
+                    check_limits=true;
+                    due=Instant::now();
                 }
                 _ = sleep_until(due), if pending.is_some() => {
                     let target = pending.take().ok_or(Failure::Invalid)?;

@@ -45,13 +45,18 @@ test('desktop startup needs no external media tools, credentials or update servi
   assert.doesNotMatch(read('crates/app-core/src/lib.rs'), /mod (?:publisher|updates)\b/);
 });
 
-test('only the explicit lab entry starts the matching locked daemon build', () => {
+test('the legacy workstation is test-only even in a debug shell', () => {
   const { scripts } = JSON.parse(read('package.json'));
   assert.doesNotMatch(scripts.dev, /daemon|workstation-lab/);
   assert.doesNotMatch(scripts['build:desktop'], /daemon|workstation-lab/);
-  assert.equal(
-    scripts['dev:workstation'],
-    'node scripts/desktop.mjs dev --features workstation-lab',
+  assert.equal(scripts['dev:workstation'], undefined);
+  assert.match(
+    scripts['check:workstation'],
+    /test --locked --workspace --features workstation-lab/,
+  );
+  assert.match(
+    read('crates/desktop-shell/src/single_instance.rs'),
+    /cfg!\(all\(test, debug_assertions, feature = "workstation-lab"\)\)/,
   );
   assert.match(read('scripts/desktop.mjs'), /await prepareDevelopment\(args\)/);
   assert.match(read('scripts/desktop.mjs'), /args\.push\('--no-watch'\)/);
@@ -61,6 +66,6 @@ test('only the explicit lab entry starts the matching locked daemon build', () =
   const main = read('crates/desktop-shell/src/main.rs');
   assert.match(
     main,
-    /#\[cfg\(all\(debug_assertions, feature = "workstation-lab"\)\)\]\s+mod workstation;/,
+    /#\[cfg\(all\(test, debug_assertions, feature = "workstation-lab"\)\)\]\s+mod workstation;/,
   );
 });

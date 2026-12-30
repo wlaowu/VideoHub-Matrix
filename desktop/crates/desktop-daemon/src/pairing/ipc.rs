@@ -1,6 +1,6 @@
 //! Only a typed projection leaves the daemon. The instance and revision of
 //! the displayed page are required for every mutating action.
-use super::{Phase, View};
+use super::{Phase, View, business};
 use crate::{
     DEADLINE, Request, VERSION, read_frame,
     transport::{Endpoint, Listener},
@@ -75,7 +75,9 @@ pub(super) async fn listen(
     state: watch::Receiver<View>,
     actions: mpsc::Sender<Command>,
     logouts: mpsc::Sender<Logout>,
+    collections: mpsc::Sender<business::Request>,
 ) -> io::Result<()> {
+    let slot = std::sync::Arc::new(tokio::sync::Semaphore::new(1));
     loop {
         let mut stream = listener.accept().await?;
         let Ok(Ok(r)) = timeout(DEADLINE, read_frame::<Request>(&mut stream, 2048)).await else {
@@ -85,6 +87,20 @@ pub(super) async fn listen(
             continue;
         }
         let view = state.borrow().clone();
+        if r.command["action"] == "collection_action" {
+            let reply = business::submit(&collections, r.command, &view, &slot);
+            // The listener must remain available for status and logout
+            // while the caller waits for a potentially slow provider.
+            tokio::spawn(async move {
+                let reply = reply.await;
+                let _ = timeout(DEADLINE, async {
+                    write_frame(&mut stream, &reply).await?;
+                    stream.read_u8().await
+                })
+                .await;
+            });
+            continue;
+        }
         let reply: Reply = match serde_json::from_value::<Command>(r.command) {
             Ok(c) if c.action == Action::Snapshot => Ok(view),
             Ok(c) if c.action == Action::Logout && view.accepts(&c) => {
@@ -144,7 +160,34 @@ impl View {
 }
 
 pub async fn request(directory: &Path, action: Action, stamp: Option<String>) -> Reply {
-    timeout(DEADLINE, async {
+    let (view, instance): (View, _) =
+        exchange(directory, json!(Command { action, stamp }), DEADLINE).await?;
+    if view.instance != instance || Uuid::try_parse(&view.stamp).is_err() {
+        return Err("stale".into());
+    }
+    Ok(view)
+}
+
+pub async fn collection_action(
+    directory: &Path,
+    stamp: &str,
+    command: serde_json::Value,
+) -> Result<business::CollectionView, String> {
+    let (out, _) = exchange(
+        directory,
+        json!({"action":"collection_action","stamp":stamp,"command":command}),
+        business::LIMIT + DEADLINE,
+    )
+    .await?;
+    Ok(out)
+}
+
+async fn exchange<T: serde::de::DeserializeOwned>(
+    directory: &Path,
+    command: serde_json::Value,
+    deadline: std::time::Duration,
+) -> Result<(T, String), String> {
+    timeout(deadline, async {
         let endpoint = Endpoint::read(directory).map_err(|_| "unavailable")?;
         let mut stream = endpoint
             .connect(directory)
@@ -153,20 +196,16 @@ pub async fn request(directory: &Path, action: Action, stamp: Option<String>) ->
         let request = Request {
             version: VERSION,
             token: endpoint.token,
-            command: json!(Command { action, stamp }),
+            command,
         };
         write_frame(&mut stream, &request)
             .await
             .map_err(|_| "unavailable")?;
-        let reply: Reply = read_frame(&mut stream, 4 * 1024 * 1024)
+        let reply: Result<T, String> = read_frame(&mut stream, 4 * 1024 * 1024)
             .await
             .map_err(|_| "unavailable")?;
         let _ = stream.write_u8(1).await;
-        let view = reply?;
-        if view.instance != endpoint.instance_id || Uuid::try_parse(&view.stamp).is_err() {
-            return Err("stale".into());
-        }
-        Ok(view)
+        Ok((reply?, endpoint.instance_id))
     })
     .await
     .map_err(|_| "unavailable")?

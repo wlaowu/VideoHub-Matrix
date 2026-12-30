@@ -2,6 +2,7 @@ import { lazy, Suspense, useSyncExternalStore } from 'react';
 import logo from '../../../crates/desktop-shell/icons/source.svg';
 
 declare const __WORKSTATION_DEV_SERVER__: boolean;
+declare const __WEB_SERVE__: boolean;
 
 const Device = lazy(() => import('./features/device/Device'));
 
@@ -21,21 +22,19 @@ function Startup() {
   );
 }
 
-// Keep the lab route, listeners and lazy chunk out of the default build.
-function createDevelopmentEntry() {
+// Only the browser regression suite requests this fixture.
+function createTestEntry() {
   const Workstation = lazy(() => import('./features/workstation/Workstation'));
-  const Recovery = lazy(() => import('./features/recovery/Recovery'));
   const locationHash = () => window.location.hash;
   function watchLocation(refresh: () => void) {
     window.addEventListener('hashchange', refresh);
     return () => window.removeEventListener('hashchange', refresh);
   }
 
-  return function DevelopmentEntry() {
+  return function TestEntry() {
     const route = useSyncExternalStore(watchLocation, locationHash, locationHash);
     if (typeof window !== 'undefined' && '__MATRIX_STATION__' in window) return <Startup />;
-    const recovery = route === '#recovery' || route.startsWith('#recovery/');
-    if (route !== '#workstation' && !recovery) return <Startup />;
+    if (route !== '#workstation') return <Startup />;
     return (
       <Suspense
         fallback={
@@ -44,10 +43,10 @@ function createDevelopmentEntry() {
           </main>
         }
       >
-        {recovery ? <Recovery route={route} /> : <Workstation />}
+        <Workstation />
       </Suspense>
     );
   };
 }
 
-export const App = __WORKSTATION_DEV_SERVER__ ? createDevelopmentEntry() : Startup;
+export const App = __WEB_SERVE__ && __WORKSTATION_DEV_SERVER__ ? createTestEntry() : Startup;

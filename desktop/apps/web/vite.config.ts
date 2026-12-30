@@ -9,8 +9,12 @@ const devUrl = new URL(desktop.build.devUrl);
 export default defineConfig(({ command, isPreview }) => ({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: './',
-  // NODE_ENV can be inherited from the developer's shell even during a build.
-  define: { __WORKSTATION_DEV_SERVER__: command === 'serve' && !isPreview },
+  // Only the UI regression harness opts into its fixture. A build never
+  // includes it, even if a test runner passes the same define to build().
+  define: {
+    __WORKSTATION_DEV_SERVER__: false,
+    __WEB_SERVE__: command === 'serve' && !isPreview,
+  },
   server: { host: devUrl.hostname, port: Number(devUrl.port), strictPort: true },
   plugins: [
     tailwindcss(),

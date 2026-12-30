@@ -1104,3 +1104,5 @@ async fn s8_05_failed_persistence_cannot_acknowledge_or_send_logout() {
     no_visible_snapshot(&view(&root, Phase::Storage).await);
     quiet(&server).await;
 }
+
+mod paired_collection;

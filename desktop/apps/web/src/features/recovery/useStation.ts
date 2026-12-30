@@ -1,343 +1,199 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  catalogAction,
-  matchesPreview,
-  previewStatus,
-  validCatalog,
-  validPreview,
-  type Catalog,
-  type Preview,
-} from './catalog';
+  collectionRequest,
+  endpoints,
+  type CollectionCommand,
+  type CollectionView,
+  type Creator,
+  type Endpoint,
+} from '../../api/collection';
+import type { DeviceView } from '../../api/device';
+import { catalogAction } from './catalog';
 
-export const stations = [
-  { value: 'WS-01', label: 'WS-01' },
-  { value: 'WS-02', label: 'WS-02' },
-] as const;
-export type Station = (typeof stations)[number]['value'];
-export type Creator = {
-  uid: string;
-  owner: Station | null;
-  assignmentId: string | null;
-  sources: string[];
-  lastSeen: number;
-  completed: number;
-  catalog?: Catalog;
+type Gate = {
+  state?: CollectionView;
+  station: string;
+  online: boolean;
+  locked: boolean;
+  assignments: DeviceView['assignments'];
+  holds: string[];
 };
-const endpoints = {
-  'mock.discovery.page': '发现',
-  'mock.creator.profile': '主页预览',
-  'mock.catalog.page': '作品目录',
-  'mock.creator.page': '指定 UID 采集',
-};
-type Endpoint = keyof typeof endpoints;
-export function holdLabel(scope: string) {
-  if (scope === 'account') return '账号暂停新增请求';
-  return Object.hasOwn(endpoints, scope)
-    ? '仅暂停' + endpoints[scope as Endpoint] + '接口'
-    : '接口暂停新增请求';
-}
-
-type Job = {
-  endpoint?: Endpoint;
-  settled?: boolean;
-  id: string;
-  done: number;
-  fault: string | null;
-  reported: number | null;
-  sent: number | null;
-  station?: Station;
-  uid?: string | null;
-  cursor?: string | null;
-};
-type Snapshot = {
-  lab: string;
-  offline: boolean;
-  beat: number;
-  active: boolean;
-  packets: number;
-  holds: { reason: string; scope: string; until: string | null }[];
-  events: { at: number; label: string }[];
-  jobs: Job[];
-  station?: Station;
-  stations?: {
-    name: Station;
-    disabled: boolean;
-    offline: boolean;
-    beat: number;
-    creators: number;
-  }[];
-  creators?: Creator[];
-  preview?: Preview | null;
-  settings?: { autoCollect: boolean };
-  message?: string;
-};
-export type Source = 'SEARCH' | 'HOT' | 'SIMILAR';
-type Command =
-  | { action: 'previewCreator'; body: { secUserId: string } }
-  | { action: 'claim'; body: { uid: string }; preview?: Preview }
-  | { action: 'collectCreator'; body: { uid: string; assignmentId: string } }
-  | { action: 'search'; body: { query: string; source: Source } }
-  | { action: 'settings'; body: { autoCollect: boolean } };
-
-function validUid(value: unknown) {
-  return typeof value === 'string' && /^\d+$/.test(value);
-}
-
-function checkSnapshot(data: Snapshot, station: Station) {
-  if (
-    data?.lab !== 'matrix-recovery-v1' ||
-    !Array.isArray(data.jobs) ||
-    data.jobs.some(
-      (job) =>
-        (job.station !== undefined && job.station !== station) ||
-        (job.endpoint !== undefined &&
-          (typeof job.endpoint !== 'string' || !Object.hasOwn(endpoints, job.endpoint))) ||
-        (job.uid != null && !validUid(job.uid)) ||
-        (job.cursor != null && typeof job.cursor !== 'string'),
-    ) ||
-    !Array.isArray(data.holds) ||
-    !Array.isArray(data.events) ||
-    typeof data.offline !== 'boolean' ||
-    typeof data.active !== 'boolean' ||
-    !Number.isFinite(data.beat)
-  )
-    throw Error();
-  // An old service can only serve the default station. Never relabel it as WS-02.
-  if (
-    data.station === undefined &&
-    !data.stations &&
-    !data.creators &&
-    !data.settings &&
-    data.preview === undefined
-  ) {
-    if (station !== 'WS-01') throw Error();
-    return;
-  }
-  const selected = data.stations?.find((item) => item.name === station);
-  if (
-    data.station !== station ||
-    (data.preview != null && !validPreview(data.preview)) ||
-    typeof selected?.disabled !== 'boolean' ||
-    typeof selected.offline !== 'boolean' ||
-    (data.settings !== undefined && typeof data.settings.autoCollect !== 'boolean') ||
-    (data.creators !== undefined &&
-      (!Array.isArray(data.creators) ||
-        new Set(data.creators.map((c) => c.uid)).size !== data.creators.length ||
-        data.creators.some(
-          (c) =>
-            !validUid(c.uid) ||
-            (c.catalog !== undefined && !validCatalog(c.catalog)) ||
-            (c.owner !== null && !stations.some((s) => s.value === c.owner)) ||
-            (c.assignmentId !== null && typeof c.assignmentId !== 'string') ||
-            !Array.isArray(c.sources) ||
-            !c.sources.every((source) => typeof source === 'string'),
-        )))
-  )
-    throw Error();
-}
-
-function heartbeat(state: Snapshot, station: Station) {
-  const selected = state.stations?.find((item) => item.name === station);
+export function owns(gate: Gate, creator: Creator) {
   return (
-    !selected?.disabled && !state.offline && !selected?.offline && Date.now() - state.beat < 4000
+    creator.workstationId === gate.station &&
+    !!creator.assignmentId &&
+    gate.assignments.some(
+      (a) => a.creatorUid === creator.uid && a.assignmentId === creator.assignmentId,
+    )
   );
 }
-
-type Gate = { state?: Snapshot; online: boolean; locked: boolean };
-
-// The proxy knows the frozen query for jobs without a UID. A missing UID
-// cannot establish that two different links or searches are the same task.
-export function requestBlocked({ state, online, locked }: Gate, endpoint: Endpoint, uid?: string) {
-  if (!state || !online || locked) return true;
-  if (
-    state.holds?.some(
-      (hold) =>
-        hold.scope === 'account' ||
-        hold.scope === endpoint ||
-        !Object.hasOwn(endpoints, hold.scope),
-    )
-  )
+export function requestBlocked(g: Gate, endpoint: Endpoint, uid?: string) {
+  if (!g.state || !g.online || g.locked || g.state.provider === 'disabled') return true;
+  if (g.holds.some((s) => s === 'account' || s === endpoint || !Object.hasOwn(endpoints, s)))
     return true;
+  return !!uid && g.state.jobs.some((j) => j.uid === uid && j.state !== 'CONFIRMED');
+}
+export function creatorBlocked(g: Gate, c: Creator) {
   return (
-    !!uid &&
-    state.jobs.some(
-      (job) => job.uid === uid && !job.done && (!job.reported || (!job.settled && !!job.fault)),
-    )
+    !owns(g, c) ||
+    (!!c.catalog && (!catalogAction(c.catalog) || !c.nextPosition)) ||
+    requestBlocked(g, c.catalog ? 'mock.catalog.page' : 'mock.creator.page', c.uid)
   );
 }
-
-export function previewBlocked(gate: Gate, secUserId: string) {
-  const uid = gate.state?.creators?.find((c) => c.catalog?.secUserId === secUserId)?.uid;
-  return requestBlocked(gate, 'mock.creator.profile', uid);
-}
-
-export function creatorBlocked(gate: Gate, creator: Creator) {
-  return requestBlocked(
-    gate,
-    creator.catalog ? 'mock.catalog.page' : 'mock.creator.page',
-    creator.uid,
-  );
-}
-
-export function useStation(embedded = false) {
-  const [station, setStation] = useState<Station>('WS-01');
-  const [state, setState] = useState<Snapshot>();
-  const [preview, setPreview] = useState<Preview>();
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [stale, setStale] = useState(false);
-  const controller = useRef<AbortController | null>(null);
-  const writing = useRef(false);
-  const target = useRef(station);
-  const mounted = useRef(false);
-
-  function select(next: Station) {
-    if (writing.current || next === target.current) return;
-    target.current = next;
-    controller.current?.abort();
-    setState(undefined);
-    setPreview(undefined);
-    setError('');
-    setMessage('');
-    setStale(false);
-    setStation(next);
-  }
-
-  async function refresh(action = 'state', body?: Command['body']) {
-    const post = action !== 'state';
+export function canSend(g: Gate, cmd: CollectionCommand) {
+  const state = g.state;
+  if (!g.online || g.locked || !state || state.workstationId !== g.station) return false;
+  if (cmd.action === 'settings') return true;
+  if (state.provider === 'disabled') return false;
+  if (cmd.action === 'search')
+    return !/^(HOT|SIMILAR):/i.test(cmd.query) && !requestBlocked(g, 'mock.discovery.page');
+  if (cmd.action === 'previewCreator')
+    return !requestBlocked(
+      g,
+      'mock.creator.profile',
+      state.creators.find((c) => c.catalog?.secUserId === cmd.secUserId)?.uid,
+    );
+  const c = state.creators.find((c) => c.uid === cmd.uid);
+  if (cmd.action === 'claim') {
     if (
-      !mounted.current ||
-      writing.current ||
-      station !== target.current ||
-      (post && (!state || stale))
+      c?.workstationId ||
+      c?.catalog?.blocked ||
+      g.assignments.some((a) => a.creatorUid === cmd.uid)
     )
-      return;
-    if (post) {
-      writing.current = true;
-      setPreview(undefined);
-      setBusy(true);
-      setError('');
-      setMessage('');
+      return false;
+    if (
+      state.settings.autoCollect &&
+      requestBlocked(g, c?.catalog ? 'mock.catalog.page' : 'mock.creator.page', cmd.uid)
+    )
+      return false;
+    return true;
+  }
+  return !!c && cmd.assignmentId === c.assignmentId && !creatorBlocked(g, c);
+}
+
+function explain(error: unknown) {
+  switch (error) {
+    case 'stale':
+      return '工作站状态已更新。请刷新后核对本次结果。';
+    case 'busy':
+      return '采集后台正在处理请求，请稍后刷新。';
+    case 'denied':
+      return '当前工作站没有操作权限，请同步分配后核对。';
+    case 'disabled':
+      return '采集数据源未启用，请联系管理员。';
+    case 'invalid':
+      return '无法核实返回的数据，请刷新并核对原任务。';
+    case 'rate_limited':
+      return '请求过于频繁，请稍后刷新原任务。';
+    default:
+      return '采集服务暂不可用，请刷新后核对结果。';
+  }
+}
+function describe(cmd: CollectionCommand, state: CollectionView) {
+  switch (cmd.action) {
+    case 'claim': {
+      const row = state.creators.find((c) => c.uid === cmd.uid);
+      if (row?.workstationId && row.workstationId !== state.workstationId)
+        return '已由其他工作站负责，不会重复添加。';
+      if (row?.assignmentId) return '已确认本机归属，请在“我的博主”查看同步结果。';
+      return '尚未核实归属，请刷新后查看。';
     }
-    controller.current?.abort();
-    const current = new AbortController();
-    controller.current = current;
+    case 'settings':
+      return state.settings.autoCollect === cmd.autoCollect
+        ? '采集设置已更新。'
+        : '设置未确认，请刷新核对。';
+    case 'collectCreator':
+      return '请在作品目录和采集记录中核对进度。';
+    case 'search':
+      return '请在最近发现和采集记录中核对结果。';
+    case 'previewCreator':
+      return '';
+  }
+}
+
+type Result = {
+  stamp: string;
+  state?: CollectionView;
+  notice?: string;
+  page?: string;
+  error?: string;
+};
+export type Workspace = ReturnType<typeof useStation>;
+
+// Collection data is valid only while the authority which requested it is current.
+// A single stale read may be replaced by a new snapshot. Writes are never replayed.
+export function useStation(v: DeviceView, busy: boolean, sync: () => void, page: string) {
+  const [result, setResult] = useState<Result>();
+  const [pending, setPending] = useState(false);
+  const active = useRef('');
+  const request = useRef(0);
+  const running = useRef(false);
+  const online = v.phase === 'CONNECTED' && v.canLogout && !v.policyUnavailable;
+  const stamp = online ? v.stamp : '';
+  const current = result?.stamp === stamp && online ? result : undefined;
+  const gate: Gate = {
+    state: current?.state,
+    online,
+    station: v.workstationId ?? '',
+    locked: !online || busy || pending || !current?.state,
+    assignments: v.assignments,
+    holds: v.holds,
+  };
+
+  useLayoutEffect(() => {
+    active.current = stamp;
+    return () => {
+      active.current = '';
+      request.current++;
+      running.current = false;
+    };
+  }, [stamp]);
+
+  async function requestOnce(command: CollectionCommand | { action: 'snapshot' }) {
+    if (!stamp || stamp !== active.current || running.current) return;
+    if (command.action !== 'snapshot' && !canSend(gate, command)) return;
+    const ticket = ++request.current;
+    const valid = () => ticket === request.current && stamp === active.current;
+    running.current = true;
+    setPending(true);
     try {
-      const suffix = station === 'WS-02' ? '?station=WS-02' : '';
-      const response = await fetch('/__recovery/' + action + suffix, {
-        signal: AbortSignal.any([current.signal, AbortSignal.timeout(post ? 30000 : 3500)]),
-        method: post ? 'POST' : 'GET',
-        headers: { 'x-matrix-lab': '1', ...(body && { 'Content-Type': 'application/json' }) },
-        body: body && JSON.stringify(body),
-        cache: 'no-store',
+      const state = await collectionRequest(v, command);
+      if (!valid()) return;
+      setResult({
+        stamp,
+        state,
+        page,
+        notice: command.action === 'snapshot' ? '' : describe(command, state),
       });
-      if (!response.ok) throw Error();
-      const value: Snapshot = await response.json();
-      checkSnapshot(value, station);
-      if (!current.signal.aborted) {
-        // Polls can invalidate a preview, but can never create or restore one.
-        setPreview((previous) => {
-          if (!heartbeat(value, station) || !value.preview) return;
-          if (
-            action === 'previewCreator' &&
-            body &&
-            'secUserId' in body &&
-            body.secUserId === value.preview.secUserId
-          )
-            return value.preview;
-          if (!post && previous && matchesPreview(previous, value.preview)) return previous;
-        });
-        setState(value);
-        setStale(false);
-        if (post && typeof value.message === 'string') setMessage(value.message);
-      }
-    } catch {
-      if (!current.signal.aborted) {
-        setPreview(undefined);
-        setStale(true);
-        if (post) setError('操作未确认，请查看最新原单记录后再操作。');
-      }
+      if (command.action === 'claim') sync();
+    } catch (error) {
+      if (valid()) setResult({ stamp, error: explain(error) });
     } finally {
-      if (post) {
-        writing.current = false;
-        setBusy(false);
+      if (valid()) {
+        running.current = false;
+        setPending(false);
       }
-      if (controller.current === current) controller.current = null;
     }
   }
   useEffect(() => {
-    mounted.current = true;
-    void refresh();
-    const timer = setInterval(() => {
-      if (!controller.current) void refresh();
-    }, 900);
+    let cancelled = false;
+    if (!stamp) {
+      setResult(undefined);
+      setPending(false);
+    } else
+      queueMicrotask(() => {
+        if (!cancelled) void requestOnce({ action: 'snapshot' });
+      });
     return () => {
-      mounted.current = false;
-      clearInterval(timer);
-      controller.current?.abort();
+      cancelled = true;
     };
-  }, [station]);
-  const selected = state?.stations?.find((item) => item.name === station);
-  const disabled = selected?.disabled === true;
-  const online = !!state && !stale && heartbeat(state, station);
-  const locked = !state || stale || busy || disabled || state.active;
-  const gate = { state, online, locked };
-  const blocked = requestBlocked(gate, 'mock.discovery.page');
-  function send(command: Command) {
-    if (locked || !state || !heartbeat(state, station)) return;
-    if (command.action === 'claim') {
-      const uid = command.body.uid;
-      if (
-        state.creators?.some((c) => c.uid === uid && c.catalog?.blocked) ||
-        (state.preview?.uid === uid && state.preview.blocked)
-      )
-        return;
-      if (
-        command.preview &&
-        (preview !== command.preview ||
-          preview.uid !== uid ||
-          !matchesPreview(preview, state.preview) ||
-          previewStatus(preview, state.creators ?? [], station) !== 'available')
-      )
-        return;
-    }
-    if (command.action === 'collectCreator') {
-      const { uid, assignmentId } = command.body;
-      if (
-        !assignmentId?.trim() ||
-        !state?.creators?.some(
-          (c) =>
-            c.uid === uid &&
-            c.owner === station &&
-            c.assignmentId === assignmentId &&
-            !creatorBlocked(gate, c) &&
-            (!c.catalog || !!catalogAction(c.catalog)),
-        )
-      )
-        return;
-    }
-    if (command.action === 'search' && blocked) return;
-    if (command.action === 'previewCreator' && previewBlocked(gate, command.body.secUserId)) return;
-    void refresh(command.action, command.body);
-  }
+  }, [stamp]);
   return {
-    state,
-    embedded,
-    preview,
-    station,
-    select,
-    disabled,
-    online,
-    locked,
-    blocked,
-    error,
-    message,
-    stale,
-    busy,
-    send,
-    run: (action: string) => () => void refresh(action),
+    ...gate,
+    busy: busy || pending,
+    notice: current?.page === page ? current.notice : undefined,
+    error: current?.error,
+    refresh: () => void requestOnce({ action: 'snapshot' }),
+    send: (command: CollectionCommand) => void requestOnce(command),
   };
 }
-
-export type Workspace = ReturnType<typeof useStation>;

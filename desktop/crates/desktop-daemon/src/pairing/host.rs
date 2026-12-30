@@ -19,6 +19,27 @@ pub struct Host {
     lab: bool,
 }
 impl Host {
+    pub async fn collection_action(
+        &self,
+        stamp: &str,
+        command: serde_json::Value,
+    ) -> Result<super::CollectionView, String> {
+        let current = self.dispatch(Action::Snapshot, None).await?;
+        if current.stamp != stamp {
+            return Err("stale".into());
+        }
+        let result = super::collection_action(&self.root, stamp, command).await?;
+        let latest = self.dispatch(Action::Snapshot, None).await?;
+        if latest.instance != current.instance
+            || latest.phase != super::Phase::Connected
+            || latest.workstation_id != current.workstation_id
+            || current.workstation_id.as_ref() != Some(&result.workstation_id)
+        {
+            return Err("stale".into());
+        }
+        Ok(result)
+    }
+
     pub fn configured() -> io::Result<Option<Self>> {
         #[cfg(debug_assertions)]
         if let Some(path) = std::env::var_os("VIDEOHUB_PAIRING_WORKSPACE") {

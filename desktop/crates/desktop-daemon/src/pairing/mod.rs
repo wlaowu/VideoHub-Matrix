@@ -1,6 +1,9 @@
 //! Device registration and synchronization. All HTTP state has one owner.
 //! Local readers see only the projection; a hint never grants permission.
+mod business;
 mod events;
+pub use business::CollectionView;
+pub use ipc::collection_action;
 mod host;
 mod http;
 pub use host::Host;
@@ -65,6 +68,8 @@ pub struct View {
     pub assignments: Vec<Assignment>,
     pub retired: usize,
     pub holds: Vec<String>,
+    #[serde(skip)]
+    key_version: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub policy_unavailable: bool,
     pub last_heartbeat: Option<String>,
@@ -72,6 +77,7 @@ pub struct View {
     can_logout: bool,
 }
 
+#[derive(Clone)]
 struct Access {
     session: Session,
     token: String,
@@ -86,6 +92,7 @@ struct Device<'a> {
     api: Api,
     access: Option<Access>,
     events_not_before: Option<tokio::time::Instant>,
+    refresh: std::sync::Arc<tokio::sync::Notify>,
     view: watch::Sender<View>,
     commands: &'a mut mpsc::Receiver<Command>,
 }
@@ -131,6 +138,7 @@ async fn serve(root: &Path, config: Config) -> io::Result<()> {
         assignments: vec![],
         retired: 0,
         holds: vec![],
+        key_version: None,
         policy_unavailable: false,
         last_heartbeat: None,
         events: false,
@@ -138,6 +146,7 @@ async fn serve(root: &Path, config: Config) -> io::Result<()> {
     });
     let (tx, mut commands) = mpsc::channel(1);
     let (logout_tx, mut logouts) = mpsc::channel(1);
+    let (collection_tx, mut collections) = mpsc::channel(1);
     let work = async {
         let mut fresh = owner.is_fresh();
         loop {
@@ -163,6 +172,7 @@ async fn serve(root: &Path, config: Config) -> io::Result<()> {
                     proof,
                     access: None,
                     events_not_before: None,
+                    refresh: Default::default(),
                     view: view.clone(),
                     commands: &mut commands,
                 };
@@ -173,7 +183,7 @@ async fn serve(root: &Path, config: Config) -> io::Result<()> {
                     let receipt = tokio::select! {
                         biased;
                         result = ipc::next_logout(&mut logouts, &view) => result?,
-                        result = device.run() => return result,
+                        result = device.run(root, &mut collections) => return result,
                     };
                     device.logout(receipt).await?;
                 }
@@ -188,6 +198,7 @@ async fn serve(root: &Path, config: Config) -> io::Result<()> {
                 v.expires_at = None;
                 v.assignments.clear();
                 v.holds.clear();
+                v.key_version = None;
                 v.policy_unavailable = false;
                 v.revision = None;
                 v.last_heartbeat = None;
@@ -205,7 +216,7 @@ async fn serve(root: &Path, config: Config) -> io::Result<()> {
         }
     };
     tokio::select! {
-        result = ipc::listen(listener,endpoint,rx,tx,logout_tx) => result,
+        result = ipc::listen(listener,endpoint,rx,tx,logout_tx,collection_tx) => result,
         result = work => result,
     }
 }
@@ -236,6 +247,7 @@ impl Device<'_> {
                 v.assignments.clear();
                 v.revision = None;
                 v.holds.clear();
+                v.key_version = None;
                 v.policy_unavailable = false;
                 v.retired = 0;
                 v.last_heartbeat = None;
@@ -291,7 +303,11 @@ impl Device<'_> {
         }
     }
 
-    async fn run(&mut self) -> io::Result<()> {
+    async fn run(
+        &mut self,
+        root: &Path,
+        collections: &mut mpsc::Receiver<business::Request>,
+    ) -> io::Result<()> {
         let mut backoff = 2;
         loop {
             if let Some(phase) = self.proof.stopped {
@@ -310,8 +326,15 @@ impl Device<'_> {
                 self.vault.save(&self.proof)?;
                 self.show(Phase::Starting);
             }
-            let result = if self.access.is_some() {
-                self.connected().await
+            let result = if let Some(access) = self.access.as_ref() {
+                // One collection actor per live session. Losing the session
+                // drops its HTTP futures; logout still preempts both paths.
+                let mut service = business::Service::new(root, self, access.clone())?;
+                tokio::select! {
+                    biased;
+                    result=self.connected()=>result,
+                    ()=service.run(collections)=>return Err(invalid()),
+                }
             } else {
                 self.register().await
             };
