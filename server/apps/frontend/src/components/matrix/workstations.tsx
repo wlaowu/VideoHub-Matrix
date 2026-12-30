@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState, useEffect, type FormEvent } from 'react';
-import useSWR from 'swr';
+import useSWR, { useSWRConfig } from 'swr';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { isMatrixAdmin } from '@gitroom/frontend/matrix/web';
@@ -24,6 +24,7 @@ import {
   type Snapshot,
 } from './station-data';
 import { StationList, Ownership } from './station-list';
+import { DiscoveryPanel } from './collection';
 import { Operations, EventLog, Metrics } from './station-overview';
 import './stations.css';
 
@@ -43,6 +44,7 @@ export function Workstations({ view = 'workstations' }: { view?: DeskView }) {
 
 function Management({ view }: { view: DeskView }) {
   const request = useFetch();
+  const { mutate: refresh } = useSWRConfig();
   const [busy, setBusy] = useState(false);
   const writing = useRef(false);
   const [notice, setNotice] = useState('');
@@ -55,7 +57,16 @@ function Management({ view }: { view: DeskView }) {
       if (!res.ok) throw new Error('工作站读取失败');
       return res.json();
     },
-    { refreshInterval: 15000, refreshWhenHidden: false, shouldRetryOnError: false },
+    {
+      // Both routes use the same organization-scoped roster. A new device
+      // can finish its challenge between approval and the next page change.
+      revalidateOnMount: true,
+      dedupingInterval: 0,
+      refreshInterval: (snapshot) =>
+        snapshot?.stations.some((s) => s.state === 'APPROVED') ? 2500 : 15000,
+      refreshWhenHidden: false,
+      shouldRetryOnError: false,
+    },
   );
   async function send(action: Command, values: Record<string, string>) {
     if (writing.current) return;
@@ -84,7 +95,7 @@ function Management({ view }: { view: DeskView }) {
     } finally {
       setConfirm(undefined);
       try {
-        await mutate();
+        await Promise.all([mutate(), refresh('/matrix/collection')]);
       } catch {
         setFailure('无法核实最新记录，请重新加载。');
       }
@@ -143,6 +154,7 @@ function Management({ view }: { view: DeskView }) {
               setFailure('');
               setNotice('');
               void mutate();
+              if (view === 'creators') void refresh('/matrix/collection');
             }}
           >
             <RefreshCw size={15} aria-hidden />
@@ -203,7 +215,12 @@ function Management({ view }: { view: DeskView }) {
           </>
         )}
         {view === 'overview' && <Operations data={data} />}
-        {view === 'creators' && <Ownership data={data} {...actions} />}
+        {view === 'creators' && (
+          <>
+            <Ownership data={data} {...actions} />
+            <DiscoveryPanel />
+          </>
+        )}
         {view === 'events' && <EventLog data={data} />}
       </div>
     </>

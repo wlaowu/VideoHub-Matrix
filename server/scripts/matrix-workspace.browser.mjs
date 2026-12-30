@@ -62,13 +62,9 @@ export async function shell(page) {
   assert.equal(await page.getByText('Calendar', { exact: true }).count(), 0);
   assert.equal(await page.getByText('GB', { exact: true }).count(), 0);
   assert.equal(await page.locator('#left-menu').count(), 0);
-  const preview = page.getByRole('link', { name: /采集演练/ });
-  if (process.env.MATRIX_EXPECT_PREVIEW === '1') {
-    await preview.waitFor();
-    assert.equal(await preview.getAttribute('href'), 'http://127.0.0.1:5397');
-    assert.equal(await preview.getAttribute('target'), '_blank');
-    assert.equal(await preview.getAttribute('rel'), 'noopener noreferrer');
-  } else if (process.env.MATRIX_EXPECT_PREVIEW === '0') assert.equal(await preview.count(), 0);
+  assert.equal(await page.getByRole('link', { name: /采集演练/ }).count(), 0);
+  assert.equal(await page.locator('a[href*=":5397"]').count(), 0);
+  assert.equal(await button(page, '采集原单').count(), 1);
 }
 async function resizeOpenDrawer(page, base) {
   const original = page.url();

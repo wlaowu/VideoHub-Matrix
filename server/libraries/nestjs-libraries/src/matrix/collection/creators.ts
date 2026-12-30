@@ -1,7 +1,20 @@
+import { scope, discoverySource } from './provider';
+import { confirmedPage } from './pagination';
+import { lockAccount } from './limits';
 import type { MatrixSourceCreator } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import { MatrixDevices, type DeviceContext } from '../devices';
-import { type Tx, type Body, check, creator, fail, identifier, message, source } from './input';
+import {
+  type Tx,
+  type Body,
+  check,
+  creator,
+  discovery,
+  fail,
+  identifier,
+  message,
+  source,
+} from './input';
 
 type Key = Pick<MatrixSourceCreator, 'organizationId' | 'platform' | 'creatorUid'>;
 
@@ -80,7 +93,7 @@ export class MatrixCreators {
     const keys = body.creators.map(creator);
     const { organizationId, workstationId } = actor;
     return this.devices.withDevice(actor, async (tx) => {
-      await policy(tx, organizationId);
+      await scope(tx, (await policy(tx, organizationId)).accountId, actor);
       const rows = await tx.matrixAssignment.findMany({
         where: { organizationId, releasedAt: null, OR: keys },
       });
@@ -111,9 +124,28 @@ export class MatrixCreators {
     const { organizationId, workstationId } = actor;
     return this.devices.withDevice(actor, async (tx) => {
       const settings = await policy(tx, organizationId);
+      if (actor.tokenHash) await lockAccount(tx, settings.accountId);
+      const mode = await scope(tx, settings.accountId, actor);
+      if (mode && origin !== 'IMPORT') {
+        const hit = await tx.matrixSourceOrder.findFirst({
+          where: {
+            organizationId,
+            accountId: settings.accountId,
+            endpoint: discovery,
+            acceptedExecution: { not: null },
+            page: { path: ['items'], array_contains: [{ ...key, source: origin }] },
+          },
+        });
+        if (
+          !hit ||
+          !(await confirmedPage(tx, hit)) ||
+          discoverySource((hit.params as Body).query as string) !== origin
+        )
+          fail(403, 'STATION_DENIED');
+      }
       if (batch !== settings.batchId) fail(409, 'POLICY_CHANGED');
       await canClaim(tx, { organizationId, ...key });
-      await remember(tx, actor, key, origin, batch);
+      await remember(tx, actor, key, origin, mode ? 'v7:' + mode + ':' + batch : batch);
       const data = { organizationId, ...key };
       const current = await tx.matrixAssignment.findUnique({
         where: { organizationId_platform_creatorUid: data },

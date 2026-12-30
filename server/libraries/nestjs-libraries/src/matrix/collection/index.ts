@@ -9,9 +9,21 @@ import { MatrixOrders } from './orders';
 import { MatrixReceipts } from './receipts';
 import { SourceLimits } from './limits';
 export { catalogSnapshot } from './catalog';
-export { recoverySnapshot, SourceRateLimited } from './limits';
+export type { Provider, Station } from './provider';
+import { MatrixDispatch } from './dispatch';
+import { CollectionWorkspace } from './workspace';
+export { MatrixDispatch, CollectionWorkspace };
+export { liveSnapshot, recoverySnapshot, SourceRateLimited } from './limits';
 export { MatrixCreators, MatrixOrders, MatrixReceipts, SourceRecovery, SourceBilling };
-const services = [MatrixCreators, MatrixOrders, MatrixReceipts, SourceRecovery, SourceBilling];
+const services = [
+  MatrixCreators,
+  MatrixOrders,
+  MatrixReceipts,
+  SourceRecovery,
+  SourceBilling,
+  MatrixDispatch,
+  CollectionWorkspace,
+];
 @Module({
   imports: [MatrixDevicesModule, MatrixStorageModule, MatrixRecoveryModule],
   providers: [...services, SourceLimits],

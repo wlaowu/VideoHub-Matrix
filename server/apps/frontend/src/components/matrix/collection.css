@@ -1,0 +1,115 @@
+.vh-source {
+  min-width: 0;
+}
+.vh-source .vh-heading {
+  margin-bottom: 0;
+}
+.vh-source a,
+.vh-source .vh-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--matrix-accent);
+  font-weight: 550;
+}
+.vh-source .vh-fact strong {
+  font-size: clamp(16px, 1.45vw, 22px);
+  overflow-wrap: anywhere;
+}
+.vh-source .vh-fact > div {
+  min-width: 0;
+}
+.vh-config,
+.vh-creator {
+  padding: 17px 21px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vh-creator,
+.vh-work-item {
+  border-top: 1px solid var(--matrix-line);
+}
+.vh-creator-line,
+.vh-work-item {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 15px;
+}
+.vh-creator small,
+.vh-work-item {
+  display: block;
+  color: var(--matrix-muted);
+  font-size: 12px;
+}
+.vh-work-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  padding-block: 11px;
+  font-size: 13px;
+}
+.vh-work-item b {
+  color: var(--matrix-text);
+}
+.vh-work-item small {
+  grid-column: 1/-1;
+}
+.vh-creator summary {
+  color: var(--matrix-accent);
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.vh-creator .vh-facts {
+  padding-block: 10px;
+}
+.vh-source .vh-status {
+  width: fit-content;
+}
+.vh-source .vh-entry > summary {
+  grid-template-columns: 1fr 1.2fr 0.6fr 1fr;
+}
+.vh-source .vh-more {
+  justify-self: end;
+}
+@media (max-width: 1100px) {
+  .vh-source .vh-metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 0;
+  }
+  .vh-source .vh-fact:nth-child(3) {
+    border-left: none;
+  }
+}
+@media (max-width: 720px) {
+  .vh-source .vh-entry > summary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .vh-source .vh-more {
+    justify-self: start;
+  }
+  .vh-creator-line,
+  .vh-work-item {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .vh-source .vh-headrow > div {
+    width: 100%;
+    min-width: 0;
+  }
+  .vh-creator,
+  .vh-config {
+    padding: 15px;
+  }
+  .vh-creator-line > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .vh-source .vh-fact .vh-symbol {
+    display: none;
+  }
+}

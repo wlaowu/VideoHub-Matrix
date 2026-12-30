@@ -379,6 +379,7 @@ test('正式工作站页登录保护并放行管理读写，禁止未声明操�
 test('工作区业务路由沿用登录边界，仅精确匹配已开放页面', async () => {
   for (const path of [
     '/overview',
+    '/collection',
     '/workstations',
     '/creators',
     '/members',
@@ -390,21 +391,25 @@ test('工作区业务路由沿用登录边界，仅精确匹配已开放页面',
     assert.equal((await request(path + '/other', true)).status, 404);
   }
 });
-test('采集演练仅允许本机显式固定入口，拒绝任意地址与正式站点', () => {
-  const { collectionPreview } = require('@gitroom/frontend/matrix/web');
-  const allowed = 'http://127.0.0.1:5397';
-  assert.equal(collectionPreview(allowed, '127.0.0.1'), allowed);
-  assert.equal(collectionPreview(allowed, 'localhost'), allowed);
-  for (const target of [
-    undefined,
-    '',
-    allowed + '/path',
-    allowed + '@example.test',
-    'https://127.0.0.1:5397',
-    'http://localhost:5397',
-    'http://127.0.0.1:5407',
+test('统一采集管理台只读会话入口，不开放调试、代发或人工调账入口', async () => {
+  const { matrixRequest } = require('@gitroom/frontend/matrix/web');
+  assert.equal(
+    (await matrixRequest('/matrix/collection', { method: 'GET' })).credentials,
+    'include',
+  );
+  for (const path of [
+    '/api/workstation',
+    '/recovery',
+    '/collection/dispatch',
+    '/api/account/v1/collection/dispatch',
+    '/matrix/collection/recharge',
+    'http://127.0.0.1:5397',
+    'https://outside.example.test/',
   ]) {
-    assert.equal(collectionPreview(target, '127.0.0.1'), null);
+    await assert.rejects(matrixRequest(path, { method: 'GET' }));
+    await assert.rejects(matrixRequest(path, { method: 'POST' }));
   }
-  assert.equal(collectionPreview(allowed, 'matrix.example.test'), null);
+  await assert.rejects(matrixRequest('/matrix/collection', { method: 'POST' }));
+  for (const path of ['/api/workstation', '/recovery', '/collection/dispatch'])
+    assert.equal((await request(path, true)).status, 404);
 });

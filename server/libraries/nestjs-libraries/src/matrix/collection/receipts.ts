@@ -1,3 +1,4 @@
+import { scope, discoverySource, mappingRequired } from './provider';
 import { applyCatalog, assertNotHeld, restrictionFor } from './catalog';
 import { validateNext, loadCursor, storeCursor } from './pagination';
 import { providerFault } from './alerts';
@@ -15,8 +16,8 @@ import {
   pageData,
   receipt,
 } from './input';
-import { remember } from './creators';
-import { conflict } from './orders';
+import { remember, policy } from './creators';
+import { conflict, verifiedCharge } from './orders';
 import { lockAccount } from './limits';
 
 @Injectable()
@@ -24,6 +25,8 @@ export class MatrixReceipts {
   constructor(private readonly devices: MatrixDevices) {}
   lookup(actor: DeviceContext, receiptId: string) {
     return this.devices.withDevice(actor, async (tx) => {
+      if (actor.tokenHash)
+        await scope(tx, (await policy(tx, actor.organizationId)).accountId, actor);
       const row = await tx.matrixSourceReceipt.findUnique({
         where: {
           organizationId_receiptId: {
@@ -48,6 +51,8 @@ export class MatrixReceipts {
     const inputHash = digest(body);
     const { organizationId, workstationId } = actor;
     return this.devices.withDevice(actor, async (tx) => {
+      const settings = actor.tokenHash ? await policy(tx, organizationId) : null;
+      if (settings) await scope(tx, settings.accountId, actor);
       const id = { organizationId, receiptId };
       const saved = await tx.matrixSourceReceipt.findUnique({
         where: { organizationId_receiptId: id },
@@ -68,6 +73,8 @@ export class MatrixReceipts {
         where: { organizationId, workstationId, requestId, orderId, executionId },
         include: { request: true },
       });
+      if (attempt?.state === 'READY' || attempt?.state === 'SUPERSEDED')
+        fail(409, 'DISPATCH_REQUIRED');
       if (!attempt) fail(403, 'STATION_DENIED');
       if (!['IN_FLIGHT', 'TIMEOUT_UNKNOWN', 'REVIEW', 'PAGE', 'EVIDENCE'].includes(attempt.state))
         return conflict(tx, organizationId, receiptId, 'RECEIPT_CONFLICT', inputHash);
@@ -86,6 +93,11 @@ export class MatrixReceipts {
         }));
       const active =
         current &&
+        !(settings && (await mappingRequired(tx, organizationId, order.endpoint, order.params))) &&
+        (!settings ||
+          (order.policyVersion === settings.version &&
+            order.batchId === settings.batchId &&
+            order.accountId === settings.accountId)) &&
         !order.acceptedExecution &&
         !(await restrictionFor(tx, organizationId, order, true));
       const base = { version: 1, orderId, executionId, receiptId };
@@ -118,6 +130,16 @@ export class MatrixReceipts {
         }
       } else {
         const page = pageData(body, order.endpoint);
+        const estimate = settings
+          ? active && attempt.generation.endsWith(':priced')
+            ? attempt.price
+            : null
+          : attempt.price;
+        if (settings && order.endpoint === discovery) {
+          const source = discoverySource((order.params as Body).query as string);
+          if (page.items.some((item) => !('source' in item) || item.source !== source))
+            fail(400, 'INVALID_INPUT');
+        }
         pageHash = digest(page);
         if (attempt.pageHash) {
           // A new receipt for the same result cannot move the cursor or charge again.
@@ -158,8 +180,8 @@ export class MatrixReceipts {
             confirmation = {
               ...base,
               result: 'ACK',
-              billing: attempt.actual === null ? 'ESTIMATED' : 'CHARGED',
-              estimatedUsdMicros: attempt.price.toString(),
+              billing: verifiedCharge(attempt) === null ? 'ESTIMATED' : 'CHARGED',
+              estimatedUsdMicros: estimate?.toString() ?? null,
               nextPosition: page.nextPosition,
             };
           }
@@ -169,13 +191,13 @@ export class MatrixReceipts {
               pageHash,
               state: active ? 'PAGE' : 'EVIDENCE',
               reserved: BigInt(0),
-              estimate: attempt.price,
+              estimate,
             },
           });
           if (
             (active || (current && order.acceptedExecution)) &&
             !(await tx.matrixSourceAttempt.count({
-              where: { orderId, pageHash: null, actual: null },
+              where: { orderId, pageHash: null, actual: null, state: { not: 'SUPERSEDED' } },
             }))
           )
             await tx.matrixSourceOrder.update({

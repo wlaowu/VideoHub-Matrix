@@ -40,8 +40,8 @@ export type Ticket = { accountId: string; endpoint: string; status: number; issu
 @Injectable()
 export class SourceLimits implements OnModuleDestroy {
   private redis?: Redis;
-  async take(account: Account, endpoint: string): Promise<Ticket> {
-    const prefix = 'matrix:collection:{' + account.id + '}:';
+  async take(account: Account, endpoint: string, dispatch = false): Promise<Ticket> {
+    const prefix = 'matrix:collection:{' + account.id + '}:' + (dispatch ? 'dispatch:' : '');
     const ticket = { accountId: account.id, endpoint, status: 503, issued: Date.now() };
     try {
       if (!this.redis || this.redis.status === 'end') {
@@ -76,11 +76,13 @@ export class SourceLimits implements OnModuleDestroy {
 }
 
 // No ticket, credential or spending guarantee. Admission still runs under the account lock.
-export async function recoverySnapshot(tx: Tx, accountId: string) {
+export const liveSnapshot = (tx: Tx, accountId: string) => recoverySnapshot(tx, accountId, true);
+export async function recoverySnapshot(tx: Tx, accountId: string, live = false) {
   const a = await tx.matrixSourceAccount.findUniqueOrThrow({ where: { id: accountId } });
   const holds = await tx.matrixSourceAlert.findMany({
     where: {
       accountId,
+      ...(live ? { reason: { notIn: ['UNKNOWN', 'WARNING', 'CRITICAL', 'PRICE_EXCEEDED'] } } : {}),
       blocking: true,
       resolvedAt: null,
       OR: [{ until: null }, { until: { gt: new Date() } }],
@@ -88,16 +90,24 @@ export async function recoverySnapshot(tx: Tx, accountId: string) {
     select: { scope: true, reason: true, until: true },
     orderBy: [{ scope: 'asc' }, { reason: 'asc' }],
   });
-  const funds = await budget(tx, a);
+  const funds = live ? availability(a) : await budget(tx, a);
   if (typeof funds === 'string') holds.push({ scope: 'account', reason: funds, until: null });
   return { version: 1, keyVersion: a.keyVersion, holds };
 }
 
-export async function budget(tx: Tx, a: Account, endpoint?: string) {
+function availability(a: Account) {
+  if (a.paused || !a.keyVersion || a.accountRate <= 0 || a.endpointRate <= 0) return 'POLICY';
+  if (a.balance !== null && a.balance <= BigInt(0)) return 'BALANCE';
+  return null;
+}
+export async function budget(tx: Tx, a: Account, endpoint?: string, live = false) {
   const now = new Date();
   const budgetDate = recoveryDay(now),
     budgetMonth = budgetDate.slice(0, 7);
-  if (
+  if (live) {
+    const blocked = availability(a);
+    if (blocked) return blocked;
+  } else if (
     a.paused ||
     !a.keyVersion ||
     !a.upper ||
@@ -111,6 +121,9 @@ export async function budget(tx: Tx, a: Account, endpoint?: string) {
     const hold = await tx.matrixSourceAlert.findFirst({
       where: {
         accountId: a.id,
+        ...(live
+          ? { reason: { notIn: ['UNKNOWN', 'WARNING', 'CRITICAL', 'PRICE_EXCEEDED'] } }
+          : {}),
         scope: { in: ['account', endpoint] },
         blocking: true,
         resolvedAt: null,
@@ -133,6 +146,7 @@ export async function budget(tx: Tx, a: Account, endpoint?: string) {
     }
     if (hold) return hold.reason;
   }
+  if (live) return { budgetDate, budgetMonth, now };
   if (a.balance === null || a.balance < a.upper) return 'BALANCE';
   const sum = async (
     where: { budgetDate: string } | { budgetMonth: string } | { createdAt: { gte: Date } },
@@ -151,9 +165,15 @@ export async function budget(tx: Tx, a: Account, endpoint?: string) {
   return { budgetDate, budgetMonth, now };
 }
 
-export async function admission(tx: Tx, a: Account, endpoint: string, ticket: Ticket) {
+export async function admission(
+  tx: Tx,
+  a: Account,
+  endpoint: string,
+  ticket: Ticket,
+  live = false,
+) {
   if (ticket.accountId !== a.id || ticket.endpoint !== endpoint) fail(409, 'POLICY_CHANGED');
-  const funds = await budget(tx, a, endpoint);
+  const funds = await budget(tx, a, endpoint, live);
   if (typeof funds === 'string') return funds;
   const { now, budgetDate, budgetMonth } = funds;
   if (ticket.status === 503 || Date.now() - ticket.issued > 1500) fail(503, 'LIMIT_UNAVAILABLE');
@@ -171,10 +191,10 @@ export async function admission(tx: Tx, a: Account, endpoint: string, ticket: Ti
     budgetMonth,
     accountId: a.id,
     keyVersion: a.keyVersion,
-    upper: a.upper,
-    price: a.price,
-    reserved: a.upper,
-    occupied: a.upper,
+    upper: live ? BigInt(0) : a.upper,
+    price: live ? BigInt(0) : a.price,
+    reserved: live ? BigInt(0) : a.upper,
+    occupied: live ? BigInt(0) : a.upper,
     createdAt: now,
   };
 }

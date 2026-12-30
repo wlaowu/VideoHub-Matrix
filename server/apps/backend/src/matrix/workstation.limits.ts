@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { MatrixSessions } from '@gitroom/nestjs-libraries/matrix/session';
 import { resolveWebSession } from './session.controller';
 import { StationAdminController } from './workstation.admin';
+import { CollectionAdminController } from './collection.admin';
 import { CollectionController } from './collection.controller';
 import { WorkstationController } from './workstation.controller';
 import { DeviceAdapter, deny } from './workstation.adapter';
@@ -15,6 +16,7 @@ const groups: Record<string, [string, number]> = {
   logout: ['logout', 10],
   sync: ['progress', 60],
   authorize: ['issue', 60],
+  dispatch: ['dispatch', 60],
   claim: ['issue', 60],
   save: ['receipt', 120],
 };
@@ -37,22 +39,24 @@ export class MatrixIngressGuard extends ThrottlerGuard {
     };
     try {
       if (
-        controller === StationAdminController &&
-        ctx.getHandler() === StationAdminController.prototype.list
+        (controller === StationAdminController &&
+          ctx.getHandler() === StationAdminController.prototype.list) ||
+        controller === CollectionAdminController
       ) {
+        const group = controller === CollectionAdminController ? 'admin-collection' : 'admin-list';
         const ip = req.socket.remoteAddress;
         if (!ip) deny(503, 'AUTH_UNAVAILABLE');
         // Protect the database before checking cookies, including invalid signatures.
-        await count(ip + ':source:admin-list', 3000);
+        await count(ip + ':source:' + group, 3000);
         const actor = await resolveWebSession(req, this.sessions);
         if (
           actor &&
           !actor.mustChangePassword &&
           (actor.role === 'ADMIN' || actor.role === 'SUPERADMIN')
         ) {
-          await count(JSON.stringify(['admin-list', actor.orgId, actor.id]), 90);
+          await count(JSON.stringify([group, actor.orgId, actor.id]), 90);
         } else {
-          await count(ip + ':unverified:admin-list', 90);
+          await count(ip + ':unverified:' + group, 90);
         }
         return true;
       }

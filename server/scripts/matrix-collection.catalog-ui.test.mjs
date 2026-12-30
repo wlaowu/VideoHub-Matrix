@@ -29,8 +29,8 @@ test('管理台按矩阵快照展示目录和不同原单，旧快照可用，�
     delete globalThis.document;
     delete globalThis.window;
   });
-  const { default: Console } = await vite.ssrLoadModule(
-    '/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx',
+  const { CollectionRead } = await vite.ssrLoadModule(
+    '/apps/frontend/src/components/matrix/collection-data.tsx',
   );
   const { profile, first, view } = wire.catalog;
   const uid = first.intent.params.creatorUid;
@@ -43,11 +43,19 @@ test('管理台按矩阵快照展示目录和不同原单，旧快照可用，�
     assignmentId: 'id',
   };
   const data = {
-    jobs: [],
-    events: [],
-    holds: [],
-    packets: 0,
-    stations: [{ name: 'WS-01' }, { name: 'WS-02' }],
+    version: 1,
+    provider: 'mock',
+    configuration: 'READY',
+    truncated: false,
+    account: {
+      warning: 'LOW',
+      balanceUsdMicros: '3500000',
+      lastSuccess: 1,
+      accountRate: 2,
+      endpointRate: 1,
+    },
+    stats: { dispatched: 3, estimatedUsdMicros: '5400', actualUsdMicros: '1500' },
+    alerts: [],
     creators: [
       { ...creator, catalog: view },
       {
@@ -64,16 +72,16 @@ test('管理台按矩阵快照展示目录和不同原单，旧快照可用，�
       },
       { ...creator, uid: '333' },
     ],
-    orders: [profile.intent.endpoint, first.intent.endpoint, undefined].map((endpoint, i) => ({
+    jobs: [profile.intent.endpoint, first.intent.endpoint, undefined].map((endpoint, i) => ({
       station: 'WS-01',
       endpoint,
       orderId: 'order-' + i,
-      requestId: 'request-' + i,
+      id: 'request-' + i,
       executionId: 'exec-' + i,
-      state: 'PAGE',
-      reserved: '0',
-      estimate: '1800',
-      actual: i === 0 ? '1500' : null,
+      state: 'CONFIRMED',
+      sent: true,
+      estimatedUsdMicros: '1800',
+      actualUsdMicros: i === 0 ? '1500' : null,
       createdAt: 1,
     })),
   };
@@ -81,7 +89,9 @@ test('管理台按矩阵快照展示目录和不同原单，旧快照可用，�
     ok: true,
     json: async () => data,
   }));
-  render(createElement(Console));
+  const screenView = render(
+    createElement(CollectionRead, { discovery: true, read: globalThis.fetch }),
+  );
   const card = within(await screen.findByRole('article', { name: '博主 ' + uid }));
   card.getByText(view.displayName);
   card.getByText(new RegExp(view.secUserId));
@@ -95,7 +105,10 @@ test('管理台按矩阵快照展示目录和不同原单，旧快照可用，�
   blocked.getByText('已限制采集');
   assert.equal(blocked.queryByRole('button', { name: /转移/ }), null);
   assert.doesNotMatch(screen.getByRole('article', { name: '博主 333' }).textContent, /目录|初筛/);
-  fireEvent.click(screen.getByRole('link', { name: '采集原单' }));
+  const link = screen.getByRole('link', { name: '采集原单' });
+  assert.equal(link.getAttribute('href'), '/collection');
+  // Next routing is exercised with the real browser. Verify both read projections here.
+  screenView.rerender(createElement(CollectionRead, { read: globalThis.fetch }));
   await screen.findByRole('heading', { name: '采集原单', level: 1 });
   for (const [index, label] of ['身份查询', '作品目录'].entries()) {
     const panel = screen.getByLabelText('执行 exec-' + index);
@@ -105,9 +118,12 @@ test('管理台按矩阵快照展示目录和不同原单，旧快照可用，�
     assert(panel.textContent.includes(index === 0 ? '实扣$0.0015' : '实扣—'));
   }
   assert.doesNotMatch(screen.getByLabelText('执行 exec-2').textContent, /身份查询|作品目录/);
+  assert.ok(requests.mock.calls.length);
+  assert.equal(screen.queryByText(/充值|人工核销|模拟故障|mock\./), null);
+  screen.getByText('余额偏低');
   assert(
     requests.mock.calls.every(
-      ({ arguments: [url, options] }) => url === '/api/workstation' && options.method === 'GET',
+      ({ arguments: [url, options] }) => url === '/matrix/collection' && options.method === 'GET',
     ),
   );
 });

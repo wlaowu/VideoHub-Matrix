@@ -7,11 +7,6 @@ export function isMatrixPage(path: string): path is Destination {
   return Object.prototype.hasOwnProperty.call(destinations, path);
 }
 
-export function collectionPreview(configured: string | undefined, host: string) {
-  const local = 'http://127.0.0.1:5397';
-  return (host === '127.0.0.1' || host === 'localhost') && configured === local ? local : null;
-}
-
 export function isMatrixAdmin(user: { orgId?: string; role?: string } | null) {
   return !!user?.orgId && (user.role === 'ADMIN' || user.role === 'SUPERADMIN');
 }
@@ -45,6 +40,7 @@ const writes = new Set([
 const reads = new Set([
   '/matrix/members',
   '/matrix/workstations',
+  '/matrix/collection',
   '/user/self',
   '/integrations/list',
   '/posts',
