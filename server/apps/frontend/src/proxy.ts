@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getCookieUrlFromDomain } from '@gitroom/helpers/subdomain/subdomain.management';
-import { isMatrixPage, matrixHome } from '@gitroom/frontend/matrix/web';
+import { isMatrixPage } from '@gitroom/frontend/matrix/web';
 import acceptLanguage from 'accept-language';
 import { cookieName, headerName, languages } from '@gitroom/react/translation/i18n.config';
 acceptLanguage.languages(languages);
@@ -40,8 +40,8 @@ export function proxy(request: NextRequest) {
   if (!authCookie && !login) {
     return NextResponse.redirect(new URL('/auth', href));
   }
-  if (authCookie && (login || pathname === '/')) {
-    return NextResponse.redirect(new URL(matrixHome, href));
+  if (authCookie && login) {
+    return NextResponse.redirect(new URL('/', href));
   }
 
   const lng = request.cookies.has(cookieName)
@@ -53,7 +53,7 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(
     'x-matrix-surface',
-    isMatrixPage(pathname) || login || pathname === '/auth/change-password'
+    pathname === '/' || isMatrixPage(pathname) || login || pathname === '/auth/change-password'
       ? 'workspace'
       : 'upstream',
   );

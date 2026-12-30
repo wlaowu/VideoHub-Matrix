@@ -10,6 +10,9 @@ export const labels = {
   login: '登记',
   recover: '恢复会话',
   logout: '退出',
+  collectionSettings: '调整采集设置',
+  collectionPause: '暂停新采集',
+  collectionResume: '恢复新采集',
 };
 export const states = {
   APPROVED: '待原机登记',
@@ -19,7 +22,10 @@ export const states = {
   EXPIRED: '批准已过期',
   LEGACY: '历史设备',
 };
-export type Command = Exclude<keyof typeof labels, 'login' | 'recover' | 'logout'>;
+export type Command = Extract<
+  keyof typeof labels,
+  'approve' | 'reject' | 'enable' | 'disable' | 'unbind' | 'transfer'
+>;
 export type Change = { action: Command; data: Record<string, string>; summary: string };
 export type Job = {
   assignmentId: string;

@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import Link from 'next/link';
+import { InsightHeader, StationProgress, useInsights } from './collection-insights';
+import type { StationStats } from './collection-data';
 import { useSearchParams } from 'next/navigation';
 import { Monitor, Search, ChevronDown, ArrowRightLeft, UsersRound } from 'lucide-react';
 import { Button, Input, Select } from '@gitroom/frontend/components/matrix/ui';
@@ -104,6 +107,9 @@ function Transfer({
         </p>
         <b>{job.creatorUid}</b>
         <p>分配号 {job.assignmentId}</p>
+        <Link href={'/collection?query=' + encodeURIComponent(job.creatorUid)} className="vh-more">
+          查看采集原单
+        </Link>
       </div>
       <div className="vh-row">
         <div>
@@ -135,6 +141,7 @@ function Transfer({
 }
 
 export function StationList({ data, ...actions }: Actions & { data: Snapshot }) {
+  const info = useInsights();
   const params = useSearchParams();
   const [filter, setFilter] = useState(params.get('status') === 'offline' ? 'offline' : '');
   const [query, setQuery] = useState('');
@@ -143,87 +150,99 @@ export function StationList({ data, ...actions }: Actions & { data: Snapshot }) 
       (!filter || statusKey(s) === filter) && match(s.deviceName + ' ' + s.workstationId, query),
   );
   return (
-    <section className="vh-box vh-list">
-      <header className="vh-headrow">
-        <h2>
-          工作站列表<span className="vh-count">{rows.length}</span>
-        </h2>
-        <div className="vh-filters">
-          <SearchField placeholder="搜索工作站名称或编号" value={query} set={setQuery} />
-          <Select
-            label=""
-            aria-label="工作站状态"
-            name="status"
-            disableForm
-            hideErrors
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            <option value="">全部状态</option>
-            {Object.entries(options).map(([key, name]) => (
-              <option key={key} value={key}>
-                {name}
-              </option>
-            ))}
-          </Select>
-        </div>
-      </header>
-      {rows.length > 0 ? (
-        <>
-          <div className="vh-grid vh-columns" aria-hidden>
-            <span>工作站名称</span>
-            <span>状态</span>
-            <span>最近心跳</span>
-            <span>已分配博主</span>
-            <span>最近活动</span>
-            <span>操作</span>
-          </div>
-          <Paged
-            key={query + ':' + filter}
-            items={rows}
-            label="工作站分页"
-            disabled={actions.disabled}
-          >
-            {(s) => <StationLine key={s.workstationId} station={s} data={data} {...actions} />}
-          </Paged>
-        </>
-      ) : (
-        <div className="vh-empty">
-          <span className="vh-empty-icon">
-            <Monitor size={30} />
-          </span>
-          <h3>{data.stations.length ? '未找到匹配的工作站' : '暂无工作站'}</h3>
-          {data.stations.length ? (
-            <Button
-              secondary
-              onClick={() => {
-                setFilter('');
-                setQuery('');
-              }}
+    <>
+      <InsightHeader info={info} />
+      <section className="vh-box vh-list">
+        <header className="vh-headrow">
+          <h2>
+            工作站列表<span className="vh-count">{rows.length}</span>
+          </h2>
+          <div className="vh-filters">
+            <SearchField placeholder="搜索工作站名称或编号" value={query} set={setQuery} />
+            <Select
+              label=""
+              aria-label="工作站状态"
+              name="status"
+              disableForm
+              hideErrors
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
             >
-              清除筛选
-            </Button>
-          ) : (
-            <p>
-              {data.applications.length
-                ? '请先核对上方登记申请。'
-                : '在客户端发起登记申请，管理员核准后即可在这里查看工作站。'}
-            </p>
-          )}
-        </div>
-      )}
-      <footer className="vh-foot">
-        超过 {data.offlineAfterSeconds} 秒未联系显示离线，离线期间保留原任务。
-      </footer>
-    </section>
+              <option value="">全部状态</option>
+              {Object.entries(options).map(([key, name]) => (
+                <option key={key} value={key}>
+                  {name}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </header>
+        {rows.length > 0 ? (
+          <>
+            <div className="vh-grid vh-columns" aria-hidden>
+              <span>工作站名称</span>
+              <span>状态</span>
+              <span>最近心跳</span>
+              <span>已分配博主</span>
+              <span>最近活动</span>
+              <span>操作</span>
+            </div>
+            <Paged
+              key={query + ':' + filter}
+              items={rows}
+              label="工作站分页"
+              disabled={actions.disabled}
+            >
+              {(s) => (
+                <StationLine
+                  key={s.workstationId}
+                  station={s}
+                  data={data}
+                  stats={info.stations.get(s.workstationId)}
+                  {...actions}
+                />
+              )}
+            </Paged>
+          </>
+        ) : (
+          <div className="vh-empty">
+            <span className="vh-empty-icon">
+              <Monitor size={30} />
+            </span>
+            <h3>{data.stations.length ? '未找到匹配的工作站' : '暂无工作站'}</h3>
+            {data.stations.length ? (
+              <Button
+                secondary
+                onClick={() => {
+                  setFilter('');
+                  setQuery('');
+                }}
+              >
+                清除筛选
+              </Button>
+            ) : (
+              <p>
+                {data.applications.length
+                  ? '请先核对上方登记申请。'
+                  : '在客户端发起登记申请，管理员核准后即可在这里查看工作站。'}
+              </p>
+            )}
+          </div>
+        )}
+        <footer className="vh-foot">
+          超过 {data.offlineAfterSeconds} 秒未联系显示离线，离线期间保留原任务。
+        </footer>
+      </section>
+    </>
   );
 }
 
 function StationLine({
   station: s,
   data,
+  stats,
   ...actions
-}: Actions & { station: Station; data: Snapshot }) {
+}: Actions & { station: Station; data: Snapshot; stats?: StationStats }) {
   const [open, setOpen] = useState(false);
   const { workstationId, revision, deviceName, state } = s;
   const latest = data.history.find(
@@ -298,6 +317,7 @@ function StationLine({
           ))}
         </div>
       </div>
+      {stats && <StationProgress station={stats} />}
       {open && (
         <div className="vh-detail">
           <div className="vh-facts">

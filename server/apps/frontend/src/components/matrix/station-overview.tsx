@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
+import { InsightHeader, useInsights } from './collection-insights';
 import {
   Monitor,
   Activity,
@@ -61,6 +62,7 @@ export function Metrics({ data }: Props) {
   );
 }
 export function Operations({ data }: Props) {
+  const info = useInsights();
   const stats = count(data);
   const offline = data.stations.filter((s) => s.state === 'BOUND' && !s.online).length;
   const released = data.stations.reduce((sum, s) => sum + s.assignments.length - active(s), 0);
@@ -91,6 +93,7 @@ export function Operations({ data }: Props) {
   return (
     <>
       <Metrics data={data} />
+      <InsightHeader info={info} overview />
       <div className="vh-overview">
         <div className="vh-flow">
           <section className="vh-box">
@@ -200,6 +203,12 @@ function RecentOperations({ data }: Props) {
     const name = item.workstationId && names.get(item.workstationId);
     const target = item.targetId && names.get(item.targetId);
     switch (item.action) {
+      case 'collectionSettings':
+        return '已调整共享采集账号的限流设置';
+      case 'collectionPause':
+        return '已暂停共享账号的新采集请求';
+      case 'collectionResume':
+        return '已解除手动暂停，新增请求仍需核验';
       case 'approve':
         return name ? '已批准「' + name + '」的登记申请' : '已批准工作站登记申请';
       case 'reject':
@@ -225,7 +234,7 @@ function RecentOperations({ data }: Props) {
         </Link>
       </header>
       {!data.history.length ? (
-        <p className="vh-muted">暂无工作站操作记录</p>
+        <p className="vh-muted">暂无操作记录</p>
       ) : (
         <ul>
           {data.history.slice(0, 3).map((item) => (
@@ -251,6 +260,7 @@ export function EventLog({ data }: Props) {
   const rows = data.history.filter((item) => !selected || item.action === selected);
   const names = new Map(data.stations.map((s) => [s.workstationId, s.deviceName]));
   function subject(item: Log) {
+    if (item.action.startsWith('collection')) return '共享采集账号';
     const source = item.workstationId ? names.get(item.workstationId) : null;
     const target = item.targetId ? names.get(item.targetId) : null;
     return [source || '登记申请', target].filter(Boolean).join(' → ');
@@ -258,7 +268,12 @@ export function EventLog({ data }: Props) {
   return (
     <section className="vh-box">
       <header className="vh-headrow">
-        <h2>最近 50 条工作站事件</h2>
+        <div className="vh-row">
+          <h2>最近 50 条操作记录</h2>
+          <a className="vh-more" href="#collection-events">
+            查看采集事件
+          </a>
+        </div>
         <Select
           label=""
           aria-label="事件类型"

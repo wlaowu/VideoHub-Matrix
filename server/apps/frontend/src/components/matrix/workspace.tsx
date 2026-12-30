@@ -7,6 +7,9 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardList,
+  CircleAlert,
+  Wallet,
+  SlidersHorizontal,
   Moon,
   Sun,
   History,
@@ -32,6 +35,9 @@ const glyphs = {
   '/members': UserRoundCog,
   '/events': History,
   '/collection': ClipboardList,
+  '/collection/issues': CircleAlert,
+  '/collection/usage': Wallet,
+  '/collection/settings': SlidersHorizontal,
 };
 
 export function MatrixWorkspace({ route, children }: { route: Destination; children: ReactNode }) {

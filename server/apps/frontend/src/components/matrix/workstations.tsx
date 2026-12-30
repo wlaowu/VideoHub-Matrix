@@ -24,9 +24,12 @@ import {
   type Snapshot,
 } from './station-data';
 import { StationList, Ownership } from './station-list';
-import { DiscoveryPanel } from './collection';
+import { DiscoveryPanel } from './collection-discovery';
+import { CollectionEvents } from './station-events';
+import { sourceQuery } from './station-query';
 import { Operations, EventLog, Metrics } from './station-overview';
 import './stations.css';
+import './collection.css';
 
 const api = '/matrix/workstations';
 const headings = {
@@ -95,7 +98,9 @@ function Management({ view }: { view: DeskView }) {
     } finally {
       setConfirm(undefined);
       try {
-        await Promise.all([mutate(), refresh('/matrix/collection')]);
+        // Workstation controls should not wait for a slow collection query.
+        void refresh(sourceQuery);
+        await mutate();
       } catch {
         setFailure('无法核实最新记录，请重新加载。');
       }
@@ -154,7 +159,7 @@ function Management({ view }: { view: DeskView }) {
               setFailure('');
               setNotice('');
               void mutate();
-              if (view === 'creators') void refresh('/matrix/collection');
+              void refresh(sourceQuery);
             }}
           >
             <RefreshCw size={15} aria-hidden />
@@ -218,10 +223,15 @@ function Management({ view }: { view: DeskView }) {
         {view === 'creators' && (
           <>
             <Ownership data={data} {...actions} />
-            <DiscoveryPanel />
+            <DiscoveryPanel stations={data.stations} />
           </>
         )}
-        {view === 'events' && <EventLog data={data} />}
+        {view === 'events' && (
+          <>
+            <EventLog data={data} />
+            <CollectionEvents stations={data.stations} />
+          </>
+        )}
       </div>
     </>
   );

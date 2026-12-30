@@ -9,7 +9,7 @@ const ModeComponent = dynamic(() => import('@gitroom/frontend/components/layout/
 import clsx from 'clsx';
 import dynamic from 'next/dynamic';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { usePathname } from 'next/navigation';
+import { redirect, usePathname } from 'next/navigation';
 import useSWR, { SWRConfig } from 'swr';
 import { ToolTip } from '@gitroom/frontend/components/layout/top.tip';
 import { Toaster } from '@gitroom/react/toaster/toaster';
@@ -21,7 +21,7 @@ import { LanguageComponent } from '@gitroom/frontend/components/layout/language.
 import NotificationComponent from '@gitroom/frontend/components/notifications/notification.component';
 import { setUserTimezone } from '@gitroom/frontend/components/layout/set.timezone';
 import { MatrixWorkspace } from '@gitroom/frontend/components/matrix/workspace';
-import { isMatrixPage, isMatrixMember } from '@gitroom/frontend/matrix/web';
+import { isMatrixPage, isMatrixMember, landingPage } from '@gitroom/frontend/matrix/web';
 import { LogoutComponent } from '@gitroom/frontend/components/layout/logout.component';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
@@ -66,6 +66,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
     );
   }
   if (!user) return null;
+  if (pathname === '/') redirect(landingPage(user));
 
   return (
     <SWRConfig

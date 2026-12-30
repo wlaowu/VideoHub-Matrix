@@ -59,15 +59,18 @@ function AccessForms({ orgName, channels, reload }: Props) {
   const [failure, setFailure] = useState('');
   const member = members?.find((item) => item.id === memberId && !item.disabled);
   const owner = members?.find((item) => item.id === selected?.matrixOwnerId);
-  async function send(path: string, data: object, success: string) {
+  async function send(path: string, data: object, success: string, onConfirmed?: () => void) {
     if (busy) return false;
     setBusy(true);
     setFailure('');
     setMessage('');
     try {
       const response = await request(path, { method: 'POST', body: JSON.stringify(data) });
-      if (response.ok) setMessage(success);
-      else if (response.status === 409)
+      if (response.ok) {
+        // Clear the submitted password before showing success, even if secondary reads stall.
+        onConfirmed?.();
+        setMessage(success);
+      } else if (response.status === 409)
         setFailure(
           path === '/matrix/members'
             ? '账号已存在，请核对邮箱。'
@@ -92,14 +95,12 @@ function AccessForms({ orgName, channels, reload }: Props) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
-    if (
-      await send(
-        '/matrix/members',
-        { email: values.get('email'), initialPassword: values.get('initialPassword') },
-        '已创建运营账号。请单独向本人交付初始密码。',
-      )
-    )
-      form.reset();
+    await send(
+      '/matrix/members',
+      { email: values.get('email'), initialPassword: values.get('initialPassword') },
+      '已创建运营账号。请单独向本人交付初始密码。',
+      () => form.reset(),
+    );
   }
   if (error) return <p role="alert">无法获取成员，请刷新页面。</p>;
   if (!members) return <p role="status">正在核对成员…</p>;

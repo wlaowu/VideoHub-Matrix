@@ -3,6 +3,11 @@ import { destinations, type Destination } from './navigation';
 // page to the source tree must not make it a Matrix route.
 export const matrixHome = '/launches';
 
+// Only the bare root chooses a destination. Explicit routes keep their own permission checks.
+export function landingPage(user: Parameters<typeof isMatrixAdmin>[0]): Destination {
+  return isMatrixAdmin(user) ? '/overview' : matrixHome;
+}
+
 export function isMatrixPage(path: string): path is Destination {
   return Object.prototype.hasOwnProperty.call(destinations, path);
 }
@@ -33,6 +38,7 @@ const writes = new Set([
   '/matrix/members',
   '/matrix/channels/transfer',
   '/matrix/members/disable',
+  '/matrix/collection/settings',
   ...['approve', 'reject', 'enable', 'disable', 'unbind', 'transfer'].map(
     (action) => '/matrix/workstations/' + action,
   ),
@@ -41,6 +47,9 @@ const reads = new Set([
   '/matrix/members',
   '/matrix/workstations',
   '/matrix/collection',
+  '/matrix/collection/history',
+  '/matrix/collection/creators',
+  '/matrix/collection/works',
   '/user/self',
   '/integrations/list',
   '/posts',
