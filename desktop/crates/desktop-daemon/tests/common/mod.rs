@@ -43,8 +43,15 @@ pub struct Wire {
 }
 
 pub async fn incoming(listener: &TcpListener) -> Wire {
+    incoming_from(listener, None).await
+}
+
+pub async fn incoming_from(listener: &TcpListener, accepted: Option<TcpStream>) -> Wire {
     timeout(Duration::from_secs(5), async {
-        let (socket, _) = listener.accept().await.unwrap();
+        let socket = match accepted {
+            Some(socket) => socket,
+            None => listener.accept().await.unwrap().0,
+        };
         let mut input = BufReader::new(socket);
         let mut headers = String::new();
         while !headers.ends_with("\r\n\r\n") {

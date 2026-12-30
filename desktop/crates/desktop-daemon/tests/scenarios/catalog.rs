@@ -325,6 +325,15 @@ async fn no_unconfirmed_continuation_or_mismatched_sec_user_can_start() {
             .is_err()
     );
     drop(child);
+    // A killed writer can leave a hot rollback journal. Let SQLite recover
+    // this existing database before the usual read-only assertion.
+    Connection::open_with_flags(
+        lab.path.join("collection.sqlite3"),
+        OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+    )
+    .unwrap()
+    .query_row("PRAGMA schema_version", [], |row| row.get::<_, i64>(0))
+    .unwrap();
     assert_eq!(
         lab.db()
             .query_row("SELECT sum(started) FROM jobs", [], |r| r.get::<_, i64>(0))

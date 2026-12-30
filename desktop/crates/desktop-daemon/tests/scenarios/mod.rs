@@ -6,6 +6,7 @@ mod edge;
 mod permissions;
 mod provider;
 mod receipts;
+mod startup;
 
 use super::common::*;
 
@@ -55,9 +56,13 @@ impl Lab {
         }
     }
     async fn launch(&self) -> Worker {
-        let child = spawn(&self.path, &self.config);
+        let mut startup = cfg!(windows).then(|| startup::Startup::before_spawn(&self.path));
+        let mut child = spawn(&self.path, &self.config);
         for route in ["register", "heartbeat"] {
-            let w = incoming(&self.matrix).await;
+            let w = match startup.take() {
+                Some(startup) => startup.registration(&self.matrix, &mut child).await,
+                None => incoming(&self.matrix).await,
+            };
             let row = &self.sample["workstation"][route];
             w.check("POST", row["path"].as_str().unwrap());
             assert_eq!(w.body, row["request"]);
