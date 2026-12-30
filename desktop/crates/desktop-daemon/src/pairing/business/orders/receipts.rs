@@ -185,11 +185,17 @@ impl Service {
             self.refresh.notify_one();
             return Err("unavailable");
         };
-        if !matches!(ack["billing"].as_str(), Some("ESTIMATED" | "CHARGED"))
-            || ack.get("nextPosition") != body.get("nextPosition")
-            || !ack["estimatedUsdMicros"]
+        let billing = ack["billing"].as_str();
+        let estimate_is_valid = match ack.get("estimatedUsdMicros") {
+            Some(value) if value.is_null() => billing == Some("ESTIMATED"),
+            Some(value) => value
                 .as_str()
-                .is_some_and(|s| s.parse::<u64>().is_ok_and(|n| n.to_string() == s))
+                .is_some_and(|s| s.parse::<u64>().is_ok_and(|n| n.to_string() == s)),
+            None => false,
+        };
+        if !matches!(billing, Some("ESTIMATED" | "CHARGED"))
+            || ack.get("nextPosition") != body.get("nextPosition")
+            || !estimate_is_valid
             || ((!posted || ack.get("pageSha256").is_some()) && ack["pageSha256"] != page.digest())
         {
             return Err("invalid");

@@ -195,9 +195,53 @@ export async function api(trusted = true, offlineStorage) {
         }),
       );
     });
+  const callRaw = (actor, path, raw, status = 200, headers = {}) =>
+    new Promise((resolve, reject) => {
+      const req = request(
+        base + wire.basePath + path,
+        {
+          agent: false,
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'content-length': Buffer.byteLength(raw),
+            ...headers,
+          },
+        },
+        (res) => {
+          let data = '';
+          res.setEncoding('utf8');
+          res.on('data', (chunk) => (data += chunk));
+          res.on('end', () => {
+            try {
+              if (status)
+                assert.equal(
+                  res.statusCode,
+                  status,
+                  path + ' returned ' + res.statusCode + ' expected ' + status,
+                );
+              const value = data ? JSON.parse(data) : null;
+              resolve(status ? value : { status: res.statusCode, value });
+            } catch (err) {
+              reject(err);
+            }
+          });
+        },
+      );
+      req.once('error', reject);
+      req.on('socket', (socket) =>
+        socket.once('connect', () => {
+          const port = socket.localPort;
+          connections.set(port, actor);
+          req.once('close', () => connections.delete(port));
+          req.end(raw);
+        }),
+      );
+    });
   return {
     app,
     call,
+    callRaw,
     db: app.get(PrismaService),
     devices: app.get(domain('devices').MatrixDevices),
   };

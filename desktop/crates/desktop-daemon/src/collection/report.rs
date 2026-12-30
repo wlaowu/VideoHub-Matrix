@@ -152,12 +152,18 @@ impl Station {
             return self.ledger.reported(job);
         }
         let page = Page::parse(receipt, &job.intent)?;
+        let billing = ack["billing"].as_str();
+        let estimate_is_valid = match ack.get("estimatedUsdMicros") {
+            Some(value) if value.is_null() => billing == Some("ESTIMATED"),
+            Some(value) => value.as_str().is_some_and(|s| {
+                s.parse::<u64>().is_ok_and(|n| n.to_string() == s)
+            }),
+            None => false,
+        };
         if receipt["outcome"] != "PAGE"
-            || !matches!(ack["billing"].as_str(), Some("ESTIMATED" | "CHARGED"))
+            || !matches!(billing, Some("ESTIMATED" | "CHARGED"))
             || ack.get("nextPosition") != receipt.get("nextPosition")
-            || !ack["estimatedUsdMicros"]
-                .as_str()
-                .is_some_and(|s| s.parse::<u64>().is_ok_and(|n| n.to_string() == s))
+            || !estimate_is_valid
             || ((lookup || ack.get("pageSha256").is_some()) && ack["pageSha256"] != page.digest())
         {
             return Err(invalid());

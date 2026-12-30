@@ -34,6 +34,32 @@ async fn page_and_pending_report_survive_lost_ack_without_a_second_charge() {
 }
 
 #[tokio::test]
+async fn estimated_ack_with_unknown_price_completes_and_preserves_unknown() {
+    let lab = Lab::new("assigned").await;
+    let _worker = lab.launch().await;
+    let receipt = lab.page().await;
+    let mut ack = lab.sample["assigned"]["receipt"]["response"].clone();
+    ack["receiptId"] = receipt.body["receiptId"].clone();
+    ack["billing"] = json!("ESTIMATED");
+    ack["estimatedUsdMicros"] = Value::Null;
+    let execution_id = receipt.body["executionId"].as_str().unwrap().to_owned();
+    receipt.reply(200, &ack).await;
+    let current = incoming(&lab.matrix).await;
+    current.check("POST", "workstations/sync");
+    assert_eq!(current.body, lab.sample["workstation"]["sync"]["request"]);
+    current.reply(200, &lab.sample["workstation"]["sync"]["response"]).await;
+    lab.wait_reported(&execution_id).await;
+    lab.no_packet().await;
+    assert_eq!(
+        lab.db()
+            .query_row("SELECT reported FROM executions", [], |row| row
+                .get::<_, bool>(0))
+            .unwrap(),
+        true
+    );
+}
+
+#[tokio::test]
 async fn restart_after_send_queries_by_original_number_only() {
     let lab = Lab::new("discovery").await;
     let worker = lab.launch().await;
