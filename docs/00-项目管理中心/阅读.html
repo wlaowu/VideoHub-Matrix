@@ -9360,6 +9360,7 @@ npm run check:architecture
 </tbody></table>
 <p>本机证据根为 <code>artifacts/PM-20261230-004/</code>。独测见 <code>7/report.md</code>、<code>8/report.md</code>，定版回归见 <code>control/evidence/final-gates</code>、<code>win/说明.md</code>。保留首次异常记录，复跑单列。受控样本不替代长期规模验证、真实余额轮询或生产验收。</p>
 <p><strong>本机切换核实。</strong> Windows Chrome 在实际 <code>5417</code> 以开发管理员登录，根地址进入总览，逐页打开 10 个菜单并复核当前页和布局。工作站获原机身份认证，Windows WebView2 重新连接。两轮界面核对都没有业务写入。切换前后同一工作站 ID，1 个工作站、1 份申请、0 条原单、0 位博主。大量记录、变更操作与异常均在一次性独立库核验，未混入开发库。</p>
+<p><strong>补充测试。</strong> <a href="https://github.com/wlaowu/VideoHub-Matrix/actions/runs/52697546287" target="_blank" rel="noreferrer">首轮工作站检查 ↗</a>和<a href="https://github.com/wlaowu/VideoHub-Matrix/actions/runs/52698105953" target="_blank" rel="noreferrer">首轮集成检查 ↗</a>捕捉到同一个测试时序问题。修正后测试在原时限内处理穿插的合法心跳，仍逐笔检查 33 组授权、首末两单恢复与两份回执。业务程序和管理端页面没有变化。见<a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">复现与验证</a>。</p>
 </article>
 <article id="maintain" data-label="文档维护"><div class="meta">知识库　/　37　·　文档维护<a href="../00-项目管理中心/README.md">查看原稿 MD ↗</a></div><h1>项目管理中心</h1>
 <p><a href="../00-项目管理中心/index.html">项目总览</a> · <a href="../00-项目管理中心/index.html#decisions">决策中心</a> · <a href="../00-项目管理中心/index.html#journal">按天回看</a> · <a href="../00-项目管理中心/index.html#acceptance">业务验收</a> · <a href="../07-开发任务/index.html">开发看板</a> · <a href="../00-项目管理中心/index.html#diagrams">已确认方案图</a> · <a href="../05-技术架构/技术手册.html">技术手册</a> · <a href="../index.html">原文档导航</a></p>
