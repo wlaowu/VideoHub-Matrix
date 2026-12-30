@@ -172,6 +172,8 @@ enum Item {
         published_at: String,
         duration_ms: u64,
         mix_id: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        suggest_words: Option<Vec<String>>,
     },
     Creator {
         platform: String,
@@ -204,6 +206,7 @@ impl Item {
                 published_at,
                 duration_ms,
                 mix_id,
+                suggest_words,
             } => {
                 const POSITIVE: std::ops::RangeInclusive<u64> = 1..=i32::MAX as u64;
                 intent.endpoint == CATALOG
@@ -212,6 +215,9 @@ impl Item {
                     && episode.is_none_or(|n| POSITIVE.contains(&n))
                     && POSITIVE.contains(duration_ms)
                     && mix_id.as_deref().is_none_or(decimal)
+                    && suggest_words.as_ref().is_none_or(|words| {
+                        words.len() <= 32 && words.iter().all(|word| catalog_text(word))
+                    })
                     && valid_timestamp(published_at)
             }
             Self::Creator {

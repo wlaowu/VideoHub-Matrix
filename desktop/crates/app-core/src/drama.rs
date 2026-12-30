@@ -4,6 +4,7 @@
 //! works across creators, never treats collection position as an episode
 //! number, and never turns an unknown ending into a completed drama.
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -113,13 +114,14 @@ fn episode_from_text(text: &str) -> Option<u32> {
     None
 }
 
-
 fn title_without_episode(text: &str) -> String {
     let chars: Vec<char> = text.chars().collect();
     for (i, c) in chars.iter().enumerate() {
         if *c == '第' {
             let mut j = i + 1;
-            while j < chars.len() && chars[j].is_ascii_digit() { j += 1; }
+            while j < chars.len() && chars[j].is_ascii_digit() {
+                j += 1;
+            }
             if j > i + 1 && j < chars.len() && chars[j] == '集' {
                 return chars[..i].iter().collect();
             }
@@ -133,7 +135,10 @@ fn title_without_episode(text: &str) -> String {
     }
     let chars: Vec<char> = text.chars().collect();
     for i in 0..chars.len() {
-        if chars[i].eq_ignore_ascii_case(&'e') && i + 1 < chars.len() && chars[i + 1].is_ascii_digit() {
+        if chars[i].eq_ignore_ascii_case(&'e')
+            && i + 1 < chars.len()
+            && chars[i + 1].is_ascii_digit()
+        {
             return chars[..i].iter().collect();
         }
     }
@@ -276,6 +281,57 @@ pub fn group_creator(items: &[WorkItem], now_ms: i64) -> GroupingResult {
     }
 }
 
+/// Convert one already validated catalog page into the grouping input. The page
+/// keeps its original strings, while this adapter only adds the normalized time.
+pub fn group_catalog_json(
+    creator_uid: &str,
+    items: &[Value],
+    now_ms: i64,
+) -> Result<GroupingResult, String> {
+    let mut works = Vec::with_capacity(items.len());
+    for item in items {
+        let work_id = item.get("workId").and_then(Value::as_str).ok_or("workId")?;
+        let title = item.get("title").and_then(Value::as_str).ok_or("title")?;
+        let published_at = item
+            .get("publishedAt")
+            .and_then(Value::as_str)
+            .ok_or("publishedAt")?;
+        let published_at_ms = time::OffsetDateTime::parse(
+            published_at,
+            &time::format_description::well_known::Rfc3339,
+        )
+        .map_err(|_| "publishedAt")?
+        .unix_timestamp_nanos()
+        .checked_div(1_000_000)
+        .and_then(|value| i64::try_from(value).ok())
+        .ok_or("publishedAt")?;
+        let suggest_words = item
+            .get("suggestWords")
+            .and_then(Value::as_array)
+            .map(|words| {
+                words
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(ToOwned::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default();
+        works.push(WorkItem {
+            creator_uid: creator_uid.to_owned(),
+            work_id: work_id.to_owned(),
+            title: title.to_owned(),
+            suggest_words,
+            published_at_ms,
+            episode: item
+                .get("episode")
+                .and_then(Value::as_u64)
+                .map(|v| v as u32),
+            identity_conflict: false,
+        });
+    }
+    Ok(group_creator(&works, now_ms))
+}
+
 /// Merge a later batch. Existing work IDs are retained and only missing works are added.
 pub fn merge_batch(existing: &[WorkItem], incoming: &[WorkItem], now_ms: i64) -> GroupingResult {
     let mut all = existing.to_vec();
@@ -340,6 +396,21 @@ mod tests {
         assert_eq!(result.groups[0].works.len(), 2);
         assert_eq!(result.groups[0].works[0].title, "剧 第1集");
     }
+    #[test]
+    fn catalog_json_preserves_recommendations_and_rfc3339_time() {
+        let items = vec![serde_json::json!({
+            "workId": "1",
+            "title": "剧 第1集",
+            "suggestWords": ["剧"],
+            "publishedAt": "2026-01-01T00:00:00.000Z",
+            "episode": 1
+        })];
+        let result = group_catalog_json("creator-a", &items, 1_300_000_000_000).unwrap();
+        assert_eq!(result.groups.len(), 1);
+        assert!(!result.groups[0].weak_clue);
+        assert_eq!(result.groups[0].works[0].episode, Some(1));
+    }
+
     #[test]
     fn unresolved_identity_is_not_grouped_or_delivered() {
         let mut item = work("bad", "剧 第1集", Some(1), 1);
