@@ -4,7 +4,7 @@
 
 **当前实现。** [Matrix 页面范围](../../../server/apps/frontend/src/matrix/web.ts)仅开放 `/launches` 业务入口。[只读发布日历](../../../server/apps/frontend/src/components/matrix/calendar.tsx)在内容区启用翡翠曜石。外层导航和未迁移区域沿用 Postiz 外观。五处源码调用同一分页，包含旧星标表。组件复用情况与页面访问权限分开验收。
 
-[工作站与采集调试页](../../09-部署与运维/本地联调.md#工作站热加载)使用独立 Next.js 入口，以本地模拟管理员身份查看 WS-01、WS-02 心跳、操作记录和受限范围。页面组件在 [Matrix 目录](https://github.com/wlaowu/VideoHub-Matrix/blob/14596d27488447eb1a8f4cf44f921179637d5bf2/server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx)。正式页面仍走既有身份和路由校验。
+[运营与采集](../../09-部署与运维/本地联调.md#工作站热加载)共用同一个 Next.js 应用。管理员在[采集页](../../../server/apps/frontend/src/components/matrix/collection.tsx)看本矩阵结果，测试样例明确标注模拟数据源。不得展示切换工作站、充值或模拟故障按钮。
 
 运营总览直接进入。「矩阵管理」包含工作站管理、博主管理。「原单与费用」包含采集原单、待核账原单、费用管理。「系统管理」包含采集设置、事件记录。未接入的功能单独折叠，仅供查看。窄屏切换为顶部导航。正式入口、调试入口和组件展示中心统一使用[管理台字体](../../../server/apps/frontend/src/fonts/matrix/typography.css)。两端独立打包，更新字体时同步 WOFF2、分片声明、清单和 OFL 原文，运行 `npm run check:ui` 核对字节一致。保留图标专用字形与两端各自的布局密度。
 

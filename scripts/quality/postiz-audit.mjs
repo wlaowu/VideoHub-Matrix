@@ -14,13 +14,19 @@ import {
 } from '../../server/scripts/matrix-collection.fixture.mjs';
 
 const require = createRequire(new URL('../../server/package.json', import.meta.url));
+assert.equal(wire.basePath, '/api/account/v1/');
 const stations = [
+  'POST workstations/heartbeat',
+  'POST workstations/assignments',
+  'GET workstations/events',
   'POST workstations/register',
   'POST workstations/sync',
   'POST workstations/logout',
   'POST creators/lookup',
   'POST creators/claim',
+  'GET collection/workspace',
   'POST collection/authorize',
+  'POST collection/dispatch',
   'GET collection/requests/:id',
   'POST collection/receipts',
   'GET collection/receipts/:id',
@@ -32,6 +38,10 @@ const allowed = [
   'GET /user/self',
   'POST /user/change-password',
   'POST /user/logout',
+  'GET /matrix/workstations',
+  'POST /matrix/workstations/:action',
+  'GET /matrix/collection',
+  'POST /api/account/v1/workstations/pairing/:operation',
   'GET /matrix/members',
   'POST /matrix/members',
   'POST /matrix/members/disable',
@@ -72,7 +82,63 @@ const closed = [
   'POST /clipping',
   'POST /media/generate-image',
   'POST /media/upload-server',
+  'GET /api/workstation',
+  'POST /api/workstation',
+  'POST /matrix/collection',
+  'POST /matrix/collection/charge',
+  'POST /matrix/collection/policy',
 ];
+
+async function checkWorkspace(base, headers) {
+  for (const path of ['/matrix/workstations', '/matrix/collection']) {
+    assert.equal((await fetch(base + path, { redirect: 'error' })).status, 403, path);
+    const res = await fetch(base + path, { headers, redirect: 'error' });
+    assert.equal(res.status, 200, path);
+    assert.match(res.headers.get('cache-control'), /no-store/);
+    const data = await res.json();
+    if (path === '/matrix/collection') {
+      assert.deepEqual(data, {
+        version: 1,
+        provider: 'disabled',
+        configuration: 'UNCONFIGURED',
+        creators: [],
+        jobs: [],
+        alerts: [],
+        truncated: false,
+        stats: null,
+        account: null,
+      });
+    } else {
+      assert.deepEqual(data.applications, []);
+      assert.deepEqual(data.stations, []);
+      assert.deepEqual(data.history, []);
+    }
+  }
+  const invalid = async (path) => {
+    const res = await fetch(base + path, {
+      method: 'POST',
+      headers,
+      body: '{"version":1}',
+      redirect: 'error',
+    });
+    assert.equal(res.status, 400, path);
+    assert.deepEqual(await res.json(), { version: 1, code: 'INVALID_INPUT' }, path);
+  };
+  // Pairing precedes a device session. A web login cannot replace its required fields.
+  for (const operation of ['apply', 'status', 'challenge', 'complete', 'unknown']) {
+    await invalid(wire.basePath + 'workstations/pairing/' + operation);
+  }
+  for (const action of ['approve', 'reject', 'disable', 'enable', 'unbind', 'transfer']) {
+    await invalid('/matrix/workstations/' + action);
+  }
+  const denied = await fetch(base + '/matrix/workstations/approve', {
+    headers: { cookie: headers.cookie, 'Content-Type': 'application/json' },
+    method: 'POST',
+    body: '{}',
+    redirect: 'error',
+  });
+  assert.equal(denied.status, 403);
+}
 
 async function checkRoutes(app, db, orgId) {
   const routes = app
@@ -111,17 +177,18 @@ async function checkRoutes(app, db, orgId) {
     .find((v) => v.startsWith('auth='))
     .split(';')[0];
   assert.equal((await fetch(base + '/matrix/members', { headers })).status, 200);
+  await checkWorkspace(base, headers);
   for (const op of [...closed, ...stations]) {
     const [method, path] = op.split(' ');
     const res = await fetch(base + path.replace(':id', 'example'), {
-      headers,
+      headers: path.endsWith('/events') ? { ...headers, Accept: 'text/event-stream' } : headers,
       method,
       redirect: 'error',
       body: method === 'POST' ? '{"version":1}' : undefined,
     });
     if (stations.includes(op)) {
       assert.equal(res.status, 403, op);
-      assert.equal((await res.json()).code, 'STATION_DENIED', op);
+      assert.deepEqual(await res.json(), { version: 1, code: 'STATION_DENIED' }, op);
     } else {
       assert.equal(res.status, 404, op);
       await res.text();
@@ -130,6 +197,12 @@ async function checkRoutes(app, db, orgId) {
   for (const model of [
     'post',
     'matrixWorkstation',
+    'matrixPairing',
+    'matrixDeviceLogin',
+    'matrixStationAudit',
+    'matrixAssignment',
+    'matrixSourceReceipt',
+    'matrixSourceRequest',
     'matrixSourceOrder',
     'matrixSourceAttempt',
     'matrixGrantRequest',
@@ -302,13 +375,24 @@ const bootstrap = readFileSync(
   new URL('../../server/apps/backend/src/main.ts', import.meta.url),
   'utf8',
 );
-assert.match(bootstrap, /NestFactory\.create\(AppModule\)/);
+assert.match(bootstrap, /import\s*\{\s*apiTransport\s*\}\s*from\s*['"]\.\/matrix\/tls['"]/);
+assert.match(bootstrap, /NestFactory\.create\(\s*AppModule,\s*apiTransport\(\)\s*\)/);
 assert.match(bootstrap, /configureApi\(app\)/);
 assert.doesNotMatch(bootstrap, /start[._]?mcp|app\s*\.\s*(?:use|getHttpAdapter)\s*\(/i);
 
 // The upstream module removes controllers when MCP_ONLY is set, even to 'false'.
 // Boot a fresh process so neither mode inherits the other's cached module metadata.
 const extra = process.argv[2] === '--upstream-flags';
+assert.deepEqual(process.argv.slice(2), extra ? ['--upstream-flags'] : []);
+// Both runs are local negative controls. Never inherit provider or TLS configuration.
+for (const key of [
+  'MATRIX_COLLECTION_PROVIDER',
+  'MATRIX_TIKHUB_API_KEY',
+  'MATRIX_API_TLS',
+  'MATRIX_API_TLS_CERT_FILE',
+  'MATRIX_API_TLS_KEY_FILE',
+])
+  delete process.env[key];
 if (!extra) {
   execFileSync(process.execPath, [process.argv[1], '--upstream-flags'], { stdio: 'inherit' });
 }
@@ -336,7 +420,14 @@ const testModule = await Test.createTestingModule({ imports: [AppModule] })
   .overrideModule(temporal)
   .useModule(class OfflineTemporal {})
   .compile();
-const app = testModule.createNestApplication();
+const { apiTransport } = require('./apps/backend/dist/apps/backend/src/matrix/tls.js');
+const transport = apiTransport();
+assert.deepEqual(transport, {});
+assert.throws(
+  () => apiTransport({ MATRIX_API_TLS: 'true' }),
+  /Invalid Matrix API TLS configuration/,
+);
+const app = testModule.createNestApplication(transport);
 try {
   configureApi(app);
   await app.listen(0, '127.0.0.1');

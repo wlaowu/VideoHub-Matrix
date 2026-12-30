@@ -129,12 +129,27 @@
       mini(board + '#cases/' + id, id, by(cases, id)?.name + ' · ' + by(cases, id)?.status),
     );
   const spec = (id) => link(board + '#cases/' + id, id + '  ' + by(cases, id)?.name);
+  // The original paths and line labels stay visible, even after the application was retired.
+  const retired = new Set([
+    'server/apps/frontend/src/components/matrix/recovery/Finance.tsx',
+    'server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx',
+    'server/scripts/recovery-console/app/api/workstation/route.ts',
+  ]);
+  function evidenceHref(file) {
+    if (
+      m.id === 'PM-20261228-006' &&
+      m.commit === '635acacc77db3822f7b441eb33b15a326b452837' &&
+      retired.has(file)
+    )
+      return docs + '04-归档说明/' + m.id + '/' + m.commit + '/' + file.split('/').at(-1) + '.txt';
+    return root + file;
+  }
   const paths = (refs) =>
     `<ul class="paths">${refs
       .map((p) => {
         const [f, range] = p.split(/:(?=\d+(?:-\d+)?$)/),
           local = f.includes('/' + m.id + '/');
-        return `<li>${icon(local ? 'test' : 'doc')}<a href="${e(root + f)}" target="_blank" rel="noopener">${e(local ? f.split('/' + m.id + '/').pop() : f)}</a>${range ? `<span>L${range}</span>` : ''}</li>`;
+        return `<li>${icon(local ? 'test' : 'doc')}<a href="${e(evidenceHref(f))}" target="_blank" rel="noopener">${e(local ? f.split('/' + m.id + '/').pop() : f)}</a>${range ? `<span>L${range}</span>` : ''}</li>`;
       })
       .join('')}</ul>`;
   const related = (title, xs) => section(title, issueRows(xs));
@@ -934,7 +949,9 @@
             ],
             [
               link(
-                root + 'server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx',
+                evidenceHref(
+                  'server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx',
+                ),
                 'RecoveryConsole · L285–529',
               ),
               '245 行，53 处分支',

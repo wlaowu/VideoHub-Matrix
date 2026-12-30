@@ -1,6 +1,7 @@
 """Derive the 00 and 07 audit links from the same immutable, explicitly published batch."""
 from collections import Counter
 from datetime import datetime
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -34,9 +35,36 @@ def check_graph(tables):
         todo = {k: needs - ready for k, needs in todo.items() if k not in ready}
 
 
-def check_evidence(path, tables):
+# Only these retired sources are archived. Never infer fallback paths for missing files.
+_ARCHIVE_ID = "PM-20261228-006"
+_ARCHIVE_COMMIT = "635acacc77db3822f7b441eb33b15a326b452837"
+_RETIRED = {
+    "server/apps/frontend/src/components/matrix/recovery/Finance.tsx":
+        "43019efe6749565cd9868c3a16bb1174547a8b8f3ca52bfd099a45ceeb7928db",
+    "server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx":
+        "80c54044d6674371f4817e7a805b600de439c08a3c87678125744b89786e2134",
+    "server/scripts/recovery-console/app/api/workstation/route.ts":
+        "e1babe5ad63f38385caeb76fa29936565f70b3be7bcc5e8fe870e1944c98d488",
+}
+
+
+def check_evidence(path, tables, commit):
     root = path.resolve().parents[4]
     counts = {}
+    retired = {}
+    if path.parent.name == _ARCHIVE_ID:
+        if commit != _ARCHIVE_COMMIT:
+            raise ValueError("归档证据基线不符 " + _ARCHIVE_ID)
+        folder = root / "docs/04-归档说明" / _ARCHIVE_ID / commit
+        for name, expected in _RETIRED.items():
+            file = folder / (Path(name).name + ".txt")
+            if file.resolve() != file or not file.is_file():
+                raise ValueError("无效归档原件 " + name)
+            data = file.read_bytes()
+            if hashlib.sha256(data).hexdigest() != expected:
+                raise ValueError("归档原件摘要不符 " + name)
+            retired[name] = file
+            counts[file] = len(data.decode("utf-8").splitlines())
     for kind in ("issues", "modules", "stages", "tests", "diagrams"):
         for item in tables[kind].values():
             refs = ("evidence", "testRefs") if kind == "modules" else ("refs",)
@@ -45,7 +73,7 @@ def check_evidence(path, tables):
                     raise ValueError("缺少证据 " + item["id"])
                 for ref in item[key]:
                     name, _, numbers = ref.partition(":")
-                    file = root / name
+                    file = retired.get(name, root / name)
                     if (not name.startswith(("docs/", "server/", "desktop/", "scripts/"))
                             or ".." in Path(name).parts or file.resolve() != file or not file.is_file()):
                         raise ValueError("无效证据路径 " + ref)
@@ -54,9 +82,9 @@ def check_evidence(path, tables):
                     bounds = re.fullmatch(r"(\d+)(?:-(\d+))?", numbers)
                     if not bounds or not 0 < int(bounds[1]) <= int(bounds[2] or bounds[1]):
                         raise ValueError("无效证据行号 " + ref)
-                    # Only audit attachments are frozen here. Application references are line
-                    # numbers at the archived commit. Rereading later revisions would date them wrong.
-                    if path.parent in file.parents:
+                    # Validate ranges only against frozen copies and audit attachments.
+                    # Live source lines may have moved since the audit.
+                    if file in counts or path.parent in file.parents:
                         if file not in counts:
                             counts[file] = len(file.read_text(encoding="utf-8").splitlines())
                         if int(bounds[2] or bounds[1]) > counts[file]:
@@ -154,7 +182,7 @@ def read_batch(path):
         if {t for item in doc[key] for t in item["cases"]} != set(tables["cases"]):
             raise ValueError("正式验收映射不完整 " + key)
     check_graph(tables)
-    check_evidence(path, tables)
+    check_evidence(path, tables, doc["meta"]["commit"])
     return doc
 
 

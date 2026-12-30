@@ -51,7 +51,7 @@ node scripts/cargo.mjs clippy --locked -p videohub-matrix-core -p videohub-matri
 
 [构建测试](../../../desktop/tests/build-isolation.test.mjs)分别在默认环境和 `NODE_ENV=development` 下检查产物不含模拟页面、路由及请求存储。[入口测试](../../../desktop/tests/workstation.test.mjs)加载实际 Vite 配置，确认开发服务仍能打开指定路由。两种 Rust 配置都校验协议样例和存储行为。调试版另用[真实子进程](../../../desktop/crates/desktop-daemon/tests/recovery.rs)测试重连、重放、身份丢失、编号冲突与会话损坏。非调试版用[入口测试](../../../desktop/crates/desktop-daemon/tests/entry.rs)确认明确传入 `--lab` 仍被拒绝，新目录未创建、已有文件未改写。需要单独复核时，在本地 `desktop/` 下执行 `node scripts/cargo.mjs test --locked --release -p videohub-matrix-daemon --test entry`。该命令只验证后台入口，不生成安装包。
 
-Windows 额外运行 `npm.cmd run check:workstation`，在启用工作站的配置下执行 Clippy 和 Rust 工作区测试。用 `npm.cmd run dev:workstation` 观察原生窗口，分别记录以下结果。
+Windows 额外运行 `npm.cmd run check:workstation`，覆盖旧模拟特性测试配置。日常原生入口按[统一启动](../../09-部署与运维/本地联调.md#工作站热加载)核对。下列旧骨架场景使用测试夹具，不能据此宣称产品已支持对应功能。
 
 1. 新建一份模拟任务，记录编号。关闭窗口后从托盘重新打开，核对编号和进度。再次启动不应重复创建任务。
 2. 暂停任务，退出后台，重新连接。暂停和已完成进度应保留。继续后只处理剩余部分。

@@ -27,7 +27,7 @@ powershell.exe -NoProfile -NonInteractive -Command "
     \$item.TargetPath = \$target
     \$item.Arguments = \$argv
     \$item.WorkingDirectory = \$env:USERPROFILE
-    \$item.Description = 'VideoHub Matrix 3.0 · 热加载 · ' + \$label
+    \$item.Description = 'VideoHub Matrix 3.0 · 统一开发入口 · ' + \$label
     \$item.IconLocation = '$icon,0'
     \$item.Save()
     if (\$shell.CreateShortcut(\$path).Arguments -ne \$argv) { throw 'Failed to verify shortcut' }

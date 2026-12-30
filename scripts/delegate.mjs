@@ -55,7 +55,7 @@ const checkFormat = pnpm(
   'apps/{backend,orchestrator}/src/{main.ts,app.module.ts,matrix}',
   'apps/orchestrator/src/health.controller.ts',
   'apps/frontend/src/matrix',
-  'apps/frontend/src/components/matrix/calendar.tsx',
+  'apps/frontend/src/components/matrix/*.{ts,tsx,css}',
   '../scripts/delegate.mjs',
   '../scripts/postiz.test.mjs',
   '../scripts/check-shared-contracts.mjs',
@@ -65,14 +65,6 @@ const checkFormat = pnpm(
   '../scripts/workspace.test.mjs',
   'scripts/ui-components.test.mjs',
   'apps/frontend/src/components/matrix/ui',
-  ...(existsSync(path.join(repoRoot, 'server/scripts/recovery-console'))
-    ? [
-        'apps/frontend/src/components/matrix/recovery',
-        'scripts/recovery-console/app',
-        'scripts/recovery-console/*.mjs',
-        'scripts/recovery-console/tsconfig.json',
-      ]
-    : []),
   '../scripts/ui',
 );
 const checkBoundaries = {
@@ -110,34 +102,20 @@ const prepareCollection = [
 ];
 
 const tasks = {
-  'dev:admin': [
-    {
-      cwd: 'server/scripts/recovery-console',
-      cmd: process.execPath,
-      args: [
-        '../../node_modules/next/dist/bin/next',
-        'dev',
-        '--webpack',
-        '-H',
-        '127.0.0.1',
-        '-p',
-        '5397',
-      ],
-      env: { ...serverEnv, MATRIX_CONSOLE_TEST: '0' },
-    },
-  ],
-  'dev:recovery': [
-    ...prepareCollection,
-    { cwd: '.', cmd: process.execPath, args: ['scripts/quality/recovery-dev.mjs'] },
-  ],
   'test:collection': [
     ...prepareCollection,
     { cwd: '.', cmd: process.execPath, args: ['scripts/quality/collection-a4.mjs'] },
+  ],
+  'test:matrix': [
+    ...prepareCollection,
+    pnpm('--filter', './apps/frontend', 'run', 'build'),
+    { cwd: '.', cmd: process.execPath, args: ['scripts/ui/recovery.test.mjs'] },
   ],
   'test:recovery-matrix': [
     ...prepareCollection,
     { cwd: '.', cmd: process.execPath, args: ['scripts/quality/recovery-matrix.test.mjs'] },
     { cwd: '.', cmd: process.execPath, args: ['scripts/quality/station-preview.test.mjs'] },
+    { cwd: '.', cmd: process.execPath, args: ['scripts/quality/recovery-faults.test.mjs'] },
     {
       cwd: '.',
       cmd: process.execPath,
@@ -217,9 +195,6 @@ const tasks = {
       env: serverEnv,
     },
     buildServer,
-    ...(existsSync(path.join(repoRoot, 'server/scripts/recovery-console'))
-      ? [pnpm('exec', 'tsc', '--noEmit', '-p', 'scripts/recovery-console/tsconfig.json')]
-      : []),
     {
       cwd: '.',
       cmd: 'node',

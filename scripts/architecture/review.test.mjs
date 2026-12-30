@@ -195,6 +195,17 @@ test('离线审计逐页核对视图、原件、全部详情、图集和本地�
     [...paths].filter((p) => !existsSync(p)),
     [],
   );
+  if (report.meta.id === 'PM-20261228-006') {
+    for (const path of [
+      'server/apps/frontend/src/components/matrix/recovery/Finance.tsx',
+      'server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx',
+      'server/scripts/recovery-console/app/api/workstation/route.ts',
+    ]) {
+      const archive = '04-归档说明/' + report.meta.id + '/' + report.meta.commit + '/';
+      assert.ok(paths.has(fileURLToPath(new URL(archive + path.split('/').at(-1) + '.txt', docs))));
+      assert.ok(!paths.has(fileURLToPath(new URL('../' + path, docs))), path);
+    }
+  }
   t.diagnostic(routes.length + ' 个审计页面及详情，' + paths.size + ' 个本地跳转目标');
   await p.goto(pageURL.href + '#maps/01');
   const zoom = p.locator('.js-zoom');
@@ -667,6 +678,54 @@ test('本地存储不可用时仍可阅读、调字、复制原文和返回顶�
   await p.getByRole('button', { name: '返回顶部' }).click();
   await p.waitForFunction(() => scrollY === 0);
   assert.equal(await p.evaluate(() => document.activeElement.matches('main, [data-start]')), true);
+});
+
+test('退役源码只解析对应批次的原件，拒绝改写、缺失、越界和错误路径', () => {
+  execFileSync(
+    'python3',
+    [
+      '-B',
+      '-c',
+      `
+from pathlib import Path
+from shutil import copytree
+from tempfile import TemporaryDirectory
+from review import check_evidence
+import sys
+
+batch = "PM-20261228-006"
+commit = "635acacc77db3822f7b441eb33b15a326b452837"
+source = "server/apps/frontend/src/components/matrix/recovery/RecoveryConsole.tsx"
+with TemporaryDirectory() as tmp:
+    docs = Path(tmp).resolve() / "docs"
+    archive = Path("04-归档说明") / batch / commit
+    folder = copytree(Path(sys.argv[1]) / archive, docs / archive)
+    record = docs / "08-测试与验收" / "阶段审计" / batch / "记录.js"
+    def verify(ref=source + ":285-529", sha=commit, path=record):
+        tables = {name: {} for name in ("modules", "stages", "diagrams", "tests")}
+        tables["issues"] = {"CODE-001": {"id": "CODE-001", "refs": [ref]}}
+        check_evidence(path, tables, sha)
+    def reject(*args, **kwargs):
+        try:
+            verify(*args, **kwargs)
+        except ValueError:
+            return
+        raise AssertionError((args, kwargs))
+    verify()
+    reject(source + ":529-530")
+    reject("server/other/RecoveryConsole.tsx:1")
+    reject(sha="0" * 40)
+    reject(path=record.parents[1] / "another-batch" / "记录.js")
+    original = folder / "RecoveryConsole.tsx.txt"
+    original.write_bytes(original.read_bytes() + b" ")
+    reject()
+    original.unlink()
+    reject()
+`,
+      fileURLToPath(docs),
+    ],
+    { cwd: import.meta.dirname },
+  );
 });
 
 test('拒绝重复执行、倒序时段、错日归档与误报通过，检查时不写入原件', () => {
