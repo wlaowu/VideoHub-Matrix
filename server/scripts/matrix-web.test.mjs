@@ -30,7 +30,7 @@ function request(path, signedIn = false) {
   return proxy(new NextRequest(url, { headers: signedIn ? { cookie: 'auth=fixture' } : {} }));
 }
 
-test('未登录仍转 /auth，两个登录地址可达。登录后始终转入日历', async (t) => {
+test('未登录仍转 /auth，两个登录地址可达。先核对角色再进入总览或日历', async (t) => {
   t.mock.property(process, 'env', { FRONTEND_URL: origin, IS_GENERAL: '' });
   for (const path of ['/', '/launches?display=list']) {
     assert.equal((await request(path)).headers.get('location'), origin + '/auth');
@@ -42,9 +42,13 @@ test('未登录仍转 /auth，两个登录地址可达。登录后始终转入�
   }
   for (const path of ['/auth', '/auth/login']) {
     assert.equal((await request(path)).headers.get('x-middleware-next'), '1');
-    assert.equal((await request(path, true)).headers.get('location'), origin + '/launches');
+    assert.equal((await request(path, true)).headers.get('location'), origin + '/');
   }
-  assert.equal((await request('/', true)).headers.get('location'), origin + '/launches');
+  assert.equal((await request('/', true)).headers.get('x-middleware-next'), '1');
+  const { landingPage } = require('@gitroom/frontend/matrix/web');
+  assert.equal(landingPage({ role: 'ADMIN', orgId: 'a' }), '/overview');
+  assert.equal(landingPage({ role: 'SUPERADMIN', orgId: 'a' }), '/overview');
+  assert.equal(landingPage({ role: 'USER', orgId: 'a' }), '/launches');
   const calendar = await request('/launches?display=list&org=x&added=twitter', true);
   assert.equal(calendar.headers.get('x-middleware-next'), '1');
   assert.equal(calendar.headers.get('set-cookie'), null);
@@ -380,6 +384,9 @@ test('工作区业务路由沿用登录边界，仅精确匹配已开放页面',
   for (const path of [
     '/overview',
     '/collection',
+    '/collection/issues',
+    '/collection/usage',
+    '/collection/settings',
     '/workstations',
     '/creators',
     '/members',
@@ -391,7 +398,7 @@ test('工作区业务路由沿用登录边界，仅精确匹配已开放页面',
     assert.equal((await request(path + '/other', true)).status, 404);
   }
 });
-test('统一采集管理台只读会话入口，不开放调试、代发或人工调账入口', async () => {
+test('统一采集管理台仅允许查询与修改采集策略，不开放调试、代发或人工调账入口', async () => {
   const { matrixRequest } = require('@gitroom/frontend/matrix/web');
   assert.equal(
     (await matrixRequest('/matrix/collection', { method: 'GET' })).credentials,
@@ -410,6 +417,19 @@ test('统一采集管理台只读会话入口，不开放调试、代发或人�
     await assert.rejects(matrixRequest(path, { method: 'POST' }));
   }
   await assert.rejects(matrixRequest('/matrix/collection', { method: 'POST' }));
+  for (const area of ['history', 'creators', 'works']) {
+    const path = '/matrix/collection/' + area;
+    assert.equal((await matrixRequest(path + '?page=1', {})).credentials, 'include');
+    await assert.rejects(matrixRequest(path, { method: 'POST' }));
+  }
+  const policy = '/matrix/collection/settings';
+  const change = await matrixRequest(policy, { method: 'POST' });
+  assert.equal(change.credentials, 'include');
+  assert.equal(change.headers['X-Matrix-CSRF'], '1');
+  for (const method of ['GET', 'DELETE', 'PUT', 'PATCH'])
+    await assert.rejects(matrixRequest(policy, { method }));
+  await assert.rejects(matrixRequest(policy + '?orgId=foreign', { method: 'POST' }));
+  await assert.rejects(matrixRequest('/matrix/collection/admin', { method: 'GET' }));
   for (const path of ['/api/workstation', '/recovery', '/collection/dispatch'])
     assert.equal((await request(path, true)).status, 404);
 });

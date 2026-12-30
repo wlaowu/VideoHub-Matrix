@@ -103,6 +103,12 @@ async function run() {
       assert.equal(res.status, status, path + ' returned ' + res.status + ' expected ' + status);
       return res.json();
     };
+    if (process.argv.includes('--admin')) {
+      const { stationLab } = await import('./matrix-workstation.s7.mjs');
+      const { verifyAdmin } = await import('./matrix-collection.admin.mjs');
+      await verifyAdmin(await stationLab({ base, prefix, db, lab }));
+      return;
+    }
     if (process.argv.includes('--tls-check')) {
       const { stationLab } = await import('./matrix-workstation.s7.mjs');
       const { tlsLab } = await import('./matrix-collection.tls.mjs');

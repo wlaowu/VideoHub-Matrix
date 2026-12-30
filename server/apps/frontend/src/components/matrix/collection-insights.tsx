@@ -1,0 +1,181 @@
+'use client';
+
+import Link from 'next/link';
+import { ArrowUpRight, ChevronRight, Clock3, SlidersHorizontal, TriangleAlert } from 'lucide-react';
+import {
+  type History,
+  type Snapshot,
+  type StationStats,
+  causes,
+  date,
+  endpoints,
+  providers,
+  warnings,
+} from './collection-data';
+import { SourceStatus, useSourceInfo, useSourcePage } from './station-query';
+import './collection-insights.css';
+
+export function useInsights() {
+  const source = useSourceInfo();
+  // The per-station totals and status distribution cover the whole matrix.
+  // We don't need the order table to render either, so request just one row.
+  const history = useSourcePage<History>('history', {}, source.ready, 1);
+  const numbers = history.data?.counts;
+  const stations = new Map(
+    history.data?.stations.map((station) => [station.workstationId, station]),
+  );
+  return { source, history, numbers, stations };
+}
+
+type Insights = ReturnType<typeof useInsights>;
+const categories = [
+  { name: '已确认', state: 'CONFIRMED', key: 'confirmed' },
+  { name: '处理中', state: 'PENDING', key: 'pending' },
+  { name: '待核实', state: 'REVIEW', key: 'review' },
+  { name: '失败', state: 'FAILED', key: 'failed' },
+] as const;
+
+function Restrictions({ data }: { data: Snapshot }) {
+  const { alerts, account } = data;
+  if (!account) return null;
+  const limited = account.paused || account.warning === 'EMPTY' || !!alerts.length;
+  return (
+    <div className="vh-restrictions">
+      <div className="vh-source-row">
+        <span className="vh-status" data-state={limited ? 'APPROVED' : 'online'}>
+          {account.paused
+            ? '已暂停新采集'
+            : account.warning === 'EMPTY'
+            ? '账号余额耗尽'
+            : alerts.length
+            ? '存在接口或账号限制'
+            : '未报告采集限制'}
+        </span>
+        {account.warning !== 'NORMAL' && account.warning !== 'EMPTY' && (
+          <Link href="/collection/usage">
+            <TriangleAlert aria-hidden size={15} />
+            {warnings[account.warning]}
+            <ChevronRight size={14} aria-hidden />
+          </Link>
+        )}
+        {limited && <span>仅影响相关新请求，已有回执仍可上报。</span>}
+      </div>
+      {alerts.length > 0 && (
+        <ul>
+          {alerts.map((a) => (
+            <li key={a.scope + ':' + a.reason}>
+              <Clock3 aria-hidden size={14} />
+              <span>
+                {a.scope === 'account' ? '共享账号' : endpoints[a.scope] ?? '相关接口'} ·{' '}
+                {/^\d{3}$/.test(a.reason) ? a.reason + ' · ' : ''}
+                {causes[a.reason] ?? '请求受限'} · {a.until ? '截止 ' + date(a.until) : '等待恢复'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function InsightHeader({ info, overview = false }: { info: Insights; overview?: boolean }) {
+  const { source, history, numbers } = info;
+  const heading = overview ? '采集概况' : '共享采集状态';
+  return (
+    <section aria-label={heading} className="vh-box vh-insight">
+      <header className="vh-headrow">
+        <div className="vh-row">
+          <h2>{heading}</h2>
+          {source.data && <span className="vh-status">{providers[source.data.provider]}</span>}
+        </div>
+        <div className="vh-source-row">
+          <Link href="/collection/usage">
+            消费统计
+            <ArrowUpRight aria-hidden size={14} />
+          </Link>
+          <Link href="/collection/settings">
+            <SlidersHorizontal aria-hidden size={14} />
+            采集设置
+          </Link>
+        </div>
+      </header>
+      {source.notice ? (
+        <SourceStatus error={source.error} retry={() => void source.mutate()}>
+          {source.notice}
+        </SourceStatus>
+      ) : (
+        <>
+          {history.error || !numbers ? (
+            <SourceStatus error={history.error} retry={() => void history.mutate()}>
+              {history.error ? '采集进度暂不可用，请重新读取。' : '正在汇总执行记录…'}
+            </SourceStatus>
+          ) : (
+            overview && (
+              <div className="vh-insight-body">
+                <div className="vh-split-counts">
+                  <Link href="/collection">
+                    <span>全部执行</span>
+                    <strong>{numbers.total}</strong>
+                  </Link>
+                  {categories.map(({ name, state, key }) => (
+                    <Link key={state} href={'/collection?state=' + state} data-kind={key}>
+                      <span>{name}</span>
+                      <strong>{numbers[key]}</strong>
+                    </Link>
+                  ))}
+                  <Link href="/collection/issues">
+                    <span>异常原单</span>
+                    <strong>
+                      {numbers.fault}
+                      <ChevronRight aria-hidden size={16} />
+                    </strong>
+                  </Link>
+                </div>
+                {numbers.total > 0 && (
+                  <div className="vh-execution-strip" aria-hidden>
+                    {categories.map(({ key }) => (
+                      <span key={key} data-kind={key} style={{ flexGrow: numbers[key] }} />
+                    ))}
+                  </div>
+                )}
+                <p className="vh-muted">
+                  {numbers.total
+                    ? '按本矩阵全部执行计数，异常原单可与其他状态重叠。'
+                    : '暂无采集记录。工作站发起采集后，可在这里核对执行进度。'}
+                  {source.data?.stats && ' 已放行 ' + source.data.stats.dispatched + ' 次。'}
+                </p>
+              </div>
+            )
+          )}
+          {source.data && <Restrictions data={source.data} />}
+        </>
+      )}
+    </section>
+  );
+}
+
+export function StationProgress({ station }: { station: StationStats }) {
+  const key = encodeURIComponent(station.workstationId);
+  return (
+    <div className="vh-station-progress">
+      <div className="vh-source-row">
+        <span>执行 {station.total}</span>
+        {categories.map(({ name, key }) => (
+          <span key={key}>
+            {name} {station[key]}
+          </span>
+        ))}
+      </div>
+      <div className="vh-source-row">
+        <Link href={'/collection?stationId=' + key}>
+          本站原单
+          <ArrowUpRight size={14} aria-hidden />
+        </Link>
+        <Link href={'/collection/issues?stationId=' + key}>
+          本站异常 {station.fault}
+          <ChevronRight size={14} aria-hidden />
+        </Link>
+      </div>
+    </div>
+  );
+}

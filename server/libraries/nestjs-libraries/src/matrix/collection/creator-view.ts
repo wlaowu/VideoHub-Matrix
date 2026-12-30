@@ -1,0 +1,189 @@
+import { Prisma } from '@prisma/client';
+import { creator, type Body, type Tx } from './input';
+import { paging, filters } from './admin-input';
+
+export const windowSize = 100;
+const workOrder: Prisma.MatrixCatalogWorkOrderByWithRelationInput[] = [
+  { firstPage: 'asc' },
+  { itemIndex: 'asc' },
+  { workId: 'asc' },
+];
+const workFields = {
+  workId: true,
+  title: true,
+  episode: true,
+  publishedAt: true,
+  durationMs: true,
+  mixId: true,
+} as const;
+export async function creatorView(
+  tx: Tx,
+  organizationId: string,
+  workstationId?: string,
+  selected?: string[],
+) {
+  const admin = !workstationId;
+  const rows = await tx.matrixSourceCreator.findMany({
+    where: {
+      organizationId,
+      platform: 'douyin',
+      ...(selected ? { creatorUid: { in: selected } } : {}),
+    },
+    take: windowSize + 1,
+    orderBy: [{ lastSeen: 'desc' }, { creatorUid: 'asc' }],
+    include: { profile: true, sources: { distinct: ['source'], select: { source: true } } },
+  });
+  const uids = rows.slice(0, windowSize).map((row) => row.creatorUid);
+  const active = await tx.matrixAssignment.findMany({
+    where: {
+      organizationId,
+      platform: 'douyin',
+      releasedAt: null,
+      ...(admin
+        ? { creatorUid: { in: uids } }
+        : { OR: [{ workstationId }, { creatorUid: { in: uids } }] }),
+    },
+    select: {
+      assignmentId: true,
+      creatorUid: true,
+      workstationId: true,
+      workstation: { select: { binding: { select: { deviceName: true } } } },
+    },
+  });
+  const owners = new Map(active.map((a) => [a.creatorUid, a]));
+  const own = active
+    .filter((a) => admin || a.workstationId === workstationId)
+    .map((a) => a.assignmentId);
+  let truncated = rows.length > windowSize;
+  const details = await tx.matrixCatalogProfile.findMany({
+    where: {
+      organizationId,
+      platform: 'douyin',
+      creatorUid: {
+        in: rows
+          .slice(0, windowSize)
+          .filter(
+            (row) =>
+              admin ||
+              (owners.get(row.creatorUid)?.workstationId === workstationId &&
+                !row.blocked &&
+                !row.identityConflict &&
+                ['PENDING', 'PASSED'].includes(row.screening)),
+          )
+          .map((row) => row.creatorUid),
+      },
+    },
+    select: {
+      creatorUid: true,
+      _count: { select: { works: true } },
+      works: {
+        take: 21,
+        orderBy: workOrder,
+        select: workFields,
+      },
+    },
+  });
+  const items = new Map(details.map((r) => [r.creatorUid, r.works]));
+  const workCounts = new Map(details.map((r) => [r.creatorUid, r._count.works]));
+  const totals = !uids.length
+    ? []
+    : await tx.$queryRaw<{ uid: string; total: number }[]>`
+ SELECT "params"->>'creatorUid' as uid, COUNT(*)::int as total FROM "MatrixSourceOrder"
+ WHERE "organizationId"=${organizationId} AND "acceptedExecution" IS NOT NULL
+ AND "params"->>'creatorUid' IN (${Prisma.join(uids)}) GROUP BY 1`;
+  const counts = new Map(totals.map((r) => [r.uid, r.total]));
+  const creators = rows.slice(0, windowSize).map((row) => {
+    const uid = row.creatorUid,
+      owner = owners.get(uid),
+      p = row.profile;
+    const mine = admin || owner?.workstationId === workstationId;
+    const blocked =
+      row.blocked || row.identityConflict || !['PENDING', 'PASSED'].includes(row.screening);
+    const works = items.get(uid) ?? [];
+    if (works.length > 20) truncated = true;
+    return {
+      uid,
+      owner: owner?.workstation.binding?.deviceName ?? null,
+      workstationId: owner?.workstationId ?? null,
+      assignmentId: mine ? owner?.assignmentId ?? null : null,
+      sources: row.sources.map((s) => s.source).sort(),
+      lastSeen: row.lastSeen.getTime(),
+      completed: counts.get(uid) ?? 0,
+      ...(p
+        ? {
+            catalog: {
+              secUserId: p.secUserId,
+              displayName: p.displayName,
+              blocked,
+              screening: row.screening === 'PASSED' ? 'PASSED' : 'PENDING',
+              status:
+                p.catalogPages === 0
+                  ? 'UNREAD'
+                  : p.catalogCursor === null
+                  ? 'COMPLETE'
+                  : 'INCOMPLETE',
+              pages: p.catalogPages,
+              ...(admin ? { total: workCounts.get(uid) ?? 0 } : {}),
+              items: works
+                .slice(0, 20)
+                .map((work) => ({ ...work, publishedAt: work.publishedAt.toISOString() })),
+            },
+          }
+        : {}),
+      nextPosition:
+        mine && !blocked && p?.catalogCursor != null ? { cursor: p.catalogCursor } : null,
+    };
+  });
+  return { creators, own, truncated };
+}
+
+export async function creatorPage(tx: Tx, org: string, input: Body) {
+  const { stationId, query, page, pageSize, skip } = filters(input);
+  const owner = !stationId
+    ? Prisma.empty
+    : stationId === 'none'
+    ? Prisma.sql`AND a."workstationId" IS NULL`
+    : Prisma.sql`AND a."workstationId"=${stationId}`;
+  const search = query
+    ? Prisma.sql`AND (strpos(c."creatorUid",${query})>0
+    OR strpos(lower(p."displayName"),lower(${query}))>0
+    OR strpos(lower(p."secUserId"),lower(${query}))>0
+    OR strpos(lower(CASE WHEN w.id IS NOT NULL THEN COALESCE(b."deviceName",'历史工作站') END),lower(${query}))>0)`
+    : Prisma.empty;
+  // Assignments may exist without a profile, and a released assignment has no owner.
+  const [result] = await tx.$queryRaw<{ total: number; ids: string[] }[]>`
+    WITH matched AS (
+      SELECT c."creatorUid", c."lastSeen" FROM "MatrixSourceCreator" c
+      LEFT JOIN "MatrixCatalogProfile" p USING ("organizationId","platform","creatorUid")
+      LEFT JOIN "MatrixAssignment" a ON a."organizationId"=c."organizationId"
+        AND a.platform=c.platform AND a."creatorUid"=c."creatorUid" AND a."releasedAt" IS NULL
+      LEFT JOIN "MatrixWorkstation" w ON w."organizationId"=a."organizationId" AND w.id=a."workstationId"
+      LEFT JOIN "MatrixPairing" b ON b."organizationId"=w."organizationId" AND b."requestId"=w."bindingId"
+      WHERE c."organizationId"=${org} AND c.platform='douyin' ${owner} ${search}
+    )
+    SELECT count(*)::int AS total, ARRAY(SELECT "creatorUid" FROM matched ORDER BY "lastSeen" DESC,"creatorUid" LIMIT ${pageSize} OFFSET ${skip}) AS ids FROM matched`;
+  const items = result.ids.length
+    ? (await creatorView(tx, org, undefined, result.ids)).creators
+    : [];
+  return { version: 1, page, pageSize, total: result.total, items };
+}
+
+export async function workPage(tx: Tx, organizationId: string, input: Body) {
+  const { page, pageSize, skip } = paging(input, ['uid']);
+  const where = { organizationId, ...creator({ platform: 'douyin', creatorUid: input.uid }) };
+  const total = await tx.matrixCatalogWork.count({ where });
+  const rows = await tx.matrixCatalogWork.findMany({
+    where,
+    orderBy: workOrder,
+    skip,
+    take: pageSize,
+    select: workFields,
+  });
+  return {
+    version: 1,
+    page,
+    pageSize,
+    total,
+    items: rows.map((r) => ({ ...r, publishedAt: r.publishedAt.toISOString() })),
+  };
+}

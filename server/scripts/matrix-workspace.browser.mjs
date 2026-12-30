@@ -64,7 +64,9 @@ export async function shell(page) {
   assert.equal(await page.locator('#left-menu').count(), 0);
   assert.equal(await page.getByRole('link', { name: /采集演练/ }).count(), 0);
   assert.equal(await page.locator('a[href*=":5397"]').count(), 0);
-  assert.equal(await button(page, '采集原单').count(), 1);
+  for (const name of ['采集原单', '异常原单', '消费统计', '采集设置']) {
+    assert.equal(await button(page, name).count(), 1);
+  }
 }
 async function resizeOpenDrawer(page, base) {
   const original = page.url();

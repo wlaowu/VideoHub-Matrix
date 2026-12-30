@@ -8,7 +8,16 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { navigate, shot, button } from './matrix-workspace.browser.mjs';
 
 const require = createRequire(import.meta.url);
-export async function verifyCollection({ base, origin, password, admin, db, pair, expect }) {
+export async function verifyCollection({
+  base,
+  origin,
+  password,
+  admin,
+  db,
+  pair,
+  expect,
+  accountId,
+}) {
   await admin('browser');
   await admin('restricted');
   await db.userOrganization.updateMany({
@@ -73,7 +82,8 @@ export async function verifyCollection({ base, origin, password, admin, db, pair
       await page.locator('input[type=email]').fill(name + '@example.test');
       await page.locator('input[type=password]').fill(password);
       await page.locator('button[type=submit]').click();
-      await page.waitForURL('**/launches');
+      await page.waitForURL(name === 'restricted' ? '**/launches' : '**/overview');
+      if (name !== 'restricted') await navigate(page, '发布日历', 'launches');
       await page.getByRole('heading', { name: '发布日历' }).waitFor();
       return page;
     }
@@ -81,10 +91,12 @@ export async function verifyCollection({ base, origin, password, admin, db, pair
     assert.equal(await button(restricted, '采集原单').count(), 0);
     let reads = 0;
     restricted.on('request', (r) => {
-      if (new URL(r.url()).pathname === '/matrix/collection') reads++;
+      if (new URL(r.url()).pathname.startsWith('/matrix/collection')) reads++;
     });
-    await restricted.goto(origin + '/collection');
-    await restricted.getByText('该页面仅限矩阵管理员访问。').waitFor();
+    for (const suffix of ['', '/settings', '/usage', '/issues']) {
+      await restricted.goto(origin + '/collection' + suffix);
+      await restricted.getByText('该页面仅限矩阵管理员访问。').waitFor();
+    }
     assert.equal(reads, 0);
     const page = await login('browser');
     await shot(page, 'calendar', 1440);
@@ -108,7 +120,18 @@ export async function verifyCollection({ base, origin, password, admin, db, pair
       /mock\.|人工核销|模拟充值|模拟故障|采集演练|API_KEY/,
     );
     for (const w of [1440, 960, 320]) await shot(page, 'orders', w);
+    const faults = page.waitForResponse((r) => {
+      const url = new URL(r.url());
+      return (
+        r.request().method() === 'GET' &&
+        url.pathname === '/matrix/collection/history' &&
+        url.searchParams.get('state') === 'fault'
+      );
+    });
     await page.getByLabel('原单状态').selectOption('fault');
+    assert.equal((await faults).status(), 200);
+    await page.waitForFunction(() => document.querySelectorAll('main .vh-entry').length === 1);
+    await page.getByText('等待回执超时', { exact: true }).waitFor();
     assert.equal(
       await page.locator('main .vh-entry').getByText('已确认', { exact: true }).count(),
       0,
@@ -159,6 +182,7 @@ export async function verifyCollection({ base, origin, password, admin, db, pair
     );
     assert.equal(roster.assignments[0].creatorUid, '000432');
     assert.deepEqual(writes, ['/matrix/workstations/approve', '/matrix/workstations/transfer']);
+    await verifyControls(page, base, origin, writes, db, accountId);
     assert.deepEqual(errors, []);
     assert.deepEqual(foreign, []);
     console.log(
@@ -167,9 +191,122 @@ export async function verifyCollection({ base, origin, password, admin, db, pair
     console.log(
       'PASS 真实管理台登录、运营不触发管理读、归属目录、异常筛选、金额与配置、明暗日历及 320/960/1440；额外写入和外联为零',
     );
+  } catch (error) {
+    console.error(
+      '浏览器分项',
+      error.name,
+      error.stack
+        .split('\n')
+        .filter((line) => line.includes('matrix-collection.unified-browser.mjs'))
+        .map((line) => line.split('/').at(-1)),
+    );
+    throw error;
   } finally {
     await browser?.close();
     stop();
     process.off('exit', stop);
   }
+}
+
+async function verifyControls(page, base, origin, writes, db, accountId) {
+  await page.goto(origin + '/');
+  await page.waitForURL('**/overview');
+  await page.getByRole('heading', { name: '运营总览', exact: true }).waitFor();
+  await navigate(page, '异常原单', 'collection/issues');
+  const first = page.locator('main details[aria-label^="执行 "]').first();
+  await first.getByText('等待回执超时').waitFor();
+  const lookup = await page.request.get(base + '/matrix/collection/history?state=fault');
+  assert.equal(lookup.status(), 200);
+  const history = await lookup.json();
+  assert.equal(history.total, 1);
+  const fault = history.items[0];
+  assert.equal(await first.getAttribute('aria-label'), '执行 ' + fault.executionId);
+  await page.getByLabel('执行工作站').selectOption(fault.workstationId);
+  const input = page.getByLabel('查找编号');
+  await input.fill(fault.orderId);
+  await button(page, '查询').click();
+  const filtered = () =>
+    page.waitForURL(
+      (url) =>
+        url.searchParams.get('query') === fault.orderId &&
+        url.searchParams.get('stationId') === fault.workstationId,
+    );
+  await filtered();
+  await first.locator('summary').click();
+  for (const value of [fault.receiptId, fault.orderId, fault.id, fault.executionId]) {
+    assert(value && (await first.innerText()).includes(value));
+  }
+  await shot(page, 'issues-expanded', 1440);
+  await button(page, '清空筛选').click();
+  await page.waitForURL('**/collection/issues');
+  await page.goBack();
+  await filtered();
+  await page.reload({ waitUntil: 'networkidle' });
+  assert.equal(await input.inputValue(), fault.orderId);
+  assert.equal(await page.getByLabel('执行工作站').inputValue(), fault.workstationId);
+  await navigate(page, '消费统计', 'collection/usage');
+  await page.getByRole('heading', { name: /消费明细/ }).waitFor();
+  await first.waitFor();
+  await page.getByLabel('查找编号').fill(fault.executionId);
+  await button(page, '查询').click();
+  await page.waitForURL((url) => url.searchParams.get('query') === fault.executionId);
+  await page.waitForFunction(() => document.querySelectorAll('main .vh-order-item').length === 1);
+  assert.equal(await first.getAttribute('aria-label'), '执行 ' + fault.executionId);
+  for (const width of [1440, 960, 320]) await shot(page, 'usage', width);
+  await navigate(page, '采集设置', 'collection/settings');
+  const field = page.getByLabel('账号限流（次/秒）');
+  const policy = page.getByLabel('接口限流（次/秒）');
+  const save = button(page, '保存采集设置');
+  const initial = await db.matrixSourceAccount.findUniqueOrThrow({ where: { id: accountId } });
+  assert.equal(await field.inputValue(), String(initial.accountRate));
+  const before = writes.length;
+  await field.fill('0');
+  assert.equal(await save.isEnabled(), false);
+  await field.fill('17');
+  await policy.fill('11');
+  await save.click();
+  await page.getByRole('region', { name: '核对采集设置' }).waitFor();
+  await button(page, '取消').click();
+  assert.equal(writes.length, before);
+  assert.equal(await field.inputValue(), '17');
+  const apply = async (name, action) => {
+    const response = page.waitForResponse(
+      (r) => r.request().method() === 'POST' && r.url() === base + '/matrix/collection/settings',
+    );
+    await button(page, '确认' + action).click();
+    const saved = await response;
+    assert.equal(saved.status(), 200);
+    assert.equal(saved.request().headers()['x-matrix-csrf'], '1');
+    await page.getByText(name, { exact: true }).waitFor();
+  };
+  await save.click();
+  await shot(page, 'settings-review', 1440);
+  await apply('采集设置已保存。', '保存');
+  await page.reload({ waitUntil: 'networkidle' });
+  assert.equal(await field.inputValue(), '17');
+  assert.equal(await policy.inputValue(), '11');
+  await button(page, '暂停采集').click();
+  await apply('已暂停新增采集请求。', '暂停');
+  const account = () => db.matrixSourceAccount.findUniqueOrThrow({ where: { id: accountId } });
+  assert.equal((await account()).paused, true);
+  await button(page, '切换为深色').click();
+  for (const width of [1440, 960, 320]) await shot(page, 'settings-paused', width);
+  await button(page, '恢复采集').click();
+  await apply('已恢复新增采集请求的核验。', '恢复');
+  assert.equal((await account()).paused, false);
+  await field.fill('40');
+  await save.click();
+  // A separate committed change between confirmation and submit invalidates this form.
+  await db.matrixSourceAccount.update({ where: { id: accountId }, data: { accountRate: 31 } });
+  await button(page, '确认保存').click();
+  await page.getByText('设置已变化，本次未生效。请载入最新设置。', { exact: true }).waitFor();
+  assert.equal((await account()).accountRate, 31);
+  assert.equal(await save.isEnabled(), false);
+  await button(page, '载入最新设置').click();
+  await page.getByText('已载入最新设置。', { exact: true }).waitFor();
+  assert.equal(await field.inputValue(), '31');
+  assert.deepEqual(writes.slice(before), Array(4).fill('/matrix/collection/settings'));
+  console.log(
+    'PASS 首页、异常复查、原单编号与工作站过滤、后退和刷新、消费明细、设置确认与取消、重载、暂停恢复及旧版本冲突',
+  );
 }

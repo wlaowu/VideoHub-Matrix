@@ -202,7 +202,7 @@ async function disabled({
     await page.locator('input[type=email]').fill('browser-admin@example.test');
     await page.locator('input[type=password]').fill(password);
     await page.locator('button[type=submit]').click();
-    await page.waitForURL('**/launches');
+    await page.waitForURL('**/overview');
     await click('工作站管理');
     await page.getByLabel('现场核对码').waitFor();
     await click('禁用');

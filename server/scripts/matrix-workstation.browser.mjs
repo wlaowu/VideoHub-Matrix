@@ -139,7 +139,11 @@ export async function verifyWorkstations({
       await page.locator('input[type=email]').fill(name + '@example.test');
       await page.locator('input[type=password]').fill(password);
       await page.locator('button[type=submit]').click();
-      await page.waitForURL('**/launches');
+      await page.waitForURL(name === 'operator' ? '**/launches' : '**/overview');
+      if (name !== 'operator') {
+        await page.getByRole('heading', { name: '运营总览', exact: true }).waitFor();
+        await navigate(page, '发布日历', 'launches');
+      }
       return page;
     }
     const observations = [];
@@ -163,7 +167,16 @@ export async function verifyWorkstations({
     const user = await login('operator', 390);
     await user.goto(origin + '/workstations');
     await user.getByText('仅矩阵管理员可管理工作站。').waitFor();
-    for (const path of ['overview', 'creators', 'events', 'members', 'collection']) {
+    for (const path of [
+      'overview',
+      'creators',
+      'events',
+      'members',
+      'collection',
+      'collection/issues',
+      'collection/usage',
+      'collection/settings',
+    ]) {
       await user.goto(origin + '/' + path);
       await user.getByText('该页面仅限矩阵管理员访问。').waitFor();
       assert.equal(await user.getByRole('article').count(), 0);
