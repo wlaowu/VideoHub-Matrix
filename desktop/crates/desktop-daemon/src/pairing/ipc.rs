@@ -1,0 +1,173 @@
+//! Only a typed projection leaves the daemon. The instance and revision of
+//! the displayed page are required for every mutating action.
+use super::{Phase, View};
+use crate::{
+    DEADLINE, Request, VERSION, read_frame,
+    transport::{Endpoint, Listener},
+    write_frame,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use std::{io, path::Path};
+use tokio::{
+    io::{AsyncReadExt, AsyncWriteExt},
+    sync::{mpsc, oneshot, watch},
+    time::timeout,
+};
+use uuid::Uuid;
+
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum Action {
+    Snapshot,
+    Retry,
+    Reapply,
+    SignIn,
+    Logout,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Command {
+    pub action: Action,
+    pub stamp: Option<String>,
+}
+type Reply = Result<View, String>;
+pub(super) type LogoutReceipt = oneshot::Sender<Reply>;
+
+// Logout has a receipt from the owner. Sending into a channel alone cannot
+// confirm it: a stream opening or a session change may still be in flight.
+pub(super) struct Logout {
+    command: Command,
+    receipt: LogoutReceipt,
+}
+
+pub(super) async fn next_logout(
+    requests: &mut mpsc::Receiver<Logout>,
+    state: &watch::Sender<View>,
+) -> io::Result<LogoutReceipt> {
+    loop {
+        let Logout { command, receipt } = requests.recv().await.ok_or(io::ErrorKind::BrokenPipe)?;
+        if receipt.is_closed() {
+            continue;
+        }
+        if state.borrow().accepts(&command) {
+            return Ok(receipt);
+        }
+        let _ = receipt.send(Err("stale".into()));
+    }
+}
+
+async fn request_logout(requests: &mpsc::Sender<Logout>, command: Command) -> Reply {
+    let (receipt, answer) = oneshot::channel();
+    requests
+        .try_send(Logout { command, receipt })
+        .map_err(|_| "busy")?;
+    timeout(DEADLINE, answer)
+        .await
+        .map_err(|_| "unavailable")?
+        .map_err(|_| "unavailable")?
+}
+
+pub(super) async fn listen(
+    mut listener: Listener,
+    endpoint: Endpoint,
+    state: watch::Receiver<View>,
+    actions: mpsc::Sender<Command>,
+    logouts: mpsc::Sender<Logout>,
+) -> io::Result<()> {
+    loop {
+        let mut stream = listener.accept().await?;
+        let Ok(Ok(r)) = timeout(DEADLINE, read_frame::<Request>(&mut stream, 2048)).await else {
+            continue;
+        };
+        if r.version != VERSION || r.token != endpoint.token {
+            continue;
+        }
+        let view = state.borrow().clone();
+        let reply: Reply = match serde_json::from_value::<Command>(r.command) {
+            Ok(c) if c.action == Action::Snapshot => Ok(view),
+            Ok(c) if c.action == Action::Logout && view.accepts(&c) => {
+                request_logout(&logouts, c).await
+            }
+            Ok(c) if view.accepts(&c) => {
+                if actions.try_send(c).is_ok() {
+                    Ok(view)
+                } else {
+                    Err("busy".into())
+                }
+            }
+            _ => Err("stale".into()),
+        };
+        let _ = timeout(DEADLINE, async {
+            write_frame(&mut stream, &reply).await?;
+            stream.read_u8().await
+        })
+        .await;
+    }
+}
+
+impl View {
+    pub(super) fn accepts(&self, c: &Command) -> bool {
+        if c.stamp.as_ref() != Some(&self.stamp) {
+            return false;
+        }
+        match c.action {
+            Action::Snapshot => true,
+            Action::Retry => matches!(
+                self.phase,
+                Phase::Pending
+                    | Phase::Storage
+                    | Phase::Offline
+                    | Phase::Disabled
+                    | Phase::Denied
+                    | Phase::Connected
+            ),
+            Action::Reapply => matches!(
+                self.phase,
+                Phase::Expired | Phase::Rejected | Phase::Unbound | Phase::Lost
+            ),
+            Action::SignIn => {
+                matches!(
+                    self.phase,
+                    Phase::Invalid | Phase::Conflict | Phase::LoggedOut
+                ) || (self.phase == Phase::LogoutPending && !self.can_logout)
+            }
+            Action::Logout => {
+                matches!(
+                    self.phase,
+                    Phase::Connected | Phase::Offline | Phase::LogoutPending
+                ) && self.can_logout
+            }
+        }
+    }
+}
+
+pub async fn request(directory: &Path, action: Action, stamp: Option<String>) -> Reply {
+    timeout(DEADLINE, async {
+        let endpoint = Endpoint::read(directory).map_err(|_| "unavailable")?;
+        let mut stream = endpoint
+            .connect(directory)
+            .await
+            .map_err(|_| "unavailable")?;
+        let request = Request {
+            version: VERSION,
+            token: endpoint.token,
+            command: json!(Command { action, stamp }),
+        };
+        write_frame(&mut stream, &request)
+            .await
+            .map_err(|_| "unavailable")?;
+        let reply: Reply = read_frame(&mut stream, 4 * 1024 * 1024)
+            .await
+            .map_err(|_| "unavailable")?;
+        let _ = stream.write_u8(1).await;
+        let view = reply?;
+        if view.instance != endpoint.instance_id || Uuid::try_parse(&view.stamp).is_err() {
+            return Err("stale".into());
+        }
+        Ok(view)
+    })
+    .await
+    .map_err(|_| "unavailable")?
+}

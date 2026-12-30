@@ -1,5 +1,5 @@
 //! Per-task local check. A match never replaces the server's check at write time.
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
 #[derive(Clone, PartialEq, Eq)]
@@ -15,13 +15,16 @@ pub struct Session {
     pub session_id: String,
 }
 
-#[derive(Deserialize, PartialEq, Eq)]
+#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Assignment {
     pub assignment_id: String,
     pub platform: String,
     pub creator_uid: String,
 }
+
+mod snapshot;
+pub use snapshot::Assignments;
 
 /// One instance per original task. No eligibility is cached across lookups.
 pub struct Reconnect {

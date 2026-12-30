@@ -68,6 +68,7 @@ async fn release_refuses_lab_launch_without_creating_or_changing_storage() {
     let temp = tempfile::tempdir().unwrap();
     let path = temp.path().join("never-created");
     assert_refused(&["--lab".as_ref(), path.as_os_str()], &path);
+    assert_refused(&["--station-lab".as_ref(), path.as_os_str()], &path);
     let mut client = videohub_matrix_daemon::Client::new(path.clone());
     let result = client
         .connect_or_launch(env!("CARGO_BIN_EXE_videohub-matrix-daemon").as_ref())

@@ -3,7 +3,15 @@ import logo from '../../../crates/desktop-shell/icons/source.svg';
 
 declare const __WORKSTATION_DEV_SERVER__: boolean;
 
+const Device = lazy(() => import('./features/device/Device'));
+
 function Startup() {
+  if (typeof window !== 'undefined' && '__MATRIX_STATION__' in window)
+    return (
+      <Suspense fallback={<main role="status">正在打开工作站…</main>}>
+        <Device />
+      </Suspense>
+    );
   return (
     <main className="desktop-shell">
       <img src={logo} width={76} height={76} alt="" />
@@ -25,6 +33,7 @@ function createDevelopmentEntry() {
 
   return function DevelopmentEntry() {
     const route = useSyncExternalStore(watchLocation, locationHash, locationHash);
+    if (typeof window !== 'undefined' && '__MATRIX_STATION__' in window) return <Startup />;
     const recovery = route === '#recovery' || route.startsWith('#recovery/');
     if (route !== '#workstation' && !recovery) return <Startup />;
     return (
