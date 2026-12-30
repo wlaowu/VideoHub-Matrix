@@ -26,17 +26,9 @@ fn workspace() -> Value {
    "keyVersion":"k1","truncated":false,"creators":[],"jobs":[]})
 }
 
-async fn api(server: &TcpListener, method: &str, path: &str) -> Wire {
-    let w = incoming(server).await;
-    w.check(method, path);
-    assert!(
-        w.headers
-            .to_lowercase()
-            .contains("authorization: bearer fixture-only-not-a-credential\r\n")
-    );
-    assert!(!w.headers.to_lowercase().contains("x-lab"));
-    w
-}
+mod peer;
+use peer::{api, quiet};
+
 async fn snapshot(server: &TcpListener, data: &Value) {
     api(server, "GET", "collection/workspace")
         .await
@@ -208,7 +200,8 @@ async fn dispatch_mismatch_does_not_send_and_logout_preempts_a_stalled_lookup() 
         call(&root, &out, search()).await.unwrap().unwrap_err(),
         "denied"
     );
-    quiet(&server).await;
+    // Logged-out devices must not even send a heartbeat.
+    super::quiet(&server).await;
 }
 
 #[tokio::test]
@@ -346,12 +339,17 @@ async fn rejected_profile_uses_original_receipt_only_after_exact_absence() {
     );
     review.reply(200,&json!({"version":1,"result":"ACK","orderId":"o1","executionId":"e1","receiptId":receipt,"billing":"REVIEW"})).await;
     assert_eq!(again.await.unwrap().unwrap_err(), "unavailable");
-    authenticated(&server, "assignments")
+    peer::assignments(&server).await;
+    peer::recovery(&server)
         .await
-        .reply(200, &sample()["assignments"]["response"])
+        .reply(
+            200,
+            &common::fixture()["workstation"]["recovery"]["response"],
+        )
         .await;
-    sync(&server).await;
     quiet(&server).await;
 }
 
 mod pause;
+
+mod interleaving;

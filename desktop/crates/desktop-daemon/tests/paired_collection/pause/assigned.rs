@@ -9,18 +9,12 @@ fn catalog() -> Value {
 
 async fn set_hold(root: &Path, server: &TcpListener, held: bool) -> View {
     act(root, Phase::Connected, Action::Retry).await;
-    authenticated(server, "assignments")
-        .await
-        .reply(200, &sample()["assignments"]["response"])
-        .await;
+    peer::assignments(server).await;
     let mut response = common::fixture()["workstation"]["recovery"]["response"].clone();
     if held {
         response["recovery"]["holds"] = json!([{"scope":"account","reason":"POLICY","until":null}])
     }
-    authenticated(server, "sync")
-        .await
-        .reply(200, &response)
-        .await;
+    peer::recovery(server).await.reply(200, &response).await;
     let v = published_events(root).await;
     assert_eq!(!v.holds.is_empty(), held);
     v
