@@ -10,10 +10,19 @@ export async function alert(
   until: Date | null = null,
 ) {
   const key = { accountId, scope, reason };
+  const prior = await tx.matrixSourceAlert.findUnique({ where: { accountId_scope_reason: key } });
+  // Preserve a monotonic incident version even for repeated faults in one millisecond.
+  const lastCheck = new Date(Math.max(Date.now(), (prior?.lastCheck.getTime() ?? 0) + 1));
   return tx.matrixSourceAlert.upsert({
     where: { accountId_scope_reason: key },
-    create: { ...key, blocking, until },
-    update: { blocking, until, hits: { increment: 1 }, resolvedAt: null },
+    create: { ...key, blocking, until, lastCheck },
+    update: {
+      blocking,
+      until,
+      lastCheck,
+      hits: prior?.resolvedAt ? 1 : { increment: 1 },
+      resolvedAt: null,
+    },
   });
 }
 
@@ -43,10 +52,22 @@ export async function providerFault(
   const previous = await tx.matrixSourceAlert.findUnique({
     where: { accountId_scope_reason: { accountId, scope, reason: error } },
   });
-  const count = previous && !previous.resolvedAt ? previous.hits : 0;
+  const current = previous && !previous.resolvedAt ? previous : null;
+  const count = current?.hits ?? 0;
   const deadline = body.retryAt
     ? Date.parse(String(body.retryAt))
     : Date.now() + 1000 * 2 ** Math.min(count, 8) + randomInt(1000);
-  const until = new Date(Math.max(deadline, previous?.until?.getTime() ?? 0));
-  await alert(tx, accountId, scope, error, true, count >= 4 ? null : until);
+  const until = new Date(Math.max(deadline, current?.until?.getTime() ?? 0));
+  await alert(
+    tx,
+    accountId,
+    scope,
+    error,
+    true,
+    current && current.until === null
+      ? null
+      : count >= 4 && !body.retryAt && current.until <= new Date()
+      ? null
+      : until,
+  );
 }

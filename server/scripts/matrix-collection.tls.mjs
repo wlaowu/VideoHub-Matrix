@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { request as https } from 'node:https';
+import { createServer, request as https } from 'node:https';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,7 +12,7 @@ import { device } from './matrix-workstation.cases.mjs';
 import { wire } from './matrix-collection.fixture.mjs';
 
 const require = createRequire(import.meta.url);
-export async function tlsLab({ base, db, request, enroll }) {
+export async function tlsLab({ base, db, request, enroll, accountId, operator }) {
   const dir = mkdtempSync(join(tmpdir(), 'matrix-tls-test-'));
   const key = join(dir, 'server.key'),
     cert = join(dir, 'server.crt');
@@ -64,6 +64,11 @@ export async function tlsLab({ base, db, request, enroll }) {
     );
     const ca = readFileSync(cert);
     const session = await enroll(device('证书隔离测试'));
+    const other = await enroll(device('共享采集账号乙'));
+    await db.matrixSourceAccount.update({
+      where: { id: accountId },
+      data: { accountRate: 50, endpointRate: 50 },
+    });
     const headers = {
       authorization: 'Bearer ' + session.accessToken,
       'content-type': 'application/json',
@@ -82,11 +87,16 @@ export async function tlsLab({ base, db, request, enroll }) {
     await app.listen(0, '127.0.0.1');
     const origin = await app.getUrl();
     assert.ok(origin.startsWith('https://127.0.0.1:'));
-    const call = (path, body, expected = 200) =>
+    const call = (path, body, expected = 200, actor = session) =>
       new Promise((resolve, reject) => {
         const req = https(
           origin + (path === 'claim' ? '/api/account/v1/creators/claim' : root + path),
-          { ca, headers, agent: false, method: body ? 'POST' : 'GET' },
+          {
+            ca,
+            headers: { ...headers, authorization: 'Bearer ' + actor.accessToken },
+            agent: false,
+            method: body ? 'POST' : 'GET',
+          },
           (res) => {
             let data = '';
             res.setEncoding('utf8');
@@ -131,9 +141,83 @@ export async function tlsLab({ base, db, request, enroll }) {
     const { version, requestId, orderId, executionId, keyVersion } = grant;
     const message = { version, requestId, orderId, executionId, keyVersion, provider: 'tikhub' };
     await call('dispatch', { ...message, executionId: randomUUID() }, 409);
+    process.env.MATRIX_TIKHUB_BALANCE_ACCOUNT_ID = 'other-account';
+    await call('dispatch', message, 409);
+    process.env.MATRIX_TIKHUB_BALANCE_ACCOUNT_ID = accountId;
+    process.env.MATRIX_TIKHUB_KEY_VERSION = 'wrong-version';
+    await call('dispatch', message, 409);
+    process.env.MATRIX_TIKHUB_KEY_VERSION = message.keyVersion;
     const delivered = await call('dispatch', message);
     assert.ok(delivered.apiKey === token);
     await call('dispatch', message, 409);
+    let calls = 0;
+    const supplier = createServer({ key: readFileSync(key), cert: ca }, (req, res) => {
+      if (req.headers.authorization !== 'Bearer ' + token) {
+        res.writeHead(403);
+        res.end();
+        return;
+      }
+      calls++;
+      res.writeHead(200);
+      res.end('{}');
+    });
+    await new Promise((done) => supplier.listen(0, '127.0.0.1', done));
+    const direct = (credential) =>
+      new Promise((resolve, reject) => {
+        const req = https(
+          'https://127.0.0.1:' + supplier.address().port + '/mock-profile',
+          { ca, agent: false, headers: { authorization: 'Bearer ' + credential } },
+          (res) => {
+            res.resume();
+            res.on('end', () => resolve(res.statusCode));
+          },
+        );
+        req.once('error', reject);
+        req.end();
+      });
+    try {
+      const another = (suffix) => ({
+        ...wire.catalog.profile.intent,
+        requestId: randomUUID(),
+        params: { platform: 'douyin', secUserId: suffix },
+      });
+      const issue = await call('authorize', another('profile-b'), 201, other);
+      const msg = ({ version, requestId, orderId, executionId, keyVersion }) => ({
+        version,
+        requestId,
+        orderId,
+        executionId,
+        keyVersion,
+        provider: 'tikhub',
+      });
+      await call('dispatch', msg(issue), 403);
+      const second = await call('dispatch', msg(issue), 200, other);
+      assert.ok(second.apiKey === delivered.apiKey);
+      assert.deepEqual(
+        await Promise.all([direct(delivered.apiKey), direct(second.apiKey)]),
+        [200, 200],
+      );
+      const pending = await call('authorize', another('revoked'), 201, other);
+      assert.equal(
+        (
+          await request(
+            '/matrix/workstations/disable',
+            { workstationId: other.workstationId, revision: '0' },
+            { ...operator, origin: settings.FRONTEND_URL },
+          )
+        ).status,
+        200,
+      );
+      await call('dispatch', msg(pending), 403, other);
+      await call('workspace', undefined, 403, other);
+      assert.equal((await call('workspace')).workstationId, session.workstationId);
+      assert.equal(calls, 2);
+      console.log(
+        'PASS 01-02.11 两台真实配对会话同一模拟 Key、直连回环 HTTPS 两包、错站和撤权零新增',
+      );
+    } finally {
+      await new Promise((done) => supplier.close(done));
+    }
     const attempts = await db.matrixSourceAttempt.findMany();
     assert.ok(
       !JSON.stringify(attempts, (_, v) => (typeof v === 'bigint' ? String(v) : v)).includes(token),
@@ -150,6 +234,8 @@ export async function tlsLab({ base, db, request, enroll }) {
     );
   } finally {
     delete process.env.MATRIX_TIKHUB_API_KEY;
+    delete process.env.MATRIX_TIKHUB_BALANCE_ACCOUNT_ID;
+    delete process.env.MATRIX_TIKHUB_KEY_VERSION;
     await app?.close();
     rmSync(dir, { recursive: true, force: true });
   }

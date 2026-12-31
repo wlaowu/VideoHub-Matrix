@@ -244,11 +244,11 @@ export function work(item: unknown) {
     mixId: item.mixId === null ? null : digits(item.mixId),
   };
 }
-export function pageData(body: Body, endpoint: string) {
+export function pageData(body: Body, endpoint: string, paired = false) {
   const raw = body.items as unknown[];
   if (endpoint === catalog) {
     if (raw.length > 20) fail(413, 'PAGE_TOO_LARGE');
-    check(raw.length > 0);
+    check(paired || raw.length > 0);
   }
   if (endpoint === profile)
     check(raw.length === 1 && body.hasMore === false && body.nextPosition === null);
