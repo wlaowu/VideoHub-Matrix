@@ -1,4 +1,4 @@
-import { strategyAccess } from './strategy';
+import { strategyAccess, recommendationSeed, isBoard, matrixDay, dayStart } from './strategy';
 import { staleGrant, supersede } from './ready';
 import { generation, runtime, scope, endpointAllowed, mappingRequired } from './provider';
 import { checkAccess, matchesProfile } from './catalog';
@@ -99,6 +99,14 @@ export async function status(tx: Tx, order: Order) {
         select: { creatorUid: true },
       });
       const excluded = new Set(blocked.map((b) => b.creatorUid));
+      if (order.endpoint === 'mock.discovery.page') {
+        const seed = await recommendationSeed(
+          tx,
+          order.organizationId,
+          (order.params as Body).query as string,
+        );
+        if (seed) excluded.add(seed.seedUid);
+      }
       visible = items.filter((i) => !excluded.has((i as Body).creatorUid as string));
     }
     if (order.endpoint === profile && !(await matchesProfile(tx, order)))
@@ -214,9 +222,23 @@ export class MatrixOrders {
         }
         const { endpoint, params, position, policyVersion, batchId, assignmentId } = q;
         const accountId = account.id;
-        const queryKey = digest({ organizationId, accountId, endpoint, params, position });
+        const board = provider && isBoard(endpoint, params);
+        const now = new Date();
+        const intent = { organizationId, accountId, endpoint, params, position };
+        const queryKey = board ? digest({ ...intent, day: matrixDay(now) }) : digest(intent);
+        // A day change starts a new board even if the collection batch is unchanged.
+        // Include pre-calendar keys for pages already accepted today.
         let existing = await tx.matrixSourceOrder.findFirst({
-          where: { organizationId, OR: [{ activeKey: queryKey }, { queryKey, batchId }] },
+          where: board
+            ? {
+                organizationId,
+                accountId,
+                endpoint,
+                queryKey: { in: [queryKey, digest(intent)] },
+                createdAt: { gte: dayStart(now) },
+              }
+            : { organizationId, OR: [{ activeKey: queryKey }, { queryKey, batchId }] },
+          orderBy: { createdAt: 'desc' },
         });
         // A profile is stable across batches. Catalog cursor chains never are.
         if (!existing && endpoint === profile) {
@@ -243,7 +265,8 @@ export class MatrixOrders {
           await checkAccess(tx, organizationId, existing);
           if (
             (endpoint === catalog && existing.batchId !== batchId) ||
-            (endpoint !== profile &&
+            (!board &&
+              endpoint !== profile &&
               existing.page &&
               (existing.batchId !== batchId || settings.batchId !== batchId))
           )
@@ -259,7 +282,7 @@ export class MatrixOrders {
         if (!replacement)
           await requireContinuation(
             tx,
-            { organizationId, accountId, endpoint, params, batchId },
+            { organizationId, accountId, endpoint, params, batchId, createdAt: now },
             position,
           );
         if (!ticket) return { account };
@@ -278,6 +301,7 @@ export class MatrixOrders {
               accountId,
               queryKey,
               activeKey: queryKey,
+              createdAt: now,
               endpoint,
               params,
               position: storeCursor(position),

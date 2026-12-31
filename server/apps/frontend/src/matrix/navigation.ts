@@ -2,6 +2,7 @@ export const destinations = {
   '/overview': '运营总览',
   '/workstations': '工作站管理',
   '/creators': '博主归属',
+  '/resources': '作品资源库',
   '/collection': '采集原单',
   '/collection/issues': '异常原单',
   '/collection/usage': '消费统计',
@@ -13,7 +14,8 @@ export const destinations = {
 export type Destination = keyof typeof destinations;
 
 export const sections = [
-  { name: '矩阵管理', routes: ['/workstations', '/creators'] },
+  { name: '矩阵管理', routes: ['/workstations'] },
+  { name: '片源管理', routes: ['/creators', '/resources'] },
   {
     name: '采集管理',
     routes: ['/collection', '/collection/issues', '/collection/usage', '/collection/settings'],

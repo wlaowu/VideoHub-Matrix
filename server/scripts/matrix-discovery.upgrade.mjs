@@ -35,10 +35,19 @@ try {
   const live = ['--from-schema-datasource', schema];
   const delta = diff(live, schema);
   assert.match(delta, /CREATE TABLE "MatrixCatalogIssue"/);
+  for (const table of [
+    'MatrixDiscoveryWork',
+    'MatrixCreatorAssessment',
+    'MatrixDiscoveryReservation',
+  ])
+    assert.ok(delta.includes('CREATE TABLE "' + table + '"'));
+  assert.match(delta, /"gapCoveredAt"/);
+  assert.match(delta, /"probeExecutionId"/);
   assert.doesNotMatch(delta.replaceAll('DROP NOT NULL', ''), /DROP |TRUNCATE |DELETE FROM /i);
   assert.throws(() => run(delta + '\nSELECT 1/0;'));
   assert.match(diff(live, old), /empty migration/);
   run(delta);
+  assert.throws(() => run(delta));
   assert.match(diff(live, schema), /empty migration/);
   run(
     `DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM "MatrixCatalogWork" w JOIN "MatrixSourceCreator" c USING ("organizationId",platform,"creatorUid") WHERE w.title='保留' AND w."workId"='0000001234567890123456' AND c."firstSource" IS NULL) THEN RAISE EXCEPTION 'legacy record missing'; END IF; END $$;`,

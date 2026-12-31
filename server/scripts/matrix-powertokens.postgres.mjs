@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { station } from './matrix-collection.fixture.mjs';
 const fixture = createRequire(import.meta.url)('../contracts/fixtures/powertokens-v1.json');
 // These relations exist only in the disposable lab. The API never creates or migrates a database.
-async function storage(db) {
+export async function storage(db) {
   await db.$executeRaw`CREATE TABLE "MatrixModelPolicy" (org text PRIMARY KEY,revision text NOT NULL,operation text NOT NULL,model text NOT NULL,backup text,ceiling bigint NOT NULL,budget bigint NOT NULL,enabled boolean DEFAULT true)`;
   await db.$executeRaw`CREATE TABLE "MatrixModelGrant" (station text PRIMARY KEY,session text NOT NULL,generation int NOT NULL,request text NOT NULL,hash text UNIQUE NOT NULL,expires timestamptz NOT NULL)`;
   await db.$executeRaw`CREATE TABLE "MatrixModelOrder" (id text PRIMARY KEY,org text NOT NULL,business text NOT NULL,assignment text NOT NULL,uid text NOT NULL,revision text NOT NULL,operation text NOT NULL,model text NOT NULL,input text NOT NULL,ceiling bigint NOT NULL,held bigint NOT NULL,disputed boolean NOT NULL DEFAULT false,UNIQUE(org,business))`;

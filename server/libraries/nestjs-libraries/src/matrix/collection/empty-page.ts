@@ -63,7 +63,9 @@ export async function emptyPage(
           const evidence = { ...page, gap: true, stop };
           await tx.matrixSourceOrder.update({
             where: { id: orderId },
-            data: { page: evidence, pageHash: digest(evidence) },
+            // Both executions returned this page. Block retries in this batch,
+            // but let the next authorized batch verify the missing interval.
+            data: { page: evidence, pageHash: digest(evidence), activeKey: null },
           });
           if (order.endpoint === catalog) {
             await tx.matrixCatalogProfile.update({

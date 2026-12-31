@@ -51,6 +51,16 @@ export class CollectionAdminController {
     if (Object.keys(req.query).length) throw new BadRequestException();
     return this.view.save(actor, collectionMode(req), body);
   }
+  @Get('resource-events')
+  @Header('Cache-Control', 'private, no-store')
+  resourceEvents(@CurrentSession() actor: MatrixSession, @Req() req: Request) {
+    return this.discovery.admin(actor, collectionMode(req), 'resource-events', req.query);
+  }
+  @Get('resources')
+  @Header('Cache-Control', 'private, no-store')
+  resources(@CurrentSession() actor: MatrixSession, @Req() req: Request) {
+    return this.discovery.admin(actor, collectionMode(req), 'resources', req.query);
+  }
   @Get('discovery')
   discoveryView(@CurrentSession() actor: MatrixSession, @Req() req: Request) {
     return this.discovery.admin(actor, collectionMode(req), 'discovery', req.query);

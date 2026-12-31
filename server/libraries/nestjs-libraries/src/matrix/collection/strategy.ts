@@ -1,6 +1,30 @@
 import type { MatrixSession } from '../session';
 import { check, discovery, fail, message, text, type Body, type Tx } from './input';
 import { discoverySource } from './provider';
+// The discovery calendar is shared with source statistics. Never use the station clock.
+export function matrixDay(at = new Date()) {
+  return new Date(at.getTime() + 8 * 3600000).toISOString().slice(0, 10);
+}
+export function dayStart(at = new Date()) {
+  return new Date(matrixDay(at) + 'T00:00:00+08:00');
+}
+export function isBoard(endpoint: string, params: unknown) {
+  return endpoint === discovery && ((params as Body).query as string).startsWith('HOT:');
+}
+export async function recommendationSeed(tx: Tx, organizationId: string, query: string) {
+  if (query.startsWith('SIMILAR:')) return { seedUid: query.slice(8) };
+  if (!query.startsWith('RELATED:')) return null;
+  const seedWorkId = query.slice(8);
+  const where = {
+    organizationId_platform_workId: { organizationId, platform: 'douyin', workId: seedWorkId },
+  };
+  const known = await tx.matrixDiscoveryWork.findUnique({ where, select: { creatorUid: true } });
+  const item = await tx.matrixCatalogWork.findUnique({ where, select: { creatorUid: true } });
+  if (item && known && known.creatorUid !== item.creatorUid) fail(409, 'IDENTITY_CONFLICT');
+  const seedUid = known?.creatorUid ?? item?.creatorUid;
+  if (!seedUid) fail(403, 'WORK_NOT_VERIFIED');
+  return { seedUid, seedWorkId };
+}
 const initial = {
   topics: [] as string[],
   keywords: [] as string[],
@@ -17,11 +41,13 @@ export async function readStrategy(tx: Tx, organizationId: string) {
   return {
     version: 1,
     revision: row?.revision ?? 0,
+    matrixDay: matrixDay(),
+    timeZone: 'Asia/Shanghai',
     ...(row ? (row.config as typeof initial) : initial),
   };
 }
 export async function saveStrategy(tx: Tx, actor: MatrixSession, body: Body) {
-  message(body, ['revision', ...Object.keys(initial)]);
+  message(body, ['revision', 'timeZone', 'matrixDay', ...Object.keys(initial)]);
   const organizationId = actor.orgId;
   const { days, automatic, similar, hot, rules, prompt, sampleSize } = body;
   check(typeof days === 'number' && Number.isSafeInteger(days) && days >= 1 && days <= 3650);
@@ -81,8 +107,9 @@ export async function strategyAccess(
   if ((source === 'SIMILAR' && !policy.similar) || (source === 'HOT' && !policy.hot))
     fail(403, 'SOURCE_DISABLED');
   if (source === 'SIMILAR') {
+    const { seedUid } = await recommendationSeed(tx, organizationId, query);
     const seed = await tx.matrixSourceCreator.findFirst({
-      where: { organizationId, platform: 'douyin', creatorUid: query.slice(8) },
+      where: { organizationId, platform: 'douyin', creatorUid: seedUid },
     });
     if (seed && (seed.blocked || seed.identityConflict || seed.screening === 'REVIEW'))
       fail(403, 'CREATOR_BLOCKED');
@@ -94,7 +121,7 @@ export async function statistics(tx: Tx, org: string) {
   // have independent time axes and must never be added together.
   const now = new Date();
   const day = 86400000;
-  const midnight = Math.floor((now.getTime() + 8 * 3600000) / day) * day - 8 * 3600000;
+  const midnight = dayStart(now).getTime();
   const window = async (start: Date) => {
     const rows = await tx.$queryRaw<
       {
@@ -108,19 +135,19 @@ export async function statistics(tx: Tx, org: string) {
     >`
    WITH creators AS (
      SELECT "firstSource" AS source,
-       count(*) FILTER(WHERE "firstVerifiedAt">=${start})::int AS discovered,
-       count(*) FILTER(WHERE "firstVerifiedAt">=${start} AND "passedAt"<=${now})::int AS cohort,
-       count(*) FILTER(WHERE "passedAt" BETWEEN ${start} AND ${now})::int AS passed
-     FROM "MatrixSourceCreator" WHERE "organizationId"=${org} AND "firstVerifiedAt"<=${now} GROUP BY 1
+       count(*) FILTER(WHERE "firstVerifiedAt">=${start.toISOString()}::timestamp)::int AS discovered,
+       count(*) FILTER(WHERE "firstVerifiedAt">=${start.toISOString()}::timestamp AND "passedAt"<=${now.toISOString()}::timestamp)::int AS cohort,
+       count(*) FILTER(WHERE "passedAt" BETWEEN ${start.toISOString()}::timestamp AND ${now.toISOString()}::timestamp)::int AS passed
+     FROM "MatrixSourceCreator" WHERE "organizationId"=${org} AND "firstVerifiedAt"<=${now.toISOString()}::timestamp GROUP BY 1
    ), hits AS (
      SELECT source,count(*)::int AS later FROM "MatrixCreatorSource" WHERE "organizationId"=${org}
-     AND evidence->>'first'='false' AND "createdAt" BETWEEN ${start} AND ${now} GROUP BY 1
+     AND evidence->>'first'='false' AND "createdAt" BETWEEN ${start.toISOString()}::timestamp AND ${now.toISOString()}::timestamp GROUP BY 1
    ), executions AS (
      SELECT DISTINCT source, a."executionId", a.actual, a."chargedAt", a."chargeEvidence"
      FROM "MatrixCreatorSource" s JOIN "MatrixSourceAttempt" a
        ON a."organizationId"=s."organizationId" AND a."orderId"=s.evidence->>'orderId'
      WHERE s."organizationId"=${org} AND a.state NOT IN ('READY','SUPERSEDED')
-       AND a."createdAt" BETWEEN ${start} AND ${now}
+       AND a."createdAt" BETWEEN ${start.toISOString()}::timestamp AND ${now.toISOString()}::timestamp
    ), costs AS (
      SELECT source, CASE WHEN bool_and(actual IS NOT NULL AND "chargedAt" IS NOT NULL
        AND COALESCE("chargeEvidence",'')<>'') THEN sum(actual)::text ELSE NULL END AS actual

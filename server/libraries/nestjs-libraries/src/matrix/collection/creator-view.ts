@@ -37,6 +37,7 @@ export async function creatorView(
   organizationId: string,
   workstationId?: string,
   selected?: string[],
+  includeControl = false,
 ) {
   const admin = !workstationId;
   const rows = await tx.matrixSourceCreator.findMany({
@@ -55,7 +56,7 @@ export async function creatorView(
       organizationId,
       platform: 'douyin',
       releasedAt: null,
-      ...(admin
+      ...(admin || includeControl
         ? { creatorUid: { in: uids } }
         : { OR: [{ workstationId }, { creatorUid: { in: uids } }] }),
     },
@@ -108,13 +109,14 @@ export async function creatorView(
  WHERE "organizationId"=${organizationId} AND "acceptedExecution" IS NOT NULL
  AND "params"->>'creatorUid' IN (${Prisma.join(uids)}) GROUP BY 1`;
   const counts = new Map(totals.map((r) => [r.uid, r.total]));
-  const repairs = admin
-    ? await tx.matrixCatalogIssue.groupBy({
-        by: ['creatorUid'],
-        where: { organizationId, creatorUid: { in: uids }, repairedAt: null },
-        _count: { _all: true },
-      })
-    : [];
+  const repairs =
+    admin || includeControl
+      ? await tx.matrixCatalogIssue.groupBy({
+          by: ['creatorUid'],
+          where: { organizationId, creatorUid: { in: uids }, repairedAt: null },
+          _count: { _all: true },
+        })
+      : [];
   const creators = rows.slice(0, windowSize).map((row) => {
     const uid = row.creatorUid,
       owner = owners.get(uid),
@@ -126,7 +128,7 @@ export async function creatorView(
     if (works.length > 20) truncated = true;
     return {
       uid,
-      ...(admin
+      ...(admin || includeControl
         ? {
             control: {
               revision: row.controlRevision,
@@ -155,8 +157,18 @@ export async function creatorView(
               displayName: p.displayName,
               blocked,
               screening: row.screening === 'PASSED' ? 'PASSED' : 'PENDING',
+              ...(!admin &&
+              mine &&
+              !blocked &&
+              row.autoFiltered &&
+              row.manualAssignment &&
+              row.manualAssignment === owner?.assignmentId
+                ? { manualContinue: true }
+                : {}),
               status:
-                p.catalogPages === 0
+                p.completion === 'INCOMPLETE' && p.catalogPages > 0
+                  ? 'INCOMPLETE'
+                  : p.catalogPages === 0
                   ? 'UNREAD'
                   : p.catalogCursor === null
                   ? 'COMPLETE'

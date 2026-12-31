@@ -52,6 +52,8 @@ const reads = new Set([
   '/matrix/collection/history',
   '/matrix/collection/creators',
   '/matrix/collection/works',
+  '/matrix/collection/resources',
+  '/matrix/collection/resource-events',
   '/matrix/collection/discovery',
   '/matrix/collection/issues',
   '/user/self',

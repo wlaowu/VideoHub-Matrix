@@ -1,3 +1,4 @@
+import { noteWork } from './leads';
 import { confirmedPage } from './pagination';
 import { restriction } from './creators';
 import { resolveCreator } from './input';
@@ -62,15 +63,6 @@ async function candidates(tx: Tx, organizationId: string, { type, value }: Impor
       values.set(item.creatorUid, { ...item, orderId: result.id });
     }
   }
-  if (type === 'UID' && !values.size)
-    values.set(value, {
-      creatorUid: value,
-      secUserId: null,
-      displayName: null,
-      handle: null,
-      followers: null,
-      avatar: null,
-    });
   if (values.size) {
     const excluded = await tx.matrixSourceCreator.findMany({
       where: { organizationId, platform, creatorUid: { in: [...values.keys()] } },
@@ -110,13 +102,83 @@ function batchKey(actor: Station, id: unknown) {
     batchId: identifier(id),
   };
 }
+// Only a canonical file digest and matching mode may span multiple parts.
+// A caller-supplied file name or the same digest on another station is unrelated.
+function filePart(id: string, mode: string) {
+  const found = /^(file-[a-f0-9]{64}-(DIRECT|DISCOVER)-)([1-9][0-9]{0,3})$/.exec(id);
+  return found && found[2] === mode ? { prefix: found[1], part: Number(found[3]) } : null;
+}
+async function reconcileParts(
+  tx: Tx,
+  key: ReturnType<typeof batchKey>,
+  mode: string,
+  provider: Provider,
+  rows: ImportRow[],
+) {
+  const file = filePart(key.batchId, mode);
+  if (!file || file.part === 1) return rows;
+  const { organizationId, workstationId } = key;
+  const prior = await tx.matrixImportLine.findMany({
+    where: {
+      organizationId,
+      workstationId,
+      batchId: { startsWith: file.prefix },
+      batch: { mode, provider },
+      line: { lt: Math.min(...rows.map((r) => r.line)) },
+    },
+    orderBy: { line: 'asc' },
+    select: {
+      batchId: true,
+      line: true,
+      type: true,
+      value: true,
+      duplicateOf: true,
+      selectedUid: true,
+      decision: true,
+      confirmedAt: true,
+    },
+  });
+  const priorBatches = new Set(prior.map((r) => r.batchId));
+  if (!priorBatches.has(file.prefix + (file.part - 1))) fail(409, 'BATCH_CONFLICT');
+  const first = new Map<string, (typeof prior)[number]>();
+  for (const r of prior) {
+    if (
+      r.duplicateOf === null &&
+      filePart(r.batchId, mode) &&
+      r.type !== 'INVALID' &&
+      !first.has(r.type + ':' + r.value)
+    )
+      first.set(r.type + ':' + r.value, r);
+  }
+  return rows.map((row) => {
+    const seen = first.get(row.type + ':' + row.value);
+    return seen
+      ? {
+          ...row,
+          duplicateOf: seen.line,
+          selectedUid: seen.selectedUid,
+          decision: seen.decision,
+          confirmedAt: seen.confirmedAt,
+        }
+      : row;
+  });
+}
 export async function batch(tx: Tx, actor: Station, mode: Provider, body: Body, rows: ImportRow[]) {
   const key = batchKey(actor, body.batchId),
     inputHash = digest(body);
   const format = String(body.format);
+  const purpose = body.mode === 'DIRECT' ? 'DIRECT' : 'DISCOVER';
+  const prepared = format === 'ROWS' ? await reconcileParts(tx, key, purpose, mode, rows) : rows;
   const batch = await tx.matrixImportBatch.upsert({
     where: { organizationId_workstationId_batchId: key },
-    create: { ...key, provider: mode, format, inputHash, rows: { createMany: { data: rows } } },
+    create: {
+      ...key,
+      provider: mode,
+      mode: purpose,
+      format,
+      inputHash,
+      rows: { createMany: { data: prepared } },
+    },
     update: {},
     include: { rows: { orderBy: { line: 'asc' } } },
   });
@@ -160,11 +222,32 @@ export async function confirm(tx: Tx, actor: Station, mode: Provider, body: Body
   const find = (line: number) =>
     tx.matrixImportLine.findUnique({
       where: { organizationId_workstationId_batchId_line: { ...key, line } },
-      include: { batch: { select: { provider: true } } },
+      include: { batch: { select: { provider: true, mode: true } } },
     });
   let row = await find(line);
   if (!row || row.batch.provider !== mode) fail(404, 'NOT_FOUND');
-  if (row.duplicateOf !== null) row = await find(row.duplicateOf);
+  const file = filePart(key.batchId, row.batch.mode);
+  const range = {
+    ...key,
+    ...(file
+      ? { batchId: { startsWith: file.prefix }, batch: { mode: row.batch.mode, provider: mode } }
+      : {}),
+  };
+  if (row.duplicateOf !== null) {
+    const original = await tx.matrixImportLine.findFirst({
+      where: {
+        ...range,
+        line: row.duplicateOf,
+        type: row.type,
+        value: row.value,
+        duplicateOf: null,
+      },
+      include: { batch: { select: { provider: true, mode: true } } },
+    });
+    if (!original) fail(409, 'ROW_CONFLICT');
+    row = original;
+  }
+  const sourceKey = { ...key, batchId: row.batchId };
   await canClaim(tx, { organizationId, ...uid });
   if (row.selectedUid && row.selectedUid !== uid.creatorUid) fail(409, 'ROW_CONFLICT');
   if (!row.selectedUid) {
@@ -176,14 +259,19 @@ export async function confirm(tx: Tx, actor: Station, mode: Provider, body: Body
       actor,
       uid,
       'IMPORT',
-      'v7:' + mode + ':import:' + digest([key, row.line]),
+      'v7:' + mode + ':import:' + digest([sourceKey, row.line]),
       {
         kind: row.type,
-        batchId: key.batchId,
+        mode: row.batch.mode,
+        batchId: sourceKey.batchId,
         line: row.line,
         value: row.value,
         ...(candidate.orderId ? { orderId: candidate.orderId } : {}),
-        ...(candidate.workId ? { workId: candidate.workId } : {}),
+        ...(row.type === 'VIDEO'
+          ? { workId: row.value }
+          : candidate.workId
+          ? { workId: candidate.workId }
+          : {}),
       },
     );
     if (candidate.secUserId) {
@@ -194,13 +282,22 @@ export async function confirm(tx: Tx, actor: Station, mode: Provider, body: Body
         update: {},
       });
     }
+    if (row.type === 'VIDEO' || row.type === 'SHORT_LINK') {
+      const workId = row.type === 'VIDEO' ? row.value : candidate.workId;
+      if (workId) await noteWork(tx, actor, uid.creatorUid, workId, 'IMPORT', true);
+    }
     const data = {
       decision: added ? 'NEW' : 'EXISTS',
       confirmedAt: new Date(),
       selectedUid: uid.creatorUid,
     };
     await tx.matrixImportLine.updateMany({
-      where: { ...key, OR: [{ line: row.line }, { duplicateOf: row.line }] },
+      where: {
+        ...range,
+        type: row.type,
+        value: row.value,
+        OR: [{ line: row.line }, { duplicateOf: row.line }],
+      },
       data,
     });
     row.decision = data.decision;

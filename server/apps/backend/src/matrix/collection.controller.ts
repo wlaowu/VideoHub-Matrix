@@ -65,10 +65,48 @@ export class CollectionController {
         apiKey: grant.provider === 'tikhub' ? credential : null,
       };
     } catch (error) {
-      if (error instanceof SourceRateLimited)
+      if (error instanceof SourceRateLimited) {
         res.setHeader('Retry-After', String(error.retryAfterSeconds));
+        res.setHeader('X-RateLimit-Scope', error.scope);
+      }
       throw error;
     }
+  }
+  @Get('creators/directory')
+  @HttpCode(200)
+  @Header('Cache-Control', 'private, no-store')
+  directory(@Req() req: Request) {
+    return this.run(req, (s) => this.discovery.directory(s, req.query));
+  }
+  @Get('creators/detail')
+  @HttpCode(200)
+  @Header('Cache-Control', 'private, no-store')
+  detail(@Req() req: Request) {
+    return this.run(req, (s) => this.discovery.detail(s, req.query));
+  }
+  @Post('creators/assessment')
+  @HttpCode(200)
+  @Header('Cache-Control', 'private, no-store')
+  assessment(@Req() req: Request, @Body() body: Input) {
+    return this.run(req, (s) => this.discovery.assessment(s, body));
+  }
+  @Post('creators/focus')
+  @HttpCode(200)
+  @Header('Cache-Control', 'private, no-store')
+  focus(@Req() req: Request, @Body() body: Input) {
+    return this.run(req, (s) => this.discovery.focus(s, body));
+  }
+  @Post('creators/next')
+  @HttpCode(200)
+  @Header('Cache-Control', 'private, no-store')
+  next(@Req() req: Request, @Body() body: Input) {
+    return this.run(req, (s) => this.discovery.next(s, body));
+  }
+  @Post('creators/release')
+  @HttpCode(200)
+  @Header('Cache-Control', 'private, no-store')
+  release(@Req() req: Request, @Body() body: Input) {
+    return this.run(req, (s) => this.discovery.release(s, body));
   }
   @Get('creators/policy')
   @Header('Cache-Control', 'no-store')
@@ -111,8 +149,10 @@ export class CollectionController {
       res.status('decision' in result && result.decision === 'GRANTED' ? 201 : 200);
       return result;
     } catch (error) {
-      if (error instanceof SourceRateLimited)
+      if (error instanceof SourceRateLimited) {
         res.setHeader('Retry-After', String(error.retryAfterSeconds));
+        res.setHeader('X-RateLimit-Scope', error.scope);
+      }
       throw error;
     }
   }

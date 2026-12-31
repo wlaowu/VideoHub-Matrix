@@ -18,7 +18,7 @@ export async function separate(
   const ids = items
     .map((item) => (item as Body)?.workId)
     .filter((id): id is string => typeof id === 'string' && /^\d{1,256}$/.test(id));
-  const other = await tx.matrixCatalogWork.findMany({
+  const differentAuthor = {
     where: {
       organizationId: key.organizationId,
       platform: key.platform,
@@ -26,8 +26,10 @@ export async function separate(
       workId: { in: ids },
     },
     select: { workId: true },
-  });
-  const foreign = new Set(other.map((row) => row.workId));
+  };
+  const other = await tx.matrixCatalogWork.findMany(differentAuthor);
+  const leads = await tx.matrixDiscoveryWork.findMany(differentAuthor);
+  const foreign = new Set([...other, ...leads].map((row) => row.workId));
   for (const [itemIndex, item] of items.entries()) {
     if (item && typeof item === 'object' && !Array.isArray(item)) {
       fields(item, [
@@ -47,20 +49,23 @@ export async function separate(
         'creatorUid',
         'sourceDigest',
       ]);
-      if ('creatorUid' in item && item.creatorUid !== key.creatorUid)
-        fail(409, 'IDENTITY_CONFLICT');
     }
     const anchor = (item as Body)?.sourceDigest;
     if (anchor !== undefined)
       check(typeof anchor === 'string' && /^sha256:[0-9a-f]{64}$/.test(anchor));
     const id = (item as Body)?.workId;
     const workId = typeof id === 'string' && /^\d{1,256}$/.test(id) ? id : null;
+    const mismatchedAuthor =
+      item &&
+      typeof item === 'object' &&
+      'creatorUid' in item &&
+      item.creatorUid !== key.creatorUid;
     const repeated = duplicates?.get(itemIndex);
     const reason = repeated
       ? 'DUPLICATE_ID'
       : !workId
       ? 'INVALID_ID'
-      : foreign.has(workId)
+      : mismatchedAuthor || foreign.has(workId)
       ? 'IDENTITY_CONFLICT'
       : null;
     if (reason) {

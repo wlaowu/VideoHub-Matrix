@@ -294,6 +294,38 @@ export class MatrixDevices {
     });
   }
 
+  // All keys have been authorized by the collection service under withDevice.
+  async releaseLocked(tx: Tx, actor: DeviceContext, creatorUid: string, assignmentId: string) {
+    const { organizationId, workstationId } = actor;
+    const changed = await tx.matrixAssignment.updateMany({
+      where: {
+        organizationId,
+        workstationId,
+        platform: 'douyin',
+        creatorUid,
+        assignmentId,
+        releasedAt: null,
+      },
+      data: { releasedAt: new Date() },
+    });
+    if (!changed.count) return false;
+    await tx.matrixWorkstation.update({
+      where: { id: workstationId },
+      data: { revision: { increment: 1 } },
+    });
+    await tx.matrixStationAudit.create({
+      data: {
+        organizationId,
+        workstationId,
+        assignmentId,
+        actorId: workstationId,
+        action: 'release',
+        targetId: creatorUid,
+      },
+    });
+    return true;
+  }
+
   // Only for a claim already authorized by withDevice. Never transfer a live assignment.
   async claimLocked(tx: Tx, organizationId: string, key: Creator, workstationId: string) {
     return this.assignLocked(tx, organizationId, key, workstationId, undefined, true);

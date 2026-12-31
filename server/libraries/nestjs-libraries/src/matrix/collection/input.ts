@@ -86,10 +86,9 @@ function sorted(value: unknown): unknown {
       .map((key) => [key, sorted((value as Body)[key])]),
   );
 }
+export const canonicalJson = (value: unknown) => JSON.stringify(sorted(value));
 export const digest = (value: unknown) =>
-  createHash('sha256')
-    .update(JSON.stringify(sorted(value)))
-    .digest('hex');
+  createHash('sha256').update(canonicalJson(value)).digest('hex');
 export const discovery = 'mock.discovery.page';
 export const resolveCreator = 'mock.creator.resolve';
 export const profile = 'mock.creator.profile';
@@ -361,11 +360,17 @@ export function pageData(body: Body, endpoint: string, paired = false) {
       };
     }
     if (endpoint === discovery) {
-      fields(item, ['platform', 'creatorUid', 'source', ...(paired ? ['workId'] : [])]);
+      fields(item, [
+        'platform',
+        'creatorUid',
+        'source',
+        ...(paired ? ['workId', 'secUserId'] : []),
+      ]);
       return {
         ...creator({ platform: item.platform, creatorUid: item.creatorUid }),
         source: source(item.source),
         ...(item.workId !== undefined ? { workId: digits(item.workId) } : {}),
+        ...(item.secUserId !== undefined ? { secUserId: secId(item.secUserId) } : {}),
       };
     }
     fields(item, ['workId']);

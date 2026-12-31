@@ -95,6 +95,12 @@ export async function discovery(lab) {
   console.log('discovery policy import moderation strategy', statuses);
   assert.deepEqual(statuses, [200, 200, 200, 400, 400]);
   const ctx = { ...lab, a, b, web, call, grant, send, issue, body, save, search, profile };
+  if (process.argv.includes('--scope18')) {
+    await verifyShared(ctx);
+    const { verifyCatalogSafety, verifyFileParts } = await import('./matrix-discovery.safety.mjs');
+    await verifyFileParts(ctx);
+    return verifyCatalogSafety(ctx);
+  }
   await sources(ctx);
   await catalog(ctx);
   await imports(ctx);
@@ -554,4 +560,222 @@ async function remoteCandidates({ call, db, issue, body, save, grant, web, a, b,
   console.log(
     'PASS .03/.04/.15 未收录账号、视频、昵称按有效原单匹配，待选无贡献，限制一行不阻断其余，恢复不重放',
   );
+}
+
+async function verifyShared(ctx) {
+  const { call, a, b, issue, search, body, save, db, profile, web } = ctx;
+  const s = wire.scope18;
+  const first = s.hits[0];
+  await call('creators/claim', { ...s.claim.request, manual: true }, 403);
+  await profile(first.creatorUid, first.secUserId, '街角茶社', '0007');
+  const list = await call(s.batch.path, s.batch.request);
+  assert.deepEqual(
+    list.rows.map((r) => r.state),
+    ['READY', 'DUPLICATE', 'CHOOSE'],
+  );
+  await call(s.batch.path, { ...s.batch.request, mode: 'DIRECT' }, 409);
+  const selected = await call(s.confirm.path, s.confirm.request);
+  assert.equal(selected.state, 'EXISTS');
+  assert.deepEqual(await call(s.confirm.path, s.confirm.request), selected);
+  await call(s.confirm.path, s.confirm.request, 404, b);
+  const path = 'creators/directory?page=1&pageSize=20&filter=AVAILABLE';
+  const d = await call(path);
+  assert.equal(d.total, 1);
+  assert.equal((await call(path + '&source=IMPORT')).total, 1);
+  assert.equal((await call(path + '&source=HOT')).total, 0);
+  await call(path + '&source=BAD', undefined, 400);
+  assert.equal(d.items[0].uid, first.creatorUid);
+  const assigned = await call(s.claim.path, { ...s.claim.request, manual: true });
+  const id = assigned.assignment.assignmentId;
+  assert.equal((await call(path)).total, 0);
+  assert.equal((await call('creators/directory?filter=OTHER', undefined, 200, b)).total, 1);
+  const hit = await issue(search('茶社'), b);
+  await save(body(hit, s.hits), 200, b);
+  assert.equal((await call(s.priority.path, s.priority.request, 200, b)).state, 'RECORDED');
+  assert.equal((await call(s.priority.path, s.priority.request, 200, b)).state, 'EXISTS');
+  await call(s.priority.path, { ...s.priority.request, workId: '0000' }, 409, b);
+  const detail = () => call('creators/detail?creatorUid=' + first.creatorUid);
+  assert.deepEqual((await detail()).focus, [first.workId]);
+  assert.equal(
+    await db.matrixCreatorSource.count({
+      where: { organizationId: org, creatorUid: first.creatorUid, source: 'SEARCH' },
+    }),
+    1,
+  );
+  const release = {
+    ...v,
+    assignments: [
+      { creatorUid: first.creatorUid, assignmentId: id },
+      s.release.request.assignments[1],
+    ],
+  };
+  assert.deepEqual(
+    (await call('creators/release', release, 200, b)).results.map((r) => r.state),
+    ['STALE', 'STALE'],
+  );
+  assert.deepEqual(
+    (await call('creators/release', release)).results.map((r) => r.state),
+    ['RELEASED', 'STALE'],
+  );
+  const claim = await call('creators/next', s.queue.request, 200, b);
+  assert.equal(claim.state, 'CLAIMED');
+  assert.notEqual(claim.assignment.assignmentId, id);
+  assert.deepEqual(await call('creators/next', s.queue.request, 200, b), claim);
+  assert.equal((await call('creators/release', release)).results[0].state, 'STALE');
+  assert.equal(
+    (await call('creators/next', { ...s.queue.request, requestId: 'empty' })).state,
+    'EMPTY',
+  );
+  assert.deepEqual(
+    (await call('creators/detail?creatorUid=' + first.creatorUid, undefined, 200, b)).focus,
+    [first.workId],
+  );
+  assert.equal(
+    (await web('resources?query=' + first.workId)).items[0].creatorUid,
+    first.creatorUid,
+  );
+  console.log('PASS 双端批次、重点线索、共享查询、分配退回、旧站重复及重新领取');
+  await assessAndRecover(ctx, claim.assignment.assignmentId);
+  await recommendations(ctx);
+}
+async function assessAndRecover(ctx, assignmentId) {
+  const { call, web, b, issue, save, body, db } = ctx;
+  const s = wire.scope18,
+    item = s.hits[0];
+  const intent = { ...wire.catalog.first.intent, requestId: randomUUID(), assignmentId };
+  const job = await issue(intent, b);
+  const release = { ...v, assignments: [{ creatorUid: item.creatorUid, assignmentId }] };
+  assert.equal((await call('creators/release', release, 200, b)).results[0].state, 'BUSY');
+  const submitted = body(
+    job,
+    [...wire.catalog.first.page.items, { sourceDigest: 'sha256:' + 'a'.repeat(64) }],
+    { cursor: '019' },
+  );
+  const ack = await save(submitted, 200, b);
+  assert.deepEqual(ack.isolated, [{ itemIndex: 2, reason: 'INVALID_ID' }]);
+  assert.equal(ack.accepted, 2);
+  assert.deepEqual(
+    await call('collection/receipts/' + submitted.receiptId, undefined, 200, b),
+    ack,
+  );
+  const q = { ...s.review.request, assignmentId, revision: 0 };
+  await call(s.review.path, q, 409);
+  await call(s.review.path, { ...q, workIds: [q.workIds[0], q.workIds[0]] }, 400, b);
+  await call(s.review.path, { ...q, revision: 9 }, 409, b);
+  await call(s.review.path, { ...q, workIds: ['000'] }, 409, b);
+  await call(s.review.path, { ...q, workIds: [q.workIds[1]] }, 409, b);
+  const r = await call(s.review.path, q, 200, b);
+  assert.equal(r.outcome, 'FILTERED');
+  assert.equal(r.reused, false);
+  assert.equal((await call(s.review.path, q, 200, b)).reused, true);
+  await call(s.review.path, { ...q, outcome: 'PASSED' }, 409, b);
+  const now = await call('creators/detail?creatorUid=' + item.creatorUid, undefined, 200, b);
+  assert.equal(now.assessment.quality, 'A');
+  assert.equal(now.total, 2);
+  assert.deepEqual(now.sampleWorkIds, q.workIds);
+  assert.deepEqual((await call('creators/detail?creatorUid=' + item.creatorUid)).sampleWorkIds, []);
+  const snapshot = await call('creators/directory?filter=FILTERED');
+  assert.equal(snapshot.items[0].eligible, false);
+  assert.equal(snapshot.items[0].catalog.items.length, 0);
+  await call(
+    'collection/authorize',
+    { ...intent, requestId: randomUUID(), position: { cursor: '019' } },
+    409,
+    b,
+  );
+  // Explicit operator choice permits continuation without forging an AI pass.
+  await call(s.claim.path, { ...s.claim.request, manual: true }, 200, b);
+  const findCreator = async (actor) =>
+    (await call('collection/workspace', undefined, 200, actor)).creators.find(
+      (c) => c.uid === item.creatorUid,
+    );
+  assert.equal((await findCreator(b)).catalog.manualContinue, true);
+  assert.equal((await findCreator()).catalog.manualContinue, undefined);
+  const later = await issue({ ...intent, requestId: randomUUID(), position: { cursor: '019' } }, b);
+  await save(body(later, []), 200, b);
+  const creator = await db.matrixSourceCreator.findFirstOrThrow({
+    where: { organizationId: org, creatorUid: item.creatorUid },
+  });
+  assert.equal(creator.passedAt, null);
+  assert.equal(creator.blocked, false);
+  assert.equal((await web('resources?query=' + encodeURIComponent('街角茶社'))).total, 2);
+  const setting = await call('creators/policy');
+  assert.match(setting.matrixDay, /^\d{4}-\d{2}-\d{2}$/);
+  await web('strategy', { ...setting, keywords: ['田园', '自动'], hot: false });
+  const ticket = (id) => ({ version: 1, kind: 'DISCOVERY', requestId: id });
+  const [x, y] = await Promise.all([
+    call('creators/next', ticket('a1')),
+    call('creators/next', ticket('b1'), 200, b),
+  ]);
+  assert.notEqual(x.plan.key, y.plan.key);
+  assert.deepEqual(await call('creators/next', ticket('a1')), x);
+  assert.equal((await call('creators/next', ticket('over'))).state, 'EMPTY');
+  await call('creators/next', { ...ticket('a1'), kind: 'CREATOR' }, 409);
+  console.log(
+    'PASS 混合页原位置与摘要、在途拒退、陈旧评分拒绝、复用、人工继续不改 AI、两台站点分领取词',
+  );
+}
+async function recommendations({ call, b, grant, issue, search, body, save, db, web }) {
+  const item = wire.scope18.hits[0];
+  const settings = await call('creators/policy');
+  await web('strategy', { ...settings, keywords: [], hot: true, similar: true });
+  await grant(search('RELATED:000000'), 403);
+  const related = search('RELATED:' + item.workId);
+  const g = await issue(related);
+  const seed = { ...item, source: 'SIMILAR' };
+  const discovered = { platform, creatorUid: '000719', workId: '000833', source: 'SIMILAR' };
+  await save(body(g, [seed, discovered]));
+  assert.equal(
+    await db.matrixCreatorSource.count({
+      where: { organizationId: org, source: 'SIMILAR', creatorUid: item.creatorUid },
+    }),
+    0,
+  );
+  const found = await call('creators/detail?creatorUid=' + discovered.creatorUid);
+  assert.equal(found.sources[0].seedUid, item.creatorUid);
+  assert.equal(found.sources[0].seedWorkId, item.workId);
+  const replay = await grant(search(related.params.query), 200, b);
+  assert.equal(replay.decision, 'REUSE');
+  assert.deepEqual(replay.items, [discovered]);
+  const itemEvents = await web('resource-events?workId=' + discovered.workId);
+  assert.equal(itemEvents.total, 1);
+  assert.equal(itemEvents.items[0].seedWorkId, item.workId);
+  assert.equal(itemEvents.items[0].source, 'SIMILAR');
+  assert.ok(!('orderId' in itemEvents.items[0]));
+  await web('resource-events?workId=missing', undefined, 400);
+  assert.equal((await web('resource-events?workId=9999')).total, 0);
+  const hot = search('HOT:1002');
+  const job = await issue(hot, b);
+  await save(body(job, [{ ...item, source: 'HOT' }]), 200, b);
+  const records = await web('resource-events?workId=' + item.workId + '&pageSize=1');
+  assert.equal(records.total, 2);
+  assert.equal(records.items[0].boardId, '1002');
+  const previous = await web('resource-events?workId=' + item.workId + '&pageSize=1&page=2');
+  assert.equal(previous.items[0].keyword, '茶社');
+  assert.equal((await web('resource-events?workId=' + wire.scope18.hits[1].workId)).total, 1);
+  assert.equal((await web('resources?query=' + item.workId)).items[0].source, 'SEARCH');
+  const last = await call('creators/detail?creatorUid=' + item.creatorUid);
+  assert.equal(last.sources.find((x) => x.boardId === '1002').day, settings.matrixDay);
+  await db.matrixSourcePolicy.update({
+    where: { organizationId: org },
+    data: { batchId: 'batch-next' },
+  });
+  const shared = await grant({ ...search('HOT:1002'), batchId: 'batch-next' }, 200);
+  assert.equal(shared.decision, 'REUSE');
+  assert.equal(shared.orderId, job.orderId);
+  const ticket = () => call('creators/next', { ...v, kind: 'DISCOVERY', requestId: randomUUID() });
+  const boards = await Promise.all([ticket(), ticket()]);
+  assert.deepEqual(boards.map((x) => x.plan.query).sort(), ['HOT:1003', 'HOT:1004']);
+  assert.equal((await ticket()).state, 'EMPTY');
+  const old = new Date(Date.now() - 86400000);
+  // Passed yesterday, never recursively expand a same-cycle result.
+  await db.matrixSourceCreator.updateMany({
+    where: { organizationId: org, creatorUid: discovered.creatorUid },
+    data: { passedAt: old, firstVerifiedAt: old, screening: 'PASSED' },
+  });
+  const next = await ticket();
+  assert.equal(next.plan.source, 'SIMILAR');
+  assert.equal(next.plan.query, 'SIMILAR:' + discovered.creatorUid);
+  assert.equal((await ticket()).state, 'EMPTY');
+  console.log('PASS 作品推荐排除原博主、种子留证、跨批同日同榜复用、三榜分工、次日一层扩展');
 }

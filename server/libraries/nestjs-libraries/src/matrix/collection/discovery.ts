@@ -1,3 +1,6 @@
+import { assessment } from './assessment';
+import { directory, detail, focusWork, resourceEvents, resources } from './leads';
+import { release, takeNext } from './allocation';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { requireCurrent, type MatrixSession } from '../session';
@@ -52,7 +55,7 @@ async function moderate(tx: Tx, actor: MatrixSession, body: Body) {
           : action === 'PASS' || row.passedAt || row.screening === 'PASSED'
           ? 'PASSED'
           : 'PENDING',
-      ...(action === 'PASS' && !row.passedAt ? { passedAt: now } : {}),
+      ...(action === 'PASS' ? { autoFiltered: false, passedAt: row.passedAt ?? now } : {}),
       ...(stop ? { restrictedAt: now } : {}),
     },
   });
@@ -102,6 +105,24 @@ export class MatrixDiscovery {
       return work(tx, await scope(tx, p.accountId, actor));
     });
   }
+  assessment(actor: Station, body: Body) {
+    return this.station(actor, (tx) => assessment(tx, actor, body));
+  }
+  directory(actor: Station, input: Body) {
+    return this.station(actor, (tx) => directory(tx, actor, input));
+  }
+  detail(actor: Station, input: Body) {
+    return this.station(actor, (tx) => detail(tx, actor, input));
+  }
+  focus(actor: Station, input: Body) {
+    return this.station(actor, (tx) => focusWork(tx, actor, input));
+  }
+  release(actor: Station, input: Body) {
+    return this.station(actor, (tx) => release(tx, actor, input, this.devices));
+  }
+  next(actor: Station, input: Body) {
+    return this.station(actor, (tx, mode) => takeNext(tx, actor, input, this.devices, mode));
+  }
   settings(actor: Station) {
     return this.station(actor, (tx) => readStrategy(tx, actor.organizationId));
   }
@@ -115,7 +136,7 @@ export class MatrixDiscovery {
   admin(
     actor: MatrixSession,
     provider: Provider,
-    operation: 'discovery' | 'strategy' | 'moderation' | 'issues',
+    operation: 'discovery' | 'strategy' | 'moderation' | 'issues' | 'resources' | 'resource-events',
     input: Body,
   ) {
     return this.db.$transaction(async (tx) => {
@@ -126,6 +147,8 @@ export class MatrixDiscovery {
       if (!(await compatible(tx, p.accountId, provider))) fail(403, 'CONFIGURATION_UNAVAILABLE');
       if (operation === 'moderation') return moderate(tx, actor, input);
       if (operation === 'strategy') return saveStrategy(tx, actor, input);
+      if (operation === 'resource-events') return resourceEvents(tx, organizationId, input);
+      if (operation === 'resources') return resources(tx, organizationId, input);
       if (operation === 'issues') {
         fields(input, ['uid']);
         const key = creator({ platform: 'douyin', creatorUid: input.uid });

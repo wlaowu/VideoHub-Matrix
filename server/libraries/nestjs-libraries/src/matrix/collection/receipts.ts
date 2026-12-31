@@ -1,9 +1,11 @@
+import { matrixDay, recommendationSeed } from './strategy';
+import { noteWork } from './leads';
 import { separate } from './catalog-issues';
 import { emptyPage, contradictsEmpty } from './empty-page';
 import { scope, discoverySource, mappingRequired } from './provider';
 import { applyCatalog, assertNotHeld, restrictionFor } from './catalog';
 import { validateNext, loadCursor, storeCursor } from './pagination';
-import { providerFault } from './alerts';
+import { providerFault, recordFormatFailure, confirmFormatProbe } from './alerts';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { MatrixDevices, type DeviceContext } from '../devices';
@@ -167,7 +169,11 @@ export class MatrixReceipts {
           const evidence = { ...body, items: page.items, issues: parts.issues };
           if (attempt.pageHash)
             return conflict(tx, organizationId, receiptId, 'RECEIPT_CONFLICT', inputHash);
-          if (active) await parts.persist(executionId);
+          if (active) {
+            await parts.persist(executionId);
+            if (!page.items.length && attempt.keyVersion === account.keyVersion)
+              await recordFormatFailure(tx, organizationId, account.id, executionId);
+          }
           if (!page.items.length || !active) {
             const result = active
               ? {
@@ -300,6 +306,8 @@ export class MatrixReceipts {
               return response;
             }
             if (settings && attempt.keyVersion === account.keyVersion) {
+              if (order.endpoint === catalog && page.items.length && !parts?.issues.length)
+                await confirmFormatProbe(tx, account.id, executionId);
               // Only an accepted page after the deadline restarts backoff. An old
               // in-flight reply must not shorten a new waiting period.
               await tx.matrixSourceAlert.updateMany({
@@ -324,17 +332,17 @@ export class MatrixReceipts {
                 data: { state: 'SUPERSEDED' },
               });
             if (order.endpoint === discovery) {
+              const query = (order.params as Body).query as string;
+              const seed = settings ? await recommendationSeed(tx, organizationId, query) : null;
               for (const item of page.items)
                 if ('creatorUid' in item && 'source' in item) {
-                  const query = (order.params as Body).query as string;
                   const origin =
                     item.source === 'HOT'
-                      ? { boardId: query.slice(4), day: attempt.budgetDate }
+                      ? { boardId: query.slice(4), day: matrixDay(order.createdAt) }
                       : item.source === 'SIMILAR'
-                      ? { seedUid: query.slice(8) }
+                      ? seed
                       : { keyword: query };
-                  if (settings && item.source === 'SIMILAR' && query.slice(8) === item.creatorUid)
-                    continue;
+                  if (seed?.seedUid === item.creatorUid) continue;
                   await remember(
                     tx,
                     actor,
@@ -347,17 +355,39 @@ export class MatrixReceipts {
                           orderId,
                           executionId,
                           batchId: order.batchId,
-                          ...('workId' in item ? { workId: item.workId } : {}),
+                          ...('workId' in item
+                            ? {
+                                workId: item.workId,
+                                workIds: page.items.flatMap((h) =>
+                                  'creatorUid' in h &&
+                                  h.creatorUid === item.creatorUid &&
+                                  'workId' in h &&
+                                  h.workId
+                                    ? [h.workId]
+                                    : [],
+                                ),
+                              }
+                            : {}),
+                          ...('secUserId' in item && item.secUserId
+                            ? { secUserId: item.secUserId }
+                            : {}),
                         }
                       : undefined,
                   );
+                  if (settings && 'workId' in item && item.workId)
+                    await noteWork(tx, actor, item.creatorUid, item.workId, item.source);
                 }
             }
             confirmation = {
               ...base,
               result: 'ACK',
               ...(parts?.issues.length
-                ? { quarantined: parts.issues.length, accepted: parts.items.length }
+                ? {
+                    quarantined: parts.issues.length,
+                    accepted: parts.items.length,
+                    isolated: parts.issues.map(({ itemIndex, reason }) => ({ itemIndex, reason })),
+                    pageSha256: pageHash,
+                  }
                 : {}),
               billing: verifiedCharge(attempt) === null ? 'ESTIMATED' : 'CHARGED',
               estimatedUsdMicros: estimate?.toString() ?? null,

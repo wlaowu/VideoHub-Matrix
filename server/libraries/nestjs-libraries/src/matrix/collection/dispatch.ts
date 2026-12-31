@@ -1,4 +1,5 @@
-import { strategyAccess } from './strategy';
+import { strategyAccess, isBoard, matrixDay } from './strategy';
+import { takeFormatProbe } from './alerts';
 import { unsent } from './ready';
 import { Injectable } from '@nestjs/common';
 import { MatrixDevices } from '../devices';
@@ -36,6 +37,7 @@ export class MatrixDispatch {
         )
           fail(409, 'DISPATCH_DENIED');
         if (
+          (isBoard(order.endpoint, order.params) && matrixDay(order.createdAt) !== matrixDay()) ||
           order.accountId !== account.id ||
           order.policyVersion !== settings.version ||
           order.batchId !== settings.batchId ||
@@ -98,11 +100,12 @@ export class MatrixDispatch {
           Date.now() - ticket.issued > 1500
         )
           fail(503, 'LIMIT_UNAVAILABLE');
-        if (ticket.status === 429) throw new SourceRateLimited();
+        if (ticket.status === 429) throw new SourceRateLimited(null, ticket.scope);
         // Commit the send boundary before disclosing a credential. A lost reply
         // must be reconciled through the request, never a second dispatch.
         // The old schema requires a numeric price. Mark priced executions explicitly
         // so a missing price is never interpreted as a verified zero.
+        await takeFormatProbe(tx, account.id, order.endpoint, executionId);
         const priced = account.price !== null && account.price >= BigInt(0);
         const data = {
           state: 'IN_FLIGHT',

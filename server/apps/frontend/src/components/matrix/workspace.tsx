@@ -20,6 +20,7 @@ import {
   Monitor,
   UserRoundCog,
   UsersRound,
+  LibraryBig,
   X,
 } from 'lucide-react';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
@@ -33,6 +34,7 @@ const glyphs = {
   '/overview': LayoutDashboard,
   '/workstations': Monitor,
   '/creators': UsersRound,
+  '/resources': LibraryBig,
   '/launches': CalendarDays,
   '/members': UserRoundCog,
   '/events': History,

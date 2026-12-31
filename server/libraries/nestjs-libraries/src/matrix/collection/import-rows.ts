@@ -139,8 +139,9 @@ function workbook(encoded: string): ImportRow[] {
 }
 export async function parseImport(body: Body) {
   const format = body?.format;
-  message(body, ['batchId', 'format', format === 'ROWS' ? 'rows' : 'content']);
+  message(body, ['batchId', 'mode', 'format', format === 'ROWS' ? 'rows' : 'content']);
   identifier(body.batchId);
+  check(body.mode === undefined || body.mode === 'DISCOVER' || body.mode === 'DIRECT');
   let rows: ImportRow[];
   if (format === 'ROWS') {
     check(Array.isArray(body.rows));

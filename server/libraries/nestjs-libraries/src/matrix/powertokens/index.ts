@@ -1,5 +1,6 @@
 import { Injectable, Module } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import { Prisma } from '@prisma/client';
+import { createHash, randomUUID } from 'node:crypto';
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { MatrixDevices, MatrixDevicesModule, type DeviceContext } from '../devices';
 import { MatrixStorageModule } from '../storage';
@@ -123,3 +124,68 @@ export class ModelOrders {
   exports: [ModelOrders],
 })
 export class MatrixPowerTokensModule {}
+
+// The desktop core frames the model, operation, model revision and the
+// ordered UTF-8 payload before registering an order (Registration::digest).
+function inputFor(order: Order, input: string) {
+  const h = createHash('sha256');
+  for (const value of [order.model, order.operation, order.revision, input]) {
+    const bytes = Buffer.from(value, 'utf8');
+    const length = Buffer.alloc(8);
+    length.writeBigUInt64BE(BigInt(bytes.length));
+    h.update(length);
+    h.update(bytes);
+  }
+  return 'sha256:' + h.digest('hex');
+}
+
+// This optional store is still absent in collection-only installations. An
+// incomplete installation must not be mistaken for an empty model ledger.
+export async function outstandingModels(tx: Tx, org: string, ids: string[]) {
+  const [ready] = await tx.$queryRaw<
+    { orders: boolean; relay: boolean }[]
+  >`SELECT to_regclass('"MatrixModelOrder"') IS NOT NULL AS orders,to_regclass('"MatrixModelRelay"') IS NOT NULL AS relay`;
+  if (!ready.orders && !ready.relay) return new Set<string>();
+  if (!ready.orders || !ready.relay) deny(503, 'CONFIGURATION_UNAVAILABLE');
+  const rows = await tx.$queryRaw<{ assignment: string }[]>`
+ SELECT DISTINCT o.assignment FROM "MatrixModelOrder" o
+ LEFT JOIN LATERAL (SELECT receipt FROM "MatrixModelRelay" r WHERE r.org=o.org AND r.source=o.id ORDER BY r.attempt DESC LIMIT 1) m ON true
+ WHERE o.org=${org} AND o.assignment IN (${Prisma.join(ids)})
+ AND (o.disputed OR COALESCE(m.receipt->>'execution','UNKNOWN') NOT IN ('SUCCEEDED','FAILED','NOT_EXECUTED') OR COALESCE(m.receipt->>'billing','UNKNOWN')='UNKNOWN')`;
+  return new Set(rows.map((r) => r.assignment));
+}
+
+/** Consume only an attested successful model response for this exact device order. */
+export async function verifyScreening(
+  tx: Tx,
+  actor: DeviceContext,
+  id: string,
+  assignment: string,
+  uid: string,
+  revision: string,
+  input: string,
+  output: string,
+) {
+  const org = actor.organizationId;
+  const [ready] = await tx.$queryRaw<
+    { ready: boolean }[]
+  >`SELECT to_regclass('"MatrixModelOrder"') IS NOT NULL AND to_regclass('"MatrixModelRelay"') IS NOT NULL AND to_regclass('"MatrixModelPolicy"') IS NOT NULL AS ready`;
+  if (!ready?.ready) deny(503, 'CONFIGURATION_UNAVAILABLE');
+  const p = await policy(tx, org);
+  const order = await find(tx, org, id);
+  if (
+    order.uid !== uid ||
+    order.assignment !== assignment ||
+    order.revision !== revision ||
+    order.operation !== 'screening' ||
+    p.operation !== order.operation ||
+    p.revision !== revision ||
+    p.model !== order.model ||
+    order.disputed ||
+    order.input !== inputFor(order, input)
+  )
+    deny(409, 'ORDER_CONFLICT');
+  const current = await latest(tx, order);
+  if (current?.receipt?.execution !== 'SUCCEEDED' || current.receipt.resultDigest !== output)
+    deny(409, 'ORDER_CONFLICT');
+}

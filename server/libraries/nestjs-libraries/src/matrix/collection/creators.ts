@@ -132,7 +132,8 @@ export class MatrixCreators {
     });
   }
   claim(actor: DeviceContext, body: Body) {
-    message(body, ['platform', 'creatorUid', 'source', 'batchId']);
+    message(body, ['platform', 'creatorUid', 'source', 'batchId', 'manual']);
+    check(body.manual === undefined || typeof body.manual === 'boolean');
     const key = creator({ platform: body.platform, creatorUid: body.creatorUid });
     const origin = source(body.source),
       batch = identifier(body.batchId);
@@ -161,24 +162,32 @@ export class MatrixCreators {
       if (batch !== settings.batchId) fail(409, 'POLICY_CHANGED');
       await canClaim(tx, { organizationId, ...key });
       if (!mode) await remember(tx, actor, key, origin, batch);
-      else if (
-        origin === 'IMPORT' &&
-        !(await tx.matrixSourceCreator.findUnique({
+      else if (origin === 'IMPORT') {
+        const verified = await tx.matrixSourceCreator.findUnique({
           where: { organizationId_platform_creatorUid: { organizationId, ...key } },
-        }))
-      )
-        await remember(tx, actor, key, origin, 'v7:' + mode + ':' + batch, {
-          kind: 'UID',
-          uid: key.creatorUid,
-          batch,
+          select: { firstVerifiedAt: true, profile: { select: { secUserId: true } } },
         });
+        if (!verified?.firstVerifiedAt && !verified?.profile) fail(403, 'STATION_DENIED');
+      }
       const data = { organizationId, ...key };
       const current = await tx.matrixAssignment.findUnique({
         where: { organizationId_platform_creatorUid: data },
       });
       if (current && !current.releasedAt && current.workstationId !== workstationId)
         return { version: 1, result: 'OWNED_ELSEWHERE', workstationId: current.workstationId };
+      if (mode && !body.manual && (!current || current.releasedAt)) {
+        const selectable = await tx.matrixSourceCreator.findUnique({
+          where: { organizationId_platform_creatorUid: data },
+          select: { autoFiltered: true, trackingPaused: true },
+        });
+        if (selectable?.autoFiltered || selectable?.trackingPaused) fail(409, 'SCREENING_REQUIRED');
+      }
       const row = await this.devices.claimLocked(tx, organizationId, key, workstationId);
+      if (body.manual === true)
+        await tx.matrixSourceCreator.update({
+          where: { organizationId_platform_creatorUid: data },
+          data: { manualAssignment: row.assignmentId },
+        });
       return {
         version: 1,
         result: 'OWNED_HERE',
