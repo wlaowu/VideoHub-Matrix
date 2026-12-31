@@ -97,3 +97,4 @@ fn pages_check_ownership_and_keep_opaque_position() {
     raw["data"]["pagination"] = Value::Null;
     assert!(normalize(&serde_json::to_vec(&raw).unwrap(), &i).is_err());
 }
+mod stations;

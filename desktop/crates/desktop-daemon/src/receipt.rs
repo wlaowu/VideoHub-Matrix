@@ -48,7 +48,7 @@ pub struct Report {
     pub raw_position: Option<Value>,
 }
 
-fn retry_at(now: u64, header: Option<&str>) -> u64 {
+pub fn retry_at(now: u64, header: Option<&str>) -> u64 {
     if let Some(value) = header {
         if let Ok(seconds) = value.parse::<u64>() {
             return now.saturating_add(seconds.saturating_mul(1000));
@@ -89,8 +89,13 @@ pub fn prepare(
     let (error, deadline) = match result {
         Ok(r) if r.status == 200 => {
             let data = serde_json::from_slice::<Value>(&r.body).unwrap_or(Value::Null);
+            let parsed = if p.paired_grant() {
+                Page::paired_provider(&data, &job.intent)
+            } else {
+                Page::from_provider(&data, &job.intent)
+            };
             if data["providerRequestId"].as_str().is_some_and(valid_id)
-                && let Ok((page, raw_position)) = Page::from_provider(&data, &job.intent)
+                && let Ok((page, raw_position)) = parsed
             {
                 if ledger.catalog_loop(&job.intent, &page)? {
                     evidence = raw_position;
@@ -102,7 +107,11 @@ pub fn prepare(
                     }
                     return Ok(Report {
                         body,
-                        deadline: None,
+                        deadline: if page.empty_continuation(&job.intent) {
+                            Some(now()?.saturating_add(5000))
+                        } else {
+                            None
+                        },
                         raw_position,
                     });
                 }
@@ -145,4 +154,63 @@ pub fn prepare(
         deadline,
         raw_position: evidence,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use videohub_matrix_core::collection::Intent;
+    #[test]
+    fn paired_original_empty_page_keeps_cursor_and_has_a_separate_short_deadline() {
+        let fixture: Value = serde_json::from_str(include_str!(
+            "../../../contracts/fixtures/collection-v1.json"
+        ))
+        .unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let ledger =
+            Ledger::open(&dir.path().join("test"), true, "ws", "org", "device", &[]).unwrap();
+        let job = Job {
+            intent: Intent::parse(&fixture["catalog"]["first"]["intent"]).unwrap(),
+            started: true,
+            order: None,
+            execution: None,
+            receipt: None,
+            deadline: None,
+            reported: false,
+            recovery: None,
+        };
+        let grant = json!({"version":1,"decision":"GRANTED","requestId":job.intent.request_id,"orderId":"o1","executionId":"e1","keyVersion":"k1","reservedUsdMicros":"0"});
+        let p = Permit::paired(grant.to_string().as_bytes(), &job, "k1").unwrap();
+        let page = json!({"items":[],"hasMore":true,"nextPosition":{"cursor":"005"},"providerRequestId":"upstream"});
+        let send = |raw: Value| {
+            prepare(
+                &ledger,
+                &job,
+                &p,
+                Ok(Response {
+                    body: raw.to_string().into_bytes(),
+                    status: 200,
+                    retry_after: None,
+                    scope: None,
+                }),
+                || Ok(5000),
+                true,
+            )
+            .unwrap()
+        };
+        let r = send(page.clone());
+        assert_eq!(r.body["outcome"], "PAGE");
+        assert_eq!(r.raw_position, Some(json!({"cursor":"005"})));
+        assert!((10000..=15000).contains(&r.deadline.unwrap()));
+        for next in [Value::Null, json!({"cursor":"0"}), json!({"cursor":"abc"})] {
+            let mut bad = page.clone();
+            bad["nextPosition"] = next;
+            assert_eq!(send(bad).body["error"], "INVALID_PAGE");
+        }
+        let mut terminal = page;
+        terminal["hasMore"] = json!(false);
+        let end = send(terminal);
+        assert_eq!(end.body["nextPosition"], Value::Null);
+        assert_eq!(end.deadline, None);
+    }
 }

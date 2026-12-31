@@ -4,6 +4,7 @@ mod pause;
 pub(super) use pause::Deferred;
 use pause::{same_input, ungranted};
 mod receipts;
+mod recovery;
 const DISCOVERY: &str = "mock.discovery.page";
 const PROFILE: &str = "mock.creator.profile";
 const CATALOG: &str = "mock.catalog.page";
@@ -21,7 +22,7 @@ struct Dispatch {
     api_key: Value,
 }
 
-fn now_ms() -> io::Result<u64> {
+pub(super) fn now_ms() -> io::Result<u64> {
     u64::try_from(OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000)
         .map_err(|_| videohub_matrix_core::collection::invalid())
 }
@@ -281,7 +282,7 @@ impl Service {
             return Ok(page);
         }
         db.enqueue(&intent).map_err(|_| "unavailable")?;
-        let job = db
+        let mut job = db
             .pending()
             .map_err(|_| "unavailable")?
             .into_iter()
@@ -291,7 +292,7 @@ impl Service {
             return Err("denied");
         }
         if job.started && !self.deferred.contains_key(&job.intent.request_id) {
-            self.resume(db, &job).await?;
+            self.resume(db, view, &mut job).await?;
             return db
                 .confirmed_page(&intent)
                 .map_err(|_| "unavailable")?
@@ -299,6 +300,12 @@ impl Service {
         }
         if !same_input(&job.intent, &intent) {
             return Err("stale");
+        }
+        if db
+            .waiting(&intent.endpoint, now_ms().map_err(|_| "unavailable")?)
+            .map_err(|_| "unavailable")?
+        {
+            return Err("rate_limited");
         }
         if db
             .blocked(
@@ -330,7 +337,11 @@ impl Service {
         }
         db.start(&job).map_err(|_| "unavailable")?;
         let (status, bytes) = self
-            .call("collection/authorize", Some(json!(job.intent)))
+            .transmit(
+                "collection/authorize",
+                Some(json!(job.intent)),
+                Some((db, &job.intent.endpoint)),
+            )
             .await?;
         if let Some(reason) = ungranted(status, &bytes) {
             db.defer_ungranted(&job).map_err(|_| "unavailable")?;
@@ -363,7 +374,13 @@ impl Service {
         self.permit(&job.intent.endpoint, &view.key_version)?;
         let dispatch = json!({"version":1,"requestId":permit.request_id,"orderId":permit.order_id,
           "executionId":permit.execution_id,"provider":view.provider,"keyVersion":view.key_version});
-        let (status, raw) = self.call("collection/dispatch", Some(dispatch)).await?;
+        let (status, raw) = self
+            .transmit(
+                "collection/dispatch",
+                Some(dispatch),
+                Some((db, &job.intent.endpoint)),
+            )
+            .await?;
         if status != 200 {
             let reason = match (status, crate::receipt::error_code(&raw).as_deref()) {
                 (403, Ok("DISPATCH_DENIED")) => "paused",
@@ -372,7 +389,9 @@ impl Service {
             };
             // The request was already removed from memory before calling
             // Matrix. Only an explicit pre-send refusal can put it back.
-            self.deferred.insert(permit.request_id.clone(), grant);
+            if job.recovery.is_none() {
+                self.deferred.insert(permit.request_id.clone(), grant);
+            }
             return Err(reason);
         }
         if raw.trim_ascii_start().first() != Some(&b'{') {

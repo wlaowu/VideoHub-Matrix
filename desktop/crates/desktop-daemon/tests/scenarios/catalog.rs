@@ -424,3 +424,5 @@ async fn catalog_lost_ack_rejects_a_digest_that_omits_the_work_metadata() {
     assert_eq!(saved(&lab), first["page"]["items"]);
     assert_eq!(lab.packets.borrow().len(), 1);
 }
+
+mod receipt_boundary;

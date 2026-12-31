@@ -33,7 +33,7 @@ impl Ledger {
             )
             .optional()
             .map_err(storage)?;
-        raw.map(|x| Page::parse(&serde_json::from_str(&x)?, intent))
+        raw.map(|x| Page::paired(&serde_json::from_str(&x)?, intent))
             .transpose()
     }
 
