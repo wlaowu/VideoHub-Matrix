@@ -33,7 +33,12 @@ export function device(deviceName) {
       signature: sign(null, Buffer.from(payload), keys.privateKey).toString('base64url'),
     };
   };
-  return { identity, apply: { ...identity, deviceName }, proof };
+  return {
+    identity,
+    apply: { ...identity, deviceName },
+    proof,
+    signModel: (payload) => sign(null, Buffer.from(payload), keys.privateKey).toString('base64url'),
+  };
 }
 const bearer = (actor) => ({ authorization: 'Bearer ' + actor.accessToken });
 export async function events(url, actor) {

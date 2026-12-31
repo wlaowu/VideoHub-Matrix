@@ -1,3 +1,4 @@
+import { lookupRetry, authorizeRetry } from './paired-retry';
 import { checkAccess } from './catalog';
 import { Injectable } from '@nestjs/common';
 import { MatrixDevices, type DeviceContext } from '../devices';
@@ -25,7 +26,12 @@ export class SourceRecovery {
     private readonly recovery: MatrixRecovery,
     private readonly limits: SourceLimits,
   ) {}
+  lookup(actor: DeviceContext, id: string, started: number) {
+    return lookupRetry(this.devices, this.limits, actor, identifier(id), started);
+  }
   async authorize(actor: DeviceContext, body: Body) {
+    if (actor.tokenHash)
+      return authorizeRetry(this.devices, this.limits, this.recovery, actor, body);
     message(body, ['orderId', 'requestId', 'previousExecutionId', 'reason']);
     check(body.reason === 'READ_TIMEOUT');
     const req = {

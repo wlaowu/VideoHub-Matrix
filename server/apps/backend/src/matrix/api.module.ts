@@ -1,3 +1,5 @@
+import { MatrixPowerTokensModule } from '@gitroom/nestjs-libraries/matrix/powertokens';
+import { ModelController, RelayController } from './powertokens.controller';
 import { CollectionAdminController } from './collection.admin';
 import { StationEvents } from './workstation.events';
 import { StationAdminController } from './workstation.admin';
@@ -21,6 +23,7 @@ import { SessionController } from './session.controller';
 
 @Module({
   imports: [
+    MatrixPowerTokensModule,
     MatrixMembersModule,
     MatrixChannelsModule,
     MatrixDevicesModule,
@@ -33,6 +36,8 @@ import { SessionController } from './session.controller';
   providers: [DeviceAdapter, deviceIdentity, StationEvents],
   exports: [DeviceAdapter, MatrixSessionModule],
   controllers: [
+    ModelController,
+    RelayController,
     WorkstationController,
     StationAdminController,
     CollectionController,

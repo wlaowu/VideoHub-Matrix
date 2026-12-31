@@ -10,6 +10,7 @@ import {
   SourceRecovery,
   SourceRateLimited,
 } from '@gitroom/nestjs-libraries/matrix/collection';
+import { lookupStarted } from './http';
 import { collectionMode } from './collection.provider';
 import { DeviceAdapter, deny } from './workstation.adapter';
 type Input = Record<string, unknown>;
@@ -29,6 +30,11 @@ export class CollectionController {
   private run<T>(req: Request, work: (actor: Station) => Promise<T>) {
     return this.identity.run(req, (actor) => work({ ...actor, provider: collectionMode(req) }));
   }
+  @Get('collection/availability')
+  @Header('Cache-Control', 'private, no-store')
+  availability(@Req() req: Request) {
+    return this.run(req, (actor) => this.view.availability(actor));
+  }
   @Get('collection/workspace')
   @Header('Cache-Control', 'private, no-store')
   workspace(@Req() req: Request) {
@@ -43,11 +49,17 @@ export class CollectionController {
     @Res({ passthrough: true }) res: Response,
   ) {
     try {
+      const credential =
+        collectionMode(req) === 'tikhub' ? process.env.MATRIX_TIKHUB_API_KEY : null;
       const grant = await this.run(req, (actor) => this.dispatches.consume(actor, body));
-      if (grant.provider !== collectionMode(req)) deny(409, 'POLICY_CHANGED');
+      if (
+        grant.provider !== collectionMode(req) ||
+        (grant.provider === 'tikhub' && credential !== process.env.MATRIX_TIKHUB_API_KEY)
+      )
+        deny(409, 'POLICY_CHANGED');
       return {
         ...grant,
-        apiKey: grant.provider === 'tikhub' ? process.env.MATRIX_TIKHUB_API_KEY : null,
+        apiKey: grant.provider === 'tikhub' ? credential : null,
       };
     } catch (error) {
       if (error instanceof SourceRateLimited)
@@ -74,10 +86,7 @@ export class CollectionController {
     try {
       const result =
         body?.reason !== undefined
-          ? await this.run(req, (actor) => {
-              if (actor.tokenHash) deny(409, 'DISPATCH_DENIED');
-              return this.recovery.authorize(actor, body);
-            })
+          ? await this.run(req, (actor) => this.recovery.authorize(actor, body))
           : await this.run(req, (actor) => this.orders.authorize(actor, body));
       if ('code' in result && result.code) deny(409, result.code);
       res.status('decision' in result && result.decision === 'GRANTED' ? 201 : 200);
@@ -89,8 +98,13 @@ export class CollectionController {
     }
   }
   @Get('collection/requests/:id')
+  @Header('Cache-Control', 'private, no-store')
   request(@Req() req: Request, @Param('id') id: string) {
-    return this.run(req, (actor) => this.orders.lookup(actor, id));
+    return this.run(req, async (actor) =>
+      actor.tokenHash
+        ? this.recovery.lookup(actor, id, lookupStarted(req))
+        : this.orders.lookup(actor, id),
+    );
   }
   @Post('collection/receipts')
   @HttpCode(200)

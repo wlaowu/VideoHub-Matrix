@@ -1,5 +1,7 @@
 import { MatrixStorageModule } from '../storage';
 import { MatrixRecoveryModule } from '../recovery';
+import { SourceMonitor } from './monitor';
+export { SourceMonitor, microUsd } from './monitor';
 import { SourceBilling } from './billing';
 import { SourceRecovery } from './recovery';
 import { Module } from '@nestjs/common';
@@ -21,6 +23,7 @@ const services = [
   MatrixReceipts,
   SourceRecovery,
   SourceBilling,
+  SourceMonitor,
   MatrixDispatch,
   CollectionWorkspace,
 ];

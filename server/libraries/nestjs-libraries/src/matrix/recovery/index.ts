@@ -106,6 +106,36 @@ const hold = (reason: string) => ({
 export class MatrixRecovery {
   constructor(private readonly devices: MatrixDevices) {}
 
+  // Paired read retries use the same unique ledger as the legacy adapter.
+  // The caller holds the organization and account locks and has rechecked the
+  // current attempt. No daily counter or monetary reservation under DEC-010.
+  async recordPaired(
+    tx: Tx,
+    claim: Pick<
+      Prisma.MatrixTikHubRecoveryUncheckedCreateInput,
+      | 'organizationId'
+      | 'orderId'
+      | 'previousExecutionId'
+      | 'requestId'
+      | 'workstationId'
+      | 'accountId'
+      | 'timedOutAt'
+    >,
+  ) {
+    const grantedAt = new Date();
+    const executionId = randomUUID();
+    await tx.matrixTikHubRecovery.create({
+      data: {
+        ...claim,
+        executionId,
+        grantedAt,
+        budgetDate: recoveryDay(grantedAt),
+        upperUsdMicros: 0,
+      },
+    });
+    return executionId;
+  }
+
   // assignmentId, when present, comes from the active task context. The original
   // order must independently match that scope. A missing assignment cannot downgrade it.
   async authorize(

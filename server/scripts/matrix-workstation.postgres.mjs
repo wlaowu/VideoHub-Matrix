@@ -103,6 +103,20 @@ async function run() {
       assert.equal(res.status, status, path + ' returned ' + res.status + ' expected ' + status);
       return res.json();
     };
+    if (process.argv.includes('--phase1')) {
+      const { stationLab } = await import('./matrix-workstation.s7.mjs');
+      const { verifyPhase1 } = await import('./matrix-collection.phase1.mjs');
+      const initial = await stationLab({ base, prefix, db, lab });
+      const restart = async () => {
+        const port = Number(new URL(base).port);
+        await app.close();
+        app = await NestFactory.create(AppModule, { logger: false, abortOnError: false });
+        configureApi(app);
+        await app.listen(port, loopback);
+      };
+      await verifyPhase1({ ...initial, restart, service: (type) => app.get(type) });
+      return;
+    }
     if (process.argv.includes('--admin')) {
       const { stationLab } = await import('./matrix-workstation.s7.mjs');
       const { verifyAdmin } = await import('./matrix-collection.admin.mjs');

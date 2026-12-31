@@ -42,7 +42,7 @@ export async function confirmedPage(tx: Tx, order: MatrixSourceOrder) {
     const field = order.endpoint === catalog ? 'title' : 'displayName';
     if (
       !Array.isArray(items) ||
-      !items.length ||
+      (!items.length && (order.endpoint !== catalog || loadCursor(order.page).hasMore !== false)) ||
       items.some((item) => !isCatalogText((item as Prisma.JsonObject)?.[field]))
     )
       return null;
@@ -55,7 +55,13 @@ export async function confirmedPage(tx: Tx, order: MatrixSourceOrder) {
       state: 'PAGE',
       pageHash: order.pageHash,
     },
-    select: { actual: true, chargedAt: true, chargeEvidence: true, generation: true },
+    select: {
+      estimate: true,
+      actual: true,
+      chargedAt: true,
+      chargeEvidence: true,
+      generation: true,
+    },
   });
 }
 
@@ -69,10 +75,17 @@ export async function requireContinuation(tx: Tx, order: Chain, at: ReturnType<t
       ? where
       : {
           ...where,
-          acceptedExecution: { not: null },
           page: { path: ['nextPosition'], equals: storeCursor(at) },
         },
   });
+  if (
+    !first &&
+    row &&
+    (row.page as Prisma.JsonObject)?.gap === true &&
+    (row.page as Prisma.JsonObject).stop === false &&
+    row.pageHash === digest(row.page)
+  )
+    return;
   if (first ? !!row : !row || !(await confirmedPage(tx, row))) fail(409, 'POSITION_MISMATCH');
 }
 

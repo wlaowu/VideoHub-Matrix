@@ -1,3 +1,4 @@
+import { emptyPage, contradictsEmpty } from './empty-page';
 import { scope, discoverySource, mappingRequired } from './provider';
 import { applyCatalog, assertNotHeld, restrictionFor } from './catalog';
 import { validateNext, loadCursor, storeCursor } from './pagination';
@@ -76,7 +77,17 @@ export class MatrixReceipts {
       if (attempt?.state === 'READY' || attempt?.state === 'SUPERSEDED')
         fail(409, 'DISPATCH_REQUIRED');
       if (!attempt) fail(403, 'STATION_DENIED');
-      if (!['IN_FLIGHT', 'TIMEOUT_UNKNOWN', 'REVIEW', 'PAGE', 'EVIDENCE'].includes(attempt.state))
+      if (
+        ![
+          'IN_FLIGHT',
+          'TIMEOUT_UNKNOWN',
+          'REVIEW',
+          'PAGE',
+          'EVIDENCE',
+          'EMPTY_PAGE',
+          'LATE_PAGE',
+        ].includes(attempt.state)
+      )
         return conflict(tx, organizationId, receiptId, 'RECEIPT_CONFLICT', inputHash);
       await assertNotHeld(tx, order);
       const { assignmentId } = attempt.request;
@@ -119,7 +130,8 @@ export class MatrixReceipts {
               orderId,
               attempt.number,
             );
-          const timeout = active && error === 'READ_TIMEOUT';
+          const timeout =
+            active && error === 'READ_TIMEOUT' && (!settings || body.outcome === 'UNKNOWN');
           await tx.matrixSourceAttempt.update({
             where: { executionId },
             data: {
@@ -129,9 +141,24 @@ export class MatrixReceipts {
           });
         }
       } else {
-        const page = pageData(body, order.endpoint);
+        const page = pageData(body, order.endpoint, !!settings);
+        if (
+          settings &&
+          !page.items.length &&
+          page.hasMore &&
+          (order.endpoint === catalog || order.endpoint === 'mock.creator.page')
+        )
+          return emptyPage(tx, order, attempt, body, inputHash, !!active);
+        const late =
+          settings &&
+          !active &&
+          order.acceptedExecution &&
+          order.acceptedExecution !== executionId &&
+          (await tx.matrixTikHubRecovery.findUnique({
+            where: { organizationId_orderId: { organizationId, orderId } },
+          }));
         const estimate = settings
-          ? active && attempt.generation.endsWith(':priced')
+          ? (active || late) && attempt.generation.endsWith(':priced')
             ? attempt.price
             : null
           : attempt.price;
@@ -151,6 +178,34 @@ export class MatrixReceipts {
         } else {
           // Active catalog pages validate the cursor after checking for a complete page loop.
           if (!active || order.endpoint !== catalog) await validateNext(tx, order, page, !!active);
+          if (
+            active &&
+            settings &&
+            page.hasMore &&
+            page.items.length &&
+            (order.endpoint === catalog || order.endpoint === 'mock.creator.page') &&
+            (await contradictsEmpty(tx, executionId, page.nextPosition))
+          ) {
+            // A nonempty response can also contradict the first empty successor.
+            // Retain both receipts without treating the retry as a canonical page.
+            await conflict(tx, organizationId, orderId, 'SUCCESSOR_CONFLICT', inputHash);
+            await tx.matrixSourceAttempt.update({
+              where: { executionId },
+              data: { state: 'REVIEW', pageHash },
+            });
+            confirmation = { ...base, result: 'ACK', billing: 'REVIEW' };
+            await tx.matrixSourceReceipt.create({
+              data: {
+                ...id,
+                executionId,
+                inputHash,
+                pageHash,
+                evidence: storeCursor(body as Prisma.InputJsonObject),
+                confirmation,
+              },
+            });
+            return confirmation;
+          }
           if (active) {
             const refusal = await applyCatalog(tx, actor, order, page);
             if (refusal) {
@@ -168,11 +223,30 @@ export class MatrixReceipts {
               });
               return response;
             }
+            if (settings && attempt.keyVersion === account.keyVersion) {
+              // Only an accepted page after the deadline restarts backoff. An old
+              // in-flight reply must not shorten a new waiting period.
+              await tx.matrixSourceAlert.updateMany({
+                where: {
+                  accountId: account.id,
+                  scope: { in: ['account', order.endpoint] },
+                  reason: '429',
+                  resolvedAt: null,
+                  until: { lte: attempt.createdAt },
+                },
+                data: { resolvedAt: new Date() },
+              });
+            }
             const accepted = await tx.matrixSourceOrder.updateMany({
               where: { organizationId, id: orderId, acceptedExecution: null },
               data: { page: storeCursor(page), pageHash, acceptedExecution: executionId },
             });
             if (accepted.count !== 1) fail(409, 'RECEIPT_CONFLICT');
+            if (settings)
+              await tx.matrixSourceAttempt.updateMany({
+                where: { orderId, state: 'READY' },
+                data: { state: 'SUPERSEDED' },
+              });
             if (order.endpoint === discovery) {
               for (const item of page.items)
                 if ('creatorUid' in item) await remember(tx, actor, item, item.source, orderId);
@@ -189,7 +263,7 @@ export class MatrixReceipts {
             where: { executionId },
             data: {
               pageHash,
-              state: active ? 'PAGE' : 'EVIDENCE',
+              state: active ? 'PAGE' : late ? 'LATE_PAGE' : 'EVIDENCE',
               reserved: BigInt(0),
               estimate,
             },
