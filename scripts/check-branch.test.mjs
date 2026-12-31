@@ -77,10 +77,16 @@ test('counts local and remote task names once and reports excess without deletin
   check(0, /尚未推送/);
   git('-C', remote, 'branch', task(1));
   git('-C', remote, 'branch', task(2));
-  check(0, /2\/2/);
+  check(0, /2\/4/);
   git('branch', task(3));
-  check(1, /3\/2/);
+  check(0, /3\/4/);
+  git('-C', remote, 'branch', task(4));
+  check(0, /4\/4/);
+  git('branch', task(5));
+  check(1, /5\/4/);
   assert.equal(git('branch', '--list', task(3)).trim(), task(3));
+  assert.equal(git('branch', '--list', task(5)).trim(), task(5));
+  assert.equal(git('-C', remote, 'branch', '--list', task(4)).trim(), task(4));
 });
 
 test('rejects mismatched upstream and unavailable origin', (t) => {
@@ -153,10 +159,20 @@ test('control checks capacity, name conflicts and synchronization before creatin
   assert.equal(git('branch', '--list', task(1)), '');
   git('-C', remote, 'branch', task(2));
   check(1, /已占用/, ['--prepare', task(2)]);
-  git('commit', '-q', '--allow-empty', '-m', 'unpublished');
-  check(1, /先同步/, prepare);
   git('branch', task(3));
+  git('-C', remote, 'branch', task(4));
+  check(0, /3\/4/, prepare);
+  assert.equal(git('branch', '--list', task(1)), '');
+  git('branch', task(5));
+  check(0, /4\/4/, ['--control']);
   check(1, /已满/, prepare);
   check(1, /参数/, ['--prepare', 'main']);
+  assert.equal(git('branch', '--list', task(1)), '');
+});
+
+test('a free slot does not allow preparing a task from unpublished develop', (t) => {
+  const { git, check } = fixture(t);
+  git('commit', '-q', '--allow-empty', '-m', 'unpublished');
+  check(1, /先同步/, ['--prepare', task(1)]);
   assert.equal(git('branch', '--list', task(1)), '');
 });
