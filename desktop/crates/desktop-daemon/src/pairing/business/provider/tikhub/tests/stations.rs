@@ -90,6 +90,8 @@ fn service(peer: &TcpListener, root: &Path, id: &str) -> (Service, watch::Sender
             cached: None,
             recheck: None,
             deferred: Default::default(),
+            confirmed_candidates: Default::default(),
+            last_action: None,
         },
         tx,
     )

@@ -15,12 +15,29 @@ const workFields = {
   publishedAt: true,
   durationMs: true,
   mixId: true,
+  details: true,
 } as const;
+function workView({
+  details,
+  publishedAt,
+  ...item
+}: {
+  details: Prisma.JsonValue;
+  publishedAt: Date | null;
+  workId: string;
+}) {
+  return {
+    ...item,
+    ...((details as Prisma.JsonObject) ?? {}),
+    publishedAt: publishedAt?.toISOString() ?? null,
+  };
+}
 export async function creatorView(
   tx: Tx,
   organizationId: string,
   workstationId?: string,
   selected?: string[],
+  includeControl = false,
 ) {
   const admin = !workstationId;
   const rows = await tx.matrixSourceCreator.findMany({
@@ -39,7 +56,7 @@ export async function creatorView(
       organizationId,
       platform: 'douyin',
       releasedAt: null,
-      ...(admin
+      ...(admin || includeControl
         ? { creatorUid: { in: uids } }
         : { OR: [{ workstationId }, { creatorUid: { in: uids } }] }),
     },
@@ -92,6 +109,14 @@ export async function creatorView(
  WHERE "organizationId"=${organizationId} AND "acceptedExecution" IS NOT NULL
  AND "params"->>'creatorUid' IN (${Prisma.join(uids)}) GROUP BY 1`;
   const counts = new Map(totals.map((r) => [r.uid, r.total]));
+  const repairs =
+    admin || includeControl
+      ? await tx.matrixCatalogIssue.groupBy({
+          by: ['creatorUid'],
+          where: { organizationId, creatorUid: { in: uids }, repairedAt: null },
+          _count: { _all: true },
+        })
+      : [];
   const creators = rows.slice(0, windowSize).map((row) => {
     const uid = row.creatorUid,
       owner = owners.get(uid),
@@ -103,6 +128,22 @@ export async function creatorView(
     if (works.length > 20) truncated = true;
     return {
       uid,
+      ...(admin || includeControl
+        ? {
+            control: {
+              revision: row.controlRevision,
+              reason: row.controlReason,
+              blocked: row.blocked,
+              screening: row.screening,
+              firstSource: row.firstSource,
+              firstStationId: row.firstStationId,
+              issues: repairs.find((i) => i.creatorUid === uid)?._count._all ?? 0,
+              completion: p?.completion ?? null,
+              lastCheckedAt: p?.lastCheckedAt?.getTime() ?? null,
+              hasGap: p?.hasGap ?? false,
+            },
+          }
+        : {}),
       owner: owner?.workstation.binding?.deviceName ?? null,
       workstationId: owner?.workstationId ?? null,
       assignmentId: mine ? owner?.assignmentId ?? null : null,
@@ -116,17 +157,25 @@ export async function creatorView(
               displayName: p.displayName,
               blocked,
               screening: row.screening === 'PASSED' ? 'PASSED' : 'PENDING',
+              ...(!admin &&
+              mine &&
+              !blocked &&
+              row.autoFiltered &&
+              row.manualAssignment &&
+              row.manualAssignment === owner?.assignmentId
+                ? { manualContinue: true }
+                : {}),
               status:
-                p.catalogPages === 0
+                p.completion === 'INCOMPLETE' && p.catalogPages > 0
+                  ? 'INCOMPLETE'
+                  : p.catalogPages === 0
                   ? 'UNREAD'
                   : p.catalogCursor === null
                   ? 'COMPLETE'
                   : 'INCOMPLETE',
               pages: p.catalogPages,
               ...(admin ? { total: workCounts.get(uid) ?? 0 } : {}),
-              items: works
-                .slice(0, 20)
-                .map((work) => ({ ...work, publishedAt: work.publishedAt.toISOString() })),
+              items: works.slice(0, 20).map(workView),
             },
           }
         : {}),
@@ -184,6 +233,6 @@ export async function workPage(tx: Tx, organizationId: string, input: Body) {
     page,
     pageSize,
     total,
-    items: rows.map((r) => ({ ...r, publishedAt: r.publishedAt.toISOString() })),
+    items: rows.map(workView),
   };
 }

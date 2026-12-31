@@ -164,6 +164,7 @@ test('管理台按矩阵快照展示目录和不同原单，旧快照可用，�
   blocked.getByText('已限制采集');
   assert.equal(blocked.queryByRole('button', { name: /转移/ }), null);
   assert.doesNotMatch(screen.getByRole('article', { name: '博主 333' }).textContent, /目录|初筛/);
+  screen.getByRole('button', { name: '发现成效与策略' });
   const link = screen.getByRole('link', { name: '采集原单' });
   assert.equal(link.getAttribute('href'), '/collection');
   // Next routing is exercised with the real browser. Verify both read projections here.

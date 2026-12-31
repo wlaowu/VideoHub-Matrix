@@ -7,6 +7,7 @@ import { database, prisma, schema, api } from './matrix-collection.fixture.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'matrix-station-'));
 const old = join(dir, 'before.prisma');
+const paired = join(dir, 'paired.prisma');
 const run = (sql) => {
   const file = join(dir, 'transaction.sql');
   writeFileSync(file, 'BEGIN;\n' + sql + '\nCOMMIT;');
@@ -27,6 +28,10 @@ try {
     old,
     execFileSync('git', ['show', '59db404135c5630e8a57792f02e923018052702e:server/' + schema]),
   );
+  writeFileSync(
+    paired,
+    execFileSync('git', ['show', '819edfbf94e223cd93970fc5e9c0a50e55cbda4d:server/' + schema]),
+  );
   const sql = readFileSync(new URL('./matrix-workstation.sql', import.meta.url), 'utf8');
   assert.doesNotMatch(sql, /DROP |TRUNCATE |DELETE FROM /i);
   await database();
@@ -37,6 +42,15 @@ try {
   assert.match(diff(old), /empty migration/);
   run(sql);
   assert.throws(() => run(sql));
+  // First verify the exact model delivered with the workstation SQL. Then
+  // apply the discovery extension and check today's model and constraints.
+  assert.match(diff(paired), /empty migration/);
+  const discovery = diff(schema);
+  assert.match(discovery, /CREATE TABLE "MatrixDiscoveryWork"/);
+  assert.doesNotMatch(discovery.replaceAll('DROP NOT NULL', ''), /DROP |TRUNCATE |DELETE FROM /i);
+  assert.throws(() => run(discovery + '\nSELECT 1/0;'));
+  assert.match(diff(paired), /empty migration/);
+  run(discovery);
   assert.match(diff(schema), /empty migration/);
   const { app, db } = await api(false);
   try {

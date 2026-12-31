@@ -5,10 +5,11 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::io;
 
+pub(super) const RESOLVE: &str = "mock.creator.resolve";
 pub(super) const PROFILE: &str = "mock.creator.profile";
 pub(super) const CATALOG: &str = "mock.catalog.page";
 
-fn decimal(s: &str) -> bool {
+pub(super) fn decimal(s: &str) -> bool {
     !s.is_empty() && s.len() <= 256 && s.bytes().all(|b| b.is_ascii_digit())
 }
 
@@ -16,7 +17,7 @@ fn catalog_text(text: &str) -> bool {
     !text.contains('\0') && text.chars().any(|c| !c.is_whitespace() && c != '\u{feff}')
 }
 
-fn valid_query(query: &str) -> bool {
+pub(super) fn valid_query(query: &str) -> bool {
     // Match ECMAScript trim without changing the frozen request or its key.
     let whitespace = |c: char| c == '\u{feff}' || (c.is_whitespace() && c != '\u{85}');
     !query.is_empty()
@@ -97,6 +98,25 @@ impl Intent {
                     && i.params["creatorUid"].as_str().is_some_and(decimal)
                     && matches!(i.position, Position::App { .. })
             }
+            ("discovery", RESOLVE, None) => {
+                let kind = i.params["type"].as_str().unwrap_or_default();
+                let value = i.params["value"].as_str().unwrap_or_default();
+                matches!(&i.position,Position::App{cursor} if cursor=="0")
+                    && !value.is_empty()
+                    && value.encode_utf16().count() <= 256
+                    && !value.contains(char::is_control)
+                    && match kind {
+                        "VIDEO" => decimal(value),
+                        "HANDLE" => value
+                            .bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || b"_-.".contains(&b)),
+                        "SHORT_LINK" => value
+                            .strip_prefix("https://v.douyin.com/")
+                            .is_some_and(|key| valid_id(key.trim_end_matches('/'))),
+                        "NICKNAME" | "AUTO" => value.trim() == value,
+                        _ => false,
+                    }
+            }
             ("discovery", PROFILE, None) => {
                 i.params["secUserId"].as_str().is_some_and(valid_id)
                     && matches!(&i.position, Position::App { cursor } if cursor == "0")
@@ -118,9 +138,14 @@ impl Intent {
             || !valid_id(&i.batch_id)
             || !valid_id(&i.policy_version)
             || i.params["platform"] != "douyin"
-            || i.params
-                .as_object()
-                .is_none_or(|p| p.len() != if i.endpoint == CATALOG { 3 } else { 2 })
+            || i.params.as_object().is_none_or(|p| {
+                p.len()
+                    != if matches!(i.endpoint.as_str(), CATALOG | RESOLVE) {
+                        3
+                    } else {
+                        2
+                    }
+            })
             || !i.position.valid()
             || json!(i) != *input
         {
@@ -151,6 +176,64 @@ impl Intent {
     }
 }
 
+// Project the exact confirmed JSON. Unknown fields and absent mandatory keys
+// must never be normalized into valid values when hashing a receipt.
+fn is_marker(v: &Value) -> bool {
+    v.as_object().is_some_and(|row| row.len() == 1)
+        && v["sourceDigest"]
+            .as_str()
+            .and_then(|s| s.strip_prefix("sha256:"))
+            .is_some_and(|s| {
+                s.len() == 64
+                    && s.bytes()
+                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            })
+}
+
+pub fn valid_catalog_item(value: &Value, paired: bool) -> bool {
+    let Some(fields) = value.as_object() else {
+        return false;
+    };
+    if ![
+        "workId",
+        "title",
+        "publishedAt",
+        "durationMs",
+        "episode",
+        "mixId",
+    ]
+    .iter()
+    .all(|k| fields.contains_key(*k))
+    {
+        return false;
+    }
+    let positive = |v: &Value| {
+        v.as_u64()
+            .is_some_and(|n| (1..=i32::MAX as u64).contains(&n))
+    };
+    fields.iter().all(|(k, v)| match k.as_str() {
+        "workId" => v.as_str().is_some_and(decimal),
+        "title" => (paired && v.is_null()) || v.as_str().is_some_and(catalog_text),
+        "publishedAt" => (paired && v.is_null()) || v.as_str().is_some_and(valid_timestamp),
+        "durationMs" => (paired && v.is_null()) || positive(v),
+        "episode" => v.is_null() || positive(v),
+        "mixId" => v.is_null() || v.as_str().is_some_and(decimal),
+        "suggestWords" | "topics" if paired || k == "suggestWords" => {
+            (paired && v.is_null())
+                || v.as_array().is_some_and(|a| {
+                    a.len() <= if paired { 100 } else { 32 }
+                        && a.iter().all(|word| word.as_str().is_some_and(catalog_text))
+                })
+        }
+        "mixName" | "workType" if paired => v.is_null() || v.as_str().is_some_and(catalog_text),
+        "pinned" if paired => v.is_null() || v.is_boolean(),
+        "mixPosition" | "homePosition" if paired => {
+            v.is_null() || v.as_u64().is_some_and(|n| n <= i32::MAX as u64)
+        }
+        _ => false,
+    })
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[serde(untagged, rename_all_fields = "camelCase")]
@@ -165,24 +248,29 @@ enum Item {
         sec_user_id: String,
         display_name: String,
     },
-    Catalog {
-        work_id: String,
-        title: String,
-        episode: Option<u64>,
-        published_at: String,
-        duration_ms: u64,
-        mix_id: Option<String>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        suggest_words: Option<Vec<String>>,
+    Candidate {
+        platform: String,
+        creator_uid: String,
+        sec_user_id: String,
+        display_name: String,
+        handle: Option<String>,
+        avatar: Option<String>,
+        followers: Option<String>,
+        work_id: Option<String>,
     },
     Creator {
         platform: String,
         creator_uid: String,
         source: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        work_id: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        sec_user_id: Option<String>,
     },
+    Catalog(Value),
 }
 impl Item {
-    fn valid(&self, intent: &Intent) -> bool {
+    fn valid(&self, intent: &Intent, paired: bool) -> bool {
         match self {
             Self::Work { work_id } => intent.endpoint == "mock.creator.page" && decimal(work_id),
             Self::Profile {
@@ -199,33 +287,43 @@ impl Item {
                     && intent.params["secUserId"] == *sec_user_id
                     && catalog_text(display_name)
             }
-            Self::Catalog {
+            Self::Catalog(v) => intent.endpoint == CATALOG && valid_catalog_item(v, paired),
+            Self::Candidate {
+                platform,
+                creator_uid,
+                sec_user_id,
+                display_name,
+                handle,
+                avatar,
+                followers,
                 work_id,
-                title,
-                episode,
-                published_at,
-                duration_ms,
-                mix_id,
-                suggest_words,
             } => {
-                const POSITIVE: std::ops::RangeInclusive<u64> = 1..=i32::MAX as u64;
-                intent.endpoint == CATALOG
-                    && decimal(work_id)
-                    && catalog_text(title)
-                    && episode.is_none_or(|n| POSITIVE.contains(&n))
-                    && POSITIVE.contains(duration_ms)
-                    && mix_id.as_deref().is_none_or(decimal)
-                    && suggest_words.as_ref().is_none_or(|words| {
-                        words.len() <= 32 && words.iter().all(|word| catalog_text(word))
+                paired
+                    && intent.endpoint == RESOLVE
+                    && platform == "douyin"
+                    && decimal(creator_uid)
+                    && valid_id(sec_user_id)
+                    && catalog_text(display_name)
+                    && handle.as_ref().is_none_or(|s| {
+                        !s.is_empty()
+                            && s.len() <= 256
+                            && s.bytes()
+                                .all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
                     })
-                    && valid_timestamp(published_at)
+                    && avatar.as_deref().is_none_or(valid_id)
+                    && followers.as_deref().is_none_or(decimal)
+                    && work_id.as_deref().is_none_or(decimal)
             }
             Self::Creator {
                 platform,
                 creator_uid,
                 source,
+                work_id,
+                sec_user_id,
             } => {
                 intent.endpoint == "mock.discovery.page"
+                    && work_id.as_deref().is_none_or(decimal)
+                    && sec_user_id.as_deref().is_none_or(valid_id)
                     && platform == "douyin"
                     && decimal(creator_uid)
                     && matches!(source.as_str(), "IMPORT" | "SEARCH" | "SIMILAR" | "HOT")
@@ -275,24 +373,56 @@ impl Page {
             }
             next = Value::Null;
         }
-        let normalized = json!({"hasMore":v["hasMore"],"items":v["items"],"nextPosition":next});
-        Ok((Self::checked(&normalized, intent, paired)?, raw.cloned()))
+        let mut normalized = json!({"hasMore":v["hasMore"],"items":v["items"],"nextPosition":next});
+        if paired
+            && intent.endpoint == "mock.discovery.page"
+            && let Some(leads) = v["localLeads"].as_array()
+        {
+            // Preserve every confirmed work, without sharing local account hints.
+            let authors = v["items"].as_array().ok_or_else(invalid)?;
+            let mut hits = Vec::new();
+            for row in authors {
+                let before = hits.len();
+                for entry in leads.iter().filter(|h| h["uid"] == row["creatorUid"]) {
+                    if !entry["workId"].as_str().is_some_and(decimal)
+                        || !entry["secUserId"].as_str().is_some_and(valid_id)
+                    {
+                        return Err(invalid());
+                    }
+                    let mut hit = row.clone();
+                    hit["workId"] = entry["workId"].clone();
+                    hit["secUserId"] = entry["secUserId"].clone();
+                    hits.push(hit);
+                }
+                if before == hits.len() {
+                    hits.push(row.clone());
+                }
+            }
+            normalized["items"] = json!(hits);
+        }
+        Ok((
+            Self::checked(&normalized, intent, paired, paired)?,
+            raw.cloned(),
+        ))
     }
 
     pub fn parse(v: &Value, intent: &Intent) -> io::Result<Self> {
-        Self::checked(v, intent, false)
+        Self::checked(v, intent, false, false)
     }
     /// Only the paired catalog protocol distinguishes an original, explicit
     /// empty list from a missing list or a page filtered down to zero items.
     pub fn paired(v: &Value, intent: &Intent) -> io::Result<Self> {
-        Self::checked(v, intent, true)
+        Self::checked(v, intent, true, false)
     }
     pub fn empty_continuation(&self, intent: &Intent) -> bool {
         matches!(intent.endpoint.as_str(), CATALOG | "mock.creator.page")
             && self.has_more
             && self.items.is_empty()
     }
-    fn checked(v: &Value, intent: &Intent, paired: bool) -> io::Result<Self> {
+    pub fn pending_receipt(v: &Value, intent: &Intent) -> io::Result<Self> {
+        Self::checked(v, intent, true, true)
+    }
+    fn checked(v: &Value, intent: &Intent, paired: bool, pending: bool) -> io::Result<Self> {
         let position = v.get("nextPosition").ok_or_else(invalid)?;
         let page: Self = serde_json::from_value(
             json!({"items":v["items"],"hasMore":v["hasMore"],"nextPosition":position}),
@@ -307,13 +437,23 @@ impl Page {
         {
             return Err(invalid());
         }
+        if intent.endpoint == RESOLVE
+            && (page.has_more || page.items.len() > 50 || json!(page.items) != v["items"])
+        {
+            return Err(invalid());
+        }
         let max = match intent.position {
             Position::App { .. } if intent.endpoint == CATALOG => 20,
             Position::V5 { .. } => 10,
             Position::App { .. } => 100,
         };
         if page.items.len() > max
-            || !page.items.iter().all(|i| i.valid(intent))
+            || !page.items.iter().all(|i| {
+                i.valid(intent, paired)
+                    || (pending
+                        && intent.endpoint == CATALOG
+                        && matches!(i, Item::Catalog(v) if is_marker(v)))
+            })
             || page.has_more != page.next_position.is_some()
         {
             return Err(invalid());

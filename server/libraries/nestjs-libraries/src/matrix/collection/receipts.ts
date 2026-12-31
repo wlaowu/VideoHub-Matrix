@@ -1,8 +1,11 @@
+import { matrixDay, recommendationSeed } from './strategy';
+import { noteWork } from './leads';
+import { separate } from './catalog-issues';
 import { emptyPage, contradictsEmpty } from './empty-page';
 import { scope, discoverySource, mappingRequired } from './provider';
 import { applyCatalog, assertNotHeld, restrictionFor } from './catalog';
 import { validateNext, loadCursor, storeCursor } from './pagination';
-import { providerFault } from './alerts';
+import { providerFault, recordFormatFailure, confirmFormatProbe } from './alerts';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { MatrixDevices, type DeviceContext } from '../devices';
@@ -10,6 +13,8 @@ import {
   type Body,
   assignedCreator,
   catalog,
+  check,
+  resolveCreator,
   digest,
   discovery,
   fail,
@@ -47,9 +52,9 @@ export class MatrixReceipts {
       };
     });
   }
-  save(actor: DeviceContext, body: Body) {
+  save(actor: DeviceContext, body: Body, duplicates?: Map<number, string>) {
     const { requestId, orderId, executionId, receiptId, error } = receipt(body);
-    const inputHash = digest(body);
+    const inputHash = duplicates ? digest([body, [...duplicates]]) : digest(body);
     const { organizationId, workstationId } = actor;
     return this.devices.withDevice(actor, async (tx) => {
       const settings = actor.tokenHash ? await policy(tx, organizationId) : null;
@@ -69,6 +74,7 @@ export class MatrixReceipts {
         where: { organizationId, id: orderId },
       });
       if (!order) fail(403, 'STATION_DENIED');
+      if (duplicates && (!settings || order.endpoint !== catalog)) fail(400, 'INVALID_INPUT');
       const account = await lockAccount(tx, order.accountId);
       const attempt = await tx.matrixSourceAttempt.findFirst({
         where: { organizationId, workstationId, requestId, orderId, executionId },
@@ -102,8 +108,16 @@ export class MatrixReceipts {
             ...assignedCreator(order.params),
           },
         }));
+      const fence =
+        assignmentId &&
+        settings &&
+        (await tx.matrixSourceCreator.findFirst({
+          where: { organizationId, ...assignedCreator(order.params) },
+          select: { restrictedAt: true },
+        }));
       const active =
         current &&
+        !(fence?.restrictedAt && fence.restrictedAt >= attempt.createdAt) &&
         !(settings && (await mappingRequired(tx, organizationId, order.endpoint, order.params))) &&
         (!settings ||
           (order.policyVersion === settings.version &&
@@ -141,7 +155,52 @@ export class MatrixReceipts {
           });
         }
       } else {
-        const page = pageData(body, order.endpoint, !!settings);
+        const parts =
+          settings && order.endpoint === catalog
+            ? await separate(tx, order, body.items as unknown[], duplicates)
+            : null;
+        const page = pageData(
+          parts ? { ...body, items: parts.items } : body,
+          order.endpoint,
+          !!settings,
+        );
+        if (parts?.issues.length) {
+          await validateNext(tx, order, page, !!active);
+          const evidence = { ...body, items: page.items, issues: parts.issues };
+          if (attempt.pageHash)
+            return conflict(tx, organizationId, receiptId, 'RECEIPT_CONFLICT', inputHash);
+          if (active) {
+            await parts.persist(executionId);
+            if (!page.items.length && attempt.keyVersion === account.keyVersion)
+              await recordFormatFailure(tx, organizationId, account.id, executionId);
+          }
+          if (!page.items.length || !active) {
+            const result = active
+              ? {
+                  ...base,
+                  result: 'ACK',
+                  billing: 'REVIEW',
+                  quarantined: parts.issues.length,
+                  reason: 'ALL_IDENTITIES_INVALID',
+                }
+              : confirmation;
+            await tx.matrixSourceAttempt.update({
+              where: { executionId },
+              data: { state: active ? 'REVIEW' : 'EVIDENCE', pageHash: inputHash },
+            });
+            await tx.matrixSourceReceipt.create({
+              data: {
+                ...id,
+                executionId,
+                inputHash,
+                evidence: evidence as unknown as Prisma.InputJsonObject,
+                confirmation: result,
+              },
+            });
+            return result;
+          }
+          body = evidence;
+        }
         if (
           settings &&
           !page.items.length &&
@@ -149,6 +208,22 @@ export class MatrixReceipts {
           (order.endpoint === catalog || order.endpoint === 'mock.creator.page')
         )
           return emptyPage(tx, order, attempt, body, inputHash, !!active);
+        if (order.endpoint === resolveCreator) {
+          const { type, value } = order.params as Body;
+          check(
+            !body.hasMore &&
+              page.items.every((item) => {
+                const candidate = item as Body;
+                if (type === 'HANDLE') return candidate.handle === value;
+                if (type === 'PROFILE') return candidate.secUserId === value;
+                if (type === 'VIDEO') return candidate.workId === value;
+                if (type === 'SHORT_LINK') return !!candidate.workId;
+                return (
+                  candidate.displayName === value || (type === 'AUTO' && candidate.handle === value)
+                );
+              }),
+          );
+        }
         const late =
           settings &&
           !active &&
@@ -207,7 +282,14 @@ export class MatrixReceipts {
             return confirmation;
           }
           if (active) {
-            const refusal = await applyCatalog(tx, actor, order, page);
+            const refusal = await applyCatalog(
+              tx,
+              actor,
+              order,
+              page,
+              parts?.indexes,
+              parts ? () => parts.repair(executionId) : undefined,
+            );
             if (refusal) {
               // Keep rejected evidence separate from confirmed pages and their fee estimates.
               const response = await conflict(tx, organizationId, orderId, refusal, inputHash);
@@ -224,6 +306,8 @@ export class MatrixReceipts {
               return response;
             }
             if (settings && attempt.keyVersion === account.keyVersion) {
+              if (order.endpoint === catalog && page.items.length && !parts?.issues.length)
+                await confirmFormatProbe(tx, account.id, executionId);
               // Only an accepted page after the deadline restarts backoff. An old
               // in-flight reply must not shorten a new waiting period.
               await tx.matrixSourceAlert.updateMany({
@@ -248,12 +332,63 @@ export class MatrixReceipts {
                 data: { state: 'SUPERSEDED' },
               });
             if (order.endpoint === discovery) {
+              const query = (order.params as Body).query as string;
+              const seed = settings ? await recommendationSeed(tx, organizationId, query) : null;
               for (const item of page.items)
-                if ('creatorUid' in item) await remember(tx, actor, item, item.source, orderId);
+                if ('creatorUid' in item && 'source' in item) {
+                  const origin =
+                    item.source === 'HOT'
+                      ? { boardId: query.slice(4), day: matrixDay(order.createdAt) }
+                      : item.source === 'SIMILAR'
+                      ? seed
+                      : { keyword: query };
+                  if (seed?.seedUid === item.creatorUid) continue;
+                  await remember(
+                    tx,
+                    actor,
+                    item,
+                    item.source,
+                    orderId,
+                    settings
+                      ? {
+                          ...origin,
+                          orderId,
+                          executionId,
+                          batchId: order.batchId,
+                          ...('workId' in item
+                            ? {
+                                workId: item.workId,
+                                workIds: page.items.flatMap((h) =>
+                                  'creatorUid' in h &&
+                                  h.creatorUid === item.creatorUid &&
+                                  'workId' in h &&
+                                  h.workId
+                                    ? [h.workId]
+                                    : [],
+                                ),
+                              }
+                            : {}),
+                          ...('secUserId' in item && item.secUserId
+                            ? { secUserId: item.secUserId }
+                            : {}),
+                        }
+                      : undefined,
+                  );
+                  if (settings && 'workId' in item && item.workId)
+                    await noteWork(tx, actor, item.creatorUid, item.workId, item.source);
+                }
             }
             confirmation = {
               ...base,
               result: 'ACK',
+              ...(parts?.issues.length
+                ? {
+                    quarantined: parts.issues.length,
+                    accepted: parts.items.length,
+                    isolated: parts.issues.map(({ itemIndex, reason }) => ({ itemIndex, reason })),
+                    pageSha256: pageHash,
+                  }
+                : {}),
               billing: verifiedCharge(attempt) === null ? 'ESTIMATED' : 'CHARGED',
               estimatedUsdMicros: estimate?.toString() ?? null,
               nextPosition: page.nextPosition,

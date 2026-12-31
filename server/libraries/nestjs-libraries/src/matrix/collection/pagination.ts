@@ -1,16 +1,20 @@
+import { dayStart, isBoard } from './strategy';
 import type { MatrixSourceOrder, Prisma } from '@prisma/client';
 import { catalog, digest, fail, isCatalogText, position, profile, type Tx } from './input';
 
 type Chain = Pick<
   MatrixSourceOrder,
   'organizationId' | 'accountId' | 'endpoint' | 'batchId' | 'params'
->;
-function chain({ organizationId, accountId, endpoint, batchId, params }: Chain) {
+> & { createdAt?: Date };
+function chain({ organizationId, accountId, endpoint, batchId, params, createdAt }: Chain) {
+  const start = dayStart(createdAt);
   return {
     organizationId,
     accountId,
     endpoint,
-    batchId,
+    ...(isBoard(endpoint, params)
+      ? { createdAt: { gte: start, lt: new Date(start.getTime() + 86400000) } }
+      : { batchId }),
     params: { equals: params as Prisma.JsonObject },
   };
 }
@@ -43,7 +47,10 @@ export async function confirmedPage(tx: Tx, order: MatrixSourceOrder) {
     if (
       !Array.isArray(items) ||
       (!items.length && (order.endpoint !== catalog || loadCursor(order.page).hasMore !== false)) ||
-      items.some((item) => !isCatalogText((item as Prisma.JsonObject)?.[field]))
+      items.some((item) => {
+        const value = (item as Prisma.JsonObject)?.[field];
+        return !(order.endpoint === catalog && value === null) && !isCatalogText(value);
+      })
     )
       return null;
   }

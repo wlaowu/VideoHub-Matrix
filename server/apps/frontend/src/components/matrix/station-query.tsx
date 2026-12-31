@@ -70,7 +70,7 @@ export function useSourceInfo() {
 }
 
 export function useSourcePage<T extends SourcePage<unknown>>(
-  name: 'history' | 'creators' | 'works',
+  name: 'history' | 'creators' | 'works' | 'resources' | 'resource-events',
   filters: Record<string, string>,
   enabled: boolean,
   pageSize = 20,

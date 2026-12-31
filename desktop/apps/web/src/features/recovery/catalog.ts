@@ -6,16 +6,7 @@ import {
   type Preview,
 } from '../../api/collection';
 
-// Inspect the original path before URL normalization could erase credentials,
-// dot segments or escapes. An ordinary query has no homepage identifier.
-export function homepageId(input: string) {
-  const path = input.match(/^https:\/\/(?:www\.)?douyin\.com(?::443)?(\/.*)$/i)?.[1];
-  if (path && !/[\s\u0000-\u001f\\]/u.test(input)) {
-    const match = path.match(/^\/user\/([A-Za-z0-9_-]{1,256})\/?(?:[?#].*)?$/);
-    if (match) return match[1];
-  }
-  return /(?:^[a-z][a-z\d+.-]*:|\/\/|douyin\.com|\/user\/)/i.test(input) ? null : undefined;
-}
+export { homepageId } from '../../domain/discovery';
 
 export function validPreview(value: Preview) {
   return previewSchema.safeParse(value).success;
@@ -47,5 +38,5 @@ export function previewStatus(preview: Preview, rows: Creator[], station: string
 export function catalogAction(catalog: Catalog) {
   if (catalog.blocked || catalog.status === 'COMPLETE') return;
   if (catalog.pages === 0) return '读取首屏';
-  if (catalog.screening === 'PASSED') return '继续采集';
+  if (catalog.screening === 'PASSED' || catalog.manualContinue) return '继续采集';
 }

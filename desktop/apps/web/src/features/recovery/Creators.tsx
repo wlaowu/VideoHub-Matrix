@@ -1,205 +1,40 @@
 import { useRef, useState } from 'react';
-import {
-  ArrowRight,
-  AtSign,
-  ChevronDown,
-  ChevronUp,
-  Compass,
-  Plus,
-  Search,
-  Users,
-} from 'lucide-react';
+import { ArrowRight, AtSign, ChevronDown, ChevronUp, Compass, Plus, Users } from 'lucide-react';
 import {
   Button,
   EmptyState,
-  TextField,
   SearchInput,
   Segmented,
   Pagination,
   Surface,
   StatusLabel,
 } from '../../components/ui';
-import type { Creator, Source } from '../../api/collection';
+import type { Creator } from '../../api/collection';
+import { CreatorDirectory } from './CreatorDirectory';
 import { CatalogDetail, CatalogProgress } from './CatalogDetail';
 import { href } from '../device/routes';
-import { homepageId, previewStatus } from './catalog';
 import { canSend, owns, type Workspace } from './useStation';
-
-const labels: Record<Source, string> = {
-  SEARCH: '关键词',
-  IMPORT: '指定 UID',
-  HOT: '热门发现',
-  SIMILAR: '相似推荐',
-};
-const modes = (['SEARCH', 'IMPORT', 'HOT', 'SIMILAR'] as const).map((value) => ({
-  value,
-  label: labels[value],
-}));
-const fields = {
-  SEARCH: '搜索关键词',
-  IMPORT: '博主 UID',
-  HOT: '榜单编号',
-  SIMILAR: '种子博主 UID',
-};
-const examples = {
-  SEARCH: '输入关键词或粘贴抖音主页链接',
-  IMPORT: '输入数字 UID，保留前导零',
-  HOT: '低粉爆款 1002 · 高完播率 1003 · 高涨粉率 1004',
-  SIMILAR: '输入数字 UID，查找相似博主',
-};
+import { Discovery, boards, labels } from './Discovery';
 const pageSize = 12;
-
-function ProfilePreview({
-  workspace,
-  id,
-  onConfirm,
-}: {
-  workspace: Workspace;
-  id: string;
-  onConfirm: () => void;
-}) {
-  const { state, station, send, busy } = workspace;
-  const preview = state?.preview;
-  if (busy) return <p role="status">正在核对博主资料和归属…</p>;
-  if (!state || !preview || preview.secUserId !== id)
-    return <p role="status">预览已失效，请重新预览。</p>;
-  const owner = state.creators.find((c) => c.uid === preview.uid)?.owner;
-  const existing = workspace.assignments.some((a) => a.creatorUid === preview.uid);
-  const status = previewStatus(preview, state.creators, station);
-  const messages = {
-    conflict: '身份待核对，不能添加采集。',
-    blocked: '命中矩阵限制，禁止采集。',
-    mine: '本机已添加，无需重复添加。',
-    other: '已由其他工作站负责，无需重复添加。',
-    available: existing ? '本机已分配，请同步后查看。' : '确认账号后添加到本机。',
-  };
-  const cmd = { action: 'claim', uid: preview.uid, source: 'IMPORT' } as const;
-  return (
-    <div className="collection-preview" role="status">
-      <div className="collection-account">
-        <AtSign size={20} />
-        <div>
-          <strong>{preview.displayName}</strong>
-          <p translate="no">UID {preview.uid}</p>
-        </div>
-      </div>
-      <div>
-        <strong>
-          归属 {owner ?? (existing ? '本工作站' : status === 'other' ? '其他工作站' : '未分配')}
-        </strong>
-        <p>{messages[status]}</p>
-      </div>
-      {status === 'available' && !existing && (
-        <Button
-          variant="primary"
-          disabled={!canSend(workspace, cmd)}
-          onClick={() => {
-            onConfirm();
-            send(cmd);
-          }}
-        >
-          <Plus size={16} />
-          添加采集
-        </Button>
-      )}
-      {status === 'other' && <a href={href('creators')}>查看全部博主</a>}
-      {(status === 'mine' || existing) && <a href={href('mine')}>查看我的博主</a>}
-    </div>
-  );
-}
-function inputError(mode: Source, query: string, id: string | null | undefined) {
-  if (!query || id) return '';
-  if (id === null) return '无法解析链接，请粘贴标准 HTTPS 抖音博主主页。';
-  if (query.trim() !== query || /[\u0000-\u001f]/u.test(query)) return '请移除首尾空白或控制字符。';
-  if (mode === 'HOT' && !['1002', '1003', '1004'].includes(query))
-    return '可用榜单编号为 1002、1003、1004。';
-  if (mode !== 'SEARCH' && !/^\d+$/.test(query)) return fields[mode] + '只能包含数字。';
-  if (/^(HOT|SIMILAR):/i.test(query)) return '请选择热门发现或相似推荐后输入编号。';
-  const prefix = mode === 'HOT' || mode === 'SIMILAR' ? mode + ':' : '';
-  return new TextEncoder().encode(prefix + query).length > 256 ? '输入过长，请缩短后再试。' : '';
-}
-
-function Discovery({ workspace }: { workspace: Workspace }) {
-  const [mode, setMode] = useState<Source>('SEARCH');
-  const [inputs, setInputs] = useState({ SEARCH: '', IMPORT: '', HOT: '', SIMILAR: '' });
-  const [requested, setRequested] = useState(false);
-  const query = inputs[mode];
-  const id = mode === 'SEARCH' ? homepageId(query) : undefined;
-  const direct = mode === 'IMPORT';
-  const { state, send, busy } = workspace;
-  const existing = direct ? state?.creators.find((c) => c.uid === query) : undefined;
-  const error = inputError(mode, query, id);
-  const cmd = id
-    ? ({ action: 'previewCreator', secUserId: id } as const)
-    : mode === 'IMPORT'
-      ? ({ action: 'claim', uid: query, source: mode } as const)
-      : ({ action: 'search', query, source: mode } as const);
-  const ready = !!query && !error && canSend(workspace, cmd);
-  const mine = direct && workspace.assignments.some((a) => a.creatorUid === query);
-  return (
-    <Surface className="collection-discovery">
-      <Segmented
-        label="发现方式"
-        options={modes}
-        value={mode}
-        onChange={(value) => {
-          setRequested(false);
-          setMode(value);
-        }}
-        disabled={busy}
-      />
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!ready) return;
-          setRequested(!!id);
-          send(cmd);
-        }}
-      >
-        <TextField
-          label={fields[mode]}
-          value={query}
-          error={error}
-          disabled={busy}
-          inputMode={mode === 'SEARCH' ? 'text' : 'numeric'}
-          placeholder={examples[mode]}
-          onChange={(e) => {
-            setRequested(false);
-            setInputs({ ...inputs, [mode]: e.target.value });
-          }}
-        />
-        <Button variant="primary" type="submit" disabled={!ready}>
-          {direct ? <Plus size={16} /> : <Search size={16} />}
-          {direct ? '指定导入' : id ? '预览博主' : '搜索博主'}
-        </Button>
-      </form>
-      {id && requested ? (
-        <ProfilePreview workspace={workspace} id={id} onConfirm={() => setRequested(false)} />
-      ) : (
-        <p role="status">
-          {id
-            ? '预览仅核对账号和归属，不会自动添加采集。'
-            : existing?.catalog?.blocked
-              ? '命中矩阵限制，禁止采集。'
-              : mine
-                ? '已有本机分配，请在“我的博主”查看。'
-                : existing?.owner
-                  ? '已有归属，当前由 ' + existing.owner + ' 负责。'
-                  : direct
-                    ? '仅使用已核实的博主 UID。抖音号请通过主页链接查询。'
-                    : '搜索或预览后再确认添加，浏览不会占用博主。'}
-        </p>
-      )}
-    </Surface>
-  );
-}
-
 function CreatorLine({ creator: c, workspace }: { creator: Creator; workspace: Workspace }) {
   const [expanded, setExpanded] = useState(false);
   const mine = owns(workspace, c);
   const assigned = workspace.assignments.some((a) => a.creatorUid === c.uid);
   const from = c.sources[c.sources.length - 1] ?? 'IMPORT';
   const cmd = { action: 'claim', uid: c.uid, source: from } as const;
+  const leads =
+    workspace.state?.local?.pages.flatMap((p) =>
+      p.hits.filter((h) => h.uid === c.uid).map((h) => ({ ...h, topic: p.query })),
+    ) ?? [];
+  const topics = Array.from(
+    new Set(
+      leads.map(
+        (h) =>
+          boards.find((b) => 'HOT:' + b.value === h.topic)?.label ??
+          h.topic.replace(/^SIMILAR:/, '相似 · '),
+      ),
+    ),
+  );
   const match = workspace.state?.preview?.uid === c.uid;
   const other = !!c.workstationId && c.workstationId !== workspace.station;
   return (
@@ -232,16 +67,60 @@ function CreatorLine({ creator: c, workspace }: { creator: Creator; workspace: W
           </p>
         </div>
         <div className="collection-meta">
-          {c.catalog ? <CatalogProgress catalog={c.catalog} /> : <p>未读取作品目录</p>}
+          {c.catalog ? (
+            <CatalogProgress
+              catalog={c.catalog}
+              gap={workspace.state?.local?.tracking.some((t) => t.uid === c.uid && t.gapCount > 0)}
+            />
+          ) : (
+            <p>未读取作品目录</p>
+          )}
           <p>历史完成 {c.completed} 次</p>
+          {leads.length > 0 && (
+            <details>
+              <summary>命中 {new Set(leads.map((h) => h.workId)).size} 部作品</summary>
+              <p>{topics.join('、')}</p>
+              {Array.from(new Set(leads.map((h) => h.workId))).map((id) => (
+                <div key={id} className="discovery-toolbar">
+                  <p>作品 {id}</p>
+                  <Button
+                    density="compact"
+                    onClick={() =>
+                      workspace.send({ action: 'focusWork', creatorUid: c.uid, workId: id })
+                    }
+                  >
+                    聚焦作品
+                  </Button>
+                </div>
+              ))}
+              <p>主页 {leads[0].secUserId}</p>
+              {leads[0].account && <p>抖音号 {leads[0].account}</p>}
+            </details>
+          )}
         </div>
         <div className="collection-tools">
           {c.catalog?.blocked ? (
             <StatusLabel tone="warning">禁止采集</StatusLabel>
           ) : mine ? (
-            <a href={href('mine')}>
-              我的博主 <ArrowRight size={14} />
-            </a>
+            <>
+              <a href={href('mine')}>
+                我的博主 <ArrowRight size={14} />
+              </a>
+              {c.assignmentId && (
+                <Button
+                  density="compact"
+                  variant="row"
+                  onClick={() =>
+                    workspace.send({
+                      action: 'releaseAssignments',
+                      assignments: [{ creatorUid: c.uid, assignmentId: c.assignmentId! }],
+                    })
+                  }
+                >
+                  释放分配
+                </Button>
+              )}
+            </>
           ) : !other && !assigned && !c.workstationId ? (
             match ? (
               <span>请核对主页预览</span>
@@ -283,11 +162,15 @@ export function Creators({
   page: 'creators' | 'discover';
 }) {
   const search = useRef<HTMLInputElement>(null);
+  const [source, setSource] = useState('ALL');
   const [filter, setFilter] = useState('');
   const [selected, setPage] = useState(1);
   const discover = page === 'discover';
+  if (!discover && workspace.state?.local && workspace.state.provider !== 'disabled')
+    return <CreatorDirectory workspace={workspace} key={workspace.station} />;
   const term = filter.trim().toLowerCase();
   const rows = (workspace.state?.creators ?? [])
+    .filter((c) => source === 'ALL' || c.sources.some((s) => s === source))
     .filter(
       (c) =>
         c.uid.includes(term) ||
@@ -298,9 +181,25 @@ export function Creators({
   const current = Math.min(selected, Math.max(1, Math.ceil(rows.length / pageSize)));
   return (
     <>
-      {discover && <Discovery workspace={workspace} />}
+      {discover && <Discovery key={workspace.station} workspace={workspace} />}
       {workspace.state && (
         <Surface flush className="collection-list">
+          {!discover && (
+            <div className="collection-head">
+              <Segmented
+                label="按来源筛选"
+                value={source}
+                options={[
+                  { value: 'ALL', label: '全部来源' },
+                  ...Object.entries(labels).map(([value, label]) => ({ value, label })),
+                ]}
+                onChange={(v) => {
+                  setSource(v);
+                  setPage(1);
+                }}
+              />
+            </div>
+          )}
           <div className="collection-head">
             <h2>
               <Users size={18} />

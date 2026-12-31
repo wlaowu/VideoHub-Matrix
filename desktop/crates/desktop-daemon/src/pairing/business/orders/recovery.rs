@@ -94,6 +94,18 @@ impl Service {
         }
         self.permit(&job.intent.endpoint, &view.key_version)?;
         self.check_owner(&job.intent)?;
+        if let Some(assignment) = &job.intent.assignment_id
+            && db
+                .tracking(
+                    job.intent.params["creatorUid"].as_str().ok_or("invalid")?,
+                    assignment,
+                    None,
+                )
+                .map_err(|_| "denied")?
+                == videohub_matrix_core::collection::discovery::Tracking::Paused
+        {
+            return Err("paused");
+        }
         provider::supported(&view.provider, &job.intent)?;
         if !db.allowed(&job.intent).map_err(|_| "denied")?
             || db

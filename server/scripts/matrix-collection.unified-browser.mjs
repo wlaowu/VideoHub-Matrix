@@ -97,6 +97,8 @@ export async function verifyCollection({
       await restricted.goto(origin + '/collection' + suffix);
       await restricted.getByText('该页面仅限矩阵管理员访问。').waitFor();
     }
+    await restricted.goto(origin + '/resources');
+    await restricted.getByText('该页面仅限矩阵管理员访问。').waitFor();
     assert.equal(reads, 0);
     const page = await login('browser');
     await shot(page, 'calendar', 1440);
@@ -149,6 +151,34 @@ export async function verifyCollection({
     for (const w of [320, 960, 1440]) await shot(page, 'creators', w);
     await button(page, '切换为深色').click();
     await shot(page, 'creators-dark', 1440);
+    await navigate(page, '作品资源库', 'resources');
+    const table = page.getByRole('table', { name: '矩阵作品记录' });
+    await table.getByText('街角茶社 第 3 集', { exact: true }).waitFor();
+    const lookup = page.getByLabel('搜索作品');
+    await lookup.fill('https://www.douyin.com/video/00123456789012345678');
+    await page.getByText('共 1 条作品', { exact: true }).waitFor();
+    assert.equal(await table.locator('tbody tr').count(), 1);
+    await table.getByText('00123456789012345678', { exact: true }).waitFor();
+    for (const width of [1440, 320]) await shot(page, 'resources-dark', width);
+    await button(page, '查看作品 00123456789012345678').click();
+    const panel = page.getByRole('region', { name: '作品详情' });
+    await panel.getByText('发现历程', { exact: true }).waitFor();
+    await panel.getByText('主页目录', { exact: true }).waitFor();
+    assert.equal(await panel.getByRole('alert').count(), 0);
+    assert.ok((await panel.locator('time').first().getAttribute('datetime'))?.length);
+    await panel.getByText('下载与成片入库', { exact: true }).waitFor();
+    await panel.getByText('暂无可核验记录', { exact: true }).waitFor();
+    for (const width of [1440, 320]) await shot(page, 'resource-detail', width);
+    await button(panel, '收起详情').click();
+    await panel.waitFor({ state: 'detached' });
+    await lookup.fill('无匹配样例');
+    await page.getByText('没有匹配的作品，请调整筛选条件。').waitFor();
+    await button(page, '清除筛选').click();
+    await table.getByText('街角茶社 第 3 集', { exact: true }).waitFor();
+    await button(page, '切换为浅色').click();
+    await shot(page, 'resources-light', 1440);
+    await button(page, '切换为深色').click();
+    console.log('PASS 权限、作品链接反查、空态、清除筛选与资源库明暗两色');
     await navigate(page, '采集原单', 'collection');
     await page.getByLabel('原单状态').waitFor();
     await shot(page, 'orders-dark', 960);
@@ -183,6 +213,7 @@ export async function verifyCollection({
     assert.equal(roster.assignments[0].creatorUid, '000432');
     assert.deepEqual(writes, ['/matrix/workstations/approve', '/matrix/workstations/transfer']);
     await verifyControls(page, base, origin, writes, db, accountId);
+    await verifyDiscovery(page, writes, db);
     assert.deepEqual(errors, []);
     assert.deepEqual(foreign, []);
     console.log(
@@ -384,4 +415,38 @@ async function verifyControls(page, base, origin, writes, db, accountId) {
   console.log(
     'PASS 首页、异常复查、原单编号与工作站过滤、后退和刷新、消费明细、设置确认与取消、重载、暂停恢复及旧版本冲突',
   );
+}
+
+async function verifyDiscovery(page, writes, db) {
+  const before = writes.length;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await navigate(page, '博主归属', 'creators');
+  await button(page, '发现成效与策略').click();
+  await page.getByLabel('统计范围').selectOption('all');
+  await page.getByText('后续命中', { exact: true }).first().waitFor();
+  await page.getByLabel('搜索关键词', { exact: true }).fill('古装、家庭');
+  await page.getByLabel('增量周期（天）').fill('45');
+  await button(page, '保存发现策略').click();
+  await page.getByText('发现策略已保存。').waitFor();
+  assert.equal((await db.matrixDiscoverySettings.findFirstOrThrow()).config.days, 45);
+  await shot(page, 'discovery-management', 1440);
+  await shot(page, 'discovery-narrow', 320);
+  await page.setViewportSize({ width: 960, height: 640 });
+  const row = page.getByRole('article', { name: '博主 000432', exact: true });
+  await row.locator('summary').click();
+  await button(row, '加入黑名单').click();
+  await button(row, '取消').click();
+  assert.equal(writes.length, before + 1);
+  await button(row, '加入黑名单').click();
+  await button(row, '确认加入黑名单').click();
+  await row.getByText('已加入黑名单', { exact: true }).waitFor();
+  await button(row, '恢复采集').click();
+  await button(row, '确认恢复采集').click();
+  await button(row, '加入黑名单').waitFor();
+  assert.deepEqual(writes.slice(before), [
+    '/matrix/collection/strategy',
+    '/matrix/collection/moderation',
+    '/matrix/collection/moderation',
+  ]);
+  console.log('PASS .15/.21/.22 真实管理台来源统计、策略读回、取消、黑名单、恢复及窄屏');
 }

@@ -42,12 +42,22 @@ async function assertIsolatedBuild(defines = {}) {
     .filter((id) => id.replaceAll('\\', '/').includes('/features/recovery/'))
     .map((id) => id.replaceAll('\\', '/').split('/features/recovery/')[1]);
   assert.ok(unified.includes('Creators.tsx') && unified.includes('Recovery.tsx'));
+  assert.ok(unified.includes('Discovery.tsx'));
+  assert.ok(unified.includes('CreatorDirectory.tsx') && unified.includes('IdentityCheck.tsx'));
+  assert.ok(modules.some((id) => id.replaceAll('\\', '/').endsWith('/api/creatorDirectory.ts')));
+  assert.ok(unified.includes('BatchImport.tsx') && unified.includes('DiscoveryPlan.tsx'));
+  assert.ok(modules.some((id) => id.replaceAll('\\', '/').endsWith('/api/discoveryImport.ts')));
   assert.deepEqual(
     unified.filter(
       (name) =>
         ![
           'catalog.ts',
+          'BatchImport.tsx',
+          'Discovery.tsx',
+          'DiscoveryPlan.tsx',
           'Creators.tsx',
+          'CreatorDirectory.tsx',
+          'IdentityCheck.tsx',
           'CatalogDetail.tsx',
           'Recovery.tsx',
           'recovery.css',
@@ -76,6 +86,8 @@ async function assertIsolatedBuild(defines = {}) {
       '模拟充值到账',
       '模拟限流',
       '模拟初筛',
+      '保存模拟初筛',
+      '模拟初筛结论',
       '演练',
       '/mock/page',
     ])

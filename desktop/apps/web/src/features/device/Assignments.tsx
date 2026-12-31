@@ -53,7 +53,20 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
   const [opened, setOpened] = useState('');
   const filter = query.trim().toLowerCase();
   const rows = v.assignments.filter(
-    (a) => a.creatorUid.includes(filter) || a.assignmentId.toLowerCase().includes(filter),
+    (a) =>
+      a.creatorUid.includes(filter) ||
+      a.assignmentId.toLowerCase().includes(filter) ||
+      !!workspace?.state?.creators.some(
+        (c) =>
+          c.uid === a.creatorUid &&
+          owns(workspace, c) &&
+          (c.catalog?.displayName.toLowerCase().includes(filter) ||
+            c.sources.some((s) =>
+              ({ SEARCH: '关键词', IMPORT: '指定导入', HOT: '热门榜单', SIMILAR: '相似推荐' })[
+                s
+              ].includes(filter),
+            )),
+      ),
   );
   const page = Math.max(1, Math.min(selected, Math.ceil(rows.length / pageSize)));
   const connected = v.phase === 'CONNECTED';

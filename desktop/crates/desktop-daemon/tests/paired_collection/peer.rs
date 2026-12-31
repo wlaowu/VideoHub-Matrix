@@ -5,6 +5,7 @@ use tokio::time::{Instant, timeout_at};
 
 const HEARTBEAT: &str = "POST /api/account/v1/workstations/heartbeat HTTP/1.1";
 const RECOVERY: &str = "POST /api/account/v1/workstations/sync HTTP/1.1";
+const ASSIGNMENTS: &str = "POST /api/account/v1/workstations/assignments HTTP/1.1";
 
 fn check_session(w: &Wire) {
     let mut auth = w.headers.lines().filter_map(|line| {
@@ -47,13 +48,18 @@ pub(super) async fn api(server: &TcpListener, method: &str, path: &str) -> Wire 
             check_session(&w);
             match w.headers.lines().next() {
                 Some(HEARTBEAT) => heartbeat(w).await,
-                Some(RECOVERY) if path.starts_with("collection/") => {
+                Some(RECOVERY) if path != "workstations/sync" => {
                     check_recovery(&w);
                     w.reply(
                         200,
                         &common::fixture()["workstation"]["recovery"]["response"],
                     )
                     .await;
+                }
+                Some(ASSIGNMENTS) if path != "workstations/assignments" => {
+                    let fixture = &sample()["assignments"];
+                    assert_eq!(w.body, fixture["request"]);
+                    w.reply(200, &fixture["response"]).await;
                 }
                 _ => {
                     w.check(method, path);

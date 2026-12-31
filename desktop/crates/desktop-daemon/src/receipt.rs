@@ -46,6 +46,7 @@ pub struct Report {
     pub body: Value,
     pub deadline: Option<u64>,
     pub raw_position: Option<Value>,
+    pub clues: Option<Value>,
 }
 
 pub fn retry_at(now: u64, header: Option<&str>) -> u64 {
@@ -115,6 +116,10 @@ pub fn prepare(
                             None
                         },
                         raw_position,
+                        // Only the paired adapter constructs these two whitelisted arrays.
+                        clues: recovery_sync.then(
+                            || json!({"leads":data["localLeads"],"types":data["localTypes"]}),
+                        ),
                     });
                 }
             }
@@ -155,6 +160,7 @@ pub fn prepare(
         body,
         deadline,
         raw_position: evidence,
+        clues: None,
     })
 }
 

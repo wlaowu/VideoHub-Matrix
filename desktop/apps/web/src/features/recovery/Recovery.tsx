@@ -14,6 +14,7 @@ import {
 } from '../../components/ui';
 import { endpoints, type Creator, type Job } from '../../api/collection';
 import { href } from '../device/routes';
+import { DiscoverySchedule } from './DiscoveryPlan';
 import { Creators } from './Creators';
 import type { Workspace } from './useStation';
 import './recovery.css';
@@ -46,6 +47,8 @@ function fault(code: string | null) {
       return '已限流，等待恢复';
     case 'READ_TIMEOUT':
       return '读取超时，等待核对原单';
+    case 'ALL_IDENTITIES_INVALID':
+      return '本页作品身份全部异常，请核对接口格式';
     case 'CATALOG_NO_PROGRESS':
       return '目录未推进，已暂停';
     case 'IDENTITY_CONFLICT':
@@ -236,8 +239,10 @@ export function CollectionPage({
           </Button>
         }
       />
-      {state?.truncated && (
-        <Notice tone="neutral">仅显示最近返回的部分记录，作品目录每位最多显示 20 条。</Notice>
+      {state?.truncated && page !== 'creators' && (
+        <Notice tone="neutral">
+          矩阵仅返回最近的部分记录。可在本机作品目录中翻阅已确认的历史。
+        </Notice>
       )}
       {!state &&
         !workspace.error &&
@@ -248,6 +253,13 @@ export function CollectionPage({
             恢复连接并核对本机权限后，即可查看采集数据。
           </p>
         ))}
+      {page === 'tasks' && state?.local && (
+        <DiscoverySchedule
+          workspace={workspace}
+          initial={state.local.plan}
+          key={JSON.stringify(state.local.plan)}
+        />
+      )}
       {page === 'discover' || page === 'creators' ? (
         <Creators workspace={workspace} page={page} />
       ) : (

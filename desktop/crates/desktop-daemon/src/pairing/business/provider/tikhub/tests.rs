@@ -87,7 +87,10 @@ fn pages_check_ownership_and_keep_opaque_position() {
     assert!(p.next().is_none());
     assert_eq!(evidence, Some(json!({"cursor":"879"})));
     raw["data"]["aweme_list"][0]["author"]["uid"] = json!("123");
-    assert!(normalize(&serde_json::to_vec(&raw).unwrap(), &i).is_err());
+    let held = normalize(&serde_json::to_vec(&raw).unwrap(), &i).unwrap();
+    assert!(held["items"][0].get("workId").is_none());
+    assert!(held["items"][0].get("sourceDigest").is_some());
+    assert!(Page::from_provider(&held, &i).is_err());
     let i = sample("mock.discovery.page");
     let hit = json!({"aweme_info":work});
     let mut raw = json!({"code":200,"request_id":"up","data":{"status_code":0,"has_more":1,"pagination":{"offset":10,"search_id":"0foo","backtrace":"00a"},"data":[hit,hit]}});
@@ -106,4 +109,84 @@ fn cache_hint_on_empty_response_blocks_missing_proof_without_leaking_url() {
     let normalized = normalize(upstream.to_string().as_bytes(), &intent).unwrap();
     assert_eq!(normalized["cachePresent"], true);
     assert!(!normalized.to_string().contains("redacted"));
+}
+
+#[test]
+fn v5_preserves_distinct_work_leads_but_reports_one_creator() {
+    let i = sample("mock.discovery.page");
+    let hit = |id: &str| json!({"aweme_info":{"aweme_id":id,"author":{"uid":"0000123","sec_uid":"owner_a"}}});
+    let response = json!({"code":200,"request_id":"hit-1","data":{"status_code":0,"has_more":1,"pagination":{"offset":"0010","search_id":"0foo","backtrace":"00a"},"data":[hit("00077"),hit("00078"),hit("00077")]}});
+    let page = normalize(response.to_string().as_bytes(), &i).unwrap();
+    assert_eq!(
+        page["items"],
+        json!([{"platform":"douyin","source":"SEARCH","creatorUid":"0000123"}])
+    );
+    assert_eq!(page["nextPosition"]["offset"], "0010");
+    assert_eq!(
+        page["localLeads"],
+        json!([{"uid":"0000123","secUserId":"owner_a","workId":"00077"},{"uid":"0000123","secUserId":"owner_a","workId":"00078"}])
+    );
+}
+#[test]
+fn native_cursor_and_catalog_classification_are_not_guessed_from_default_paid_fields() {
+    let mut i = sample("mock.discovery.page");
+    i.position = Position::V5 {
+        page: 2,
+        offset: "00010".into(),
+        search_id: "a".into(),
+        backtrace: "b".into(),
+    };
+    let r = build(&Client::new(), &i).unwrap().build().unwrap();
+    let value: Value = serde_json::from_slice(r.body().unwrap().as_bytes().unwrap()).unwrap();
+    assert_eq!(
+        value,
+        json!({"offset":"00010","search_id":"a","backtrace":"b","keyword":"短剧","page":2})
+    );
+    let post = |id: &str| json!({"aweme_id":id,"author":{"uid":"0000123","sec_uid":"owner_a"},"duration":1011,"desc":"新剧 第18集","create_time":1609459200,"series_paid_info":{}});
+    let mut raw = json!({"code":200,"request_id":"r","data":{"status_code":0,"has_more":0,"max_cursor":0,"aweme_list":[post("1"),post("2"),post("3")]}});
+    raw["data"]["aweme_list"][0]["series_info"] = json!({"series_id":"55"});
+    raw["data"]["aweme_list"][1]["mix_info"] = json!({"mix_id":"03"});
+    raw["data"]["aweme_list"][2]["series_info"] = json!({"series_id":55});
+    raw["data"]["aweme_list"][2]["mix_info"] = json!({"mix_id":"03"});
+    let i = sample("mock.catalog.page");
+    let page = normalize(raw.to_string().as_bytes(), &i).unwrap();
+    assert_eq!(page["items"].as_array().unwrap().len(), 1);
+    assert_eq!(page["items"][0]["episode"], 18);
+    assert_eq!(page["items"][0]["mixId"], "03");
+    assert_eq!(page["localTypes"][0]["kind"], "PLATFORM");
+    assert_eq!(page["localTypes"][2]["kind"], "REVIEW");
+    raw["data"]["aweme_list"].as_array_mut().unwrap().remove(1);
+    assert!(normalize(raw.to_string().as_bytes(), &i).is_err());
+}
+#[test]
+fn text_account_number_and_name_are_local_clues_only() {
+    let i = sample("mock.discovery.page");
+    let raw = json!({"code":200,"request_id":"h","data":{"status_code":0,"has_more":0,"data":[{"aweme_info":{"aweme_id":"00023","author":{"uid":"0005","sec_uid":"a5","unique_id":"0009","nickname":"小剧"}}}]}});
+    let page = normalize(raw.to_string().as_bytes(), &i).unwrap();
+    assert_eq!(page["localLeads"][0]["account"], "0009");
+    assert_eq!(page["localLeads"][0]["name"], "小剧");
+    let (matrix, _) = Page::paired_provider(&page, &i).unwrap();
+    assert!(!json!(matrix).to_string().contains("0009"));
+}
+
+#[test]
+fn scope18_keeps_valid_rows_and_original_positions_for_invalid_identities() {
+    let i = sample("mock.catalog.page");
+    let raw = r#"{"code":200,"request_id":"r","data":{"status_code":0,"has_more":0,"max_cursor":0,"aweme_list":[{"aweme_id":"00077","author":{"uid":"0000123","sec_uid":"owner_a"}},{"author":{"uid":"0000123","sec_uid":"owner_a"},"url":"do-not-forward"},{"aweme_id":"24","aweme_id":"25","author":{"uid":"0000123","sec_uid":"owner_a"}},{"aweme_id":"0098","author":{"uid":"123","sec_uid":"owner_a"}}]}}"#;
+    let page = normalize(raw.as_bytes(), &i).unwrap();
+    assert_eq!(page["items"].as_array().unwrap().len(), 4);
+    assert_eq!(page["items"][0]["workId"], "00077");
+    assert_eq!(page["items"][0].get("title"), Some(&Value::Null));
+    for idx in 1..4 {
+        let evidence = &page["items"][idx];
+        assert_eq!(evidence.as_object().unwrap().len(), 1);
+        assert!(
+            evidence["sourceDigest"]
+                .as_str()
+                .unwrap()
+                .starts_with("sha256:")
+        );
+    }
+    assert!(!page.to_string().contains("do-not-forward"));
+    assert!(Page::paired_provider(&page, &i).is_ok());
 }

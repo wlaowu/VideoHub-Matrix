@@ -1,6 +1,7 @@
 //! Bound workspace ledger for the paired daemon and isolated test harness. The daemon owns the workspace lock throughout its lifetime.
 mod catalog;
 mod confirmation;
+pub mod discovery;
 pub use confirmation::MAX_RECEIPT_BYTES;
 mod orders;
 mod page;
@@ -11,7 +12,7 @@ mod waits;
 mod workspace;
 use crate::reconnect::{Assignment, Session, Workspace};
 pub use orders::{Job, Permit};
-pub use page::{Intent, Page, Position, valid_timestamp};
+pub use page::{Intent, Page, Position, valid_catalog_item, valid_timestamp};
 use rusqlite::{Connection, OpenFlags, params};
 use std::{fs::File, io, path::Path, time::Duration};
 
@@ -101,6 +102,7 @@ impl Ledger {
         }
         catalog::initialize(&tx).map_err(storage)?;
         confirmation::initialize(&tx)?;
+        discovery::initialize(&tx)?;
         tx.execute_batch("CREATE TABLE IF NOT EXISTS collection_waits(scope TEXT PRIMARY KEY,until_ms INTEGER NOT NULL) STRICT;").map_err(storage)?;
         tx.execute("UPDATE assignments SET ready=0", [])
             .map_err(storage)?;

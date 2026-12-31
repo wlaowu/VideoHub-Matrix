@@ -86,14 +86,15 @@ function sorted(value: unknown): unknown {
       .map((key) => [key, sorted((value as Body)[key])]),
   );
 }
+export const canonicalJson = (value: unknown) => JSON.stringify(sorted(value));
 export const digest = (value: unknown) =>
-  createHash('sha256')
-    .update(JSON.stringify(sorted(value)))
-    .digest('hex');
+  createHash('sha256').update(canonicalJson(value)).digest('hex');
 export const discovery = 'mock.discovery.page';
+export const resolveCreator = 'mock.creator.resolve';
 export const profile = 'mock.creator.profile';
 export const catalog = 'mock.catalog.page';
-export const isDiscovery = (endpoint: string) => endpoint === discovery || endpoint === profile;
+export const isDiscovery = (endpoint: string) =>
+  endpoint === discovery || endpoint === profile || endpoint === resolveCreator;
 
 export function secId(value: unknown) {
   const id = text(value);
@@ -152,6 +153,18 @@ export function query(body: Body) {
       assignmentId: null,
       params: { platform: 'douyin', secUserId: secId(params.secUserId) },
     };
+  }
+  if (endpoint === resolveCreator) {
+    fields(params, ['platform', 'type', 'value']);
+    check(params.platform === 'douyin' && common.position.cursor === '0');
+    const type = identifier(params.type),
+      value = text(params.value);
+    check(['HANDLE', 'NICKNAME', 'PROFILE', 'VIDEO', 'AUTO', 'SHORT_LINK'].includes(type));
+    if (type === 'VIDEO') digits(value);
+    if (type === 'PROFILE') secId(value);
+    if (type === 'HANDLE') identifier(value);
+    if (type === 'SHORT_LINK') check(/^https:\/\/v\.douyin\.com\/[a-zA-Z0-9_-]+\/?$/.test(value));
+    return { ...common, endpoint, assignmentId: null, params: { platform: 'douyin', type, value } };
   }
   check(endpoint === discovery);
   fields(params, ['platform', 'query']);
@@ -244,6 +257,55 @@ export function work(item: unknown) {
     mixId: item.mixId === null ? null : digits(item.mixId),
   };
 }
+function optionalWork(input: unknown) {
+  const item = input as Body;
+  const extras: Record<string, string | number | boolean | string[] | null> = {};
+  for (const key of [
+    'mixName',
+    'workType',
+    'topics',
+    'suggestWords',
+    'homePosition',
+    'mixPosition',
+    'pinned',
+  ]) {
+    if (!(key in item)) continue;
+    const value = item[key];
+    if (value === null) {
+      extras[key] = null;
+      continue;
+    }
+    if (key === 'pinned') {
+      check(typeof value === 'boolean');
+      extras[key] = value;
+    } else if (key === 'topics' || key === 'suggestWords') {
+      check(Array.isArray(value) && value.length <= 100);
+      extras[key] = value.map(text);
+    } else if (key === 'homePosition' || key === 'mixPosition') {
+      check(
+        typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 2147483647,
+      );
+      extras[key] = value;
+    } else extras[key] = text(value);
+  }
+  const stamp = item.publishedAt ?? null;
+  if (stamp !== null)
+    check(
+      typeof stamp === 'string' &&
+        /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(stamp) &&
+        Number.isFinite(Date.parse(stamp)) &&
+        new Date(stamp).toISOString() === stamp,
+    );
+  return {
+    workId: digits(item.workId),
+    title: item.title == null ? null : literal(item.title),
+    episode: item.episode == null ? null : positive(item.episode),
+    publishedAt: stamp as string | null,
+    durationMs: item.durationMs == null ? null : positive(item.durationMs),
+    mixId: item.mixId == null ? null : digits(item.mixId),
+    ...extras,
+  };
+}
 export function pageData(body: Body, endpoint: string, paired = false) {
   const raw = body.items as unknown[];
   if (endpoint === catalog) {
@@ -253,9 +315,38 @@ export function pageData(body: Body, endpoint: string, paired = false) {
   if (endpoint === profile)
     check(raw.length === 1 && body.hasMore === false && body.nextPosition === null);
   const items = raw.map((item) => {
-    if (endpoint === catalog) return work(item);
+    if (endpoint === resolveCreator) {
+      check(paired && raw.length <= 50 && !body.hasMore && body.nextPosition === null);
+      fields(item, [
+        'platform',
+        'creatorUid',
+        'secUserId',
+        'handle',
+        'displayName',
+        'avatar',
+        'followers',
+        'workId',
+      ]);
+      return {
+        ...creator({ platform: item.platform, creatorUid: item.creatorUid }),
+        secUserId: secId(item.secUserId),
+        handle: item.handle == null ? null : identifier(item.handle),
+        displayName: text(item.displayName),
+        avatar: item.avatar == null ? null : identifier(item.avatar),
+        followers: item.followers == null ? null : digits(item.followers),
+        workId: item.workId == null ? null : digits(item.workId),
+      };
+    }
+    if (endpoint === catalog) return paired ? optionalWork(item) : work(item);
     if (endpoint === profile) {
-      fields(item, ['platform', 'creatorUid', 'secUserId', 'displayName', 'source']);
+      fields(item, [
+        'platform',
+        'creatorUid',
+        'secUserId',
+        'displayName',
+        'source',
+        ...(paired ? ['handle', 'followers', 'avatar'] : []),
+      ]);
       check(item.source === 'IMPORT');
       const displayName = literal(item.displayName);
       return {
@@ -263,13 +354,23 @@ export function pageData(body: Body, endpoint: string, paired = false) {
         secUserId: secId(item.secUserId),
         displayName,
         source: item.source,
+        ...(item.handle !== undefined ? { handle: identifier(item.handle) } : {}),
+        ...(item.followers !== undefined ? { followers: digits(item.followers) } : {}),
+        ...(item.avatar !== undefined ? { avatar: identifier(item.avatar) } : {}),
       };
     }
     if (endpoint === discovery) {
-      fields(item, ['platform', 'creatorUid', 'source']);
+      fields(item, [
+        'platform',
+        'creatorUid',
+        'source',
+        ...(paired ? ['workId', 'secUserId'] : []),
+      ]);
       return {
         ...creator({ platform: item.platform, creatorUid: item.creatorUid }),
         source: source(item.source),
+        ...(item.workId !== undefined ? { workId: digits(item.workId) } : {}),
+        ...(item.secUserId !== undefined ? { secUserId: secId(item.secUserId) } : {}),
       };
     }
     fields(item, ['workId']);

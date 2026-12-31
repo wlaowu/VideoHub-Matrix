@@ -42,7 +42,11 @@ export function jobView(r: JobRow, admin: boolean) {
   const adopted =
     sent &&
     ((a.state === 'PAGE' && a.executionId === o.acceptedExecution) || a.state === 'LATE_PAGE');
-  const fault = a?.state === 'SUPERSEDED' ? 'NOT_SENT' : confirmation.code ?? evidence.error;
+  const fault =
+    a?.state === 'SUPERSEDED'
+      ? 'NOT_SENT'
+      : confirmation.code ??
+        (confirmation.reason === 'ALL_IDENTITIES_INVALID' ? confirmation.reason : evidence.error);
   const page = props(o.page);
   const mapped =
     o.endpoint === profile && Array.isArray(page.items) ? props(page.items[0]).creatorUid : null;

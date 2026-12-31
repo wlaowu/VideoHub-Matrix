@@ -47,22 +47,48 @@ fn mock(intent: &Intent) -> Outcome<Value> {
     let cursor = json!(intent.position);
     let first = cursor["cursor"] == "0";
     let mut next = Value::Null;
+    let mut leads = vec![];
     let items = match intent.endpoint.as_str() {
         "mock.discovery.page" => {
             let query = params["query"].as_str().ok_or("INVALID_PAGE")?;
             let source = if query.starts_with("HOT:") {
                 "HOT"
-            } else if query.starts_with("SIMILAR:") {
+            } else if query.starts_with("SIMILAR:") || query.starts_with("RELATED:") {
                 "SIMILAR"
             } else {
                 "SEARCH"
             };
-            (1..=3).map(|i|json!({"platform":"douyin","creatorUid":id(&format!("search/{query}/{i}")),"source":source})).collect()
+            let page = match intent.position {
+                Position::V5 { page, .. } => page,
+                _ => 0,
+            };
+            if page == 1 {
+                next =
+                    json!({"page":2,"offset":"0010","search_id":"search_0","backtrace":"trace_0"});
+            }
+            (1..=3).filter_map(|i|{
+                let index=if page>1{i+2}else{i};
+                let topic=if source=="HOT"&&i==1{"hot-overlap"}else{query};
+                let uid=id(&format!("search/{topic}/{index}"));
+                if query.strip_prefix("SIMILAR:")==Some(uid.as_str()){return None;}
+                leads.push(json!({"uid":uid,"workId":id(&format!("hit/{topic}/{index}")),"secUserId":format!("mock_{uid}"),"account":format!("demo_{uid}"),"name":format!("示例作者 {index}")}));
+                Some(json!({"platform":"douyin","creatorUid":uid,"source":source}))
+            }).collect()
+        }
+        "mock.creator.resolve" => {
+            let kind = params["type"].as_str().ok_or("INVALID_PAGE")?;
+            let value = params["value"].as_str().ok_or("INVALID_PAGE")?;
+            (0..if matches!(kind,"NICKNAME"|"AUTO"){2}else{1}).map(|n|{
+             let sec=format!("demo_{}",id(&format!("lookup/{kind}/{value}/{n}")));
+             let name=if matches!(kind,"NICKNAME"|"AUTO"){value.to_owned()}else{format!("演示博主 {}",n+1)};
+             let work=match kind{"VIDEO"=>Some(value.to_owned()),"SHORT_LINK"=>Some(id(value)),_=>None};
+             json!({"platform":"douyin","creatorUid":id(&format!("profile/{sec}")),"secUserId":sec,"handle":(kind=="HANDLE").then_some(value),"displayName":name,"avatar":null,"followers":null,"workId":work})
+          }).collect()
         }
         "mock.creator.profile" => {
             let sec = params["secUserId"].as_str().ok_or("INVALID_PAGE")?;
             vec![
-                json!({"platform":"douyin","creatorUid":id(&format!("profile/{sec}")),"secUserId":sec,"source":"IMPORT","displayName":format!("示例博主 {}",sec.chars().take(24).collect::<String>())}),
+                json!({"platform":"douyin","creatorUid":sec.strip_prefix("mock_").filter(|v|model::decimal(v)).map(str::to_owned).unwrap_or_else(||id(&format!("profile/{sec}"))),"secUserId":sec,"source":"IMPORT","displayName":format!("示例博主 {}",sec.chars().take(24).collect::<String>())}),
             ]
         }
         "mock.creator.page" | "mock.catalog.page" => {
@@ -81,6 +107,6 @@ fn mock(intent: &Intent) -> Outcome<Value> {
         _ => return Err("INVALID_PAGE"),
     };
     Ok(
-        json!({"providerRequestId":Uuid::new_v4().to_string(),"items":items,"hasMore":!next.is_null(),"nextPosition":next}),
+        json!({"providerRequestId":Uuid::new_v4().to_string(),"items":items,"localLeads":leads,"hasMore":!next.is_null(),"nextPosition":next}),
     )
 }

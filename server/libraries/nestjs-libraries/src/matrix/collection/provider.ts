@@ -45,8 +45,8 @@ export async function scope(tx: Tx, accountId: string, actor: Station) {
 }
 
 export function discoverySource(query: string) {
-  if (query.startsWith('SIMILAR:')) {
-    check(/^SIMILAR:[0-9]+$/.test(query));
+  if (query.startsWith('SIMILAR:') || query.startsWith('RELATED:')) {
+    check(/^(SIMILAR|RELATED):[0-9]+$/.test(query));
     return 'SIMILAR';
   }
   if (query.startsWith('HOT:')) {

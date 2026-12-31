@@ -16,7 +16,7 @@ export async function lockAccount(tx: Tx, id: string) {
 // when the minimum interval before the next eligibility check has elapsed.
 export class SourceRateLimited extends HttpException {
   readonly retryAfterSeconds: number;
-  constructor(until?: Date | null) {
+  constructor(until?: Date | null, readonly scope: 'account' | 'endpoint' = 'account') {
     super({ version: 1, code: 'RATE_LIMITED' }, 429);
     this.retryAfterSeconds = until
       ? Math.max(1, Math.ceil((until.getTime() - Date.now()) / 1000))
@@ -30,14 +30,20 @@ const buckets = `
 local now = redis.call('TIME')
 local window = now[1]
 for i=1,2 do
-  if tonumber(redis.call('GET', KEYS[i]..window) or 0) >= tonumber(ARGV[i]) then return 0 end
+  if tonumber(redis.call('GET', KEYS[i]..window) or 0) >= tonumber(ARGV[i]) then return -i end
 end
 for i=1,2 do
   redis.call('INCR', KEYS[i]..window)
   redis.call('EXPIRE', KEYS[i]..window,2)
 end
 return 1`;
-export type Ticket = { accountId: string; endpoint: string; status: number; issued: number };
+export type Ticket = {
+  accountId: string;
+  endpoint: string;
+  status: number;
+  issued: number;
+  scope?: 'account' | 'endpoint';
+};
 @Injectable()
 export class SourceLimits implements OnModuleDestroy {
   private redis?: Redis;
@@ -72,7 +78,7 @@ export class SourceLimits implements OnModuleDestroy {
   }
   async take(account: Account, endpoint: string, dispatch = false): Promise<Ticket> {
     const prefix = 'matrix:collection:{' + account.id + '}:' + (dispatch ? 'dispatch:' : '');
-    const ticket = { accountId: account.id, endpoint, status: 503, issued: Date.now() };
+    const ticket: Ticket = { accountId: account.id, endpoint, status: 503, issued: Date.now() };
     try {
       const redis = this.connection();
       const ok = await redis.eval(
@@ -84,6 +90,7 @@ export class SourceLimits implements OnModuleDestroy {
         account.endpointRate,
       );
       ticket.status = ok === 1 ? 200 : 429;
+      if (ok === -2) ticket.scope = 'endpoint';
     } catch {
       ticket.status = 503;
     }
@@ -137,7 +144,7 @@ export async function budget(tx: Tx, a: Account, endpoint?: string, live = false
   )
     return 'POLICY';
   if (endpoint !== undefined) {
-    const hold = await tx.matrixSourceAlert.findFirst({
+    const holds = await tx.matrixSourceAlert.findMany({
       where: {
         accountId: a.id,
         ...(live
@@ -148,21 +155,15 @@ export async function budget(tx: Tx, a: Account, endpoint?: string, live = false
         resolvedAt: null,
         OR: [{ until: null }, { until: { gt: now } }],
       },
+      orderBy: [{ until: { sort: 'desc', nulls: 'first' } }, { scope: 'asc' }, { reason: 'asc' }],
+      select: { scope: true, reason: true, until: true },
     });
-    if (hold?.reason === '429') {
-      // An account and its endpoint may be held until different times.
-      const latest = await tx.matrixSourceAlert.aggregate({
-        where: {
-          accountId: a.id,
-          scope: { in: ['account', endpoint] },
-          blocking: true,
-          resolvedAt: null,
-          reason: '429',
-        },
-        _max: { until: true },
-      });
-      throw new SourceRateLimited(latest._max.until);
-    }
+    // The workstation persists the returned scope. A catalog-only deadline
+    // must never suppress a search request. An account hold is checked again
+    // independently on every other endpoint.
+    const hold = holds[0];
+    if (hold && (hold.reason === '429' || hold.reason === 'CATALOG_FORMAT'))
+      throw new SourceRateLimited(hold.until, hold.scope === 'account' ? 'account' : 'endpoint');
     if (hold) return hold.reason;
   }
   if (live) return { budgetDate, budgetMonth, now };
@@ -219,15 +220,16 @@ export async function admission(
   if (typeof funds === 'string') return funds;
   const { now, budgetDate, budgetMonth } = funds;
   if (ticket.status === 503 || Date.now() - ticket.issued > 1500) fail(503, 'LIMIT_UNAVAILABLE');
-  if (ticket.status === 429) throw new SourceRateLimited();
+  if (ticket.status === 429) throw new SourceRateLimited(null, ticket.scope);
   const recent = { accountId: a.id, createdAt: { gt: new Date(now.getTime() - 1000) } };
+  if ((await tx.matrixSourceAttempt.count({ where: recent })) >= a.accountRate)
+    throw new SourceRateLimited();
   if (
-    (await tx.matrixSourceAttempt.count({ where: recent })) >= a.accountRate ||
     (await tx.matrixSourceAttempt.count({
       where: { ...recent, request: { order: { endpoint } } },
     })) >= a.endpointRate
   )
-    throw new SourceRateLimited();
+    throw new SourceRateLimited(null, 'endpoint');
   return {
     budgetDate,
     budgetMonth,

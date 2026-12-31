@@ -541,6 +541,7 @@ test('工作区业务路由沿用登录边界，仅精确匹配已开放页面',
     '/collection/settings',
     '/workstations',
     '/creators',
+    '/resources',
     '/members',
     '/events',
     '/launches',
@@ -569,7 +570,7 @@ test('统一采集管理台仅允许查询与修改采集策略，不开放调�
     await assert.rejects(matrixRequest(path, { method: 'POST' }));
   }
   await assert.rejects(matrixRequest('/matrix/collection', { method: 'POST' }));
-  for (const area of ['history', 'creators', 'works']) {
+  for (const area of ['history', 'creators', 'works', 'resources', 'resource-events']) {
     const path = '/matrix/collection/' + area;
     assert.equal((await matrixRequest(path + '?page=1', {})).credentials, 'include');
     await assert.rejects(matrixRequest(path, { method: 'POST' }));

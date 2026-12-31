@@ -1,7 +1,7 @@
 // Disposable rehearsal only. Generate SQL in memory from the actual baseline.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { database, prisma, schema, api } from './matrix-collection.fixture.mjs';
@@ -9,6 +9,7 @@ import { database, prisma, schema, api } from './matrix-collection.fixture.mjs';
 const previous = '1fc51f6c23d56308c99123584fa43e8ddfbd1b0d';
 const dir = mkdtempSync(join(tmpdir(), 'matrix-upgrade-'));
 const v3 = join(dir, 'v3.prisma');
+const v4 = join(dir, 'v4.prisma');
 const script = join(dir, 'increment.sql');
 const run = (sql) => {
   writeFileSync(script, 'BEGIN;\n' + sql + '\nCOMMIT;\n');
@@ -20,6 +21,10 @@ const live = ['--from-schema-datasource', schema];
 try {
   await database();
   writeFileSync(v3, execFileSync('git', ['show', previous + ':server/' + schema]));
+  writeFileSync(
+    v4,
+    execFileSync('git', ['show', '62e080530b6dc17eb34b4374f61e0537f188bbee:server/' + schema]),
+  );
   run(difference(['--from-empty'], v3));
   run(`INSERT INTO "Organization" (id,name,"updatedAt") VALUES ('org','existing',NOW());`);
 
@@ -32,7 +37,13 @@ try {
   assert.doesNotMatch(incremental, /DROP |TRUNCATE |DELETE FROM /i);
   assert.throws(() => run(incremental + '\nSELECT 1/0;'));
   assert.match(difference(live, v3), /empty migration/);
-  // Exercise the daily lab upgrade path without accepting data loss.
+  // Replay catalog -> pairing -> discovery. A direct v3 -> current push
+  // encounters the workstation uniqueness warnings, never accept data loss.
+  prisma('db', 'push', '--skip-generate', '--schema', v4);
+  assert.match(difference(live, v4), /empty migration/);
+  const pairing = readFileSync(new URL('./matrix-workstation.sql', import.meta.url), 'utf8');
+  assert.doesNotMatch(pairing, /DROP |TRUNCATE |DELETE FROM /i);
+  run(pairing);
   prisma('db', 'push', '--skip-generate', '--schema', schema);
   assert.throws(() => run(incremental));
 

@@ -57,8 +57,14 @@ impl Service {
         let result =
             crate::receipt::prepare(db, job, p, response, now_ms, true).map_err(|_| "invalid")?;
         let body = result.body;
-        db.save_receipt(p, &body, result.deadline, result.raw_position.as_ref())
-            .map_err(|_| "unavailable")?;
+        db.save_with_clues(
+            p,
+            &body,
+            result.deadline,
+            result.raw_position.as_ref(),
+            result.clues.as_ref(),
+        )
+        .map_err(|_| "unavailable")?;
         let stored = db
             .pending()
             .map_err(|_| "unavailable")?
@@ -87,7 +93,7 @@ impl Service {
             return Err("invalid");
         }
         let page = match body["outcome"].as_str() {
-            Some("PAGE") => Some(Page::paired(body, &job.intent).map_err(|_| "invalid")?),
+            Some("PAGE") => Some(Page::pending_receipt(body, &job.intent).map_err(|_| "invalid")?),
             Some("UNKNOWN") => None,
             _ => return Err("invalid"),
         };
@@ -183,6 +189,24 @@ impl Service {
         {
             return Err("invalid");
         }
+        if job.intent.endpoint == CATALOG && ack["reason"] == "ALL_IDENTITIES_INVALID" {
+            let count = body["items"].as_array().map_or(0, Vec::len);
+            if count == 0
+                || ack["billing"] != "REVIEW"
+                || ack["quarantined"] != count
+                || !ack["nextPosition"].is_null()
+                || ack.get("accepted").is_some()
+                || ack.get("gap").is_some()
+            {
+                return Err("invalid");
+            }
+            db.rejected(job, "ALL_IDENTITIES_INVALID")
+                .map_err(|_| "invalid")?;
+            return Err("catalog_format");
+        }
+        if Ledger::has_isolation(&ack) {
+            page = Some(Ledger::accepted_catalog(job, &ack).map_err(|_| "invalid")?);
+        }
         if let Some(ref result) = page
             && (result.empty_continuation(&job.intent)
                 || (job.recovery.is_some() && ack["billing"] == "REVIEW"))
@@ -190,7 +214,10 @@ impl Service {
             if ack["billing"] != "REVIEW" {
                 return Err("invalid");
             }
-            if job.recovery.is_none() && job.deadline.is_some() {
+            if ack.get("gap").is_some() {
+                self.check_owner(&job.intent)?;
+                db.record_gap(job, result, &ack).map_err(|_| "invalid")?;
+            } else if job.recovery.is_none() && job.deadline.is_some() {
                 // The server starts its own five-second clock on this ACK.
                 let now = now_ms().map_err(|_| "unavailable")?;
                 let until = db.empty_acknowledged(job, now).map_err(|_| "invalid")?;

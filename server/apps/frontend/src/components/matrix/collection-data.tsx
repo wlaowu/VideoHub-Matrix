@@ -6,6 +6,7 @@ export const sourceNames: Record<string, string> = {
 };
 export const endpoints: Record<string, string> = {
   'mock.creator.profile': '身份查询',
+  'mock.creator.resolve': '候选解析',
   'mock.discovery.page': '发现博主',
   'mock.catalog.page': '作品目录',
   'mock.creator.page': '博主作品',
@@ -30,19 +31,40 @@ export const causes: Record<string, string> = {
   DISCONNECTED: '连接中断',
   READ_TIMEOUT: '等待回执超时',
   INVALID_PAGE: '页面数据不完整',
+  CATALOG_FORMAT: '多个博主目录格式异常，已暂停该接口',
+  ALL_IDENTITIES_INVALID: '本页全部作品身份异常，请核对接口格式',
   UNEXPECTED_RESPONSE: '响应异常',
   IDENTITY_CONFLICT: '身份冲突',
   CATALOG_NO_PROGRESS: '目录未推进',
 };
 export type Work = {
   workId: string;
-  title: string;
+  title: string | null;
+  topics?: string[];
+  suggestWords?: string[];
+  pinned?: boolean | null;
+  workType?: string;
+  mixName?: string;
+  homePosition?: number;
+  mixPosition?: number;
   episode: number | null;
-  publishedAt: string;
-  durationMs: number;
+  publishedAt: string | null;
+  durationMs: number | null;
   mixId: string | null;
 };
 export type Creator = {
+  control?: {
+    revision: number;
+    reason: string | null;
+    blocked: boolean;
+    screening: string;
+    firstSource: string | null;
+    firstStationId: string | null;
+    completion: string | null;
+    hasGap: boolean;
+    issues: number;
+    lastCheckedAt: number | null;
+  };
   workstationId: string | null;
   uid: string;
   owner: string | null;

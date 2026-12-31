@@ -1,5 +1,6 @@
 'use client';
 
+import { DiscoveryTools, CreatorControls } from './discovery-controls';
 import Link from 'next/link';
 import { useSWRConfig } from 'swr';
 import { useState } from 'react';
@@ -23,6 +24,7 @@ export function DiscoveryPanel({ stations }: { stations: Station[] }) {
   const { mutate } = useSWRConfig();
   const source = useSourceInfo();
   const search = useSearch();
+  const [tools, showTools] = useState(false);
   const [stationId, setStation] = useState('');
   const filtered = !!(search.value || stationId);
   const rows = useSourcePage<SourcePage<Creator>>(
@@ -48,6 +50,9 @@ export function DiscoveryPanel({ stations }: { stations: Station[] }) {
           )}
         </div>
         <div className="vh-row">
+          <Button secondary aria-expanded={tools} onClick={() => showTools(!tools)}>
+            发现成效与策略
+          </Button>
           <Link href="/collection">
             采集原单 <ArrowUpRight size={14} aria-hidden />
           </Link>
@@ -61,6 +66,7 @@ export function DiscoveryPanel({ stations }: { stations: Station[] }) {
           </Button>
         </div>
       </header>
+      {tools && source.ready && <DiscoveryTools />}
       {source.notice ? (
         <SourceStatus error={source.error} retry={() => void source.mutate()}>
           {source.notice}
@@ -159,7 +165,15 @@ function CreatorEntry({ row }: { row: Creator }) {
           <div>
             <span>{catalog.screening === 'PASSED' ? '初筛已通过' : '等待初筛'}</span>
             {catalog.blocked && <StatusBadge state="DISABLED">已限制采集</StatusBadge>}
-            <small>{progress[catalog.status] ?? '目录状态未知'}</small>
+            <small>
+              {row.control?.completion === 'NO_VISIBLE'
+                ? '暂无可见作品'
+                : row.control?.completion === 'NO_NEW'
+                ? '暂无新内容'
+                : row.control?.issues || row.control?.hasGap
+                ? '目录待核对'
+                : progress[catalog.status] ?? '目录状态未知'}
+            </small>
           </div>
         ) : (
           <span className="vh-muted">暂无主页资料</span>
@@ -177,6 +191,7 @@ function CreatorEntry({ row }: { row: Creator }) {
             <ArrowUpRight size={14} aria-hidden />
           </Link>
         </div>
+        {open && row.control && <CreatorControls row={row} />}
         {open &&
           catalog &&
           (total && total > catalog.items.length ? (
@@ -215,14 +230,22 @@ function WorkItems({ items }: { items: Work[] }) {
     <>
       {items.map((item) => (
         <div className="vh-work-item" key={item.workId}>
-          <b>{item.title}</b>
+          <b>
+            {item.title ?? '标题未知'}
+            {item.pinned ? ' · 置顶' : ''}
+          </b>
           <span>
             {item.episode === null ? '分集未知' : '第 ' + item.episode + ' 集'} ·{' '}
-            {item.durationMs / 1000} 秒
+            {item.durationMs === null ? '时长未知' : item.durationMs / 1000 + ' 秒'}
           </span>
-          <time dateTime={item.publishedAt}>{date(item.publishedAt)}</time>
+          <time dateTime={item.publishedAt ?? undefined}>
+            {item.publishedAt ? date(item.publishedAt) : '发布时间未知'}
+          </time>
           <small>
-            作品 {item.workId} · 合集 {item.mixId ?? '未知'}
+            作品 {item.workId} · 合集 {item.mixName ?? item.mixId ?? '未知'} · 主页位置{' '}
+            {item.homePosition ?? '未知'} · 合集位置 {item.mixPosition ?? '未知'} · 类型{' '}
+            {item.workType ?? '未知'} · 话题 {item.topics?.join('、') ?? '未知'} · 推荐词{' '}
+            {item.suggestWords?.join('、') ?? '未知'}
           </small>
         </div>
       ))}

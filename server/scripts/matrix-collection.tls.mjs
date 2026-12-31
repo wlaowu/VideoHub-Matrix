@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { device } from './matrix-workstation.cases.mjs';
-import { wire } from './matrix-collection.fixture.mjs';
+import { wire, station } from './matrix-collection.fixture.mjs';
 
 const require = createRequire(import.meta.url);
 export async function tlsLab({ base, db, request, enroll, accountId, operator }) {
@@ -63,7 +63,8 @@ export async function tlsLab({ base, db, request, enroll, accountId, operator })
       { stdio: 'ignore', env: { PATH: process.env.PATH } },
     );
     const ca = readFileSync(cert);
-    const session = await enroll(device('证书隔离测试'));
+    const stationProof = device('证书隔离测试');
+    const session = await enroll(stationProof);
     const other = await enroll(device('共享采集账号乙'));
     await db.matrixSourceAccount.update({
       where: { id: accountId },
@@ -87,13 +88,18 @@ export async function tlsLab({ base, db, request, enroll, accountId, operator })
     await app.listen(0, '127.0.0.1');
     const origin = await app.getUrl();
     assert.ok(origin.startsWith('https://127.0.0.1:'));
-    const call = (path, body, expected = 200, actor = session) =>
+    const call = (path, body, expected = 200, actor = session, extra = {}) =>
       new Promise((resolve, reject) => {
         const req = https(
-          origin + (path === 'claim' ? '/api/account/v1/creators/claim' : root + path),
+          origin +
+            (path.startsWith('/')
+              ? path
+              : path === 'claim'
+              ? '/api/account/v1/creators/claim'
+              : root + path),
           {
             ca,
-            headers: { ...headers, authorization: 'Bearer ' + actor.accessToken },
+            headers: { ...headers, authorization: 'Bearer ' + actor.accessToken, ...extra },
             agent: false,
             method: body ? 'POST' : 'GET',
           },
@@ -129,9 +135,31 @@ export async function tlsLab({ base, db, request, enroll, accountId, operator })
     assert.equal(plain.data.provider, 'disabled');
     assert.equal((await call('workspace')).provider, 'tikhub');
     await call('authorize', wire.assigned.authorize.request, 403);
-    // With no orders yet, even a direct UID import cannot be adopted by
-    // a different provider. The first claim belongs to the TLS environment.
-    await call('claim', wire.creators.claim.request);
+    // Unknown UID alone must not give a workstation an assignment. A verified
+    // preexisting import (no supplier orders yet) still pins the provider.
+    await call('claim', wire.creators.claim.request, 403);
+    assert.equal(await db.matrixAssignment.count(), 0);
+    const { platform, creatorUid } = wire.creators.claim.request;
+    const identity = { organizationId: station.organizationId, platform, creatorUid };
+    await db.matrixSourceCreator.create({
+      data: {
+        ...identity,
+        firstSource: 'IMPORT',
+        firstStationId: session.workstationId,
+        firstVerifiedAt: new Date(),
+        sources: {
+          create: {
+            workstationId: session.workstationId,
+            source: 'IMPORT',
+            reference: 'v7:tikhub:import:' + randomUUID(),
+            evidence: { kind: 'UID', first: true },
+          },
+        },
+      },
+    });
+    const owned = await call('claim', wire.creators.claim.request);
+    assert.equal(owned.result, 'OWNED_HERE');
+    assert.equal(await db.matrixSourceOrder.count(), 0);
     process.env.NODE_ENV = 'test';
     process.env.MATRIX_COLLECTION_PROVIDER = 'mock';
     assert.equal((await request(root + 'workspace', undefined, headers)).status, 409);
@@ -218,6 +246,8 @@ export async function tlsLab({ base, db, request, enroll, accountId, operator })
     } finally {
       await new Promise((done) => supplier.close(done));
     }
+    const { screening } = await import('./matrix-discovery.screening.mjs');
+    await screening({ db, call, stationProof, grant, assignmentId: owned.assignment.assignmentId });
     const attempts = await db.matrixSourceAttempt.findMany();
     assert.ok(
       !JSON.stringify(attempts, (_, v) => (typeof v === 'bigint' ? String(v) : v)).includes(token),

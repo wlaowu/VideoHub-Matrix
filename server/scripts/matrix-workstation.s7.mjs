@@ -80,14 +80,28 @@ export async function stationLab({ base, peer, prefix, db, lab }) {
     const challenge = await pair('challenge', { ...d.identity, loginId: randomUUID() });
     return pair('complete', d.proof(challenge));
   };
-  const claim = async (actor, uid) =>
-    (
+  const claim = async (actor, uid) => {
+    // Tests calling this helper start after discovery. The paired claim API no
+    // longer turns an arbitrary UID into a verified discovery on its own.
+    const identity = { organizationId: org, platform: 'douyin', creatorUid: uid };
+    await db.matrixSourceCreator.upsert({
+      where: { organizationId_platform_creatorUid: identity },
+      create: {
+        ...identity,
+        firstSource: 'IMPORT',
+        firstStationId: actor.workstationId,
+        firstVerifiedAt: new Date(),
+      },
+      update: {},
+    });
+    return (
       await expect(
         api + 'creators/claim',
         { ...wire.creators.claim.request, creatorUid: uid },
         bearer(actor),
       )
     ).assignment;
+  };
   const test = {
     base,
     peer,
@@ -328,6 +342,10 @@ async function issue({ accountId, db, request, expect, enroll, claim }) {
       'NOT_FOUND',
     );
     const seconds = r.headers.get('retry-after');
+    assert.equal(
+      r.headers.get('x-ratelimit-scope'),
+      ['endpoint', 'later endpoint deadline'].includes(label) ? 'endpoint' : 'account',
+    );
     console.log('S7-03', label, r.status, 'Retry-After', seconds, 'attempts', before._count);
     retry.push(seconds);
   }

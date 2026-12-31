@@ -2152,6 +2152,8 @@ model MatrixSourcePolicy {
   batchId        String
   orders         MatrixSourceOrder[]
   creators       MatrixSourceCreator[]
+  discovery      MatrixDiscoverySettings?
+  imports        MatrixImportBatch[]
 
   @@unique([organizationId, accountId])
 }
@@ -2164,6 +2166,19 @@ model MatrixSourceCreator {
   firstSeen      DateTime              @default(now())
   lastSeen       DateTime              @updatedAt
   sources        MatrixCreatorSource[]
+  firstVerifiedAt DateTime?
+  firstSource     String?
+  firstStationId  String?
+  passedAt        DateTime?
+  controlRevision Int       @default(0)
+  controlReason   String?
+  restrictedAt    DateTime?
+  issues          MatrixCatalogIssue[]
+  leads           MatrixDiscoveryWork[]
+  assessments     MatrixCreatorAssessment[]
+  manualAssignment String?
+  autoFiltered    Boolean @default(false)
+  trackingPaused  Boolean @default(false)
 
   blocked          Boolean               @default(false)
   identityConflict Boolean               @default(false)
@@ -2181,6 +2196,14 @@ model MatrixCatalogProfile {
   creator        MatrixSourceCreator @relation(fields: [organizationId, platform, creatorUid], references: [organizationId, platform, creatorUid], onDelete: Restrict)
   secUserId      String
   displayName    String
+  handle         String?
+  followers      String?
+  avatar         String?
+  lastCheckedAt  DateTime?
+  completion     String?
+  roundAdded     Int       @default(0)
+  roundPages     Int       @default(0)
+  hasGap         Boolean   @default(false)
   catalogBatchId String?
   catalogPages   Int                 @default(0)
   catalogCursor  String?             @default("0")
@@ -2196,10 +2219,11 @@ model MatrixCatalogWork {
   workId         String
   creatorUid     String
   profile        MatrixCatalogProfile @relation(fields: [organizationId, platform, creatorUid], references: [organizationId, platform, creatorUid], onDelete: Restrict)
-  title          String
+  title          String?
   episode        Int?
-  publishedAt    DateTime
-  durationMs     Int
+  publishedAt    DateTime?
+  durationMs     Int?
+  details        Json?
   mixId          String?
   firstPage      Int
   itemIndex      Int
@@ -2216,6 +2240,7 @@ model MatrixCreatorSource {
   workstationId  String
   source         String
   reference      String
+  evidence       Json?
   createdAt      DateTime            @default(now())
 
   @@id([organizationId, platform, creatorUid, workstationId, source, reference])
@@ -2236,6 +2261,7 @@ model MatrixSourceOrder {
   page              Json?
   pageHash          String?
   acceptedExecution String?               @unique
+  gapCoveredAt      DateTime?
   createdAt         DateTime              @default(now())
   requests          MatrixSourceRequest[]
 
@@ -2333,6 +2359,7 @@ model MatrixSourceAlert {
   hits       Int                 @default(1)
   lastCheck  DateTime            @updatedAt
   resolvedAt DateTime?
+  probeExecutionId String?
   affected   MatrixSourceWait[]
 
   @@id([accountId, scope, reason])
@@ -2376,4 +2403,109 @@ model MatrixSourceConflict {
   createdAt      DateTime @default(now())
 
   @@unique([organizationId, reference, code, inputHash])
+}
+
+// Matrix 01-03. Input files never enter the database. The original cell text,
+// authenticated station, candidate decision and source row survive a restart.
+model MatrixImportBatch {
+  organizationId String
+  policy         MatrixSourcePolicy @relation(fields: [organizationId], references: [organizationId], onDelete: Restrict)
+  workstationId  String
+  batchId        String
+  inputHash      String
+  provider       String
+  format         String
+  createdAt      DateTime @default(now())
+  rows           MatrixImportLine[]
+  mode           String @default("DISCOVER")
+
+  @@id([organizationId, workstationId, batchId])
+}
+
+model MatrixImportLine {
+  organizationId String
+  workstationId  String
+  batchId        String
+  batch          MatrixImportBatch @relation(fields: [organizationId, workstationId, batchId], references: [organizationId, workstationId, batchId], onDelete: Restrict)
+  line           Int
+  raw            String
+  type           String
+  value          String
+  duplicateOf    Int?
+  selectedUid    String?
+  decision       String?
+  confirmedAt    DateTime?
+
+  @@id([organizationId, workstationId, batchId, line])
+}
+
+model MatrixDiscoverySettings {
+  organizationId String @id
+  policy         MatrixSourcePolicy @relation(fields: [organizationId], references: [organizationId], onDelete: Restrict)
+  revision       Int
+  config         Json
+  editor         String
+  updatedAt      DateTime @updatedAt
+}
+
+model MatrixCatalogIssue {
+  organizationId String
+  platform       String
+  creatorUid     String
+  creator        MatrixSourceCreator @relation(fields: [organizationId, platform, creatorUid], references: [organizationId, platform, creatorUid], onDelete: Restrict)
+  orderId        String
+  executionId    String
+  itemIndex      Int
+  itemCount      Int
+  reason         String
+  itemHash       String
+  workId         String?
+  createdAt      DateTime @default(now())
+  repairedAt     DateTime?
+
+  @@id([organizationId, executionId, itemIndex])
+  @@index([organizationId, platform, creatorUid, repairedAt])
+  @@index([organizationId, createdAt])
+}
+
+// Immutable origin of a work, independent of the current workstation assignment.
+model MatrixDiscoveryWork {
+  organizationId String
+  platform       String
+  workId         String
+  creatorUid     String
+  creator        MatrixSourceCreator @relation(fields: [organizationId, platform, creatorUid], references: [organizationId, platform, creatorUid], onDelete: Restrict)
+  firstStationId String
+  source         String
+  firstSeen      DateTime @default(now())
+  focusedAt      DateTime?
+  focusedBy      String?
+  @@id([organizationId, platform, workId])
+  @@index([organizationId, platform, creatorUid, focusedAt])
+}
+
+model MatrixCreatorAssessment {
+  organizationId String
+  platform       String
+  creatorUid     String
+  creator        MatrixSourceCreator @relation(fields: [organizationId, platform, creatorUid], references: [organizationId, platform, creatorUid], onDelete: Restrict)
+  sampleKey      String
+  revision       Int
+  result         Json
+  createdAt      DateTime @default(now())
+  @@id([organizationId, platform, creatorUid, sampleKey])
+  @@index([organizationId, platform, creatorUid, createdAt])
+}
+
+model MatrixDiscoveryReservation {
+  organizationId String
+  workstationId  String
+  requestId      String
+  kind           String
+  activeKey      String? @unique
+  response       Json
+  expiresAt      DateTime?
+  createdAt      DateTime @default(now())
+  @@id([organizationId, workstationId, requestId])
+  @@index([organizationId, expiresAt])
 }

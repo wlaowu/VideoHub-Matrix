@@ -36,7 +36,11 @@ async fn finish(server: &TcpListener, dispatch: Wire, action: JoinHandle<Result<
     assert!(action.await.unwrap().is_ok());
 }
 
-async fn restart(root: &Path, server: &TcpListener, mut approved: Value) -> (Worker, Wire, View) {
+pub(super) async fn restart(
+    root: &Path,
+    server: &TcpListener,
+    mut approved: Value,
+) -> (Worker, Wire, View) {
     let next = start(root, server, "工作站 A");
     let get = incoming(server).await;
     get.check("POST", "workstations/pairing/status");
