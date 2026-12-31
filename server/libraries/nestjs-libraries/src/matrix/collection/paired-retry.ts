@@ -1,3 +1,4 @@
+import { strategyAccess } from './strategy';
 import { randomUUID } from 'node:crypto';
 import type { MatrixSourceAttempt, MatrixSourceOrder } from '@prisma/client';
 import type { MatrixDevices, DeviceContext } from '../devices';
@@ -169,6 +170,7 @@ export async function authorizeRetry(
       )
         fail(409, 'RECHECK_REQUIRED');
       endpointAllowed(mode, order.endpoint, order.params, order.position);
+      await strategyAccess(tx, organizationId, order.endpoint, order.params);
       await assertNotHeld(tx, order);
       await checkAccess(tx, organizationId, order, true);
       if (!(await consistentInput(tx, actor, requestId, inputHash))) fail(409, 'REQUEST_CONFLICT');

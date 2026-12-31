@@ -36,13 +36,32 @@ export const causes: Record<string, string> = {
 };
 export type Work = {
   workId: string;
-  title: string;
+  title: string | null;
+  topics?: string[];
+  suggestWords?: string[];
+  pinned?: boolean | null;
+  workType?: string;
+  mixName?: string;
+  homePosition?: number;
+  mixPosition?: number;
   episode: number | null;
-  publishedAt: string;
-  durationMs: number;
+  publishedAt: string | null;
+  durationMs: number | null;
   mixId: string | null;
 };
 export type Creator = {
+  control?: {
+    revision: number;
+    reason: string | null;
+    blocked: boolean;
+    screening: string;
+    firstSource: string | null;
+    firstStationId: string | null;
+    completion: string | null;
+    hasGap: boolean;
+    issues: number;
+    lastCheckedAt: number | null;
+  };
   workstationId: string | null;
   uid: string;
   owner: string | null;

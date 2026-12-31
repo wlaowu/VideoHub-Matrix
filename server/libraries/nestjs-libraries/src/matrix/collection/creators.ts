@@ -1,7 +1,7 @@
 import { scope, discoverySource } from './provider';
 import { confirmedPage } from './pagination';
 import { lockAccount } from './limits';
-import type { MatrixSourceCreator } from '@prisma/client';
+import type { Prisma, MatrixSourceCreator } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import { MatrixDevices, type DeviceContext } from '../devices';
 import {
@@ -20,6 +20,7 @@ type Key = Pick<MatrixSourceCreator, 'organizationId' | 'platform' | 'creatorUid
 
 export function restriction(row: MatrixSourceCreator | null) {
   if (row?.identityConflict) return 'IDENTITY_CONFLICT';
+  if (row?.screening === 'REVIEW') return 'CREATOR_REVIEW';
   if (row?.blocked) return 'CREATOR_BLOCKED';
   return null;
 }
@@ -33,7 +34,7 @@ export async function canClaim(tx: Tx, key: Key) {
 }
 
 export function denyRestriction(code: string): never {
-  fail(code === 'CREATOR_BLOCKED' ? 403 : 409, code);
+  fail(['CREATOR_BLOCKED', 'CREATOR_REVIEW'].includes(code) ? 403 : 409, code);
 }
 
 export async function policy(tx: Tx, organizationId: string) {
@@ -48,23 +49,37 @@ export async function remember(
   key: Creator,
   source: string,
   reference: string,
+  evidence?: Prisma.InputJsonObject,
 ) {
   const data = {
     organizationId: actor.organizationId,
     platform: key.platform,
     creatorUid: key.creatorUid,
   };
-  await tx.matrixSourceCreator.upsert({
-    where: { organizationId_platform_creatorUid: data },
-    create: data,
-    update: { lastSeen: new Date() },
-  });
+  const where = { organizationId_platform_creatorUid: data };
+  const existing = await tx.matrixSourceCreator.findUnique({ where });
+  if (actor.tokenHash && restriction(existing)) return false;
   const hit = { ...data, workstationId: actor.workstationId, source, reference };
-  await tx.matrixCreatorSource.upsert({
-    where: { organizationId_platform_creatorUid_workstationId_source_reference: hit },
-    create: hit,
-    update: {},
+  const id = { organizationId_platform_creatorUid_workstationId_source_reference: hit };
+  if (await tx.matrixCreatorSource.findUnique({ where: id })) return false;
+  // Called under the organization lock. A claim, replay or transfer does not
+  // create another discovery. Never backdate a source for historical data.
+  const first = !!evidence && !existing;
+  const now = new Date();
+  await tx.matrixSourceCreator.upsert({
+    where,
+    create: {
+      ...data,
+      ...(first
+        ? { firstStationId: actor.workstationId, firstSource: source, firstVerifiedAt: now }
+        : {}),
+    },
+    update: { lastSeen: now },
   });
+  await tx.matrixCreatorSource.create({
+    data: { ...hit, ...(evidence ? { evidence: { ...evidence, first } } : {}) },
+  });
+  return !existing;
 }
 export async function assigned(
   tx: Tx,
@@ -145,7 +160,18 @@ export class MatrixCreators {
       }
       if (batch !== settings.batchId) fail(409, 'POLICY_CHANGED');
       await canClaim(tx, { organizationId, ...key });
-      await remember(tx, actor, key, origin, mode ? 'v7:' + mode + ':' + batch : batch);
+      if (!mode) await remember(tx, actor, key, origin, batch);
+      else if (
+        origin === 'IMPORT' &&
+        !(await tx.matrixSourceCreator.findUnique({
+          where: { organizationId_platform_creatorUid: { organizationId, ...key } },
+        }))
+      )
+        await remember(tx, actor, key, origin, 'v7:' + mode + ':' + batch, {
+          kind: 'UID',
+          uid: key.creatorUid,
+          batch,
+        });
       const data = { organizationId, ...key };
       const current = await tx.matrixAssignment.findUnique({
         where: { organizationId_platform_creatorUid: data },

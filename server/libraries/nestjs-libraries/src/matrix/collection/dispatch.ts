@@ -1,3 +1,4 @@
+import { strategyAccess } from './strategy';
 import { unsent } from './ready';
 import { Injectable } from '@nestjs/common';
 import { MatrixDevices } from '../devices';
@@ -57,6 +58,7 @@ export class MatrixDispatch {
             fail(409, 'POLICY_CHANGED');
         }
         endpointAllowed(provider, order.endpoint, order.params, order.position);
+        await strategyAccess(tx, organizationId, order.endpoint, order.params);
         await assertNotHeld(tx, order);
         const retry = await tx.matrixTikHubRecovery.findUnique({ where: { executionId } });
         if (retry) {

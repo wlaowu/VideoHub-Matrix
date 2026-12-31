@@ -43,7 +43,10 @@ export async function confirmedPage(tx: Tx, order: MatrixSourceOrder) {
     if (
       !Array.isArray(items) ||
       (!items.length && (order.endpoint !== catalog || loadCursor(order.page).hasMore !== false)) ||
-      items.some((item) => !isCatalogText((item as Prisma.JsonObject)?.[field]))
+      items.some((item) => {
+        const value = (item as Prisma.JsonObject)?.[field];
+        return !(order.endpoint === catalog && value === null) && !isCatalogText(value);
+      })
     )
       return null;
   }

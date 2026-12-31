@@ -35,10 +35,14 @@ export async function matchesProfile(tx: Tx, order: MatrixSourceOrder) {
   const mapped = await verified(tx, order.organizationId, order.params);
   if (!mapped) return false;
   const { platform, creatorUid, secUserId, displayName } = mapped;
+  const item = (order.page as { items?: Body[] })?.items?.[0];
+  const extras = Object.fromEntries(
+    ['handle', 'followers', 'avatar'].filter((k) => item && k in item).map((k) => [k, item[k]]),
+  );
   return (
     order.pageHash ===
     digest({
-      items: [{ platform, creatorUid, secUserId, displayName, source: 'IMPORT' }],
+      items: [{ platform, creatorUid, secUserId, displayName, source: 'IMPORT', ...extras }],
       hasMore: false,
       nextPosition: null,
     })
@@ -54,7 +58,7 @@ export async function restrictionFor(
   advancing = false,
 ) {
   const { endpoint, params, batchId } = request;
-  if (endpoint === discovery) return null;
+  if (endpoint === discovery || endpoint === 'mock.creator.resolve') return null;
   if (endpoint === profile) {
     const mapped = await verified(tx, organizationId, params);
     // Fail closed if there is a mapping but the corresponding paid page is unavailable.
@@ -65,17 +69,25 @@ export async function restrictionFor(
     where: { organizationId_platform_creatorUid: key },
     include: { profile: true },
   });
+  if (
+    advancing &&
+    row?.restrictedAt &&
+    'createdAt' in request &&
+    request.createdAt <= row.restrictedAt
+  )
+    return 'POLICY_CHANGED';
   const code = restriction(row);
   if (code) return code;
   if (endpoint !== catalog)
     return row?.profile && row.screening !== 'PASSED' ? 'SCREENING_REQUIRED' : null;
   if (!row?.profile || row.profile.secUserId !== (params as Body).secUserId)
     return 'IDENTITY_CONFLICT';
-  if (row.profile.catalogBatchId && row.profile.catalogBatchId !== batchId) return 'POLICY_CHANGED';
   const cursor = (request.position as Body).cursor;
+  const newRound = row.profile.catalogBatchId && row.profile.catalogBatchId !== batchId;
+  if (newRound && !(cursor === '0' && row.profile.catalogCursor === null)) return 'POLICY_CHANGED';
   if (row.screening !== 'PASSED' && (cursor !== '0' || row.screening !== 'PENDING'))
     return 'SCREENING_REQUIRED';
-  if (advancing && row.profile.catalogCursor !== cursor) return 'POSITION_MISMATCH';
+  if (advancing && !newRound && row.profile.catalogCursor !== cursor) return 'POSITION_MISMATCH';
   return null;
 }
 
@@ -120,16 +132,34 @@ async function bindProfile(tx: Tx, actor: DeviceContext, order: MatrixSourceOrde
     });
     return 'IDENTITY_CONFLICT';
   }
-  await remember(tx, actor, { platform, creatorUid }, 'IMPORT', order.id);
+  const meta = Object.fromEntries(
+    ['handle', 'followers', 'avatar']
+      .filter((k) => k in item)
+      .map((k) => [k, (item as Body)[k] as string]),
+  );
+  await remember(
+    tx,
+    actor,
+    { platform, creatorUid },
+    'IMPORT',
+    order.id,
+    actor.tokenHash ? { kind: 'PROFILE', secUserId, orderId: order.id } : undefined,
+  );
   await tx.matrixCatalogProfile.upsert({
     where: { organizationId_platform_creatorUid: key },
-    create: { ...key, secUserId, displayName },
-    update: { displayName },
+    create: { ...key, secUserId, displayName, ...meta },
+    update: { displayName, ...meta },
   });
   return null;
 }
 
-async function appendCatalog(tx: Tx, order: MatrixSourceOrder, page: Page) {
+async function appendCatalog(
+  tx: Tx,
+  order: MatrixSourceOrder,
+  page: Page,
+  indexes?: number[],
+  repair?: () => Promise<void>,
+) {
   const { organizationId, batchId } = order;
   const key = { organizationId, ...assignedCreator(order.params) };
   const where = { organizationId_platform_creatorUid: key };
@@ -146,17 +176,48 @@ async function appendCatalog(tx: Tx, order: MatrixSourceOrder, page: Page) {
   const data = items.flatMap((item, itemIndex) => {
     if (seen.has(item.workId)) return [];
     seen.add(item.workId);
-    return [{ ...key, ...item, firstPage, itemIndex }];
+    const { workId, title, episode, publishedAt, durationMs, mixId, ...details } = item;
+    return [
+      {
+        ...key,
+        workId,
+        title,
+        episode,
+        publishedAt,
+        durationMs,
+        mixId,
+        ...(Object.keys(details).length ? { details } : {}),
+        firstPage,
+        itemIndex: indexes?.[itemIndex] ?? itemIndex,
+      },
+    ];
   });
   if (!data.length && page.hasMore && (await repeatedCatalogPage(tx, order, seen)))
     return 'CATALOG_NO_PROGRESS';
   // A full page loop must leave a durable refusal even if the cursor also loops.
   await validateNext(tx, order, page, true);
   if (data.length) await tx.matrixCatalogWork.createMany({ data });
+  const sameBatch = row.catalogBatchId === batchId;
+  const roundAdded = (sameBatch ? row.roundAdded : 0) + data.length;
+  const roundPages = (sameBatch ? row.roundPages : 0) + 1;
+  if (repair) await repair();
+  const unresolved = await tx.matrixCatalogIssue.count({ where: { ...key, repairedAt: null } });
+  const complete = !page.hasMore && !unresolved && !row.hasGap;
+  const completion = !complete
+    ? 'INCOMPLETE'
+    : roundAdded || roundPages > 1
+    ? 'COMPLETE'
+    : firstPage === 1
+    ? 'NO_VISIBLE'
+    : 'NO_NEW';
   await tx.matrixCatalogProfile.update({
     where,
     data: {
       catalogBatchId: batchId,
+      roundAdded,
+      roundPages,
+      completion,
+      ...(complete ? { lastCheckedAt: new Date() } : {}),
       catalogPages: firstPage,
       catalogCursor: page.hasMore ? (page.nextPosition.cursor as string) : null,
     },
@@ -184,13 +245,15 @@ export async function applyCatalog(
   actor: DeviceContext,
   order: MatrixSourceOrder,
   page: Page,
+  indexes?: number[],
+  repair?: () => Promise<void>,
 ) {
   if (order.endpoint !== catalog && order.endpoint !== profile) return null;
   const { organizationId, id: orderId } = order;
   const refusal =
     order.endpoint === profile
       ? await bindProfile(tx, actor, order, page)
-      : await appendCatalog(tx, order, page);
+      : await appendCatalog(tx, order, page, indexes, repair);
   if (refusal)
     await tx.matrixSourceAttempt.updateMany({
       where: { organizationId, orderId, pageHash: null },
@@ -232,7 +295,7 @@ export async function catalogSnapshot(tx: Tx, organizationId: string) {
             workId,
             title,
             episode,
-            publishedAt: publishedAt.toISOString(),
+            publishedAt: publishedAt?.toISOString() ?? null,
             durationMs,
             mixId,
           })),

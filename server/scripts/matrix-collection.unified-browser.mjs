@@ -183,6 +183,7 @@ export async function verifyCollection({
     assert.equal(roster.assignments[0].creatorUid, '000432');
     assert.deepEqual(writes, ['/matrix/workstations/approve', '/matrix/workstations/transfer']);
     await verifyControls(page, base, origin, writes, db, accountId);
+    await verifyDiscovery(page, writes, db);
     assert.deepEqual(errors, []);
     assert.deepEqual(foreign, []);
     console.log(
@@ -309,4 +310,38 @@ async function verifyControls(page, base, origin, writes, db, accountId) {
   console.log(
     'PASS 首页、异常复查、原单编号与工作站过滤、后退和刷新、消费明细、设置确认与取消、重载、暂停恢复及旧版本冲突',
   );
+}
+
+async function verifyDiscovery(page, writes, db) {
+  const before = writes.length;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await navigate(page, '博主归属', 'creators');
+  await button(page, '发现成效与策略').click();
+  await page.getByLabel('统计范围').selectOption('all');
+  await page.getByText('后续命中', { exact: true }).first().waitFor();
+  await page.getByLabel('搜索关键词', { exact: true }).fill('古装、家庭');
+  await page.getByLabel('增量周期（天）').fill('45');
+  await button(page, '保存发现策略').click();
+  await page.getByText('发现策略已保存。').waitFor();
+  assert.equal((await db.matrixDiscoverySettings.findFirstOrThrow()).config.days, 45);
+  await shot(page, 'discovery-management', 1440);
+  await shot(page, 'discovery-narrow', 320);
+  await page.setViewportSize({ width: 960, height: 640 });
+  const row = page.getByRole('article', { name: '博主 000432', exact: true });
+  await row.locator('summary').click();
+  await button(row, '加入黑名单').click();
+  await button(row, '取消').click();
+  assert.equal(writes.length, before + 1);
+  await button(row, '加入黑名单').click();
+  await button(row, '确认加入黑名单').click();
+  await row.getByText('已加入黑名单', { exact: true }).waitFor();
+  await button(row, '恢复采集').click();
+  await button(row, '确认恢复采集').click();
+  await button(row, '加入黑名单').waitFor();
+  assert.deepEqual(writes.slice(before), [
+    '/matrix/collection/strategy',
+    '/matrix/collection/moderation',
+    '/matrix/collection/moderation',
+  ]);
+  console.log('PASS .15/.21/.22 真实管理台来源统计、策略读回、取消、黑名单、恢复及窄屏');
 }

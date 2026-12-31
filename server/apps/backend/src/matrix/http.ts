@@ -1,5 +1,6 @@
 import { INestApplication, PayloadTooLargeException, ValidationPipe } from '@nestjs/common';
 import { hasMoreArrayItemsThan } from '@gitroom/helpers/utils/array.items.limit';
+import { inspectReceipt } from './receipt-input';
 import compression from 'compression';
 import express from 'express';
 import cookieParser from 'cookie-parser';
@@ -13,7 +14,8 @@ export function configureApi(app: INestApplication) {
   // collection receipt page to use the contract's 1 MiB byte limit. The
   // route-specific parser runs first and the generic parser skips consumed
   // requests, so unrelated routes keep their smaller protection.
-  app.use(COLLECTION_RECEIPTS_PATH, express.json({ limit: '1mb' }));
+  app.use(COLLECTION_RECEIPTS_PATH, express.json({ limit: '1mb', verify: inspectReceipt }));
+  app.use('/api/account/v1/creators/imports', express.json({ limit: '1mb' }));
   app.use(express.json({ limit: '100kb' }));
   app.enableCors({
     origin,

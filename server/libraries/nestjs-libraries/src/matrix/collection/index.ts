@@ -1,3 +1,5 @@
+import { MatrixDiscovery } from './discovery';
+export { MatrixDiscovery };
 import { MatrixStorageModule } from '../storage';
 import { MatrixRecoveryModule } from '../recovery';
 import { SourceMonitor } from './monitor';
@@ -18,6 +20,7 @@ export { MatrixDispatch, CollectionWorkspace };
 export { liveSnapshot, recoverySnapshot, SourceRateLimited } from './limits';
 export { MatrixCreators, MatrixOrders, MatrixReceipts, SourceRecovery, SourceBilling };
 const services = [
+  MatrixDiscovery,
   MatrixCreators,
   MatrixOrders,
   MatrixReceipts,

@@ -65,7 +65,7 @@ export async function emptyPage(
             where: { id: orderId },
             data: { page: evidence, pageHash: digest(evidence) },
           });
-          if (order.endpoint === catalog && !stop) {
+          if (order.endpoint === catalog) {
             await tx.matrixCatalogProfile.update({
               where: {
                 organizationId_platform_creatorUid: {
@@ -75,7 +75,9 @@ export async function emptyPage(
               },
               data: {
                 catalogBatchId: order.batchId,
-                catalogCursor: page.nextPosition.cursor as string,
+                hasGap: true,
+                completion: 'INCOMPLETE',
+                ...(stop ? {} : { catalogCursor: page.nextPosition.cursor as string }),
               },
             });
           }

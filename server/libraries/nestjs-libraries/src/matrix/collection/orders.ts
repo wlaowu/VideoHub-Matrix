@@ -1,3 +1,4 @@
+import { strategyAccess } from './strategy';
 import { staleGrant, supersede } from './ready';
 import { generation, runtime, scope, endpointAllowed, mappingRequired } from './provider';
 import { checkAccess, matchesProfile } from './catalog';
@@ -82,6 +83,24 @@ export async function status(tx: Tx, order: Order) {
     const winner = await confirmedPage(tx, order);
     if (!winner) return { ...base, decision: 'REVIEW' };
     const { items, hasMore, nextPosition } = loadCursor(order.page);
+    let visible = items;
+    if (
+      winner.generation.startsWith('v7:') &&
+      ['mock.discovery.page', 'mock.creator.resolve'].includes(order.endpoint) &&
+      Array.isArray(items)
+    ) {
+      const blocked = await tx.matrixSourceCreator.findMany({
+        where: {
+          organizationId: order.organizationId,
+          platform: 'douyin',
+          creatorUid: { in: items.map((i) => (i as Body).creatorUid as string) },
+          OR: [{ blocked: true }, { identityConflict: true }, { screening: 'REVIEW' }],
+        },
+        select: { creatorUid: true },
+      });
+      const excluded = new Set(blocked.map((b) => b.creatorUid));
+      visible = items.filter((i) => !excluded.has((i as Body).creatorUid as string));
+    }
     if (order.endpoint === profile && !(await matchesProfile(tx, order)))
       return { ...base, decision: 'REVIEW' };
     return {
@@ -95,7 +114,7 @@ export async function status(tx: Tx, order: Order) {
           }
         : {}),
       billing: verifiedCharge(winner) === null ? 'ESTIMATED' : 'CHARGED',
-      items,
+      items: visible,
       hasMore,
       nextPosition,
     };
@@ -158,6 +177,8 @@ export class MatrixOrders {
   async authorize(actor: DeviceContext, body: Body) {
     const q = query(body);
     const provider = runtime(actor);
+    if (q.endpoint === 'mock.creator.resolve' && provider !== 'mock')
+      fail(403, 'PROVIDER_DISABLED');
     if (provider) endpointAllowed(provider, q.endpoint, q.params, q.position);
     const { organizationId } = actor;
     const inputHash = provider ? digest({ provider, body }) : digest(body);
@@ -167,6 +188,7 @@ export class MatrixOrders {
         const account = await lockAccount(tx, settings.accountId);
         if (provider) {
           await scope(tx, account.id, actor);
+          await strategyAccess(tx, organizationId, q.endpoint, q.params);
           if (settings.batchId !== q.batchId) fail(409, 'POLICY_CHANGED');
         }
         if (q.assignmentId) await assigned(tx, actor, q.assignmentId, assignedCreator(q.params));

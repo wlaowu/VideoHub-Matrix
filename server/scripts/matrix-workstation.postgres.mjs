@@ -103,7 +103,7 @@ async function run() {
       assert.equal(res.status, status, path + ' returned ' + res.status + ' expected ' + status);
       return res.json();
     };
-    if (process.argv.includes('--phase1')) {
+    if (process.argv.includes('--phase1') || process.argv.includes('--discovery')) {
       const { stationLab } = await import('./matrix-workstation.s7.mjs');
       const { verifyPhase1 } = await import('./matrix-collection.phase1.mjs');
       const initial = await stationLab({ base, prefix, db, lab });
@@ -114,7 +114,10 @@ async function run() {
         configureApi(app);
         await app.listen(port, loopback);
       };
-      await verifyPhase1({ ...initial, restart, service: (type) => app.get(type) });
+      if (process.argv.includes('--discovery')) {
+        const { discovery } = await import('./matrix-discovery.postgres.mjs');
+        await discovery({ ...initial, restart });
+      } else await verifyPhase1({ ...initial, restart, service: (type) => app.get(type) });
       return;
     }
     if (process.argv.includes('--admin')) {

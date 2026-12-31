@@ -310,9 +310,10 @@ export class MatrixDevices {
     const creator = { organizationId, platform: key.platform, creatorUid: key.creatorUid };
     const source = await tx.matrixSourceCreator.findUnique({
       where: { organizationId_platform_creatorUid: creator },
-      select: { blocked: true, identityConflict: true },
+      select: { blocked: true, identityConflict: true, screening: true },
     });
-    if (source?.blocked || source?.identityConflict) throw new ForbiddenException();
+    if (source?.blocked || source?.identityConflict || source?.screening === 'REVIEW')
+      throw new ForbiddenException();
     const existing = await tx.matrixAssignment.findUnique({
       where: { organizationId_platform_creatorUid: creator },
     });
