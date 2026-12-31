@@ -8,6 +8,7 @@ export { StatusBadge } from './status-badge';
 export { TaskStatus, type TaskState } from './task-status';
 export { Table } from './table';
 
+export { ReadFailure } from './read-failure';
 export { AccessDeniedState } from './access-state';
 export { MatrixLoadingState } from './loading-state';
 export { DialogPanel } from './dialog-panel';

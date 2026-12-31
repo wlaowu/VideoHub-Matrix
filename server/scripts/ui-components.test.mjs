@@ -75,12 +75,39 @@ test('Web 公共组件和列表交互', async (t) => {
     Checkbox,
     Slider,
     StatusBadge,
+    ReadFailure,
+    MatrixLoadingState,
     Table,
     MultiSelect,
   } = await vite.ssrLoadModule('/apps/frontend/src/components/matrix/ui/index.ts');
   assert.ok(Pagination && Button && Input && Select && Textarea && Checkbox && Slider);
   await t.test('登录和基础控件加载时不导入帖子选择器', () => {
     assert.deepEqual(loadedSelectors, []);
+  });
+  await t.test('整页读取有页面名，加载不展示虚构数据，失败仅允许显式重试且忙时防重入', (t) => {
+    t.after(cleanup);
+    const heading = '工作站管理';
+    const view = render(createElement(MatrixLoadingState, { heading, label: '读取中' }));
+    assert.ok(view.getByRole('heading', { name: heading, level: 1 }));
+    assert.equal(view.getByRole('status').getAttribute('aria-busy'), 'true');
+    assert.equal(view.queryAllByRole('button').length, 0);
+    let requests = 0;
+    const failure = (busy) =>
+      createElement(ReadFailure, {
+        heading,
+        description: '读取失败',
+        busy,
+        onRetry: () => requests++,
+      });
+    view.rerender(failure(false));
+    assert.equal(view.getByRole('alert').textContent, '读取失败');
+    assert.equal(requests, 0);
+    view.getByRole('button', { name: '重新加载' }).click();
+    view.rerender(failure(true));
+    const retry = view.getByRole('button', { name: '重新加载' });
+    assert.equal(retry.disabled, true);
+    retry.click();
+    assert.equal(requests, 1);
   });
   await t.test('回执状态同时显示文案和四种不同的图形轮廓', (t) => {
     t.after(cleanup);

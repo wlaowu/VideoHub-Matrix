@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { StatusBadge } from '@gitroom/frontend/components/matrix/ui';
 import { ArrowUpRight, ChevronRight, Clock3, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import {
+  type Counts,
   type History,
   type Snapshot,
   type StationStats,
@@ -79,6 +80,55 @@ function Restrictions({ data }: { data: Snapshot }) {
   );
 }
 
+// Only mutually exclusive receipt states form the ring. A fault may also belong
+// to a confirmed execution, so its link stays outside the distribution.
+function ExecutionBreakdown({ counts }: { counts: Counts }) {
+  const accounted = categories.reduce((sum, item) => sum + counts[item.key], 0);
+  const canPlot = counts.total > 0 && accounted === counts.total;
+  return (
+    <div className="vh-breakdown">
+      <Link href="/collection" className="vh-ring">
+        <svg viewBox="0 0 112 112" aria-hidden="true" fill="none">
+          <circle cx="56" cy="56" r="49" className="vh-ring-track" />
+          {canPlot &&
+            categories.map(({ key }, i) => {
+              const start = categories.slice(0, i).reduce((sum, item) => sum + counts[item.key], 0);
+              if (!counts[key]) return null;
+              return (
+                <circle
+                  key={key}
+                  cx="56"
+                  cy="56"
+                  r="49"
+                  pathLength="100"
+                  data-kind={key}
+                  strokeDasharray={`${(100 * counts[key]) / counts.total} 100`}
+                  strokeDashoffset={(-100 * start) / counts.total}
+                />
+              );
+            })}
+        </svg>
+        <span>全部执行</span>
+        <strong translate="no">{counts.total}</strong>
+      </Link>
+      <div className="vh-split-counts">
+        {categories.map(({ name, state, key }) => (
+          <Link key={state} href={'/collection?state=' + state} data-kind={key}>
+            <StatusBadge state={state}>{name}</StatusBadge>
+            <strong translate="no">{counts[key]}</strong>
+            <ChevronRight aria-hidden size={15} />
+          </Link>
+        ))}
+        <Link href="/collection/issues" className="vh-fault-count">
+          <span>异常原单</span>
+          <strong translate="no">{counts.fault}</strong>
+          <ChevronRight aria-hidden size={15} />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function InsightHeader({ info, overview = false }: { info: Insights; overview?: boolean }) {
   const { source, history, numbers } = info;
   const heading = overview ? '采集概况' : '共享采集状态';
@@ -117,32 +167,7 @@ export function InsightHeader({ info, overview = false }: { info: Insights; over
           ) : (
             overview && (
               <div className="vh-insight-body">
-                <div className="vh-split-counts">
-                  <Link href="/collection">
-                    <span>全部执行</span>
-                    <strong>{numbers.total}</strong>
-                  </Link>
-                  {categories.map(({ name, state, key }) => (
-                    <Link key={state} href={'/collection?state=' + state} data-kind={key}>
-                      <StatusBadge state={state}>{name}</StatusBadge>
-                      <strong>{numbers[key]}</strong>
-                    </Link>
-                  ))}
-                  <Link href="/collection/issues">
-                    <span>异常原单</span>
-                    <strong>
-                      {numbers.fault}
-                      <ChevronRight aria-hidden size={16} />
-                    </strong>
-                  </Link>
-                </div>
-                {numbers.total > 0 && (
-                  <div className="vh-execution-strip" aria-hidden>
-                    {categories.map(({ key }) => (
-                      <span key={key} data-kind={key} style={{ flexGrow: numbers[key] }} />
-                    ))}
-                  </div>
-                )}
+                <ExecutionBreakdown counts={numbers} />
                 <p className="vh-muted">
                   {numbers.total
                     ? '按本矩阵全部执行计数，异常原单可与其他状态重叠。'

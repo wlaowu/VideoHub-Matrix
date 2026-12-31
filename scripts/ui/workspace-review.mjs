@@ -10,8 +10,11 @@ import { join, resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { chromium, button, expect, checkFonts } from './recovery-navigation.mjs';
 
+import { checkTextContrast, rasterFlags } from './review-browser.mjs';
+import { checkWorkspaceInteractions } from './workspace-interactions.mjs';
+
 const name = process.argv[2] || 'after';
-assert.match(name, /^[a-z0-9-]+$/);
+assert.match(name, /^(?:before|after|iteration-\d+)$/);
 const full = process.argv.includes('--full');
 const output = resolve('artifacts/ui-review', name);
 mkdirSync(output, { recursive: true });
@@ -48,6 +51,11 @@ const routes = [
   'launches',
 ];
 const report = {
+  stage: name,
+  full,
+  complete: false,
+  axeScans: 0,
+  expectedDiagnostics: [],
   screens: [],
   closed: [],
   flows: [],
@@ -57,7 +65,10 @@ const report = {
   console: [],
 };
 const save = () =>
-  writeFileSync(join(output, 'web-results.json'), JSON.stringify(report, null, 2) + '\n');
+  writeFileSync(
+    join(output, report.complete ? 'web-results.json' : 'web-progress.json'),
+    JSON.stringify(report, null, 2) + '\n',
+  );
 const frames = (p) =>
   p.evaluate(async () => {
     await document.fonts.ready;
@@ -68,6 +79,17 @@ const frames = (p) =>
 let browser;
 async function record(page, label, { scan = true, screenshot = true } = {}) {
   await frames(page);
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (a) =>
+            a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime),
+        )
+        .map((a) => a.finished),
+    );
+  });
   const metrics = await page.evaluate(() => {
     const clip = [];
     for (const el of document.querySelectorAll(
@@ -82,8 +104,54 @@ async function record(page, label, { scan = true, screenshot = true } = {}) {
       )
         clip.push([el.tagName, el.className.slice(0, 45), el.scrollWidth - el.clientWidth]);
     }
+    const rect = (selector) => document.querySelector(selector)?.getBoundingClientRect();
+    const rail = rect('.vh-shell[data-open="false"] .vh-rail');
+    const top = rect('.vh-top');
+    const body = rect('.vh-body');
+    const title = rect('.vh-trail b');
+    const org = rect('.vh-org');
+    const tools = rect('.vh-tools');
+    const overlaps = (a, b) =>
+      a &&
+      b &&
+      Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top) + 1 &&
+      Math.min(a.right, b.right) > Math.max(a.left, b.left) + 1;
+    // Retain unmasked screenshots. Measure only the varying clock text for the separate diff report.
+    const stamp = document.querySelector('.vh-refresh .vh-muted');
+    let clock = null;
+    if (stamp && /\d{2}:\d{2}:\d{2}/.test(stamp.textContent)) {
+      const range = document.createRange();
+      const node = [...stamp.childNodes].find(
+        (n) => n.nodeType === Node.TEXT_NODE && /\d{2}:\d{2}:\d{2}/.test(n.textContent),
+      );
+      if (node) {
+        const offset = node.textContent.search(/\d{2}:\d{2}:\d{2}/);
+        range.setStart(node, offset);
+        range.setEnd(node, offset + 8);
+        const { left, top, right, bottom } = range.getBoundingClientRect();
+        clock = [
+          Math.floor(left * devicePixelRatio) - 1,
+          Math.floor(top * devicePixelRatio) - 1,
+          Math.ceil(right * devicePixelRatio) + 1,
+          Math.ceil(bottom * devicePixelRatio) + 1,
+        ];
+      }
+    }
+    const conflicts = [];
+    for (const [name, a, b] of [
+      ['rail/content', rail, body],
+      ['header/content', top, body],
+      ['title/tools', title, tools],
+      ['title/org', title, org],
+      ['org/tools', org, tools],
+    ]) {
+      if (overlaps(a, b)) conflicts.push(name);
+    }
     const nav = performance.getEntriesByType('navigation')[0];
     return {
+      conflicts,
+      clock,
+      scale: devicePixelRatio,
       width: innerWidth,
       height: innerHeight,
       overflow: document.documentElement.scrollWidth - innerWidth,
@@ -94,7 +162,12 @@ async function record(page, label, { scan = true, screenshot = true } = {}) {
       fcpMs: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime || 0),
     };
   });
-  report.screens.push({ label, ...metrics });
+  if (label.startsWith('overview') && scan && name !== 'before') {
+    const ring = page.locator('.vh-ring');
+    await expect(ring).toHaveAccessibleName(/全部执行/);
+    metrics.ringContrast = await checkTextContrast(ring.locator('span,strong'));
+  }
+  report.screens.push({ label, ...metrics, screenshot, scan });
   if (screenshot)
     await page.screenshot({
       path: join(output, 'web-' + label + '.png'),
@@ -120,8 +193,9 @@ async function record(page, label, { scan = true, screenshot = true } = {}) {
         impact,
         targets: nodes.map((n) => [n.target, n.failureSummary]),
       });
-      return { violations: r.violations.map(describe), manual: r.incomplete.map((x) => x.id) };
+      return { violations: r.violations.map(describe), manual: r.incomplete.map(describe) };
     });
+    report.axeScans++;
     if (result.violations.length) report.violations.push({ label, issues: result.violations });
     if (result.manual.length) report.incomplete.push({ label, rules: result.manual });
     console.log(
@@ -162,6 +236,8 @@ async function sample(page, label) {
         [880, 640],
         [879, 640],
         [760, 560],
+        [540, 700],
+        [421, 700],
         [390, 800],
         [320, 780],
       ]
@@ -193,8 +269,13 @@ try {
     await wait(150);
   }
   const account = JSON.parse(readFileSync(join(home, 'workbench.json'), 'utf8'));
-  browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+    args: rasterFlags,
+  });
+  report.rasterFlags = rasterFlags;
   report.engine = browser.version();
+  const expectedFailures = new WeakMap();
   const open = async (options = {}) => {
     const p = await browser.newPage({ locale: 'zh-CN', viewport: desktopSize, ...options });
     p.setDefaultTimeout(10000);
@@ -206,7 +287,13 @@ try {
       return route.abort();
     });
     p.on('response', (r) => {
-      if (r.status() >= 400) console.log('HTTP', r.status(), new URL(r.url()).pathname);
+      if (r.status() < 400) return;
+      const url = new URL(r.url());
+      const expected = expectedFailures.get(p);
+      const target = [url.pathname, r.status()];
+      if (url.origin === api && expected?.get(url.pathname) === r.status()) {
+        report.expectedDiagnostics.push(target);
+      } else report.errors.push(target);
     });
     p.on('pageerror', (e) =>
       report.errors.push([
@@ -216,12 +303,33 @@ try {
       ]),
     );
     p.on('console', (m) => {
-      if (['warning', 'error'].includes(m.type()))
-        report.console.push([
-          new URL(p.url()).pathname,
-          m.type(),
-          m.text().match(/status of \d{3}|React error #\d+/)?.[0] ?? 'browser diagnostic',
-        ]);
+      if (!['warning', 'error'].includes(m.type())) return;
+      const origin = m.location().url;
+      const known =
+        origin &&
+        origin.startsWith(api + '/') &&
+        expectedFailures.get(p)?.get(new URL(origin).pathname);
+      if (
+        known &&
+        m.type() === 'error' &&
+        (known === 'timeout'
+          ? m.text().includes('net::ERR_TIMED_OUT')
+          : m.text().includes('status of ' + known))
+      ) {
+        report.expectedDiagnostics.push([new URL(origin).pathname, 'console', known]);
+        return;
+      }
+      console.log(
+        'diagnostic',
+        m.type(),
+        m.text().match(/\/_next\/static\/[a-zA-Z0-9._~/-]+/)?.[0] ??
+          m.text().split('http')[0].slice(0, 90),
+      );
+      report.console.push([
+        new URL(p.url()).pathname,
+        m.type(),
+        m.text().match(/status of \d{3}|React error #\d+/)?.[0] ?? 'browser diagnostic',
+      ]);
     });
     return p;
   };
@@ -238,21 +346,43 @@ try {
   await visit(admin, 'auth');
   await admin.locator('input[type=email]').waitFor();
   await visit(admin, 'auth/login');
+  if (name !== 'before') {
+    await expect(admin.locator('.vh-login-form')).toHaveAttribute('method', 'post');
+    const noScript = await open({ javaScriptEnabled: false });
+    await visit(noScript, 'auth/login');
+    await expect(noScript.locator('.vh-login-form')).toHaveAttribute('method', 'post');
+    await noScript.context().close();
+    report.flows.push('login-post-before-hydration');
+  }
   await sample(admin, 'login');
   await login(admin, account, 'overview');
   await checkFonts(admin);
-  // Keyboard entry points are part of the shell contract, so exercise them on a real page.
-  await admin.keyboard.press('Tab');
-  await expect(admin.locator('.vh-skip')).toBeFocused();
-  await admin.keyboard.press('Enter');
-  await expect(admin.locator('#workspace-main')).toBeFocused();
-  const notificationTrigger = button(admin, '站内通知');
-  await notificationTrigger.click();
-  await expect(admin.locator('#notification-popup')).toBeVisible();
-  await admin.keyboard.press('Escape');
-  await expect(admin.locator('#notification-popup')).toBeHidden();
-  await expect(notificationTrigger).toBeFocused();
-  report.flows.push('admin-login-keyboard-notification');
+  if (name !== 'before') {
+    // Keyboard entry points are part of the shell contract, so exercise them on a real page.
+    await admin.keyboard.press('Tab');
+    await expect(admin.locator('.vh-skip')).toBeFocused();
+    await admin.keyboard.press('Enter');
+    await expect(admin.locator('#workspace-main')).toBeFocused();
+    const notificationTrigger = button(admin, '站内通知');
+    await notificationTrigger.click();
+    await expect(admin.locator('#notification-popup')).toBeVisible();
+    await admin.keyboard.press('Escape');
+    await expect(admin.locator('#notification-popup')).toBeHidden();
+    await expect(notificationTrigger).toBeFocused();
+    report.flows.push('admin-login-keyboard-notification');
+  } else report.flows.push('admin-login');
+  const titles = {
+    overview: '运营总览',
+    workstations: '工作站管理',
+    creators: '博主归属',
+    collection: '采集原单',
+    'collection/issues': '异常原单',
+    'collection/usage': '消费统计',
+    'collection/settings': '采集设置',
+    members: '成员与频道',
+    events: '事件记录',
+    launches: '发布日历',
+  };
   for (const route of routes) {
     await visit(admin, route);
     await admin.locator('main h1, main [role=alert], .vh-error-route').first().waitFor();
@@ -262,12 +392,65 @@ try {
       0,
       route + ' rendered error state',
     );
-    const heading = admin.locator('main h1').first();
+    await expect(admin.locator('main [role=alert]')).toHaveCount(0);
+    await expect(admin.locator('main [aria-busy=true][role=status]')).toHaveCount(0);
+    const heading = admin.locator('main h1');
+    await expect(heading).toHaveText(titles[route]);
     assert.equal(await heading.count(), 1, route + ' missing page heading');
     assert.equal(await heading.isVisible(), true, route + ' page heading hidden');
     assert.notEqual((await heading.innerText()).trim(), '', route + ' empty page heading');
     await sample(admin, route.replace('/', '-'));
+    if (route === 'overview' && name !== 'before') {
+      await expect(admin.locator('.vh-ring strong')).toHaveText('0');
+      await expect(admin.locator('.vh-ring circle[data-kind]')).toHaveCount(0);
+    }
+    if (full && name !== 'before') {
+      const pickers = admin.locator('main select.matrix-select:enabled');
+      for (const field of await pickers.all()) {
+        const key = route.replace('/', '-') + '-' + (await field.getAttribute('name'));
+        const previous = await field.inputValue();
+        await field.click();
+        await expect(field).toHaveCSS('appearance', 'base-select');
+        await expect.poll(() => field.evaluate((el) => el.matches(':open'))).toBe(true);
+        const option = field.locator('option:checked').first();
+        await expect(option).toBeVisible();
+        const style = await field.evaluate((el) => {
+          const panel = getComputedStyle(el, '::picker(select)');
+          const selected = el.selectedOptions[0];
+          const rect = selected.getBoundingClientRect();
+          return {
+            shadow: panel.boxShadow,
+            radius: panel.borderRadius,
+            height: rect.height,
+            inside:
+              rect.left >= 0 &&
+              rect.right <= innerWidth &&
+              rect.top >= 0 &&
+              rect.bottom <= innerHeight,
+            color: getComputedStyle(selected).backgroundColor,
+          };
+        });
+        assert.equal(style.radius, '12px', key);
+        assert.notEqual(style.shadow, 'none', key);
+        assert.ok(style.inside && style.height >= 36, key + ' ' + JSON.stringify(style));
+        await field.evaluate(async (el) => {
+          await Promise.all(
+            el.getAnimations({ subtree: true }).map((animation) => animation.finished),
+          );
+        });
+        await record(admin, 'select-' + key, { scan: false });
+        await admin.keyboard.press('Escape');
+        await expect(field).toBeFocused();
+        await expect(field).toHaveValue(previous);
+        report.flows.push('select-open-' + key);
+      }
+    }
   }
+  if (full && name !== 'before')
+    assert.ok(
+      report.flows.filter((s) => s.startsWith('select-open-')).length >= 14,
+      'No missing picker coverage',
+    );
   await visit(admin, '');
   await admin.waitForURL('**/overview');
   const pages = readdirSync('server/apps/frontend/src/app', { recursive: true })
@@ -299,8 +482,10 @@ try {
   const op = await open();
   await visit(op, 'auth/login');
   await login(op, member, 'auth/change-password');
+  expectedFailures.set(op, new Map([['/user/self', 403]]));
   await visit(op, 'launches');
   await op.waitForURL('**/auth/change-password');
+  expectedFailures.delete(op);
   await sample(op, 'first-password');
   await op.locator('[name=currentPassword]').fill(member.password);
   member.password = randomBytes(16).toString('hex');
@@ -320,16 +505,30 @@ try {
   report.flows.push('operator-create-password-login-denied');
   await visit(admin, 'events');
   await record(admin, 'events-active');
+  if (full && name !== 'before') {
+    await checkWorkspaceInteractions({
+      admin,
+      api,
+      web,
+      open,
+      visit,
+      record,
+      report,
+      expectedFailures,
+    });
+  }
   console.log('flows', report.flows, 'closed', report.closed.length);
   save();
   if (name !== 'before') {
     assert.deepEqual(
-      report.screens.filter((s) => s.overflow > 0),
+      report.screens.filter((s) => s.overflow > 0 || s.clip.length || s.conflicts.length),
       [],
     );
     assert.deepEqual(report.errors, []);
+    assert.deepEqual(report.console, []);
     assert.deepEqual(report.violations, []);
   }
+  report.complete = true;
 } finally {
   save();
   await browser?.close();

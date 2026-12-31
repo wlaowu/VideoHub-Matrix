@@ -331,7 +331,9 @@ function Dashboard({ snapshot: v, busy, send, staleLogout }: Props) {
         <Notice tone="warning">采集数据源未启用。请联系管理员配置后刷新。</Notice>
       )}
       {page !== 'info' && workspace.notice && <Notice announce>{workspace.notice}</Notice>}
-      {page === 'home' && v.assignments.length > 0 && <Summary snapshot={v} />}
+      {page === 'home' && v.assignments.length > 0 && (
+        <Summary snapshot={v} collection={workspace.state} />
+      )}
       {page === 'home' || page === 'mine' ? (
         <>
           <AssignmentList key={page} snapshot={v} home={page === 'home'} workspace={workspace} />

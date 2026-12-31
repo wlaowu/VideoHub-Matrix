@@ -1,6 +1,7 @@
 // Optional Chromium coverage within matrix-access.postgres.mjs's throwaway database.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { checkPicker } from './matrix-workspace.browser.mjs';
 import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -106,7 +107,9 @@ export async function verifyWeb({ root, origin, base, initial, db, org }) {
     });
     await admin.setViewportSize({ width: 390, height: 920 });
     const select = admin.getByLabel('YouTube 频道', { exact: true });
+    await checkPicker(admin, select, 'channel-picker');
     await select.selectOption(target.id);
+    await checkPicker(admin, admin.getByLabel('接任运营人员'), 'successor-picker');
     await admin.getByLabel('接任运营人员').selectOption(member.id);
     const submit = admin.getByText('确认分配或交接', { exact: true });
     const bounds = await submit.boundingBox();
@@ -129,6 +132,7 @@ export async function verifyWeb({ root, origin, base, initial, db, org }) {
     await admin.getByRole('button', { name: '打开导航' }).click();
     await admin.getByRole('button', { name: '成员与频道管理' }).click();
     await admin.waitForURL('**/members');
+    await checkPicker(admin, admin.getByLabel('要停用的运营账号'), 'disable-picker');
     await admin.getByLabel('要停用的运营账号').selectOption(member.id);
     const disabled = admin.waitForResponse(
       (r) => r.url() === base + '/matrix/members/disable' && r.request().method() === 'POST',

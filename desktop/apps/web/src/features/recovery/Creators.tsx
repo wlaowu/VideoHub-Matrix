@@ -323,11 +323,19 @@ export function Creators({
             )}
           </div>
           {rows.length ? (
-            <ul>
-              {rows.slice((current - 1) * pageSize, current * pageSize).map((c) => (
-                <CreatorLine key={c.uid} creator={c} workspace={workspace} />
-              ))}
-            </ul>
+            <>
+              <div className="collection-columns collection-author-columns" aria-hidden="true">
+                <span>博主 / 来源</span>
+                <span>归属</span>
+                <span>目录进度</span>
+                <span>操作</span>
+              </div>
+              <ul>
+                {rows.slice((current - 1) * pageSize, current * pageSize).map((c) => (
+                  <CreatorLine key={c.uid} creator={c} workspace={workspace} />
+                ))}
+              </ul>
+            </>
           ) : (
             <EmptyState
               icon={<Compass size={25} />}

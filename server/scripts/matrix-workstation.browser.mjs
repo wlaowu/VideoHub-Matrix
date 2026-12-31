@@ -3,7 +3,14 @@ import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { button, navigate, shell, shot, emptyWorkspace } from './matrix-workspace.browser.mjs';
+import {
+  button,
+  checkPicker,
+  navigate,
+  shell,
+  shot,
+  emptyWorkspace,
+} from './matrix-workspace.browser.mjs';
 import { station } from './matrix-collection.fixture.mjs';
 
 const require = createRequire(import.meta.url);
@@ -298,6 +305,7 @@ export async function verifyWorkstations({
     await page.setViewportSize({ width: 320, height: 780 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await capture(320);
+    await checkPicker(page, source.getByLabel('接收工作站'), 'transfer-picker');
     await source.getByLabel('接收工作站').selectOption(b.workstationId);
     await button(source, '转派').click();
     await button(page, '确认转派').click();

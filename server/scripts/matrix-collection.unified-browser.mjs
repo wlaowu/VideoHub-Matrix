@@ -213,6 +213,29 @@ async function verifyControls(page, base, origin, writes, db, accountId) {
   await page.goto(origin + '/');
   await page.waitForURL('**/overview');
   await page.getByRole('heading', { name: '运营总览', exact: true }).waitFor();
+  await page.locator('main .vh-ring strong').waitFor();
+  const counts = (await (await page.request.get(base + '/matrix/collection/history')).json())
+    .counts;
+  assert.equal(await page.locator('.vh-ring strong').innerText(), String(counts.total));
+  assert.equal(await page.locator('.vh-fault-count strong').innerText(), String(counts.fault));
+  const keys = ['confirmed', 'pending', 'review', 'failed'];
+  for (const key of keys) {
+    const segment = page.locator(`.vh-ring circle[data-kind="${key}"]`);
+    assert.equal(
+      await page.locator(`.vh-split-counts [data-kind="${key}"] strong`).innerText(),
+      String(counts[key]),
+    );
+    if (counts[key]) {
+      const arc = await segment.getAttribute('stroke-dasharray');
+      assert.ok(Math.abs(parseFloat(arc) - (100 * counts[key]) / counts.total) < 0.001);
+    } else assert.equal(await segment.count(), 0);
+  }
+  await shot(page, 'overview-orders-dark', 1440);
+  await button(page, '切换为浅色').click();
+  await page.locator('body.light').waitFor();
+  await shot(page, 'overview-orders', 1440);
+  await button(page, '切换为深色').click();
+  await page.locator('body.dark').waitFor();
   await navigate(page, '异常原单', 'collection/issues');
   const first = page.locator('main details[aria-label^="执行 "]').first();
   await first.getByText('等待回执超时').waitFor();
@@ -223,6 +246,53 @@ async function verifyControls(page, base, origin, writes, db, accountId) {
   const fault = history.items[0];
   assert.equal(await first.getAttribute('aria-label'), '执行 ' + fault.executionId);
   await page.getByLabel('执行工作站').selectOption(fault.workstationId);
+  await page.waitForURL((url) => url.searchParams.get('stationId') === fault.workstationId);
+  const stationFilter = page.getByLabel('执行工作站');
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 740 });
+    await stationFilter.click();
+    await page.waitForFunction(() =>
+      document.querySelector('select[name="stationId"]')?.matches(':open'),
+    );
+    const picker = await stationFilter.evaluate((el) => {
+      const panel = getComputedStyle(el, '::picker(select)');
+      const selected = el.selectedOptions[0];
+      const rect = selected.getBoundingClientRect();
+      return {
+        appearance: panel.appearance,
+        radius: panel.borderRadius,
+        selected: getComputedStyle(selected).backgroundColor,
+        mark: getComputedStyle(selected, '::checkmark').borderRightWidth,
+        x: rect.left,
+        right: rect.right,
+        height: rect.height,
+      };
+    });
+    assert.equal(picker.appearance, 'base-select');
+    assert.equal(picker.radius, '12px');
+    assert.equal(picker.mark, '2px');
+    assert.ok(
+      picker.height >= 36 && picker.x >= 0 && picker.right <= width,
+      JSON.stringify(picker),
+    );
+    await page.keyboard.press('Home');
+    await shot(page, 'station-picker', width, width === 1440 ? 900 : 740);
+    if (width === 1440) {
+      await page.keyboard.press('Escape');
+      await button(page, '切换为浅色').click();
+      await page.locator('body.light').waitFor();
+      await stationFilter.click();
+      await stationFilter.locator('option').first().hover();
+      await shot(page, 'station-picker-light', 1440);
+      await page.keyboard.press('Escape');
+      await button(page, '切换为深色').click();
+      await page.locator('body.dark').waitFor();
+      await stationFilter.click();
+    }
+    await page.keyboard.press('Escape');
+    assert.equal(await stationFilter.inputValue(), fault.workstationId);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
   const input = page.getByLabel('查找编号');
   await input.fill(fault.orderId);
   await button(page, '查询').click();

@@ -10,15 +10,9 @@ import {
   ConfirmationDialog,
   Input,
   MatrixLoadingState,
+  ReadFailure,
 } from '@gitroom/frontend/components/matrix/ui';
-import {
-  RefreshCw,
-  MonitorUp,
-  ShieldCheck,
-  TriangleAlert,
-  CheckCircle2,
-  WifiOff,
-} from 'lucide-react';
+import { RefreshCw, MonitorUp, ShieldCheck, TriangleAlert, CheckCircle2 } from 'lucide-react';
 import {
   labels,
   time,
@@ -121,14 +115,14 @@ function Management({ view }: { view: DeskView }) {
   const anchor = useRef<HTMLElement | null>(null);
   if (error)
     return (
-      <div className="vh-box vh-empty" role="alert">
-        <h1>{headings[view]}</h1>
-        <WifiOff size={24} />
-        <p>无法核实权限或连接状态，已隐藏工作站数据。</p>
-        <Button onClick={() => void mutate()}>重新加载</Button>
-      </div>
+      <ReadFailure
+        heading={headings[view]}
+        description="无法核实权限或连接状态，已隐藏工作站数据。"
+        busy={isValidating}
+        onRetry={() => void mutate()}
+      />
     );
-  if (!data) return <MatrixLoadingState label="正在核对工作站…" />;
+  if (!data) return <MatrixLoadingState heading={headings[view]} label="正在核对工作站…" />;
   const actions: Actions = {
     disabled: busy || !!confirm,
     confirm(change) {

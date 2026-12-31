@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { accessibilityChecks } from './accessibility.mjs';
 import { verifyWorkstation } from './workstation.mjs';
+import { rasterFlags } from './review-browser.mjs';
 
 const requireServer = createRequire(new URL('../../server/package.json', import.meta.url));
 const { chromium } = requireServer('playwright');
@@ -187,7 +188,20 @@ async function checkInteraction(page, target, skin) {
     await group.click();
     await page.getByRole('option', { name: '发布记录' }).click();
   } else {
-    await group.selectOption('发布记录');
+    const original = await group.inputValue();
+    await group.click();
+    await expect.poll(() => group.evaluate((el) => el.matches(':open'))).toBe(true);
+    await expect(group.locator('option:checked')).toBeVisible();
+    await expect(group).toHaveCSS('appearance', 'base-select');
+    await page.keyboard.press('End');
+    await page.keyboard.press('Escape');
+    await expect(group).toHaveValue(original);
+    await expect(group).toBeFocused();
+    await group.press('Space');
+    await expect(group.locator('option:checked')).toBeVisible();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await expect(group).toHaveValue('发布记录');
   }
   await expect(apply).toBeEnabled();
   if (target === 'web' && page.viewportSize().width === 1280) {
@@ -214,6 +228,33 @@ async function checkInteraction(page, target, skin) {
   else await expect(group).toHaveValue('素材库');
   await expect(apply).toBeDisabled();
   await expect(feedback).toHaveText('仅在当前预览中生效。');
+  if (target === 'web') {
+    const example = page.locator('[data-example=review]');
+    const owner = example.getByRole('combobox', { name: '长列表预览' });
+    await expect(owner).toHaveValue('all');
+    await owner.press('Space');
+    await expect(owner.locator('option:checked')).toBeVisible();
+    await page.keyboard.press('End');
+    const last = owner.locator('option[value="39"]');
+    await expect(last).toBeInViewport();
+    assert.ok(await last.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await expect(owner).toHaveValue('37');
+    await owner.press('Space');
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await expect(owner).toHaveValue('39');
+    assert.ok(await owner.evaluate((el) => el.getBoundingClientRect().right <= innerWidth));
+    await owner.press('Space');
+    await page.keyboard.press('Home');
+    await page.keyboard.press('Enter');
+    await expect(owner).toHaveValue('all');
+    await example.getByRole('button', { name: '预览读取失败' }).press('Enter');
+    await expect(example.getByRole('alert')).toHaveText('无法读取复核记录。');
+    await example.getByRole('button', { name: '重新加载' }).press('Enter');
+    await expect(example.getByRole('alert')).toHaveCount(0);
+  }
   await page.mouse.move(0, 0);
 }
 
@@ -249,6 +290,22 @@ async function capturePager(page, example) {
 }
 
 async function capture(page, name) {
+  // Let a just-switched theme, scrolled select and local fonts finish painting.
+  // Keep exact screenshot equality and ignore no changed pixels.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (item) =>
+            item.playState === 'running' &&
+            Number.isFinite(item.effect?.getComputedTiming().endTime),
+        )
+        .map((item) => item.finished),
+    );
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   const image = await page.screenshot({ ...shot, fullPage: true, path: join(output, name) });
   // Capture both examples at the same grid position to avoid tile-edge antialiasing
   // differences. The original layout is covered by the full-page shot and checkGeometry.
@@ -378,13 +435,14 @@ async function verify(browser, target, widths, themes, skin) {
   await page.close();
 }
 
-const browser = await chromium.launch({ executablePath, headless: true });
+const browser = await chromium.launch({ executablePath, headless: true, args: rasterFlags });
 try {
   const environment = {
     platform: process.platform,
     arch: process.arch,
     browser: browser.version(),
     playwright: requireServer('playwright/package.json').version,
+    rasterFlags,
   };
   if (baseline)
     assert.deepEqual(
