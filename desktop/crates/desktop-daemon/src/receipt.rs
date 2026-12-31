@@ -107,7 +107,9 @@ pub fn prepare(
                     }
                     return Ok(Report {
                         body,
-                        deadline: if page.empty_continuation(&job.intent) {
+                        deadline: if page.empty_continuation(&job.intent)
+                            && data.get("cachePresent").is_none()
+                        {
                             Some(now()?.saturating_add(5000))
                         } else {
                             None

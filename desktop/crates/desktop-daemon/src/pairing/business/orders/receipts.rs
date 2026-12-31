@@ -169,21 +169,34 @@ impl Service {
         if ack["result"] != "ACK" {
             return Err("invalid");
         }
-        if let Some(ref result) = page
-            && result.empty_continuation(&job.intent)
+        // REVIEW acknowledges evidence, never a usable successor. A second
+        // execution can also receive REVIEW when a successor conflicts.
+        if ack["billing"] == "REVIEW"
+            && [
+                "estimatedUsdMicros",
+                "actualUsdMicros",
+                "chargedAt",
+                "chargeEvidence",
+            ]
+            .iter()
+            .any(|k| ack.get(k).is_some_and(|v| !v.is_null()))
         {
-            // ACK for an empty nonterminal response confirms evidence only.
-            // The first response is never sufficient to commit its cursor.
+            return Err("invalid");
+        }
+        if let Some(ref result) = page
+            && (result.empty_continuation(&job.intent)
+                || (job.recovery.is_some() && ack["billing"] == "REVIEW"))
+        {
             if ack["billing"] != "REVIEW" {
                 return Err("invalid");
             }
-            db.reported(job).map_err(|_| "invalid")?;
-            if job.recovery.is_none() {
-                self.schedule(
-                    job.deadline
-                        .ok_or("invalid")?
-                        .saturating_sub(now_ms().map_err(|_| "unavailable")?),
-                )
+            if job.recovery.is_none() && job.deadline.is_some() {
+                // The server starts its own five-second clock on this ACK.
+                let now = now_ms().map_err(|_| "unavailable")?;
+                let until = db.empty_acknowledged(job, now).map_err(|_| "invalid")?;
+                self.schedule(until.saturating_sub(now));
+            } else {
+                db.reported(job).map_err(|_| "invalid")?;
             }
             return Err("busy");
         }

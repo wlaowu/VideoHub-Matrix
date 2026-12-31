@@ -38,6 +38,14 @@ impl Job {
     }
 }
 impl Ledger {
+    pub fn empty_acknowledged(&self, job: &Job, now: u64) -> io::Result<u64> {
+        let until = job
+            .deadline
+            .ok_or_else(invalid)?
+            .max(now.checked_add(5000).ok_or_else(invalid)?);
+        if self.db.execute("UPDATE executions SET reported=1,deadline=? WHERE id=? AND job=? AND order_id=? AND sent=1 AND reported=0 AND attempt=0 AND fault IS NULL AND deadline IS NOT NULL AND receipt IS NOT NULL",params![i64::try_from(until).map_err(|_|invalid())?,job.execution,job.intent.request_id,job.order]).map_err(storage)?!=1{return Err(invalid())}
+        Ok(until)
+    }
     pub fn extend_wait(&self, scope: &str, until: u64) -> io::Result<()> {
         if !matches!(
             scope,

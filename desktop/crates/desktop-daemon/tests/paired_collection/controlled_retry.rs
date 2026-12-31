@@ -4,7 +4,7 @@ use super::*;
 use rusqlite::{Connection, OpenFlags, params};
 
 async fn seed(root: &Path, server: &TcpListener, due: i64) -> (Worker, Wire, Value) {
-    let (child, mut approved, events, v) = online(root, server).await;
+    let (child, approved, events, v) = online(root, server).await;
     let first = call(root, &v, search());
     let (req, d) = permit(server, root).await;
     let mut grant = d.body.clone();
@@ -26,8 +26,17 @@ async fn seed(root: &Path, server: &TcpListener, due: i64) -> (Worker, Wire, Val
         OpenFlags::SQLITE_OPEN_READ_WRITE,
     )
     .unwrap();
-    assert_eq!(db.execute("UPDATE executions SET receipt=?1,fault='READ_TIMEOUT',deadline=?2,reported=1 WHERE sent=1 AND id='e1' AND attempt=0",params![receipt.to_string(),due]).unwrap(),1);
+    assert_eq!(db.execute("UPDATE executions SET receipt=?1,fault='READ_TIMEOUT',deadline=?2,reported=1 WHERE sent=1 AND id='e1' AND attempt=0",params![serde_json::to_string_pretty(&receipt).unwrap(),due]).unwrap(),1);
     drop(db);
+    restart(root, server, approved, req, &workspace()).await
+}
+async fn restart(
+    root: &Path,
+    server: &TcpListener,
+    mut approved: Value,
+    req: Value,
+    projection: &Value,
+) -> (Worker, Wire, Value) {
     let child = start(root, server, "工作站 A");
     let check = incoming(server).await;
     check.check("POST", "workstations/pairing/status");
@@ -49,22 +58,31 @@ async fn seed(root: &Path, server: &TcpListener, due: i64) -> (Worker, Wire, Val
     stream.check("GET", "workstations/events");
     stream.socket.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n: connected\n\n").await.unwrap();
     ws.check("GET", "collection/workspace");
-    ws.reply(200, &workspace()).await;
+    ws.reply(200, projection).await;
     (child, stream, req)
 }
 fn lookup(req: &Value) -> String {
     format!("collection/requests/{}", req["requestId"].as_str().unwrap())
 }
+const CHECK: &str = "9db12758-336c-4b3f-8179-f70612d5dba3";
 fn eligible() -> Value {
-    json!({"version":1,"orderId":"o1","decision":"RECOVERY_ELIGIBLE"})
+    json!({"version":1,"orderId":"o1","decision":"RECOVERY_ELIGIBLE","previousExecutionId":"e1","reason":"READ_TIMEOUT","recoveryCheck":CHECK})
 }
-async fn grant(server: &TcpListener) -> Wire {
+fn verify_recheck(root: &Path, request: &Value, reason: &str) {
+    let id = request["requestId"].clone();
+    assert_eq!(
+        request,
+        &json!({"version":1,"orderId":"o1","requestId":id,"previousExecutionId":"e1","reason":reason,"recoveryCheck":CHECK,
+        "proof":{"ended":true,"localMissing":true,"pendingMissing":true,"cacheMissing":true,"chargeUnknown":true}})
+    );
+    let conn = db(root);
+    let evidence=conn.query_row("SELECT payload FROM recovery_checks c JOIN jobs j ON c.request_id=j.recovery_id WHERE c.recovery_check=?1 AND c.reason=?2 AND c.previous_execution_id='e1' AND j.order_id='o1' AND c.request_id=?3",params![CHECK,reason,id.as_str()],|r|r.get::<_,String>(0)).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&evidence).unwrap(), *request);
+}
+async fn grant(server: &TcpListener, root: &Path, reason: &str) -> Wire {
     let q = api(server, "POST", "collection/authorize").await;
     let id = q.body["requestId"].clone();
-    assert_eq!(
-        q.body,
-        json!({"version":1,"orderId":"o1","requestId":id,"previousExecutionId":"e1","reason":"READ_TIMEOUT"})
-    );
+    verify_recheck(root, &q.body, reason);
     q.reply(201,&json!({"version":1,"decision":"GRANTED","requestId":id,"orderId":"o1","keyVersion":"k1","reservedUsdMicros":"0","previousExecutionId":"e1","executionId":"e2","recoveryNumber":1})).await;
     let d = api(server, "POST", "collection/dispatch").await;
     assert_eq!(
@@ -91,7 +109,7 @@ async fn paired_timeout_due_rechecks_original_then_consumes_only_one_zero_grant(
         .await
         .reply(200, &eligible())
         .await;
-    let d = grant(&server).await;
+    let d = grant(&server, &root, "READ_TIMEOUT").await;
     let mut ack = d.body.clone();
     ack["apiKey"] = Value::Null;
     d.reply(200, &ack).await;
@@ -134,7 +152,9 @@ async fn early_eligibility_cannot_send_then_timer_rechecks_after_deadline() {
     let (_child, _stream, req) = seed(&root, &server, due).await;
     let first = api(&server, "GET", &lookup(&req)).await;
     assert!(now() < due);
-    first.reply(200, &eligible()).await;
+    let mut early = eligible();
+    early["recoveryCheck"] = json!("9db12758-336c-4b3f-8179-f70612d5dba4");
+    first.reply(200, &early).await;
     let ws = api(&server, "GET", "collection/workspace").await;
     assert!(now() >= due);
     ws.reply(200, &workspace()).await;
@@ -142,7 +162,7 @@ async fn early_eligibility_cannot_send_then_timer_rechecks_after_deadline() {
         .await
         .reply(200, &eligible())
         .await;
-    let d = grant(&server).await;
+    let d = grant(&server, &root, "READ_TIMEOUT").await;
     assert_ne!(d.body["requestId"], req["requestId"]);
     drop(d);
     let v = published_events(&root).await;
@@ -173,7 +193,7 @@ async fn late_page_wins_once_after_second_execution_is_evidence_only() {
         .await
         .reply(200, &eligible())
         .await;
-    let reissue = grant(&server).await;
+    let reissue = grant(&server, &root, "READ_TIMEOUT").await;
     assert_ne!(reissue.body["requestId"], req["requestId"]);
     let mut answer = reissue.body.clone();
     answer["apiKey"] = Value::Null;
@@ -238,6 +258,7 @@ async fn lost_second_permit_keeps_original_lookup_without_reauthorization() {
         .reply(200, &eligible())
         .await;
     let q = api(&server, "POST", "collection/authorize").await;
+    verify_recheck(&root, &q.body, "READ_TIMEOUT");
     assert_ne!(q.body["requestId"], req["requestId"]);
     drop(q);
     let v = published_events(&root).await;
@@ -309,7 +330,16 @@ async fn delayed_lookup_or_contradictory_eligibility_cannot_grant_a_second_execu
         .await
         .reply(200, &wrong)
         .await;
-    for field in ["billing", "items", "code", "requestId", "decision"] {
+    for field in [
+        "billing",
+        "items",
+        "code",
+        "requestId",
+        "decision",
+        "reason",
+        "previousExecutionId",
+        "orderId",
+    ] {
         let mut invalid = eligible();
         invalid[field] = json!("CHARGED");
         let action = call(&root, &v, search());
@@ -329,3 +359,5 @@ async fn delayed_lookup_or_contradictory_eligibility_cannot_grant_a_second_execu
     );
     quiet(&server).await;
 }
+
+mod empty;

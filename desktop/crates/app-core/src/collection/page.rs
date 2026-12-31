@@ -288,7 +288,9 @@ impl Page {
         Self::checked(v, intent, true)
     }
     pub fn empty_continuation(&self, intent: &Intent) -> bool {
-        intent.endpoint == CATALOG && self.has_more && self.items.is_empty()
+        matches!(intent.endpoint.as_str(), CATALOG | "mock.creator.page")
+            && self.has_more
+            && self.items.is_empty()
     }
     fn checked(v: &Value, intent: &Intent, paired: bool) -> io::Result<Self> {
         let position = v.get("nextPosition").ok_or_else(invalid)?;

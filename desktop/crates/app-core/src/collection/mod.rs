@@ -5,6 +5,8 @@ pub use confirmation::MAX_RECEIPT_BYTES;
 mod orders;
 mod page;
 pub mod powertokens;
+mod recheck;
+pub use recheck::RecoveryCheck;
 mod waits;
 mod workspace;
 use crate::reconnect::{Assignment, Session, Workspace};

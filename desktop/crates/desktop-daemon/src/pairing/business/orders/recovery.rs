@@ -2,15 +2,7 @@
 //! serializes this path with manual operations and drops it on session loss.
 use super::*;
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct Eligibility {
-    version: u8,
-    order_id: String,
-    decision: String,
-    request_id: Option<String>,
-    previous_execution_id: Option<String>,
-}
+use videohub_matrix_core::collection::RecoveryCheck;
 
 impl Service {
     pub(in crate::pairing::business) fn schedule(&mut self, delay_ms: u64) {
@@ -87,23 +79,16 @@ impl Service {
             return Err(Self::failure(status));
         }
         let result = receipts::reply(&bytes)?;
-        if result["decision"] != "RECOVERY_ELIGIBLE" || !job.can_recheck(started) {
+        if result["decision"] != "RECOVERY_ELIGIBLE" {
             return self.reuse(db, job, &bytes).map(|_| ());
         }
-        let order = job.order.as_deref().ok_or("invalid")?;
-        let previous = job.execution.as_deref().ok_or("invalid")?;
-        // Decode the original bytes to catch duplicate keys before any new
-        // billable operation. Null identity fields are not equivalent to omission.
-        let proof: Eligibility = serde_json::from_slice(&bytes).map_err(|_| "invalid")?;
-        if proof.version != 1
-            || proof.order_id != order
-            || proof.decision != "RECOVERY_ELIGIBLE"
-            || (result.get("requestId").is_some() && proof.request_id.as_ref() != Some(id))
-            || (result.get("previousExecutionId").is_some()
-                && proof.previous_execution_id.as_deref() != Some(previous))
-            || !job
-                .intent
-                .matches_policy(&view.batch_id, &view.policy_version)
+        let check = RecoveryCheck::parse(&bytes, job).map_err(|_| "invalid")?;
+        if !job.can_recheck(started) {
+            return Err("busy");
+        }
+        if !job
+            .intent
+            .matches_policy(&view.batch_id, &view.policy_version)
         {
             return Err("invalid");
         }
@@ -120,20 +105,11 @@ impl Service {
         {
             return Err("denied");
         }
-        // Matrix must identify the actual recovery reason. Never present an
-        // empty response as a timeout or spend the shared opportunity twice.
-        if job
-            .receipt
-            .as_ref()
-            .is_none_or(|r| r["error"] != "READ_TIMEOUT")
-        {
-            return Err("invalid");
-        }
-        let request = Uuid::new_v4().to_string();
-        let body = json!({"version":1,"requestId":request,"orderId":order,"previousExecutionId":previous,"reason":"READ_TIMEOUT"});
-        // Write the attempt even if Matrix subsequently disconnects. Never replay
-        // the authorization POST or reconstruct a send permit after a crash.
-        db.recover(job, request).map_err(|_| "unavailable")?;
+        // Only the live lookup can produce this payload. The persisted copy
+        // is audit evidence, never an authorization to send after restart.
+        let body = db
+            .reserve_recheck(job, check, started, Uuid::new_v4().to_string())
+            .map_err(|_| "invalid")?;
         let (status, bytes) = self
             .transmit(
                 "collection/authorize",

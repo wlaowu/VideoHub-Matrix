@@ -127,6 +127,7 @@ pub(super) async fn send(client: &Client, key: &str, i: &Intent) -> io::Result<R
 struct Envelope {
     code: u16,
     request_id: String,
+    cache_url: Option<String>,
     data: Box<RawValue>,
 }
 #[derive(Deserialize)]
@@ -266,7 +267,12 @@ fn normalize(bytes: &[u8], i: &Intent) -> io::Result<Value> {
         }
         _ => return Err(invalid()),
     };
-    let page = json!({"providerRequestId":root.request_id,"items":items,"hasMore":more,"nextPosition":next});
+    let mut page = json!({"providerRequestId":root.request_id,"items":items,"hasMore":more,"nextPosition":next});
+    // Never copy a signed URL into a receipt. An unverified cache prevents
+    // claiming cacheMissing even after a crash and restart.
+    if root.cache_url.is_some_and(|s| !s.is_empty()) {
+        page["cachePresent"] = json!(true);
+    }
     videohub_matrix_core::collection::Page::paired_provider(&page, i)?;
     Ok(page)
 }
