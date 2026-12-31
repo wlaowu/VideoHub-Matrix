@@ -1,6 +1,8 @@
 // Run after npm run build:desktop:web. Exercise the release UI with read-only,
 // deterministic local snapshots. No Vite flag, real IPC, accounts or network.
 import assert from 'node:assert/strict';
+import { checkTextContrast } from './review-browser.mjs';
+import { stationSnapshot } from './desktop-snapshot.mjs';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve, sep } from 'node:path';
@@ -111,112 +113,15 @@ async function connect({
     }
     return route.fulfill({ path });
   });
-  await page.addInitScript(
-    ({ phase, count, theme, long, provider, fault, catalog }) => {
-      localStorage.setItem('videohub-matrix.ui-theme', theme);
-      window.__MATRIX_STATION__ = true;
-      window.writes = 0;
-      const bound = ['CONNECTED', 'OFFLINE', 'LIMITED', 'CHECKING'].includes(phase);
-      const pending = phase === 'PENDING';
-      const workstationId = 'station-test';
-      const deviceName = long ? 'TEST 工作站 / 设备名 & QA '.repeat(7) : '测试工作站 01';
-      const assignments = Array.from({ length: bound ? count : 0 }, (_, i) => ({
-        assignmentId:
-          'assignment-' + String(i + 1).padStart(3, '0') + (long ? '-'.repeat(180) : ''),
-        platform: 'douyin',
-        creatorUid: String(900000 + i).padStart(long ? 128 : 19, '0'),
-      }));
-      const station = {
-        instance: 'ef87eb8e-1f95-4f91-8c1a-fb2c3346f26d',
-        stamp: '050b2bc4-a638-449f-87b7-30808db6e1b4',
-        phase,
-        organizationId: 'matrix-ui-test' + (long ? 'x'.repeat(120) : ''),
-        deviceName,
-        workstationId: bound ? workstationId : null,
-        code: pending ? '000123' : null,
-        expiresAt: pending ? '2099-01-01T00:00:00.000Z' : null,
-        revision: bound ? '7' : null,
-        assignments,
-        retired: 0,
-        holds: [],
-        lastHeartbeat: bound ? '2026-12-30T00:06:00.000Z' : null,
-        events: phase === 'CONNECTED',
-        canLogout: bound,
-      };
-      const creators = assignments.slice(0, 100).map(({ creatorUid: uid, assignmentId }, i) => ({
-        uid,
-        assignmentId,
-        workstationId,
-        owner: deviceName,
-        sources: [['SEARCH', 'HOT', 'SIMILAR', 'IMPORT'][i % 4]],
-        lastSeen: 1798588800000,
-        completed: 0,
-        nextPosition: { cursor: '0' },
-        catalog: {
-          displayName:
-            (long ? '测试 · 中文 English & 长文本 '.repeat(6) : '测试博主 ') +
-            String(i + 1).padStart(2, '0'),
-          secUserId: 'source-' + i,
-          blocked: false,
-          screening: 'PASSED',
-          status: 'UNREAD',
-          pages: 0,
-          items: [],
-        },
-      }));
-      if (catalog) {
-        const first = creators[0];
-        first.catalog.status = 'INCOMPLETE';
-        first.catalog.pages = 1;
-        first.catalog.items = Array.from({ length: 20 }, (_, i) => ({
-          workId: String(101000 + i),
-          title: i === 2 ? '长标题测试 / Episode & 特殊符号'.repeat(4) : `目录测试作品 ${i + 1}`,
-          episode: i ? i + 1 : null,
-          mixId: '00001234567890123',
-          publishedAt: '2026-12-24T01:02:03.000Z',
-          durationMs: 123456,
-        }));
-      }
-      const jobs = creators.map(({ uid }, i) => ({
-        id: 'ui-request-' + String(i + 1).padStart(4, '0') + (long ? 'x'.repeat(128) : ''),
-        uid,
-        endpoint: 'mock.catalog.page',
-        state: ['PENDING', 'CONFIRMED', 'FAILED', 'REVIEW'][i % 4],
-        fault: [null, null, 'POLICY', 'READ_TIMEOUT'][i % 4],
-        createdAt: 1798588800000 - i * 60000,
-        estimatedUsdMicros: i % 4 === 1 ? (long ? '9'.repeat(160) : '25000') : null,
-      }));
-      const collection = {
-        version: 1,
-        workstationId,
-        provider,
-        policyVersion: 'test',
-        batchId: 'batch-test',
-        keyVersion: 'test',
-        truncated: false,
-        creators,
-        jobs,
-        settings: { autoCollect: false },
-      };
-      window.__TAURI_INTERNALS__ = {
-        invoke: async (name, args) => {
-          if (name === 'device_status' && args.action === 'snapshot')
-            return structuredClone(station);
-          if (name === 'collection_action' && args.command.action === 'snapshot') {
-            if (fault === 'delayed')
-              await new Promise((resolve) => {
-                window.resolveRead = resolve;
-              });
-            else if (fault) throw fault;
-            return structuredClone(collection);
-          }
-          window.writes++;
-          throw Error('write blocked');
-        },
-      };
-    },
-    { phase, count, theme, long, provider, fault, catalog },
-  );
+  await page.addInitScript(stationSnapshot, {
+    phase,
+    count,
+    theme,
+    long,
+    provider,
+    fault,
+    catalog,
+  });
   return page;
 }
 async function navigate(page, id) {
@@ -284,6 +189,7 @@ async function review(page, name, viewports = sizes, scan = true) {
     for (const width of [390, 1366]) {
       await page.setViewportSize({ width, height: 768 });
       const result = await page.evaluate(async () => {
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         const r = await window.axe.run(document, {
           runOnly: {
             type: 'tag',
@@ -296,6 +202,7 @@ async function review(page, name, viewports = sizes, scan = true) {
           count: nodes.length,
           target: nodes[0]?.target,
           reason: nodes[0]?.failureSummary,
+          targets: nodes.map((n) => n.target),
         });
         return { violations: r.violations.map(summary), manual: r.incomplete.map(summary) };
       });
@@ -311,7 +218,15 @@ try {
     const page = await connect({ theme });
     for (const id of pages) {
       await navigate(page, id);
-      if (id === 'home') await page.getByText('模拟数据源').waitFor();
+      if (id === 'home') {
+        await page.getByText('模拟数据源').waitFor();
+        const overview = page.getByRole('region', { name: '分配概览' });
+        await expect(overview.locator('a strong')).toHaveText(['13', '4', '6']);
+        await overview.getByRole('link', { name: /查看异常任务/ }).press('Enter');
+        await expect(page.locator('.collection-job')).toHaveCount(6);
+        await page.goBack();
+        await expect(overview).toBeVisible();
+      }
       await review(page, `${id}-${theme}`);
       if (id === 'mine') {
         await page
@@ -322,8 +237,31 @@ try {
         await review(page, `details-${theme}`);
       }
       if (id === 'info') {
+        const picker = page.getByRole('combobox', { name: '界面主题' });
+        await picker.press('Enter');
+        await expect(page.getByRole('listbox')).toBeVisible();
+        await page.screenshot({
+          path: resolve(dir, `desktop-theme-${theme}-1366.png`),
+          animations: 'disabled',
+        });
+        await page.keyboard.press('Escape');
+        await expect(picker).toBeFocused();
         await page.getByRole('button', { name: '退出登录' }).click();
         await page.getByRole('dialog').waitFor();
+        for (const width of [390, 1366]) {
+          await page.setViewportSize({ width, height: 768 });
+          for (const direction of ['Tab', 'Shift+Tab']) {
+            for (let step = 0; step < 6; step++) {
+              await page.keyboard.press(direction);
+              assert.ok(
+                await page
+                  .getByRole('dialog')
+                  .evaluate((el) => el.contains(document.activeElement)),
+                `${theme} ${width} ${direction}`,
+              );
+            }
+          }
+        }
         await review(page, `logout-${theme}`, [
           [390, 844],
           [1366, 768],
@@ -399,6 +337,8 @@ try {
   await expect(hint).toBeHidden();
   await catalogPage.setViewportSize({ width: 390, height: 844 });
   await expect(hint).toBeVisible();
+  await region.scrollIntoViewIfNeeded();
+  report.catalogHeaderContrast = await checkTextContrast(region.locator('thead th').first());
   await region.press('ArrowRight');
   await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   await expect

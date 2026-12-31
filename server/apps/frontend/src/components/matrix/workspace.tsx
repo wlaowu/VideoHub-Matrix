@@ -15,6 +15,8 @@ import {
   History,
   LayoutDashboard,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Monitor,
   UserRoundCog,
   UsersRound,
@@ -45,6 +47,23 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
   const admin = isMatrixAdmin(user);
   const router = useRouter();
   const [drawer, setDrawer] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const iconsOnly = compact && !drawer;
+  useEffect(() => {
+    try {
+      setCompact(localStorage.getItem('videohub.matrix.rail') === 'compact');
+    } catch {
+      // Keep the full menu when site storage is unavailable.
+    }
+  }, []);
+  function toggleWidth() {
+    setCompact(!compact);
+    try {
+      localStorage.setItem('videohub.matrix.rail', compact ? 'full' : 'compact');
+    } catch {
+      // The in-memory choice still works in this window.
+    }
+  }
   const [dark, setDark] = useState<boolean | null>(null);
   useEffect(() => {
     try {
@@ -72,7 +91,7 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
     };
   }, [dark]);
   const [closed, setClosed] = useState<string[]>([]);
-  const rail = useRef<HTMLElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLDivElement>(null);
   const section = sections.find((group) => group.routes.some((path) => path === route));
   const canSee = admin || route === matrixHome;
@@ -98,7 +117,9 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
       menu?.querySelector<HTMLElement>('[aria-current="page"]') ?? menu?.querySelector('button');
     initial?.focus();
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Tab' && menu) {
+      // A confirmation dialog opened from the drawer owns its own key events.
+      if (!menu || !event.composedPath().includes(menu)) return;
+      if (event.key === 'Tab') {
         const controls = Array.from(
           menu.querySelectorAll<HTMLElement>('button:enabled, a[href]'),
         ).filter((el) => el.getClientRects().length);
@@ -132,6 +153,8 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
         type="button"
         key={path}
         variant="navigation"
+        title={iconsOnly ? destinations[path] : undefined}
+        aria-label={destinations[path]}
         aria-current={route === path ? 'page' : undefined}
         onClick={() => {
           setDrawer(false);
@@ -139,32 +162,39 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
         }}
       >
         <Glyph size={18} aria-hidden />
-        {destinations[path]}
+        {!iconsOnly && <span>{destinations[path]}</span>}
       </Button>
     );
   };
   const name = user.name?.trim() || user.email?.split('@')[0] || '当前用户';
   return (
-    <div className="vh-shell" data-matrix-theme="emerald" data-open={drawer}>
+    <div
+      className="vh-shell"
+      data-matrix-theme="emerald"
+      data-open={drawer}
+      data-compact={iconsOnly}
+    >
       {!drawer && (
         <a className="vh-skip" href="#workspace-main">
           跳到主要内容
         </a>
       )}
       {drawer && <div className="vh-dimmer" aria-hidden onClick={() => setDrawer(false)} />}
-      <aside
+      <div
         className="vh-rail"
         ref={rail}
         id="workspace-nav"
-        role={drawer ? 'dialog' : undefined}
+        role={drawer ? 'dialog' : 'complementary'}
         aria-modal={drawer || undefined}
         aria-label="工作区导航"
       >
         <div className="vh-brand">
           <img src="/icons/videohub.svg" width="32" height="32" alt="" />
-          <span>
-            VideoHub <strong>Matrix</strong>
-          </span>
+          {!iconsOnly && (
+            <span>
+              VideoHub <strong>Matrix</strong>
+            </span>
+          )}
           <div className="vh-close">
             <Button variant="icon" aria-label="关闭导航" onClick={() => setDrawer(false)}>
               <X size={18} />
@@ -175,43 +205,44 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
           {admin && go('/overview')}
           {sections.map((group) => {
             const paths = group.routes.filter((p) => admin || p === matrixHome);
-            const open = !closed.includes(group.name);
+            const open = iconsOnly || !closed.includes(group.name);
             if (!paths.length) return null;
             return (
-              <section key={group.name}>
-                <Button
-                  variant="section"
-                  aria-expanded={open}
-                  onClick={() =>
-                    setClosed((old) =>
-                      open ? [...old, group.name] : old.filter((g) => g !== group.name),
-                    )
-                  }
-                >
-                  {group.name}
-                  <ChevronDown size={14} aria-hidden />
-                </Button>
-                {open && (
-                  <>
-                    {paths.map(go)}
-                    {group.name === '系统管理' && <LogoutComponent workspace />}
-                  </>
+              <section key={group.name} aria-label={iconsOnly ? group.name : undefined}>
+                {!iconsOnly && (
+                  <Button
+                    variant="section"
+                    aria-expanded={open}
+                    onClick={() =>
+                      setClosed((old) =>
+                        open ? [...old, group.name] : old.filter((g) => g !== group.name),
+                      )
+                    }
+                  >
+                    {group.name}
+                    <ChevronDown size={14} aria-hidden />
+                  </Button>
                 )}
+                {open && paths.map(go)}
               </section>
             );
           })}
         </nav>
         <div className="vh-person">
-          <span className="vh-avatar">{Array.from(name)[0]?.toUpperCase()}</span>
-          <div>
-            <b title={name}>{name}</b>
-            <small>
-              {user.role === 'SUPERADMIN' ? '超级管理员' : admin ? '矩阵管理员' : '运营成员'}
-            </small>
-          </div>
-          {!admin && <LogoutComponent workspace />}
+          <span className="vh-avatar" title={name}>
+            {Array.from(name)[0]?.toUpperCase()}
+          </span>
+          {!iconsOnly && (
+            <div>
+              <b title={name}>{name}</b>
+              <small>
+                {user.role === 'SUPERADMIN' ? '超级管理员' : admin ? '矩阵管理员' : '运营成员'}
+              </small>
+            </div>
+          )}
+          <LogoutComponent workspace />
         </div>
-      </aside>
+      </div>
       <div className="vh-work" inert={drawer}>
         <header className="vh-top">
           <div className="vh-menu" ref={toggle}>
@@ -225,14 +256,30 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
               <Menu size={20} />
             </Button>
           </div>
-          <div className="vh-trail">
+          <div className="vh-resize-rail">
+            <Button
+              variant="icon"
+              aria-label={compact ? '展开侧栏' : '收起侧栏'}
+              title={compact ? '展开侧栏' : '收起侧栏'}
+              aria-controls="workspace-nav"
+              aria-expanded={!compact}
+              onClick={toggleWidth}
+            >
+              {compact ? (
+                <PanelLeftOpen size={18} aria-hidden />
+              ) : (
+                <PanelLeftClose size={18} aria-hidden />
+              )}
+            </Button>
+          </div>
+          <div className="vh-trail" role="group" aria-label="当前位置">
             {section && (
               <>
                 <span>{section.name}</span>
                 <ChevronRight size={14} />
               </>
             )}
-            <b>{destinations[route]}</b>
+            <b>{section ? destinations[route] : '工作区'}</b>
           </div>
           <div className="vh-org">
             <Building2 size={16} />

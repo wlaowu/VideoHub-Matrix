@@ -10,6 +10,7 @@ const git = (...args) =>
 
 const task = /^task\/PM-\d{8}-\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const permanent = ['main', 'develop'];
+const maxTemporaryBranches = 4;
 
 // No arguments keeps the original read-only inventory available for diagnosis.
 function checkAssignment(current, args) {
@@ -60,15 +61,15 @@ function checkBranch() {
     throw new Error('远端缺少 main 或 develop，请复核仓库');
   }
   const extra = [...new Set([...local, ...remote.keys()])].filter((b) => !permanent.includes(b));
-  console.log(`当前分支 ${current}，临时分支 ${extra.length}/2`);
+  console.log(`当前分支 ${current}，临时分支 ${extra.length}/${maxTemporaryBranches}`);
   for (const name of extra) console.log('  ' + name);
-  if (extra.length > 2 || extra.some((b) => !task.test(b))) {
+  if (extra.length > maxTemporaryBranches || extra.some((b) => !task.test(b))) {
     throw new Error('临时分支数量或命名不符合约定，请核对任务归属');
   }
   const head = git('rev-parse', 'HEAD');
   if (proposed) {
     if (extra.includes(proposed)) throw new Error('任务分支名已占用，请核对现有任务');
-    if (extra.length >= 2) throw new Error('临时分支名额已满');
+    if (extra.length >= maxTemporaryBranches) throw new Error('临时分支名额已满');
     if (head !== remote.get('develop')) throw new Error('创建工作树前请先同步 develop');
   }
   if (base) {

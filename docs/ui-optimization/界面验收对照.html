@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>双端界面验收 · VideoHub Matrix</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #f5f7f9;
+        --card: #fff;
+        --ink: #182333;
+        --quiet: #526478;
+        --line: #dfe6ec;
+        --accent: #00694d;
+        --mint: #def4ec;
+        --wash: #eef3f6;
+        --edge: clamp(16px, 3vw, 56px);
+        font: 14px/1.6 Inter, 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --page: #10181e;
+          --card: #17232b;
+          --ink: #eff4f6;
+          --quiet: #a8bcc7;
+          --line: #35474f;
+          --accent: #7be4be;
+          --mint: #1a4137;
+          --wash: #223039;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      figure,
+      p {
+        margin: 0;
+      }
+      body {
+        color: var(--ink);
+        background: var(--page);
+      }
+      header,
+      nav,
+      .tools,
+      .line,
+      .switch,
+      .pair,
+      figcaption,
+      .details,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header {
+        flex-wrap: wrap;
+        padding: 16px var(--edge);
+        border-bottom: 1px solid var(--line);
+        background: var(--card);
+      }
+      header b {
+        font-size: 16px;
+        letter-spacing: -0.4px;
+      }
+      header img {
+        border-radius: 7px;
+      }
+      header small {
+        color: var(--quiet);
+        padding-left: 16px;
+        border-left: 1px solid var(--line);
+        font-size: 13px;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 4px;
+      }
+      header a {
+        margin-left: auto;
+      }
+      main {
+        max-width: 2220px;
+        margin: auto;
+        padding: 24px var(--edge) 40px;
+      }
+      .line,
+      figcaption,
+      .tools {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: clamp(23px, 2.1vw, 32px);
+        line-height: 1.4;
+        letter-spacing: -0.4px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      p,
+      .details {
+        color: var(--quiet);
+      }
+      .intro p {
+        margin-top: 6px;
+        max-width: 80ch;
+      }
+      nav {
+        margin-top: 20px;
+        gap: 6px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--line);
+      }
+      button {
+        cursor: pointer;
+        color: var(--quiet);
+        border: 0;
+        background: transparent;
+        min-height: 36px;
+        border-radius: 7px;
+        font: inherit;
+        line-height: 1.35;
+        padding: 7px 12px;
+      }
+      button:hover {
+        background: var(--wash);
+        color: var(--ink);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      button[aria-pressed='true'] {
+        color: var(--accent);
+        background: var(--mint);
+        font-weight: 600;
+      }
+      nav button {
+        padding: 11px 15px;
+        border-radius: 6px 6px 0 0;
+      }
+      nav button[aria-pressed='true'] {
+        background: none;
+        border-bottom: 3px solid var(--accent);
+      }
+      .choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-block: 14px;
+      }
+      .choices button {
+        font-size: 13px;
+      }
+      .tools {
+        margin-block: 20px 14px;
+        gap: 10px;
+      }
+      .switch {
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 10px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .switch button {
+        font-size: 13px;
+        min-height: 32px;
+      }
+      .pair {
+        align-items: start;
+        gap: 16px;
+      }
+      figure {
+        min-width: 0;
+        flex: 1;
+        border-radius: 12px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      figcaption {
+        padding: 11px 15px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--line);
+      }
+      figcaption a {
+        font-size: 12px;
+      }
+      .shot {
+        display: block;
+        height: auto;
+        max-height: 73vh;
+        max-width: 100%;
+        margin: auto;
+        object-fit: contain;
+      }
+      figure.narrow .shot {
+        max-height: 76vh;
+      }
+      figure.narrow {
+        max-width: 520px;
+      }
+      .pair:has(.narrow) {
+        justify-content: center;
+      }
+      .details {
+        padding: 16px 0;
+        font-size: 13px;
+      }
+      .details b {
+        color: var(--ink);
+        flex: none;
+      }
+      .fail {
+        padding: 32px;
+        min-height: 160px;
+        overflow-wrap: anywhere;
+      }
+      .report {
+        padding: 18px 20px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--card);
+        margin: 12px 0 20px;
+      }
+      .report p {
+        margin-top: 8px;
+        font-size: 13px;
+      }
+      .report b {
+        color: var(--ink);
+      }
+      footer {
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      footer a {
+        margin-right: 10px;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button[hidden],
+      figure[hidden],
+      .switch[hidden] {
+        display: none;
+      }
+      @media (max-width: 980px) {
+        .pair {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+        }
+        figure.narrow {
+          width: 100%;
+          margin: auto;
+        }
+        .tools {
+          align-items: flex-start;
+        }
+        .details {
+          align-items: flex-start;
+        }
+        h1 {
+          font-size: 23px;
+        }
+      }
+      @media (max-width: 560px) {
+        button {
+          padding: 6px 9px;
+        }
+        header {
+          gap: 8px;
+          padding-block: 10px;
+        }
+        header b {
+          font-size: 14px;
+        }
+        header small {
+          padding-left: 8px;
+          font-size: 12px;
+        }
+        header a {
+          margin-left: 0;
+        }
+        nav button {
+          padding: 10px 8px;
+          font-size: 13px;
+        }
+        .details {
+          flex-direction: column;
+          gap: 4px;
+        }
+        main {
+          padding-block: 16px;
+        }
+        .tools {
+          margin: 12px 0;
+        }
+        .choices {
+          gap: 3px;
+        }
+        .switch button {
+          padding: 6px 8px;
+        }
+      }
+      #review-intro {
+        margin-top: 20px;
+      }
+      #review-intro button {
+        margin-top: 16px;
+        color: var(--accent);
+        background: var(--mint);
+        font-weight: 600;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img
+        src="../../server/apps/frontend/public/icons/videohub.svg"
+        width="30"
+        height="30"
+        alt=""
+      /><b>VideoHub Matrix</b><small>界面验收</small
+      ><a target="_top" href="../../docs/00-项目管理中心/阅读.html#ui-report">查阅验收报告 ↗</a>
+    </header>
+    <main>
+      <section id="review-intro" class="report" hidden>
+        <h1>双端界面验收</h1>
+        <p>
+          覆盖 9 个工作站页面和 10
+          个管理台工作区。复核重点包括浅色导航、展开选择器、分集状态、键盘操作与 Windows 缩放。
+        </p>
+        <p>
+          共比对 161 张工作站图和 115 张管理台图。原始截图保存在验收机器的
+          <code>artifacts/ui-review/</code>。本机未保存证据时，仍可从下方链接查阅结果。
+        </p>
+        <button type="button" id="load-images">载入本机截图</button>
+      </section>
+      <section id="pictures" aria-label="截图浏览">
+        <div class="line">
+          <div class="intro">
+            <h1>双端界面对照</h1>
+            <p>同一页面可切换整改前、中间版和当前版。点击截图查看原始尺寸。</p>
+          </div>
+          <div class="switch" role="group" aria-label="浏览页面">
+            <button id="prev" aria-label="上一页">←</button><span id="position"></span
+            ><button id="next" aria-label="下一页">→</button>
+          </div>
+        </div>
+        <nav id="platform" aria-label="端与场景"></nav>
+        <div class="choices" id="pages" role="group" aria-label="页面"></div>
+        <div class="tools">
+          <h2 id="caption" aria-live="polite"></h2>
+          <div id="sizes" class="switch" role="group" aria-label="窗口与主题"></div>
+          <div id="views" class="switch" role="group" aria-label="比较方式"></div>
+        </div>
+        <div class="pair" id="compare"></div>
+        <div class="details"><b>复核要点</b><span id="notes"></span></div>
+      </section>
+      <section class="report">
+        <h2>如何阅读结果</h2>
+        <p>
+          <b>管理台</b
+          >使用本地隔离数据库和应用实际页面。重新生成的编号、时间和数据源状态可能不同。中间版保留深青色侧栏，当前版按主题区分导航。
+        </p>
+        <p>
+          <b>桌面</b>使用正式前端与只读 IPC 快照。Windows 组使用独立 WebView2
+          宿主，切换渲染缩放，不更改系统 DPI。浏览器图和 Windows 图分别复核。
+        </p>
+        <p>
+          <b>证据范围</b>编号和账号均来自隔离演练。历史图中的亮色矩形是密码区域遮罩。截图保存在本机
+          <code>artifacts/ui-review/</code>，换机时缺少文件会明确提示。测试覆盖与人工待验项见报告。
+        </p>
+      </section>
+      <footer>
+        <a target="_top" href="../../docs/00-项目管理中心/阅读.html#ui-inventory">页面清单</a
+        ><a target="_top" href="../../docs/00-项目管理中心/阅读.html#ui-fixes">缺陷与修复</a
+        ><a target="_top" href="../../docs/00-项目管理中心/阅读.html#ui-runs">多轮验收</a
+        ><a target="_top" href="../../docs/00-项目管理中心/阅读.html#ui-score">质量评估</a
+        ><a target="_top" href="../../docs/00-项目管理中心/阅读.html#ui-remaining">待验事项</a>
+      </footer>
+    </main>
+    <script>
+      const get = (id) => document.getElementById(id);
+      const sections = [
+        ['web', '管理台'],
+        ['desktop', '工作站'],
+        ['interactions', '下拉与反馈'],
+        ['flows', '业务操作'],
+        ['windows', 'Windows 缩放'],
+      ];
+      const web = [
+        [
+          'overview',
+          '运营总览',
+          '查看侧栏选中态、状态分布、待处理与最近操作。没有记录时环图保持为空。',
+        ],
+        ['collection', '采集原单', '核对金额、配置与筛选。未知金额保留破折号。'],
+        ['collection-issues', '异常原单', '通过工作站和状态筛选，区分空记录与筛选无结果。'],
+        ['collection-usage', '消费统计', '分别展示已知预计消费和实扣，核对记录与单位。'],
+        ['collection-settings', '采集设置', '核对状态、策略、表单与设置确认的空间关系。'],
+        ['workstations', '工作站管理', '检查登记、刷新、搜索和审批区域。'],
+        ['creators', '博主归属', '核对归属、分配和发现记录的筛选。'],
+        ['launches', '发布日历', '检查只读标识、日期和视图切换。'],
+        ['members', '成员与频道', '一次只处理一个表单，停用入口与创建、交接分开。'],
+        ['events', '事件记录', '操作记录与采集事件分区，核对筛选和单号。'],
+        ['login', '登录', '核对品牌、字段标签、表单和提交按钮。'],
+        ['first-password', '首次改密', '核对必填、密码要求与重新登录。'],
+      ];
+      const desktop = [
+        ['home', '总工作台', '工作站快照直接提供博主、任务、异常和工作站详情入口。'],
+        ['mine', '我的博主', '看清博主身份、归属、作品目录和行操作。'],
+        ['details', '分配详情', '展开后保留完整 UID、分配编号以及返回位置。'],
+        ['discover', '发现博主', '按键盘方向键切换发现方式，输入和操作对齐。'],
+        ['creators', '全部博主', '核对来源、归属、目录进度和动作列。'],
+        ['tasks', '采集任务', '区分正在处理、等待与无法继续的请求。'],
+        ['issues', '异常任务', '失败与待核对使用不同图形和说明。'],
+        ['history', '采集记录', '核对状态、请求号、预计费用和时间的列对齐。'],
+        ['settings', '采集设置', '核对开关、适用范围和禁用状态。'],
+        ['info', '工作站信息', '核对设备身份、主题、分配和退出。'],
+        ['logout', '退出确认', '默认聚焦取消，Esc 关闭并返回原控件。'],
+      ];
+      const interactions = [
+        [
+          'windows-browser/Chrome-125-collection-issues-menu',
+          'Chrome 125%',
+          '真实 Windows 浏览器。检查长选项、当前勾号与面板定位。',
+        ],
+        [
+          'windows-browser/Edge-150-collection-issues-menu',
+          'Edge 150%',
+          '真实 Windows 浏览器。检查浅色导航、筛选布局与弹层。',
+        ],
+        [
+          'performance/history-grayscale',
+          '灰度状态',
+          '单靠状态图形和文字也能区分处理中、确认、待核对与失败。',
+        ],
+        [
+          'workflows-collection/station-picker-light-1440',
+          '工作站选择',
+          '选中项带勾，悬停仅改变底色。',
+        ],
+        ['workflows-collection/station-picker-1440', '深色下拉', '键盘焦点与当前选中项可以不同。'],
+        ['workflows-collection/station-picker-320', '窄屏下拉', '核对选项高度和视口右缘。'],
+        ['workflows-station/transfer-picker-320', '转派工作站', '转派前先确认接收工作站。'],
+        ['workflows-access/channel-picker-390', '交接频道', '核对已授权的频道和标识。'],
+        ['workflows-access/successor-picker-390', '接任人', '选中后仍需显式确认。'],
+        ['workflows-access/disable-picker-390', '停用账号', '撤销登录权限的独立选择器。'],
+        ['after/web-select-collection-state', '原单状态', '列表使用文字、勾选和按键焦点。'],
+        ['after/web-workstations-compact', '侧栏收起', '折叠后保留全部授权入口及可访问名称。'],
+        ['after/web-navigation-drawer', '导航抽屉', '焦点仅在抽屉内循环。'],
+        ['after/web-logout-drawer', '嵌套确认', '一次 Esc 只关闭当前层。'],
+        ['after/web-notifications-unavailable', '通知异常', '无效数据触发可恢复提示。'],
+        ['after/web-collection-loading', '加载中', '保留页面标题和读取说明。'],
+        ['after/web-workstations-timeout', '超时重试', '重试只读取数据。'],
+        ['after/web-denied', '权限不足', '不展示越权内容，提示安全返回路径。'],
+        ['after/desktop-theme-dark-1366', '桌面主题', '键盘打开、选择与取消。'],
+        ['after/desktop-discover-invalid-1366', '输入校验', '输入错误时保留修正上下文。'],
+        ['after/desktop-drawer-390', '工作站抽屉', '关闭后焦点回到触发入口。'],
+      ];
+      const flows = [
+        [
+          'workflows-collection/overview-orders-1440',
+          '总览与回执',
+          '环图只计算互斥结果，异常单独列出。',
+        ],
+        [
+          'workflows-collection/overview-orders-dark-1440',
+          '深色总览',
+          '验证状态颜色和深色下的数字对比度。',
+        ],
+        ['workflows-station/queue-1440', '登记审批', '确认工作站身份与操作，避免误批。'],
+        ['workflows-station/stations-1440', '工作站列表', '核对在线、禁用与解绑操作。'],
+        ['workflows-collection/orders-1440', '执行记录', '查看失败、处理中、待核实和已确认。'],
+        ['workflows-collection/issues-expanded-1440', '原单详情', '长编号和时间可完整核对。'],
+        ['workflows-collection/creators-1440', '作品目录', '检查作者归属和目录展开。'],
+        ['workflows-collection/usage-1440', '消费明细', '未知费用不显示为零。'],
+        ['workflows-collection/settings-review-1440', '配置确认', '确认前保留已输入参数。'],
+        ['workflows-station/events-1440', '操作记录', '核对主体、对象、时间与事件类型。'],
+        ['workflows-station/calendar-1440', '日历', '只读日历保留排期及状态。'],
+        ['after/desktop-catalog-1366', '目录横向滚动', '仅作品表格独立横向滚动。'],
+        ['after/desktop-long-history-1366', '超长内容', '长 UID 和极端金额保留完整信息。'],
+        ['after/desktop-offline-1366', '离线', '标明上次确认的分配。'],
+        ['after/desktop-pending-1366', '等待登记', '未核准前不提供工作区操作。'],
+      ];
+      const windows = ['home', 'mine', 'history'].flatMap((id) =>
+        ['light', 'dark', 'contrast'].map((theme) => [
+          id + '-' + theme,
+          desktop.find((row) => row[0] === id)[1] +
+            ' · ' +
+            { light: '浅色', dark: '深色', contrast: '高对比' }[theme],
+          '实际 WebView2 控件渲染，核对首屏行数、文字和缩放重排。',
+        ]),
+      );
+      const data = { web, desktop, interactions, flows, windows };
+      const base = new URL('../../artifacts/ui-review/', location.href);
+      let [group, id, mode, view] = location.hash.slice(1).split('/');
+      id = id?.replaceAll(/%2F/gi, '/');
+      function buttons(name, options, current, callback) {
+        const el = get(name);
+        el.hidden = options.length < 2;
+        el.replaceChildren(
+          ...options.map(([key, label]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = label;
+            b.setAttribute('aria-pressed', String(key === current));
+            b.onclick = () => {
+              callback(key);
+              render();
+              el.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
+            };
+            return b;
+          }),
+        );
+      }
+      function show(label, path, narrow) {
+        const f = document.createElement('figure');
+        if (narrow) f.className = 'narrow';
+        const c = document.createElement('figcaption');
+        const b = document.createElement('b');
+        b.textContent = label;
+        const link = document.createElement('a');
+        link.textContent = '查看原图 ↗';
+        link.href = new URL(path + '.png', base);
+        link.target = '_blank';
+        link.rel = 'noopener';
+        c.append(b, link);
+        const img = document.createElement('img');
+        img.alt = get('caption').textContent + ' · ' + label;
+        img.className = 'shot';
+        img.onerror = () => {
+          const p = document.createElement('p');
+          p.className = 'fail';
+          p.textContent = '本机未提供这张截图。可在验收报告查阅测试范围与保存位置。';
+          img.replaceWith(p);
+          link.remove();
+        };
+        img.src = link.href;
+        const a = link.cloneNode(false);
+        a.append(img);
+        f.append(c, a);
+        get('compare').append(f);
+      }
+      function render() {
+        if (!sections.some(([x]) => x === group)) group = 'web';
+        const items = data[group];
+        const i = Math.max(
+          0,
+          items.findIndex((x) => x[0] === id),
+        );
+        const item = items[i];
+        id = item[0];
+        get('position').textContent = i + 1 + ' / ' + items.length;
+        get('caption').textContent = item[1];
+        get('notes').textContent = item[2];
+        const paired = ['web', 'desktop'].includes(group);
+        const sizes =
+          group === 'windows'
+            ? ['100', '125', '150', '200'].map((x) => [x, x + '%'])
+            : group === 'web'
+            ? [
+                ['light', '浅色'],
+                ...(['login', 'first-password'].includes(id) ? [] : [['dark', '深色']]),
+                ['390', '窄屏'],
+              ]
+            : group === 'desktop'
+            ? [
+                ['light', '浅色'],
+                ['dark', '深色'],
+                ['contrast', '高对比'],
+                ['390', '窄屏'],
+              ]
+            : [];
+        if (!sizes.some(([x]) => x === mode)) mode = sizes[0]?.[0] || 'original';
+        const choices = paired
+          ? [
+              ['split', '前后对照'],
+              ['during', '对照中间版'],
+              ['current', '仅当前版'],
+            ]
+          : [];
+        if (!choices.some(([x]) => x === view)) view = 'split';
+        buttons('platform', sections, group, (v) => {
+          group = v;
+          id = '';
+          mode = '';
+          view = 'split';
+        });
+        buttons('pages', items, id, (v) => (id = v));
+        buttons('sizes', sizes, mode, (v) => (mode = v));
+        buttons('views', choices, view, (v) => (view = v));
+        get('prev').onclick = () => {
+          id = items[(i + items.length - 1) % items.length][0];
+          render();
+        };
+        get('next').onclick = () => {
+          id = items[(i + 1) % items.length][0];
+          render();
+        };
+        get('compare').replaceChildren();
+        if (paired) {
+          const file =
+            group === 'web'
+              ? 'web-' + id + (mode === 'light' ? '' : '-' + mode)
+              : 'desktop-' + id + '-' + (mode === '390' ? 'light-390' : mode + '-1366');
+          if (view !== 'current')
+            show(
+              view === 'during' ? '中间版' : '整改前',
+              (view === 'during' ? 'iteration-4/' : 'before/') + file,
+              mode === '390',
+            );
+          show('当前版', 'after/' + file, mode === '390');
+        } else if (group === 'windows')
+          show('WebView2 · ' + mode + '%', 'windows-webview/evidence/' + id + '-' + mode, false);
+        else show('隔离验证', id, /-3[29]0$/.test(id));
+        const hash = [group, encodeURIComponent(id), mode, view].join('/');
+        if (location.hash !== '#' + hash) location.replace('#' + hash);
+      }
+      const intro = get('review-intro');
+      const pictures = get('pictures');
+      if (window.self !== window.top) {
+        intro.hidden = false;
+        pictures.hidden = true;
+        get('load-images').onclick = () => {
+          intro.hidden = true;
+          pictures.hidden = false;
+          render();
+          get('platform').querySelector('[aria-pressed=true]').focus();
+        };
+      } else render();
+    </script>
+  </body>
+</html>

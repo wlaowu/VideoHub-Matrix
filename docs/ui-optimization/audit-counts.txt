@@ -1,58 +1,15 @@
 {
-  "desktopFiles": 72,
-  "desktopUi": 30,
-  "serverPageFiles": 60,
-  "serverRoutes": 41,
-  "serverLayouts": 11,
-  "serverComponents": 351,
-  "matrixComponents": 27,
-  "stylesheets": 19,
-  "serverRouteGroups": 41,
-  "desktopFeatures": [
-    "device",
-    "recovery",
-    "workstation"
-  ]
+  "desktopRoutes": 9,
+  "desktopScreens": 82,
+  "appPages": 41,
+  "appLayouts": 11,
+  "workspaceRoutes": 10,
+  "closedRoutes": 27,
+  "desktopComponents": 52,
+  "webComponents": 18,
+  "desktopViewFiles": 45,
+  "webViewFiles": 394,
+  "overlayCandidates": 133,
+  "exceptionFiles": 40,
+  "exceptions": 128
 }
-routes
-server/apps/frontend/src/app/(app)/(preview)/delete-account/[token]/page.tsx
-server/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx
-server/apps/frontend/src/app/(app)/(preview)/review-ask/[action]/page.tsx
-server/apps/frontend/src/app/(app)/(site)/admin/errors/page.tsx
-server/apps/frontend/src/app/(app)/(site)/admin/stats/page.tsx
-server/apps/frontend/src/app/(app)/(site)/agents/[id]/page.tsx
-server/apps/frontend/src/app/(app)/(site)/agents/page.tsx
-server/apps/frontend/src/app/(app)/(site)/analytics/page.tsx
-server/apps/frontend/src/app/(app)/(site)/automations/page.tsx
-server/apps/frontend/src/app/(app)/(site)/billing/lifetime/page.tsx
-server/apps/frontend/src/app/(app)/(site)/billing/page.tsx
-server/apps/frontend/src/app/(app)/(site)/collection/issues/page.tsx
-server/apps/frontend/src/app/(app)/(site)/collection/page.tsx
-server/apps/frontend/src/app/(app)/(site)/collection/settings/page.tsx
-server/apps/frontend/src/app/(app)/(site)/collection/usage/page.tsx
-server/apps/frontend/src/app/(app)/(site)/creators/page.tsx
-server/apps/frontend/src/app/(app)/(site)/err/page.tsx
-server/apps/frontend/src/app/(app)/(site)/events/page.tsx
-server/apps/frontend/src/app/(app)/(site)/launches/page.tsx
-server/apps/frontend/src/app/(app)/(site)/media/page.tsx
-server/apps/frontend/src/app/(app)/(site)/members/page.tsx
-server/apps/frontend/src/app/(app)/(site)/overview/page.tsx
-server/apps/frontend/src/app/(app)/(site)/page.tsx
-server/apps/frontend/src/app/(app)/(site)/plugs/page.tsx
-server/apps/frontend/src/app/(app)/(site)/settings/page.tsx
-server/apps/frontend/src/app/(app)/(site)/third-party/page.tsx
-server/apps/frontend/src/app/(app)/(site)/workstations/page.tsx
-server/apps/frontend/src/app/(app)/auth/activate/[code]/page.tsx
-server/apps/frontend/src/app/(app)/auth/activate/page.tsx
-server/apps/frontend/src/app/(app)/auth/change-password/page.tsx
-server/apps/frontend/src/app/(app)/auth/forgot/[token]/page.tsx
-server/apps/frontend/src/app/(app)/auth/forgot/page.tsx
-server/apps/frontend/src/app/(app)/auth/login-required/page.tsx
-server/apps/frontend/src/app/(app)/auth/login/page.tsx
-server/apps/frontend/src/app/(app)/auth/page.tsx
-server/apps/frontend/src/app/(app)/integrations/connect/[token]/page.tsx
-server/apps/frontend/src/app/(app)/integrations/social/[provider]/page.tsx
-server/apps/frontend/src/app/(app)/oauth/authorize/page.tsx
-server/apps/frontend/src/app/(extension)/modal/[style]/[platform]/page.tsx
-server/apps/frontend/src/app/(provider)/provider/[p]/page.tsx
-server/apps/frontend/src/app/(provider)/provider/add/page.tsx

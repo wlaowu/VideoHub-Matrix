@@ -146,18 +146,25 @@ function Tasks({
         )}
       </div>
       {rows.length ? (
-        <ul>
-          {rows.slice((current - 1) * size, current * size).map((job) => (
-            <JobRow
-              key={job.id}
-              job={job}
-              deferred={
-                job.state === 'PENDING' &&
-                creators.some((c) => c.uid === job.uid && c.deferredRequestId === job.id)
-              }
-            />
-          ))}
-        </ul>
+        <>
+          <div className="collection-columns collection-job-columns" aria-hidden="true">
+            <span>采集环节 / 请求号</span>
+            <span>回执状态</span>
+            <span>预计费用 / 时间</span>
+          </div>
+          <ul>
+            {rows.slice((current - 1) * size, current * size).map((job) => (
+              <JobRow
+                key={job.id}
+                job={job}
+                deferred={
+                  job.state === 'PENDING' &&
+                  creators.some((c) => c.uid === job.uid && c.deferredRequestId === job.id)
+                }
+              />
+            ))}
+          </ul>
+        </>
       ) : (
         <EmptyState
           icon={<ListIcon size={26} />}

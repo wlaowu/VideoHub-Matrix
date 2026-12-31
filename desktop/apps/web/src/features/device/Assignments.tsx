@@ -6,8 +6,9 @@ import {
   ChevronDown,
   Compass,
   ChevronUp,
-  CircleUserRound,
   ContactRound,
+  CircleAlert,
+  ListChecks,
   Music2,
   Search,
 } from 'lucide-react';
@@ -109,7 +110,7 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
             <TableHeader>
               <TableRow>
                 <TableHead scope="col" className="station-id-col">
-                  博主 UID
+                  博主 / UID
                 </TableHead>
                 {columns >= 3 && (
                   <TableHead scope="col" className="station-source-col">
@@ -139,7 +140,9 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
                       <TableCell>
                         <div className="station-person">
                           <span aria-hidden="true">
-                            <CircleUserRound size={20} />
+                            {Array.from(
+                              catalog?.displayName?.trim() || a.creatorUid,
+                            )[0]?.toUpperCase()}
                           </span>
                           <div>
                             {catalog && (
@@ -320,37 +323,72 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
   );
 }
 
-export function Summary({ snapshot: v }: { snapshot: DeviceView }) {
+// The overview reflects the same local snapshot as the task and exception lists.
+// Missing or partial reads must never appear as a confirmed zero for this station.
+export function Summary({
+  snapshot: v,
+  collection,
+}: {
+  snapshot: DeviceView;
+  collection?: Workspace['state'];
+}) {
+  const current =
+    v.phase === 'CONNECTED' && collection?.workstationId === v.workstationId
+      ? collection
+      : undefined;
+  const active = current?.jobs.filter((job) => job.state === 'PENDING').length;
+  const issues = current?.jobs.filter(
+    (job) => job.state === 'FAILED' || job.state === 'REVIEW',
+  ).length;
+  const scope = current?.truncated ? ' · 当前快照' : '';
   return (
     <section className="station-summary" aria-label="分配概览">
-      <div>
-        <div className="station-summary-title">
-          <ContactRound size={17} />
+      <a href={href('mine')}>
+        <span className="station-summary-title">
+          <ContactRound size={16} aria-hidden />
           {v.phase === 'CONNECTED' ? '已同步博主' : '上次确认的博主'}
-        </div>
-        <div className="station-count">
-          <strong>{v.assignments.length}</strong> 位
-        </div>
-        <a href={href('mine')}>
-          查看我的博主 <ArrowRight size={15} />
-        </a>
-      </div>
-      <div className="station-heartbeat">
-        <div className="station-summary-title">
-          <Activity size={17} aria-hidden="true" /> 最近心跳
-        </div>
+        </span>
+        <strong translate="no">{v.assignments.length}</strong>
+        <span>
+          查看我的博主 <ArrowRight size={14} aria-hidden />
+        </span>
+      </a>
+      <a href={href('tasks')}>
+        <span className="station-summary-title">
+          <ListChecks size={16} aria-hidden />
+          采集任务{scope}
+        </span>
+        <strong translate="no">{active ?? '—'}</strong>
+        <span>
+          {current ? '查看进行中' : '查看采集任务'} <ArrowRight size={14} aria-hidden />
+        </span>
+      </a>
+      <a href={href('issues')} data-attention={!!issues}>
+        <span className="station-summary-title">
+          <CircleAlert size={16} aria-hidden />
+          异常任务{scope}
+        </span>
+        <strong translate="no">{issues ?? '—'}</strong>
+        <span>
+          查看异常任务 <ArrowRight size={14} aria-hidden />
+        </span>
+      </a>
+      <a href={href('info')}>
+        <span className="station-summary-title">
+          <Activity size={16} aria-hidden />
+          最近心跳
+        </span>
         {v.lastHeartbeat ? (
           <time dateTime={v.lastHeartbeat} translate="no">
             {new Date(v.lastHeartbeat).toLocaleString('zh-CN', { hour12: false })}
           </time>
         ) : (
-          <span>暂无记录</span>
+          <span className="station-no-heartbeat">暂无记录</span>
         )}
-        <a href={href('info')}>
-          查看工作站信息 <ArrowRight size={15} aria-hidden="true" />
-        </a>
-      </div>
-      <StationArt mode="paired" />
+        <span>
+          查看工作站信息 <ArrowRight size={14} aria-hidden />
+        </span>
+      </a>
     </section>
   );
 }

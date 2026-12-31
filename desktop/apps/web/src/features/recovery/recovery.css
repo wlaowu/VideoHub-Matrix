@@ -64,9 +64,6 @@
 }
 .collection-discovery .ui-segmented {
   justify-self: start;
-  gap: 8px;
-  display: flex;
-  flex-wrap: wrap;
 }
 .collection-discovery form {
   display: flex;
@@ -142,12 +139,24 @@
 .collection-job:hover {
   background: color-mix(in srgb, var(--selected) 24%, transparent);
 }
+.collection-columns {
+  padding: 9px 16px;
+  border-top: 1px solid var(--station-line);
+  font-size: 12px;
+  font-weight: 530;
+  color: var(--muted);
+  background: var(--surface-muted);
+}
+.collection-columns span:last-child {
+  text-align: end;
+}
 .collection-line,
+.collection-columns,
 .collection-job {
   display: grid;
   align-items: center;
   gap: 16px;
-  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1fr) minmax(106px, auto);
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) minmax(170px, 0.86fr);
 }
 .collection-avatar {
   display: grid;
@@ -183,8 +192,11 @@
 .station-list[data-collect='true'] .station-action-col {
   width: 210px;
 }
+.collection-job-columns,
 .collection-job {
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.85fr);
+}
+.collection-job {
   min-height: 70px;
 }
 .collection-job-name {
@@ -308,6 +320,9 @@
   .collection-line {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(106px, auto);
   }
+  .collection-author-columns {
+    display: none;
+  }
   .collection-line .collection-meta {
     grid-area: 2/1/3/3;
     display: flex;
@@ -323,6 +338,9 @@
   }
 }
 @media (max-width: 700px) {
+  .collection-job-columns {
+    display: none;
+  }
   .station-top:has(.source-mode) .station-trail > span,
   .station-top:has(.source-mode) .station-trail > svg {
     display: none;

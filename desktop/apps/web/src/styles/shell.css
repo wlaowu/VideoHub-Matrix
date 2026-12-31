@@ -87,7 +87,7 @@ body {
 
 .station-skip {
   position: fixed;
-  z-index: 100;
+  z-index: var(--layer-skip);
   top: 8px;
   left: 8px;
   padding: 8px 12px;

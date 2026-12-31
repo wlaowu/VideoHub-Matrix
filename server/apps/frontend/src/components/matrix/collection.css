@@ -1,3 +1,10 @@
+.vh-collection-overview .vh-config {
+  border-top: 1px solid var(--matrix-line);
+}
+.vh-collection-overview .vh-config > p {
+  font-size: 12px;
+  line-height: 1.65;
+}
 .vh-source {
   min-width: 0;
 }
@@ -156,7 +163,7 @@
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(96px, 0.55fr) minmax(110px, 0.82fr) 20px;
 }
 .vh-source .vh-order-item > summary {
-  min-height: 72px;
+  min-height: 68px;
   padding: 12px var(--matrix-panel-inset);
 }
 .vh-order-labels {
@@ -164,8 +171,8 @@
   background: var(--matrix-subtle);
   border-top: 1px solid var(--matrix-line);
   padding: 10px var(--matrix-panel-inset);
-  font-size: 12px;
-  font-weight: 550;
+  font-size: 12.5px;
+  font-weight: 540;
 }
 .vh-order-item b,
 .vh-order-item small {
@@ -199,12 +206,10 @@
   gap: 6px 20px;
 }
 .vh-order-phase[data-fault='true'] {
-  color: #90511b;
+  color: var(--matrix-warning);
   font-weight: 550;
 }
-.dark .vh-order-phase[data-fault='true'] {
-  color: #ffc988;
-}
+
 .vh-policy-grid {
   display: grid;
   align-items: start;

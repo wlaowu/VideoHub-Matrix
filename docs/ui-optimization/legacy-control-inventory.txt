@@ -1,111 +1,41 @@
-1	server/apps/frontend/src/components/approved-apps/approved-apps.component.tsx
-2	server/apps/frontend/src/components/auth/activate.tsx
-2	server/apps/frontend/src/components/auth/forgot-return.tsx
-2	server/apps/frontend/src/components/auth/forgot.tsx
-1	server/apps/frontend/src/components/auth/providers/farcaster.provider.tsx
-2	server/apps/frontend/src/components/auth/register.tsx
-3	server/apps/frontend/src/components/automations/automation.modal.tsx
-1	server/apps/frontend/src/components/automations/automations.tsx
-2	server/apps/frontend/src/components/autopost/autopost.tsx
-1	server/apps/frontend/src/components/billing/billing.history.component.tsx
-1	server/apps/frontend/src/components/billing/embedded.billing.tsx
-1	server/apps/frontend/src/components/billing/finish.trial.tsx
-2	server/apps/frontend/src/components/billing/lifetime.deal.tsx
-1	server/apps/frontend/src/components/billing/main.billing.component.tsx
-2	server/apps/frontend/src/components/launches/add.provider.component.tsx
-1	server/apps/frontend/src/components/launches/ai.image.tsx
-1	server/apps/frontend/src/components/launches/ai.video.tsx
-2	server/apps/frontend/src/components/launches/bot.picture.tsx
-1	server/apps/frontend/src/components/launches/calendar.tsx
-3	server/apps/frontend/src/components/launches/comments/comment.component.tsx
-1	server/apps/frontend/src/components/launches/customer.modal.tsx
-3	server/apps/frontend/src/components/launches/generator/generator.tsx
-1	server/apps/frontend/src/components/launches/helpers/date.picker.tsx
-2	server/apps/frontend/src/components/launches/helpers/linkedin.component.tsx
-1	server/apps/frontend/src/components/launches/import-debug-post.modal.tsx
-3	server/apps/frontend/src/components/launches/internal.channels.tsx
-2	server/apps/frontend/src/components/launches/launches.component.tsx
-2	server/apps/frontend/src/components/launches/menu/menu.tsx
-1	server/apps/frontend/src/components/launches/merge.post.tsx
-1	server/apps/frontend/src/components/launches/missing-release.modal.tsx
-1	server/apps/frontend/src/components/launches/polonto/polonto.picture.generation.tsx
-1	server/apps/frontend/src/components/launches/polonto.tsx
-1	server/apps/frontend/src/components/launches/reconnect.suggested.tsx
-1	server/apps/frontend/src/components/launches/repeat.component.tsx
-1	server/apps/frontend/src/components/launches/separate.post.tsx
-1	server/apps/frontend/src/components/launches/settings.modal.tsx
-1	server/apps/frontend/src/components/launches/statistics.tsx
-2	server/apps/frontend/src/components/launches/tags.component.tsx
-2	server/apps/frontend/src/components/launches/time.table.tsx
-2	server/apps/frontend/src/components/launches/web3/providers/moltbook.provider.tsx
-2	server/apps/frontend/src/components/launches/web3/providers/telegram.provider.tsx
-1	server/apps/frontend/src/components/layout/announcement.banner.tsx
-3	server/apps/frontend/src/components/layout/impersonate.tsx
-1	server/apps/frontend/src/components/layout/new-modal.tsx
-1	server/apps/frontend/src/components/layout/pre-condition.component.tsx
-1	server/apps/frontend/src/components/matrix/ui/button.tsx
-2	server/apps/frontend/src/components/matrix/ui/fields.tsx
-1	server/apps/frontend/src/components/new-launch/add.post.button.tsx
-1	server/apps/frontend/src/components/new-launch/dummy.code.component.tsx
-1	server/apps/frontend/src/components/new-launch/manage.modal.tsx
-1	server/apps/frontend/src/components/new-launch/providers/continue-provider/with-continue-provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/devto/devto.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/devto/select.organization.tsx
-1	server/apps/frontend/src/components/new-launch/providers/discord/discord.channel.select.tsx
-1	server/apps/frontend/src/components/new-launch/providers/dribbble/dribbble.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/dribbble/dribbble.teams.tsx
-2	server/apps/frontend/src/components/new-launch/providers/facebook/facebook.provider.tsx
-2	server/apps/frontend/src/components/new-launch/providers/gmb/gmb.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/hashnode/hashnode.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/hashnode/hashnode.publications.tsx
-1	server/apps/frontend/src/components/new-launch/providers/instagram/instagram.audio.tsx
-1	server/apps/frontend/src/components/new-launch/providers/instagram/instagram.collaborators.tsx
-1	server/apps/frontend/src/components/new-launch/providers/lemmy/lemmy.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/lemmy/subreddit.tsx
-1	server/apps/frontend/src/components/new-launch/providers/linkedin/linkedin.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/listmonk/listmonk.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/listmonk/select.list.tsx
-1	server/apps/frontend/src/components/new-launch/providers/listmonk/select.templates.tsx
-1	server/apps/frontend/src/components/new-launch/providers/medium/medium.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/medium/medium.publications.tsx
-1	server/apps/frontend/src/components/new-launch/providers/mewe/mewe.group.select.tsx
-1	server/apps/frontend/src/components/new-launch/providers/mewe/mewe.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/moltbook/moltbook.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/pinterest/pinterest.board.tsx
-1	server/apps/frontend/src/components/new-launch/providers/pinterest/pinterest.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/reddit/reddit.provider.tsx
-3	server/apps/frontend/src/components/new-launch/providers/reddit/subreddit.tsx
-1	server/apps/frontend/src/components/new-launch/providers/show.all.providers.tsx
-1	server/apps/frontend/src/components/new-launch/providers/skool/skool.group.select.tsx
-1	server/apps/frontend/src/components/new-launch/providers/skool/skool.label.select.tsx
-1	server/apps/frontend/src/components/new-launch/providers/skool/skool.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/slack/slack.channel.select.tsx
-2	server/apps/frontend/src/components/new-launch/providers/tiktok/tiktok.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/tumblr/tumblr.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/twitch/twitch.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/warpcast/subreddit.tsx
-1	server/apps/frontend/src/components/new-launch/providers/warpcast/warpcast.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/whop/whop.company.select.tsx
-1	server/apps/frontend/src/components/new-launch/providers/whop/whop.experience.select.tsx
-1	server/apps/frontend/src/components/new-launch/providers/whop/whop.provider.tsx
-1	server/apps/frontend/src/components/new-launch/providers/wordpress/wordpress.post.type.tsx
-2	server/apps/frontend/src/components/new-launch/providers/wordpress/wordpress.provider.tsx
-2	server/apps/frontend/src/components/new-launch/providers/x/x.provider.tsx
-2	server/apps/frontend/src/components/new-launch/providers/youtube/youtube.provider.tsx
-1	server/apps/frontend/src/components/oauth/self.hosted.component.tsx
-2	server/apps/frontend/src/components/plugs/plug.tsx
-2	server/apps/frontend/src/components/plugs/plugs.tsx
-3	server/apps/frontend/src/components/preview/comments.components.tsx
-1	server/apps/frontend/src/components/preview/copy.client.tsx
-2	server/apps/frontend/src/components/sets/sets.tsx
-1	server/apps/frontend/src/components/settings/delete-account.link.tsx
-1	server/apps/frontend/src/components/settings/metric.component.tsx
-1	server/apps/frontend/src/components/settings/shortlink-preference.component.tsx
-2	server/apps/frontend/src/components/settings/signatures.component.tsx
-3	server/apps/frontend/src/components/settings/teams.component.tsx
-3	server/apps/frontend/src/components/third-parties/providers/heygen.provider.tsx
-2	server/apps/frontend/src/components/third-parties/third-party.list.component.tsx
-1	server/apps/frontend/src/components/third-parties/third-party.media.tsx
-2	server/apps/frontend/src/components/videos/providers/image-text-slides.provider.tsx
-1	server/apps/frontend/src/components/videos/providers/seedance.provider.tsx
-3	server/apps/frontend/src/components/webhooks/webhooks.tsx
+数量	源文件	登记项
+1	server/apps/frontend/src/components/agents/agent.input.tsx	local:Input
+1	server/apps/frontend/src/components/agents/agent.textarea.tsx	<textarea>
+7	server/apps/frontend/src/components/automations/automation.modal.tsx	<button> <button> <button> <button> <input> <input> <textarea>
+6	server/apps/frontend/src/components/automations/automations.tsx	<button> <button> <button> <button> <button> <button>
+3	server/apps/frontend/src/components/billing/billing.history.component.tsx	<button> <button> <input>
+5	server/apps/frontend/src/components/billing/embedded.billing.tsx	<button> <button> <button> <button> <input>
+4	server/apps/frontend/src/components/billing/main.billing.component.tsx	<button> <button> <button> <button>
+17	server/apps/frontend/src/components/developer/developer.component.tsx	<button> <button> <button> <button> <button> <button> <button> <button> <button> <button> <button> <input> <input> <input> <input> <textarea> <textarea>
+3	server/apps/frontend/src/components/launches/add.provider.component.tsx	<button> <button> <button>
+1	server/apps/frontend/src/components/launches/ai.image.tsx	<textarea>
+5	server/apps/frontend/src/components/launches/automation.select.component.tsx	<button> <button> <button> <button> <input>
+1	server/apps/frontend/src/components/launches/bot.picture.tsx	<button>
+1	server/apps/frontend/src/components/launches/calendar.tsx	<button>
+1	server/apps/frontend/src/components/launches/comments/comment.component.tsx	<button>
+2	server/apps/frontend/src/components/launches/helpers/date.picker.tsx	<input> @mantine/dates
+1	server/apps/frontend/src/components/launches/helpers/linkedin.component.tsx	<button>
+9	server/apps/frontend/src/components/launches/helpers/media.settings.component.tsx	<button> <button> <button> <button> <button> <button> <button> <input> <input>
+1	server/apps/frontend/src/components/launches/new.post.tsx	<button>
+2	server/apps/frontend/src/components/launches/time.table.tsx	<button> <button>
+1	server/apps/frontend/src/components/launches/web3/providers/telegram.provider.tsx	<button>
+2	server/apps/frontend/src/components/layout/impersonate.tsx	<button> <textarea>
+1	server/apps/frontend/src/components/layout/language.component.tsx	@mantine/core
+1	server/apps/frontend/src/components/media/media.component.tsx	<input>
+3	server/apps/frontend/src/components/new-launch/delay.component.tsx	<button> <button> <input>
+1	server/apps/frontend/src/components/new-launch/dummy.code.component.tsx	<button>
+5	server/apps/frontend/src/components/new-launch/manage.modal.tsx	<button> <button> <button> <button> <button>
+1	server/apps/frontend/src/components/new-launch/mention.component.tsx	<button>
+2	server/apps/frontend/src/components/new-launch/mobile.top.bar.tsx	<button> <button>
+1	server/apps/frontend/src/components/new-launch/providers/continue-provider/with-continue-provider.tsx	<button>
+3	server/apps/frontend/src/components/new-launch/providers/instagram/instagram.audio.tsx	<input> <input> <input>
+1	server/apps/frontend/src/components/new-launch/providers/tiktok/tiktok.location.tsx	<input>
+3	server/apps/frontend/src/components/new-launch/providers/tiktok/tiktok.music.tsx	<input> <input> <input>
+12	server/apps/frontend/src/components/onboarding/onboarding.modal.tsx	<button> <button> <button> <button> <button> <button> <button> <button> <button> <button> <button> <button>
+1	server/apps/frontend/src/components/platform-analytics/analytics.metric.tsx	<button>
+1	server/apps/frontend/src/components/plugs/plug.tsx	<textarea>
+4	server/apps/frontend/src/components/preview/comments.components.tsx	<button> <button> <button> <button>
+9	server/apps/frontend/src/components/public-api/public.component.tsx	<button> <button> <button> <button> <button> <button> <button> <button> <button>
+3	server/apps/frontend/src/components/third-parties/slider.component.tsx	<button> <button> <button>
+1	server/apps/frontend/src/components/videos/providers/image-text-slides.provider.tsx	<input>
+1	server/apps/frontend/src/components/platform-analytics/render.analytics.tsx	<button>

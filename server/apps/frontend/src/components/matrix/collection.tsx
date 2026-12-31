@@ -3,7 +3,7 @@ import Link from 'next/link';
 import useSWR from 'swr';
 import {
   Activity,
-  AlertTriangle,
+  Wallet,
   CheckCircle2,
   ChevronRight,
   ClipboardList,
@@ -17,6 +17,7 @@ import {
   AccessDeniedState,
   Button,
   MatrixLoadingState,
+  ReadFailure,
   StatusBadge,
 } from '@gitroom/frontend/components/matrix/ui';
 import {
@@ -69,13 +70,15 @@ function CollectionRead({ view }: { view: View }) {
   );
   if (error)
     return (
-      <div className="vh-box vh-empty" role="alert">
-        <h1>{titles[view]}</h1>
-        <AlertTriangle size={24} />
-        采集状态无法核实，已隐藏记录。{refresh}
-      </div>
+      <ReadFailure
+        heading={titles[view]}
+        description="采集状态无法核实，已隐藏记录。"
+        label="刷新采集"
+        busy={isValidating}
+        onRetry={() => void reload()}
+      />
     );
-  if (!data) return <MatrixLoadingState label="正在读取采集记录…" />;
+  if (!data) return <MatrixLoadingState heading={titles[view]} label="正在读取采集记录…" />;
   const ready = data.configuration === 'READY';
   return (
     <section className="vh-flow vh-source">
@@ -125,8 +128,8 @@ function Summary({ data }: { data: Snapshot }) {
   if (!account || !stats) return <p role="alert">账号状态未知</p>;
   const attention = account.warning !== 'NORMAL' || account.paused || data.alerts.length > 0;
   return (
-    <>
-      <section className="vh-metrics vh-box" aria-label="采集统计">
+    <div className="vh-box vh-collection-overview">
+      <section className="vh-metrics" aria-label="采集统计">
         {[
           {
             Icon: Activity,
@@ -147,7 +150,7 @@ function Summary({ data }: { data: Snapshot }) {
             tone: 'violet',
           },
           {
-            Icon: AlertTriangle,
+            Icon: Wallet,
             title: '共享账号余额',
             value: money(account.balanceUsdMicros),
             tone: attention ? 'amber' : 'green',
@@ -164,7 +167,7 @@ function Summary({ data }: { data: Snapshot }) {
           </div>
         ))}
       </section>
-      <section className="vh-box vh-config">
+      <section className="vh-config">
         <div className="vh-row">
           <h2>采集配置</h2>
           <StatusBadge state={attention ? 'restricted' : 'normal'}>
@@ -193,6 +196,6 @@ function Summary({ data }: { data: Snapshot }) {
           放行次数按发送前复核通过的执行统计。仅汇总已确认成功页在放行时的已知单价，金额单位为美元，未知显示「—」。
         </p>
       </section>
-    </>
+    </div>
   );
 }

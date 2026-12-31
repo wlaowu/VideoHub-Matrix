@@ -15,6 +15,7 @@ import { Select as PostizSelect } from '@gitroom/react/form/select';
 import { TranslatedLabel } from '@gitroom/react/translation/translated-label';
 import { controlFocus } from './focus';
 import './forms.css';
+import './select.css';
 
 type InputProps = ComponentProps<typeof PostizInput>;
 type SelectProps = ComponentProps<typeof PostizSelect>;
@@ -77,7 +78,7 @@ function useField(props: InputProps | SelectProps | TextareaProps, hideError = f
           </label>
         )}
         {control}
-        {(!hideError || error) && (
+        {((!props.disableForm && !hideError) || error) && (
           <div
             id={errorId}
             aria-live="polite"
@@ -129,6 +130,7 @@ export function Select({ className, ...props }: SelectProps) {
       className={clsx(
         controlFocus,
         'matrix-field',
+        !props.multiple && !(props.size && props.size > 1) && 'matrix-select',
         'w-full min-w-0 max-w-full truncate !border-newTextColor/60',
         className,
       )}

@@ -5,6 +5,47 @@ import { join } from 'node:path';
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 
 export const button = (target, name) => target.getByRole('button', { name, exact: true });
+// Exercise the painted popover, not just the form value. No selection is committed here.
+export async function checkPicker(page, field, label) {
+  const value = await field.inputValue();
+  await field.click();
+  await page.waitForFunction(() => document.querySelector('select.matrix-select:open'));
+  const geometry = await field.evaluate(async (el) => {
+    await Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished));
+    const menu = getComputedStyle(el, '::picker(select)');
+    const selected = el.selectedOptions[0];
+    const rect = selected.getBoundingClientRect();
+    return {
+      appearance: menu.appearance,
+      radius: menu.borderRadius,
+      mark: getComputedStyle(selected, '::checkmark').borderRightWidth,
+      inside:
+        rect.width > 0 &&
+        rect.height >= 36 &&
+        rect.left >= 0 &&
+        rect.right <= innerWidth &&
+        rect.top >= 0 &&
+        rect.bottom <= innerHeight,
+    };
+  });
+  assert.deepEqual(
+    geometry,
+    { appearance: 'base-select', radius: '12px', mark: '2px', inside: true },
+    label,
+  );
+  if (process.env.MATRIX_UI_OUTPUT) {
+    mkdirSync(process.env.MATRIX_UI_OUTPUT, { recursive: true });
+    const { width } = page.viewportSize();
+    await page.screenshot({
+      path: join(process.env.MATRIX_UI_OUTPUT, label + '-' + width + '.png'),
+      animations: 'disabled',
+      mask: [page.locator('input[type=password]:not(:placeholder-shown)')],
+    });
+  }
+  await page.keyboard.press('Escape');
+  assert.equal(await field.inputValue(), value);
+  assert.ok(await field.evaluate((el) => el === document.activeElement && !el.matches(':open')));
+}
 export async function navigate(page, name, path) {
   if (!(await button(page, name).isVisible())) await button(page, '打开导航').click();
   await button(page, name).click();
