@@ -44,6 +44,7 @@ export function workstation(home, install, name) {
     vaultKey: randomBytes(32).toString('base64url'),
   };
   let child;
+  let renderedStamp;
   async function start() {
     child = spawn('desktop/target/debug/videohub-matrix-daemon', ['--station-lab', root], {
       env: { HOME: home, TMPDIR: home, VIDEOHUB_PAIRING_LAB: JSON.stringify(settings) },
@@ -77,6 +78,8 @@ export function workstation(home, install, name) {
       assert(frame === page.mainFrame() && new URL(frame.url()).origin === origin);
       assert(['device_status', 'collection_action'].includes(name));
       const reply = await invoke(root, name === 'device_status' ? args : { ...args, action: name });
+      if (name === 'collection_action' && args.command.action === 'snapshot' && reply.Ok)
+        renderedStamp = args.stamp;
       return reply;
     });
     await page.addInitScript(() => {
@@ -96,6 +99,22 @@ export function workstation(home, install, name) {
     stop,
     view,
     bridge,
+    async waitForSync() {
+      // The administrator just changed eligibility. The old UI must no longer
+      // be able to write. Wait for the refreshed snapshot, never retry a write.
+      for (let i = 0; i < 100; i++) {
+        const state = await view('CONNECTED');
+        if (state.stamp === renderedStamp && state.holds.length === 0) return;
+        await sleep(100);
+      }
+      throw Error('The workstation did not display the active session');
+    },
+    async collection(command) {
+      const { stamp } = await view('CONNECTED');
+      const reply = await invoke(root, { action: 'collection_action', stamp, command });
+      assert.ok(reply.Ok, `${command.action} failed: ${reply.Err ?? 'invalid response'}`);
+      return reply.Ok;
+    },
     name,
     retry: (stamp) => invoke(root, { action: 'retry', stamp }),
   };

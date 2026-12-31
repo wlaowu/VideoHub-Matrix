@@ -174,7 +174,7 @@ test('跳过导航保留当前路由和筛选，抽屉内键盘可循环并返�
   await page.getByRole('button', { name: '打开导航' }).press('Enter');
   await expect(nav.locator('[aria-current="page"]')).toBeFocused();
   const close = nav.getByRole('button', { name: '关闭导航' });
-  const last = nav.getByRole('link').last();
+  const last = nav.getByRole('button', { name: '退出登录' });
   await last.press('Tab');
   await expect(close).toBeFocused();
   await close.press('Shift+Tab');
@@ -208,7 +208,9 @@ test('退出工作站确认默认聚焦取消，深浅主题与窄窗双向 Tab 
   const page = await workstation(t);
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.getByRole('link', { name: '工作站信息', exact: true }).click();
-  const trigger = page.locator('main').getByRole('button', { name: '退出登录' });
+  const nav = page.getByRole('navigation', { name: '工作站导航' });
+  const trigger = nav.getByRole('button', { name: '退出登录' });
+  await expect(page.getByRole('main').getByRole('button', { name: '退出登录' })).toHaveCount(0);
   const theme = page.getByRole('combobox', { name: '界面主题' });
   const dialog = page.getByRole('dialog', { name: '退出本机登录？' });
   for (const label of ['浅色柔和', '深色曜石', '深海蓝高对比']) {
@@ -217,6 +219,8 @@ test('退出工作站确认默认聚焦取消，深浅主题与窄窗双向 Tab 
     await expect(theme).toContainText(label);
     for (const width of [390, 1366]) {
       await page.setViewportSize({ width, height: 768 });
+      const open = page.getByRole('button', { name: '打开导航' });
+      if (width === 390) await open.press('Enter');
       await trigger.press('Enter');
       await expect(dialog.getByRole('button', { name: '取消' })).toBeFocused();
       for (const key of ['Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) {
@@ -229,6 +233,33 @@ test('退出工作站确认默认聚焦取消，深浅主题与窄窗双向 Tab 
       await page.keyboard.press('Escape');
       await expect(dialog).toHaveCount(0);
       await expect(trigger).toBeFocused();
+      if (width === 390) {
+        await expect(nav).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(open).toBeFocused();
+      }
     }
+  }
+});
+
+test('侧栏常驻退出入口，收起和取消均保留当前页面、查询值和焦点', async (t) => {
+  const page = await workstation(t);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const search = page.getByRole('searchbox');
+  await search.fill('001');
+  const original = page.url();
+  const nav = page.getByRole('navigation', { name: '工作站导航' });
+  const logout = nav.getByRole('button', { name: '退出登录' });
+  for (const action of ['收起导航', '展开导航']) {
+    await page.getByRole('button', { name: action }).press('Enter');
+    await expect(logout).toBeInViewport();
+    await logout.press('Enter');
+    const dialog = page.getByRole('dialog', { name: '退出本机登录？' });
+    await expect(dialog.getByRole('button', { name: '取消' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toHaveCount(0);
+    await expect(logout).toBeFocused();
+    await expect(search).toHaveValue('001');
+    assert.equal(page.url(), original);
   }
 });

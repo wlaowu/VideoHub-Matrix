@@ -7,6 +7,7 @@ import {
   button,
   checkPicker,
   navigate,
+  workspaceLink,
   shell,
   shot,
   emptyWorkspace,
@@ -126,7 +127,10 @@ export async function verifyWorkstations({
       if (i > 80) throw Error('local Next not ready');
       await wait(200);
     }
-    browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true });
+    browser = await chromium.launch({
+      executablePath: '/usr/bin/chromium',
+      headless: true,
+    });
     const errors = [];
     async function login(name, width) {
       const page = await browser.newPage({
@@ -210,9 +214,9 @@ export async function verifyWorkstations({
     await page.locator('#notification-popup').waitFor();
     await button(page, '站内通知').click();
     await button(page, '矩阵管理').click();
-    assert.equal(await button(page, '工作站管理').count(), 0);
+    assert.equal(await workspaceLink(page, '工作站管理').count(), 0);
     await button(page, '矩阵管理').click();
-    await button(page, '工作站管理').click();
+    await workspaceLink(page, '工作站管理').click();
     await page.waitForURL('**/workstations');
     const card = (name) => page.getByRole('article', { name, exact: true });
     const pending = (name) => card('待批 ' + name);
@@ -312,7 +316,10 @@ export async function verifyWorkstations({
     await page.getByText('转派已完成。', { exact: true }).waitFor();
     await button(ws('苏州制作机'), '详情').click();
     await ws('苏州制作机').getByText(creatorUid, { exact: true }).waitFor();
-    await auth(a, 'sync', 409, { version: 1, assignmentId: original.assignmentId });
+    await auth(a, 'sync', 409, {
+      version: 1,
+      assignmentId: original.assignmentId,
+    });
     for (const [label, state] of [
       ['禁用', 'DISABLED'],
       ['解禁', 'BOUND'],

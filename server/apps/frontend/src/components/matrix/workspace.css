@@ -11,6 +11,9 @@ body.vh-surface {
   background: var(--matrix-canvas, #f4f7f6) !important;
   color: var(--matrix-text, #192e2a);
 }
+body.vh-surface.dark {
+  color-scheme: dark;
+}
 .vh-shell,
 .vh-login {
   font-family: var(--font-family-ui);
@@ -55,6 +58,14 @@ body.vh-surface {
   font-weight: 530;
   color: var(--matrix-muted, #334665);
 }
+.vh-rail > .vh-brand small {
+  display: block;
+  margin-top: 3px;
+  color: var(--matrix-rail-muted);
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  font-weight: 460;
+}
 .vh-rail > .vh-brand {
   min-height: var(--matrix-header);
   padding: 0 20px;
@@ -70,9 +81,12 @@ body.vh-surface {
   scrollbar-color: var(--matrix-rail-line) transparent;
 }
 .vh-rail nav section {
+  margin-top: var(--matrix-gap);
+}
+.vh-destinations:not([hidden]) {
   display: grid;
   gap: 2px;
-  margin-top: 16px;
+  margin-top: 2px;
 }
 .vh-rail nav section:first-child {
   margin-top: 0;
@@ -85,9 +99,10 @@ body.vh-surface {
 .vh-person {
   display: flex;
   align-items: center;
-  gap: 11px;
-  margin: 0 16px;
-  padding: 16px 0;
+  gap: 8px;
+  margin: 0 12px;
+  padding: 14px 0 14px 4px;
+  flex: none;
   border-top: 1px solid var(--matrix-rail-line);
   min-width: 0;
 }
@@ -102,7 +117,7 @@ body.vh-surface {
   white-space: nowrap;
 }
 .vh-person b {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 .vh-person small {
@@ -112,9 +127,9 @@ body.vh-surface {
 .vh-avatar {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   flex-shrink: 0;
   background: var(--matrix-rail-active);
   color: var(--matrix-rail-current);
@@ -541,7 +556,8 @@ body.vh-surface {
   color: #a6c3c2;
 }
 .vh-rail .vh-brand strong {
-  color: var(--matrix-rail-muted);
+  color: var(--matrix-rail-current);
+  font-weight: 630;
 }
 .vh-resize-rail {
   margin-inline-start: -8px;
@@ -566,7 +582,10 @@ body.vh-surface {
   .vh-shell[data-compact='true'] .vh-person {
     flex-direction: column;
     gap: 8px;
-    padding-block: 10px;
+    padding: 10px 0;
+  }
+  .vh-shell[data-compact='true'] .vh-exit-label {
+    display: none;
   }
   .vh-shell[data-compact='true'] .vh-rail nav section {
     margin-top: 8px;
@@ -595,9 +614,6 @@ body.vh-surface {
 }
 .vh-body:focus-visible {
   outline-offset: -3px;
-}
-.vh-shell .vh-person {
-  flex-wrap: wrap;
 }
 .vh-person > div {
   flex: 1;
@@ -632,8 +648,10 @@ body.vh-surface {
     padding-block: 10px;
   }
   .vh-rail nav section {
+    margin-top: 8px;
+  }
+  .vh-destinations:not([hidden]) {
     gap: 0;
-    margin-top: 6px;
   }
   .vh-rail .vh-person {
     padding-block: 12px;

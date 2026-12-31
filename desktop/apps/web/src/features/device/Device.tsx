@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  Activity,
   AlertTriangle,
   CircleX,
   Clock3,
@@ -7,6 +8,8 @@ import {
   Link2Off,
   LogOut,
   Monitor,
+  Radio,
+  Layers3,
   RefreshCw,
   ShieldAlert,
   WifiOff,
@@ -205,42 +208,23 @@ function Enrollment({ snapshot: v, busy, send }: Props) {
   );
 }
 
-export function StationInfo({ snapshot: v, busy, send }: Props) {
+function SessionExit({ snapshot: v, busy, send }: Props) {
   const [confirm, setConfirm] = useState<string>();
-  const connected = v.phase === 'CONNECTED';
+  if (!v.canLogout || (v.phase !== 'CONNECTED' && v.phase !== 'OFFLINE')) return null;
   return (
     <>
-      <Surface flush className="station-details">
-        <div className="station-device-title">
-          <span>
-            <Monitor size={22} />
-          </span>
-          <h2>{v.deviceName}</h2>
-          {v.canLogout && (connected || v.phase === 'OFFLINE') && (
-            <Button density="compact" disabled={busy} onClick={() => setConfirm(v.stamp)}>
-              <LogOut size={15} />
-              退出登录
-            </Button>
-          )}
-        </div>
-        <dl className="station-facts">
-          <dt>工作站 ID</dt>
-          <dd translate="no">{v.workstationId}</dd>
-          <dt>所属矩阵</dt>
-          <dd translate="no">{v.organizationId}</dd>
-          <dt>最近心跳</dt>
-          <dd>{v.lastHeartbeat ? time(v.lastHeartbeat) : '暂无记录'}</dd>
-          <dt>分配更新</dt>
-          <dd>{connected ? (v.events ? '实时提示已连接' : '通过心跳核对') : '等待连接'}</dd>
-          <dt>分配版本</dt>
-          <dd translate="no">{v.revision}</dd>
-        </dl>
-        <div className="station-appearance">
-          <span>界面主题</span>
-          <ThemePicker />
-        </div>
-      </Surface>
-      <AssignmentList snapshot={v} info />
+      <Button
+        density="compact"
+        variant="ghost"
+        aria-label="退出登录"
+        aria-haspopup="dialog"
+        title="退出登录"
+        disabled={busy}
+        onClick={() => setConfirm(v.stamp)}
+      >
+        <LogOut size={16} aria-hidden />
+        <span className="station-exit-label">退出</span>
+      </Button>
       {confirm === v.stamp && (
         <ConfirmationDialog
           title="退出本机登录？"
@@ -256,6 +240,68 @@ export function StationInfo({ snapshot: v, busy, send }: Props) {
           本机将停止同步。其他工作站不受影响。
         </ConfirmationDialog>
       )}
+    </>
+  );
+}
+
+export function StationInfo({ snapshot: v }: Pick<Props, 'snapshot'>) {
+  const connected = v.phase === 'CONNECTED';
+  return (
+    <>
+      <Surface flush className="station-details">
+        <div className="station-device-title">
+          <span>
+            <Monitor size={22} aria-hidden />
+          </span>
+          <h2>
+            <bdi>{v.deviceName}</bdi>
+          </h2>
+          <div className="station-appearance">
+            <span>界面主题</span>
+            <ThemePicker />
+          </div>
+        </div>
+        <dl className="station-identifiers">
+          <div>
+            <dt>工作站 ID</dt>
+            <dd translate="no">{v.workstationId}</dd>
+          </div>
+          <div>
+            <dt>所属矩阵</dt>
+            <dd translate="no">{v.organizationId}</dd>
+          </div>
+        </dl>
+        <dl className="station-facts">
+          <div>
+            <dt>
+              <Activity size={15} aria-hidden />
+              最近心跳
+            </dt>
+            <dd>
+              {v.lastHeartbeat ? (
+                <time dateTime={v.lastHeartbeat}>{time(v.lastHeartbeat)}</time>
+              ) : (
+                '暂无记录'
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Radio size={15} aria-hidden />
+              分配更新
+            </dt>
+            <dd>{connected ? (v.events ? '实时提示已连接' : '通过心跳核对') : '等待连接'}</dd>
+          </div>
+          <div>
+            <dt>
+              <Layers3 size={15} aria-hidden />
+              分配版本
+            </dt>
+            <dd translate="no">{v.revision}</dd>
+          </div>
+        </dl>
+      </Surface>
+      <AssignmentList snapshot={v} info />
     </>
   );
 }
@@ -280,7 +326,7 @@ function Dashboard({ snapshot: v, busy, send, staleLogout }: Props) {
         busy={busy}
         onClick={() => send(action)}
       >
-        <RefreshCw size={15} />
+        <RefreshCw size={15} aria-hidden />
         {label}
       </Button>
     ) : null;
@@ -289,6 +335,7 @@ function Dashboard({ snapshot: v, busy, send, staleLogout }: Props) {
       simulated={workspace.state?.provider === 'mock'}
       page={page}
       deviceName={v.deviceName}
+      sessionAction={<SessionExit snapshot={v} busy={busy} send={send} />}
       status={status}
       tone={tone}
     >
@@ -339,7 +386,7 @@ function Dashboard({ snapshot: v, busy, send, staleLogout }: Props) {
           <AssignmentList key={page} snapshot={v} home={page === 'home'} workspace={workspace} />
         </>
       ) : page === 'info' ? (
-        <StationInfo snapshot={v} busy={busy} send={send} />
+        <StationInfo snapshot={v} />
       ) : (
         <CollectionPage workspace={workspace} page={page} key={page} />
       )}

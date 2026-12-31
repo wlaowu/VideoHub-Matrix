@@ -391,9 +391,6 @@
   }
 }
 @media (max-width: 520px) {
-  .station-top:has(.source-mode) .station-name {
-    display: none;
-  }
   .source-mode {
     margin-left: auto;
     padding-inline: 4px;

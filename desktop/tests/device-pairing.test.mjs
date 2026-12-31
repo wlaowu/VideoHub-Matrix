@@ -62,7 +62,9 @@ test('原生登记页面展示核对码，断线保留进度，撤权后不保�
   const home = render(ready);
   assert.match(home, /总工作台/);
   assert.match(home, /搜索博主 UID 或分配编号/);
-  assert(!home.includes('>' + ready.workstationId + '<') && !home.includes('退出登录'));
+  assert(!home.includes('>' + ready.workstationId + '<'));
+  assert.match(home, /<nav\b[^]*aria-label="退出登录"[^]*<\/nav>/);
+  assert(!home.slice(home.indexOf('<main')).includes('退出登录'));
   assert(!home.includes('WS-01') && !home.includes('工作站登记'));
   const details = render(ready, false, StationInfo);
   assert(
@@ -95,7 +97,11 @@ test('原生登记页面展示核对码，断线保留进度，撤权后不保�
   assert.match(limited, /已连接/);
   assert.match(limited, /同步分配/);
   const limitedDetails = render({ ...ready, policyUnavailable: true }, false, StationInfo);
-  assert.match(limitedDetails, /退出登录/);
+  assert.match(limited, /aria-label="退出登录"/);
+  assert(!limitedDetails.includes('退出登录'));
+  assert(!details.includes('退出登录'));
+  assert.match(render({ ...ready, phase: 'OFFLINE', events: false }), /aria-label="退出登录"/);
+  assert(!render({ ...ready, canLogout: false }).includes('退出登录'));
   assert(limitedDetails.includes(fixture.assignment.creatorUid));
   const restricted = { ...ready, events: false, canLogout: false, policyUnavailable: true };
   const offline = render({ ...restricted, phase: 'OFFLINE' });
@@ -105,6 +111,7 @@ test('原生登记页面展示核对码，断线保留进度，撤权后不保�
   for (const phase of ['CHECKING', 'LIMITED']) {
     const waiting = render({ ...restricted, phase });
     assert.match(waiting, /采集策略暂不可用/);
+    assert(!waiting.includes('退出登录'));
     assert(!waiting.includes('同步分配') && !waiting.includes('立即重连'));
   }
   for (const phase of ['OFFLINE', 'CONNECTED']) {

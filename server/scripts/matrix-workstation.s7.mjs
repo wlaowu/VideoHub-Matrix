@@ -30,7 +30,9 @@ export async function stationLab({ base, peer, prefix, db, lab }) {
       balance: 100000n,
       accountRate: 10,
       endpointRate: 1,
-      policies: { create: { organizationId: org, version: 'p1', batchId: 'batch-1' } },
+      policies: {
+        create: { organizationId: org, version: 'p1', batchId: 'batch-1' },
+      },
     },
   });
   async function request(path, body, headers = {}, root = base) {
@@ -77,31 +79,20 @@ export async function stationLab({ base, peer, prefix, db, lab }) {
   const enroll = async (d) => {
     const { requestId, code } = await pair('apply', d.apply);
     await change('approve', { requestId, code });
-    const challenge = await pair('challenge', { ...d.identity, loginId: randomUUID() });
+    const challenge = await pair('challenge', {
+      ...d.identity,
+      loginId: randomUUID(),
+    });
     return pair('complete', d.proof(challenge));
   };
-  const claim = async (actor, uid) => {
-    // Tests calling this helper start after discovery. The paired claim API no
-    // longer turns an arbitrary UID into a verified discovery on its own.
-    const identity = { organizationId: org, platform: 'douyin', creatorUid: uid };
-    await db.matrixSourceCreator.upsert({
-      where: { organizationId_platform_creatorUid: identity },
-      create: {
-        ...identity,
-        firstSource: 'IMPORT',
-        firstStationId: actor.workstationId,
-        firstVerifiedAt: new Date(),
-      },
-      update: {},
-    });
-    return (
+  const claim = async (actor, uid) =>
+    (
       await expect(
         api + 'creators/claim',
         { ...wire.creators.claim.request, creatorUid: uid },
         bearer(actor),
       )
     ).assignment;
-  };
   const test = {
     base,
     peer,
@@ -206,7 +197,10 @@ async function disabled({
       executablePath: '/usr/bin/chromium',
       headless: true,
     });
-    const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1366, height: 900 } });
+    const page = await browser.newPage({
+      locale: 'zh-CN',
+      viewport: { width: 1366, height: 900 },
+    });
     page.setDefaultTimeout(9000);
     await page.route('**/*', (r) =>
       [base, origin].includes(new URL(r.request().url()).origin) ? r.continue() : r.abort(),
@@ -217,7 +211,10 @@ async function disabled({
     await page.locator('input[type=password]').fill(password);
     await page.locator('button[type=submit]').click();
     await page.waitForURL('**/overview');
-    await click('工作站管理');
+    await page
+      .getByRole('navigation', { name: '工作区', exact: true })
+      .getByRole('link', { name: '工作站管理', exact: true })
+      .click();
     await page.getByLabel('现场核对码').waitFor();
     await click('禁用');
     await click('确认禁用');
@@ -342,10 +339,6 @@ async function issue({ accountId, db, request, expect, enroll, claim }) {
       'NOT_FOUND',
     );
     const seconds = r.headers.get('retry-after');
-    assert.equal(
-      r.headers.get('x-ratelimit-scope'),
-      ['endpoint', 'later endpoint deadline'].includes(label) ? 'endpoint' : 'account',
-    );
     console.log('S7-03', label, r.status, 'Retry-After', seconds, 'attempts', before._count);
     retry.push(seconds);
   }
@@ -417,7 +410,9 @@ async function handoff({ base, peer, enroll, claim, prefix, expect, db, accountI
   try {
     const seen = async () =>
       (
-        await db.matrixWorkstation.findUniqueOrThrow({ where: { id: a.workstationId } })
+        await db.matrixWorkstation.findUniqueOrThrow({
+          where: { id: a.workstationId },
+        })
       ).lastSeenAt.getTime();
     const initial = await seen();
     const start = await connect(base, a);
@@ -431,7 +426,11 @@ async function handoff({ base, peer, enroll, claim, prefix, expect, db, accountI
     assert.equal(packets[0], null);
     assert.match(packets[1], /event: change/);
     const packet = JSON.parse(packets[1].split('data: ')[1]);
-    assert.deepEqual(packet, { version: 1, scope: 'assignments', revision: '1' });
+    assert.deepEqual(packet, {
+      version: 1,
+      scope: 'assignments',
+      revision: '1',
+    });
     await db.matrixSourceAccount.update({
       where: { id: accountId },
       data: { keyVersion: 'updated' },

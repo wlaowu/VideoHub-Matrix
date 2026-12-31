@@ -1,7 +1,8 @@
 // Run using 64-bit Windows Node in the repository. No admin rights or OS DPI changes.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -123,5 +124,7 @@ try {
   if (error.stdout) console.log(error.stdout.slice(-640));
   throw error;
 } finally {
-  rmSync(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  // WebView2 closes the controller before its last profile handles disappear.
+  // Only the mkdtemp directory owned by this run may be retried.
+  await rm(scratch, { recursive: true, force: true, maxRetries: 12, retryDelay: 200 });
 }

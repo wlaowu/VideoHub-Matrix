@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as wait } from 'node:timers/promises';
-import { navigate, shot, button } from './matrix-workspace.browser.mjs';
+import { navigate, shot, button, workspaceLink } from './matrix-workspace.browser.mjs';
 
 const require = createRequire(import.meta.url);
 export async function verifyCollection({
@@ -89,6 +89,7 @@ export async function verifyCollection({
     }
     const restricted = await login('restricted');
     assert.equal(await button(restricted, '采集原单').count(), 0);
+    assert.equal(await workspaceLink(restricted, '采集原单').count(), 0);
     let reads = 0;
     restricted.on('request', (r) => {
       if (new URL(r.url()).pathname.startsWith('/matrix/collection')) reads++;
@@ -143,7 +144,9 @@ export async function verifyCollection({
     assert.ok((await page.locator('main .vh-entry').first().innerText()).includes('预计—'));
     await shot(page, 'exceptions', 320);
     await navigate(page, '博主归属', 'creators');
-    const row = page.getByRole('article', { name: '博主 0012345678901234567890123456789' });
+    const row = page.getByRole('article', {
+      name: '博主 0012345678901234567890123456789',
+    });
     await row.getByText('示例作者').waitFor();
     await row.locator('summary').click();
     await row.getByText('街角茶社 第 3 集').waitFor();
@@ -188,11 +191,17 @@ export async function verifyCollection({
     const candidate = device('审批后立即转派');
     const pendingStation = await pair('apply', candidate.apply);
     await navigate(page, '工作站管理', 'workstations');
-    const tile = page.getByRole('article', { name: '待批 审批后立即转派', exact: true });
+    const tile = page.getByRole('article', {
+      name: '待批 审批后立即转派',
+      exact: true,
+    });
     await tile.getByLabel('现场核对码').fill(pendingStation.code);
     await button(tile, '批准').click();
     await page.getByText('批准已完成。', { exact: true }).waitFor();
-    const proof = await pair('challenge', { ...candidate.identity, loginId: randomUUID() });
+    const proof = await pair('challenge', {
+      ...candidate.identity,
+      loginId: randomUUID(),
+    });
     const target = await pair('complete', candidate.proof(proof));
     await navigate(page, '博主归属', 'creators');
     const detail = page.locator('details.vh-entry').filter({ hasText: '000432' }).first();
@@ -358,7 +367,9 @@ async function verifyControls(page, base, origin, writes, db, accountId) {
   const field = page.getByLabel('账号限流（次/秒）');
   const policy = page.getByLabel('接口限流（次/秒）');
   const save = button(page, '保存采集设置');
-  const initial = await db.matrixSourceAccount.findUniqueOrThrow({ where: { id: accountId } });
+  const initial = await db.matrixSourceAccount.findUniqueOrThrow({
+    where: { id: accountId },
+  });
   assert.equal(await field.inputValue(), String(initial.accountRate));
   const before = writes.length;
   await field.fill('0');
@@ -403,7 +414,10 @@ async function verifyControls(page, base, origin, writes, db, accountId) {
   await field.fill('40');
   await save.click();
   // A separate committed change between confirmation and submit invalidates this form.
-  await db.matrixSourceAccount.update({ where: { id: accountId }, data: { accountRate: 31 } });
+  await db.matrixSourceAccount.update({
+    where: { id: accountId },
+    data: { accountRate: 31 },
+  });
   await button(page, '确认保存').click();
   await page.getByText('设置已变化，本次未生效。请载入最新设置。', { exact: true }).waitFor();
   assert.equal((await account()).accountRate, 31);

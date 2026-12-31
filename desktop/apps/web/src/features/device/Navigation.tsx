@@ -28,13 +28,22 @@ export function Brand() {
 type Props = {
   page: PageId;
   deviceName: string;
+  sessionAction: ReactNode;
   status: string;
   tone: StatusTone;
   simulated?: boolean;
   children: ReactNode;
 };
 
-export function StationLayout({ page, deviceName, status, tone, children, simulated }: Props) {
+export function StationLayout({
+  page,
+  deviceName,
+  sessionAction,
+  status,
+  tone,
+  children,
+  simulated,
+}: Props) {
   const active = page;
   const section = groups.find((g) => g.pages.some((p) => p.id === active));
   const title = section?.pages.find((p) => p.id === active)?.title ?? home.title;
@@ -118,11 +127,12 @@ export function StationLayout({ page, deviceName, status, tone, children, simula
       data-compact={icons}
       data-open={mobile}
       onKeyDown={(e) => {
-        if (!mobile) return;
+        // A dialog opened from the drawer is portalled outside the navigation.
+        if (!mobile || !(e.target instanceof Node) || !nav.current?.contains(e.target)) return;
         if (e.key === 'Tab') {
           const links = Array.from(
             nav.current?.querySelectorAll<HTMLElement>('a[href],button:enabled') ?? [],
-          ).filter((node) => !node.closest('[hidden]'));
+          ).filter((node) => node.tabIndex >= 0 && node.getClientRects().length);
           const first = links[0];
           const last = links.at(-1);
           if (e.shiftKey ? e.target === first : e.target === last) {
@@ -155,7 +165,7 @@ export function StationLayout({ page, deviceName, status, tone, children, simula
           <Brand />
           {mobile && (
             <IconButton label="关闭导航" variant="ghost" onClick={closeMenu}>
-              <X size={17} />
+              <X size={17} aria-hidden />
             </IconButton>
           )}
         </div>
@@ -192,6 +202,29 @@ export function StationLayout({ page, deviceName, status, tone, children, simula
             );
           })}
         </div>
+        <div className="station-session" role="group" aria-label="当前工作站">
+          <a
+            className="station-name"
+            href={href('info')}
+            aria-label={'查看工作站信息，' + deviceName}
+            title={deviceName}
+            onClick={() => {
+              if (mobile && active === 'info') pendingFocus.current = 'main';
+              setMobile(false);
+            }}
+          >
+            <span className="station-avatar">
+              <Monitor size={18} aria-hidden />
+            </span>
+            {!icons && (
+              <span>
+                <bdi>{deviceName}</bdi>
+                <small>当前工作站</small>
+              </span>
+            )}
+          </a>
+          {sessionAction}
+        </div>
       </nav>
       <div className="station-body" inert={mobile}>
         <header className="station-top">
@@ -204,7 +237,7 @@ export function StationLayout({ page, deviceName, status, tone, children, simula
               aria-controls="station-nav"
               onClick={() => setMobile(true)}
             >
-              <Menu size={18} />
+              <Menu size={18} aria-hidden />
             </Button>
           </div>
           <div className="station-fold">
@@ -215,7 +248,11 @@ export function StationLayout({ page, deviceName, status, tone, children, simula
               aria-controls="station-nav"
               onClick={() => setCompact(!compact)}
             >
-              {icons ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+              {icons ? (
+                <PanelLeftOpen size={18} aria-hidden />
+              ) : (
+                <PanelLeftClose size={18} aria-hidden />
+              )}
             </IconButton>
           </div>
           <div className="station-trail" role="group" aria-label="当前位置">
@@ -229,15 +266,6 @@ export function StationLayout({ page, deviceName, status, tone, children, simula
               模拟数据源
             </span>
           )}
-          <a
-            className="station-name"
-            href={href('info')}
-            aria-label={'查看工作站信息，' + deviceName}
-            title={deviceName}
-          >
-            <Monitor size={16} aria-hidden="true" />
-            <bdi>{deviceName}</bdi>
-          </a>
           <StatusLabel tone={tone} pending={status === '正在复核'}>
             {status}
           </StatusLabel>

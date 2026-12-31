@@ -1,7 +1,7 @@
 // Optional Chromium coverage within matrix-access.postgres.mjs's throwaway database.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { checkPicker } from './matrix-workspace.browser.mjs';
+import { checkPicker, workspaceLink } from './matrix-workspace.browser.mjs';
 import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -48,11 +48,17 @@ export async function verifyWeb({ root, origin, base, initial, db, org }) {
       } catch {}
       await delay(200);
     }
-    browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true });
+    browser = await chromium.launch({
+      executablePath: '/usr/bin/chromium',
+      headless: true,
+    });
     const errors = [],
       foreign = [];
     async function pageFor(width) {
-      const page = await browser.newPage({ locale: 'zh-CN', viewport: { width, height: 920 } });
+      const page = await browser.newPage({
+        locale: 'zh-CN',
+        viewport: { width, height: 920 },
+      });
       page.setDefaultTimeout(10000);
       await page.route('**/*', (route) => {
         const u = new URL(route.request().url());
@@ -74,9 +80,9 @@ export async function verifyWeb({ root, origin, base, initial, db, org }) {
     const admin = await pageFor(1366);
     await login(admin, 'admin@example.test', initial);
     await admin.waitForURL('**/overview');
-    await admin.getByRole('button', { name: '发布日历', exact: true }).click();
+    await workspaceLink(admin, '发布日历').click();
     await admin.waitForURL('**/launches');
-    await admin.getByText('成员与频道管理', { exact: true }).click();
+    await workspaceLink(admin, '成员与频道管理').click();
     await admin.getByLabel('运营人员邮箱').fill(email);
     await admin.getByLabel(/初始密码/).fill(initial);
     await admin.getByText('创建运营账号', { exact: true }).click();
@@ -130,7 +136,7 @@ export async function verifyWeb({ root, origin, base, initial, db, org }) {
     assert.equal(await operator.getByText(/演示频道 UC-A/).count(), 0);
     await admin.reload({ waitUntil: 'networkidle' });
     await admin.getByRole('button', { name: '打开导航' }).click();
-    await admin.getByRole('button', { name: '成员与频道管理' }).click();
+    await workspaceLink(admin, '成员与频道管理').click();
     await admin.waitForURL('**/members');
     await checkPicker(admin, admin.getByLabel('要停用的运营账号'), 'disable-picker');
     await admin.getByLabel('要停用的运营账号').selectOption(member.id);

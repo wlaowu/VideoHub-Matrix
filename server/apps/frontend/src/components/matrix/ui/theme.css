@@ -406,9 +406,14 @@
   letter-spacing: 0.005em;
   border-radius: 8px;
 }
-.vh-shell .vh-rail [data-matrix-action='navigation'] > div {
-  justify-content: flex-start;
-  gap: 12px;
+.vh-shell .vh-rail [data-matrix-action='navigation'] {
+  position: relative;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+  transition: color var(--matrix-duration), background-color var(--matrix-duration);
 }
 .vh-shell .vh-rail [data-matrix-action='section'] {
   min-height: 32px;
@@ -426,7 +431,7 @@
 .vh-shell .vh-rail [data-matrix-action='section'][aria-expanded='false'] svg {
   transform: rotate(-90deg);
 }
-.vh-shell .vh-rail [data-matrix-action]:enabled:hover {
+.vh-shell .vh-rail [data-matrix-action]:is(:enabled, a):hover {
   background: var(--matrix-rail-hover);
   color: var(--matrix-text);
 }
@@ -434,6 +439,15 @@
   background: var(--matrix-rail-active);
   color: var(--matrix-rail-current);
   font-weight: 600;
+}
+.vh-shell .vh-rail [data-matrix-action='navigation'][aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  height: 50%;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
 }
 .vh-shell .vh-rail [data-matrix-action='navigation'] svg {
   stroke-width: 1.75;
@@ -454,8 +468,16 @@
 }
 .vh-shell .vh-person [data-matrix-action='icon'] {
   color: var(--matrix-rail-muted);
-  width: 32px;
-  height: 32px;
+  width: auto;
+  min-width: 34px;
+  min-height: 34px;
+  padding-inline: 7px;
+  flex: none;
+}
+.vh-shell .vh-person [data-matrix-action='icon'] > div {
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 12.5px;
 }
 .vh-shell .vh-person [data-matrix-action='icon']:enabled:hover {
   color: var(--matrix-danger);
@@ -466,8 +488,8 @@
     padding-inline: 0;
     justify-content: center;
   }
-  .vh-shell[data-compact='true'] .vh-rail [data-matrix-action='navigation'] > div {
-    justify-content: center;
+  .vh-shell[data-compact='true'] .vh-rail [data-matrix-action='navigation']::before {
+    display: none;
   }
 }
 .vh-login .matrix-field,

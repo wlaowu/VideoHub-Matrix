@@ -298,9 +298,9 @@
 }
 .vh-links {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding: 0 var(--matrix-panel-inset) 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  padding: 0 calc(var(--matrix-panel-inset) - 10px) 16px;
 }
 .vh-links a,
 .vh-overview .vh-todo {
@@ -311,8 +311,26 @@
   font-weight: 500;
 }
 .vh-links a {
-  background: var(--matrix-subtle);
+  min-height: 42px;
+  padding: 8px 10px;
   border-radius: var(--matrix-radius-control);
+  transition: color var(--matrix-duration), background-color var(--matrix-duration);
+}
+.vh-links a:hover {
+  color: var(--matrix-focus);
+}
+.vh-overview .vh-headrow a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.vh-priorities .vh-headrow {
+  padding-bottom: 12px;
+}
+.vh-overview .vh-empty h3 {
+  font-size: 14px;
+}
+.vh-history li + li {
+  border-top: 1px solid var(--matrix-line);
 }
 .vh-links a > svg:first-child {
   color: var(--matrix-accent);
@@ -338,16 +356,16 @@
 .vh-shortcuts {
   border-top: 1px solid var(--matrix-line);
 }
-.vh-active-stations .vh-empty {
+.vh-overview .vh-empty {
   min-height: 150px;
   padding: 12px 20px 22px;
 }
-.vh-active-stations .vh-empty-icon {
+.vh-overview .vh-empty-icon {
   width: 40px;
   height: 40px;
   border-radius: 12px;
 }
-.vh-active-stations .vh-empty-icon svg {
+.vh-overview .vh-empty-icon svg {
   width: 22px;
   height: 22px;
 }
@@ -583,8 +601,7 @@
   color: #ffb5b2;
   background: #493035;
 }
-.vh-history ul,
-.vh-history > p {
+.vh-history ul {
   margin: 0;
   padding: 0 var(--matrix-panel-inset) 16px;
   list-style: none;

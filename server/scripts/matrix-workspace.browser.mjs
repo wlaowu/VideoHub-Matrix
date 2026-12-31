@@ -46,9 +46,16 @@ export async function checkPicker(page, field, label) {
   assert.equal(await field.inputValue(), value);
   assert.ok(await field.evaluate((el) => el === document.activeElement && !el.matches(':open')));
 }
+export const workspaceLink = (page, name) =>
+  page
+    .getByRole('navigation', { name: '工作区', exact: true })
+    .getByRole('link', { name, exact: true });
+
 export async function navigate(page, name, path) {
-  if (!(await button(page, name).isVisible())) await button(page, '打开导航').click();
-  await button(page, name).click();
+  const link = workspaceLink(page, name);
+  if (!(await link.isVisible())) await button(page, '打开导航').click();
+  assert.equal(await link.getAttribute('href'), '/' + path);
+  await link.click();
   await page.waitForURL('**/' + path);
   await page.locator('main h1').first().waitFor();
 }
@@ -106,7 +113,7 @@ export async function shell(page) {
   assert.equal(await page.getByRole('link', { name: /采集演练/ }).count(), 0);
   assert.equal(await page.locator('a[href*=":5397"]').count(), 0);
   for (const name of ['采集原单', '异常原单', '消费统计', '采集设置']) {
-    assert.equal(await button(page, name).count(), 1);
+    assert.equal(await workspaceLink(page, name).count(), 1);
   }
 }
 async function resizeOpenDrawer(page, base) {

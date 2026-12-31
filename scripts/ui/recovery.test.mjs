@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { approve, verifyAdmin } from './recovery-admin.test.mjs';
 import { button, checkFonts, checkNavigation, chromium, expect } from './recovery-navigation.mjs';
+import { verifyDiscovery } from './discovery-scope.mjs';
 import { workstation } from './paired-workstation.mjs';
 
 const home = mkdtempSync('/tmp/vhm-');
@@ -116,8 +117,16 @@ try {
   console.log('PASS 搜索与复用 · 主页认领 · 首屏目录 · 初筛拦截 · 3 笔回执');
   await verifyAdmin(admin, web, uid, station.name, 3, id);
   await go('采集设置');
+  await page.bringToFront();
+  await station.waitForSync();
+  const toggle = page.getByRole('switch');
+  await expect(toggle).toBeEnabled();
+  await expect(toggle).not.toBeChecked();
   await page.getByRole('switch').click();
   await expect(page.getByRole('switch')).toBeChecked();
+  const afterRestart = process.argv.includes('--scope18')
+    ? await verifyDiscovery(station, admin, web, uid)
+    : null;
   await page.close();
   await station.stop();
   await station.start();
@@ -131,6 +140,7 @@ try {
   await expect(next.getByRole('switch')).toBeChecked();
   await restored('采集记录');
   await expect(next.getByText('已确认', { exact: true })).toHaveCount(3);
+  if (afterRestart) await afterRestart(next, restored);
   await restored('工作站信息');
   await button(next, '退出登录').click();
   await button(next.getByRole('dialog'), '退出登录').click();

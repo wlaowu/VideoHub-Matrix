@@ -21,6 +21,20 @@ export async function checkWorkspaceInteractions({
   await visit(admin, 'workstations');
   const rail = admin.locator('#workspace-nav');
   await expect(rail).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  const nav = rail.getByRole('navigation', { name: '工作区', exact: true });
+  await expect(nav.getByRole('link')).toHaveCount(10);
+  await expect(nav.getByRole('link', { name: '工作站管理' })).toHaveAttribute(
+    'href',
+    '/workstations',
+  );
+  await expect(rail.getByRole('button', { name: '退出登录' })).toBeInViewport();
+  await expect(admin.getByRole('main').getByRole('button', { name: '退出登录' })).toHaveCount(0);
+  await nav.getByRole('link', { name: '博主归属' }).press('Enter');
+  await admin.waitForURL(web + '/creators');
+  await expect(nav.locator('[aria-current=page]')).toHaveAccessibleName('博主归属');
+  await admin.goBack({ waitUntil: 'networkidle' });
+  await expect(nav.locator('[aria-current=page]')).toHaveAccessibleName('工作站管理');
+  report.flows.push('workspace-links-keyboard-history');
   await button(admin, '收起侧栏').press('Enter');
   await expect(rail).toHaveCSS('width', '72px');
   await expect(rail.locator('[aria-current=page]')).toHaveAccessibleName('工作站管理');
@@ -50,7 +64,7 @@ export async function checkWorkspaceInteractions({
   await search.clear();
   await admin.setViewportSize(small);
   await trigger.press('Enter');
-  await expect(drawer.getByRole('button', { name: '工作站管理', exact: true })).toBeFocused();
+  await expect(drawer.getByRole('link', { name: '工作站管理', exact: true })).toBeFocused();
   await expect(admin.locator('.vh-work')).toHaveAttribute('inert', '');
   const close = button(drawer, '关闭导航');
   await close.focus();

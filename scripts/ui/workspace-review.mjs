@@ -93,7 +93,7 @@ async function record(page, label, { scan = true, screenshot = true } = {}) {
   const metrics = await page.evaluate(() => {
     const clip = [];
     for (const el of document.querySelectorAll(
-      'main :is(h1,h2,h3,button,summary,a,label,small),.vh-rail button,.vh-login button',
+      'main :is(h1,h2,h3,button,summary,a,label,small),.vh-rail button,.vh-rail a,.vh-login button',
     )) {
       const style = getComputedStyle(el);
       if (
@@ -498,6 +498,9 @@ try {
   await op.waitForURL('**/auth/login', { waitUntil: 'networkidle' });
   await login(op, member, 'launches');
   await expect(button(op, '工作站管理')).toHaveCount(0);
+  await expect(op.locator('#workspace-nav a')).toHaveCount(1);
+  await expect(op.locator('#workspace-nav a')).toHaveAttribute('href', '/launches');
+  await expect(op.getByRole('link', { name: '工作站管理' })).toHaveCount(0);
   await record(op, 'operator');
   await visit(op, 'members');
   await op.locator('main [role=alert]').first().waitFor();

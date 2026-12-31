@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   Building2,
   CalendarDays,
@@ -47,7 +47,6 @@ const glyphs = {
 export function MatrixWorkspace({ route, children }: { route: Destination; children: ReactNode }) {
   const user = useUser();
   const admin = isMatrixAdmin(user);
-  const router = useRouter();
   const [drawer, setDrawer] = useState(false);
   const [compact, setCompact] = useState(false);
   const iconsOnly = compact && !drawer;
@@ -151,21 +150,19 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
   const go = (path: Destination) => {
     const Glyph = glyphs[path];
     return (
-      <Button
-        type="button"
+      <Link
         key={path}
-        variant="navigation"
+        href={path}
+        prefetch={false}
+        data-matrix-action="navigation"
         title={iconsOnly ? destinations[path] : undefined}
         aria-label={destinations[path]}
         aria-current={route === path ? 'page' : undefined}
-        onClick={() => {
-          setDrawer(false);
-          router.push(path);
-        }}
+        onNavigate={() => setDrawer(false)}
       >
         <Glyph size={18} aria-hidden />
         {!iconsOnly && <span>{destinations[path]}</span>}
-      </Button>
+      </Link>
     );
   };
   const name = user.name?.trim() || user.email?.split('@')[0] || '当前用户';
@@ -191,15 +188,16 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
         aria-label="工作区导航"
       >
         <div className="vh-brand">
-          <img src="/icons/videohub.svg" width="32" height="32" alt="" />
+          <img src="/icons/videohub.svg" width="34" height="34" alt="" />
           {!iconsOnly && (
-            <span>
+            <span translate="no">
               VideoHub <strong>Matrix</strong>
+              <small translate="yes">运营管理台</small>
             </span>
           )}
           <div className="vh-close">
             <Button variant="icon" aria-label="关闭导航" onClick={() => setDrawer(false)}>
-              <X size={18} />
+              <X size={18} aria-hidden />
             </Button>
           </div>
         </div>
@@ -209,12 +207,14 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
             const paths = group.routes.filter((p) => admin || p === matrixHome);
             const open = iconsOnly || !closed.includes(group.name);
             if (!paths.length) return null;
+            const groupId = 'workspace-group-' + group.routes[0].slice(1);
             return (
               <section key={group.name} aria-label={iconsOnly ? group.name : undefined}>
                 {!iconsOnly && (
                   <Button
                     variant="section"
                     aria-expanded={open}
+                    aria-controls={groupId}
                     onClick={() =>
                       setClosed((old) =>
                         open ? [...old, group.name] : old.filter((g) => g !== group.name),
@@ -225,18 +225,22 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
                     <ChevronDown size={14} aria-hidden />
                   </Button>
                 )}
-                {open && paths.map(go)}
+                <div id={groupId} className="vh-destinations" hidden={!open}>
+                  {open && paths.map(go)}
+                </div>
               </section>
             );
           })}
         </nav>
-        <div className="vh-person">
-          <span className="vh-avatar" title={name}>
+        <div className="vh-person" role="group" aria-label="当前账号">
+          <span className="vh-avatar" aria-hidden={!iconsOnly} title={name}>
             {Array.from(name)[0]?.toUpperCase()}
           </span>
           {!iconsOnly && (
             <div>
-              <b title={name}>{name}</b>
+              <b title={name}>
+                <bdi>{name}</bdi>
+              </b>
               <small>
                 {user.role === 'SUPERADMIN' ? '超级管理员' : admin ? '矩阵管理员' : '运营成员'}
               </small>
@@ -255,7 +259,7 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
               aria-controls="workspace-nav"
               onClick={() => setDrawer(true)}
             >
-              <Menu size={20} />
+              <Menu size={20} aria-hidden />
             </Button>
           </div>
           <div className="vh-resize-rail">
@@ -275,25 +279,24 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
             </Button>
           </div>
           <div className="vh-trail" role="group" aria-label="当前位置">
-            {section && (
-              <>
-                <span>{section.name}</span>
-                <ChevronRight size={14} />
-              </>
-            )}
-            <b>{section ? destinations[route] : '工作区'}</b>
+            <span>{section?.name ?? '工作区'}</span>
+            <ChevronRight size={14} aria-hidden />
+            <b>{destinations[route]}</b>
           </div>
           <div className="vh-org">
-            <Building2 size={16} />
-            <span title={user.orgName}>{user.orgName}</span>
+            <Building2 size={16} aria-hidden />
+            <span title={user.orgName} dir="auto">
+              {user.orgName}
+            </span>
           </div>
           <div className="vh-tools">
             <Button
               variant="icon"
               aria-label={dark ? '切换为浅色' : '切换为深色'}
+              title={dark ? '切换为浅色' : '切换为深色'}
               onClick={() => setDark(!dark)}
             >
-              {dark ? <Sun size={18} /> : <Moon size={18} />}
+              {dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
             </Button>
             <NotificationComponent workspace />
           </div>

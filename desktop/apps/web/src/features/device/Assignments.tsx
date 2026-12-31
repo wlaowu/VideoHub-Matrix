@@ -71,7 +71,7 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
   const page = Math.max(1, Math.min(selected, Math.ceil(rows.length / pageSize)));
   const connected = v.phase === 'CONNECTED';
   return (
-    <Surface flush className="station-list" data-collect={!!workspace}>
+    <Surface flush className="station-list" data-collect={!!workspace} data-info={!!info}>
       {!!v.assignments.length && (
         <div className="station-list-head">
           <h2>
@@ -88,7 +88,7 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
             <SearchInput
               ref={search}
               aria-label="搜索博主 UID 或分配编号"
-              placeholder="搜索博主 UID 或分配编号"
+              placeholder="搜索博主 UID 或分配编号…"
               value={query}
               onChange={(e) => {
                 setQuery(e.currentTarget.value);
@@ -110,7 +110,7 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
             <TableHeader>
               <TableRow>
                 <TableHead scope="col" className="station-id-col">
-                  博主 / UID
+                  {info ? '博主 UID' : '博主 / UID'}
                 </TableHead>
                 {columns >= 3 && (
                   <TableHead scope="col" className="station-source-col">

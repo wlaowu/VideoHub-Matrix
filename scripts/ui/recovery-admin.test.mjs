@@ -2,6 +2,11 @@
 import assert from 'node:assert/strict';
 import { button, checkFonts, expect } from './recovery-navigation.mjs';
 
+const workspaceLink = (page, name) =>
+  page
+    .getByRole('navigation', { name: '工作区', exact: true })
+    .getByRole('link', { name, exact: true });
+
 export async function approve(page, web, account, station) {
   const view = await station.view('PENDING');
   await page.goto(web + '/auth/login', { waitUntil: 'networkidle' });
@@ -10,9 +15,9 @@ export async function approve(page, web, account, station) {
   await page.locator('button[type=submit]').click();
   await page.waitForURL(web + '/overview');
   await expect(page.getByRole('region', { name: '采集概况' })).toBeVisible();
-  await button(page, '发布日历').click();
+  await workspaceLink(page, '发布日历').click();
   await page.waitForURL(web + '/launches');
-  await button(page, '工作站管理').click();
+  await workspaceLink(page, '工作站管理').click();
   const pending = page.getByRole('article', { name: '待批 ' + station.name, exact: true });
   await pending.getByLabel('现场核对码').fill(view.code);
   await button(pending, '批准').click();
@@ -25,7 +30,7 @@ export async function approve(page, web, account, station) {
 }
 
 export async function verifyAdmin(page, web, uid, name, count, stationId) {
-  await button(page, '博主归属').click();
+  await workspaceLink(page, '博主归属').click();
   await page.waitForURL(web + '/creators');
   const creator = page.getByRole('article', { name: '博主 ' + uid, exact: true });
   await expect(creator).toContainText(name);
@@ -33,7 +38,7 @@ export async function verifyAdmin(page, web, uid, name, count, stationId) {
   await creator.locator('summary').click();
   await expect(creator).toContainText('matrix_demo_01');
   await expect(creator).toContainText('示例短剧');
-  await button(page, '采集原单').click();
+  await workspaceLink(page, '采集原单').click();
   await page.waitForURL(web + '/collection');
   await expect(page.getByText('模拟数据源', { exact: true })).toBeVisible();
   const rows = page.locator('details[aria-label^="执行 "]');
@@ -52,11 +57,10 @@ export async function verifyAdmin(page, web, uid, name, count, stationId) {
 // Verify the authenticated Matrix console alongside the Rust workstation.
 // Every write below targets the disposable profile created for this test.
 async function inspectConsole(page, web, stationId, count) {
-  const nav = page.getByRole('navigation', { name: '工作区' });
   const go = async (title, path) => {
-    await button(nav, title).click();
+    await workspaceLink(page, title).click();
     await page.waitForURL(web + path);
-    await expect(button(nav, title)).toHaveAttribute('aria-current', 'page');
+    await expect(workspaceLink(page, title)).toHaveAttribute('aria-current', 'page');
   };
   const rows = page.locator('details[aria-label^="执行 "]');
   const execution = (await rows.first().getAttribute('aria-label')).slice(3);

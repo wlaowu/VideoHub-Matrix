@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   CalendarDays,
   UserRoundCog,
-  ArrowUpRight,
   Clock,
 } from 'lucide-react';
 import { Select } from '@gitroom/frontend/components/matrix/ui';
@@ -44,14 +43,19 @@ export function Metrics({ data }: Props) {
     { title: '工作站总数', value: stats.total, Icon: Monitor, tone: 'blue' },
     { title: '在线工作站', value: stats.online, Icon: Activity, tone: 'green' },
     { title: '待审批申请', value: stats.queue, Icon: Clock3, tone: 'amber' },
-    { title: '已分配博主', value: stats.assigned, Icon: UsersRound, tone: 'violet' },
+    {
+      title: '已分配博主',
+      value: stats.assigned,
+      Icon: UsersRound,
+      tone: 'violet',
+    },
   ];
   return (
     <section className="vh-metrics vh-box" aria-label="矩阵状态">
       {facts.map(({ title, value, Icon, tone }) => (
         <div className="vh-fact" key={title}>
           <span className="vh-symbol" data-tone={tone}>
-            <Icon size={22} />
+            <Icon size={22} aria-hidden />
           </span>
           <div>
             <p>{title}</p>
@@ -105,16 +109,16 @@ export function Operations({ data }: Props) {
               todo.map(({ name, href, Icon, tone, value }) => (
                 <Link key={name} className="vh-todo" href={href}>
                   <span className="vh-symbol" data-tone={tone}>
-                    <Icon size={17} />
+                    <Icon size={17} aria-hidden />
                   </span>
                   {name}
                   <b>{value}</b>
-                  <ChevronRight size={16} />
+                  <ChevronRight size={16} aria-hidden />
                 </Link>
               ))
             ) : (
               <div className="vh-done">
-                <CheckCircle2 size={21} />
+                <CheckCircle2 size={21} aria-hidden />
                 暂无待处理事项
               </div>
             )}
@@ -125,24 +129,24 @@ export function Operations({ data }: Props) {
             </header>
             <div className="vh-links">
               <Link href="/launches">
-                <CalendarDays size={17} />
+                <CalendarDays size={17} aria-hidden />
                 发布日历
-                <ArrowUpRight size={14} />
+                <ChevronRight size={15} aria-hidden />
               </Link>
               <Link href="/members">
-                <UserRoundCog size={17} />
+                <UserRoundCog size={17} aria-hidden />
                 成员与频道
-                <ArrowUpRight size={14} />
+                <ChevronRight size={15} aria-hidden />
               </Link>
               <Link href="/creators">
-                <UsersRound size={17} />
+                <UsersRound size={17} aria-hidden />
                 博主归属
-                <ArrowUpRight size={14} />
+                <ChevronRight size={15} aria-hidden />
               </Link>
               <Link href="/events">
-                <History size={17} />
+                <History size={17} aria-hidden />
                 事件记录
-                <ArrowUpRight size={14} />
+                <ChevronRight size={15} aria-hidden />
               </Link>
             </div>
           </section>
@@ -151,18 +155,18 @@ export function Operations({ data }: Props) {
           <header className="vh-headrow">
             <h2>工作站动态</h2>
             <Link href="/workstations">
-              管理工作站 <ChevronRight size={15} />
+              管理工作站 <ChevronRight size={15} aria-hidden />
             </Link>
           </header>
           {stats.total === 0 ? (
             <div className="vh-empty">
               <span className="vh-empty-icon">
-                <Monitor size={30} />
+                <Monitor size={30} aria-hidden />
               </span>
               <h3>暂无工作站</h3>
               <p>{stats.queue ? '有新的申请等待核准。' : '请在客户端发起首次登记申请。'}</p>
               <Link href="/workstations">
-                前往工作站管理 <ChevronRight size={15} />
+                前往工作站管理 <ChevronRight size={15} aria-hidden />
               </Link>
             </div>
           ) : (
@@ -174,7 +178,7 @@ export function Operations({ data }: Props) {
                   <div className="vh-recent" key={s.workstationId}>
                     <div className="vh-name">
                       <span className="vh-symbol" data-tone={s.online ? 'green' : 'neutral'}>
-                        <Monitor size={18} />
+                        <Monitor size={18} aria-hidden />
                       </span>
                       <div>
                         <h3>{s.deviceName}</h3>
@@ -227,11 +231,17 @@ function RecentOperations({ data }: Props) {
       <header className="vh-headrow">
         <h2>最近操作</h2>
         <Link href="/events">
-          全部事件 <ChevronRight size={15} />
+          全部事件 <ChevronRight size={15} aria-hidden />
         </Link>
       </header>
       {!data.history.length ? (
-        <p className="vh-muted">暂无操作记录</p>
+        <div className="vh-empty">
+          <span className="vh-empty-icon">
+            <History size={22} aria-hidden />
+          </span>
+          <h3>暂无操作记录</h3>
+          <p>工作站登记、审批和分配变更会出现在这里。</p>
+        </div>
       ) : (
         <ul>
           {data.history.slice(0, 3).map((item) => (
@@ -291,7 +301,7 @@ export function EventLog({ data }: Props) {
       </header>
       {!rows.length && (
         <div className="vh-empty">
-          <History size={26} />
+          <History size={26} aria-hidden />
           <p>暂无匹配事件</p>
         </div>
       )}
