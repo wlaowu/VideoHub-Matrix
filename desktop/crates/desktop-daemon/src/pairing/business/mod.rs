@@ -82,6 +82,7 @@ pub(super) struct Service {
     state: watch::Receiver<View>,
     refresh: Arc<Notify>,
     cached: Option<(Instant, String, CollectionView)>,
+    recheck: Option<Instant>,
     deferred: std::collections::HashMap<String, orders::Deferred>,
 }
 
@@ -101,6 +102,7 @@ impl Service {
             refresh: d.refresh.clone(),
             cached: None,
             deferred: Default::default(),
+            recheck: None,
         })
     }
 
@@ -119,15 +121,28 @@ impl Service {
         } else {
             "tikhub"
         };
-        if self.path(mode).is_file() {
-            let _ = self.recover(mode).await;
+        if self.path(mode).is_file() && self.reconcile(mode, true).await.is_err() {
+            self.schedule(30_000);
         }
-        while let Some(Request {
-            input,
-            reply,
-            _slot,
-        }) = requests.recv().await
-        {
+        loop {
+            let due = self.recheck.unwrap_or_else(Instant::now);
+            let request = tokio::select! {
+              r=requests.recv()=>r,
+              _=tokio::time::sleep_until(due), if self.recheck.is_some()=>{
+                  self.recheck=None;
+                  self.cached=None;
+                  if self.reconcile(mode,false).await.is_err(){self.schedule(30_000)}
+                  continue
+              }
+            };
+            let Some(Request {
+                input,
+                reply,
+                _slot,
+            }) = request
+            else {
+                break;
+            };
             if reply.is_closed() {
                 continue;
             }
@@ -181,6 +196,14 @@ impl Service {
     }
 
     async fn call(&self, path: &str, body: Option<Value>) -> Outcome<(u16, Vec<u8>)> {
+        self.transmit(path, body, None).await
+    }
+    async fn transmit(
+        &self,
+        path: &str,
+        body: Option<Value>,
+        limit: Option<(&Ledger, &str)>,
+    ) -> Outcome<(u16, Vec<u8>)> {
         self.current()?;
         let url = format!("{}/{path}", self.base);
         let req = if let Some(v) = body {
@@ -198,6 +221,29 @@ impl Service {
             .await
             .map_err(|_| "unavailable")?;
         let status = res.status().as_u16();
+        if status == 429
+            && let Some((db, endpoint)) = limit
+            && let Some(header) = res
+                .headers()
+                .get("retry-after")
+                .and_then(|v| v.to_str().ok())
+        {
+            let until = crate::receipt::retry_at(
+                orders::now_ms().map_err(|_| "unavailable")?,
+                Some(header),
+            );
+            let scope = if res
+                .headers()
+                .get("x-ratelimit-scope")
+                .is_some_and(|v| v == "endpoint")
+            {
+                endpoint
+            } else {
+                "account"
+            };
+            db.extend_wait(scope, until.min(253_402_300_799_999))
+                .map_err(|_| "unavailable")?;
+        }
         let mut bytes = vec![];
         while let Some(c) = res.chunk().await.map_err(|_| "unavailable")? {
             if bytes.len() + c.len() > 3 * 1024 * 1024 {

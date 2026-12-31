@@ -91,7 +91,13 @@ impl Local {
         }
         let mut body = Vec::new();
         while let Some(bytes) = res.chunk().await.map_err(http_error)? {
-            if body.len() + bytes.len() > 1024 * 1024 {
+            if body.len() + bytes.len()
+                > if self.mock_key.is_some() {
+                    8 * 1024 * 1024
+                } else {
+                    1024 * 1024
+                }
+            {
                 return Err(invalid());
             }
             body.extend_from_slice(&bytes);

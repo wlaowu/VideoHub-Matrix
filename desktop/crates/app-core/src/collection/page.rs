@@ -244,6 +244,16 @@ pub struct Page {
 impl Page {
     /// Raw provider cursors stay in the workspace. Only Matrix pages are hashed.
     pub fn from_provider(v: &Value, intent: &Intent) -> io::Result<(Self, Option<Value>)> {
+        Self::provider_page(v, intent, false)
+    }
+    pub fn paired_provider(v: &Value, intent: &Intent) -> io::Result<(Self, Option<Value>)> {
+        Self::provider_page(v, intent, true)
+    }
+    fn provider_page(
+        v: &Value,
+        intent: &Intent,
+        paired: bool,
+    ) -> io::Result<(Self, Option<Value>)> {
         let raw = v.get("nextPosition").filter(|p| !p.is_null());
         if intent.is_catalog_read()
             && (v.get("nextPosition").is_none() || (intent.endpoint == PROFILE && raw.is_some()))
@@ -266,10 +276,23 @@ impl Page {
             next = Value::Null;
         }
         let normalized = json!({"hasMore":v["hasMore"],"items":v["items"],"nextPosition":next});
-        Ok((Self::parse(&normalized, intent)?, raw.cloned()))
+        Ok((Self::checked(&normalized, intent, paired)?, raw.cloned()))
     }
 
     pub fn parse(v: &Value, intent: &Intent) -> io::Result<Self> {
+        Self::checked(v, intent, false)
+    }
+    /// Only the paired catalog protocol distinguishes an original, explicit
+    /// empty list from a missing list or a page filtered down to zero items.
+    pub fn paired(v: &Value, intent: &Intent) -> io::Result<Self> {
+        Self::checked(v, intent, true)
+    }
+    pub fn empty_continuation(&self, intent: &Intent) -> bool {
+        matches!(intent.endpoint.as_str(), CATALOG | "mock.creator.page")
+            && self.has_more
+            && self.items.is_empty()
+    }
+    fn checked(v: &Value, intent: &Intent, paired: bool) -> io::Result<Self> {
         let position = v.get("nextPosition").ok_or_else(invalid)?;
         let page: Self = serde_json::from_value(
             json!({"items":v["items"],"hasMore":v["hasMore"],"nextPosition":position}),
@@ -278,7 +301,7 @@ impl Page {
         // Both nullable fields are mandatory on the wire. Never hash a page
         // with a missing field as though the provider had supplied null.
         if intent.is_catalog_read()
-            && (page.items.is_empty()
+            && ((page.items.is_empty() && !(paired && intent.endpoint == CATALOG))
                 || json!(page.items) != v["items"]
                 || (intent.endpoint == PROFILE && (page.items.len() != 1 || page.has_more)))
         {

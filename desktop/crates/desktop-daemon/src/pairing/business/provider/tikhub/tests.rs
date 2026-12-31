@@ -97,3 +97,13 @@ fn pages_check_ownership_and_keep_opaque_position() {
     raw["data"]["pagination"] = Value::Null;
     assert!(normalize(&serde_json::to_vec(&raw).unwrap(), &i).is_err());
 }
+mod stations;
+
+#[test]
+fn cache_hint_on_empty_response_blocks_missing_proof_without_leaking_url() {
+    let intent = sample("mock.catalog.page");
+    let upstream = json!({"code":200,"request_id":"example","cache_url":"https://invalid.example/redacted", "data":{"status_code":0,"has_more":1,"max_cursor":5,"aweme_list":[]}});
+    let normalized = normalize(upstream.to_string().as_bytes(), &intent).unwrap();
+    assert_eq!(normalized["cachePresent"], true);
+    assert!(!normalized.to_string().contains("redacted"));
+}

@@ -75,6 +75,14 @@ fn search() -> Value {
 
 #[tokio::test]
 async fn missing_receipt_response_recovers_by_digest_without_another_dispatch() {
+    receipt_after_restart(false, false).await;
+}
+#[tokio::test]
+async fn unknown_price_after_restart_does_not_change_on_lookup_or_repost() {
+    receipt_after_restart(true, false).await;
+    receipt_after_restart(true, true).await;
+}
+async fn receipt_after_restart(unknown: bool, missing: bool) {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().join("station");
     let server = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -128,7 +136,22 @@ async fn missing_receipt_response_recovers_by_digest_without_another_dispatch() 
         ),
     )
     .await;
-    lookup.reply(200,&json!({"version":1,"orderId":"o1","executionId":"e1","receiptId":receipt["receiptId"],"result":"ACK","billing":"CHARGED","pageSha256":page.digest(),"estimatedUsdMicros":"2000","nextPosition":null})).await;
+    let answer = if missing {
+        lookup
+            .reply(404, &json!({"version":1,"code":"NOT_FOUND"}))
+            .await;
+        let again = api(&server, "POST", "collection/receipts").await;
+        assert_eq!(again.body, receipt);
+        again
+    } else {
+        lookup
+    };
+    let mut ack = json!({"version":1,"orderId":"o1","executionId":"e1","receiptId":receipt["receiptId"],"result":"ACK","billing":"CHARGED","pageSha256":page.digest(),"estimatedUsdMicros":"2000","nextPosition":null});
+    if unknown {
+        ack["billing"] = json!("ESTIMATED");
+        ack["estimatedUsdMicros"] = Value::Null;
+    }
+    answer.reply(200, &ack).await;
     let connected = published_events(&root).await;
     let repeated = call(&root, &connected, search());
     snapshot(&server, &workspace()).await;
@@ -140,6 +163,7 @@ async fn missing_receipt_response_recovers_by_digest_without_another_dispatch() 
     )
     .unwrap();
     assert_eq!(db.query_row("SELECT count(*) FROM executions e JOIN jobs j ON e.job=j.id WHERE sent=1 AND reported=1 AND page IS NOT NULL",[],|r|r.get::<_,i64>(0)).unwrap(),1);
+    assert_eq!(db.query_row("SELECT count(*) FROM receipt_confirmations WHERE execution='e1' AND (estimated_usd_micros IS NULL)=?",[unknown],|r|r.get::<_,i64>(0)).unwrap(),1);
     quiet(&server).await;
 }
 
@@ -353,3 +377,6 @@ async fn rejected_profile_uses_original_receipt_only_after_exact_absence() {
 mod pause;
 
 mod interleaving;
+
+mod controlled_retry;
+mod restrictions;
