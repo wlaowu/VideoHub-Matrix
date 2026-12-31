@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useEffect, useRef, useState } from 'react';
 import * as Sentry from '@sentry/nextjs';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
@@ -30,12 +31,7 @@ export const AttachToFeedbackIcon: FC = () => {
   if (!sentryDsn) return null;
 
   return (
-    <button
-      ref={buttonRef}
-      type="button"
-      aria-label="Feedback"
-      className="hover:text-newTextColor"
-    >
+    <Button variant="icon" ref={buttonRef} type="button" aria-label="Feedback">
       <svg
         width="24"
         height="24"
@@ -48,6 +44,6 @@ export const AttachToFeedbackIcon: FC = () => {
           fill="currentColor"
         />
       </svg>
-    </button>
+    </Button>
   );
 };

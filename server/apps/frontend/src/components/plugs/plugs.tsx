@@ -2,13 +2,12 @@
 
 import useSWR from 'swr';
 import { useCallback, useMemo, useState } from 'react';
-import { capitalize, orderBy } from 'lodash';
+import { orderBy } from 'lodash';
 import clsx from 'clsx';
 import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
 import SafeImage from '@gitroom/react/helpers/safe.image';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Select } from '@gitroom/react/form/select';
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { useRouter } from 'next/navigation';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { PlugsContext } from '@gitroom/frontend/components/plugs/plugs.context';
@@ -27,19 +26,15 @@ export const Plugs = () => {
   const load2 = useCallback(async (path: string) => {
     return await (await fetch(path)).json();
   }, []);
-  const { data: plugList, isLoading: plugLoading } = useSWR(
-    '/integrations/plug/list',
-    load2,
-    {
-      fallbackData: [],
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      revalidateIfStale: false,
-      revalidateOnMount: true,
-      refreshWhenHidden: false,
-      refreshWhenOffline: false,
-    }
-  );
+  const { data: plugList, isLoading: plugLoading } = useSWR('/integrations/plug/list', load2, {
+    fallbackData: [],
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    revalidateIfStale: false,
+    revalidateOnMount: true,
+    refreshWhenHidden: false,
+    refreshWhenOffline: false,
+  });
   const { data, isLoading } = useSWR('analytics-list', load, {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
@@ -55,13 +50,11 @@ export const Plugs = () => {
   const sortedIntegrations = useMemo(() => {
     return orderBy(
       data.filter((integration: any) =>
-        plugList?.plugs?.some(
-          (f: any) => f.identifier === integration.identifier
-        )
+        plugList?.plugs?.some((f: any) => f.identifier === integration.identifier),
       ),
       // data.filter((integration) => !integration.disabled),
       ['type', 'disabled', 'identifier'],
-      ['desc', 'asc', 'asc']
+      ['desc', 'asc', 'asc'],
     );
   }, [data, plugList]);
   const currentIntegration = useMemo(() => {
@@ -69,7 +62,7 @@ export const Plugs = () => {
   }, [current, sortedIntegrations]);
   const currentIntegrationPlug = useMemo(() => {
     const plug = plugList?.plugs?.find(
-      (f: any) => f?.identifier === currentIntegration?.identifier
+      (f: any) => f?.identifier === currentIntegration?.identifier,
     );
     if (!plug) {
       return null;
@@ -98,19 +91,16 @@ export const Plugs = () => {
           <div className="text-customColor18">
             {t(
               'there_are_not_plugs_matching_your_channels',
-              'There are not plugs matching your channels'
+              'There are not plugs matching your channels',
             )}
             <br />
             {t(
               'you_have_to_add_x_linkedin_page_threads_or_bluesky',
-              'You have to add: X, LinkedIn Page, Threads or Bluesky'
+              'You have to add: X, LinkedIn Page, Threads or Bluesky',
             )}
           </div>
           <Button onClick={() => router.push('/launches')}>
-            {t(
-              'go_to_the_calendar_to_add_channels',
-              'Go to the calendar to add channels'
-            )}
+            {t('go_to_the_calendar_to_add_channels', 'Go to the calendar to add channels')}
           </Button>
         </div>
       ) : (
@@ -121,10 +111,7 @@ export const Plugs = () => {
                 key={integration.id}
                 onClick={() => {
                   if (integration.refreshNeeded) {
-                    toaster.show(
-                      'Please refresh the integration from the calendar',
-                      'warning'
-                    );
+                    toaster.show('Please refresh the integration from the calendar', 'warning');
                     return;
                   }
                   setRefresh(true);
@@ -137,17 +124,16 @@ export const Plugs = () => {
                   'flex gap-[8px] items-center px-[12px] py-[8px] rounded-[8px] hover:bg-boxHover cursor-pointer',
                   currentIntegration.id === integration.id
                     ? 'bg-boxHover'
-                    : 'opacity-40 hover:opacity-100'
+                    : 'opacity-40 hover:opacity-100',
                 )}
               >
                 <div
                   className={clsx(
                     'relative rounded-full flex justify-center items-center',
-                    integration.disabled && 'opacity-50'
+                    integration.disabled && 'opacity-50',
                   )}
                 >
-                  {(integration.inBetweenSteps ||
-                    integration.refreshNeeded) && (
+                  {(integration.inBetweenSteps || integration.refreshNeeded) && (
                     <div className="absolute start-0 top-0 w-[36px] h-[36px] cursor-pointer">
                       <div className="bg-red-500 w-[15px] h-[15px] rounded-full start-0 -top-[5px] absolute z-[200] text-[10px] flex justify-center items-center">
                         !
@@ -174,7 +160,7 @@ export const Plugs = () => {
                 <div
                   className={clsx(
                     'max-w-[160px] whitespace-nowrap text-ellipsis overflow-hidden',
-                    integration.disabled && 'opacity-50'
+                    integration.disabled && 'opacity-50',
                   )}
                 >
                   {integration.name}

@@ -1,5 +1,6 @@
 'use client';
 
+import { Input } from '@gitroom/frontend/components/matrix/ui';
 import { FC } from 'react';
 import {
   PostComment,
@@ -7,7 +8,6 @@ import {
 } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
 import { MoltbookDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/moltbook.dto';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { Input } from '@gitroom/react/form/input';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
 const MoltbookSettings: FC = () => {
@@ -16,11 +16,7 @@ const MoltbookSettings: FC = () => {
 
   return (
     <div>
-      <Input
-        label={t('submolt', 'Submolt')}
-        placeholder="general"
-        {...form.register('submolt')}
-      />
+      <Input label={t('submolt', 'Submolt')} placeholder="general" {...form.register('submolt')} />
     </div>
   );
 };

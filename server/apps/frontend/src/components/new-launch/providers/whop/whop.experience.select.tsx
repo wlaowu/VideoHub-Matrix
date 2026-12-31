@@ -1,8 +1,8 @@
 'use client';
 
+import { Select } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useEffect, useState } from 'react';
 import { useCustomProviderFunction } from '@gitroom/frontend/components/launches/helpers/use.custom.provider.function';
-import { Select } from '@gitroom/react/form/select';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
@@ -21,9 +21,7 @@ export const WhopExperienceSelect: FC<{
   const customFunc = useCustomProviderFunction();
   const [experiences, setExperiences] = useState([]);
   const { getValues } = useSettings();
-  const [currentExperience, setCurrentExperience] = useState<
-    string | undefined
-  >();
+  const [currentExperience, setCurrentExperience] = useState<string | undefined>();
   const onChangeInner = (event: {
     target: {
       value: string;
@@ -39,9 +37,7 @@ export const WhopExperienceSelect: FC<{
       setCurrentExperience(undefined);
       return;
     }
-    customFunc
-      .get('experiences', { id: companyId })
-      .then((data) => setExperiences(data));
+    customFunc.get('experiences', { id: companyId }).then((data) => setExperiences(data));
   }, [companyId]);
   useEffect(() => {
     const settings = getValues()[name];
@@ -53,12 +49,7 @@ export const WhopExperienceSelect: FC<{
     return null;
   }
   return (
-    <Select
-      name={name}
-      label="Select Forum"
-      onChange={onChangeInner}
-      value={currentExperience}
-    >
+    <Select name={name} label="Select Forum" onChange={onChangeInner} value={currentExperience}>
       <option value="">{t('select_1', '--Select--')}</option>
       {experiences.map((experience: any) => (
         <option key={experience.id} value={experience.id}>

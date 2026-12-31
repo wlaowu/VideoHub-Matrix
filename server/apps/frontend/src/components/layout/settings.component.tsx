@@ -1,14 +1,8 @@
 'use client';
 
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import React, {
-  FC,
-  Ref,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
+import React, { FC, Ref, useCallback, useEffect, useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { showMediaBox } from '@gitroom/frontend/components/media/media.component';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
@@ -88,12 +82,7 @@ export const SettingsPopup: FC<{
     const arr = [];
     arr.push({ tab: 'global_settings', label: t('global_settings', 'Global Settings') });
     // Populate tabs based on user permissions
-    if (
-      user?.tier?.public_api &&
-      isGeneral &&
-      showLogout &&
-      user?.role !== 'USER'
-    ) {
+    if (user?.tier?.public_api && isGeneral && showLogout && user?.role !== 'USER') {
       arr.push({ tab: 'agents', label: t('agents_dev', 'Agents / Dev') });
     }
     if (user?.tier?.team_members && isGeneral && user?.role !== 'USER') {
@@ -120,9 +109,7 @@ export const SettingsPopup: FC<{
 
   const [tab, setTab] = useState(() => {
     const requested = url.get('tab');
-    return list.some((p) => p.tab === requested)
-      ? requested!
-      : 'global_settings';
+    return list.some((p) => p.tab === requested) ? requested! : 'global_settings';
   });
 
   useEffect(() => {
@@ -131,21 +118,21 @@ export const SettingsPopup: FC<{
 
   return (
     <>
-      <div className="bg-newBgColorInner p-[20px] mobile:p-[12px] flex flex-col transition-all w-[260px] mobile:w-full">
+      <div className="bg-newBgColorInner p-[20px] mobile:p-[12px] flex flex-col transition-[color,background-color,border-color,opacity,transform] w-[260px] mobile:w-full">
         <div className="flex flex-1 flex-col gap-[15px] mobile:flex-row mobile:gap-[8px] mobile:overflow-x-auto mobile:pb-[6px] scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
           {list.map(({ tab: tabKey, label }) => (
             <div
               key={tabKey}
               className={clsx(
                 'cursor-pointer flex items-center gap-[12px] group/profile hover:bg-boxHover rounded-e-[8px] mobile:shrink-0 mobile:whitespace-nowrap mobile:rounded-[8px] mobile:px-[12px] mobile:py-[8px]',
-                tabKey === tab && 'bg-boxHover'
+                tabKey === tab && 'bg-boxHover',
               )}
               onClick={() => setTab(tabKey)}
             >
               <div
                 className={clsx(
                   'h-full w-[4px] rounded-s-[3px] opacity-0 group-hover/profile:opacity-100 transition-opacity mobile:hidden',
-                  tabKey === tab && 'opacity-100'
+                  tabKey === tab && 'opacity-100',
                 )}
               >
                 <SVGLine />
@@ -165,13 +152,11 @@ export const SettingsPopup: FC<{
       <div className="bg-newBgColorInner flex-1 min-w-0 flex-col flex p-[20px] mobile:p-[12px] gap-[12px]">
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(submit)}>
-            {!!getRef && (
-              <button type="submit" className="hidden" ref={getRef}></button>
-            )}
+            {!!getRef && <Button type="submit" className="hidden" ref={getRef} />}
             <div
               className={clsx(
                 'w-full mx-auto gap-[24px] flex flex-col relative',
-                !getRef && 'rounded-[4px]'
+                !getRef && 'rounded-[4px]',
               )}
             >
               {tab === 'global_settings' && (
@@ -238,10 +223,7 @@ export const SettingsPopup: FC<{
                 <div>
                   <AppsComponent
                     canManageApps={
-                      !!user?.tier?.public_api &&
-                      isGeneral &&
-                      showLogout &&
-                      user?.role !== 'USER'
+                      !!user?.tier?.public_api && isGeneral && showLogout && user?.role !== 'USER'
                     }
                   />
                 </div>

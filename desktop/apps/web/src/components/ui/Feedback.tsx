@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { CheckCircle2, Info, LoaderCircle, TriangleAlert } from 'lucide-react';
+import { CheckCircle2, CircleX, Hourglass, Info, LoaderCircle, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from './primitives/alert';
 import { Badge } from './primitives/badge';
 
 export type StatusTone = 'neutral' | 'success' | 'warning' | 'error';
 
 function statusIcon(tone: StatusTone) {
-  return tone === 'success' ? CheckCircle2 : tone === 'neutral' ? Info : TriangleAlert;
+  return { success: CheckCircle2, neutral: Info, warning: TriangleAlert, error: CircleX }[tone];
 }
 
 export function Notice({
@@ -39,15 +39,22 @@ export function Notice({
 export function StatusLabel({
   tone = 'neutral',
   pending = false,
+  waiting = false,
   children,
 }: {
   tone?: StatusTone;
   pending?: boolean;
+  waiting?: boolean;
   children: ReactNode;
 }) {
-  const Icon = pending ? LoaderCircle : statusIcon(tone);
+  const Icon = pending ? LoaderCircle : waiting ? Hourglass : statusIcon(tone);
   return (
-    <Badge variant={tone} className={`ui-status ui-tone-${tone}`} aria-busy={pending || undefined}>
+    <Badge
+      variant={tone}
+      className={`ui-status ui-tone-${tone}`}
+      data-waiting={waiting || undefined}
+      aria-busy={pending || undefined}
+    >
       <Icon size={16} className={pending ? 'ui-spin' : undefined} aria-hidden="true" />
       <span>{children}</span>
     </Badge>

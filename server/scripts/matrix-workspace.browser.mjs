@@ -184,7 +184,18 @@ export async function emptyWorkspace(login, base) {
   await actions.getByRole('link', { name: '全部事件' }).click();
   await page.waitForURL('**/events');
   await button(page, '退出登录').click();
-  await page.getByText('确认退出', { exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '退出登录' });
+  await dialog.waitFor();
+  assert.equal(await page.getByText('确认退出', { exact: true }).count(), 1);
+  assert.equal(await button(dialog, '取消').evaluate((el) => document.activeElement === el), true);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+  assert.equal(
+    await button(page, '退出登录').evaluate((el) => document.activeElement === el),
+    true,
+  );
+  await button(page, '退出登录').click();
+  await button(dialog, '确认退出').click();
   await page.waitForURL('**/auth/login');
   await page.close();
 }

@@ -45,7 +45,7 @@ export const LogoutComponent: FC<{ isShort?: boolean; workspace?: boolean }> = (
     );
   return (
     <Button secondary onClick={logout}>
-      {isShort ? t('logout', 'Logout') : t('logout_from', 'Logout from') + ' Postiz'}
+      {isShort ? t('logout', '退出登录') : t('logout_from', 'Logout from') + ' Postiz'}
     </Button>
   );
 };

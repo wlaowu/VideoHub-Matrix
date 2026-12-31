@@ -1,3 +1,4 @@
+import { balanceWarning } from './monitor';
 import { Injectable } from '@nestjs/common';
 import type { MatrixSourceAccount } from '@prisma/client';
 import { PrismaService } from '../../database/prisma/prisma.service';
@@ -5,6 +6,8 @@ import { MatrixDevices } from '../devices';
 import { requireCurrent, type MatrixSession } from '../session';
 import { fail, type Tx, type Body } from './input';
 import { compatible, type Provider, type Station } from './provider';
+import { liveSnapshot } from './limits';
+import { scope } from './provider';
 import { policy } from './creators';
 import { readSettings, saveSettings, usable } from './admin-settings';
 import { creatorView, creatorPage, workPage, windowSize } from './creator-view';
@@ -18,16 +21,7 @@ function settings(account: MatrixSourceAccount) {
     balanceUsdMicros: str(balance),
     checkedAt: account.checkedAt?.getTime() ?? null,
     lastSuccess: account.lastSuccess?.getTime() ?? null,
-    warning:
-      balance === null
-        ? 'UNKNOWN'
-        : balance <= BigInt(0)
-        ? 'EMPTY'
-        : balance < BigInt(3000000)
-        ? 'CRITICAL'
-        : balance < BigInt(10000000)
-        ? 'LOW'
-        : 'NORMAL',
+    warning: balanceWarning(balance),
     paused: account.paused,
     accountRate: account.accountRate,
     endpointRate: account.endpointRate,
@@ -54,6 +48,15 @@ async function projection(tx: Tx, organizationId: string, workstationId?: string
 @Injectable()
 export class CollectionWorkspace {
   constructor(private readonly devices: MatrixDevices, private readonly db: PrismaService) {}
+  availability(actor: Station) {
+    return this.devices.withDevice(actor, async (tx) => {
+      const p = await policy(tx, actor.organizationId);
+      await scope(tx, p.accountId, actor);
+      const a = await tx.matrixSourceAccount.findUniqueOrThrow({ where: { id: p.accountId } });
+      const { holds } = await liveSnapshot(tx, p.accountId);
+      return { version: 1, keyVersion: a.keyVersion, ...settings(a), holds };
+    });
+  }
   station(actor: Station) {
     return this.devices.withDevice(actor, async (tx) => {
       const p = await policy(tx, actor.organizationId);
@@ -129,7 +132,11 @@ export class CollectionWorkspace {
       const sent = { organizationId, state: { notIn: ['READY', 'SUPERSEDED'] } };
       const dispatched = await tx.matrixSourceAttempt.count({ where: sent });
       const estimated = await tx.matrixSourceAttempt.aggregate({
-        where: { organizationId, state: 'PAGE', generation: { endsWith: ':priced' } },
+        where: {
+          organizationId,
+          state: { in: ['PAGE', 'LATE_PAGE'] },
+          generation: { endsWith: ':priced' },
+        },
         _sum: { estimate: true },
       });
       const actual = await tx.matrixSourceAttempt.aggregate({

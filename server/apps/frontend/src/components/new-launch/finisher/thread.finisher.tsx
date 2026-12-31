@@ -1,6 +1,6 @@
 'use client';
 
-import { Slider } from '@gitroom/react/form/slider';
+import { Slider } from '@gitroom/frontend/components/matrix/ui';
 import clsx from 'clsx';
 import { Editor } from '@gitroom/frontend/components/new-launch/editor';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
@@ -20,8 +20,7 @@ export const ThreadFinisher = () => {
 
   register('thread_finisher', {
     value: t('that_a_wrap', {
-      username:
-        integration.integration?.display || integration.integration?.name,
+      username: integration.integration?.display || integration.integration?.name,
     }),
   });
 
@@ -34,6 +33,7 @@ export const ThreadFinisher = () => {
         <div className="flex-1">Add a thread finisher</div>
         <div>
           <Slider
+            label="Add a thread finisher"
             value={slider ? 'on' : 'off'}
             onChange={(p) => setValue('active_thread_finisher', p === 'on')}
             fill={true}
@@ -41,11 +41,7 @@ export const ThreadFinisher = () => {
         </div>
       </div>
       <div className="w-full mt-[20px]">
-        <div
-          className={clsx(
-            !slider && 'relative opacity-25 pointer-events-none editor'
-          )}
-        >
+        <div className={clsx(!slider && 'relative opacity-25 pointer-events-none editor')}>
           <div>
             <div className="flex gap-[4px]">
               <div className="flex-1 editor text-textColor">

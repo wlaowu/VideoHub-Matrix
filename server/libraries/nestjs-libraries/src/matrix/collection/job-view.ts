@@ -39,7 +39,9 @@ export function jobView(r: JobRow, admin: boolean) {
   const evidence = props(result?.evidence),
     confirmation = props(result?.confirmation);
   const sent = !!a && !['READY', 'SUPERSEDED'].includes(a.state);
-  const adopted = sent && a.state === 'PAGE' && a.executionId === o.acceptedExecution;
+  const adopted =
+    sent &&
+    ((a.state === 'PAGE' && a.executionId === o.acceptedExecution) || a.state === 'LATE_PAGE');
   const fault = a?.state === 'SUPERSEDED' ? 'NOT_SENT' : confirmation.code ?? evidence.error;
   const page = props(o.page);
   const mapped =

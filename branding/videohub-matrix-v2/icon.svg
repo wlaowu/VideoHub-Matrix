@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="vhv2-bg" x1="62" y1="22" x2="448" y2="490" gradientUnits="userSpaceOnUse"><stop stop-color="#1D62F2"/><stop offset=".42" stop-color="#123EBC"/><stop offset="1" stop-color="#07132F"/></linearGradient>
+    <linearGradient id="vhv2-rim" x1="64" y1="48" x2="438" y2="462" gradientUnits="userSpaceOnUse"><stop stop-color="#D9F7FF" stop-opacity=".92"/><stop offset=".45" stop-color="#75C9FF" stop-opacity=".42"/><stop offset="1" stop-color="#5C73FF" stop-opacity=".65"/></linearGradient>
+    <linearGradient id="vhv2-rail-left" x1="126" y1="96" x2="260" y2="414" gradientUnits="userSpaceOnUse"><stop stop-color="#8DE6FF"/><stop offset=".38" stop-color="#3B9DFF"/><stop offset="1" stop-color="#164DE0"/></linearGradient>
+    <linearGradient id="vhv2-rail-right" x1="390" y1="96" x2="252" y2="414" gradientUnits="userSpaceOnUse"><stop stop-color="#D7FAFF"/><stop offset=".38" stop-color="#64B8FF"/><stop offset="1" stop-color="#2461E9"/></linearGradient>
+    <linearGradient id="vhv2-core" x1="205" y1="203" x2="310" y2="309" gradientUnits="userSpaceOnUse"><stop stop-color="#ECFDFF"/><stop offset=".48" stop-color="#A4E9FF"/><stop offset="1" stop-color="#4B8DFF"/></linearGradient>
+    <filter id="vhv2-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="vhv2-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="vhv2-tile"><rect x="18" y="18" width="476" height="476" rx="116"/></clipPath>
+  </defs>
+  <g clip-path="url(#vhv2-tile)">
+    <rect x="18" y="18" width="476" height="476" rx="116" fill="url(#vhv2-bg)"/>
+    <circle cx="102" cy="72" r="180" fill="#63DFFF" opacity=".12" filter="url(#vhv2-soft)"/>
+    <circle cx="432" cy="454" r="180" fill="#3854FF" opacity=".24" filter="url(#vhv2-soft)"/>
+    <path d="M-20 410C122 248 248 332 536 46V532H-20Z" fill="#05102C" opacity=".22"/>
+    <path d="M18 468C146 346 300 394 520 176" stroke="#A5ECFF" stroke-opacity=".12" stroke-width="2"/>
+    <rect x="21" y="21" width="470" height="470" rx="113" stroke="url(#vhv2-rim)" stroke-width="5"/>
+  </g>
+  <g stroke="#A7EBFF" stroke-linecap="round" stroke-linejoin="round"><path d="M128 126 212 206M384 126 300 206M128 386 212 306M384 386 300 306" stroke-width="4" opacity=".5"/><path d="M128 126H212M384 126H300M128 386H212M384 386H300" stroke-width="2" opacity=".28"/></g>
+  <path d="M116 110H178V307L256 354V426L116 344Z" fill="url(#vhv2-rail-left)"/>
+  <path d="M396 110H334V307L256 354V426L396 344Z" fill="url(#vhv2-rail-right)"/>
+  <path d="M184 110H230V232L256 247V316L184 274Z" fill="#8DEBFF" opacity=".86"/>
+  <path d="M328 110H282V232L256 247V316L328 274Z" fill="#4D9DFF" opacity=".92"/>
+  <path d="M256 154 358 256 256 358 154 256Z" fill="#050F2D" opacity=".72" filter="url(#vhv2-soft)"/>
+  <path d="M256 169 343 256 256 343 169 256Z" fill="url(#vhv2-core)" stroke="#ECFDFF" stroke-width="4"/>
+  <path d="M256 207 305 256 256 305 207 256Z" fill="#0A2A73" stroke="#FFFFFF" stroke-width="3"/>
+  <path d="M256 222 290 256 256 290 222 256Z" fill="#DDFBFF"/>
+  <g fill="#DDFBFF" stroke="#287FFF" stroke-width="4" filter="url(#vhv2-glow)"><circle cx="116" cy="110" r="13"/><circle cx="396" cy="110" r="13"/><circle cx="116" cy="386" r="13"/><circle cx="396" cy="386" r="13"/></g>
+  <path d="M256 72V120M256 392V440" stroke="#A7EBFF" stroke-width="3" stroke-linecap="round" opacity=".42"/>
+</svg>

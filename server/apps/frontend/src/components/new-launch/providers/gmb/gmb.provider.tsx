@@ -1,5 +1,6 @@
 'use client';
 
+import { Input, Select } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useCallback, useEffect } from 'react';
 import {
   PostComment,
@@ -7,8 +8,6 @@ import {
 } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
 import { GmbSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/gmb.settings.dto';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { Input } from '@gitroom/react/form/input';
-import { Select } from '@gitroom/react/form/select';
 import { useWatch } from 'react-hook-form';
 
 const topicTypes = [
@@ -94,43 +93,25 @@ const GmbSettings: FC = () => {
         ))}
       </Select>
 
-      {callToActionType &&
-        callToActionType !== 'NONE' &&
-        callToActionType !== 'CALL' && (
-          <Input
-            label="Call to Action URL"
-            placeholder="https://example.com"
-            {...register('callToActionUrl')}
-          />
-        )}
+      {callToActionType && callToActionType !== 'NONE' && callToActionType !== 'CALL' && (
+        <Input
+          label="Call to Action URL"
+          placeholder="https://example.com"
+          {...register('callToActionUrl')}
+        />
+      )}
 
       {topicType === 'EVENT' && (
         <div className="flex flex-col gap-[10px] mt-[10px] p-[15px] border border-input rounded-[8px]">
           <div className="text-[14px] font-medium mb-[5px]">Event Details</div>
-          <Input
-            label="Event Title"
-            placeholder="Event name"
-            {...register('eventTitle')}
-          />
+          <Input label="Event Title" placeholder="Event name" {...register('eventTitle')} />
           <div className="grid grid-cols-2 gap-[10px]">
-            <Input
-              label="Start Date"
-              type="date"
-              {...register('eventStartDate')}
-            />
+            <Input label="Start Date" type="date" {...register('eventStartDate')} />
             <Input label="End Date" type="date" {...register('eventEndDate')} />
           </div>
           <div className="grid grid-cols-2 gap-[10px]">
-            <Input
-              label="Start Time (optional)"
-              type="time"
-              {...register('eventStartTime')}
-            />
-            <Input
-              label="End Time (optional)"
-              type="time"
-              {...register('eventEndTime')}
-            />
+            <Input label="Start Time (optional)" type="time" {...register('eventStartTime')} />
+            <Input label="End Time (optional)" type="time" {...register('eventEndTime')} />
           </div>
         </div>
       )}

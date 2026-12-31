@@ -1,16 +1,12 @@
 'use client';
 
+import { Select } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
 import { useCustomProviderFunction } from '@gitroom/frontend/components/launches/helpers/use.custom.provider.function';
-import { Select } from '@gitroom/react/form/select';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import clsx from 'clsx';
-import {
-  PlayIcon,
-  PlusIcon,
-  StopIcon,
-} from '@gitroom/frontend/components/ui/icons';
+import { PlayIcon, PlusIcon, StopIcon } from '@gitroom/frontend/components/ui/icons';
 
 interface AudioResult {
   id: string;
@@ -32,10 +28,7 @@ interface SelectedAudio {
 
 const formatDuration = (ms: number) => {
   const seconds = Math.floor(ms / 1000);
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(
-    2,
-    '0'
-  )}`;
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
 
 export const InstagramAudioSelector: FC<{
@@ -55,16 +48,12 @@ export const InstagramAudioSelector: FC<{
   const customFunc = useCustomProviderFunction();
   const [value, setValue] = useState<SelectedAudio | undefined>();
   const [open, setOpen] = useState(false);
-  const [audioType, setAudioType] = useState<'music' | 'original_sound'>(
-    'music'
-  );
+  const [audioType, setAudioType] = useState<'music' | 'original_sound'>('music');
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<AudioResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [playingId, setPlayingId] = useState<string>('');
-  const [selectedPreview, setSelectedPreview] = useState<
-    '' | 'loading' | 'unavailable'
-  >('');
+  const [selectedPreview, setSelectedPreview] = useState<'' | 'loading' | 'unavailable'>('');
   const unmounted = useRef(false);
   const player = useRef<HTMLAudioElement | undefined>(undefined);
 
@@ -99,7 +88,7 @@ export const InstagramAudioSelector: FC<{
         },
       });
     },
-    [onChange, name]
+    [onChange, name],
   );
 
   useEffect(() => {
@@ -154,7 +143,7 @@ export const InstagramAudioSelector: FC<{
       player.current = newPlayer;
       setPlayingId(audio.id);
     },
-    [playingId, stopPreview]
+    [playingId, stopPreview],
   );
 
   const playSelected = useCallback(async () => {
@@ -182,9 +171,7 @@ export const InstagramAudioSelector: FC<{
         }
         try {
           const list = await customFunc.get('audioSearch', { q, type });
-          audio = (Array.isArray(list) ? list : []).find(
-            (f: AudioResult) => f.id === value.id
-          );
+          audio = (Array.isArray(list) ? list : []).find((f: AudioResult) => f.id === value.id);
         } catch (err) {}
       }
     }
@@ -213,7 +200,7 @@ export const InstagramAudioSelector: FC<{
         video_volume: 100,
       });
     },
-    [emit, stopPreview]
+    [emit, stopPreview],
   );
 
   const removeAudio = useCallback(() => {
@@ -232,7 +219,7 @@ export const InstagramAudioSelector: FC<{
         [key]: volume,
       });
     },
-    [emit, value]
+    [emit, value],
   );
 
   if (disabled) {
@@ -244,7 +231,7 @@ export const InstagramAudioSelector: FC<{
             data-tooltip-id="tooltip"
             data-tooltip-content={t(
               'instagram_audio_facebook_login_only',
-              'Only available on Instagram with Facebook Login'
+              'Only available on Instagram with Facebook Login',
             )}
             className="h-[42px] px-[16px] inline-flex items-center cursor-not-allowed opacity-50 bg-newBgColorInner border-newTableBorder border rounded-[8px] text-[14px]"
           >
@@ -264,7 +251,7 @@ export const InstagramAudioSelector: FC<{
           data-tooltip-class-name="!max-w-[400px] break-words"
           data-tooltip-content={t(
             'instagram_original_sound_not_linked',
-            'Instagram links a Reel to the sound\'s page only for music. Reels published with an original sound are labeled "Original audio" under your account.'
+            'Instagram links a Reel to the sound\'s page only for music. Reels published with an original sound are labeled "Original audio" under your account.',
           )}
           className="cursor-help text-[#A3A3A3]"
           xmlns="http://www.w3.org/2000/svg"
@@ -286,35 +273,30 @@ export const InstagramAudioSelector: FC<{
         <div className="flex flex-col gap-[12px] bg-newBgColorInner border-newTableBorder border rounded-[8px] p-[12px]">
           <div className="flex items-center gap-[12px]">
             {!!value.image && (
-              <img
-                src={value.image}
-                className="w-[42px] h-[42px] rounded-[8px] object-cover"
-              />
+              <img src={value.image} className="w-[42px] h-[42px] rounded-[8px] object-cover" />
             )}
             <div className="flex-1 flex flex-col">
               <div className="text-[14px]">{value.title}</div>
-              {!!value.artist && (
-                <div className="text-[12px] opacity-70">{value.artist}</div>
-              )}
+              {!!value.artist && <div className="text-[12px] opacity-70">{value.artist}</div>}
             </div>
             <div
               className={clsx(
                 'h-[30px] px-[12px] flex items-center cursor-pointer border-newTableBorder border rounded-[8px] text-[12px] opacity-70 hover:opacity-100',
                 playingId === value.id && 'opacity-100',
-                selectedPreview && 'pointer-events-none'
+                selectedPreview && 'pointer-events-none',
               )}
-              title={
-                playingId === value.id ? t('stop', 'Stop') : t('play', 'Play')
-              }
+              title={playingId === value.id ? t('stop', 'Stop') : t('play', 'Play')}
               onClick={playSelected}
             >
-              {selectedPreview === 'loading'
-                ? t('loading', 'Loading...')
-                : selectedPreview === 'unavailable'
-                ? t('instagram_audio_preview_unavailable', 'Preview unavailable')
-                : playingId === value.id
-                ? <StopIcon size={14} />
-                : <PlayIcon size={14} />}
+              {selectedPreview === 'loading' ? (
+                t('loading', 'Loading...')
+              ) : selectedPreview === 'unavailable' ? (
+                t('instagram_audio_preview_unavailable', 'Preview unavailable')
+              ) : playingId === value.id ? (
+                <StopIcon size={14} />
+              ) : (
+                <PlayIcon size={14} />
+              )}
             </div>
             <div
               className="cursor-pointer text-[14px] opacity-70 hover:opacity-100"
@@ -326,32 +308,26 @@ export const InstagramAudioSelector: FC<{
           <div className="flex gap-[18px]">
             <div className="flex-1 flex flex-col gap-[6px]">
               <div className="text-[12px]">
-                {t('instagram_audio_volume', 'Audio volume')} (
-                {value.audio_volume ?? 100})
+                {t('instagram_audio_volume', 'Audio volume')} ({value.audio_volume ?? 100})
               </div>
               <input
                 type="range"
                 min={1}
                 max={100}
                 value={value.audio_volume ?? 100}
-                onChange={(e) =>
-                  changeVolume('audio_volume', +e.target.value)
-                }
+                onChange={(e) => changeVolume('audio_volume', +e.target.value)}
               />
             </div>
             <div className="flex-1 flex flex-col gap-[6px]">
               <div className="text-[12px]">
-                {t('instagram_video_volume', 'Original video volume')} (
-                {value.video_volume ?? 100})
+                {t('instagram_video_volume', 'Original video volume')} ({value.video_volume ?? 100})
               </div>
               <input
                 type="range"
                 min={0}
                 max={100}
                 value={value.video_volume ?? 100}
-                onChange={(e) =>
-                  changeVolume('video_volume', +e.target.value)
-                }
+                onChange={(e) => changeVolume('video_volume', +e.target.value)}
               />
             </div>
           </div>
@@ -374,9 +350,7 @@ export const InstagramAudioSelector: FC<{
               disableForm={true}
               hideErrors={true}
               value={audioType}
-              onChange={(e) =>
-                setAudioType(e.target.value as 'music' | 'original_sound')
-              }
+              onChange={(e) => setAudioType(e.target.value as 'music' | 'original_sound')}
             >
               <option value="music">{t('instagram_music', 'Music')}</option>
               <option value="original_sound">
@@ -386,10 +360,7 @@ export const InstagramAudioSelector: FC<{
             <div className="flex-1 h-[42px] bg-newBgColorInner border-newTableBorder border rounded-[8px] flex items-center">
               <input
                 className="h-full w-full bg-transparent outline-none px-[16px] text-[14px] text-textColor placeholder-textColor"
-                placeholder={t(
-                  'instagram_search_audio',
-                  'Search audio (empty shows trending)'
-                )}
+                placeholder={t('instagram_search_audio', 'Search audio (empty shows trending)')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -406,19 +377,14 @@ export const InstagramAudioSelector: FC<{
           </div>
           <div className="max-h-[250px] overflow-y-auto flex flex-col bg-newBgColorInner border-newTableBorder border rounded-[8px]">
             {loading ? (
-              <div className="p-[12px] text-[14px] opacity-70">
-                {t('loading', 'Loading...')}
-              </div>
+              <div className="p-[12px] text-[14px] opacity-70">{t('loading', 'Loading...')}</div>
             ) : !results.length ? (
               <div className="p-[12px] text-[14px] opacity-70">
                 {t('instagram_no_audio_found', 'No audio found')}
               </div>
             ) : (
               results.map((audio) => (
-                <div
-                  key={audio.id}
-                  className="flex items-center gap-[12px] p-[8px]"
-                >
+                <div key={audio.id} className="flex items-center gap-[12px] p-[8px]">
                   {!!audio.image && (
                     <img
                       src={audio.image}
@@ -428,29 +394,19 @@ export const InstagramAudioSelector: FC<{
                   <div className="flex-1 flex flex-col">
                     <div className="text-[14px]">{audio.title}</div>
                     <div className="text-[12px] opacity-70">
-                      {[audio.artist, formatDuration(audio.duration)]
-                        .filter((f) => f)
-                        .join(' · ')}
+                      {[audio.artist, formatDuration(audio.duration)].filter((f) => f).join(' · ')}
                     </div>
                   </div>
                   {!!audio.previewUrl && (
                     <div
                       className={clsx(
                         'h-[30px] px-[12px] flex items-center cursor-pointer border-newTableBorder border rounded-[8px] text-[12px] opacity-70 hover:opacity-100',
-                        playingId === audio.id && 'opacity-100'
+                        playingId === audio.id && 'opacity-100',
                       )}
-                      title={
-                        playingId === audio.id
-                          ? t('stop', 'Stop')
-                          : t('play', 'Play')
-                      }
+                      title={playingId === audio.id ? t('stop', 'Stop') : t('play', 'Play')}
                       onClick={() => togglePreview(audio)}
                     >
-                        {playingId === audio.id ? (
-                          <StopIcon size={14} />
-                        ) : (
-                          <PlayIcon size={14} />
-                        )}
+                      {playingId === audio.id ? <StopIcon size={14} /> : <PlayIcon size={14} />}
                     </div>
                   )}
                   <div
@@ -458,7 +414,7 @@ export const InstagramAudioSelector: FC<{
                     title={t('add', 'Add')}
                     onClick={() => selectAudio(audio)}
                   >
-                      <PlusIcon size={14} />
+                    <PlusIcon size={14} />
                   </div>
                 </div>
               ))

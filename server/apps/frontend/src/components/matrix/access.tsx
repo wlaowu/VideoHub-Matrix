@@ -2,8 +2,10 @@
 
 import { useState, type FormEvent } from 'react';
 import useSWR from 'swr';
+import { UserRoundPlus, UsersRound, ArrowRightLeft, ShieldAlert } from 'lucide-react';
+import './members.css';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button, Input, Select } from '@gitroom/frontend/components/matrix/ui';
+import { Button, Input, Select, MatrixLoadingState } from '@gitroom/frontend/components/matrix/ui';
 
 type Member = {
   id: string;
@@ -102,13 +104,27 @@ function AccessForms({ orgName, channels, reload }: Props) {
       () => form.reset(),
     );
   }
-  if (error) return <p role="alert">无法获取成员，请刷新页面。</p>;
-  if (!members) return <p role="status">正在核对成员…</p>;
+  if (error)
+    return (
+      <p className="vh-member-note" role="alert">
+        无法获取成员，请刷新页面。
+      </p>
+    );
+  if (!members) return <MatrixLoadingState label="正在核对成员…" />;
   return (
-    <div className="mt-3 flex min-w-0 flex-col gap-4 rounded-xl bg-newBgColorInner p-4 text-sm">
-      <h2 className="break-all text-base font-semibold">{orgName} · 运营成员与频道负责人</h2>
-      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
-        <form className="flex min-w-0 flex-col gap-2" method="post" onSubmit={create}>
+    <div className="vh-members">
+      <header className="vh-headrow">
+        <h2>
+          <UsersRound size={18} aria-hidden />
+          {orgName} · 运营成员与频道负责人
+        </h2>
+      </header>
+      <div className="vh-member-columns">
+        <form className="vh-member-group" method="post" onSubmit={create}>
+          <h3>
+            <UserRoundPlus size={17} aria-hidden />
+            新建成员
+          </h3>
           <Input
             label="运营人员邮箱"
             name="email"
@@ -134,7 +150,11 @@ function AccessForms({ orgName, channels, reload }: Props) {
           </div>
           <p>首次登录须改密。创建账号不会自动授予频道权限或分配采集任务。</p>
         </form>
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="vh-member-group">
+          <h3>
+            <ArrowRightLeft size={17} aria-hidden />
+            频道交接
+          </h3>
           <Select
             label="YouTube 频道"
             name="channelId"
@@ -211,10 +231,15 @@ function AccessForms({ orgName, channels, reload }: Props) {
               确认分配或交接
             </Button>
           </div>
+          {!channels.length && <p>当前没有可分配的频道。已有频道获授权后，可在这里交接负责人。</p>}
         </div>
       </div>
       {members.some((item) => !item.disabled) && (
-        <section className="flex min-w-0 flex-col gap-2 border-t border-newTableBorder pt-4">
+        <section className="vh-member-group vh-member-disable">
+          <h3>
+            <ShieldAlert size={17} aria-hidden />
+            撤销登录权限
+          </h3>
           <Select
             name="disableMember"
             label="要停用的运营账号"
@@ -243,6 +268,7 @@ function AccessForms({ orgName, channels, reload }: Props) {
                   取消
                 </Button>
                 <Button
+                  variant="destructive"
                   type="button"
                   disabled={busy}
                   onClick={() =>
@@ -260,8 +286,16 @@ function AccessForms({ orgName, channels, reload }: Props) {
           )}
         </section>
       )}
-      {message && <p role="status">{message}</p>}
-      {failure && <p role="alert">{failure}</p>}
+      {message && (
+        <p className="vh-member-note" role="status">
+          {message}
+        </p>
+      )}
+      {failure && (
+        <p className="vh-member-note" role="alert">
+          {failure}
+        </p>
+      )}
     </div>
   );
 }

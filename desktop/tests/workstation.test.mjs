@@ -14,7 +14,7 @@ async function components(t, configFile = false, define = {}) {
   const vite = await createServer({
     configFile,
     define,
-    server: { middlewareMode: true, watch: null, hmr: false },
+    server: { middlewareMode: true, watch: null, hmr: false, ws: false },
     optimizeDeps: { noDiscovery: true },
   });
   t.after(() => vite.close());

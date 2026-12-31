@@ -1,0 +1,370 @@
+/* The workspace owns the page scroll. Only the schedule grid pans horizontally. */
+.vh-calendar > .vh-heading {
+  margin-bottom: 0;
+}
+.vh-calendar .vh-heading p {
+  overflow-wrap: anywhere;
+}
+.vh-date-title,
+.vh-date-title > span,
+.vh-date-state,
+.vh-date-post-meta,
+.vh-date-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vh-date-title {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.vh-date-title > span {
+  background: var(--matrix-highlight);
+  color: var(--matrix-focus);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.vh-shell .vh-calendar .vh-calendar-content[data-matrix-theme='emerald'] {
+  background: var(--matrix-surface);
+  min-height: max(440px, calc(100dvh - 212px));
+  overflow: visible;
+  padding: 0;
+  gap: 0;
+}
+.vh-calendar .vh-date-tools {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--matrix-line);
+  gap: 12px;
+}
+.vh-calendar .vh-date-list-filters,
+.vh-calendar .vh-date-stepper {
+  margin-inline-end: auto;
+  max-width: 100%;
+}
+.vh-calendar .vh-date-group {
+  gap: 2px;
+  padding: 3px;
+  background: var(--matrix-subtle);
+  border: 1px solid var(--matrix-line);
+  border-radius: 10px;
+  max-width: 100%;
+}
+.vh-calendar .vh-date-views,
+.vh-calendar .vh-date-options {
+  flex-wrap: wrap;
+}
+.vh-calendar .vh-date-views > span {
+  min-width: 44px;
+  justify-content: center;
+}
+.vh-calendar .vh-date-views > span > * {
+  flex: 1;
+}
+.vh-date-range {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  padding-inline: 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.vh-calendar .vh-date-popover {
+  color: var(--matrix-text);
+  background: var(--matrix-surface);
+  border-color: var(--matrix-line);
+  box-shadow: 0 8px 30px rgb(0 30 20 / 0.15);
+}
+.vh-date-viewport {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 320px;
+}
+.vh-date-viewport > * {
+  min-width: 0;
+}
+.vh-calendar .vh-date-message {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: clamp(20px, 4vw, 48px) 16px;
+  color: var(--matrix-muted);
+}
+.vh-date-message > svg {
+  color: var(--matrix-focus);
+  margin-bottom: 8px;
+}
+.vh-date-message[role='alert'] > svg {
+  color: var(--matrix-danger, currentColor);
+}
+.vh-date-message strong {
+  color: var(--matrix-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.vh-date-message p {
+  max-width: 38ch;
+  text-wrap: balance;
+}
+@media (max-width: 1025px) {
+  .vh-calendar .vh-date-tools {
+    gap: 8px;
+    padding: 12px;
+  }
+  .vh-calendar .vh-date-views,
+  .vh-calendar .vh-date-stepper .vh-date-group {
+    flex: 1;
+  }
+  .vh-calendar .vh-date-views > span,
+  .vh-calendar .vh-date-options > * {
+    flex: 1;
+  }
+  .vh-calendar .vh-date-stepper,
+  .vh-calendar .vh-date-list-filters {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .vh-calendar .vh-date-options {
+    width: 100%;
+  }
+}
+@media (max-width: 540px) {
+  .vh-calendar .vh-date-tools {
+    padding: 8px;
+  }
+  .vh-calendar .vh-date-views > span {
+    min-width: 36px;
+  }
+  .vh-calendar .vh-date-range {
+    min-width: 0;
+    padding-inline: 0;
+    font-size: 13px;
+  }
+}
+
+.vh-calendar .vh-date-scroll {
+  color: var(--matrix-text);
+  border-radius: 0 0 10px 10px;
+  scroll-padding-block-start: 68px;
+  scrollbar-gutter: stable;
+  overscroll-behavior-inline: contain;
+}
+.vh-calendar .vh-date-scroll:focus-visible {
+  outline: 2px solid var(--matrix-focus);
+  outline-offset: -3px;
+}
+.vh-calendar .vh-date-week {
+  grid-template-columns: 72px repeat(7, minmax(124px, 1fr));
+  scroll-padding-inline-start: 76px;
+}
+.vh-calendar .vh-date-month {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  grid-template-rows: 44px;
+  /* Each week must contain its longest day even after expanding every post. */
+  grid-auto-rows: minmax(max-content, 1fr);
+}
+.vh-calendar .vh-date-month-cell {
+  min-height: 100px;
+}
+.vh-calendar .vh-date-month:has(.vh-date-entry) {
+  /* Keep notes and status labels readable on phones. Pan within the grid. */
+  grid-template-columns: repeat(7, minmax(128px, 1fr)) !important;
+}
+.vh-calendar .vh-date-month .vh-date-header {
+  height: 44px;
+}
+.vh-calendar .vh-date-month-cell[data-outside='true'] {
+  color: var(--matrix-muted);
+  background: var(--matrix-subtle);
+}
+.vh-calendar .vh-date-week,
+.vh-calendar .vh-date-month {
+  gap: 1px;
+  background-color: var(--matrix-line);
+}
+.vh-date-week-cell,
+.vh-date-month-cell {
+  background: var(--matrix-surface);
+  min-width: 0;
+}
+.vh-calendar .vh-date-hour,
+.vh-calendar .vh-date-corner {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 16;
+  background: var(--matrix-subtle);
+  color: var(--matrix-muted);
+  text-align: center;
+  font-size: 12px;
+  padding: 4px;
+}
+.vh-calendar .vh-date-header,
+.vh-calendar .vh-date-corner {
+  border-radius: 0;
+  color: var(--matrix-text);
+  background: var(--matrix-subtle);
+  font-weight: 600;
+}
+.vh-calendar .vh-date-corner {
+  z-index: 21;
+}
+.vh-calendar .vh-week-current-hour {
+  z-index: 17;
+}
+.vh-calendar .vh-date-now {
+  background: var(--matrix-accent);
+  color: var(--matrix-on-accent);
+}
+.vh-calendar .vh-date-cell {
+  border: 0;
+  color: inherit;
+  cursor: default;
+}
+.vh-calendar .vh-date-cell.repeated-strip {
+  --new-big-strips: color-mix(in srgb, var(--matrix-line) 24%, var(--matrix-surface));
+}
+.vh-calendar .vh-date-day,
+.vh-calendar .vh-date-list {
+  padding: 12px;
+  gap: 0;
+}
+.vh-calendar .vh-date-day .vh-date-cell {
+  background: none;
+}
+.vh-calendar .vh-date-time,
+.vh-calendar .vh-date-subhead {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  min-height: 36px;
+  font-size: 13px;
+  border-radius: 6px;
+  text-align: start;
+  color: var(--matrix-muted);
+  background: var(--matrix-subtle);
+  font-weight: 600;
+}
+.vh-calendar .vh-date-vacant {
+  display: block;
+  color: var(--matrix-muted);
+  padding: 16px;
+  font-size: 13px;
+}
+.vh-calendar .vh-date-entry {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(140px, 23%) minmax(0, 1fr) auto;
+  text-align: start;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  gap: 16px;
+  color: var(--matrix-text);
+  background: var(--matrix-surface);
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--matrix-line);
+  font-size: 14px;
+}
+.vh-calendar .vh-date-post-meta {
+  min-width: 0;
+  flex-wrap: wrap;
+  font-weight: 600;
+  font-size: 13px;
+}
+.vh-calendar .vh-date-post-meta > img {
+  border-radius: 50%;
+  object-fit: cover;
+  aspect-ratio: 1;
+}
+.vh-calendar .vh-date-copy {
+  min-width: 0;
+}
+.vh-calendar .vh-date-tags,
+.vh-calendar .vh-date-outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--matrix-muted);
+  font-size: 13px;
+}
+.vh-calendar .vh-date-tag i {
+  display: inline-block;
+  flex: 0 0 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.vh-calendar .vh-date-state {
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--matrix-muted);
+  background: var(--matrix-subtle);
+}
+.vh-calendar [data-state='PUBLISHED'] .vh-date-state {
+  color: var(--matrix-focus);
+  background: var(--matrix-highlight);
+}
+.vh-calendar [data-state='QUEUE'] .vh-date-state {
+  color: var(--matrix-info);
+  background: var(--matrix-info-surface);
+}
+.vh-calendar [data-state='ERROR'] .vh-date-state,
+.vh-calendar .vh-date-error {
+  color: var(--matrix-danger);
+}
+.vh-calendar [data-state='ERROR'] .vh-date-state {
+  background: var(--matrix-danger-surface);
+}
+.vh-calendar .vh-date-note,
+.vh-calendar .vh-date-error {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.vh-calendar .vh-date-note {
+  color: var(--matrix-muted);
+}
+.vh-calendar .vh-date-note svg {
+  display: inline;
+  margin-inline-end: 4px;
+}
+.vh-calendar :is(.vh-date-week, .vh-date-month) .vh-date-entry {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px;
+  gap: 6px;
+  border: 1px solid var(--matrix-line);
+  border-radius: 6px;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .vh-calendar .vh-date-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 12px 6px;
+  }
+  .vh-calendar .vh-date-copy {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 540px) {
+  .vh-calendar .vh-date-day,
+  .vh-calendar .vh-date-list {
+    padding: 8px;
+  }
+  .vh-calendar .vh-date-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

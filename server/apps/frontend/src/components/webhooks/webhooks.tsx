@@ -4,13 +4,11 @@ import React, { FC, Fragment, useCallback, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import useSWR from 'swr';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { Button } from '@gitroom/react/form/button';
+import { Button, Input, Select } from '@gitroom/frontend/components/matrix/ui';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { Input } from '@gitroom/react/form/input';
 import { FormProvider, useForm } from 'react-hook-form';
 import { array, object, string } from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Select } from '@gitroom/react/form/select';
 import { PickPlatforms } from '@gitroom/frontend/components/launches/helpers/pick.platform.component';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import clsx from 'clsx';
@@ -35,17 +33,15 @@ export const Webhooks: FC = () => {
         children: <AddOrEditWebhook data={data} reload={mutate} />,
       });
     },
-    [t]
+    [t],
   );
   const deleteHook = useCallback(
     (data: any) => async () => {
       if (
         await deleteDialog(
-          t(
-            'are_you_sure_you_want_to_delete',
-            `Are you sure you want to delete ${data.name}?`,
-            { name: data.name }
-          )
+          t('are_you_sure_you_want_to_delete', `Are you sure you want to delete ${data.name}?`, {
+            name: data.name,
+          }),
         )
       ) {
         await fetch(`/webhooks/${data.id}`, {
@@ -55,7 +51,7 @@ export const Webhooks: FC = () => {
         toaster.show(t('webhook_deleted_successfully', 'Webhook deleted successfully'), 'success');
       }
     },
-    []
+    [],
   );
 
   return (
@@ -66,7 +62,7 @@ export const Webhooks: FC = () => {
       <div className="text-customColor18 mt-[4px]">
         {t(
           'webhooks_are_a_way_to_get_notified_when_something_happens_in_postiz_via_an_http_request',
-          'Webhooks are a way to get notified when something happens in Postiz via\n        an HTTP request.'
+          'Webhooks are a way to get notified when something happens in Postiz via\n        an HTTP request.',
         )}
       </div>
       <div className="my-[16px] mt-[16px] bg-sixth border-fifth items-center border rounded-[4px] p-[24px] flex gap-[24px]">
@@ -83,16 +79,12 @@ export const Webhooks: FC = () => {
                   <div className="flex flex-col justify-center">{p.url}</div>
                   <div className="flex flex-col justify-center">
                     <div>
-                      <Button onClick={addWebhook(p)}>
-                        {t('edit', 'Edit')}
-                      </Button>
+                      <Button onClick={addWebhook(p)}>{t('edit', 'Edit')}</Button>
                     </div>
                   </div>
                   <div className="flex flex-col justify-center">
                     <div>
-                      <Button onClick={deleteHook(p)}>
-                        {t('delete', 'Delete')}
-                      </Button>
+                      <Button onClick={deleteHook(p)}>{t('delete', 'Delete')}</Button>
                     </div>
                   </div>
                 </Fragment>
@@ -100,10 +92,7 @@ export const Webhooks: FC = () => {
             </div>
           )}
           <div>
-            <Button
-              onClick={addWebhook()}
-              className={clsx((data?.length || 0) > 0 && 'my-[16px]')}
-            >
+            <Button onClick={addWebhook()} className={clsx((data?.length || 0) > 0 && 'my-[16px]')}>
               {t('add_a_webhook', 'Add a webhook')}
             </Button>
           </div>
@@ -136,7 +125,7 @@ export const AddOrEditWebhook: FC<{
   const t = useT();
   const options = getWebhookOptions(t);
   const [allIntegrations, setAllIntegrations] = useState(
-    (data?.integrations?.length || 0) > 0 ? options[1] : options[0]
+    (data?.integrations?.length || 0) > 0 ? options[1] : options[0],
   );
   const modal = useModals();
   const toast = useToaster();
@@ -152,18 +141,13 @@ export const AddOrEditWebhook: FC<{
   const integration = useCallback(async () => {
     return (await fetch('/integrations/list')).json();
   }, []);
-  const changeIntegration = useCallback(
-    (e: React.ChangeEvent<HTMLSelectElement>) => {
-      const findValue = options.find(
-        (option) => option.value === e.target.value
-      )!;
-      setAllIntegrations(findValue);
-      if (findValue.value === 'all') {
-        form.setValue('integrations', []);
-      }
-    },
-    []
-  );
+  const changeIntegration = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    const findValue = options.find((option) => option.value === e.target.value)!;
+    setAllIntegrations(findValue);
+    if (findValue.value === 'all') {
+      form.setValue('integrations', []);
+    }
+  }, []);
   const { data: dataList, isLoading } = useSWR('integrations', integration, {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
@@ -189,12 +173,12 @@ export const AddOrEditWebhook: FC<{
         data?.id
           ? t('webhook_updated_successfully', 'Webhook updated successfully')
           : t('webhook_added_successfully', 'Webhook added successfully'),
-        'success'
+        'success',
       );
       modal.closeAll();
       reload();
     },
-    [data, integrations]
+    [data, integrations],
   );
   const sendTest = useCallback(async () => {
     const url = form.getValues('url');
@@ -246,16 +230,8 @@ export const AddOrEditWebhook: FC<{
       <form onSubmit={form.handleSubmit(callBack)}>
         <div className="relative flex gap-[20px] flex-col flex-1 rounded-[4px] pt-0">
           <div>
-            <Input
-              label="Name"
-              translationKey="label_name"
-              {...form.register('name')}
-            />
-            <Input
-              label="URL"
-              translationKey="label_url"
-              {...form.register('url')}
-            />
+            <Input label="Name" translationKey="label_name" {...form.register('name')} />
+            <Input label="URL" translationKey="label_url" {...form.register('url')} />
             <Select
               value={allIntegrations.value}
               name="integrations"
@@ -286,8 +262,7 @@ export const AddOrEditWebhook: FC<{
                 className="mt-[24px]"
                 disabled={
                   !form.formState.isValid ||
-                  (allIntegrations.value === 'specific' &&
-                    !integrations?.length)
+                  (allIntegrations.value === 'specific' && !integrations?.length)
                 }
               >
                 {t('save', 'Save')}
@@ -299,8 +274,7 @@ export const AddOrEditWebhook: FC<{
                 onClick={sendTest}
                 disabled={
                   !form.formState.isValid ||
-                  (allIntegrations.value === 'specific' &&
-                    !integrations?.length)
+                  (allIntegrations.value === 'specific' && !integrations?.length)
                 }
               >
                 {t('send_test', 'Send Test')}

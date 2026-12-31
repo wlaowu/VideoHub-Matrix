@@ -4,6 +4,7 @@ import { FC, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { Logo } from '@gitroom/frontend/components/new-layout/logo';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import {
   consentRedirect,
   OAuthSelfHosted,
@@ -45,9 +46,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
 
   const { data: user } = useCurrentUser(logged);
   const { data: organizations } = useOrganizations(logged);
-  const organization = organizations?.find?.(
-    (org: { id: string }) => org.id === user?.orgId
-  );
+  const organization = organizations?.find?.((org: { id: string }) => org.id === user?.orgId);
 
   useEffect(() => {
     if (!clientId || !responseType) {
@@ -67,9 +66,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
       ...(state ? { state } : {}),
       ...(redirectUri ? { redirect_uri: redirectUri } : {}),
       ...(codeChallenge ? { code_challenge: codeChallenge } : {}),
-      ...(codeChallengeMethod
-        ? { code_challenge_method: codeChallengeMethod }
-        : {}),
+      ...(codeChallengeMethod ? { code_challenge_method: codeChallengeMethod } : {}),
       ...(resource ? { resource } : {}),
     });
 
@@ -87,15 +84,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
         setError('Failed to validate OAuth request');
         setLoading(false);
       });
-  }, [
-    clientId,
-    responseType,
-    state,
-    redirectUri,
-    codeChallenge,
-    codeChallengeMethod,
-    resource,
-  ]);
+  }, [clientId, responseType, state, redirectUri, codeChallenge, codeChallengeMethod, resource]);
 
   const handleAction = useCallback(
     async (action: 'approve' | 'deny') => {
@@ -111,9 +100,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
               ...(organization ? { organization_id: organization.id } : {}),
               ...(redirectUri ? { redirect_uri: redirectUri } : {}),
               ...(codeChallenge ? { code_challenge: codeChallenge } : {}),
-              ...(codeChallengeMethod
-                ? { code_challenge_method: codeChallengeMethod }
-                : {}),
+              ...(codeChallengeMethod ? { code_challenge_method: codeChallengeMethod } : {}),
               ...(resource ? { resource } : {}),
             }),
           })
@@ -130,22 +117,12 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
         setSubmitting(false);
       }
     },
-    [
-      clientId,
-      state,
-      redirectUri,
-      codeChallenge,
-      codeChallengeMethod,
-      resource,
-      organization,
-    ]
+    [clientId, state, redirectUri, codeChallenge, codeChallengeMethod, resource, organization],
   );
 
   // Sign in (or sign up) and land back on this same request
   const signIn = useCallback(() => {
-    window.location.href = `/auth/login?returnUrl=${encodeURIComponent(
-      window.location.href
-    )}`;
+    window.location.href = `/auth/login?returnUrl=${encodeURIComponent(window.location.href)}`;
   }, []);
 
   if (loading) {
@@ -159,9 +136,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
           <div className="flex justify-center mb-[24px]">
             <Logo />
           </div>
-          <div className="text-[16px] text-gray-400">
-            Please wait...
-          </div>
+          <div className="text-[16px] text-gray-400">Please wait...</div>
           <div className="mt-[32px] flex justify-center">
             <div className="w-[48px] h-[48px] border-[3px] border-[#612BD3] border-t-transparent rounded-full animate-spin" />
           </div>
@@ -182,11 +157,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
             <Logo />
           </div>
           <div className="w-[80px] h-[80px] mx-auto mb-[24px] rounded-full bg-red-500/20 flex items-center justify-center">
-            <svg
-              className="w-[40px] h-[40px] text-red-500"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
+            <svg className="w-[40px] h-[40px] text-red-500" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fillRule="evenodd"
                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
@@ -194,12 +165,8 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
               />
             </svg>
           </div>
-          <div className="text-[28px] font-semibold mb-[12px]">
-            Authorization Error
-          </div>
-          <div className="text-[16px] text-gray-400 max-w-[400px]">
-            {error}
-          </div>
+          <div className="text-[28px] font-semibold mb-[12px]">Authorization Error</div>
+          <div className="text-[16px] text-gray-400 max-w-[400px]">{error}</div>
         </div>
       </div>
     );
@@ -234,13 +201,9 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
                 {appInfo.app.name?.[0]?.toUpperCase() || '?'}
               </div>
             )}
-            <h2 className="text-[24px] font-semibold text-center">
-              {appInfo.app.name}
-            </h2>
+            <h2 className="text-[24px] font-semibold text-center">{appInfo.app.name}</h2>
             {appInfo.app.description && (
-              <div className="text-gray-400 text-center text-[14px]">
-                {appInfo.app.description}
-              </div>
+              <div className="text-gray-400 text-center text-[14px]">{appInfo.app.description}</div>
             )}
           </div>
 
@@ -262,17 +225,13 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
             <>
               <div className="border-t border-[#2A2929] pt-[16px]">
                 <div className="text-[14px] text-gray-400 mb-[12px]">
-                  This application is requesting access to your Postiz
-                  account. It will be able to:
+                  This application is requesting access to your Postiz account. It will be able to:
                 </div>
                 <ul className="text-[14px] list-disc list-inside space-y-[4px]">
                   {appInfo.platform ? (
                     <>
                       <li>Access your {appInfo.platform} channels only</li>
-                      <li>
-                        Create, schedule and delete {appInfo.platform} posts on
-                        your behalf
-                      </li>
+                      <li>Create, schedule and delete {appInfo.platform} posts on your behalf</li>
                       <li>Read your {appInfo.platform} analytics</li>
                     </>
                   ) : (
@@ -288,46 +247,39 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
               {logged && (
                 <div className="text-[14px] text-gray-400">
                   Access will be granted to the organization{' '}
-                  <span className="text-white font-semibold">
-                    {organization?.name || '...'}
-                  </span>
+                  <span className="text-white font-semibold">{organization?.name || '...'}</span>
                 </div>
               )}
 
               {logged ? (
                 <div className="flex gap-[12px]">
-                  <button
+                  <Button
+                    variant="editor"
                     onClick={() => handleAction('approve')}
                     disabled={submitting || !organization}
-                    className="flex-1 bg-[#612BD3] hover:bg-[#7B3FF2] disabled:opacity-50 text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
+                    className="flex-1"
                   >
                     Authorize
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="danger"
                     onClick={() => handleAction('deny')}
                     disabled={submitting}
-                    className="flex-1 bg-[#2A2929] hover:bg-[#3A3939] disabled:opacity-50 text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
+                    className="flex-1"
                   >
                     Deny
-                  </button>
+                  </Button>
                 </div>
               ) : (
-                <button
-                  onClick={signIn}
-                  className="bg-[#612BD3] hover:bg-[#7B3FF2] text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
-                >
+                <Button variant="editor" onClick={signIn}>
                   Sign in to Postiz
-                </button>
+                </Button>
               )}
 
               {!!appInfo.selfHosted && (
-                <button
-                  onClick={() => setSelfHosted(true)}
-                  disabled={submitting}
-                  className="text-[14px] text-gray-400 hover:text-white disabled:opacity-50 transition-colors"
-                >
+                <Button variant="quiet" onClick={() => setSelfHosted(true)} disabled={submitting}>
                   Use self-hosted
-                </button>
+                </Button>
               )}
             </>
           )}

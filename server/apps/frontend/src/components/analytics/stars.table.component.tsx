@@ -2,7 +2,7 @@
 
 import { FC, useCallback, useMemo } from 'react';
 import { UtcToLocalDateRender } from '@gitroom/react/helpers/utc.date.render';
-import { Pagination, paginationLabels } from '@gitroom/frontend/components/matrix/ui';
+import { Button, Pagination, paginationLabels, Table } from '@gitroom/frontend/components/matrix/ui';
 import { fromUtc } from '@gitroom/frontend/components/layout/set.timezone';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -40,43 +40,20 @@ export const UpDown: FC<{
     );
   }, [state, param]);
   return (
-    <div
-      className="flex gap-[5px] items-center select-none"
-      onClick={changeState}
-    >
-      <div>{name}</div>
-      <div className="flex flex-col gap-[3px]">
-        {['none', 'asc'].indexOf(state) > -1 && (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="9"
-            height="4"
-            viewBox="0 0 22 12"
-            fill="none"
-          >
-            <path
-              d="M21.9245 11.3823C21.8489 11.5651 21.7207 11.7213 21.5563 11.8312C21.3919 11.9411 21.1986 11.9998 21.0008 11.9998H1.00079C0.802892 12 0.609399 11.9414 0.444805 11.8315C0.280212 11.7217 0.151917 11.5654 0.076165 11.3826C0.000412494 11.1998 -0.0193921 10.9986 0.0192583 10.8045C0.0579087 10.6104 0.153276 10.4322 0.293288 10.2923L10.2933 0.29231C10.3862 0.199333 10.4964 0.125575 10.6178 0.0752506C10.7392 0.0249263 10.8694 -0.000976562 11.0008 -0.000976562C11.1322 -0.000976562 11.2623 0.0249263 11.3837 0.0752506C11.5051 0.125575 11.6154 0.199333 11.7083 0.29231L21.7083 10.2923C21.8481 10.4322 21.9433 10.6105 21.9818 10.8045C22.0202 10.9985 22.0003 11.1996 21.9245 11.3823Z"
-              fill="#94A3B8"
-            />
-          </svg>
-        )}
-        {['none', 'desc'].indexOf(state) > -1 && (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="9"
-            height="4"
-            viewBox="0 0 22 12"
-            fill="none"
-            className="rotate-180"
-          >
-            <path
-              d="M21.9245 11.3823C21.8489 11.5651 21.7207 11.7213 21.5563 11.8312C21.3919 11.9411 21.1986 11.9998 21.0008 11.9998H1.00079C0.802892 12 0.609399 11.9414 0.444805 11.8315C0.280212 11.7217 0.151917 11.5654 0.076165 11.3826C0.000412494 11.1998 -0.0193921 10.9986 0.0192583 10.8045C0.0579087 10.6104 0.153276 10.4322 0.293288 10.2923L10.2933 0.29231C10.3862 0.199333 10.4964 0.125575 10.6178 0.0752506C10.7392 0.0249263 10.8694 -0.000976562 11.0008 -0.000976562C11.1322 -0.000976562 11.2623 0.0249263 11.3837 0.0752506C11.5051 0.125575 11.6154 0.199333 11.7083 0.29231L21.7083 10.2923C21.8481 10.4322 21.9433 10.6105 21.9818 10.8045C22.0202 10.9985 22.0003 11.1996 21.9245 11.3823Z"
-              fill="#94A3B8"
-            />
-          </svg>
-        )}
-      </div>
-    </div>
+    <Button variant="toolbar" onClick={changeState}>
+      <span>{name}</span>
+      <svg
+        width="12"
+        height="16"
+        viewBox="0 0 12 16"
+        fill="currentColor"
+        aria-hidden="true"
+        className="shrink-0"
+      >
+        {state !== 'desc' && <path d="M1 7 6 2l5 5z" />}
+        {state !== 'asc' && <path d="m1 9 5 5 5-5z" />}
+      </svg>
+    </Button>
   );
 };
 export const StarsTableComponent = () => {
@@ -115,10 +92,19 @@ export const StarsTableComponent = () => {
     query.set('page', String(next));
     router.replace(`/analytics?${query.toString()}`, { scroll: false });
   };
+  const title = t('stars_per_day', 'Stars per day');
+  const columns = [
+    ['login', t('repository', 'Repository')],
+    ['date', t('date', 'Date')],
+    ['totalStars', t('total_stars', 'Total Stars')],
+    ['totalForks', t('total_forks', 'Total Forks')],
+    ['stars', t('stars', 'Stars')],
+    ['forks', t('forks', 'Forks')],
+  ];
   return (
-    <div className="flex flex-1 flex-col gap-[15px] min-h-[426px]">
+    <div className="flex min-w-0 flex-1 flex-col gap-[16px] min-h-[426px]">
       <div className="text-textColor flex flex-wrap gap-[8px] items-center select-none">
-        <h2 className="text-[24px]">{t('stars_per_day', 'Stars per day')}</h2>
+        <h2 className="text-[24px]">{title}</h2>
         <Pagination
           variant="compact"
           labels={paginationLabels(t)}
@@ -133,30 +119,27 @@ export const StarsTableComponent = () => {
           )}
         </div>
       </div>
-      <div className="flex-1 bg-secondary">
+      <div className="min-w-0 flex-1" aria-busy={loading}>
         {stars?.stars?.length ? (
-          <table className={`table1`}>
+          <Table label={title} minWidth={860}>
             <thead>
               <tr>
-                <th>
-                  <UpDown name={t('repository', 'Repository')} param="login" />
+                {columns.map(([param, name]) => (
+                  <th
+                    key={param}
+                    scope="col"
+                    aria-sort={
+                      key === param && (state === 'asc' || state === 'desc')
+                        ? state === 'asc' ? 'ascending' : 'descending'
+                        : undefined
+                    }
+                  >
+                    <UpDown name={name} param={param} />
+                  </th>
+                ))}
+                <th scope="col">
+                  <span className="flex min-h-[32px] items-center">{t('media', 'Media')}</span>
                 </th>
-                <th>
-                  <UpDown name={t('date', 'Date')} param="date" />
-                </th>
-                <th>
-                  <UpDown name={t('total_stars', 'Total Stars')} param="totalStars" />
-                </th>
-                <th>
-                  <UpDown name={t('total_forks', 'Total Forks')} param="totalForks" />
-                </th>
-                <th>
-                  <UpDown name={t('stars', 'Stars')} param="stars" />
-                </th>
-                <th>
-                  <UpDown name={t('forks', 'Forks')} param="forks" />
-                </th>
-                <th>{t('media', 'Media')}</th>
               </tr>
             </thead>
             <tbody>
@@ -179,8 +162,8 @@ export const StarsTableComponent = () => {
                 </tr>
               ))}
             </tbody>
-          </table>
-        ) : (
+          </Table>
+        ) : loading ? null : (
           <div className="py-[24px] px-[16px]">
             {t(
               'load_your_github_repository_from_settings_to_see_analytics',

@@ -1,5 +1,6 @@
 'use client';
 
+import { Input, Select, Checkbox } from '@gitroom/frontend/components/matrix/ui';
 import {
   PostComment,
   withProvider,
@@ -9,9 +10,6 @@ import {
   FACEBOOK_PRESETS,
 } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/facebook.dto';
 import { getPresetBackground } from '@gitroom/frontend/components/new-launch/providers/facebook/facebook.background';
-import { Input } from '@gitroom/react/form/input';
-import { Select } from '@gitroom/react/form/select';
-import { Checkbox } from '@gitroom/react/form/checkbox';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
 import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
 import { FacebookPreview } from '@gitroom/frontend/components/new-launch/providers/facebook/facebook.preview';
@@ -63,9 +61,7 @@ export const FacebookSettings = () => {
             value: 'post',
           })}
         >
-          <option value="">
-            {t('select_post_type', 'Select Post Type...')}
-          </option>
+          <option value="">{t('select_post_type', 'Select Post Type...')}</option>
           {postType.map((item) => (
             <option key={item.value} value={item.value}>
               {item.label}
@@ -77,25 +73,16 @@ export const FacebookSettings = () => {
       {postCurrentType !== 'story' && (
         <>
           <Input
-            label={t(
-              'link_preview_url',
-              'Link preview URL (only for posts without media)'
-            )}
+            label={t('link_preview_url', 'Link preview URL (only for posts without media)')}
             {...register('url')}
           />
           {autoLink && <AutoLinkPreviewNote />}
-          <Input
-            label={'Video Title (only for video Post)'}
-            {...register('title')}
-          />
+          <Input label={'Video Title (only for video Post)'} {...register('title')} />
         </>
       )}
 
       <div className="mb-[18px]">
-        <Checkbox
-          label={t('label_made_with_ai', 'Made with AI')}
-          {...register('made_with_ai')}
-        />
+        <Checkbox label={t('label_made_with_ai', 'Made with AI')} {...register('made_with_ai')} />
       </div>
 
       {presetAvailable && (
@@ -105,9 +92,7 @@ export const FacebookSettings = () => {
             hideErrors
             {...register('text_format_preset_id')}
             style={
-              selectedBg
-                ? { background: selectedBg.background, color: selectedBg.text }
-                : undefined
+              selectedBg ? { background: selectedBg.background, color: selectedBg.text } : undefined
             }
           >
             <option value="" style={{ background: '#ffffff', color: '#1c1e21' }}>
@@ -119,9 +104,7 @@ export const FacebookSettings = () => {
                 <option
                   key={item.id}
                   value={item.id}
-                  style={
-                    bg ? { background: bg.background, color: bg.text } : undefined
-                  }
+                  style={bg ? { background: bg.background, color: bg.text } : undefined}
                 >
                   {item.name}
                 </option>
@@ -131,7 +114,7 @@ export const FacebookSettings = () => {
           <div className="text-[12px] opacity-70 mt-[8px]">
             {t(
               'facebook_background_note',
-              'Unofficial list: the colors shown are approximate, an unsupported background is dropped (published as plain text)'
+              'Unofficial list: the colors shown are approximate, an unsupported background is dropped (published as plain text)',
             )}
           </div>
         </>

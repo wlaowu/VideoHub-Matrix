@@ -26,6 +26,14 @@ export function configureApi(app: INestApplication) {
     allowedHeaders: ['Content-Type', 'showorg', 'X-Matrix-CSRF'],
     exposedHeaders: ['reload', 'logout', 'X-Matrix-Password-Required'],
   });
+  // Capture arrival before guards or a transaction can wait past a retry deadline.
+  app.use(
+    '/api/account/v1/collection/requests',
+    (req: express.Request, _res: express.Response, next: express.NextFunction) => {
+      started.set(req, Date.now());
+      next();
+    },
+  );
   app.use(cookieParser());
   app.use(compression());
   app.useGlobalPipes(
@@ -39,3 +47,6 @@ export function configureApi(app: INestApplication) {
     new ValidationPipe({ transform: true, whitelist: true })
   );
 }
+
+const started = new WeakMap<express.Request, number>();
+export const lookupStarted = (req: express.Request) => started.get(req);

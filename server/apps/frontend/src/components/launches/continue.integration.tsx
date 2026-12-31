@@ -1,5 +1,7 @@
 'use client';
 
+import { Button } from '@gitroom/frontend/components/matrix/ui';
+
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { HttpStatusCode } from 'axios';
 import { useRouter } from 'next/navigation';
@@ -34,22 +36,20 @@ interface ConfirmState {
 }
 
 const failedReturnURL = (returnURL: string, provider: string, msg: string) =>
-  `${returnURL}${
-    returnURL.includes('?') ? '&' : '?'
-  }failed=${provider}&msg=${encodeURIComponent(msg)}`;
+  `${returnURL}${returnURL.includes('?') ? '&' : '?'}failed=${provider}&msg=${encodeURIComponent(
+    msg,
+  )}`;
 
 const useSelf = (logged: boolean) => {
   const fetch = useFetch();
-  return useSWR(logged ? '/user/self' : null, async (path: string) =>
-    (await fetch(path)).json()
-  );
+  return useSWR(logged ? '/user/self' : null, async (path: string) => (await fetch(path)).json());
 };
 
 const useChannelList = (logged: boolean) => {
   const fetch = useFetch();
   return useSWR(
     logged ? '/integrations/list' : null,
-    async (path: string) => (await (await fetch(path)).json()).integrations
+    async (path: string) => (await (await fetch(path)).json()).integrations,
   );
 };
 
@@ -91,7 +91,7 @@ export const ContinueIntegration: FC<{
         setSuccessState({ message: successMessage });
       }
     },
-    [logged, push]
+    [logged, push],
   );
   const modifiedParams = useMemo(() => {
     if (provider === 'mewe') {
@@ -104,11 +104,7 @@ export const ContinueIntegration: FC<{
     if (provider === 'x') {
       return {
         // a sign-in cancelled on X comes back with only `denied`, the oauth_token
-        state:
-          searchParams.oauth_token ||
-          searchParams.denied ||
-          searchParams.state ||
-          '',
+        state: searchParams.oauth_token || searchParams.denied || searchParams.state || '',
         code: searchParams.oauth_verifier || searchParams.code || '',
         refresh: searchParams.refresh || '',
       };
@@ -132,8 +128,7 @@ export const ContinueIntegration: FC<{
     }
 
     if (provider === 'mewe') {
-      const hash =
-        typeof window !== 'undefined' ? window.location.hash.substring(1) : '';
+      const hash = typeof window !== 'undefined' ? window.location.hash.substring(1) : '';
       const hashParams = new URLSearchParams(hash);
       return {
         state: hashParams.get('state') || searchParams.state || '',
@@ -184,11 +179,7 @@ export const ContinueIntegration: FC<{
 
       if (data.status === HttpStatusCode.PreconditionFailed) {
         const { returnURL } = await data.json().catch(() => ({}));
-        navigateOrShow(
-          `/launches?precondition=true`,
-          returnURL,
-          'Precondition failed'
-        );
+        navigateOrShow(`/launches?precondition=true`, returnURL, 'Precondition failed');
         return;
       }
 
@@ -198,18 +189,12 @@ export const ContinueIntegration: FC<{
         return;
       }
 
-      if (
-        data.status !== HttpStatusCode.Ok &&
-        data.status !== HttpStatusCode.Created
-      ) {
+      if (data.status !== HttpStatusCode.Ok && data.status !== HttpStatusCode.Created) {
         const errorData = await data.json().catch(() => ({}));
-        const message =
-          errorData.message || errorData.msg || 'Could not add provider';
+        const message = errorData.message || errorData.msg || 'Could not add provider';
         setErrorMessage(message);
         if (errorData.returnURL) {
-          setErrorReturnURL(
-            failedReturnURL(errorData.returnURL, provider, message)
-          );
+          setErrorReturnURL(failedReturnURL(errorData.returnURL, provider, message));
         }
         setError(true);
         return;
@@ -248,7 +233,7 @@ export const ContinueIntegration: FC<{
               if (chrome.runtime.lastError) {
                 return;
               }
-            }
+            },
           );
         } catch {
           // Silently ignore — extension may not be available
@@ -269,11 +254,9 @@ export const ContinueIntegration: FC<{
       }
 
       navigateOrShow(
-        `/launches?added=${provider}&msg=Channel Updated${
-          onboarding ? '&onboarding=true' : ''
-        }`,
+        `/launches?added=${provider}&msg=Channel Updated${onboarding ? '&onboarding=true' : ''}`,
         returnURL,
-        'Channel Updated'
+        'Channel Updated',
       );
     })();
   }, []);
@@ -303,7 +286,7 @@ export const ContinueIntegration: FC<{
                   ...page,
                 })),
               }
-            : { ...modifiedParams, ...data }
+            : { ...modifiedParams, ...data },
         );
         let response = await fetch(endpoint, {
           method: 'POST',
@@ -318,36 +301,26 @@ export const ContinueIntegration: FC<{
             {
               method: 'POST',
               body,
-            }
+            },
           );
         }
 
-        if (
-          response.status !== HttpStatusCode.Ok &&
-          response.status !== HttpStatusCode.Created
-        ) {
+        if (response.status !== HttpStatusCode.Ok && response.status !== HttpStatusCode.Created) {
           const errorData = await response.json().catch(() => ({}));
-          const message =
-            errorData.message || 'Failed to save channel configuration';
+          const message = errorData.message || 'Failed to save channel configuration';
           setErrorMessage(message);
           if (twoStepState.returnURL) {
-            setErrorReturnURL(
-              failedReturnURL(twoStepState.returnURL, provider, message)
-            );
+            setErrorReturnURL(failedReturnURL(twoStepState.returnURL, provider, message));
           }
           setError(true);
           return;
         }
 
-        const { failed } = data?.pages
-          ? await response.json().catch(() => ({}))
-          : { failed: [] };
+        const { failed } = data?.pages ? await response.json().catch(() => ({})) : { failed: [] };
         if (failed?.length && failed.length >= data.pages.length) {
           setErrorMessage(failed[0].error);
           if (twoStepState.returnURL) {
-            setErrorReturnURL(
-              failedReturnURL(twoStepState.returnURL, provider, failed[0].error)
-            );
+            setErrorReturnURL(failedReturnURL(twoStepState.returnURL, provider, failed[0].error));
           }
           setError(true);
           return;
@@ -356,22 +329,20 @@ export const ContinueIntegration: FC<{
           `/launches?added=${provider}&msg=${
             failed?.length
               ? encodeURIComponent(
-                  `${data.pages.length - failed.length} of ${
-                    data.pages.length
-                  } channels added, ${failed[0].error}`
+                  `${data.pages.length - failed.length} of ${data.pages.length} channels added, ${
+                    failed[0].error
+                  }`,
                 )
               : 'Channel Added'
-          }${
-            twoStepState.onboarding ? '&onboarding=true' : ''
-          }`,
+          }${twoStepState.onboarding ? '&onboarding=true' : ''}`,
           twoStepState.returnURL,
-          'Channel Added'
+          'Channel Added',
         );
       } finally {
         setIsSaving(false);
       }
     },
-    [twoStepState, fetch, modifiedParams, provider, navigateOrShow]
+    [twoStepState, fetch, modifiedParams, provider, navigateOrShow],
   );
 
   // Several pages when the provider supports it, in the app and through
@@ -380,8 +351,7 @@ export const ContinueIntegration: FC<{
   const multiple = useMemo(() => {
     if (
       !twoStepState?.multiAdd ||
-      !continueProviderList[provider as keyof typeof continueProviderList]
-        ?.multiple
+      !continueProviderList[provider as keyof typeof continueProviderList]?.multiple
     ) {
       return undefined;
     }
@@ -411,10 +381,7 @@ export const ContinueIntegration: FC<{
   }, [multiple, self, channels, twoStepState]);
 
   const Provider = useMemo(() => {
-    return (
-      continueProviderList[provider as keyof typeof continueProviderList] ||
-      null
-    );
+    return continueProviderList[provider as keyof typeof continueProviderList] || null;
   }, [provider]);
 
   const providerDisplayName = useMemo(() => {
@@ -461,7 +428,7 @@ export const ContinueIntegration: FC<{
             {successState.message ||
               t(
                 'channel_connected_description',
-                `Your ${providerDisplayName} channel has been successfully connected. You can close this window now.`
+                `Your ${providerDisplayName} channel has been successfully connected. You can close this window now.`,
               )}
           </div>
         </div>
@@ -490,19 +457,15 @@ export const ContinueIntegration: FC<{
               {t(
                 'connect_confirm_title',
                 'Connect your {{platform}} to the Postiz workspace "{{workspace}}"?',
-                values
+                values,
               )}
             </h1>
 
             <div className="border border-[#2A2929] rounded-[12px] p-[16px] flex flex-col gap-[14px] text-[14px]">
-              <Row
-                icon={
-                  <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" />
-                }
-              >
+              <Row icon={<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" />}>
                 {t(
                   'connect_confirm_trust',
-                  'Only continue if you started this connection yourself, or you trust whoever sent you the link'
+                  'Only continue if you started this connection yourself, or you trust whoever sent you the link',
                 )}
               </Row>
               <Row
@@ -517,25 +480,25 @@ export const ContinueIntegration: FC<{
                 {t(
                   'connect_confirm_workspace',
                   'Whoever manages the workspace "{{workspace}}" will be able to schedule and publish posts from your {{platform}} account',
-                  values
+                  values,
                 )}
               </Row>
             </div>
 
             <div className="flex flex-col gap-[12px]">
-              <button
+              <Button
+                variant="editor"
                 onClick={() => {
                   setConfirmState(null);
                   connect(true);
                 }}
-                className="bg-[#612BD3] hover:bg-[#7B3FF2] text-white rounded-[8px] py-[12px] px-[16px] text-[14px] font-semibold transition-colors"
               >
                 {t('connect_confirm_continue', 'Yes, connect my account')}
-              </button>
+              </Button>
               <div className="text-[12px] text-[#9C9C9C] text-center">
                 {t(
                   'connect_link_close',
-                  'Not what you expected? Close this page and nothing will be connected.'
+                  'Not what you expected? Close this page and nothing will be connected.',
                 )}
               </div>
             </div>
@@ -556,11 +519,7 @@ export const ContinueIntegration: FC<{
 
         <div className="relative z-10 text-center">
           <div className="w-[80px] h-[80px] mx-auto mb-[24px] rounded-full bg-red-500/20 flex items-center justify-center">
-            <svg
-              className="w-[40px] h-[40px] text-red-500"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
+            <svg className="w-[40px] h-[40px] text-red-500" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fillRule="evenodd"
                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
@@ -573,10 +532,7 @@ export const ContinueIntegration: FC<{
           </div>
           <div className="text-[16px] text-gray-400 max-w-[400px]">
             {errorMessage ||
-              t(
-                'you_are_being_redirected_back',
-                'An error occurred. Please try again.'
-              )}
+              t('you_are_being_redirected_back', 'An error occurred. Please try again.')}
           </div>
           {errorReturnURL ? (
             <Redirect url={errorReturnURL} delay={3000} />
@@ -616,11 +572,11 @@ export const ContinueIntegration: FC<{
                       {
                         provider: providerDisplayName,
                         interpolation: { escapeValue: false },
-                      }
+                      },
                     )
                   : t(
                       'select_the_page_or_account',
-                      `Select the ${providerDisplayName} page or account you want to connect.`
+                      `Select the ${providerDisplayName} page or account you want to connect.`,
                     )}
               </p>
             </div>
@@ -663,7 +619,7 @@ export const ContinueIntegration: FC<{
                             ? `/launches?failed=${provider}&msg=Channel setup cancelled`
                             : '/launches',
                           twoStepState.returnURL,
-                          'Channel setup cancelled'
+                          'Channel setup cancelled',
                         )
                     : undefined
                 }

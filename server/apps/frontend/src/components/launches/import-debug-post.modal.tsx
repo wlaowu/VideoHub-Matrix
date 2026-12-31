@@ -1,13 +1,13 @@
 'use client';
 
+import { Button, Textarea } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useCallback, useMemo, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Button } from '@gitroom/react/form/button';
 import { useIntegrationList } from '@gitroom/frontend/components/launches/helpers/use.integration.list';
 import { useSWRConfig } from 'swr';
-import clsx from 'clsx';
+import { CheckmarkIcon } from '@gitroom/frontend/components/ui/icons';
 import { PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
 
 interface DebugPostData {
@@ -76,9 +76,7 @@ export const ImportDebugPostModal: FC<{ close: () => void }> = ({ close }) => {
 
   const matchingIntegrations = useMemo((): any[] => {
     if (!parsed || !integrations?.length) return [];
-    return integrations.filter(
-      (i: any) => i.identifier === parsed._debug.providerIdentifier
-    );
+    return integrations.filter((i: any) => i.identifier === parsed._debug.providerIdentifier);
   }, [parsed, integrations]);
 
   const handleImport = useCallback(async () => {
@@ -105,42 +103,32 @@ export const ImportDebugPostModal: FC<{ close: () => void }> = ({ close }) => {
 
       await mutate(
         (key: string) =>
-          typeof key === 'string' &&
-          (key.startsWith('/posts-') || key.startsWith('/posts-list-')),
+          typeof key === 'string' && (key.startsWith('/posts-') || key.startsWith('/posts-list-')),
         undefined,
-        { revalidate: true }
+        { revalidate: true },
       );
 
-      toaster.show(
-        t('debug_post_imported', 'Post imported as draft successfully'),
-        'success'
-      );
+      toaster.show(t('debug_post_imported', 'Post imported as draft successfully'), 'success');
       close();
     } catch {
-      toaster.show(
-        t('debug_post_import_failed', 'Failed to import post'),
-        'warning'
-      );
+      toaster.show(t('debug_post_import_failed', 'Failed to import post'), 'warning');
     } finally {
       setImporting(false);
     }
   }, [parsed, selectedIntegrationId, fetch, toaster, t, close, mutate]);
 
   return (
-    <div className="flex flex-col gap-[16px] min-w-[500px]">
-      <textarea
-        className="w-full h-[200px] p-[12px] rounded-[8px] bg-input border border-tableBorder text-textColor font-mono text-[13px] resize-y"
-        placeholder={t(
-          'paste_debug_json',
-          'Paste the debug JSON copied from a failed post...'
-        )}
+    <div className="flex w-full min-w-0 flex-col gap-[16px]">
+      <Textarea
+        name="debug-json"
+        label={t('debug_json', 'Debug JSON')}
+        disableForm
+        rows={8}
+        error={parseError}
+        placeholder={t('paste_debug_json', 'Paste the debug JSON copied from a failed post...')}
         value={jsonInput}
         onChange={(e) => handleJsonChange(e.target.value)}
       />
-
-      {parseError && (
-        <div className="text-red-500 text-[13px]">{parseError}</div>
-      )}
 
       {parsed && (
         <div className="flex flex-col gap-[12px]">
@@ -150,32 +138,24 @@ export const ImportDebugPostModal: FC<{ close: () => void }> = ({ close }) => {
             </div>
             <div className="text-[12px] text-textColor/70 flex flex-col gap-[4px] min-w-0 break-all">
               <div>
-                <span className="font-[500]">
-                  {t('provider', 'Provider')}:
-                </span>{' '}
+                <span className="font-[500]">{t('provider', 'Provider')}:</span>{' '}
                 {parsed._debug.providerIdentifier} ({parsed._debug.providerName})
               </div>
               <div>
-                <span className="font-[500]">
-                  {t('state', 'State')}:
-                </span>{' '}
+                <span className="font-[500]">{t('state', 'State')}:</span>{' '}
                 <span className={parsed._debug.state === 'ERROR' ? 'text-red-500' : ''}>
                   {parsed._debug.state}
                 </span>
               </div>
               {parsed._debug.error && (
                 <div>
-                  <span className="font-[500]">
-                    {t('error', 'Error')}:
-                  </span>{' '}
+                  <span className="font-[500]">{t('error', 'Error')}:</span>{' '}
                   <span className="text-red-400">{parsed._debug.error}</span>
                 </div>
               )}
               {parsed._debug.errors?.length > 0 && (
                 <div className="mt-[4px]">
-                  <span className="font-[500]">
-                    {t('error_details', 'Error Details')}:
-                  </span>
+                  <span className="font-[500]">{t('error_details', 'Error Details')}:</span>
                   <div className="mt-[4px] max-h-[100px] overflow-y-auto bg-newBgColor p-[8px] rounded-[4px] text-[11px] font-mono break-all whitespace-pre-wrap">
                     {parsed._debug.errors.map((err, i) => (
                       <div key={i} className="mb-[4px]">
@@ -186,9 +166,7 @@ export const ImportDebugPostModal: FC<{ close: () => void }> = ({ close }) => {
                 </div>
               )}
               <div>
-                <span className="font-[500]">
-                  {t('original_date', 'Original Date')}:
-                </span>{' '}
+                <span className="font-[500]">{t('original_date', 'Original Date')}:</span>{' '}
                 {new Date(parsed._debug.originalPublishDate).toLocaleString()}
               </div>
             </div>
@@ -206,37 +184,36 @@ export const ImportDebugPostModal: FC<{ close: () => void }> = ({ close }) => {
               <div className="text-[13px] text-red-400">
                 {t(
                   'no_matching_integrations',
-                  `No ${parsed._debug.providerIdentifier} integrations found. Add one first.`
+                  `No ${parsed._debug.providerIdentifier} integrations found. Add one first.`,
                 )}
               </div>
             ) : (
               <div className="flex flex-col gap-[6px]">
                 {matchingIntegrations.map((integration) => (
-                  <div
+                  <Button
                     key={integration.id}
-                    className={clsx(
-                      'flex items-center gap-[10px] p-[10px] rounded-[8px] border cursor-pointer transition-all',
-                      selectedIntegrationId === integration.id
-                        ? 'border-forth bg-forth/10'
-                        : 'border-tableBorder hover:border-textColor/30'
-                    )}
+                    secondary={selectedIntegrationId !== integration.id}
+                    innerClassName="gap-[8px] min-w-0"
+                    className="!h-auto min-h-[40px] py-[8px]"
+                    aria-pressed={selectedIntegrationId === integration.id}
                     onClick={() => setSelectedIntegrationId(integration.id)}
                   >
                     <img
                       src={integration.picture || '/no-picture.jpg'}
                       className="w-[24px] h-[24px] rounded-[6px]"
-                      alt={integration.name}
+                      alt=""
                     />
-                    <div className="text-[13px] text-textColor">
+                    <span className="min-w-0 flex-1 text-start [overflow-wrap:anywhere]">
                       {integration.name}
-                    </div>
+                    </span>
+                    {selectedIntegrationId === integration.id && <CheckmarkIcon aria-hidden="true" />}
                     <PlatformIcon
                       identifier={integration.identifier}
                       size={14}
                       className="ml-auto"
                       iconClassName="w-[14px] h-[14px] rounded-[4px]"
                     />
-                  </div>
+                  </Button>
                 ))}
               </div>
             )}
@@ -246,7 +223,6 @@ export const ImportDebugPostModal: FC<{ close: () => void }> = ({ close }) => {
             onClick={handleImport}
             loading={importing}
             disabled={!selectedIntegrationId}
-            className="rounded-[4px]"
           >
             {t('import_as_draft', 'Import as Draft')}
           </Button>

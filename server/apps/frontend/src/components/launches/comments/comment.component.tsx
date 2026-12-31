@@ -1,12 +1,10 @@
+import { Button, Input, Textarea } from '@gitroom/frontend/components/matrix/ui';
 import { FC, Fragment, useCallback, useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import { TopTitle } from '@gitroom/frontend/components/launches/helpers/top.title.component';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { Textarea } from '@gitroom/react/form/textarea';
-import { Button } from '@gitroom/react/form/button';
 import clsx from 'clsx';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { Input } from '@gitroom/react/form/input';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 export const CommentBox: FC<{
@@ -25,7 +23,7 @@ export const CommentBox: FC<{
     }) => {
       setNewComment(event.target.value);
     },
-    [newComment]
+    [newComment],
   );
   const changeIt = useCallback(() => {
     onChange(newComment);
@@ -35,7 +33,7 @@ export const CommentBox: FC<{
     <div
       className={clsx(
         'flex',
-        type === 'textarea' ? 'flex-col' : 'flex-row flex items-end gap-[10px]'
+        type === 'textarea' ? 'flex-col' : 'flex-row flex items-end gap-[10px]',
       )}
     >
       <div className={clsx(type === 'input' && 'flex-1')}>
@@ -84,23 +82,12 @@ export const EditableCommentComponent: FC<{
     setEditMode(false);
   }, []);
   const deleteCommentFunction = useCallback(async () => {
-    if (
-      await deleteDialog(
-        'Are you sure you want to delete this comment?',
-        'Yes, Delete'
-      )
-    ) {
+    if (await deleteDialog('Are you sure you want to delete this comment?', 'Yes, Delete')) {
       onDelete();
     }
   }, []);
   if (editMode) {
-    return (
-      <CommentBox
-        type="input"
-        value={commentContent}
-        onChange={updateComment}
-      />
-    );
+    return <CommentBox type="input" value={commentContent} onChange={updateComment} />;
   }
   return (
     <div className="flex gap-[5px]">
@@ -166,7 +153,7 @@ export const CommentComponent: FC<{
         }),
       });
     },
-    []
+    [],
   );
   const addComment = useCallback(
     async (content: string) => {
@@ -192,7 +179,7 @@ export const CommentComponent: FC<{
         ...list,
       ]);
     },
-    [commentsList, setCommentsList]
+    [commentsList, setCommentsList],
   );
   const deleteComment = useCallback(
     (comment: Comments) => async () => {
@@ -201,7 +188,7 @@ export const CommentComponent: FC<{
       });
       setCommentsList((list) => list.filter((item) => item.id !== comment.id));
     },
-    [commentsList, setCommentsList]
+    [commentsList, setCommentsList],
   );
   const deleteChildrenComment = useCallback(
     (parent: Comments, children: Comments) => async () => {
@@ -213,16 +200,14 @@ export const CommentComponent: FC<{
           if (item.id === parent.id) {
             return {
               ...item,
-              childrenComment: item.childrenComment.filter(
-                (child) => child.id !== children.id
-              ),
+              childrenComment: item.childrenComment.filter((child) => child.id !== children.id),
             };
           }
           return item;
-        })
+        }),
       );
     },
-    [commentsList, setCommentsList]
+    [commentsList, setCommentsList],
   );
   const addChildrenComment = useCallback(
     (comment: Comments) => async (content: string) => {
@@ -255,15 +240,13 @@ export const CommentComponent: FC<{
             };
           }
           return item;
-        })
+        }),
       );
     },
-    [commentsList]
+    [commentsList],
   );
   const extractNameFromEmailAndCapitalize = useCallback((email: string) => {
-    return (
-      email.split('@')[0].charAt(0).toUpperCase() + email.split('@')[0].slice(1)
-    );
+    return email.split('@')[0].charAt(0).toUpperCase() + email.split('@')[0].slice(1);
   }, []);
   return (
     <div className="relative flex gap-[20px] flex-col flex-1 rounded-[4px] border border-customColor6 bg-sixth p-[16px] pt-0">
@@ -295,7 +278,7 @@ export const CommentComponent: FC<{
             <div
               className={clsx(
                 `flex relative flex-col`,
-                comment?.childrenComment?.length && 'gap-[10px]'
+                comment?.childrenComment?.length && 'gap-[10px]',
               )}
             >
               <div className="flex gap-[8px]">
@@ -337,9 +320,7 @@ export const CommentComponent: FC<{
                     <div className="flex-1 flex flex-col gap-[4px]">
                       <div className="flex">
                         <div className="h-[22px] text-[15px] font-[700]">
-                          {extractNameFromEmailAndCapitalize(
-                            childComment.user.email
-                          )}
+                          {extractNameFromEmailAndCapitalize(childComment.user.email)}
                         </div>
                       </div>
                       <EditableCommentComponent
@@ -358,10 +339,7 @@ export const CommentComponent: FC<{
                 <div className="h-[2px] w-[21px] bg-customColor25 absolute top-[30px] end-0 z-[1]" />
               </div>
               <div className="flex-1">
-                <CommentBox
-                  type="input"
-                  onChange={addChildrenComment(comment)}
-                />
+                <CommentBox type="input" onChange={addChildrenComment(comment)} />
               </div>
             </div>
           </Fragment>

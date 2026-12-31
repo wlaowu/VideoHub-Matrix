@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma/prisma.service';
-import { check, digest, identifier } from './input';
+import { check, digest, identifier, fail } from './input';
 import { conflict } from './orders';
 import { alert } from './alerts';
 import { budget, lockAccount } from './limits';
@@ -153,6 +153,13 @@ export class SourceBilling {
     return this.db.$transaction(async (tx) => {
       const a = await lockAccount(tx, accountId);
       const now = new Date();
+      // Legacy unversioned input is restricted to the historical adapter.
+      if (
+        await tx.matrixSourceAttempt.findFirst({
+          where: { accountId, generation: { startsWith: 'v7:' } },
+        })
+      )
+        fail(409, 'RECHECK_REQUIRED');
       const known = amount !== null;
       const level = !known
         ? 'UNKNOWN'
@@ -186,11 +193,55 @@ export class SourceBilling {
     });
   }
 
+  // Internal confirmation only. Bind both incident and key version, independently
+  // of pauses and other scopes. Resolving an incident does not dispatch a task.
+  resolveHold(
+    accountId: string,
+    scope: string,
+    reason: string,
+    round: Date,
+    keyVersion: string,
+    nextVersion?: string,
+  ) {
+    check(round instanceof Date && Number.isFinite(round.getTime()));
+    identifier(scope);
+    identifier(keyVersion);
+    check(['401', '403', '429'].includes(reason));
+    return this.db.$transaction(async (tx) => {
+      const a = await lockAccount(tx, accountId);
+      if (a.keyVersion !== keyVersion) return false;
+      if (reason === '401') check(scope === 'account' && identifier(nextVersion) !== keyVersion);
+      const result = await tx.matrixSourceAlert.updateMany({
+        where: {
+          accountId,
+          scope,
+          reason,
+          resolvedAt: null,
+          lastCheck: round,
+          ...(reason === '429' ? { OR: [{ until: null }, { until: { lte: new Date() } }] } : {}),
+        },
+        data: { resolvedAt: new Date() },
+      });
+      if (!result.count) return false;
+      if (reason === '401')
+        await tx.matrixSourceAccount.update({
+          where: { id: accountId },
+          data: { keyVersion: nextVersion },
+        });
+      return true;
+    });
+  }
   restore(accountId: string, scope: string, reason: string, verifiedVersion: string) {
     identifier(verifiedVersion);
     check(['401', '403', '429'].includes(reason));
     return this.db.$transaction(async (tx) => {
       const account = await lockAccount(tx, accountId);
+      if (
+        await tx.matrixSourceAttempt.findFirst({
+          where: { accountId, generation: { startsWith: 'v7:' } },
+        })
+      )
+        return false;
       if (reason === '401') {
         check(verifiedVersion !== account.keyVersion && scope === 'account');
         await tx.matrixSourceAccount.update({

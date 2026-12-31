@@ -41,8 +41,37 @@ export class MatrixDispatch {
           account.keyVersion !== keyVersion
         )
           fail(409, 'POLICY_CHANGED');
+        if (provider === 'tikhub') {
+          // Never issue one process credential for a different billed account.
+          const id = process.env.MATRIX_TIKHUB_BALANCE_ACCOUNT_ID;
+          const version = process.env.MATRIX_TIKHUB_KEY_VERSION;
+          if (
+            (id && id !== account.id) ||
+            (version && version !== account.keyVersion) ||
+            (!id &&
+              (await tx.matrixSourcePolicy.findFirst({
+                where: { accountId: { not: account.id } },
+                select: { organizationId: true },
+              })))
+          )
+            fail(409, 'POLICY_CHANGED');
+        }
         endpointAllowed(provider, order.endpoint, order.params, order.position);
         await assertNotHeld(tx, order);
+        const retry = await tx.matrixTikHubRecovery.findUnique({ where: { executionId } });
+        if (retry) {
+          const prev = await tx.matrixSourceAttempt.findUniqueOrThrow({
+            where: { executionId: retry.previousExecutionId },
+          });
+          if (
+            prev.actual !== null ||
+            prev.chargedAt ||
+            prev.chargeEvidence ||
+            !['TIMEOUT_UNKNOWN', 'EMPTY_PAGE'].includes(prev.state) ||
+            !prev.checkedAt
+          )
+            fail(409, 'DISPATCH_DENIED');
+        }
         await checkAccess(tx, organizationId, order, true);
         const where = {
           executionId,

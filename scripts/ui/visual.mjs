@@ -198,7 +198,7 @@ async function checkInteraction(page, target, skin) {
     const currentPage = main.locator('[aria-current="page"]');
     await expect(currentPage).toHaveCSS('background-color', initial);
     await look.selectOption(skin === 'emerald' ? 'postiz' : 'emerald');
-    assert.notEqual(await primaryColor(), initial);
+    await expect.poll(primaryColor).not.toBe(initial);
     await expect(input).toHaveValue('夏日片段');
     await current(main, 12);
     await look.selectOption(skin);
@@ -295,6 +295,11 @@ async function verify(browser, target, widths, themes, skin) {
     const look = page.getByRole('combobox', { name: '管理台外观' });
     await expect(look).toHaveValue('emerald');
     await look.selectOption(skin);
+    if (skin === 'emerald') {
+      await expect(page.locator('.gallery-frame')).toHaveAttribute('data-matrix-theme', 'emerald');
+    } else {
+      await expect(page.locator('.gallery-frame')).not.toHaveAttribute('data-matrix-theme');
+    }
   }
   await checkCatalog(page);
   for (const width of widths) {
@@ -309,6 +314,36 @@ async function verify(browser, target, widths, themes, skin) {
       console.log(name);
       await page.emulateMedia({ forcedColors: theme === 'forced' ? 'active' : 'none' });
       await page.selectOption('#theme', theme === 'forced' ? 'light' : theme);
+      if (skin === 'emerald') {
+        const expectedText = theme === 'dark' ? '#edfbf5' : '#132b23';
+        await expect
+          .poll(() =>
+            page
+              .locator('.gallery-frame')
+              .evaluate((element) =>
+                getComputedStyle(element).getPropertyValue('--matrix-text').trim(),
+              ),
+          )
+          .toBe(expectedText);
+        if (theme === 'forced') {
+          await expect
+            .poll(() =>
+              page
+                .locator('select[name="sampleGroup"]')
+                .evaluate((element) => getComputedStyle(element).color),
+            )
+            .toMatch(/^rgb\((0|255), (0|255), (0|255)\)$/);
+        } else {
+          const expectedControlText = theme === 'dark' ? 'rgb(237, 251, 245)' : 'rgb(19, 43, 35)';
+          await expect
+            .poll(() =>
+              page
+                .locator('select[name="sampleGroup"]')
+                .evaluate((element) => getComputedStyle(element).color),
+            )
+            .toBe(expectedControlText);
+        }
+      }
       await page.evaluate(async () => {
         document.activeElement.blur();
         window.scrollTo(0, 0);

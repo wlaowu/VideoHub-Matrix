@@ -4,7 +4,7 @@
 //! actual FFmpeg/FFprobe binaries are invoked only through the small process
 //! boundary at the bottom of this module.  This lets the desktop daemon use
 //! the same rules with a local worker while tests use synthetic metadata.
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -607,10 +607,12 @@ mod tests {
         )
         .unwrap();
         assert!(!report.passed);
-        assert!(report
-            .issues
-            .iter()
-            .any(|i| i.code == "TIMESTAMP_NON_MONOTONIC"));
+        assert!(
+            report
+                .issues
+                .iter()
+                .any(|i| i.code == "TIMESTAMP_NON_MONOTONIC")
+        );
     }
     #[test]
     fn quality_check_catches_same_length_wrong_order_when_markers_are_available() {
@@ -620,10 +622,12 @@ mod tests {
         let actual = probe(2000, 1920, 1080, 0);
         let report = quality_check_with_order(&[a, b], f.path(), &actual, Some(&[2, 1])).unwrap();
         assert!(!report.passed);
-        assert!(report
-            .issues
-            .iter()
-            .any(|i| i.code == "EPISODE_ORDER_MISMATCH"));
+        assert!(
+            report
+                .issues
+                .iter()
+                .any(|i| i.code == "EPISODE_ORDER_MISMATCH")
+        );
     }
 
     #[test]

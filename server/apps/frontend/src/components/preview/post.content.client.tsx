@@ -1,16 +1,9 @@
 'use client';
 
-import {
-  FC,
-  MouseEvent,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { FC, MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import {
   PendingAnchor,
   usePreviewComments,
@@ -34,7 +27,7 @@ const markClassName = (count: number, pending: boolean) =>
     'text-inherit rounded-[2px]',
     pending
       ? 'bg-[color-mix(in_srgb,var(--new-btn-primary)_40%,transparent)] underline decoration-btnPrimary decoration-2'
-      : [MARK_CLASS[Math.min(count, MARK_CLASS.length) - 1], 'cursor-pointer']
+      : [MARK_CLASS[Math.min(count, MARK_CLASS.length) - 1], 'cursor-pointer'],
   );
 
 // Offsets are into the plain text of the rendered item, so a range from the
@@ -62,21 +55,18 @@ const clearHighlights = (root: HTMLElement) => {
 const applyHighlights = (
   root: HTMLElement,
   ranges: HighlightRange[],
-  pending: PendingAnchor | null
+  pending: PendingAnchor | null,
 ) => {
   clearHighlights(root);
 
-  const all = [
-    ...ranges,
-    ...(pending ? [{ id: '', start: pending.start, end: pending.end }] : []),
-  ];
+  const all = [...ranges, ...(pending ? [{ id: '', start: pending.start, end: pending.end }] : [])];
   if (!all.length) {
     return;
   }
 
-  const boundaries = Array.from(
-    new Set(all.flatMap((r) => [r.start, r.end]))
-  ).sort((a, b) => a - b);
+  const boundaries = Array.from(new Set(all.flatMap((r) => [r.start, r.end]))).sort(
+    (a, b) => a - b,
+  );
 
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const textNodes: Text[] = [];
@@ -108,9 +98,7 @@ const applyHighlights = (
     if (segment.end <= segment.start) {
       continue;
     }
-    const covering = all.filter(
-      (r) => r.start <= segment.start && r.end >= segment.end
-    );
+    const covering = all.filter((r) => r.start <= segment.start && r.end >= segment.end);
     if (!covering.length) {
       continue;
     }
@@ -128,14 +116,11 @@ const applyHighlights = (
 };
 
 const marksOf = (root: HTMLElement, id: string) =>
-  Array.from(
-    root.querySelectorAll<HTMLElement>('mark[data-thread-ids]')
-  ).filter((mark) => mark.dataset.threadIds!.split(',').includes(id));
+  Array.from(root.querySelectorAll<HTMLElement>('mark[data-thread-ids]')).filter((mark) =>
+    mark.dataset.threadIds!.split(',').includes(id),
+  );
 
-export const PostContentClient: FC<{ postId: string; html: string }> = ({
-  postId,
-  html,
-}) => {
+export const PostContentClient: FC<{ postId: string; html: string }> = ({ postId, html }) => {
   const t = useT();
   const {
     comments,
@@ -167,10 +152,10 @@ export const PostContentClient: FC<{ postId: string; html: string }> = ({
             !c.parentId &&
             !c.resolvedAt &&
             c.anchorStart !== null &&
-            c.anchorEnd !== null
+            c.anchorEnd !== null,
         )
         .map((c) => ({ id: c.id, start: c.anchorStart!, end: c.anchorEnd! })),
-    [comments, postId]
+    [comments, postId],
   );
 
   const ownPending = pending?.postId === postId ? pending : null;
@@ -182,19 +167,17 @@ export const PostContentClient: FC<{ postId: string; html: string }> = ({
   }, [ranges, ownPending, html]);
 
   useEffect(() => {
-    ref.current
-      ?.querySelectorAll<HTMLElement>('mark[data-thread-ids]')
-      .forEach((mark) => {
-        const ids = mark.dataset.threadIds!.split(',');
-        mark.classList.toggle(
-          'ring-1',
-          ids.includes(hoveredThread!) || ids.includes(activeThread?.id!)
-        );
-        mark.classList.toggle(
-          'ring-btnPrimary',
-          ids.includes(hoveredThread!) || ids.includes(activeThread?.id!)
-        );
-      });
+    ref.current?.querySelectorAll<HTMLElement>('mark[data-thread-ids]').forEach((mark) => {
+      const ids = mark.dataset.threadIds!.split(',');
+      mark.classList.toggle(
+        'ring-1',
+        ids.includes(hoveredThread!) || ids.includes(activeThread?.id!),
+      );
+      mark.classList.toggle(
+        'ring-btnPrimary',
+        ids.includes(hoveredThread!) || ids.includes(activeThread?.id!),
+      );
+    });
   }, [hoveredThread, activeThread, ranges, ownPending]);
 
   useEffect(() => {
@@ -207,10 +190,7 @@ export const PostContentClient: FC<{ postId: string; html: string }> = ({
     }
     mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
     mark.classList.add('animate-pulse');
-    const timer = setTimeout(
-      () => mark.classList.remove('animate-pulse'),
-      1500
-    );
+    const timer = setTimeout(() => mark.classList.remove('animate-pulse'), 1500);
     return () => clearTimeout(timer);
   }, [activeThread]);
 
@@ -222,8 +202,7 @@ export const PostContentClient: FC<{ postId: string; html: string }> = ({
       }
     };
     document.addEventListener('selectionchange', onSelectionChange);
-    return () =>
-      document.removeEventListener('selectionchange', onSelectionChange);
+    return () => document.removeEventListener('selectionchange', onSelectionChange);
   }, []);
 
   const onMouseUp = useCallback(() => {
@@ -296,10 +275,7 @@ export const PostContentClient: FC<{ postId: string; html: string }> = ({
     const rootRect = root.getBoundingClientRect();
     setHint({
       top: e.clientY - rootRect.top + 22,
-      left: Math.max(
-        0,
-        Math.min(e.clientX - rootRect.left + 14, rootRect.width - 190)
-      ),
+      left: Math.max(0, Math.min(e.clientX - rootRect.left + 14, rootRect.width - 190)),
       onMark: !!threadOf(e),
     });
   }, []);
@@ -347,12 +323,13 @@ export const PostContentClient: FC<{ postId: string; html: string }> = ({
         </div>
       )}
       {!!selection && (
-        <button
+        <Button
+          variant="editor"
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={startComment}
           style={{ top: selection.top, left: selection.left }}
-          className="absolute z-[10] bg-btnPrimary text-white text-[12px] font-[500] rounded-[6px] px-[10px] h-[28px] flex items-center gap-[6px] shadow-lg"
+          className="absolute z-[10]"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -368,7 +345,7 @@ export const PostContentClient: FC<{ postId: string; html: string }> = ({
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>
           {t('comment', 'Comment')}
-        </button>
+        </Button>
       )}
     </div>
   );

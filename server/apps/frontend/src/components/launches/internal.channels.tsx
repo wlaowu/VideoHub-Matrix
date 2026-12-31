@@ -1,14 +1,8 @@
+import { Input, Select, Textarea, Slider } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useEffect, useState } from 'react';
-import {
-  Integrations,
-  useCalendar,
-} from '@gitroom/frontend/components/launches/calendar.context';
+import type { Integrations } from '@gitroom/frontend/components/launches/calendar.context';
 import { PickPlatforms } from '@gitroom/frontend/components/launches/helpers/pick.platform.component';
 import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { Select } from '@gitroom/react/form/select';
-import { Slider } from '@gitroom/react/form/slider';
-import { Input } from '@gitroom/react/form/input';
-import { Textarea } from '@gitroom/react/form/textarea';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
 import clsx from 'clsx';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
@@ -83,22 +77,10 @@ const PlugField: FC<{
   const fieldName = `plug--${plugIdentifier}--${field.name}`;
 
   if (field.type === 'textarea') {
-    return (
-      <Textarea
-        label={field.description}
-        name={fieldName}
-        placeholder={field.placeholder}
-      />
-    );
+    return <Textarea label={field.description} name={fieldName} placeholder={field.placeholder} />;
   }
 
-  return (
-    <Input
-      label={field.description}
-      name={fieldName}
-      placeholder={field.placeholder}
-    />
-  );
+  return <Input label={field.description} name={fieldName} placeholder={field.placeholder} />;
 };
 
 const Plug: FC<{
@@ -131,16 +113,15 @@ const Plug: FC<{
   const [localValue, setLocalValue] = useState<Integrations[]>(
     (val || []).map((p: any) => ({
       ...p,
-    }))
+    })),
   );
   useEffect(() => {
     setValue(`plug--${plug.identifier}--integrations`, [...localValue]);
   }, [localValue, plug, setValue]);
   const [allowedIntegrations] = useState(
     allIntegrations.filter(
-      (i) =>
-        plug.pickIntegration.includes(i.identifier) && integration?.id !== i.id
-    )
+      (i) => plug.pickIntegration.includes(i.identifier) && integration?.id !== i.id,
+    ),
   );
   if (!load) {
     return null;
@@ -154,10 +135,9 @@ const Plug: FC<{
         <div className="flex-1">{plug.title}</div>
         <div>
           <Slider
+            label={plug.title}
             value={active ? 'on' : 'off'}
-            onChange={(p) =>
-              setValue(`plug--${plug.identifier}--active`, p === 'on')
-            }
+            onChange={(p) => setValue(`plug--${plug.identifier}--active`, p === 'on')}
             fill={true}
           />
         </div>
@@ -169,7 +149,7 @@ const Plug: FC<{
           <div
             className={clsx(
               'flex flex-col gap-[10px]',
-              !active && 'opacity-25 pointer-events-none'
+              !active && 'opacity-25 pointer-events-none',
             )}
           >
             <div>{plug.description}</div>
@@ -187,17 +167,11 @@ const Plug: FC<{
             {plug.fields.length > 0 && (
               <div className="flex flex-col gap-[10px]">
                 {plug.fields.map((field) => (
-                  <PlugField
-                    key={field.name}
-                    plugIdentifier={plug.identifier}
-                    field={field}
-                  />
+                  <PlugField key={field.name} plugIdentifier={plug.identifier} field={field} />
                 ))}
               </div>
             )}
-            <div>
-              {t('accounts_that_will_engage', 'Accounts that will engage:')}
-            </div>
+            <div>{t('accounts_that_will_engage', 'Accounts that will engage:')}</div>
             <PickPlatforms
               hide={false}
               integrations={allowedIntegrations}

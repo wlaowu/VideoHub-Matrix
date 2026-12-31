@@ -289,7 +289,12 @@ async function verifyControls(page, base, origin, writes, db, accountId) {
   await apply('已暂停新增采集请求。', '暂停');
   const account = () => db.matrixSourceAccount.findUniqueOrThrow({ where: { id: accountId } });
   assert.equal((await account()).paused, true);
-  await button(page, '切换为深色').click();
+  // The dark preference set on the creator page must survive navigation and reload.
+  await button(page, '切换为浅色').waitFor();
+  assert.equal(
+    await page.locator('body').evaluate((body) => body.classList.contains('dark')),
+    true,
+  );
   for (const width of [1440, 960, 320]) await shot(page, 'settings-paused', width);
   await button(page, '恢复采集').click();
   await apply('已恢复新增采集请求的核验。', '恢复');

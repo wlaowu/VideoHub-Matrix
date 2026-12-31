@@ -1,4 +1,4 @@
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import React, { FC, useCallback, useState } from 'react';
 import clsx from 'clsx';
 import Loading from '@gitroom/frontend/components/layout/loading';
@@ -66,7 +66,7 @@ export const Modal: FC<{
     } catch (e) {
       toaster.show(
         'Video generation failed or timed out — if it completes, it will appear in your media library',
-        'warning'
+        'warning',
       );
     }
 
@@ -77,14 +77,10 @@ export const Modal: FC<{
   return (
     // Start with an empty prompt — we no longer copy the post's text field.
     <VideoContextWrapper.Provider value={{ value: '' }}>
-      <form
-        onSubmit={form.handleSubmit(generate)}
-        className="flex flex-col gap-[10px]"
-      >
+      <form onSubmit={form.handleSubmit(generate)} className="flex flex-col gap-[10px]">
         {createPortal(
           <>{data?.credits || 0} credits left</>,
-          document.querySelector('.top-title-content') ||
-            document.createElement('div')
+          document.querySelector('.top-title-content') || document.createElement('div'),
         )}
         <FormProvider {...form}>
           <div>
@@ -133,16 +129,12 @@ const AiVideoModal: FC<{
 }> = (props) => {
   const { list, close, setLoading, onChange } = props;
   const t = useT();
-  const [type, setType] = useState<any | null>(
-    list.length === 1 ? list[0] : null
-  );
+  const [type, setType] = useState<any | null>(list.length === 1 ? list[0] : null);
 
   if (!type) {
     return (
       <div className="flex flex-col gap-[10px]">
-        <div className="text-[14px]">
-          {t('choose_a_video_type', 'Choose a video type')}
-        </div>
+        <div className="text-[14px]">{t('choose_a_video_type', 'Choose a video type')}</div>
         {list.map((p) => (
           <Button key={p.identifier} type="button" onClick={() => setType(p)}>
             {p.title}
@@ -152,14 +144,7 @@ const AiVideoModal: FC<{
     );
   }
 
-  return (
-    <Modal
-      type={type}
-      close={close}
-      setLoading={setLoading}
-      onChange={onChange}
-    />
-  );
+  return <Modal type={type} close={close} setLoading={setLoading} onChange={onChange} />;
 };
 
 export const AiVideo: FC<{
@@ -174,7 +159,7 @@ export const AiVideo: FC<{
 
   const loadVideoList = useCallback(async () => {
     return (await (await fetch('/media/video-options')).json()).filter(
-      (f: any) => f.placement === 'text-to-image'
+      (f: any) => f.placement === 'text-to-image',
     );
   }, []);
 
@@ -194,12 +179,7 @@ export const AiVideo: FC<{
     modals.openModal({
       title: <div className="top-title-content" />,
       children: (close) => (
-        <AiVideoModal
-          list={data}
-          onChange={onChange}
-          setLoading={setLoading}
-          close={close}
-        />
+        <AiVideoModal list={data} onChange={onChange} setLoading={setLoading} close={close} />
       ),
     });
   }, [loading, data, onChange]);
@@ -213,7 +193,7 @@ export const AiVideo: FC<{
       <div
         onClick={openVideoModal}
         className={clsx(
-          'cursor-pointer h-[30px] mobile:h-[40px] mobile:min-w-[40px] rounded-[6px] mobile:rounded-[8px] justify-center items-center flex bg-newColColor mobile:bg-newSettings px-[8px]'
+          'cursor-pointer h-[30px] mobile:h-[40px] mobile:min-w-[40px] rounded-[6px] mobile:rounded-[8px] justify-center items-center flex bg-newColColor mobile:bg-newSettings px-[8px]',
         )}
       >
         {loading && (
@@ -221,9 +201,7 @@ export const AiVideo: FC<{
             <Loading height={30} width={30} type="spin" color="#fff" />
           </div>
         )}
-        <div
-          className={clsx('flex gap-[5px] items-center', loading && 'invisible')}
-        >
+        <div className={clsx('flex gap-[5px] items-center', loading && 'invisible')}>
           <div>
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -249,9 +227,7 @@ export const AiVideo: FC<{
               </defs>
             </svg>
           </div>
-          <div className="text-[10px] font-[600] iconBreak:hidden block">
-            {t('ai', 'AI')} Video
-          </div>
+          <div className="text-[10px] font-[600] iconBreak:hidden block">{t('ai', 'AI')} Video</div>
         </div>
       </div>
     </div>

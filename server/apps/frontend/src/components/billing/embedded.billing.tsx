@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { Stripe } from '@stripe/stripe-js';
 
 import { FC, useEffect, useState } from 'react';
@@ -11,7 +12,6 @@ import {
 } from '@stripe/react-stripe-js/checkout';
 import { modeEmitter } from '@gitroom/frontend/components/layout/mode.component';
 import useCookie from 'react-use-cookie';
-import { Button } from '@gitroom/react/form/button';
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
@@ -123,11 +123,7 @@ const FormWrapper: FC<{
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col flex-1">
-      <StripeInputs
-        showCoupon={showCoupon}
-        autoApplyCoupon={autoApplyCoupon}
-        loading={loading}
-      />
+      <StripeInputs showCoupon={showCoupon} autoApplyCoupon={autoApplyCoupon} loading={loading} />
     </form>
   );
 };
@@ -163,15 +159,11 @@ const StripeInputs: FC<{
           onReady={() => setReady(true)}
         />
         {ready && <PriceBreakdown />}
-        {showCoupon && ready && (
-          <CouponInput autoApplyCoupon={autoApplyCoupon} />
-        )}
+        {showCoupon && ready && <CouponInput autoApplyCoupon={autoApplyCoupon} />}
         {ready && <SubmitBar loading={loading} />}
         {checkout.type === 'loading' ? null : (
           <div className="mt-[24px] text-[16px] font-[600] flex gap-[4px] items-center">
-            <div>
-              {t('billing_powered_by_stripe', 'Secure payments processed by')}
-            </div>
+            <div>{t('billing_powered_by_stripe', 'Secure payments processed by')}</div>
             <svg
               className="mt-[4px]"
               xmlns="http://www.w3.org/2000/svg"
@@ -232,9 +224,7 @@ const PriceBreakdown: FC = () => {
         <div className="flex justify-between items-center">
           <div className="flex flex-col">
             <span className="font-[600] text-textColor">{planName}</span>
-            <span className="text-[13px] text-textColor/60">
-              {billingInterval}
-            </span>
+            <span className="text-[13px] text-textColor/60">{billingInterval}</span>
           </div>
           <span className="font-[500] text-textColor">{unitAmount}</span>
         </div>
@@ -259,8 +249,7 @@ const PriceBreakdown: FC = () => {
               </svg>
               <span className="font-[500]">
                 {discountDisplay.displayName || discountDisplay.promotionCode}
-                {discountDisplay.percentOff &&
-                  ` (${discountDisplay.percentOff}% off)`}
+                {discountDisplay.percentOff && ` (${discountDisplay.percentOff}% off)`}
               </span>
             </div>
             <span className="font-[500]">
@@ -276,20 +265,16 @@ const PriceBreakdown: FC = () => {
 
         {/* Due today */}
         <div className="flex justify-between items-center">
-          <span className="font-[600] text-textColor">
-            {t('billing_due_today', 'Due today')}
-          </span>
-          <span className="font-[700] text-[18px] text-textColor">
-            {dueToday}
-          </span>
+          <span className="font-[600] text-textColor">{t('billing_due_today', 'Due today')}</span>
+          <span className="font-[700] text-[18px] text-textColor">{dueToday}</span>
         </div>
 
         {/* Next billing info */}
         {nextBillingTotal && nextBillingDate && (
           <div className="flex justify-between items-center text-[13px] text-textColor/60">
             <span>
-              {t('billing_then', 'Then')} {nextBillingTotal}{' '}
-              {t('billing_on', 'on')} {nextBillingDate}
+              {t('billing_then', 'Then')} {nextBillingTotal} {t('billing_on', 'on')}{' '}
+              {nextBillingDate}
             </span>
           </div>
         )}
@@ -298,7 +283,7 @@ const PriceBreakdown: FC = () => {
           <strong>
             {t(
               'billing_cancel_notice',
-              'Cancel anytime from settings without talking to a person and never be charged.'
+              'Cancel anytime from settings without talking to a person and never be charged.',
             )}
           </strong>
         </div>
@@ -324,24 +309,14 @@ const AppliedCouponDisplay: FC<{
     }
 
     // Try to get actual discount amount from recurring.dueNext.discount
-    const recurringDiscount =
-      checkout?.recurring?.dueNext?.discount?.minorUnitsAmount;
-    if (
-      recurringDiscount &&
-      typeof recurringDiscount === 'number' &&
-      recurringDiscount > 0
-    ) {
+    const recurringDiscount = checkout?.recurring?.dueNext?.discount?.minorUnitsAmount;
+    if (recurringDiscount && typeof recurringDiscount === 'number' && recurringDiscount > 0) {
       return `-$${(recurringDiscount / 100).toFixed(2)}`;
     }
 
     // Try lineItems discount
-    const lineItemDiscount =
-      checkout?.lineItems?.[0]?.discountAmounts?.[0]?.percentOff;
-    if (
-      lineItemDiscount &&
-      typeof lineItemDiscount === 'number' &&
-      lineItemDiscount > 0
-    ) {
+    const lineItemDiscount = checkout?.lineItems?.[0]?.discountAmounts?.[0]?.percentOff;
+    if (lineItemDiscount && typeof lineItemDiscount === 'number' && lineItemDiscount > 0) {
       return `-${lineItemDiscount}%`;
     }
 
@@ -435,9 +410,7 @@ const AppliedCouponDisplay: FC<{
   );
 };
 
-export const CouponInput: FC<{ autoApplyCoupon?: string }> = ({
-  autoApplyCoupon,
-}) => {
+export const CouponInput: FC<{ autoApplyCoupon?: string }> = ({ autoApplyCoupon }) => {
   const checkoutState = useCheckout();
   const t = useT();
   const toaster = useToaster();
@@ -446,8 +419,7 @@ export const CouponInput: FC<{ autoApplyCoupon?: string }> = ({
   const [appliedCode, setAppliedCode] = useState<string | null>(null);
   const [showInput, setShowInput] = useState(false);
 
-  const { checkout } =
-    checkoutState.type === 'success' ? checkoutState : { checkout: null };
+  const { checkout } = checkoutState.type === 'success' ? checkoutState : { checkout: null };
 
   // Auto-apply coupon from backend when checkout is ready
   useEffect(() => {
@@ -465,29 +437,20 @@ export const CouponInput: FC<{ autoApplyCoupon?: string }> = ({
 
     setIsApplying(true);
     try {
-      const result = await checkout.applyPromotionCode(
-        coupon || couponCode.trim()
-      );
+      const result = await checkout.applyPromotionCode(coupon || couponCode.trim());
       if (result.type === 'error') {
         toaster.show(
-          result.error.message ||
-            t('billing_invalid_coupon', 'Invalid coupon code'),
-          'warning'
+          result.error.message || t('billing_invalid_coupon', 'Invalid coupon code'),
+          'warning',
         );
       } else {
         setAppliedCode(coupon || couponCode.trim());
         setCouponCode('');
         setShowInput(false);
-        toaster.show(
-          t('billing_coupon_applied', 'Coupon applied successfully!'),
-          'success'
-        );
+        toaster.show(t('billing_coupon_applied', 'Coupon applied successfully!'), 'success');
       }
     } catch (err: any) {
-      toaster.show(
-        err.message || t('billing_invalid_coupon', 'Invalid coupon code'),
-        'warning'
-      );
+      toaster.show(err.message || t('billing_invalid_coupon', 'Invalid coupon code'), 'warning');
     }
     setIsApplying(false);
   };
@@ -500,9 +463,8 @@ export const CouponInput: FC<{ autoApplyCoupon?: string }> = ({
       toaster.show(t('billing_coupon_removed', 'Coupon removed'), 'success');
     } catch (err: any) {
       toaster.show(
-        err.message ||
-          t('billing_error_removing_coupon', 'Error removing coupon'),
-        'warning'
+        err.message || t('billing_error_removing_coupon', 'Error removing coupon'),
+        'warning',
       );
     }
     setIsApplying(false);
@@ -592,11 +554,9 @@ export const CouponInput: FC<{ autoApplyCoupon?: string }> = ({
           type="button"
           onClick={() => handleApplyCoupon()}
           disabled={isApplying || !couponCode.trim()}
-          className="h-[44px] px-[24px] rounded-[8px] bg-boxFocused text-textItemFocused font-[600] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          className="h-[44px] px-[24px] rounded-[8px] bg-boxFocused text-textItemFocused font-[600] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-[color,background-color,border-color,opacity,transform]"
         >
-          {isApplying
-            ? t('billing_applying', 'Applying...')
-            : t('billing_apply', 'Apply')}
+          {isApplying ? t('billing_applying', 'Applying...') : t('billing_apply', 'Apply')}
         </button>
       </div>
     </div>
@@ -619,33 +579,20 @@ const SubmitBar: FC<{ loading: boolean }> = ({ loading }) => {
             <span className="text-textColor font-[600]">
               {t('billing_100_percent_free', '100% free')}
             </span>{' '}
-            {t('billing_ending', 'ending')}{' '}
-            <br className="hidden mobile:block" />
+            {t('billing_ending', 'ending')} <br className="hidden mobile:block" />
             <span className="text-textColor font-[600]">
-              {newDayjs(
-                checkout.checkout.recurring?.trial?.trialEnd * 1000
-              ).format('MMMM D, YYYY')}{' '}
+              {newDayjs(checkout.checkout.recurring?.trial?.trialEnd * 1000).format('MMMM D, YYYY')}{' '}
               —{' '}
             </span>
             <span className="text-textColor font-[600]">
-              {t(
-                'billing_cancel_anytime_short',
-                'Cancel anytime from settings'
-              )}
+              {t('billing_cancel_anytime_short', 'Cancel anytime from settings')}
             </span>
           </div>
         ) : null}
         <div>
-          <Button
-            className="h-[42px] rounded-[10px] mobile:w-full"
-            type="submit"
-            loading={loading}
-          >
+          <Button type="submit" loading={loading}>
             {checkout.checkout.recurring?.trial?.trialEnd
-              ? t(
-                  'billing_pay_0_start_trial',
-                  'Pay $0 Today - Start your free trial!'
-                )
+              ? t('billing_pay_0_start_trial', 'Pay $0 Today - Start your free trial!')
               : t('billing_pay_now', 'Pay Now')}
           </Button>
         </div>

@@ -170,3 +170,35 @@ test('公共列表工具的筛选、搜索和行操作沿用同一语义', () =>
   assert.match(row, /disabled=""/);
   assert.match(row, /正在处理/);
 });
+
+test('采集快照区分处理、确认、失败和待核对，静态等待不误报正在发请求', () => {
+  const icons = new Set();
+  for (const [label, tone, waiting] of [
+    ['处理中', 'neutral', true],
+    ['已确认', 'success', false],
+    ['失败', 'error', false],
+    ['待核对', 'warning', false],
+  ]) {
+    const html = render(ui.StatusLabel, { tone, waiting, children: label });
+    assert.ok(html.includes(label));
+    assert.match(html, /<svg[^>]+aria-hidden="true"/);
+    assert.doesNotMatch(html, /aria-busy="true"|ui-spin/);
+    icons.add(html.match(/<svg.*?<\/svg>/)?.[0]);
+  }
+  assert.equal(icons.size, 4);
+});
+
+test('密集任务详情保持一集一格，断连时不再显示执行中', async () => {
+  const { TaskDetails } = await vite.ssrLoadModule(
+    '/apps/web/src/features/workstation/TaskDetails.tsx',
+  );
+  const task = { id: 'task_1', total: 600, completed: 599, status: 'running', revision: 4 };
+  const live = render(TaskDetails, { task, number: '01', ahead: 0, stale: false, back() {} });
+  assert.match(live, /data-dense="true"/);
+  assert.equal(live.match(/data-done="true"/g).length, 599);
+  assert.equal(live.match(/data-done="false"/g).length, 1);
+  assert.match(live, /执行中/);
+  const stale = render(TaskDetails, { task, number: '01', ahead: 0, stale: true, back() {} });
+  assert.match(stale, /上次记录，等待重连/);
+  assert.doesNotMatch(stale, /执行中|正在模拟/);
+});

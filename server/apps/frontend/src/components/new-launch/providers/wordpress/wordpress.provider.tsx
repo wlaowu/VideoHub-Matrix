@@ -1,12 +1,11 @@
 'use client';
 
+import { Input, Select } from '@gitroom/frontend/components/matrix/ui';
 import { FC } from 'react';
 import {
   PostComment,
   withProvider,
 } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
-import { Input } from '@gitroom/react/form/input';
-import { Select } from '@gitroom/react/form/select';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
 import { WordpressPostType } from '@gitroom/frontend/components/new-launch/providers/wordpress/wordpress.post.type';
 import { WordpressTerms } from '@gitroom/frontend/components/new-launch/providers/wordpress/wordpress.terms';
@@ -25,16 +24,8 @@ const WordpressSettings: FC = () => {
         <option value="pending">Pending</option>
         <option value="private">Private</option>
       </Select>
-      <WordpressTerms
-        label="Categories"
-        func="categoriesList"
-        {...form.register('categories')}
-      />
-      <WordpressTerms
-        label="WordPress Tags"
-        func="tagsList"
-        {...form.register('tags')}
-      />
+      <WordpressTerms label="Categories" func="categoriesList" {...form.register('categories')} />
+      <WordpressTerms label="WordPress Tags" func="tagsList" {...form.register('tags')} />
       <MediaComponent
         label="Cover picture"
         description="Add a cover picture"

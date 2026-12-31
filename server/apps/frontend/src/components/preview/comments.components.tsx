@@ -1,9 +1,7 @@
 'use client';
 
+import { Button, Input, Textarea } from '@gitroom/frontend/components/matrix/ui';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
-import { Textarea } from '@gitroom/react/form/textarea';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -71,16 +69,11 @@ const loadRecaptchaToken = async (siteKey: string) => {
   });
 };
 
-const ReviewerNameForm: FC<{ onConfirm: (name: string) => void }> = ({
-  onConfirm,
-}) => {
+const ReviewerNameForm: FC<{ onConfirm: (name: string) => void }> = ({ onConfirm }) => {
   const t = useT();
   const form = useForm({
     values: {
-      name:
-        (typeof window !== 'undefined' &&
-          localStorage.getItem(REVIEWER_NAME_KEY)) ||
-        '',
+      name: (typeof window !== 'undefined' && localStorage.getItem(REVIEWER_NAME_KEY)) || '',
     },
     mode: 'onChange',
   });
@@ -93,7 +86,7 @@ const ReviewerNameForm: FC<{ onConfirm: (name: string) => void }> = ({
       localStorage.setItem(REVIEWER_NAME_KEY, name);
       onConfirm(name);
     },
-    [onConfirm]
+    [onConfirm],
   );
 
   return (
@@ -103,7 +96,7 @@ const ReviewerNameForm: FC<{ onConfirm: (name: string) => void }> = ({
           <div className="text-[14px] text-textItemBlur">
             {t(
               'preview_comment_name_required',
-              'We can only post your comment if you provide your name.'
+              'We can only post your comment if you provide your name.',
             )}
           </div>
           <Input
@@ -130,8 +123,7 @@ const CommentComposer: FC<{
   const toast = useToaster();
   const modals = useModals();
   const { recaptchaSiteKey } = useVariables();
-  const { previewId, organizationId, pending, setPending, mutate } =
-    usePreviewComments();
+  const { previewId, organizationId, pending, setPending, mutate } = usePreviewComments();
   const isMember = !!user?.id && user?.orgId === organizationId;
   const [loading, setLoading] = useState(false);
   const form = useForm({ values: { content: '' } });
@@ -157,7 +149,7 @@ const CommentComposer: FC<{
           ),
         });
       }),
-    [t]
+    [t],
   );
 
   const submit = useCallback(
@@ -178,10 +170,7 @@ const CommentComposer: FC<{
 
         if (recaptchaSiteKey) {
           const token = await loadRecaptchaToken(recaptchaSiteKey).catch(() => {
-            toast.show(
-              t('preview_comment_failed', 'Could not post the comment'),
-              'warning'
-            );
+            toast.show(t('preview_comment_failed', 'Could not post the comment'), 'warning');
             return null;
           });
           if (!token) {
@@ -194,9 +183,7 @@ const CommentComposer: FC<{
       setLoading(true);
       try {
         const response = await fetch(
-          isMember
-            ? `/posts/${previewId}/comments`
-            : `/public/posts/${previewId}/comments`,
+          isMember ? `/posts/${previewId}/comments` : `/public/posts/${previewId}/comments`,
           {
             method: 'POST',
             body: JSON.stringify({
@@ -213,15 +200,14 @@ const CommentComposer: FC<{
               ...(displayName ? { displayName } : {}),
               ...(recaptchaToken ? { recaptchaToken } : {}),
             }),
-          }
+          },
         );
 
         if (!response.ok) {
           const body = await response.json().catch(() => ({}));
           toast.show(
-            body?.message ||
-              t('preview_comment_failed', 'Could not post the comment'),
-            'warning'
+            body?.message || t('preview_comment_failed', 'Could not post the comment'),
+            'warning',
           );
           return;
         }
@@ -236,15 +222,12 @@ const CommentComposer: FC<{
         setLoading(false);
       }
     },
-    [isMember, recaptchaSiteKey, previewId, parentId, anchor, askForName]
+    [isMember, recaptchaSiteKey, previewId, parentId, anchor, askForName],
   );
 
   return (
     <FormProvider {...form}>
-      <form
-        className="flex flex-col gap-[8px]"
-        onSubmit={form.handleSubmit(submit)}
-      >
+      <form className="flex flex-col gap-[8px]" onSubmit={form.handleSubmit(submit)}>
         {!!anchor && (
           <div className="flex items-start gap-[8px] border-s-[3px] border-btnPrimary ps-[8px] text-[12px] text-textItemBlur">
             <div className="flex-1 italic truncate">{anchor.quote}</div>
@@ -259,9 +242,7 @@ const CommentComposer: FC<{
           </div>
         )}
         <Textarea
-          label={
-            parentId ? t('reply', 'Reply') : t('add_a_comment', 'Add a comment')
-          }
+          label={parentId ? t('reply', 'Reply') : t('add_a_comment', 'Add a comment')}
           name="content"
           className="!min-h-[90px] resize-none"
           placeholder={
@@ -286,7 +267,7 @@ const CommentComposer: FC<{
             data-tooltip-id="tooltip"
             data-tooltip-content={t(
               'preview_comment_detach_hint',
-              'Comments on selected text lose their highlight if the text is edited later.'
+              'Comments on selected text lose their highlight if the text is edited later.',
             )}
           >
             <circle cx="12" cy="12" r="10" />
@@ -311,9 +292,7 @@ const CommentBody: FC<{ comment: PreviewComment }> = ({ comment }) => {
   const t = useT();
   return (
     <div className="flex flex-col gap-[4px]">
-      <div className="text-[14px] whitespace-pre-wrap break-words">
-        {comment.content}
-      </div>
+      <div className="text-[14px] whitespace-pre-wrap break-words">{comment.content}</div>
       <div className="text-[12px] text-textItemBlur">
         {comment.name || t('reviewer', 'Reviewer')} ·{' '}
         {newDayjs(comment.createdAt).format('MMM D, YYYY HH:mm')}
@@ -334,13 +313,8 @@ const ThreadCard: FC<{
   const [replying, setReplying] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [flash, setFlash] = useState(false);
-  const {
-    mutate,
-    activeThread,
-    setActiveThread,
-    hoveredThread,
-    setHoveredThread,
-  } = usePreviewComments();
+  const { mutate, activeThread, setActiveThread, hoveredThread, setHoveredThread } =
+    usePreviewComments();
   const resolved = !!comment.resolvedAt;
   const anchored = comment.anchorStart !== null && comment.anchorEnd !== null;
 
@@ -360,10 +334,7 @@ const ThreadCard: FC<{
       body: JSON.stringify({ resolved: !resolved }),
     });
     if (!response.ok) {
-      toast.show(
-        t('preview_comment_failed', 'Could not post the comment'),
-        'warning'
-      );
+      toast.show(t('preview_comment_failed', 'Could not post the comment'), 'warning');
       return;
     }
     mutate();
@@ -379,7 +350,7 @@ const ThreadCard: FC<{
         resolved && 'opacity-50',
         flash || hoveredThread === comment.id || activeThread?.id === comment.id
           ? 'border-btnPrimary'
-          : 'border-newTableBorder'
+          : 'border-newTableBorder',
       )}
     >
       <div className="flex items-center gap-[6px] flex-wrap">
@@ -398,22 +369,17 @@ const ThreadCard: FC<{
         <div
           className={clsx(
             'border-s-[3px] border-btnPrimary ps-[8px] text-[12px] italic text-textItemBlur truncate',
-            anchored && !resolved && 'cursor-pointer hover:text-newTextColor'
+            anchored && !resolved && 'cursor-pointer hover:text-newTextColor',
           )}
           onClick={() =>
-            anchored &&
-            !resolved &&
-            setActiveThread({ id: comment.id, source: 'card' })
+            anchored && !resolved && setActiveThread({ id: comment.id, source: 'card' })
           }
         >
           {comment.anchorQuote}
         </div>
       )}
       {resolved && !expanded ? (
-        <div
-          className="text-[14px] truncate cursor-pointer"
-          onClick={() => setExpanded(true)}
-        >
+        <div className="text-[14px] truncate cursor-pointer" onClick={() => setExpanded(true)}>
           {comment.content}
         </div>
       ) : (
@@ -458,10 +424,7 @@ const ThreadCard: FC<{
         </div>
       )}
       {replying && !resolved && (
-        <CommentComposer
-          parentId={comment.id}
-          onDone={() => setReplying(false)}
-        />
+        <CommentComposer parentId={comment.id} onDone={() => setReplying(false)} />
       )}
     </div>
   );
@@ -509,7 +472,7 @@ export const CommentsComponents: FC<{ previewId: string }> = () => {
         <div className="text-[13px] text-textItemBlur">
           {t(
             'preview_no_comments_yet',
-            'No comments yet. Select some text in the post to comment on it, or add a general comment.'
+            'No comments yet. Select some text in the post to comment on it, or add a general comment.',
           )}
         </div>
       )}

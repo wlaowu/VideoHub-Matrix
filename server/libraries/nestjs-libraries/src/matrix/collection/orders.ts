@@ -87,6 +87,13 @@ export async function status(tx: Tx, order: Order) {
     return {
       ...base,
       decision: 'REUSE',
+      ...(winner.generation.startsWith('v7:')
+        ? {
+            estimatedUsdMicros: winner.generation.endsWith(':priced')
+              ? winner.estimate?.toString() ?? null
+              : null,
+          }
+        : {}),
       billing: verifiedCharge(winner) === null ? 'ESTIMATED' : 'CHARGED',
       items,
       hasMore,
@@ -234,7 +241,10 @@ export class MatrixOrders {
             position,
           );
         if (!ticket) return { account };
-        const reservation = await admission(tx, account, endpoint, ticket, !!provider);
+        const reservation = await admission(tx, account, endpoint, ticket, !!provider, {
+          workstationId: actor.workstationId,
+          taskId: queryKey,
+        });
         if (typeof reservation === 'string')
           return { version: 1, decision: 'PAUSED', reason: reservation };
         if (replacement) await supersede(tx, existing.id, replacement.executionId);

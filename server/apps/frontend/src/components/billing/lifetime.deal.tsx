@@ -4,8 +4,7 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useCallback, useMemo, useState } from 'react';
 import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
-import { Input } from '@gitroom/react/form/input';
-import { Button } from '@gitroom/react/form/button';
+import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
 import { useSWRConfig } from 'swr';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useRouter } from 'next/navigation';
@@ -54,17 +53,11 @@ export const LifetimeDeal = () => {
     const currentPricing = user?.tier;
     const channelsOr = currentPricing.channel;
     const list = [];
-    list.push(
-      `${user.totalChannels} ${
-        user.totalChannels === 1 ? 'channel' : 'channels'
-      }`
-    );
+    list.push(`${user.totalChannels} ${user.totalChannels === 1 ? 'channel' : 'channels'}`);
     list.push(
       `${
-        currentPricing.posts_per_month > 10000
-          ? 'Unlimited'
-          : currentPricing.posts_per_month
-      } posts per month`
+        currentPricing.posts_per_month > 10000 ? 'Unlimited' : currentPricing.posts_per_month
+      } posts per month`,
     );
     if (currentPricing.team_members) {
       list.push(`Unlimited team members`);
@@ -84,10 +77,8 @@ export const LifetimeDeal = () => {
     list.push(`${channelsOr} ${channelsOr === 1 ? 'channel' : 'channels'}`);
     list.push(
       `${
-        currentPricing.posts_per_month > 10000
-          ? 'Unlimited'
-          : currentPricing.posts_per_month
-      } posts per month`
+        currentPricing.posts_per_month > 10000 ? 'Unlimited' : currentPricing.posts_per_month
+      } posts per month`,
     );
     if (currentPricing.team_members) {
       list.push(`Unlimited team members`);

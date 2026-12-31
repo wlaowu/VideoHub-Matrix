@@ -1,7 +1,7 @@
 'use client';
 
 import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { Subscription } from '@prisma/client';
 import { useDebouncedCallback } from 'use-debounce';
@@ -58,7 +58,7 @@ export const Prorate: FC<{
             }),
           })
         ).json()
-      ).price
+      ).price,
     );
   }, 500);
   useEffect(() => {
@@ -80,30 +80,21 @@ const creditTypes = ['ai_images', 'ai_videos', 'clipping_minutes'] as const;
 
 const useLoadCredits = () => {
   const fetch = useFetch();
-  return useCallback(
-    async (
-      type: (typeof creditTypes)[number]
-    ): Promise<{ credits: number }> => {
-      const response = await fetch(`/copilot/credits?type=${type}`);
-      if (!response.ok) {
-        throw new Error('Failed to load credits');
-      }
-      return response.json();
-    },
-    []
-  );
+  return useCallback(async (type: (typeof creditTypes)[number]): Promise<{ credits: number }> => {
+    const response = await fetch(`/copilot/credits?type=${type}`);
+    if (!response.ok) {
+      throw new Error('Failed to load credits');
+    }
+    return response.json();
+  }, []);
 };
 
 const useCredits = (type: (typeof creditTypes)[number]) => {
   const loadCredits = useLoadCredits();
-  return useSWR<{ credits: number }>(
-    `/copilot/credits?type=${type}`,
-    () => loadCredits(type),
-    {
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-    }
-  );
+  return useSWR<{ credits: number }>(`/copilot/credits?type=${type}`, () => loadCredits(type), {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+  });
 };
 
 const useRenewal = () => {
@@ -124,7 +115,7 @@ const useRenewal = () => {
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
-    }
+    },
   );
 };
 
@@ -176,16 +167,14 @@ const BillingCycle: FC<{
         </svg>
       </div>
       <div className="flex-1 flex flex-col gap-[4px]">
-        <div className="text-[16px] font-[600]">
-          {t('billing_cycle', 'Billing cycle')}
-        </div>
+        <div className="text-[16px] font-[600]">{t('billing_cycle', 'Billing cycle')}</div>
         <div className="text-[14px] text-textItemBlur">
           {!canceled && !!renewal?.renewsAt && (
             <>
               {renewal.trialing
                 ? t(
                     'billing_trial_ends_on',
-                    'Your free trial ends and your first payment is charged on'
+                    'Your free trial ends and your first payment is charged on',
                   )
                 : t('billing_renews_on', 'Your plan renews on')}{' '}
               <bdi className="font-[600] text-newTextColor">
@@ -194,10 +183,7 @@ const BillingCycle: FC<{
               {'. '}
             </>
           )}
-          {t(
-            'billing_ai_credits_reset_monthly',
-            'AI credits reset every month.'
-          )}
+          {t('billing_ai_credits_reset_monthly', 'AI credits reset every month.')}
         </div>
       </div>
       <div className="flex gap-[8px] mobile:flex-col">
@@ -245,8 +231,7 @@ const PlanCard: FC<{
   disabled: boolean;
   note?: React.ReactNode;
 }> = (props) => {
-  const { name, price, yearly, current, action, loading, disabled, note } =
-    props;
+  const { name, price, yearly, current, action, loading, disabled, note } = props;
   const t = useT();
   const features = useBillingFeatures(name);
 
@@ -256,7 +241,7 @@ const PlanCard: FC<{
         'relative flex flex-col gap-[20px] rounded-[12px] border p-[24px] mobile:p-[20px]',
         current
           ? 'border-transparent bg-gradient-to-b from-seventh to-btnPrimary text-white shadow-lg shadow-purple-500/25'
-          : 'border-newTableBorder bg-newBgColorInner shadow-previewShadow'
+          : 'border-newTableBorder bg-newBgColorInner shadow-previewShadow',
       )}
     >
       {[
@@ -270,9 +255,7 @@ const PlanCard: FC<{
           className={clsx(
             'absolute w-[8px] h-[8px] rounded-full border pointer-events-none',
             position,
-            current
-              ? 'border-white/25 bg-white/10'
-              : 'border-newTableBorder bg-newBgColor'
+            current ? 'border-white/25 bg-white/10' : 'border-newTableBorder bg-newBgColor',
           )}
         />
       ))}
@@ -286,18 +269,9 @@ const PlanCard: FC<{
         )}
       </div>
       <div className="flex items-baseline gap-[6px]">
-        <div className="text-[40px] leading-[48px] font-[600] tracking-tight">
-          ${price}
-        </div>
-        <div
-          className={clsx(
-            'text-[14px]',
-            current ? 'text-white/70' : 'text-textItemBlur'
-          )}
-        >
-          {yearly
-            ? t('billing_per_year', '/ year')
-            : t('billing_per_month', '/ month')}
+        <div className="text-[40px] leading-[48px] font-[600] tracking-tight">${price}</div>
+        <div className={clsx('text-[14px]', current ? 'text-white/70' : 'text-textItemBlur')}>
+          {yearly ? t('billing_per_year', '/ year') : t('billing_per_month', '/ month')}
         </div>
       </div>
       <div className="relative flex flex-col mb-[8px]">
@@ -306,23 +280,18 @@ const PlanCard: FC<{
           onClick={action.onClick}
           disabled={disabled}
           className={clsx(
-            'h-[44px] px-[16px] rounded-[8px] text-[15px] font-[600] flex items-center justify-center transition-all',
+            'h-[44px] px-[16px] rounded-[8px] text-[15px] font-[600] flex items-center justify-center transition-[color,background-color,border-color,opacity,transform]',
             current
               ? action.variant === 'current'
                 ? 'bg-white/15 text-white'
                 : 'bg-white text-btnPrimary hover:bg-white/90'
               : planButton[action.variant],
             disabled ? 'cursor-default' : 'cursor-pointer',
-            disabled && action.variant !== 'current' && 'opacity-50'
+            disabled && action.variant !== 'current' && 'opacity-50',
           )}
         >
           {loading ? (
-            <ReactLoading
-              type="spin"
-              color="currentColor"
-              width={18}
-              height={18}
-            />
+            <ReactLoading type="spin" color="currentColor" width={18} height={18} />
           ) : (
             action.label
           )}
@@ -331,27 +300,19 @@ const PlanCard: FC<{
           <div
             className={clsx(
               'absolute top-full inset-x-0 h-[28px] flex items-center justify-center text-[12px]',
-              current ? 'text-white/70' : 'text-textItemBlur'
+              current ? 'text-white/70' : 'text-textItemBlur',
             )}
           >
             {note}
           </div>
         )}
       </div>
-      <div
-        className={clsx(
-          'h-[1px]',
-          current ? 'bg-white/15' : 'bg-newTableBorder'
-        )}
-      />
+      <div className={clsx('h-[1px]', current ? 'bg-white/15' : 'bg-newTableBorder')} />
       <div className="flex flex-col gap-[12px] text-[14px] leading-[20px]">
         {features.map((feature) => (
           <div
             key={feature.key}
-            className={clsx(
-              'flex gap-[10px]',
-              current ? 'text-white' : 'text-newTextColor/90'
-            )}
+            className={clsx('flex gap-[10px]', current ? 'text-white' : 'text-newTextColor/90')}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -359,18 +320,9 @@ const PlanCard: FC<{
               height="20"
               viewBox="0 0 20 20"
               fill="none"
-              className={clsx(
-                'shrink-0',
-                current ? 'text-white/75' : 'text-[#8b5cf6]'
-              )}
+              className={clsx('shrink-0', current ? 'text-white/75' : 'text-[#8b5cf6]')}
             >
-              <circle
-                cx="10"
-                cy="10"
-                r="7.75"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
+              <circle cx="10" cy="10" r="7.75" stroke="currentColor" strokeWidth="1.5" />
               <path
                 d="M7 10.25L9 12.25L13 8.25"
                 stroke="currentColor"
@@ -408,31 +360,26 @@ const Accept: FC<{ resolve: (res: boolean) => void }> = ({ resolve }) => {
       }
     } catch (err) {}
     toaster.show(
-      t(
-        'billing_discount_failed',
-        'We could not apply the discount. Please contact support.'
-      ),
-      'warning'
+      t('billing_discount_failed', 'We could not apply the discount. Please contact support.'),
+      'warning',
     );
     setLoading(false);
   }, []);
 
   return (
     <div>
-      <div className="mb-[20px]">
-        Would you accept 50% discount for 3 months instead? 🙏🏻
-      </div>
+      <div className="mb-[20px]">Would you accept 50% discount for 3 months instead? 🙏🏻</div>
       <div className="mb-[20px] text-[14px] text-textItemBlur">
         {t(
           'billing_discount_modal_still_active',
-          'Your subscription is still active. Choose one of the options below to continue.'
+          'Your subscription is still active. Choose one of the options below to continue.',
         )}
       </div>
       <div className="flex gap-[10px]">
         <Button loading={loading} onClick={apply}>
           Apply 50% discount for 3 months
         </Button>
-        <Button onClick={() => resolve(false)} className="!bg-red-800">
+        <Button variant="danger" onClick={() => resolve(false)}>
           Cancel my subscription
         </Button>
       </div>
@@ -461,49 +408,39 @@ export const MainBillingComponent: FC<{
   const track = useTrack();
   const t = useT();
   const queryParams = useSearchParams();
-  const [finishTrial, setFinishTrial] = useState(
-    !!queryParams.get('finishTrial')
-  );
+  const [finishTrial, setFinishTrial] = useState(!!queryParams.get('finishTrial'));
 
   const finishTrialNow = useCallback(async () => {
     if (
       await deleteDialog(
         t(
           'finish_trial_confirmation',
-          "Ending the trial charges your plan's first payment today instead of at the end of the trial. Continue?"
+          "Ending the trial charges your plan's first payment today instead of at the end of the trial. Continue?",
         ),
         t('finish_trial_charge_me_now', 'End trial and pay now'),
-        t('trial', 'Trial')
+        t('trial', 'Trial'),
       )
     ) {
       setFinishTrial(true);
     }
   }, []);
 
-  const [subscription, setSubscription] = useState<
-    SubscriptionWithPlatform | undefined
-  >(sub);
+  const [subscription, setSubscription] = useState<SubscriptionWithPlatform | undefined>(sub);
   const [loading, setLoading] = useState<boolean>(false);
   // which button started the request, so only that one shows a spinner
   const [clicked, setClicked] = useState('');
-  const [period, setPeriod] = useState<'MONTHLY' | 'YEARLY'>(
-    subscription?.period || 'MONTHLY'
-  );
+  const [period, setPeriod] = useState<'MONTHLY' | 'YEARLY'>(subscription?.period || 'MONTHLY');
   const [monthlyOrYearly, setMonthlyOrYearly] = useState<'on' | 'off'>(
-    period === 'MONTHLY' ? 'off' : 'on'
+    period === 'MONTHLY' ? 'off' : 'on',
   );
-  const [initialChannels, setInitialChannels] = useState(
-    sub?.totalChannels || 1
-  );
+  const [initialChannels, setInitialChannels] = useState(sub?.totalChannels || 1);
   useEffect(() => {
     if (initialChannels !== sub?.totalChannels) {
       setInitialChannels(sub?.totalChannels || 1);
     }
     if (period !== sub?.period) {
       setPeriod(sub?.period || 'MONTHLY');
-      setMonthlyOrYearly(
-        (sub?.period || 'MONTHLY') === 'MONTHLY' ? 'off' : 'on'
-      );
+      setMonthlyOrYearly((sub?.period || 'MONTHLY') === 'MONTHLY' ? 'off' : 'on');
     }
     setSubscription(sub);
   }, [sub]);
@@ -511,31 +448,28 @@ export const MainBillingComponent: FC<{
   const { data: renewal } = useRenewal();
   // credits follow the plan stored by the Stripe webhook: wait for it, then
   // show the new plan's totals and credits together
-  const showConfirmedPlan = useCallback(
-    async (billing: string, period: string, attempt = 0) => {
-      try {
-        const current = await (await fetch('/user/subscription')).json();
-        if (
-          current?.subscription?.subscriptionTier !== billing ||
-          current?.subscription?.period !== period
-        ) {
-          if (attempt < 9) {
-            await timer(1000);
-            return showConfirmedPlan(billing, period, attempt + 1);
-          }
-          return;
+  const showConfirmedPlan = useCallback(async (billing: string, period: string, attempt = 0) => {
+    try {
+      const current = await (await fetch('/user/subscription')).json();
+      if (
+        current?.subscription?.subscriptionTier !== billing ||
+        current?.subscription?.period !== period
+      ) {
+        if (attempt < 9) {
+          await timer(1000);
+          return showConfirmedPlan(billing, period, attempt + 1);
         }
-        const credits = await Promise.all(creditTypes.map(loadCredits));
-        creditTypes.forEach((type, index) =>
-          mutate(`/copilot/credits?type=${type}`, credits[index], {
-            revalidate: false,
-          })
-        );
-        mutate('/user/subscription', current, { revalidate: false });
-      } catch (err) {}
-    },
-    []
-  );
+        return;
+      }
+      const credits = await Promise.all(creditTypes.map(loadCredits));
+      creditTypes.forEach((type, index) =>
+        mutate(`/copilot/credits?type=${type}`, credits[index], {
+          revalidate: false,
+        }),
+      );
+      mutate('/user/subscription', current, { revalidate: false });
+    } catch (err) {}
+  }, []);
   const updatePayment = useCallback(async () => {
     const { portal } = await (await fetch('/billing/portal')).json();
     window.location.href = portal;
@@ -571,7 +505,7 @@ export const MainBillingComponent: FC<{
           toast.show(
             cancel_at
               ? 'Your subscription was already active, so it is now set to cancel. Click Reactivate subscription again to keep it.'
-              : 'Subscription reactivated successfully'
+              : 'Subscription reactivated successfully',
           );
           setLoading(false);
           return;
@@ -587,10 +521,7 @@ export const MainBillingComponent: FC<{
             const team = await (await fetch('/settings/team')).json();
             hasMembers =
               !Array.isArray(team?.users) ||
-              team.users.some(
-                (member: { user: { id: string } }) =>
-                  member.user.id !== user?.id
-              );
+              team.users.some((member: { user: { id: string } }) => member.user.id !== user?.id);
           } catch (err: any) {
             // keep the warning when the team cannot be loaded
           }
@@ -598,8 +529,8 @@ export const MainBillingComponent: FC<{
             messages.push(
               t(
                 'billing_team_members_lose_access',
-                'Your team members will lose access to your organization until you move to a plan that includes team members again.'
-              )
+                'Your team members will lose access to your organization until you move to a plan that includes team members again.',
+              ),
             );
           }
         }
@@ -607,8 +538,8 @@ export const MainBillingComponent: FC<{
           messages.unshift(
             t(
               'billing_yearly_to_monthly_credit',
-              "Your unused yearly balance becomes account credit and pays for your monthly billing until it runs out. It isn't refunded to your card. To ask for a refund, contact support before switching."
-            )
+              "Your unused yearly balance becomes account credit and pays for your monthly billing until it runs out. It isn't refunded to your card. To ask for a refund, contact support before switching.",
+            ),
           );
         }
         if (billing === 'FREE') {
@@ -619,14 +550,14 @@ export const MainBillingComponent: FC<{
                 renewal?.unpaid
                   ? t(
                       'billing_cancel_unpaid_confirmation',
-                      'Your last payment did not go through, so cancelling takes effect immediately: you will lose access to Postiz as soon as you confirm, are you sure?'
+                      'Your last payment did not go through, so cancelling takes effect immediately: you will lose access to Postiz as soon as you confirm, are you sure?',
                     )
                   : 'Are you sure you want to cancel your subscription?'
               }
               ${messages.join(', ')}`,
               'Yes, cancel',
               'Cancel Subscription',
-              'No, keep it'
+              'No, keep it',
             ))
           ) {
             setLoading(true);
@@ -648,9 +579,9 @@ export const MainBillingComponent: FC<{
                       toast.show(
                         t(
                           'billing_subscription_not_cancelled',
-                          'Your subscription was not cancelled'
+                          'Your subscription was not cancelled',
                         ),
-                        'warning'
+                        'warning',
                       );
                       res(true);
                     },
@@ -689,25 +620,22 @@ export const MainBillingComponent: FC<{
               toast.show(
                 cancel_at
                   ? 'Subscription set to canceled successfully'
-                  : 'Your subscription was already set to cancel, so it has been reactivated. Click Cancel subscription again to cancel it.'
+                  : 'Your subscription was already set to cancel, so it has been reactivated. Click Cancel subscription again to cancel it.',
               );
             } catch (err) {
               toast.show(
                 t(
                   'billing_cancel_failed',
-                  'We could not cancel your subscription. Please try again or contact support.'
+                  'We could not cancel your subscription. Please try again or contact support.',
                 ),
-                'warning'
+                'warning',
               );
             }
             setLoading(false);
           }
           return;
         }
-        if (
-          messages.length &&
-          !(await deleteDialog(messages.join(' '), 'Yes, continue'))
-        ) {
+        if (messages.length && !(await deleteDialog(messages.join(' '), 'Yes, continue'))) {
           return;
         }
         setLoading(true);
@@ -731,19 +659,16 @@ export const MainBillingComponent: FC<{
           await deleteDialog(
             t(
               'billing_other_account_subscribed',
-              'Another account with this email already has an active subscription. Please log off and sign in to that account to manage your subscription.'
+              'Another account with this email already has an active subscription. Please log off and sign in to that account to manage your subscription.',
             ),
             t('ok', 'OK'),
-            t('already_subscribed', 'Already subscribed')
+            t('already_subscribed', 'Already subscribed'),
           );
           return;
         }
         if (url) {
           await track(TrackEnum.InitiateCheckout, {
-            value:
-              pricing[billing][
-                monthlyOrYearly === 'on' ? 'year_price' : 'month_price'
-              ],
+            value: pricing[billing][monthlyOrYearly === 'on' ? 'year_price' : 'month_price'],
             currency: 'USD',
           });
           window.location.href = url;
@@ -754,7 +679,7 @@ export const MainBillingComponent: FC<{
             await deleteDialog(
               'We could not charge your credit card, please update your payment method',
               'Update',
-              'Payment Method Required'
+              'Payment Method Required',
             )
           ) {
             window.open(portal);
@@ -782,19 +707,16 @@ export const MainBillingComponent: FC<{
             },
             {
               revalidate: false,
-            }
+            },
           );
           mutate('/billing/invoices');
           mutate('/billing/renewal');
-          showConfirmedPlan(
-            billing,
-            monthlyOrYearly === 'on' ? 'YEARLY' : 'MONTHLY'
-          );
+          showConfirmedPlan(billing, monthlyOrYearly === 'on' ? 'YEARLY' : 'MONTHLY');
           toast.show('Subscription updated successfully');
         }
         setLoading(false);
       },
-    [monthlyOrYearly, subscription, user, utm, paymentAction, renewal]
+    [monthlyOrYearly, subscription, user, utm, paymentAction, renewal],
   );
   if (user?.isLifetime) {
     router.replace('/');
@@ -810,11 +732,9 @@ export const MainBillingComponent: FC<{
             <span className="capitalize">{subscription.provider}</span>
           </div>
           <div className="text-[14px] opacity-70">
-            {t(
-              'subscription_manage_on_platform',
-              'Please go to {{platform}} to manage it',
-              { platform: subscription.platform }
-            )}
+            {t('subscription_manage_on_platform', 'Please go to {{platform}} to manage it', {
+              platform: subscription.platform,
+            })}
           </div>
         </div>
         <FAQComponent />
@@ -894,7 +814,7 @@ export const MainBillingComponent: FC<{
           <div className="text-[14px] text-textItemBlur">
             {t(
               'billing_and_subscription_description',
-              'Keep track of your subscription, update your payment method and download your invoices'
+              'Keep track of your subscription, update your payment method and download your invoices',
             )}
           </div>
         </div>
@@ -903,7 +823,7 @@ export const MainBillingComponent: FC<{
             onClick={() => setMonthlyOrYearly('off')}
             className={clsx(
               'h-[34px] px-[16px] rounded-[6px] flex items-center justify-center mobile:flex-1',
-              !yearly ? 'bg-boxFocused text-textItemFocused' : 'cursor-pointer'
+              !yearly ? 'bg-boxFocused text-textItemFocused' : 'cursor-pointer',
             )}
           >
             {t('billing_monthly', 'Monthly')}
@@ -912,7 +832,7 @@ export const MainBillingComponent: FC<{
             onClick={() => setMonthlyOrYearly('on')}
             className={clsx(
               'h-[34px] px-[16px] rounded-[6px] flex items-center justify-center gap-[8px] mobile:flex-1',
-              yearly ? 'bg-boxFocused text-textItemFocused' : 'cursor-pointer'
+              yearly ? 'bg-boxFocused text-textItemFocused' : 'cursor-pointer',
             )}
           >
             {t('billing_yearly', 'Yearly')}
@@ -926,25 +846,17 @@ export const MainBillingComponent: FC<{
         <div className="flex items-center gap-[12px] rounded-[12px] border border-[#FFAC30]/30 bg-[#FFAC30]/10 px-[16px] py-[12px] text-[14px]">
           <div className="w-[8px] h-[8px] rounded-full bg-[#FFAC30] shrink-0" />
           <div>
-            {t(
-              'your_subscription_will_be_canceled_at',
-              'Your subscription will be canceled at'
-            )}{' '}
-            <bdi className="font-[600]">
-              {fromUtc(subscription.cancelAt).format('D MMM, YYYY')}
-            </bdi>
+            {t('your_subscription_will_be_canceled_at', 'Your subscription will be canceled at')}{' '}
+            <bdi className="font-[600]">{fromUtc(subscription.cancelAt).format('D MMM, YYYY')}</bdi>
             {'. '}
-            {t(
-              'you_will_never_be_charged_again',
-              'You will never be charged again'
-            )}
+            {t('you_will_never_be_charged_again', 'You will never be charged again')}
           </div>
         </div>
       )}
       <div
         className={clsx(
           'grid gap-[16px] tablet:grid-cols-2 mobile:!grid-cols-1',
-          plans.length > 4 ? 'grid-cols-5' : 'grid-cols-4'
+          plans.length > 4 ? 'grid-cols-5' : 'grid-cols-4',
         )}
       >
         {plans.map((name) => {
@@ -953,9 +865,7 @@ export const MainBillingComponent: FC<{
             <PlanCard
               key={name}
               name={name}
-              price={
-                yearly ? pricing[name].year_price : pricing[name].month_price
-              }
+              price={yearly ? pricing[name].year_price : pricing[name].month_price}
               yearly={yearly}
               current={currentPackage === name}
               action={{
@@ -1012,7 +922,7 @@ export const MainBillingComponent: FC<{
             <div className="text-[14px] text-textItemBlur">
               {t(
                 'billing_payment_method_description',
-                'Update your card, billing address and tax details in the secure billing portal'
+                'Update your card, billing address and tax details in the secure billing portal',
               )}
             </div>
           </div>
@@ -1028,12 +938,7 @@ export const MainBillingComponent: FC<{
                 className="h-[44px] px-[16px] rounded-[8px] border border-red-500/40 text-red-500 text-[14px] font-[500] flex items-center justify-center hover:bg-red-500/10 transition-colors disabled:opacity-50"
               >
                 {loading && clicked === 'CANCEL' ? (
-                  <ReactLoading
-                    type="spin"
-                    color="currentColor"
-                    width={18}
-                    height={18}
-                  />
+                  <ReactLoading type="spin" color="currentColor" width={18} height={18} />
                 ) : (
                   t('cancel_subscription_1', 'Cancel subscription')
                 )}

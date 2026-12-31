@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowUp, Check, Copy } from 'lucide-react';
 import type { Task } from '../../../../../contracts/workstation';
-import { Button, IconButton } from '../../components/ui';
+import { Button, IconButton, TaskStatus } from '../../components/ui';
 
 type Props = {
   task: Task;
@@ -40,7 +40,7 @@ export function TaskDetails(props: Props) {
           返回列表
         </Button>
       </header>
-      <div className="job-summary">
+      <div className="job-summary" data-state={stale ? 'stale' : task.status}>
         <div className="job-metric">
           <div>
             <span>{stale ? '上次完成进度' : '完成进度'}</span>
@@ -53,12 +53,15 @@ export function TaskDetails(props: Props) {
             <span>剩余 {total - completed} 集</span>
           </div>
         </div>
-        <div className="job-episodes" aria-hidden="true">
+        <div className="job-caption">
+          {stale ? <span>上次记录，等待重连</span> : <TaskStatus state={task.status} />}
+          <span>每格 1 集</span>
+        </div>
+        <div className="job-episodes" aria-hidden="true" data-dense={total > 200}>
           {Array.from({ length: total }, (_, i) => (
             <span key={i} data-done={i < completed} />
           ))}
         </div>
-        <div className="job-caption">每格 1 集</div>
         {!stale && <p>{statusText(props)}</p>}
       </div>
       <div className="job-identity">

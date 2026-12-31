@@ -1,6 +1,6 @@
 'use client';
 
-import { Select } from '@gitroom/react/form/select';
+import { Select } from '@gitroom/frontend/components/matrix/ui';
 import React, { useCallback, useState } from 'react';
 import { isUSCitizen } from '@gitroom/frontend/components/launches/helpers/isuscitizen.utils';
 import timezones from 'timezones-list';
@@ -8,10 +8,7 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import {
-  browserTimezone,
-  isTimezone,
-} from '@gitroom/frontend/components/layout/set.timezone';
+import { browserTimezone, isTimezone } from '@gitroom/frontend/components/layout/set.timezone';
 const dateMetrics = [
   { label: 'AM:PM', value: 'US' },
   { label: '24 hours', value: 'GLOBAL' },
@@ -33,48 +30,43 @@ const MetricComponent = () => {
     localStorage.setItem('isUS', value);
   };
 
-  const changeTimezone = useCallback(
-    async (event: React.ChangeEvent<HTMLSelectElement>) => {
-      const value = event.target.value;
-      setTimezone(value);
-      const response = await fetch('/user/timezone', {
-        method: 'POST',
-        body: JSON.stringify({ timezoneName: value || null }),
-      });
+  const changeTimezone = useCallback(async (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = event.target.value;
+    setTimezone(value);
+    const response = await fetch('/user/timezone', {
+      method: 'POST',
+      body: JSON.stringify({ timezoneName: value || null }),
+    });
 
-      if (response.status !== 200 && response.status !== 201) {
-        setTimezone(user?.timezoneName || '');
-        toaster.show(
-          t('could_not_save_timezone', 'Could not save the timezone'),
-          'warning'
-        );
-        return;
-      }
+    if (response.status !== 200 && response.status !== 201) {
+      setTimezone(user?.timezoneName || '');
+      toaster.show(t('could_not_save_timezone', 'Could not save the timezone'), 'warning');
+      return;
+    }
 
-      // everything on screen was rendered in the previous timezone
-      window.location.reload();
-    },
-    []
-  );
+    // everything on screen was rendered in the previous timezone
+    window.location.reload();
+  }, []);
   return (
     <div className="my-[16px] mt-[16px] bg-sixth border-fifth border rounded-[4px] p-[24px] flex flex-col gap-[24px]">
-      <div className="mt-[4px]">Date Metrics</div>
-      <Select name="metric" disableForm={true} label="" onChange={changeMetric} value={currentMetric ? 'US' : 'GLOBAL'}>
+      <Select
+        name="metric"
+        disableForm={true}
+        label="Date Metrics"
+        onChange={changeMetric}
+        value={currentMetric ? 'US' : 'GLOBAL'}
+      >
         {dateMetrics.map((metric) => (
-          <option
-            key={metric.value}
-            value={metric.value}
-          >
+          <option key={metric.value} value={metric.value}>
             {metric.label}
           </option>
         ))}
       </Select>
 
-      <div className="mt-[4px]">{t('timezone', 'Timezone')}</div>
       <Select
         name="timezone"
         disableForm={true}
-        label=""
+        label={t('timezone', 'Timezone')}
         onChange={changeTimezone}
         value={timezone}
       >

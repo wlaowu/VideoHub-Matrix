@@ -1,11 +1,11 @@
 'use client';
 
 import { uniqBy } from 'lodash';
-import React, { FC, useCallback, useMemo, useRef, useState } from 'react';
+import { type FC, useCallback, useMemo, useState } from 'react';
 import { Integrations } from '@gitroom/frontend/components/launches/calendar.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import clsx from 'clsx';
-import { useClickOutside } from '@mantine/hooks';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
+import { CalendarFilterMenu } from './calendar-filter-menu';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useLaunchStore } from '@gitroom/frontend/components/new-launch/store';
 import { useShallow } from 'zustand/react/shallow';
@@ -21,122 +21,63 @@ export const SelectCustomer: FC<{
   const { setCurrent } = useLaunchStore(
     useShallow((state) => ({
       setCurrent: state.setCurrent,
-    }))
+    })),
   );
   const toaster = useToaster();
   const t = useT();
   const [customer, setCustomer] = useState(currentCustomer || '');
-  const [pos, setPos] = useState<any>({});
-  const [open, setOpen] = useState(false);
-  const ref = useClickOutside(() => {
-    if (open) {
-      setOpen(false);
-    }
-  });
-
-  const openClose = useCallback(() => {
-    if (open) {
-      setOpen(false);
-      return;
-    }
-
-    const { x, y, width, height } = ref.current?.getBoundingClientRect();
-    setPos({ top: y + height, left: Math.min(x, window.innerWidth - 270) });
-    setOpen(true);
-  }, [open]);
-
   const totalCustomers = useMemo(() => {
     return uniqBy(integrations, (i) => i?.customer?.id).length;
   }, [integrations]);
 
   const selectCustomer = useCallback(
-    (id: string) => () => {
-      toaster.show(
-        t('customer_socials_selected', 'Customer socials selected'),
-        'success'
-      );
+    (id: string, close?: () => void) => () => {
+      toaster.show(t('customer_socials_selected', 'Customer socials selected'), 'success');
       setCustomer(id);
       onChange(id);
-      setOpen(false);
+      close?.();
       setCurrent('global');
     },
-    [onChange]
+    [onChange],
   );
 
   if (totalCustomers <= 1) {
     return null;
   }
 
-  const customers = uniqBy(integrations, (u) => u?.customer?.name).filter(
-    (f) => f.customer?.name
-  );
+  const customers = uniqBy(integrations, (u) => u?.customer?.name).filter((f) => f.customer?.name);
 
-  if (list) {
-    return (
-      <div className="flex flex-col gap-[8px] pb-[16px]">
-        <div className="text-[14px] font-[600] text-textItemBlur">
-          {t('customers', 'Customers')}
-        </div>
-        {customers.map((p) => {
-          const selected = customer === p.customer?.id;
-          return (
-            <div
-              onClick={selectCustomer(p.customer?.id)}
-              key={p.customer?.id}
-              className="min-h-[48px] flex items-center justify-between gap-[12px] cursor-pointer select-none"
-            >
-              <div className="text-[14px] font-[600] truncate">
-                {p.customer?.name}
-              </div>
-              <div
-                className={clsx(
-                  'w-[24px] h-[24px] min-w-[24px] rounded-full border-[1.5px] flex justify-center items-center',
-                  selected ? 'border-[#FC69FF]' : 'border-newTextColor/20'
-                )}
-              >
-                {selected && (
-                  <div className="w-[12px] h-[12px] rounded-full bg-[#FC69FF]" />
-                )}
-              </div>
-            </div>
-          );
-        })}
+  const choices = (close?: () => void) => (
+    <div className="flex min-w-0 flex-col gap-1 pb-2">
+      <div className="px-2 py-1 text-[14px] font-[600] text-textItemBlur">
+        {t('customers', 'Customers')}
       </div>
-    );
-  }
-
-  return (
-    <div className="relative select-none z-[500]" ref={ref}>
-      <div
-        data-tooltip-id="tooltip"
-        data-tooltip-content={t('select_customer_tooltip', 'Select Customer')}
-        onClick={openClose}
-        className={clsx(
-          'relative z-[20] cursor-pointer h-[42px] rounded-[8px] px-[12px] border flex items-center',
-          open ? 'border-[#612BD3]' : 'border-newColColor'
-        )}
-      >
-        <UserIcon />
-      </div>
-      {open && (
-        <div
-          style={pos}
-          className="flex flex-col fixed pt-[12px] bg-newBgColorInner menu-shadow min-w-[250px]"
+      {customers.map((p) => (
+        <Button
+          key={p.customer?.id}
+          variant="toolbar"
+          aria-pressed={customer === p.customer?.id}
+          onClick={selectCustomer(p.customer?.id, close)}
         >
-          <div className="text-[14px] font-[600] px-[12px] mb-[5px]">
-            {t('customers', 'Customers')}
-          </div>
-          {customers.map((p) => (
-            <div
-              onClick={selectCustomer(p.customer?.id)}
-              key={p.customer?.id}
-              className="p-[12px] hover:bg-newBgColor text-[14px] font-[500] h-[32px] flex items-center"
-            >
-              {p.customer?.name}
-            </div>
-          ))}
-        </div>
-      )}
+          <span className="min-w-0 flex-1 whitespace-normal text-start [overflow-wrap:anywhere]">
+            {p.customer?.name}
+          </span>
+        </Button>
+      ))}
     </div>
+  );
+  return list ? (
+    choices()
+  ) : (
+    <CalendarFilterMenu
+      label={t('select_customer_tooltip', 'Select Customer')}
+      icon={
+        <span aria-hidden>
+          <UserIcon />
+        </span>
+      }
+    >
+      {choices}
+    </CalendarFilterMenu>
   );
 };

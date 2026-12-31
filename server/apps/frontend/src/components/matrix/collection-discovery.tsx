@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useSWRConfig } from 'swr';
 import { useState } from 'react';
 import { ArrowUpRight, RefreshCw, Search, UsersRound } from 'lucide-react';
-import { Button, Input, Select } from '@gitroom/frontend/components/matrix/ui';
+import { Button, Input, Select, StatusBadge } from '@gitroom/frontend/components/matrix/ui';
 import { type Station, shortId } from './station-data';
 import { type Creator, type Work, date, sourceNames, providers } from './collection-data';
 import {
@@ -42,9 +42,9 @@ export function DiscoveryPanel({ stations }: { stations: Station[] }) {
           <h2>发现与作品目录</h2>
           {rows.data && <span className="vh-count">{rows.data.total} 位</span>}
           {source.data && (
-            <span className="vh-status" data-state={source.ready ? 'online' : 'offline'}>
+            <StatusBadge state={source.ready ? source.data.provider : 'offline'}>
               {providers[source.data.provider]}
-            </span>
+            </StatusBadge>
           )}
         </div>
         <div className="vh-row">
@@ -158,11 +158,7 @@ function CreatorEntry({ row }: { row: Creator }) {
         {catalog ? (
           <div>
             <span>{catalog.screening === 'PASSED' ? '初筛已通过' : '等待初筛'}</span>
-            {catalog.blocked && (
-              <span className="vh-status" data-state="DISABLED">
-                已限制采集
-              </span>
-            )}
+            {catalog.blocked && <StatusBadge state="DISABLED">已限制采集</StatusBadge>}
             <small>{progress[catalog.status] ?? '目录状态未知'}</small>
           </div>
         ) : (

@@ -216,6 +216,10 @@
   font-weight: 500;
   line-height: 1.6;
 }
+.ui-status[data-waiting='true'] {
+  color: var(--info-text);
+  background: var(--info-bg);
+}
 .ui-status > svg {
   flex-shrink: 0;
 }
@@ -317,7 +321,8 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 32px 16px;
+  justify-content: center;
+  padding: clamp(32px, 7vh, 72px) 16px;
   color: var(--muted);
 }
 .ui-empty-icon {
@@ -331,14 +336,21 @@
   margin-bottom: 16px;
 }
 .ui-empty h3 {
+  margin: 0 0 6px;
+  font-weight: 600;
   color: var(--text);
   font-size: 15px;
   text-wrap: balance;
 }
 .ui-empty p {
-  margin: 0 0 14px;
-  max-width: 56ch;
+  margin: 0;
+  max-width: 48ch;
+  line-height: 1.6;
+  text-wrap: pretty;
   font-size: 12.5px;
+}
+.ui-empty .form-actions {
+  margin-top: 16px;
 }
 .ui-pagination {
   container: pagination / inline-size;
@@ -602,11 +614,15 @@ dialog .dialog-content :is(p, li, dd, code) {
   background: transparent;
   box-shadow: none;
   min-height: 28px;
-  padding: 3px 12px;
-  border-radius: 999px;
+  padding: 3px 10px;
+  border-radius: var(--radius-control);
   color: var(--accent);
   border: 1px solid var(--selected-border);
   font-size: 12px;
+}
+.ui-button-row:enabled:is(:hover, [aria-expanded='true']) {
+  background: var(--selected);
+  border-color: var(--accent);
 }
 .ui-row-button {
   display: grid;

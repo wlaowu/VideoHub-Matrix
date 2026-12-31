@@ -1,12 +1,11 @@
 'use client';
 
+import { Select, Checkbox } from '@gitroom/frontend/components/matrix/ui';
 import {
   PostComment,
   withProvider,
 } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
 import { FC } from 'react';
-import { Select } from '@gitroom/react/form/select';
-import { Checkbox } from '@gitroom/react/form/checkbox';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
 import { InstagramDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/instagram.dto';
 import { InstagramCollaboratorsTags } from '@gitroom/frontend/components/new-launch/providers/instagram/instagram.tags';
@@ -74,10 +73,7 @@ const InstagramCollaborators: FC<{
       {postCurrentType === 'post' && (
         <div className="mt-[18px]">
           <InstagramAudioSelector
-            label={t(
-              'instagram_audio_label',
-              'Audio (Reels only - single video)'
-            )}
+            label={t('instagram_audio_label', 'Audio (Reels only - single video)')}
             disabled={!isFacebookLogin}
             {...register('audio')}
           />
@@ -111,10 +107,7 @@ const InstagramCollaborators: FC<{
       )}
 
       <div className="mt-[18px]">
-        <Checkbox
-          label={t('label_made_with_ai', 'Made with AI')}
-          {...register('made_with_ai')}
-        />
+        <Checkbox label={t('label_made_with_ai', 'Made with AI')} {...register('made_with_ai')} />
       </div>
 
       {isFacebookLogin && (
@@ -135,5 +128,5 @@ export default withProvider<InstagramDto>({
   CustomPreviewComponent: InstagramPreview,
   dto: InstagramDto,
   maximumCharacters: 2200,
-  comments: 'no-media'
+  comments: 'no-media',
 });

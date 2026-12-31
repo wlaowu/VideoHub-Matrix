@@ -1,4 +1,4 @@
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { FC, useCallback } from 'react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
@@ -17,7 +17,7 @@ export const SeparatePost: FC<{
     if (
       await deleteDialog(
         'Are you sure you want to separate all posts? This action is not reversible.',
-        'Yes'
+        'Yes',
       )
     ) {
       props.changeLoading(true);
@@ -38,7 +38,7 @@ export const SeparatePost: FC<{
   }, [len, posts]);
 
   return (
-    <Button className="!h-[30px] !text-sm !bg-red-800" onClick={notReversible}>
+    <Button variant="danger" onClick={notReversible}>
       {t('separate_post', 'Separate post to multiple posts')}
     </Button>
   );

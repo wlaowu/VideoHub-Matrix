@@ -1,9 +1,9 @@
 'use client';
 
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import clsx from 'clsx';
-import { Button } from '@gitroom/react/form/button';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useCustomProviderFunction } from '@gitroom/frontend/components/launches/helpers/use.custom.provider.function';
 
@@ -67,7 +67,7 @@ export interface ContinueProviderConfig<TItem, TSelection> {
 }
 
 export function withContinueProvider<TItem, TSelection>(
-  config: ContinueProviderConfig<TItem, TSelection>
+  config: ContinueProviderConfig<TItem, TSelection>,
 ): FC<ContinueProviderProps> & { multiple: boolean } {
   const {
     endpoint,
@@ -103,12 +103,12 @@ export function withContinueProvider<TItem, TSelection>(
     const isMultiple = !!multiple && !!allowMultiple;
     const isNew = useCallback(
       (item: TItem) => !connectedIds?.includes(getItemId(item)),
-      [connectedIds]
+      [connectedIds],
     );
     const [selections, setSelections] = useState<TSelection[]>([]);
     const itemSelected = useCallback(
       (item: TItem) => selections.some((value) => isSelected(item, value)),
-      [selections]
+      [selections],
     );
 
     const loadData = useCallback(async () => {
@@ -123,20 +123,13 @@ export function withContinueProvider<TItem, TSelection>(
       }
     }, [initialData]);
 
-    const { data, isLoading } = useSWR(
-      initialData ? null : swrKey,
-      loadData,
-      SWR_OPTIONS
-    );
+    const { data, isLoading } = useSWR(initialData ? null : swrKey, loadData, SWR_OPTIONS);
 
     const resolvedData = initialData || (Array.isArray(data) ? data : []);
 
     const newSelected = useMemo(
-      () =>
-        (resolvedData as TItem[]).filter(
-          (item) => itemSelected(item) && isNew(item)
-        ).length,
-      [resolvedData, itemSelected, isNew]
+      () => (resolvedData as TItem[]).filter((item) => itemSelected(item) && isNew(item)).length,
+      [resolvedData, itemSelected, isNew],
     );
 
     const handleSelect = useCallback(
@@ -150,10 +143,10 @@ export function withContinueProvider<TItem, TSelection>(
             ? current.filter((value) => !isSelected(item, value))
             : isNew(item) && maxNew !== undefined && newSelected >= maxNew
             ? current
-            : [...current, getSelectionValue(item)]
+            : [...current, getSelectionValue(item)],
         );
       },
-      [isMultiple, maxNew, newSelected, isNew]
+      [isMultiple, maxNew, newSelected, isNew],
     );
 
     const handleSave = useCallback(async () => {
@@ -163,21 +156,19 @@ export function withContinueProvider<TItem, TSelection>(
       await onSave(
         isMultiple
           ? { pages: selections.map(transformSaveData) }
-          : transformSaveData(selections[0])
+          : transformSaveData(selections[0]),
       );
     }, [onSave, selections, isMultiple]);
 
     const filteredData = useMemo(() => {
       return (
-        (resolvedData as TItem[])?.filter(
-          (item) => !existingId.includes(getItemId(item))
-        ) || []
+        (resolvedData as TItem[])?.filter((item) => !existingId.includes(getItemId(item))) || []
       );
     }, [resolvedData, existingId]);
 
     const hasDisabled = useMemo(
       () => filteredData.some((item) => !!getDisabledMessage?.(item)),
-      [filteredData]
+      [filteredData],
     );
 
     if (!isLoading && !resolvedData?.length) {
@@ -215,10 +206,7 @@ export function withContinueProvider<TItem, TSelection>(
         {isMultiple && !!channelQuota && (
           <div className="flex justify-between text-[14px]">
             <span>
-              {t(
-                'existing_channels_plan_quota',
-                'Existing Channels / Plan Channel Quota'
-              )}
+              {t('existing_channels_plan_quota', 'Existing Channels / Plan Channel Quota')}
             </span>
             <span>
               {channelQuota.used + newSelected} / {channelQuota.total}
@@ -240,10 +228,8 @@ export function withContinueProvider<TItem, TSelection>(
                 key={getItemId(item)}
                 className={clsx(
                   'flex flex-col w-full text-center gap-[10px] border border-input p-[10px] rounded-[8px]',
-                  disabled || full
-                    ? 'opacity-50 cursor-not-allowed'
-                    : 'hover:bg-seventh',
-                  selected && 'bg-seventh border-primary'
+                  disabled || full ? 'opacity-50 cursor-not-allowed' : 'hover:bg-seventh',
+                  selected && 'bg-seventh border-primary',
                 )}
                 onClick={disabled || full ? undefined : handleSelect(item)}
                 {...(full
@@ -252,7 +238,7 @@ export function withContinueProvider<TItem, TSelection>(
                       'data-tooltip-place': 'bottom',
                       'data-tooltip-content': t(
                         'no_channels_left_in_plan',
-                        'There are no channels left in your plan for another page'
+                        'There are no channels left in your plan for another page',
                       ),
                     }
                   : {})}
@@ -260,18 +246,13 @@ export function withContinueProvider<TItem, TSelection>(
                 {renderItem(item, selected)}
                 {!!disabled && (
                   <div className="flex items-center justify-center gap-[6px] text-[12px]">
-                    <span>
-                      {t(disabled.caption.key, disabled.caption.text)}
-                    </span>
+                    <span>{t(disabled.caption.key, disabled.caption.text)}</span>
                     <button
                       type="button"
                       className="cursor-pointer"
                       data-tooltip-id="tooltip"
                       data-tooltip-place="bottom"
-                      data-tooltip-content={t(
-                        disabled.tooltip.key,
-                        disabled.tooltip.text
-                      )}
+                      data-tooltip-content={t(disabled.tooltip.key, disabled.tooltip.text)}
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"

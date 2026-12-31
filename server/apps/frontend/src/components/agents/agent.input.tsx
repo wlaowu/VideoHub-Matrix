@@ -1,11 +1,9 @@
 import React, { useMemo, useRef, useState } from 'react';
-import {
-  useCopilotChatInternal,
-  useCopilotContext,
-  useCopilotReadable,
-} from '@copilotkit/react-core';
+import { useCopilotChatInternal, useCopilotContext } from '@copilotkit/react-core';
+import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import AutoResizingTextarea from '@gitroom/frontend/components/agents/agent.textarea';
 import { useChatContext, InputProps } from '@copilotkit/react-ui';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 const MAX_NEWLINES = 6;
 
 export const Input = ({
@@ -18,6 +16,7 @@ export const Input = ({
   onChange,
 }: InputProps & { onChange: (value: string) => void }) => {
   const context = useChatContext();
+  const t = useT();
   const copilotContext = useCopilotContext();
   const showPoweredBy = !copilotContext.copilotApiConfig?.publicApiKey;
 
@@ -48,9 +47,7 @@ export const Input = ({
 
   const isInProgress = inProgress;
   const buttonIcon =
-    isInProgress && !hideStopButton
-      ? context.icons.stopIcon
-      : context.icons.sendIcon;
+    isInProgress && !hideStopButton ? context.icons.stopIcon : context.icons.sendIcon;
 
   const { interrupt } = useCopilotChatInternal();
   const canSend = useMemo(() => {
@@ -64,14 +61,11 @@ export const Input = ({
   const sendDisabled = !canSend && !canStop;
 
   return (
-    <div
-      className={`copilotKitInputContainer ${
-        showPoweredBy ? 'poweredByContainer' : ''
-      }`}
-    >
+    <div className={`copilotKitInputContainer ${showPoweredBy ? 'poweredByContainer' : ''}`}>
       <div className="copilotKitInput" onClick={handleDivClick}>
         <AutoResizingTextarea
           ref={textareaRef}
+          label={t('chat', 'Chat')}
           placeholder={context.labels.placeholder}
           autoFocus={false}
           maxRows={MAX_NEWLINES}
@@ -93,25 +87,29 @@ export const Input = ({
         />
         <div className="copilotKitInputControls">
           {onUpload && (
-            <button onClick={onUpload} className="copilotKitInputControlButton">
+            <Button
+              variant="icon"
+              type="button"
+              aria-label={t('upload', 'Upload')}
+              onClick={onUpload}
+              className="copilotKitInputControlButton"
+            >
               {context.icons.uploadIcon}
-            </button>
+            </Button>
           )}
 
           <div style={{ flexGrow: 1 }} />
-          <button
+          <Button
+            variant="icon"
+            aria-label={canStop ? t('stop', 'Stop') : t('send_message', 'Send Message')}
             disabled={sendDisabled}
             onClick={isInProgress && !hideStopButton ? onStop : send}
             data-copilotkit-in-progress={inProgress}
-            data-test-id={
-              inProgress
-                ? 'copilot-chat-request-in-progress'
-                : 'copilot-chat-ready'
-            }
+            data-test-id={inProgress ? 'copilot-chat-request-in-progress' : 'copilot-chat-ready'}
             className="copilotKitInputControlButton"
           >
             {buttonIcon}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

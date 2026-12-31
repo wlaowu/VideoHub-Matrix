@@ -52,8 +52,8 @@ export function CollectionPolicy({ data, reload }: Props) {
   return (
     <div className="vh-policy-grid">
       <Editor settings={s} reload={reload} />
-      <aside className="vh-box vh-policy-info">
-        <h2>当前采集环境</h2>
+      <section className="vh-box vh-policy-info" aria-labelledby="policy-environment">
+        <h2 id="policy-environment">当前采集环境</h2>
         <dl>
           <div>
             <dt>策略版本</dt>
@@ -91,7 +91,7 @@ export function CollectionPolicy({ data, reload }: Props) {
           </p>
         ))}
         <p className="vh-muted">恢复采集不会解除余额耗尽、权限不足或接口限流等限制。</p>
-      </aside>
+      </section>
     </div>
   );
 }

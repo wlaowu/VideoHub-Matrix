@@ -3,12 +3,11 @@
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import useSWR from 'swr';
 import React, { FC, useCallback, useState } from 'react';
-import { Button } from '@gitroom/react/form/button';
+import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
 import { useRouter } from 'next/navigation';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { FieldValues, FormProvider, useForm } from 'react-hook-form';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Input } from '@gitroom/react/form/input';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { ModalWrapperComponent } from '@gitroom/frontend/components/new-launch/modal.wrapper.component';
 
@@ -68,7 +67,7 @@ export const ApiModal: FC<{
 
       setLoading(false);
     },
-    [props]
+    [props],
   );
 
   const t = useT();
@@ -76,10 +75,7 @@ export const ApiModal: FC<{
   return (
     <div className="relative">
       <FormProvider {...methods}>
-        <form
-          className="gap-[8px] flex flex-col"
-          onSubmit={methods.handleSubmit(submit)}
-        >
+        <form className="gap-[8px] flex flex-col" onSubmit={methods.handleSubmit(submit)}>
           <div className="pt-[10px]">
             <Input label="API Key" name="api" />
           </div>
@@ -117,12 +113,10 @@ export const ThirdPartyListComponent: FC<{ reload: () => void }> = (props) => {
       modals.openModal({
         title: `Add API key for ${title}`,
         withCloseButton: false,
-        children: (
-          <ApiModal identifier={identifier} title={title} update={reload} />
-        ),
+        children: <ApiModal identifier={identifier} title={title} update={reload} />,
       });
     },
-    []
+    [],
   );
 
   // Installed on the other platform, not connected here with an API key.
@@ -131,26 +125,19 @@ export const ThirdPartyListComponent: FC<{ reload: () => void }> = (props) => {
     (installUrl: string) => () => {
       window.open(installUrl, '_blank', 'noopener,noreferrer');
     },
-    []
+    [],
   );
 
   return (
     <div className="grid grid-cols-4 tablet:grid-cols-3 mobile:!grid-cols-2 gap-[10px] justify-items-center justify-center">
       {data?.map((p: any) => (
         <div
-          onClick={
-            p.installUrl
-              ? install(p.installUrl)
-              : addApiKey(p.title, p.identifier)
-          }
+          onClick={p.installUrl ? install(p.installUrl) : addApiKey(p.title, p.identifier)}
           key={p.identifier}
-          className="w-full h-full p-[20px] mobile:p-[14px] min-h-[100px] text-[14px] bg-newTableHeader hover:bg-newTableBorder rounded-[8px] transition-all text-textColor relative flex flex-col gap-[15px] cursor-pointer"
+          className="w-full h-full p-[20px] mobile:p-[14px] min-h-[100px] text-[14px] bg-newTableHeader hover:bg-newTableBorder rounded-[8px] transition-[color,background-color,border-color,opacity,transform] text-textColor relative flex flex-col gap-[15px] cursor-pointer"
         >
           <div>
-            <img
-              className="w-[32px] h-[32px]"
-              src={`/icons/third-party/${p.identifier}.png`}
-            />
+            <img className="w-[32px] h-[32px]" src={`/icons/third-party/${p.identifier}.png`} />
           </div>
           <div className="whitespace-pre-wrap text-left text-lg">{p.title}</div>
           <div className="whitespace-pre-wrap text-left">{p.description}</div>

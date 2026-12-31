@@ -8,25 +8,26 @@ import EmailNotificationsComponent from '@gitroom/frontend/components/settings/e
 import ShortlinkPreferenceComponent from '@gitroom/frontend/components/settings/shortlink-preference.component';
 import AutoLinkPreviewComponent from '@gitroom/frontend/components/settings/auto-link-preview.component';
 import DeleteAccountComponent from '@gitroom/frontend/components/settings/delete-account.component';
+import './settings.css';
 
 const MetricComponent = dynamic(
   () => import('@gitroom/frontend/components/settings/metric.component'),
   {
     ssr: false,
-  }
+  },
 );
 
 export const GlobalSettings = () => {
   const t = useT();
   return (
-    <div className="flex flex-col">
-      <h3 className="text-[20px]">{t('global_settings', 'Global Settings')}</h3>
+    <main className="vh-settings-page">
+      <h1 className="vh-settings-title">{t('global_settings', 'Global Settings')}</h1>
       <AuthenticationComponent />
       <MetricComponent />
       <EmailNotificationsComponent />
       <ShortlinkPreferenceComponent />
       <AutoLinkPreviewComponent />
       <DeleteAccountComponent />
-    </div>
+    </main>
   );
 };

@@ -3,8 +3,8 @@
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
+import { Input } from '@gitroom/frontend/components/matrix/ui';
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 
@@ -26,7 +26,7 @@ export function Activate() {
 
   useEffect(() => {
     if (cooldown <= 0) return;
-    
+
     const timer = setInterval(() => {
       setCooldown((prev) => prev - 1);
     }, 1000);
@@ -78,7 +78,7 @@ export function Activate() {
         <br />
         {t(
           'please_check_your_email_to_activate_your_account',
-          'Please check your email to activate your account.'
+          'Please check your email to activate your account.',
         )}
       </div>
 
@@ -91,7 +91,7 @@ export function Activate() {
             <div className="text-green-400">
               {t(
                 'activation_email_sent',
-                'Activation email has been sent! Please check your inbox.'
+                'Activation email has been sent! Please check your inbox.',
               )}
             </div>
             {cooldown > 0 ? (
@@ -99,26 +99,16 @@ export function Activate() {
                 {t('resend_available_in', 'You can resend in')} {cooldown}s
               </p>
             ) : (
-              <Button
-                onClick={resetToForm}
-                className="rounded-[10px] !h-[52px]"
-              >
-                {t('send_again', 'Send Again')}
-              </Button>
+              <Button onClick={resetToForm}>{t('send_again', 'Send Again')}</Button>
             )}
           </div>
         ) : status === 'already_activated' ? (
           <div className="flex flex-col gap-4">
             <div className="text-green-400">
-              {t(
-                'account_already_activated',
-                'Great news! Your account is already activated.'
-              )}
+              {t('account_already_activated', 'Great news! Your account is already activated.')}
             </div>
             <Link href="/auth/login">
-              <Button className="rounded-[10px] !h-[52px] w-full">
-                {t('go_to_login', 'Go to Login')}
-              </Button>
+              <Button className="w-full">{t('go_to_login', 'Go to Login')}</Button>
             </Link>
           </div>
         ) : (
@@ -131,12 +121,7 @@ export function Activate() {
                 type="email"
                 placeholder={t('email_address', 'Email Address')}
               />
-              <Button
-                type="submit"
-                className="rounded-[10px] !h-[52px]"
-                loading={loading}
-                disabled={cooldown > 0}
-              >
+              <Button type="submit" loading={loading} disabled={cooldown > 0}>
                 {cooldown > 0
                   ? `${t('resend_available_in', 'You can resend in')} ${cooldown}s`
                   : t('resend_activation_email', 'Resend Activation Email')}

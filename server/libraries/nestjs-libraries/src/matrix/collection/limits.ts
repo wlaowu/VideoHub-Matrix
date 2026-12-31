@@ -3,6 +3,7 @@ import { Redis } from 'ioredis';
 import type { MatrixSourceAccount as Account } from '@prisma/client';
 import { recoveryDay } from '../recovery';
 import { getApiConfig } from '../config';
+import { alert } from './alerts';
 import { fail, type Tx } from './input';
 
 export async function lockAccount(tx: Tx, id: string) {
@@ -40,23 +41,41 @@ export type Ticket = { accountId: string; endpoint: string; status: number; issu
 @Injectable()
 export class SourceLimits implements OnModuleDestroy {
   private redis?: Redis;
+  private connection() {
+    if (!this.redis || this.redis.status === 'end') {
+      this.redis = new Redis(getApiConfig().redisUrl, {
+        lazyConnect: true,
+        maxRetriesPerRequest: 0,
+        retryStrategy: () => null,
+        connectTimeout: 800,
+        commandTimeout: 900,
+      });
+      this.redis.on('error', () => {
+        /* No connection details in logs. */
+      });
+    }
+    return this.redis;
+  }
+  async saveCheck(id: string, value: string) {
+    try {
+      await this.connection().set('matrix:recheck:' + id, value, 'EX', 120);
+    } catch {
+      fail(503, 'AUTH_UNAVAILABLE');
+    }
+  }
+  async readCheck(id: string) {
+    try {
+      return await this.connection().get('matrix:recheck:' + id);
+    } catch {
+      fail(503, 'AUTH_UNAVAILABLE');
+    }
+  }
   async take(account: Account, endpoint: string, dispatch = false): Promise<Ticket> {
     const prefix = 'matrix:collection:{' + account.id + '}:' + (dispatch ? 'dispatch:' : '');
     const ticket = { accountId: account.id, endpoint, status: 503, issued: Date.now() };
     try {
-      if (!this.redis || this.redis.status === 'end') {
-        this.redis = new Redis(getApiConfig().redisUrl, {
-          lazyConnect: true,
-          maxRetriesPerRequest: 0,
-          retryStrategy: () => null,
-          connectTimeout: 800,
-          commandTimeout: 900,
-        });
-        this.redis.on('error', () => {
-          /* No connection details in logs. */
-        });
-      }
-      const ok = await this.redis.eval(
+      const redis = this.connection();
+      const ok = await redis.eval(
         buckets,
         2,
         prefix,
@@ -171,9 +190,32 @@ export async function admission(
   endpoint: string,
   ticket: Ticket,
   live = false,
+  task?: { workstationId: string; taskId: string },
 ) {
   if (ticket.accountId !== a.id || ticket.endpoint !== endpoint) fail(409, 'POLICY_CHANGED');
   const funds = await budget(tx, a, endpoint, live);
+  if (live && task) {
+    const key = { ...task, accountId: a.id, scope: 'account', reason: '402' };
+    const where = { accountId_scope_reason_workstationId_taskId: key };
+    if (funds === '402' || funds === 'BALANCE') {
+      if (
+        funds === 'BALANCE' &&
+        !(await tx.matrixSourceAlert.findFirst({
+          where: { accountId: a.id, scope: 'account', reason: '402', resolvedAt: null },
+        }))
+      )
+        await alert(tx, a.id, 'account', '402', true);
+      await tx.matrixSourceWait.upsert({
+        where,
+        create: { ...key, state: 'RECHECK' },
+        update: { resumedAt: null, state: 'RECHECK' },
+      });
+    } else if (typeof funds !== 'string') {
+      const pending = await tx.matrixSourceWait.findUnique({ where });
+      if (pending?.state === 'RECHECK' && (!pending.resumedAt || pending.resumedAt > funds.now))
+        return 'BALANCE';
+    }
+  }
   if (typeof funds === 'string') return funds;
   const { now, budgetDate, budgetMonth } = funds;
   if (ticket.status === 503 || Date.now() - ticket.issued > 1500) fail(503, 'LIMIT_UNAVAILABLE');
