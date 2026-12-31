@@ -5,11 +5,12 @@ usage() {
   cat >&2 <<'EOF'
 用法:
   codex-switch doumvips|openai [--no-windows]
-  codex-switch doumvips|openai --fork <SESSION_ID> [--project <DIR>] [--dry-run] [--no-windows]
+  codex-switch doumvips|openai --continue <SESSION_ID> [--project <DIR>] [--dry-run] [--no-windows]
+  兼容写法: --fork <SESSION_ID>
 
 说明:
   普通模式切换新会话默认供应商。
-  --fork 模式会保留原线程，并用目标供应商创建原生续接线程。
+  --continue 模式会保留原线程，并用目标供应商创建原生续接线程。
 EOF
   exit 2
 }
@@ -33,7 +34,7 @@ while [ "$#" -gt 0 ]; do
       sync_windows=0
       shift
       ;;
-    --fork)
+    --fork|--continue)
       [ "$#" -ge 2 ] || usage
       fork_session="$2"
       shift 2
