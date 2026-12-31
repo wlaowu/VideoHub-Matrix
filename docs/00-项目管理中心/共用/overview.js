@@ -5142,7 +5142,7 @@ globalThis.VHIndex = {
         "已完成": 19,
         "部分完成": 19,
         "待验证": 2,
-        "未开发": 23
+        "未开发": 25
       },
       "joint": {
         "已完成": 3,
@@ -5151,7 +5151,7 @@ globalThis.VHIndex = {
         "未开发": 1
       }
     },
-    "total": 147,
+    "total": 149,
     "marked": 30,
     "pending": 113,
     "cases": 113

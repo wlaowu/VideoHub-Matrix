@@ -181,7 +181,7 @@ test('频道、日历和列表仅展示 YouTube，首屏与翻页不请求未开
     delete globalThis.HTMLElement;
     delete globalThis.Node;
   });
-  const { render, cleanup, waitFor, fireEvent } = require('@testing-library/react');
+  const { render, cleanup, waitFor, fireEvent, within } = require('@testing-library/react');
   const { createElement: h } = require('react');
   const {
     SearchParamsContext,
@@ -238,20 +238,40 @@ test('频道、日历和列表仅展示 YouTube，首屏与翻页不请求未开
     assert.equal(view.container.querySelector('[draggable="true"]'), null);
     assert.equal(view.container.querySelector('[data-tooltip-content="Search posts"]'), null);
     assert.match(view.container.textContent, /Read only/);
+    assert.equal(view.getByRole('button', { name: 'Day' }).getAttribute('aria-pressed'), 'true');
+    assert.equal(view.getByRole('button', { name: 'Week' }).getAttribute('aria-pressed'), 'false');
+    assert.equal(view.getByRole('button', { name: 'Month' }).getAttribute('aria-pressed'), 'false');
+    assert.ok(view.getByRole('button', { name: 'Previous period' }));
+    assert.ok(view.getByRole('button', { name: 'Next period' }));
+    assert.ok(view.getByRole('button', { name: 'Today' }));
     fireEvent.click(item);
     fireEvent.click(view.getByText('List'));
     await view.findByText('Schedule 0');
+    assert.equal(view.getByRole('button', { name: 'List' }).getAttribute('aria-pressed'), 'true');
+    assert.equal(view.getByRole('button', { name: 'All' }).getAttribute('aria-pressed'), 'true');
     assert.ok(view.getByText('Schedule 3'));
     assert.equal(view.queryByText(/^Schedule [12]$/), null);
     assert.match(view.getByRole('navigation').textContent, /1 of 2/);
     fireEvent.click(view.getByRole('button', { name: 'Next' }));
     await waitFor(() => assert.match(view.getByRole('navigation').textContent, /2 of 2/));
     assert.equal(requests.at(-1).searchParams.get('page'), '1');
-    fireEvent.click(view.container.querySelector('[data-tooltip-content="Select Channels"]'));
-    assert.ok(view.getByText('Channel 3'));
+    const filter = view.container.querySelector('[data-tooltip-content="Select Channels"]');
+    assert.equal(filter.tagName, 'BUTTON');
+    assert.equal(filter.getAttribute('aria-expanded'), 'false');
+    fireEvent.click(filter);
+    assert.equal(filter.getAttribute('aria-expanded'), 'true');
+    const menu = within(document.getElementById(filter.getAttribute('aria-controls')));
+    assert.equal(document.activeElement, menu.getByRole('checkbox', { name: 'Select all' }));
+    assert.ok(menu.getByText('Channel 3'));
     assert.equal(view.queryByText(/^Channel [12]$/), null);
-    // The upstream checkbox is a div containing the check mark.
-    fireEvent.click(view.getByText('Channel 0').parentElement.querySelector('svg'));
+    const channel = menu.getByRole('checkbox', { name: 'Channel 0' });
+    assert.ok(channel.checked);
+    fireEvent.click(channel);
+    assert.equal(channel.checked, false);
+    assert.ok(menu.getByRole('checkbox', { name: 'Channel 3' }).checked);
+    fireEvent.keyDown(channel, { key: 'Escape' });
+    assert.equal(filter.getAttribute('aria-expanded'), 'false');
+    assert.equal(document.activeElement, filter);
     await view.findByText('Schedule 3');
     assert.equal(view.queryByText('Schedule 0'), null);
     assert.equal(requests.at(-1).searchParams.get('page'), '0');
@@ -260,6 +280,138 @@ test('频道、日历和列表仅展示 YouTube，首屏与翻页不请求未开
       requests.map((item) => item.pathname),
       ['/integrations/list', '/posts', '/posts/list', '/posts/list', '/posts/list'],
     );
+
+    // On phones the same selected ids appear in a named sheet. Opening and
+    // dismissing it must never change the filters or cause a network read.
+    const sheetTrigger = view
+      .getAllByRole('button', { name: 'Select Channels' })
+      .find((button) => button !== filter);
+    sheetTrigger.focus();
+    fireEvent.click(sheetTrigger);
+    const sheet = within(document.getElementById(sheetTrigger.getAttribute('aria-controls')));
+    const close = sheet.getByRole('button', { name: 'Close' });
+    const done = sheet.getByRole('button', { name: 'Done' });
+    assert.equal(document.activeElement, close);
+    assert.equal(sheet.getByRole('checkbox', { name: 'Channel 0' }).checked, false);
+    assert.equal(sheet.getByRole('checkbox', { name: 'Channel 3' }).checked, true);
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true });
+    assert.equal(document.activeElement, done);
+    fireEvent.keyDown(done, { key: 'Tab' });
+    assert.equal(document.activeElement, close);
+    fireEvent.keyDown(close, { key: 'Escape' });
+    assert.equal(document.activeElement, sheetTrigger);
+    assert.equal(sheetTrigger.getAttribute('aria-expanded'), 'false');
+    assert.equal(document.body.classList.contains('bottomSheetOpen'), false);
+    assert.equal(requests.length, 5);
+
+    // A breakpoint can hide the active trigger without firing a focus event.
+    // JSDOM has no CSS layout, so supply the toolbar's two visibility states.
+    const desktopAnchor = filter.parentElement;
+    const desktopRect = t.mock.method(desktopAnchor, 'getBoundingClientRect', () => ({ width: 0 }));
+    fireEvent.click(filter);
+    fireEvent(window, new window.Event('resize'));
+    assert.equal(filter.getAttribute('aria-expanded'), 'false');
+    assert.equal(document.activeElement, sheetTrigger);
+    desktopRect.mock.restore();
+    fireEvent.click(sheetTrigger);
+    const visible = t.mock.method(filter, 'getClientRects', () => [new window.DOMRect()]);
+    fireEvent(window, new window.Event('resize'));
+    assert.equal(sheetTrigger.getAttribute('aria-expanded'), 'false');
+    assert.equal(document.body.classList.contains('bottomSheetOpen'), false);
+    assert.equal(document.activeElement, filter);
+    visible.mock.restore();
+    assert.equal(requests.length, 5);
+
+    // Date navigation is distinct from list pagination. Keep the query and view names in sync.
+    for (const name of ['Week', 'Month', 'Day']) {
+      const control = view.getByRole('button', { name });
+      fireEvent.click(control);
+      assert.equal(control.getAttribute('aria-pressed'), 'true');
+      assert.equal(new URL(window.location.href).searchParams.get('display'), name.toLowerCase());
+      await waitFor(() =>
+        assert.equal(requests.at(-1).searchParams.get('display'), name.toLowerCase()),
+      );
+      assert.equal(requests.at(-1).pathname, '/posts');
+      assert.equal(view.container.querySelector('[draggable="true"]'), null);
+    }
+    const before = new URL(window.location.href).searchParams.get('startDate');
+    fireEvent.click(view.getByRole('button', { name: 'Previous period' }));
+    assert.notEqual(new URL(window.location.href).searchParams.get('startDate'), before);
+    fireEvent.click(view.getByRole('button', { name: 'Next period' }));
+    assert.equal(new URL(window.location.href).searchParams.get('startDate'), before);
+    assert.ok(requests.slice(5).every((r) => r.pathname === '/posts'));
+
+    await t.test('只读日历区分加载、失败、空结果和同一时段的四种发布状态', async () => {
+      const { Calendar } = require('@gitroom/frontend/components/launches/calendar');
+      const { CalendarContext } = require('@gitroom/frontend/components/launches/calendar.context');
+      const { DNDProvider } = require('@gitroom/frontend/components/launches/helpers/dnd.provider');
+      const { fromUtc } = require('@gitroom/frontend/components/layout/set.timezone');
+      const states = ['QUEUE', 'DRAFT', 'PUBLISHED', 'ERROR'];
+      const entries = states.map((state, index) => ({
+        ...posts[0],
+        id: 'readonly-' + index,
+        content: 'Work ' + index,
+        state,
+        // An old error on a successful row must not be presented as a current failure.
+        error: state === 'ERROR' ? 'Channel unavailable' : 'Previous error',
+        note: state === 'PUBLISHED' ? 'Published note' : null,
+      }));
+      const dates = new Map(entries.map((entry) => [entry, fromUtc(entry.publishDate)]));
+      let retries = 0;
+      const calendar = (changes) =>
+        h(
+          DNDProvider,
+          null,
+          h(
+            CalendarContext.Provider,
+            {
+              value: {
+                readOnly: true,
+                display: 'day',
+                startDate: '2026-12-25',
+                integrations: [channels[0]],
+                posts: [],
+                postDates: dates,
+                currentHour: dates.get(entries[0]),
+                reloadCalendarView: () => retries++,
+                ...changes,
+              },
+            },
+            h(Calendar),
+          ),
+        );
+      view.rerender(calendar({ loading: true }));
+      assert.equal(view.getByRole('status').getAttribute('aria-busy'), 'true');
+      view.rerender(calendar({ loadFailed: true }));
+      assert.match(view.getByRole('alert').textContent, /Unable to load posts/);
+      fireEvent.click(view.getByRole('button', { name: 'Try again' }));
+      assert.equal(retries, 1);
+      view.rerender(calendar({}));
+      assert.ok(view.getByText('No posts found'));
+      view.rerender(calendar({ posts: entries }));
+      assert.equal(view.getAllByRole('article').length, 3);
+      const disclosure = view.getByRole('button', { expanded: false });
+      fireEvent.click(disclosure);
+      assert.equal(disclosure.getAttribute('aria-expanded'), 'true');
+      const rows = view.getAllByRole('article');
+      assert.deepEqual(
+        rows.map((row) => row.dataset.state),
+        states,
+      );
+      assert.equal(
+        new Set(rows.map((row) => row.querySelector('.vh-date-state svg').innerHTML)).size,
+        4,
+      );
+      for (const [index, label] of ['Scheduled', 'Draft', 'Published', 'Failed'].entries()) {
+        assert.ok(within(rows[index]).getByText(label));
+        assert.equal(within(rows[index]).queryByRole('button'), null);
+      }
+      assert.equal(view.queryByText('Previous error'), null);
+      assert.ok(view.getByText('Channel unavailable'));
+      assert.ok(view.getByText('Published note'));
+      fireEvent.click(disclosure);
+      assert.equal(view.getAllByRole('article').length, 3);
+    });
   } finally {
     cleanup();
     await new Promise((resolve) => setImmediate(resolve));

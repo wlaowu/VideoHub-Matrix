@@ -1,9 +1,9 @@
+import { Select } from '@gitroom/frontend/components/matrix/ui';
 import React, { FC, Fragment, useCallback, useMemo, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import clsx from 'clsx';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Select } from '@gitroom/react/form/select';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 import { MissingReleaseModal } from '@gitroom/frontend/components/launches/missing-release.modal';
 import {
@@ -37,21 +37,21 @@ export const StatisticsModal: FC<{
 
   const { data: statisticsData, isLoading: isLoadingStatistics } = useSWR(
     `/posts/${postId}/statistics`,
-    loadStatistics
+    loadStatistics,
   );
 
-  const { data: analyticsData, isLoading: isLoadingAnalytics, mutate: mutateAnalytics } = useSWR(
-    `/analytics/post/${postId}?date=${dateRange}`,
-    loadPostAnalytics,
-    {
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      revalidateIfStale: false,
-      revalidateOnMount: true,
-      refreshWhenHidden: false,
-      refreshWhenOffline: false,
-    }
-  );
+  const {
+    data: analyticsData,
+    isLoading: isLoadingAnalytics,
+    mutate: mutateAnalytics,
+  } = useSWR(`/analytics/post/${postId}?date=${dateRange}`, loadPostAnalytics, {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    revalidateIfStale: false,
+    revalidateOnMount: true,
+    refreshWhenHidden: false,
+    refreshWhenOffline: false,
+  });
 
   const isMissing = analyticsData && !Array.isArray(analyticsData) && analyticsData.missing;
 
@@ -65,7 +65,7 @@ export const StatisticsModal: FC<{
 
   const metrics: AnalyticsMetric[] = useMemo(
     () => (Array.isArray(analyticsData) ? analyticsData : []),
-    [analyticsData]
+    [analyticsData],
   );
   const series = metrics.find((metric) => isSeries(metric));
 
@@ -85,9 +85,7 @@ export const StatisticsModal: FC<{
           {analyticsData && Array.isArray(analyticsData) && analyticsData.length > 0 && (
             <div className="flex flex-col gap-[14px]">
               <div className="flex items-center justify-between">
-                <h3 className="text-[18px] font-[500]">
-                  {t('post_analytics', 'Post Analytics')}
-                </h3>
+                <h3 className="text-[18px] font-[500]">{t('post_analytics', 'Post Analytics')}</h3>
                 <div className="max-w-[150px]">
                   <Select
                     label=""
@@ -110,7 +108,7 @@ export const StatisticsModal: FC<{
                   'grid gap-[1px] rounded-[12px] overflow-hidden border border-newTableBorder bg-newTableBorder mobile:grid-cols-2',
                   ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'][
                     Math.min(metrics.length, MAX_TILES)
-                  ]
+                  ],
                 )}
               >
                 {metrics.slice(0, MAX_TILES).map((metric, index, tiles) => (
@@ -119,9 +117,7 @@ export const StatisticsModal: FC<{
                     metric={metric}
                     // an odd last tile on phones takes the whole row
                     className={clsx(
-                      index === tiles.length - 1 &&
-                        index % 2 === 0 &&
-                        'mobile:col-span-2'
+                      index === tiles.length - 1 && index % 2 === 0 && 'mobile:col-span-2',
                     )}
                   />
                 ))}

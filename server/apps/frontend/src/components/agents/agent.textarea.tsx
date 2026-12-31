@@ -1,7 +1,8 @@
-import React, { useState, useRef, useEffect, forwardRef, useImperativeHandle } from "react";
+import React, { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
 
 interface AutoResizingTextareaProps {
   maxRows?: number;
+  label: string;
   placeholder?: string;
   value: string;
   onChange: (event: React.ChangeEvent<HTMLTextAreaElement>) => void;
@@ -15,6 +16,7 @@ const AutoResizingTextarea = forwardRef<HTMLTextAreaElement, AutoResizingTextare
   (
     {
       maxRows = 1,
+      label,
       placeholder,
       value,
       onChange,
@@ -34,7 +36,7 @@ const AutoResizingTextarea = forwardRef<HTMLTextAreaElement, AutoResizingTextare
       const calculateMaxHeight = () => {
         const textarea = internalTextareaRef.current;
         if (textarea) {
-          textarea.style.height = "auto";
+          textarea.style.height = 'auto';
           const singleRowHeight = textarea.scrollHeight;
           setMaxHeight(singleRowHeight * maxRows);
           if (autoFocus) {
@@ -49,7 +51,7 @@ const AutoResizingTextarea = forwardRef<HTMLTextAreaElement, AutoResizingTextare
     useEffect(() => {
       const textarea = internalTextareaRef.current;
       if (textarea) {
-        textarea.style.height = "auto";
+        textarea.style.height = 'auto';
         textarea.style.height = `${Math.min(textarea.scrollHeight, maxHeight)}px`;
       }
     }, [value, maxHeight]);
@@ -57,6 +59,7 @@ const AutoResizingTextarea = forwardRef<HTMLTextAreaElement, AutoResizingTextare
     return (
       <textarea
         ref={internalTextareaRef}
+        aria-label={label}
         value={value}
         onChange={onChange}
         onKeyDown={onKeyDown}
@@ -64,8 +67,8 @@ const AutoResizingTextarea = forwardRef<HTMLTextAreaElement, AutoResizingTextare
         onCompositionEnd={onCompositionEnd}
         placeholder={placeholder}
         style={{
-          overflow: "auto",
-          resize: "none",
+          overflow: 'auto',
+          resize: 'none',
           maxHeight: `${maxHeight}px`,
         }}
         rows={1}

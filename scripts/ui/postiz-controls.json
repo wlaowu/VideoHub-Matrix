@@ -1,28 +1,6 @@
 {
-  "components/admin/admin-errors.component.tsx": [
-    "<button>",
-    "<input>",
-    "<input>",
-    "<select>",
-    "<select>"
-  ],
-  "components/admin/admin-stats.component.tsx": [
-    "<button>",
-    "<input>",
-    "<input>",
-    "<input>",
-    "@gitroom/react/form/button"
-  ],
-  "components/agents/agent.input.tsx": ["<button>", "<button>", "local:Input"],
+  "components/agents/agent.input.tsx": ["local:Input"],
   "components/agents/agent.textarea.tsx": ["<textarea>"],
-  "components/analytics/stars.table.component.tsx": ["<table>"],
-  "components/approved-apps/approved-apps.component.tsx": ["@gitroom/react/form/button"],
-  "components/auth/activate.tsx": ["@gitroom/react/form/button", "@gitroom/react/form/input"],
-  "components/auth/forgot-return.tsx": ["@gitroom/react/form/button", "@gitroom/react/form/input"],
-  "components/auth/forgot.tsx": ["@gitroom/react/form/button", "@gitroom/react/form/input"],
-  "components/auth/providers/farcaster.provider.tsx": ["@gitroom/react/form/button"],
-  "components/auth/register.tsx": ["@gitroom/react/form/button", "@gitroom/react/form/input"],
-  "components/automations/automation.button.tsx": ["<button>"],
   "components/automations/automation.modal.tsx": [
     "<button>",
     "<button>",
@@ -30,10 +8,7 @@
     "<button>",
     "<input>",
     "<input>",
-    "<textarea>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select"
+    "<textarea>"
   ],
   "components/automations/automations.tsx": [
     "<button>",
@@ -41,42 +16,17 @@
     "<button>",
     "<button>",
     "<button>",
-    "<button>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/slider"
+    "<button>"
   ],
-  "components/autopost/autopost.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select",
-    "@gitroom/react/form/slider"
-  ],
-  "components/billing/billing.history.component.tsx": [
-    "<button>",
-    "<button>",
-    "<input>",
-    "@gitroom/react/form/select"
-  ],
+  "components/billing/billing.history.component.tsx": ["<button>", "<button>", "<input>"],
   "components/billing/embedded.billing.tsx": [
     "<button>",
     "<button>",
     "<button>",
     "<button>",
-    "<input>",
-    "@gitroom/react/form/button"
+    "<input>"
   ],
-  "components/billing/finish.trial.tsx": ["<button>", "@gitroom/react/form/button"],
-  "components/billing/lifetime.deal.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input"
-  ],
-  "components/billing/main.billing.component.tsx": [
-    "<button>",
-    "<button>",
-    "<button>",
-    "<button>",
-    "@gitroom/react/form/button"
-  ],
+  "components/billing/main.billing.component.tsx": ["<button>", "<button>", "<button>", "<button>"],
   "components/developer/developer.component.tsx": [
     "<button>",
     "<button>",
@@ -96,15 +46,8 @@
     "<textarea>",
     "<textarea>"
   ],
-  "components/launches/add.provider.component.tsx": [
-    "<button>",
-    "<button>",
-    "<button>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input"
-  ],
-  "components/launches/ai.image.tsx": ["<textarea>", "@gitroom/react/form/button"],
-  "components/launches/ai.video.tsx": ["@gitroom/react/form/button"],
+  "components/launches/add.provider.component.tsx": ["<button>", "<button>", "<button>"],
+  "components/launches/ai.image.tsx": ["<textarea>"],
   "components/launches/automation.select.component.tsx": [
     "<button>",
     "<button>",
@@ -112,37 +55,11 @@
     "<button>",
     "<input>"
   ],
-  "components/launches/bot.picture.tsx": [
-    "<button>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input"
-  ],
-  "components/launches/calendar.tsx": ["<button>", "@gitroom/react/form/button"],
-  "components/launches/comments/comment.component.tsx": [
-    "<button>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/textarea"
-  ],
-  "components/launches/connect.link.tsx": ["<button>"],
-  "components/launches/continue.integration.tsx": ["<button>"],
-  "components/launches/customer.modal.tsx": ["<input>", "@gitroom/react/form/button"],
-  "components/launches/generator/generator.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/checkbox",
-    "@gitroom/react/form/select",
-    "@gitroom/react/form/textarea"
-  ],
-  "components/launches/helpers/date.picker.tsx": [
-    "<input>",
-    "@gitroom/react/form/button",
-    "@mantine/dates"
-  ],
-  "components/launches/helpers/linkedin.component.tsx": [
-    "<button>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input"
-  ],
+  "components/launches/bot.picture.tsx": ["<button>"],
+  "components/launches/calendar.tsx": ["<button>"],
+  "components/launches/comments/comment.component.tsx": ["<button>"],
+  "components/launches/helpers/date.picker.tsx": ["<input>", "@mantine/dates"],
+  "components/launches/helpers/linkedin.component.tsx": ["<button>"],
   "components/launches/helpers/media.settings.component.tsx": [
     "<button>",
     "<button>",
@@ -154,204 +71,31 @@
     "<input>",
     "<input>"
   ],
-  "components/launches/import-debug-post.modal.tsx": ["<textarea>", "@gitroom/react/form/button"],
-  "components/launches/internal.channels.tsx": [
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select",
-    "@gitroom/react/form/slider",
-    "@gitroom/react/form/textarea"
-  ],
-  "components/launches/launches.component.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input"
-  ],
-  "components/launches/menu/menu.tsx": ["@gitroom/react/form/button", "@gitroom/react/form/input"],
-  "components/launches/merge.post.tsx": ["@gitroom/react/form/button"],
-  "components/launches/missing-release.modal.tsx": ["@gitroom/react/form/button"],
   "components/launches/new.post.tsx": ["<button>"],
-  "components/launches/polonto.tsx": ["@gitroom/react/form/button"],
-  "components/launches/polonto/polonto.picture.generation.tsx": ["@gitroom/react/form/button"],
-  "components/launches/reconnect.suggested.tsx": ["<button>", "@gitroom/react/form/button"],
-  "components/launches/repeat.component.tsx": ["@gitroom/react/form/select"],
-  "components/launches/review.ask.banner.tsx": ["<button>", "<button>"],
-  "components/launches/review.ask.link.tsx": ["<button>"],
-  "components/launches/search.posts.modal.tsx": ["<input>", "<input>", "<input>"],
-  "components/launches/select.channels.tsx": ["@gitroom/react/form/checkbox"],
-  "components/launches/separate.post.tsx": ["@gitroom/react/form/button"],
-  "components/launches/settings.modal.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/slider"
-  ],
-  "components/launches/statistics.tsx": ["@gitroom/react/form/select"],
-  "components/launches/tags.component.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/color.picker",
-    "@gitroom/react/form/input"
-  ],
-  "components/launches/time.table.tsx": [
-    "<button>",
-    "<button>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/select"
-  ],
-  "components/launches/up.down.arrow.tsx": ["<button>", "<button>"],
-  "components/launches/web3/providers/moltbook.provider.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input"
-  ],
-  "components/launches/web3/providers/telegram.provider.tsx": [
-    "<button>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input"
-  ],
-  "components/layout/announcement.banner.tsx": ["@gitroom/react/form/button"],
-  "components/layout/impersonate.tsx": [
-    "<button>",
-    "<select>",
-    "<table>",
-    "<table>",
-    "<textarea>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select"
-  ],
+  "components/launches/time.table.tsx": ["<button>", "<button>"],
+  "components/launches/web3/providers/telegram.provider.tsx": ["<button>"],
+  "components/layout/impersonate.tsx": ["<button>", "<select>", "<textarea>"],
   "components/layout/language.component.tsx": ["@mantine/core"],
-  "components/layout/new-modal.tsx": ["<button>", "@gitroom/react/form/button"],
-  "components/layout/pre-condition.component.tsx": ["@gitroom/react/form/button"],
-  "components/layout/settings.component.tsx": ["<button>"],
-  "components/media/media.component.tsx": ["<button>", "<button>", "<button>", "<input>"],
-  "components/new-launch/add.post.button.tsx": ["@gitroom/react/form/button"],
+  "components/media/media.component.tsx": ["<input>"],
   "components/new-launch/delay.component.tsx": ["<button>", "<button>", "<input>"],
-  "components/new-launch/dummy.code.component.tsx": ["<button>", "@gitroom/react/form/button"],
-  "components/new-launch/finisher/thread.finisher.tsx": ["@gitroom/react/form/slider"],
+  "components/new-launch/dummy.code.component.tsx": ["<button>"],
   "components/new-launch/manage.modal.tsx": [
     "<button>",
     "<button>",
     "<button>",
     "<button>",
-    "<button>",
-    "@gitroom/react/form/button"
+    "<button>"
   ],
   "components/new-launch/mention.component.tsx": ["<button>"],
   "components/new-launch/mobile.top.bar.tsx": ["<button>", "<button>"],
-  "components/new-launch/providers/continue-provider/with-continue-provider.tsx": [
-    "<button>",
-    "@gitroom/react/form/button"
-  ],
-  "components/new-launch/providers/devto/devto.provider.tsx": [
-    "@gitroom/react/form/canonical",
-    "@gitroom/react/form/input"
-  ],
-  "components/new-launch/providers/devto/select.organization.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/discord/discord.channel.select.tsx": [
-    "@gitroom/react/form/select"
-  ],
-  "components/new-launch/providers/dribbble/dribbble.provider.tsx": ["@gitroom/react/form/input"],
-  "components/new-launch/providers/dribbble/dribbble.teams.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/facebook/facebook.provider.tsx": [
-    "@gitroom/react/form/checkbox",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select"
-  ],
-  "components/new-launch/providers/gmb/gmb.provider.tsx": [
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select"
-  ],
-  "components/new-launch/providers/hashnode/hashnode.provider.tsx": [
-    "@gitroom/react/form/canonical",
-    "@gitroom/react/form/input"
-  ],
-  "components/new-launch/providers/hashnode/hashnode.publications.tsx": [
-    "@gitroom/react/form/select"
-  ],
+  "components/new-launch/providers/continue-provider/with-continue-provider.tsx": ["<button>"],
   "components/new-launch/providers/instagram/instagram.audio.tsx": [
     "<input>",
     "<input>",
-    "<input>",
-    "@gitroom/react/form/select"
+    "<input>"
   ],
-  "components/new-launch/providers/instagram/instagram.collaborators.tsx": [
-    "@gitroom/react/form/checkbox",
-    "@gitroom/react/form/select"
-  ],
-  "components/new-launch/providers/lemmy/lemmy.provider.tsx": ["@gitroom/react/form/button"],
-  "components/new-launch/providers/lemmy/subreddit.tsx": ["@gitroom/react/form/input"],
-  "components/new-launch/providers/linkedin/linkedin.provider.tsx": [
-    "@gitroom/react/form/checkbox",
-    "@gitroom/react/form/input"
-  ],
-  "components/new-launch/providers/listmonk/listmonk.provider.tsx": ["@gitroom/react/form/input"],
-  "components/new-launch/providers/listmonk/select.list.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/listmonk/select.templates.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/medium/medium.provider.tsx": [
-    "@gitroom/react/form/canonical",
-    "@gitroom/react/form/input"
-  ],
-  "components/new-launch/providers/medium/medium.publications.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/mewe/mewe.group.select.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/mewe/mewe.provider.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/moltbook/moltbook.provider.tsx": ["@gitroom/react/form/input"],
-  "components/new-launch/providers/pinterest/pinterest.board.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/pinterest/pinterest.provider.tsx": [
-    "@gitroom/react/form/color.picker",
-    "@gitroom/react/form/input"
-  ],
-  "components/new-launch/providers/reddit/reddit.provider.tsx": ["@gitroom/react/form/button"],
-  "components/new-launch/providers/reddit/subreddit.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/canonical",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select"
-  ],
-  "components/new-launch/providers/show.all.providers.tsx": ["@gitroom/react/form/button"],
-  "components/new-launch/providers/skool/skool.group.select.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/skool/skool.label.select.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/skool/skool.provider.tsx": ["@gitroom/react/form/input"],
-  "components/new-launch/providers/slack/slack.channel.select.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/threads/threads.provider.tsx": ["@gitroom/react/form/checkbox"],
   "components/new-launch/providers/tiktok/tiktok.location.tsx": ["<input>"],
   "components/new-launch/providers/tiktok/tiktok.music.tsx": ["<input>", "<input>", "<input>"],
-  "components/new-launch/providers/tiktok/tiktok.provider.tsx": [
-    "@gitroom/react/form/checkbox",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select"
-  ],
-  "components/new-launch/providers/tumblr/tumblr.provider.tsx": ["@gitroom/react/form/input"],
-  "components/new-launch/providers/twitch/twitch.provider.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/warpcast/subreddit.tsx": ["@gitroom/react/form/input"],
-  "components/new-launch/providers/warpcast/warpcast.provider.tsx": ["@gitroom/react/form/button"],
-  "components/new-launch/providers/whop/whop.company.select.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/whop/whop.experience.select.tsx": ["@gitroom/react/form/select"],
-  "components/new-launch/providers/whop/whop.provider.tsx": ["@gitroom/react/form/input"],
-  "components/new-launch/providers/wordpress/wordpress.post.type.tsx": [
-    "@gitroom/react/form/select"
-  ],
-  "components/new-launch/providers/wordpress/wordpress.provider.tsx": [
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select"
-  ],
-  "components/new-launch/providers/wordpress/wordpress.terms.tsx": [
-    "@gitroom/react/form/multi.select"
-  ],
-  "components/new-launch/providers/x/x.provider.tsx": [
-    "@gitroom/react/form/checkbox",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select"
-  ],
-  "components/new-launch/providers/youtube/youtube.provider.tsx": [
-    "@gitroom/react/form/checkbox",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select"
-  ],
-  "components/new-layout/layout.component.tsx": ["<button>"],
-  "components/new-layout/menu-item.tsx": ["<button>"],
-  "components/new-layout/sentry.feedback.component.tsx": ["<button>"],
-  "components/oauth/authorize.component.tsx": ["<button>", "<button>", "<button>", "<button>"],
-  "components/oauth/self.hosted.component.tsx": [
-    "<button>",
-    "<button>",
-    "@gitroom/react/form/input"
-  ],
   "components/onboarding/onboarding.modal.tsx": [
     "<button>",
     "<button>",
@@ -366,33 +110,9 @@
     "<button>",
     "<button>"
   ],
-  "components/platform-analytics/analytics.breakdowns.tsx": ["<button>"],
   "components/platform-analytics/analytics.metric.tsx": ["<button>"],
-  "components/platform-analytics/analytics.top.posts.tsx": ["<button>"],
-  "components/platform-analytics/platform.analytics.tsx": [
-    "<button>",
-    "@gitroom/react/form/button"
-  ],
-  "components/platform-analytics/render.analytics.tsx": ["<button>", "<button>"],
-  "components/plugs/plug.tsx": [
-    "<textarea>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/slider"
-  ],
-  "components/plugs/plugs.tsx": ["@gitroom/react/form/button", "@gitroom/react/form/select"],
-  "components/post-url-selector/post.url.selector.tsx": ["<button>"],
-  "components/preview/comments.components.tsx": [
-    "<button>",
-    "<button>",
-    "<button>",
-    "<button>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/textarea"
-  ],
-  "components/preview/copy.client.tsx": ["@gitroom/react/form/button"],
-  "components/preview/post.content.client.tsx": ["<button>"],
+  "components/plugs/plug.tsx": ["<textarea>"],
+  "components/preview/comments.components.tsx": ["<button>", "<button>", "<button>", "<button>"],
   "components/public-api/public.component.tsx": [
     "<button>",
     "<button>",
@@ -404,51 +124,7 @@
     "<button>",
     "<button>"
   ],
-  "components/sets/sets.tsx": ["@gitroom/react/form/button", "@gitroom/react/form/input"],
-  "components/settings/apps.component.tsx": ["<button>"],
-  "components/settings/auto-link-preview.component.tsx": ["@gitroom/react/form/slider"],
-  "components/settings/delete-account.component.tsx": ["@gitroom/react/form/button"],
-  "components/settings/delete-account.link.tsx": ["@gitroom/react/form/button"],
-  "components/settings/email-notifications.component.tsx": ["@gitroom/react/form/slider"],
-  "components/settings/github.component.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input"
-  ],
-  "components/settings/metric.component.tsx": ["@gitroom/react/form/select"],
-  "components/settings/shortlink-preference.component.tsx": ["@gitroom/react/form/select"],
-  "components/settings/signatures.component.tsx": [
-    "<button>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/select"
-  ],
-  "components/settings/teams.component.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/checkbox",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select"
-  ],
-  "components/third-parties/providers/heygen.provider.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/select",
-    "@gitroom/react/form/textarea"
-  ],
   "components/third-parties/slider.component.tsx": ["<button>", "<button>", "<button>"],
-  "components/third-parties/third-party.list.component.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input"
-  ],
-  "components/third-parties/third-party.media-library.tsx": ["<button>", "<button>", "<button>"],
-  "components/third-parties/third-party.media.tsx": ["@gitroom/react/form/button"],
-  "components/ui/bottom.sheet.component.tsx": ["<button>"],
-  "components/videos/providers/image-text-slides.provider.tsx": [
-    "<input>",
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/textarea"
-  ],
-  "components/videos/providers/seedance.provider.tsx": ["@gitroom/react/form/textarea"],
-  "components/webhooks/webhooks.tsx": [
-    "@gitroom/react/form/button",
-    "@gitroom/react/form/input",
-    "@gitroom/react/form/select"
-  ]
+  "components/videos/providers/image-text-slides.provider.tsx": ["<input>"],
+  "components/platform-analytics/render.analytics.tsx": ["<button>"]
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Input, Select, Checkbox } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useMemo } from 'react';
 import {
   PostComment,
@@ -7,12 +8,9 @@ import {
 } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
 import { YoutubeSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/youtube.settings.dto';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { Input } from '@gitroom/react/form/input';
 import { MediumTags } from '@gitroom/frontend/components/new-launch/providers/medium/medium.tags';
 import { useWatch } from 'react-hook-form';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Select } from '@gitroom/react/form/select';
-import { Checkbox } from '@gitroom/react/form/checkbox';
 import { YoutubePreview } from '@gitroom/frontend/components/new-launch/providers/youtube/youtube.preview';
 import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
 import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
@@ -57,16 +55,14 @@ const YoutubeSettings: FC = () => {
       content,
       true,
       false,
-      !/<\/?[a-z][\s\S]*>/i.test(content)
+      !/<\/?[a-z][\s\S]*>/i.test(content),
     ).trim();
   }, [value]);
   return (
     <div className="flex flex-col">
       <Input label="Title" {...register('title')} maxLength={100} />
       <div className="flex flex-col gap-[6px] mb-[18px]">
-        <div className="text-[14px]">
-          {t('label_description', 'Description')}
-        </div>
+        <div className="text-[14px]">{t('label_description', 'Description')}</div>
         {!!description && (
           <div
             dir="auto"
@@ -78,7 +74,7 @@ const YoutubeSettings: FC = () => {
         <div className="text-[12px] opacity-70">
           {t(
             'youtube_description_is_post_text',
-            'Your post text is the video description. Edit it in the editor.'
+            'Your post text is the video description. Edit it in the editor.',
           )}
         </div>
       </div>
@@ -109,10 +105,7 @@ const YoutubeSettings: FC = () => {
       <MediumTags label="Tags" {...register('tags')} />
       <div className="mt-[18px]">
         <Checkbox
-          label={t(
-            'youtube_made_with_ai',
-            'Made with AI (realistic altered or synthetic content)'
-          )}
+          label={t('youtube_made_with_ai', 'Made with AI (realistic altered or synthetic content)')}
           {...register('made_with_ai')}
         />
       </div>
@@ -121,13 +114,11 @@ const YoutubeSettings: FC = () => {
           <div className="flex-1">
             {t(
               'youtube_thumbnail_overrides_media',
-              'This post has a YouTube-specific thumbnail, which overrides the thumbnail set in the media settings.'
+              'This post has a YouTube-specific thumbnail, which overrides the thumbnail set in the media settings.',
             )}
           </div>
           <div
-            onClick={() =>
-              setValue('thumbnail', undefined, { shouldDirty: true })
-            }
+            onClick={() => setValue('thumbnail', undefined, { shouldDirty: true })}
             className="cursor-pointer text-[#FF3F3F] font-[600]"
           >
             {t('remove', 'Remove')}

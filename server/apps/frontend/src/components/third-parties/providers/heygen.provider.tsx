@@ -1,3 +1,4 @@
+import { Button, Select, Textarea } from '@gitroom/frontend/components/matrix/ui';
 import { thirdPartyWrapper } from '@gitroom/frontend/components/third-parties/third-party.wrapper';
 import {
   useThirdPartyFunction,
@@ -6,14 +7,11 @@ import {
 } from '@gitroom/frontend/components/third-parties/third-party.function';
 import { useThirdParty } from '@gitroom/frontend/components/third-parties/third-party.media';
 import { useForm, FormProvider, SubmitHandler } from 'react-hook-form';
-import { Textarea } from '@gitroom/react/form/textarea';
-import { Button } from '@gitroom/react/form/button';
 import { FC, useCallback, useState } from 'react';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import clsx from 'clsx';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { object, string } from 'zod';
-import { Select } from '@gitroom/react/form/select';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 
 const aspectRatio = [
@@ -43,17 +41,12 @@ const SelectAvatarComponent: FC<{
           }}
           key={p.avatar_id}
           className={clsx(
-            'w-full h-full p-[20px] min-h-[100px] text-[14px] hover:bg-input transition-all text-textColor relative flex flex-col gap-[15px] cursor-pointer',
-            current?.avatar_id === p.avatar_id
-              ? 'bg-input border border-red-500'
-              : 'bg-third'
+            'w-full h-full p-[20px] min-h-[100px] text-[14px] hover:bg-input transition-[color,background-color,border-color,opacity,transform] text-textColor relative flex flex-col gap-[15px] cursor-pointer',
+            current?.avatar_id === p.avatar_id ? 'bg-input border border-red-500' : 'bg-third',
           )}
         >
           <div>
-            <img
-              src={p.preview_image_url}
-              className="w-full h-full object-cover"
-            />
+            <img src={p.preview_image_url} className="w-full h-full object-cover" />
           </div>
           <div>{p.avatar_name}</div>
         </div>
@@ -79,15 +72,11 @@ const SelectVoiceComponent: FC<{
           }}
           key={p.avatar_id}
           className={clsx(
-            'w-full h-full p-[20px] min-h-[100px] text-[14px] hover:bg-input transition-all text-textColor relative flex flex-col gap-[15px] cursor-pointer',
-            current?.voice_id === p.voice_id
-              ? 'bg-input border border-red-500'
-              : 'bg-third'
+            'w-full h-full p-[20px] min-h-[100px] text-[14px] hover:bg-input transition-[color,background-color,border-color,opacity,transform] text-textColor relative flex flex-col gap-[15px] cursor-pointer',
+            current?.voice_id === p.voice_id ? 'bg-input border border-red-500' : 'bg-third',
           )}
         >
-          <div className="text-[14px] text-balance whitespace-pre-line">
-            {p.name}
-          </div>
+          <div className="text-[14px] text-balance whitespace-pre-line">{p.name}</div>
           <div className="text-[12px]">{p.language}</div>
         </div>
       ))}
@@ -121,14 +110,12 @@ const HeygenProviderComponent = () => {
         selectedVoice: string().min(1, 'Voice is required'),
         aspect_ratio: string().min(1, 'Aspect ratio is required'),
         captions: string().min(1, 'Captions is required'),
-      })
+      }),
     ),
   });
 
   const generateVoice = useCallback(async () => {
-    if (
-      !(await deleteDialog('Are you sure? it will delete the current text'))
-    ) {
+    if (!(await deleteDialog('Are you sure? it will delete the current text'))) {
       return;
     }
 
@@ -140,20 +127,17 @@ const HeygenProviderComponent = () => {
         await load('generateVoice', {
           text: thirdParty.data.map((p) => p.content).join('\n'),
         })
-      ).voice
+      ).voice,
     );
 
     setVoiceLoading(false);
     setHideVoiceGenerator(true);
   }, [thirdParty]);
 
-  const submit: SubmitHandler<{ voice: string; avatar: string }> = useCallback(
-    async (params) => {
-      thirdParty.onChange(await send(params));
-      thirdParty.close();
-    },
-    []
-  );
+  const submit: SubmitHandler<{ voice: string; avatar: string }> = useCallback(async (params) => {
+    thirdParty.onChange(await send(params));
+    thirdParty.close();
+  }, []);
 
   return (
     <div>
@@ -170,10 +154,7 @@ const HeygenProviderComponent = () => {
       )}
 
       <FormProvider {...form}>
-        <form
-          onSubmit={form.handleSubmit(submit)}
-          className="w-full flex flex-col"
-        >
+        <form onSubmit={form.handleSubmit(submit)} className="w-full flex flex-col">
           <Select label="Aspect Ratio" {...form.register('aspect_ratio')}>
             <option value="">--SELECT--</option>
             {aspectRatio.map((p) => (
@@ -214,7 +195,7 @@ const HeygenProviderComponent = () => {
                     'type',
                     data?.find((p: any) => p.id === id || p.avatar_id === id)?.id
                       ? 'talking_photo'
-                      : 'avatar'
+                      : 'avatar',
                   );
                 }}
               />

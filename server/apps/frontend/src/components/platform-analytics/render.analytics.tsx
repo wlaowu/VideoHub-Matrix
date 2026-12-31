@@ -4,6 +4,7 @@ import useSWR from 'swr';
 import clsx from 'clsx';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import {
   AnalyticsMetric,
   MetricTile,
@@ -56,13 +57,10 @@ const EmptyState: FC<{ onRefresh: () => void }> = ({ onRefresh }) => {
       <p className="text-[15px] text-newTableText text-center mb-[12px]">
         {t(
           'no_analytics_to_show_for_this_channel',
-          'No analytics to show for this channel. If you expected to see data, try reconnecting the channel.'
+          'No analytics to show for this channel. If you expected to see data, try reconnecting the channel.',
         )}
       </p>
-      <button
-        onClick={onRefresh}
-        className="inline-flex items-center gap-[6px] px-[16px] py-[8px] text-[14px] font-medium text-white bg-[#612bd3] hover:bg-[#5023b8] rounded-[8px] transition-colors"
-      >
+      <Button variant="editor" onClick={onRefresh}>
         <svg
           width="16"
           height="16"
@@ -75,7 +73,7 @@ const EmptyState: FC<{ onRefresh: () => void }> = ({ onRefresh }) => {
           <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
         </svg>
         {t('reconnect_channel', 'Reconnect channel')}
-      </button>
+      </Button>
     </div>
   );
 };
@@ -92,25 +90,21 @@ export const RenderAnalytics: FC<{
     return (await fetch(`/analytics/${integration.id}?date=${date}`)).json();
   }, [integration, date]);
 
-  const { data, isLoading } = useSWR(
-    `/analytics-${integration?.id}-${date}`,
-    load,
-    {
-      refreshInterval: 0,
-      refreshWhenHidden: false,
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      revalidateIfStale: false,
-      refreshWhenOffline: false,
-      revalidateOnMount: true,
-    }
-  );
+  const { data, isLoading } = useSWR(`/analytics-${integration?.id}-${date}`, load, {
+    refreshInterval: 0,
+    refreshWhenHidden: false,
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    revalidateIfStale: false,
+    refreshWhenOffline: false,
+    revalidateOnMount: true,
+  });
 
   const refreshChannel = useCallback(
     (
         integrationData: Integration & {
           identifier: string;
-        }
+        },
       ) =>
       async () => {
         const { url } = await (
@@ -118,18 +112,15 @@ export const RenderAnalytics: FC<{
             `/integrations/social/${integrationData.identifier}?refresh=${integrationData.internalId}`,
             {
               method: 'GET',
-            }
+            },
           )
         ).json();
         window.location.href = url;
       },
-    []
+    [],
   );
 
-  const metrics: AnalyticsMetric[] = useMemo(
-    () => (Array.isArray(data) ? data : []),
-    [data]
-  );
+  const metrics: AnalyticsMetric[] = useMemo(() => (Array.isArray(data) ? data : []), [data]);
 
   // metrics with a point per day first, they can drive the chart
   const ordered = useMemo(
@@ -137,7 +128,7 @@ export const RenderAnalytics: FC<{
       ...metrics.filter((metric) => isSeries(metric)),
       ...metrics.filter((metric) => !isSeries(metric)),
     ],
-    [metrics]
+    [metrics],
   );
   const tiles = ordered.slice(0, MAX_TILES);
   // the tiles phones don't show join the list there
@@ -161,14 +152,9 @@ export const RenderAnalytics: FC<{
       <div
         className={clsx(
           'grid gap-[1px] rounded-[12px] overflow-hidden border border-newTableBorder bg-newTableBorder mobile:grid-cols-2',
-          [
-            '',
-            'grid-cols-1',
-            'grid-cols-2',
-            'grid-cols-3',
-            'grid-cols-4',
-            'grid-cols-5',
-          ][tiles.length]
+          ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5'][
+            tiles.length
+          ],
         )}
       >
         {tiles.map((metric, index) => (
@@ -179,13 +165,11 @@ export const RenderAnalytics: FC<{
               // an odd last tile on phones takes the whole row
               index === Math.min(tiles.length, MAX_MOBILE_TILES) - 1 &&
                 index % 2 === 0 &&
-                'mobile:col-span-2'
+                'mobile:col-span-2',
             )}
             metric={metric}
             selected={chartMetric?.label === metric.label}
-            onClick={
-              isSeries(metric) ? () => setSelected(metric.label) : undefined
-            }
+            onClick={isSeries(metric) ? () => setSelected(metric.label) : undefined}
           />
         ))}
       </div>
@@ -202,7 +186,7 @@ export const RenderAnalytics: FC<{
         <div
           className={clsx(
             'flex flex-col gap-[12px] p-[16px] bg-newTableHeader border border-newTableBorder rounded-[12px]',
-            ordered.length <= MAX_TILES && 'hidden mobile:flex'
+            ordered.length <= MAX_TILES && 'hidden mobile:flex',
           )}
         >
           <div className="text-[15px] font-[600]">
@@ -215,9 +199,7 @@ export const RenderAnalytics: FC<{
               const tileOnDesktop = index < MAX_TILES - MAX_MOBILE_TILES;
               const content = (
                 <>
-                  <span className="truncate text-textItemBlur">
-                    {metric.label}
-                  </span>
+                  <span className="truncate text-textItemBlur">{metric.label}</span>
                   <span
                     className="tabular-nums font-[500]"
                     title={formatMetric(value, metric, false)}
@@ -228,7 +210,7 @@ export const RenderAnalytics: FC<{
               );
               const className = clsx(
                 'flex items-center justify-between gap-[12px] py-[8px] px-[8px] border-b border-newTableBorder text-[14px] text-start',
-                tileOnDesktop && 'hidden mobile:flex'
+                tileOnDesktop && 'hidden mobile:flex',
               );
 
               return isSeries(metric) ? (
@@ -239,7 +221,7 @@ export const RenderAnalytics: FC<{
                   className={clsx(
                     className,
                     'rounded-[6px] hover:bg-boxHover',
-                    chartMetric?.label === metric.label && 'bg-boxHover'
+                    chartMetric?.label === metric.label && 'bg-boxHover',
                   )}
                 >
                   {content}

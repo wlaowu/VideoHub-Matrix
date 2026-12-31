@@ -7,6 +7,7 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
 import { LogoTextComponent } from '@gitroom/frontend/components/ui/logo-text.component';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 
 interface ConnectLinkDetails {
   identifier: string;
@@ -42,10 +43,7 @@ const Wrapper: FC<{ children: ReactNode }> = ({ children }) => (
   </div>
 );
 
-export const Row: FC<{ icon: ReactNode; children: ReactNode }> = ({
-  icon,
-  children,
-}) => (
+export const Row: FC<{ icon: ReactNode; children: ReactNode }> = ({ icon, children }) => (
   <div className="flex gap-[12px] items-start">
     <svg
       className="w-[20px] h-[20px] shrink-0 mt-[1px] text-[#FC69FF]"
@@ -110,11 +108,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
       <Wrapper>
         <div className="relative z-10 text-center px-[20px]">
           <div className="w-[80px] h-[80px] mx-auto mb-[24px] rounded-full bg-red-500/20 flex items-center justify-center">
-            <svg
-              className="w-[40px] h-[40px] text-red-500"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
+            <svg className="w-[40px] h-[40px] text-red-500" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fillRule="evenodd"
                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
@@ -128,7 +122,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
           <div className="text-[16px] text-[#9C9C9C] max-w-[400px]">
             {t(
               'connect_link_expired_description',
-              'Connection links work for one hour. Ask whoever sent it to you for a new one.'
+              'Connection links work for one hour. Ask whoever sent it to you for a new one.',
             )}
           </div>
         </div>
@@ -152,11 +146,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
             <div className="absolute -bottom-[90px] right-0 w-[240px] h-[200px] bg-[#FC69FF] rounded-full blur-[70px] opacity-60" />
             <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.22)_1px,transparent_1px)] bg-[length:7px_7px]" />
             <div className="relative w-[72px] h-[72px] rounded-[18px] bg-[#0B0A0A] border-[2px] border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-center">
-              <img
-                src="/postiz.svg"
-                alt="Postiz"
-                className="w-[40px] h-[44px]"
-              />
+              <img src="/postiz.svg" alt="Postiz" className="w-[40px] h-[44px]" />
             </div>
             <div className="relative w-[36px] h-[36px] rounded-[10px] bg-[#1A1919] border border-[#2A2929] flex items-center justify-center">
               <svg
@@ -185,31 +175,18 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
 
           <div className="p-[32px] flex flex-col gap-[24px]">
             <h1 className="text-[24px] leading-[32px] font-semibold text-center">
-              {t(
-                'connect_link_title',
-                'Postiz wants to connect to your {{platform}}',
-                values
-              )}
+              {t('connect_link_title', 'Postiz wants to connect to your {{platform}}', values)}
             </h1>
 
             <div className="border border-[#2A2929] rounded-[12px] p-[16px] flex flex-col gap-[14px] text-[14px]">
-              <Row
-                icon={
-                  <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" />
-                }
-              >
-                {t(
-                  'connect_link_trust',
-                  'Only continue if you trust whoever sent you this link'
-                )}
+              <Row icon={<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" />}>
+                {t('connect_link_trust', 'Only continue if you trust whoever sent you this link')}
               </Row>
-              <Row
-                icon={<path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z" />}
-              >
+              <Row icon={<path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z" />}>
                 {t(
                   'connect_link_automate',
                   'Postiz will automate your {{platform}} account: it can schedule and publish posts on your behalf',
-                  values
+                  values,
                 )}
               </Row>
               <Row
@@ -223,7 +200,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
               >
                 {t(
                   'connect_link_system',
-                  'Everything goes through the Postiz system: your account is added to a Postiz workspace and managed from there'
+                  'Everything goes through the Postiz system: your account is added to a Postiz workspace and managed from there',
                 )}
               </Row>
               {!!data.redirectTo && (
@@ -239,7 +216,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
                   {t(
                     'connect_link_redirect',
                     'When you are done you will be sent to {{site}}, a website outside of Postiz',
-                    values
+                    values,
                   )}
                 </Row>
               )}
@@ -249,37 +226,26 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
               {t(
                 'connect_link_next',
                 'You will be taken to {{platform}} to sign in and approve the access',
-                values
+                values,
               )}
             </div>
 
             <div className="flex flex-col gap-[12px]">
-              <button
-                onClick={connect}
-                disabled={submitting}
-                className="bg-[#612BD3] hover:bg-[#7B3FF2] disabled:opacity-50 text-white rounded-[8px] py-[12px] px-[16px] text-[14px] font-semibold transition-colors"
-              >
+              <Button variant="editor" onClick={connect} disabled={submitting}>
                 {submitting
                   ? t('connect_link_connecting', 'Connecting...')
-                  : t(
-                      'connect_link_continue',
-                      'Continue to {{platform}}',
-                      values
-                    )}
-              </button>
+                  : t('connect_link_continue', 'Continue to {{platform}}', values)}
+              </Button>
               {failed && (
                 <div className="text-[14px] text-red-500 text-center">
                   {failedMessage ||
-                    t(
-                      'could_not_connect_to_platform',
-                      'Could not connect to the platform'
-                    )}
+                    t('could_not_connect_to_platform', 'Could not connect to the platform')}
                 </div>
               )}
               <div className="text-[12px] text-[#9C9C9C] text-center">
                 {t(
                   'connect_link_close',
-                  'Not what you expected? Close this page and nothing will be connected.'
+                  'Not what you expected? Close this page and nothing will be connected.',
                 )}
               </div>
             </div>

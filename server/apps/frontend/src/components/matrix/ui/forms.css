@@ -1,0 +1,221 @@
+/* Matrix controls are also used in Postiz dialogs outside the emerald surface. */
+:is(.matrix-field-group, .matrix-checkbox, .matrix-switch, .matrix-options) {
+  --field-ink: var(--matrix-text, var(--new-btn-text, CanvasText));
+  --field-surface: var(--matrix-surface, var(--new-bgColorInner, Canvas));
+  --field-edge: color-mix(in srgb, var(--field-ink) 56%, var(--field-surface));
+  --field-accent: var(--matrix-accent, var(--new-btn-primary, #612bd3));
+  --field-focus: var(--matrix-focus, #6030bf);
+  --field-on-accent: var(--matrix-on-accent, white);
+  --field-error: var(--matrix-danger, #ae281e);
+  min-width: 0;
+}
+.dark :is(.matrix-field-group, .matrix-checkbox, .matrix-switch, .matrix-options) {
+  --field-focus: var(--matrix-focus, #c7afff);
+  --field-error: var(--matrix-danger, #ffada3);
+}
+.matrix-field-group > label,
+.matrix-field-error,
+.matrix-checkbox,
+.matrix-options > legend {
+  overflow-wrap: anywhere;
+}
+.matrix-field-group > label {
+  color: var(--field-ink);
+}
+.matrix-field-error {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--field-error);
+}
+.matrix-textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 120px;
+  max-width: 100%;
+  resize: vertical;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--field-surface);
+  color: var(--field-ink);
+  border: 1px solid var(--field-edge);
+  border-radius: 8px;
+}
+.matrix-textarea::placeholder {
+  color: var(--matrix-muted, color-mix(in srgb, var(--field-ink) 70%, var(--field-surface)));
+  opacity: 1;
+}
+.matrix-field-group
+  :is(.matrix-field, .matrix-textarea):is([aria-invalid='true'], :has([aria-invalid='true'])) {
+  border-color: var(--field-error) !important;
+}
+.matrix-checkbox {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  min-height: 32px;
+  min-width: 32px;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+  color: var(--field-ink);
+}
+.matrix-checkbox input {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 32px;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.matrix-checkbox-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 18px;
+  height: 18px;
+  border: 1px solid var(--field-edge);
+  border-radius: 5px;
+  background: var(--field-surface);
+}
+.matrix-checkbox input:not(:checked) + .matrix-checkbox-mark svg {
+  visibility: hidden;
+}
+.matrix-checkbox input:checked + .matrix-checkbox-mark {
+  border-color: var(--field-accent);
+  background: var(--field-accent);
+  color: var(--field-on-accent);
+}
+.matrix-checkbox.is-hollow input:checked + .matrix-checkbox-mark {
+  background: var(--field-surface);
+  color: var(--field-focus);
+  border-color: currentColor;
+}
+.matrix-options {
+  display: grid;
+  gap: 6px;
+}
+.matrix-options legend {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--field-ink);
+  font-size: 14px;
+}
+.matrix-options-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 4px 12px;
+  max-height: 160px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--field-surface);
+  border: 1px solid var(--matrix-line, var(--new-table-border));
+  border-radius: 8px;
+}
+.matrix-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.matrix-switch__track {
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  padding: 2px;
+  border: 1px solid var(--field-edge);
+  border-radius: 99px;
+  background: var(--field-surface);
+}
+.matrix-switch__thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--field-edge);
+}
+.matrix-switch[aria-checked='true'] .matrix-switch__thumb {
+  transform: translateX(20px);
+  background: var(--field-focus);
+}
+.matrix-switch:dir(rtl)[aria-checked='true'] .matrix-switch__thumb {
+  transform: translateX(-20px);
+}
+.matrix-switch[aria-checked='true'][data-fill='true'] .matrix-switch__track {
+  background: var(--field-accent);
+  border-color: var(--field-accent);
+}
+.matrix-switch[aria-checked='true'][data-fill='true'] .matrix-switch__thumb {
+  background: var(--field-on-accent);
+}
+.matrix-checkbox:has(input:enabled):hover .matrix-checkbox-mark,
+.matrix-switch:enabled:hover .matrix-switch__track,
+.matrix-textarea:enabled:hover {
+  border-color: var(--field-focus);
+}
+.matrix-checkbox:has(:disabled),
+.matrix-switch:disabled,
+.matrix-textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.matrix-checkbox input:focus-visible + .matrix-checkbox-mark,
+.matrix-switch:focus-visible,
+.matrix-textarea:focus-visible {
+  outline: 2px solid var(--field-focus) !important;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .matrix-switch__thumb {
+    transition: transform var(--matrix-duration, 150ms) ease-out,
+      background-color var(--matrix-duration, 150ms);
+  }
+  .matrix-switch__track,
+  .matrix-checkbox-mark {
+    transition: background-color var(--matrix-duration, 150ms),
+      border-color var(--matrix-duration, 150ms);
+  }
+}
+@media (forced-colors: active) {
+  .matrix-checkbox-mark,
+  .matrix-switch__track,
+  .matrix-switch__thumb {
+    forced-color-adjust: none;
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .matrix-checkbox,
+  .matrix-switch,
+  .dark .matrix-checkbox,
+  .dark .matrix-switch {
+    --field-focus: Highlight;
+    --field-edge: CanvasText;
+    --field-accent: Highlight;
+    --field-on-accent: HighlightText;
+    --field-surface: Canvas;
+  }
+  .matrix-switch[aria-checked='false'] .matrix-switch__thumb {
+    background: CanvasText;
+  }
+}
+.matrix-field-pending {
+  min-height: 44px;
+  border-radius: 8px;
+  background: var(--matrix-subtle, var(--new-table-header));
+}
+.matrix-color-picker > div > div:last-child {
+  flex-wrap: wrap;
+}
+.matrix-canonical input {
+  min-width: 0;
+  max-width: 100%;
+}

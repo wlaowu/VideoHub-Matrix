@@ -5,6 +5,7 @@ import {
   DetailedHTMLProps,
   FC,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from 'react';
@@ -34,12 +35,13 @@ export const Button: FC<
     loading?: boolean;
     innerClassName?: string;
   }
-> = ({ children, loading, innerClassName, secondary, ...props }) => {
+> = ({ children, loading, innerClassName, secondary, ref: callerRef, ...props }) => {
   const ref = useRef<HTMLButtonElement | null>(null);
+  useImperativeHandle(callerRef, () => ref.current!, []);
   const [height, setHeight] = useState<number | null>(null);
   useEffect(() => {
-    setHeight(ref.current?.offsetHeight || 40);
-  }, []);
+    if (loading) setHeight(ref.current?.offsetHeight || 40);
+  }, [loading]);
   return (
     <button
       {...props}

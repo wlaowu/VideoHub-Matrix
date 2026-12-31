@@ -48,7 +48,7 @@ export const MediaSettingsLayout = () => {
         setCallback(params);
         setMedia(params.media);
         setShowPostSelector(true);
-      }
+      },
     );
     return () => {
       setShowPostSelector(false);
@@ -65,13 +65,7 @@ export const MediaSettingsLayout = () => {
   if (!showPostSelector) {
     return <></>;
   }
-  return (
-    <MediaComponentInner
-      media={media}
-      onClose={close}
-      onSelect={callback?.callback!}
-    />
-  );
+  return <MediaComponentInner media={media} onClose={close} onSelect={callback?.callback!} />;
 };
 
 export const useMediaSettings = () => {
@@ -159,7 +153,7 @@ export const CreateThumbnail: FC<{
           setIsCapturing(false);
         },
         'image/jpeg',
-        0.8
+        0.8,
       );
     } catch (error) {
       console.error('Error capturing frame:', error);
@@ -189,14 +183,14 @@ export const CreateThumbnail: FC<{
                 setIsCapturing(false);
               },
               'image/jpeg',
-              0.8
+              0.8,
             );
           }
         }
       } catch (fallbackError) {
         console.error('Fallback capture also failed:', fallbackError);
         alert(
-          'Unable to capture frame. This might be due to CORS restrictions on the video source.'
+          'Unable to capture frame. This might be due to CORS restrictions on the video source.',
         );
         setIsCapturing(false);
       }
@@ -216,9 +210,7 @@ export const CreateThumbnail: FC<{
       <div className="relative bg-black rounded-lg overflow-hidden">
         <video
           ref={videoRef}
-          src={
-            backendUrl + '/public/stream?url=' + encodeURIComponent(media.path)
-          }
+          src={backendUrl + '/public/stream?url=' + encodeURIComponent(media.path)}
           className="w-full h-[200px] object-contain"
           onLoadedMetadata={handleLoadedMetadata}
           onTimeUpdate={handleTimeUpdate}
@@ -256,7 +248,7 @@ export const CreateThumbnail: FC<{
             <button
               onClick={captureFrame}
               disabled={isCapturing}
-              className="bg-forth text-white px-6 py-2 rounded-lg hover:bg-opacity-80 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-forth text-white px-6 py-2 rounded-lg hover:bg-opacity-80 transition-[color,background-color,border-color,opacity,transform] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isCapturing ? 'Capturing...' : 'Select This Frame'}
             </button>
@@ -318,11 +310,9 @@ export const MediaComponentInner: FC<{
   const [isEditingThumbnail, setIsEditingThumbnail] = useState(false);
   const [altText, setAltText] = useState<string>(media?.alt || '');
   const [loading, setLoading] = useState(false);
-  const [thumbnail, setThumbnail] = useState<string | null>(
-    props.media?.thumbnail || null
-  );
+  const [thumbnail, setThumbnail] = useState<string | null>(props.media?.thumbnail || null);
   const [thumbnailTimestamp, setThumbnailTimestamp] = useState<number | null>(
-    props.media?.thumbnailTimestamp || null
+    props.media?.thumbnailTimestamp || null,
   );
 
   useEffect(() => {
@@ -368,9 +358,7 @@ export const MediaComponentInner: FC<{
   return (
     <div className="mt-[10px] flex flex-col gap-[20px]">
       <div className="flex flex-col space-y-2">
-        <label className="text-sm text-textColor font-medium">
-          Alt Text (for accessibility)
-        </label>
+        <label className="text-sm text-textColor font-medium">Alt Text (for accessibility)</label>
         <input
           type="text"
           value={altText}
@@ -401,7 +389,7 @@ export const MediaComponentInner: FC<{
                   <button
                     disabled={loading}
                     onClick={() => setIsEditingThumbnail(true)}
-                    className="bg-third text-textColor px-6 py-2 rounded-lg hover:bg-opacity-80 transition-all flex-1 border border-tableBorder whitespace-nowrap"
+                    className="bg-third text-textColor px-6 py-2 rounded-lg hover:bg-opacity-80 transition-[color,background-color,border-color,opacity,transform] flex-1 border border-tableBorder whitespace-nowrap"
                   >
                     Select Frame
                   </button>
@@ -431,7 +419,7 @@ export const MediaComponentInner: FC<{
                         ),
                       })
                     }
-                    className="bg-third text-textColor px-6 py-2 rounded-lg hover:bg-opacity-80 transition-all flex-1 border border-tableBorder whitespace-nowrap"
+                    className="bg-third text-textColor px-6 py-2 rounded-lg hover:bg-opacity-80 transition-[color,background-color,border-color,opacity,transform] flex-1 border border-tableBorder whitespace-nowrap"
                   >
                     From Gallery
                   </button>
@@ -442,7 +430,7 @@ export const MediaComponentInner: FC<{
                         setNewThumbnail(null);
                         setThumbnail(null);
                       }}
-                      className="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-opacity-80 transition-all flex-1 border border-red-700 whitespace-nowrap"
+                      className="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-opacity-80 transition-[color,background-color,border-color,opacity,transform] flex-1 border border-red-700 whitespace-nowrap"
                     >
                       Clear
                     </button>
@@ -505,13 +493,13 @@ export const MediaComponentInner: FC<{
           <button
             disabled={loading}
             onClick={onClose}
-            className="flex-1 bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-opacity-80 transition-all"
+            className="flex-1 bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-opacity-80 transition-[color,background-color,border-color,opacity,transform]"
           >
             Cancel
           </button>
           <button
             onClick={save}
-            className="flex-1 bg-forth text-white px-6 py-2 rounded-lg hover:bg-opacity-80 transition-all"
+            className="flex-1 bg-forth text-white px-6 py-2 rounded-lg hover:bg-opacity-80 transition-[color,background-color,border-color,opacity,transform]"
           >
             Save Changes
           </button>

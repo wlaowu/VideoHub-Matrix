@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import {
   PostComment,
   withProvider,
@@ -8,7 +9,6 @@ import { FC, useCallback } from 'react';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
 import { useFieldArray } from 'react-hook-form';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { Button } from '@gitroom/react/form/button';
 import { Subreddit } from './subreddit';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 const WrapcastProvider: FC = () => {
@@ -29,14 +29,14 @@ const WrapcastProvider: FC = () => {
         !(await deleteDialog(
           t(
             'are_you_sure_you_want_to_delete_this_subreddit',
-            'Are you sure you want to delete this Subreddit?'
-          )
+            'Are you sure you want to delete this Subreddit?',
+          ),
         ))
       )
         return;
       remove(index);
     },
-    [fields, remove]
+    [fields, remove],
   );
   return (
     <>

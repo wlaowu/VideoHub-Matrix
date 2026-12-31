@@ -1,23 +1,14 @@
 'use client';
 
-import React, {
-  createContext,
-  FC,
-  useCallback,
-  useMemo,
-  useState,
-  ReactNode,
-} from 'react';
+import React, { createContext, FC, useCallback, useMemo, useState, ReactNode } from 'react';
 import clsx from 'clsx';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import useCookie from 'react-use-cookie';
 import useSWR from 'swr';
 import { orderBy } from 'lodash';
 import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
 import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
-import {
-  isBrandMark,
-  PlatformIcon,
-} from '@gitroom/frontend/components/ui/platform.icon.component';
+import { isBrandMark, PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useWaitForClass } from '@gitroom/helpers/utils/use.wait.for.class';
 import { MultiMediaComponent } from '@gitroom/frontend/components/media/media.component';
@@ -63,9 +54,7 @@ export const MediaPortal: FC<{
   );
 };
 
-export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({
-  onChange,
-}) => {
+export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({ onChange }) => {
   const fetch = useFetch();
   const t = useT();
   const [selected, setSelected] = useState([]);
@@ -96,22 +85,18 @@ export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({
         setSelected([...selected, integration]);
       }
     },
-    [selected]
+    [selected],
   );
 
   const sortedIntegrations = useMemo(() => {
-    return orderBy(
-      data || [],
-      ['type', 'disabled', 'identifier'],
-      ['desc', 'asc', 'asc']
-    );
+    return orderBy(data || [], ['type', 'disabled', 'identifier'], ['desc', 'asc', 'asc']);
   }, [data]);
 
   return (
     <div
       className={clsx(
-        'trz bg-newBgColorInner flex flex-col gap-[15px] transition-all relative mobile:w-full mobile:order-1',
-        collapseMenu === '1' ? 'group sidebar w-[100px]' : 'w-[260px]'
+        'trz bg-newBgColorInner flex flex-col gap-[15px] transition-[color,background-color,border-color,opacity,transform] relative mobile:w-full mobile:order-1',
+        collapseMenu === '1' ? 'group sidebar w-[100px]' : 'w-[260px]',
       )}
     >
       <div className="absolute top-0 start-0 w-full h-full p-[20px] mobile:p-[12px] mobile:static mobile:h-auto overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
@@ -119,11 +104,16 @@ export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({
           <h2 className="group-[.sidebar]:hidden flex-1 text-[20px] font-[500] mb-[15px]">
             {t('select_channels', 'Select Channels')}
           </h2>
-          <div
+          <Button
+            variant="icon"
+            type="button"
+            aria-label={t('select_channels', 'Select Channels')}
+            aria-expanded={collapseMenu !== '1'}
             onClick={() => setCollapseMenu(collapseMenu === '1' ? '0' : '1')}
-            className="-mt-3 group-[.sidebar]:rotate-[180deg] group-[.sidebar]:mx-auto text-btnText bg-btnSimple rounded-[6px] w-[24px] h-[24px] flex items-center justify-center cursor-pointer select-none"
+            className="-mt-3 group-[.sidebar]:rotate-[180deg] group-[.sidebar]:mx-auto"
           >
             <svg
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               width="7"
               height="13"
@@ -138,11 +128,11 @@ export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({
                 strokeLinejoin="round"
               />
             </svg>
-          </div>
+          </Button>
         </div>
         <div
           className={clsx(
-            'flex flex-col gap-[15px] mobile:flex-row mobile:gap-[12px] mobile:ps-[12px] mobile:pt-[6px]'
+            'flex flex-col gap-[15px] mobile:flex-row mobile:gap-[12px] mobile:ps-[12px] mobile:pt-[6px]',
           )}
         >
           {sortedIntegrations.map((integration, index) => (
@@ -153,7 +143,7 @@ export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({
                 'flex gap-[12px] items-center group/profile justify-center hover:bg-boxHover rounded-e-[8px] hover:opacity-100 cursor-pointer mobile:shrink-0',
                 !selected.some((p) => p.id === integration.id) &&
                   !isBrandMark(integration.identifier) &&
-                  'opacity-20'
+                  'opacity-20',
               )}
             >
               {/* a brand mark can't be dimmed with its row: the avatar and the
@@ -161,9 +151,7 @@ export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({
               <div
                 className={clsx(
                   'relative rounded-full flex justify-center items-center gap-[6px]',
-                  !isBrandMark(integration.identifier) &&
-                    integration.disabled &&
-                    'opacity-50'
+                  !isBrandMark(integration.identifier) && integration.disabled && 'opacity-50',
                 )}
               >
                 {(integration.inBetweenSteps || integration.refreshNeeded) && (
@@ -185,7 +173,7 @@ export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({
                     isBrandMark(integration.identifier) &&
                       (!selected.some((p) => p.id === integration.id)
                         ? 'opacity-20 group-hover/profile:opacity-100'
-                        : integration.disabled && 'opacity-50')
+                        : integration.disabled && 'opacity-50'),
                   )}
                   alt={integration.identifier}
                   width={36}
@@ -203,7 +191,7 @@ export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({
                   markClassName={clsx(
                     'z-[201] -mb-[5px] -me-[3px] bg-newBgColorInner group-hover/profile:bg-boxHover',
                     !selected.some((p) => p.id === integration.id) &&
-                      'hidden group-hover/profile:flex'
+                      'hidden group-hover/profile:flex',
                   )}
                 />
               </div>
@@ -213,7 +201,7 @@ export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({
                   !selected.some((p) => p.id === integration.id) &&
                     isBrandMark(integration.identifier)
                     ? 'opacity-20 group-hover/profile:opacity-100'
-                    : integration.disabled && 'opacity-50'
+                    : integration.disabled && 'opacity-50',
                 )}
               >
                 {integration.name}
@@ -256,8 +244,8 @@ const Threads: FC = () => {
   return (
     <div
       className={clsx(
-        'trz bg-newBgColorInner flex flex-col gap-[15px] transition-all relative',
-        'w-[260px] mobile:w-full mobile:order-2'
+        'trz bg-newBgColorInner flex flex-col gap-[15px] transition-[color,background-color,border-color,opacity,transform] relative',
+        'w-[260px] mobile:w-full mobile:order-2',
       )}
     >
       <div className="absolute top-0 start-0 w-full h-full p-[20px] mobile:p-[12px] mobile:static mobile:h-auto mobile:flex mobile:gap-[8px] mobile:items-center overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
@@ -292,7 +280,7 @@ const Threads: FC = () => {
             <Link
               className={clsx(
                 'overflow-ellipsis overflow-hidden whitespace-nowrap hover:bg-newBgColor px-[10px] py-[6px] rounded-[10px] cursor-pointer mobile:shrink-0 mobile:max-w-[180px] mobile:border mobile:border-newTableBorder',
-                p.id === id && 'bg-newBgColor'
+                p.id === id && 'bg-newBgColor',
               )}
               href={`/agents/${p.id}`}
               key={p.id}

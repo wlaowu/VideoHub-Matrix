@@ -299,3 +299,38 @@ html[data-theme='dark'] {
     max-width: 100%;
   }
 }
+
+.spec-review {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(196px, 1fr);
+  gap: 20px;
+}
+.spec-review-options {
+  color: var(--ink);
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding-top: 20px;
+}
+.spec-review-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.spec-receipts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .spec-review {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .spec-review-options {
+    padding-top: 0;
+  }
+}

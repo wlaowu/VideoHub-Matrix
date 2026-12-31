@@ -75,13 +75,27 @@ const useNotificationsList = () => {
 };
 export const NotificationOpenComponent = () => {
   const t = useT();
-  const { data, isLoading, isValidating } = useNotificationsList();
-  const notifications: { createdAt: string; content: string; unread: boolean }[] =
-    data?.notifications || [];
+  const { data, error, isLoading, isValidating } = useNotificationsList();
+  const items: unknown = data?.notifications;
+  const notifications = Array.isArray(items)
+    ? items.filter((item): item is { createdAt: string; content: string; unread: boolean } => {
+        if (typeof item !== 'object' || item === null) return false;
+        const value = item as Record<string, unknown>;
+        return (
+          typeof value.content === 'string' &&
+          typeof value.createdAt === 'string' &&
+          Number.isFinite(Date.parse(value.createdAt)) &&
+          typeof value.unread === 'boolean'
+        );
+      })
+    : [];
+  const unavailable = error || !Array.isArray(items) || notifications.length !== items.length;
   const newCount = isValidating ? 0 : notifications.filter((item) => item.unread).length;
   return (
     <div
       id="notification-popup"
+      role="region"
+      aria-label={t('notifications', 'Notifications')}
       className={clsx(
         'opacity-0 animate-normalFadeDown mt-[10px] absolute w-[400px] top-[100%] end-0 bg-newBgColorInner text-newTextColor rounded-[12px] flex flex-col border border-newTableBorder shadow-menu overflow-hidden z-[600]',
         // on phones it spans the top bar, the ! beats the end-0 of tailwindcss-rtl
@@ -91,7 +105,7 @@ export const NotificationOpenComponent = () => {
       <div className="flex items-center gap-[8px] h-[56px] px-[16px] border-b border-newTableBorder">
         <div className="flex-1 text-[16px] font-[600]">{t('notifications', 'Notifications')}</div>
         {!!newCount && (
-          <div className="h-[20px] min-w-[20px] px-[6px] rounded-full bg-[#FF3EA2] text-white text-[12px] font-[600] flex items-center justify-center">
+          <div className="vh-notice-count h-[20px] min-w-[20px] px-[6px] rounded-full bg-[#FF3EA2] text-white text-[12px] font-[600] flex items-center justify-center">
             {newCount}
           </div>
         )}
@@ -99,13 +113,22 @@ export const NotificationOpenComponent = () => {
 
       <div className="flex flex-col max-h-[440px] overflow-y-auto scrollbar scrollbar-thumb-newColColor scrollbar-track-newBgColorInner">
         {isLoading && (
-          <div className="h-[160px] flex justify-center items-center">
+          <div
+            role="status"
+            aria-label="正在读取通知"
+            className="h-[160px] flex justify-center items-center"
+          >
             <ReactLoading type="spin" width={32} height={32} />
           </div>
         )}
-        {!isLoading && !notifications.length && (
+        {!isLoading && unavailable && (
+          <p className="p-4" role="alert">
+            {t('notifications_unavailable', '暂时无法读取通知，请稍后重新打开。')}
+          </p>
+        )}
+        {!isLoading && !unavailable && !notifications.length && (
           <div className="flex flex-col items-center justify-center gap-[12px] py-[40px] px-[16px] text-center">
-            <div className="w-[48px] h-[48px] rounded-full bg-[#612bd3]/10 flex items-center justify-center text-[#612bd3]">
+            <div className="vh-notice-bell w-[48px] h-[48px] rounded-full bg-[#612bd3]/10 flex items-center justify-center text-[#612bd3]">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -152,9 +175,29 @@ const NotificationComponent = ({ workspace = false }: { workspace?: boolean } = 
   const ref = useClickAway<HTMLDivElement>(() => setShow(false));
   return (
     // on phones the popup spans the top bar instead of hanging off the bell
-    <div className="relative mobile:static" ref={ref}>
+    <div
+      className="relative mobile:static"
+      ref={ref}
+      onKeyDown={(event) => {
+        if (show && event.key === 'Escape') {
+          event.stopPropagation();
+          setShow(false);
+          event.currentTarget.querySelector('button')?.focus();
+        }
+      }}
+      onBlur={(event) => {
+        if (workspace && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
+          setShow(false);
+      }}
+    >
       {workspace ? (
-        <Button variant="icon" aria-label="站内通知" aria-expanded={show} onClick={changeShow}>
+        <Button
+          variant="icon"
+          aria-label="站内通知"
+          aria-expanded={show}
+          aria-controls={show ? 'notification-popup' : undefined}
+          onClick={changeShow}
+        >
           <Bell size={19} aria-hidden />
           {data?.total > 0 && <span className="vh-unread" aria-label={'未读 ' + data.total} />}
         </Button>

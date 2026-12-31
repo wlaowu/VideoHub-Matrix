@@ -1,0 +1,11 @@
+.platform-analytics-state {
+  display: grid;
+  min-height: 70dvh;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  padding: 32px;
+  background: var(--new-bgColorInner);
+  color: var(--new-btn-text);
+  text-align: center;
+}

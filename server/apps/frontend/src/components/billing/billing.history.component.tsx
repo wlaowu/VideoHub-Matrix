@@ -1,12 +1,12 @@
 'use client';
 
+import { Select } from '@gitroom/frontend/components/matrix/ui';
 import React, { FC, useCallback, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import clsx from 'clsx';
 import { capitalize } from 'lodash';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Select } from '@gitroom/react/form/select';
 import { fromUtc } from '@gitroom/frontend/components/layout/set.timezone';
 
 interface Invoice {
@@ -42,7 +42,7 @@ export const useInvoices = () => {
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
-    }
+    },
   );
 };
 
@@ -51,9 +51,7 @@ const formatAmount = (amount: number, currency: string) => {
     style: 'currency',
     currency: currency.toUpperCase(),
   });
-  return formatter.format(
-    amount / 10 ** (formatter.resolvedOptions().maximumFractionDigits ?? 2)
-  );
+  return formatter.format(amount / 10 ** (formatter.resolvedOptions().maximumFractionDigits ?? 2));
 };
 
 const formatDate = (unix: number | null) =>
@@ -104,7 +102,7 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
           color: 'text-textItemBlur',
         },
       } as Record<Invoice['status'], { label: string; color: string }>),
-    [t]
+    [t],
   );
 
   const rows = useMemo(
@@ -127,7 +125,7 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
           endDate: formatDate(invoice.periodEnd),
           statusInfo: statuses[invoice.status] || statuses.void,
         })),
-    [data, statuses, t]
+    [data, statuses, t],
   );
 
   const filtered = useMemo(() => {
@@ -144,13 +142,12 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
             row.purchaseDate,
             row.endDate,
             row.statusInfo.label,
-          ].some((value) => value?.toLowerCase().includes(query)))
+          ].some((value) => value?.toLowerCase().includes(query))),
     );
   }, [rows, search, status]);
 
   const exportCsv = useCallback(() => {
-    const escape = (value: string | null) =>
-      `"${(value || '').replace(/"/g, '""')}"`;
+    const escape = (value: string | null) => `"${(value || '').replace(/"/g, '""')}"`;
     const lines = [
       [
         t('billing_plan', 'Plan'),
@@ -170,10 +167,9 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
       ]),
     ];
     const url = URL.createObjectURL(
-      new Blob(
-        ['\uFEFF' + lines.map((line) => line.map(escape).join(',')).join('\n')],
-        { type: 'text/csv;charset=utf-8' }
-      )
+      new Blob(['\uFEFF' + lines.map((line) => line.map(escape).join(',')).join('\n')], {
+        type: 'text/csv;charset=utf-8',
+      }),
     );
     const link = document.createElement('a');
     link.href = url;
@@ -204,7 +200,7 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
       className={clsx(
         'flex flex-col gap-[20px]',
         !modal &&
-          'rounded-[12px] border border-newTableBorder bg-newBgColorInner shadow-previewShadow p-[24px] mobile:p-[16px]'
+          'rounded-[12px] border border-newTableBorder bg-newBgColorInner shadow-previewShadow p-[24px] mobile:p-[16px]',
       )}
     >
       <div className="flex items-center gap-[12px] mobile:flex-col mobile:items-stretch">
@@ -252,9 +248,7 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
                 setVisible(PAGE_SIZE);
               }}
             >
-              <option value="all">
-                {t('billing_all_statuses', 'All statuses')}
-              </option>
+              <option value="all">{t('billing_all_statuses', 'All statuses')}</option>
               {Object.entries(statuses).map(([key, value]) => (
                 <option key={key} value={key}>
                   {value.label}
@@ -292,7 +286,7 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
         <div
           className={clsx(
             columns,
-            'h-[48px] rounded-[8px] border border-newTableBorder bg-newTableHeader text-[14px] text-newTableText mobile:hidden'
+            'h-[48px] rounded-[8px] border border-newTableBorder bg-newTableHeader text-[14px] text-newTableText mobile:hidden',
           )}
         >
           <div>{t('billing_plan', 'Plan')}</div>
@@ -322,10 +316,7 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
               </svg>
             </div>
             <div className="text-[15px] text-newTableText">
-              {t(
-                'billing_no_matching_invoices',
-                'No invoices match your search'
-              )}
+              {t('billing_no_matching_invoices', 'No invoices match your search')}
             </div>
           </div>
         ) : (
@@ -334,13 +325,11 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
               key={row.id}
               className={clsx(
                 columns,
-                'min-h-[64px] py-[12px] border-b border-newTableBorder last:border-b-0 text-[14px] mobile:grid-cols-[minmax(0,1fr)_auto] mobile:gap-y-[6px] mobile:py-[14px] mobile:px-0'
+                'min-h-[64px] py-[12px] border-b border-newTableBorder last:border-b-0 text-[14px] mobile:grid-cols-[minmax(0,1fr)_auto] mobile:gap-y-[6px] mobile:py-[14px] mobile:px-0',
               )}
             >
               <div className="flex flex-col min-w-0 mobile:col-start-1 mobile:row-start-1">
-                <div className="text-[15px] font-[500] truncate">
-                  {row.plan}
-                </div>
+                <div className="text-[15px] font-[500] truncate">{row.plan}</div>
                 {(!!row.periodLabel || !!row.number) && (
                   <div className="text-[13px] text-textItemBlur truncate">
                     {[row.periodLabel, row.number].filter((p) => p).join(' · ')}
@@ -365,7 +354,7 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
               <div
                 className={clsx(
                   'flex items-center gap-[8px] font-[500] mobile:col-start-2 mobile:row-start-2 mobile:justify-end',
-                  row.statusInfo.color
+                  row.statusInfo.color,
                 )}
               >
                 <span className="w-[8px] h-[8px] rounded-full bg-current shrink-0" />

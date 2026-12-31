@@ -14,7 +14,9 @@ type Inputs = {
   provider: 'LOCAL';
 };
 export function Login() {
-  const t = useT();
+  // Matrix workspace is Chinese on the server as well as in the browser. The
+  // upstream detector can still be resolving its cookie on first hydration.
+  const t = useT(undefined, { lng: 'zh' });
   const [loading, setLoading] = useState(false);
   const resolver = useMemo(() => {
     return classValidatorResolver(LoginUserDto);
@@ -40,10 +42,7 @@ export function Login() {
       });
       if (!login.ok) {
         form.setError('email', {
-          message: t(
-            'sign_in_failed',
-            'Sign in failed. Check your credentials and access.'
-          ),
+          message: t('sign_in_failed', 'Sign in failed. Check your credentials and access.'),
         });
       }
     } catch {
@@ -56,42 +55,26 @@ export function Login() {
   };
   return (
     <FormProvider {...form}>
-      <form className="flex-1 flex" onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="flex flex-col flex-1">
-          <div>
-            <h1 className="text-[40px] font-[500] -tracking-[0.8px] text-start">
-              {t('sign_in', 'Sign In')}
-            </h1>
-          </div>
-          <div className="flex flex-col mt-[24px]">
-            <div className="flex flex-col gap-[12px]">
-              <div className="text-textColor">
-                <Input
-                  label="Email"
-                  translationKey="label_email"
-                  {...form.register('email')}
-                  type="email"
-                  placeholder={t('email_address', 'Email Address')}
-                />
-                <Input
-                  label="Password"
-                  translationKey="label_password"
-                  {...form.register('password')}
-                  autoComplete="current-password"
-                  type="password"
-                  placeholder={t('label_password', 'Password')}
-                />
-              </div>
-              <div className="text-center mt-6">
-                <div className="w-full flex">
-                  <Button type="submit" className="flex-1" loading={loading}>
-                    {t('sign_in_1', 'Sign in')}
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <form method="post" className="vh-login-form" onSubmit={form.handleSubmit(onSubmit)}>
+        <h1>{t('sign_in', '登录')}</h1>
+        <Input
+          label={t('label_email', '电子邮件')}
+          {...form.register('email')}
+          type="email"
+          autoComplete="username"
+          spellCheck={false}
+          placeholder={t('email_address', '电子邮件地址')}
+        />
+        <Input
+          label={t('label_password', '密码')}
+          {...form.register('password')}
+          autoComplete="current-password"
+          type="password"
+          placeholder={t('label_password', '密码')}
+        />
+        <Button type="submit" loading={loading}>
+          {t('sign_in_1', '登录')}
+        </Button>
       </form>
     </FormProvider>
   );

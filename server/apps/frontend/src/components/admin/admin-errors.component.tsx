@@ -8,7 +8,15 @@ import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { Button, Pagination, paginationLabels, Table } from '@gitroom/frontend/components/matrix/ui';
+import {
+  Button,
+  Checkbox,
+  Input,
+  Pagination,
+  paginationLabels,
+  Select,
+  Table,
+} from '@gitroom/frontend/components/matrix/ui';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 
 interface ErrorRow {
@@ -43,34 +51,31 @@ const safeParse = (value: string) => {
 };
 
 const ErrorDetailsModal: FC<{ row: ErrorRow }> = ({ row }) => {
+  const t = useT();
   const modal = useModals();
   const toaster = useToaster();
   const parsedMessage = useMemo(() => safeParse(row.message), [row.message]);
   const parsedBody = useMemo(() => safeParse(row.body), [row.body]);
 
   const copyAll = useCallback(() => {
-    copy(
-      JSON.stringify(
-        { message: parsedMessage, body: parsedBody, meta: row },
-        null,
-        2
-      )
-    );
+    copy(JSON.stringify({ message: parsedMessage, body: parsedBody, meta: row }, null, 2));
     toaster.show('Debug code copied to clipboard', 'success');
   }, [parsedMessage, parsedBody, row, toaster]);
 
   return (
-    <div className="rounded-[4px] border border-newTableBorder bg-newBgColorInner px-[16px] pb-[16px] relative w-full max-h-[80vh] overflow-auto">
-      <div className="sticky top-0 bg-newBgColorInner py-[16px] flex items-center justify-between gap-[12px] z-10 border-b border-newTableBorder mb-[12px]">
+    <div className="text-textColor rounded-[4px] border border-newTableBorder bg-newBgColorInner px-[16px] pb-[16px] relative w-full max-h-[80vh] overflow-auto">
+      <div className="sticky top-0 bg-newBgColorInner py-[16px] flex flex-wrap items-center justify-between gap-[12px] z-10 border-b border-newTableBorder mb-[12px]">
         <div className="text-[16px] font-[600]">Error Details</div>
         <div className="flex gap-[8px] items-center">
           <Button onClick={copyAll}>Copy Debug Code</Button>
-          <button
-            className="outline-none w-[28px] h-[28px] flex items-center justify-center hover:bg-tableBorder cursor-pointer rounded"
+          <Button
+            variant="icon"
+            aria-label={t('close', 'Close')}
             type="button"
             onClick={() => modal.closeAll()}
           >
             <svg
+              aria-hidden="true"
               viewBox="0 0 15 15"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -84,11 +89,11 @@ const ErrorDetailsModal: FC<{ row: ErrorRow }> = ({ row }) => {
                 clipRule="evenodd"
               />
             </svg>
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-[12px] text-[13px] mb-[12px]">
+      <div className="grid grid-cols-2 gap-[12px] text-[13px] mb-[12px] text-textColor [overflow-wrap:anywhere]">
         <div>
           <div className="opacity-60">Platform</div>
           <div>{row.platform}</div>
@@ -100,8 +105,7 @@ const ErrorDetailsModal: FC<{ row: ErrorRow }> = ({ row }) => {
         <div>
           <div className="opacity-60">Organization</div>
           <div>
-            {row.organization?.name}{' '}
-            <span className="opacity-60">({row.organization?.id})</span>
+            {row.organization?.name} <span className="opacity-60">({row.organization?.id})</span>
           </div>
         </div>
         <div>
@@ -121,16 +125,12 @@ const ErrorDetailsModal: FC<{ row: ErrorRow }> = ({ row }) => {
 
       <div className="text-[13px] font-[600] mb-[6px]">message</div>
       <pre className="text-[12px] bg-sixth p-[12px] rounded overflow-auto max-h-[40vh] whitespace-pre-wrap break-all">
-        {typeof parsedMessage === 'string'
-          ? parsedMessage
-          : JSON.stringify(parsedMessage, null, 2)}
+        {typeof parsedMessage === 'string' ? parsedMessage : JSON.stringify(parsedMessage, null, 2)}
       </pre>
 
       <div className="text-[13px] font-[600] mb-[6px] mt-[12px]">body</div>
       <pre className="text-[12px] bg-sixth p-[12px] rounded overflow-auto max-h-[40vh] whitespace-pre-wrap break-all">
-        {typeof parsedBody === 'string'
-          ? parsedBody
-          : JSON.stringify(parsedBody, null, 2)}
+        {typeof parsedBody === 'string' ? parsedBody : JSON.stringify(parsedBody, null, 2)}
       </pre>
     </div>
   );
@@ -215,7 +215,7 @@ export const AdminErrorsComponent: FC = () => {
         children: <ErrorDetailsModal row={row} />,
       });
     },
-    [modal]
+    [modal],
   );
 
   const copyRow = useCallback(
@@ -224,105 +224,91 @@ export const AdminErrorsComponent: FC = () => {
         JSON.stringify(
           { message: safeParse(row.message), body: safeParse(row.body), meta: row },
           null,
-          2
-        )
+          2,
+        ),
       );
       toaster.show('Debug code copied to clipboard', 'success');
     },
-    [toaster]
+    [toaster],
   );
 
   if (!user?.isSuperAdmin) {
-    return (
-      <div className="text-textColor p-[20px]">
-        You do not have access to this page.
-      </div>
-    );
+    return <div className="text-textColor p-[20px]">You do not have access to this page.</div>;
   }
 
   return (
     <div className="flex min-w-0 max-w-full flex-col gap-[16px] text-textColor">
       <div className="flex items-center justify-between">
         <div className="text-[20px] font-[600]">Errors</div>
-        <div className="text-[13px] opacity-70">
-          {data ? `${data.total} total` : ''}
-        </div>
+        <div className="text-[13px] opacity-70">{data ? `${data.total} total` : ''}</div>
       </div>
 
       <div className="flex flex-wrap gap-[12px] items-end bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[12px]">
-        <div className="flex min-w-0 max-w-full flex-col gap-[6px]">
-          <label className="text-[12px] opacity-70" htmlFor="errors-platform">
-            Platform
-          </label>
-          <select
-            id="errors-platform"
-            value={platform}
-            onChange={(e) => {
-              setPage(0);
-              setPlatform(e.target.value);
-            }}
-            className="bg-newBgColorInner h-[38px] border border-newTableBorder rounded-[8px] px-[10px] text-[14px] text-textColor w-[180px] min-w-0 max-w-full"
-          >
-            <option value="">All platforms</option>
-            {(platforms || []).map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label="Platform"
+          name="errors-platform"
+          disableForm
+          hideErrors
+          value={platform}
+          onChange={(e) => {
+            setPage(0);
+            setPlatform(e.target.value);
+          }}
+          className="w-[180px] min-w-0 max-w-full"
+        >
+          <option value="">All platforms</option>
+          {(platforms || []).map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </Select>
 
-        <div className="flex min-w-0 max-w-full flex-col gap-[6px]">
-          <label className="text-[12px] opacity-70" htmlFor="errors-email">
-            Email contains
-          </label>
-          <div className="flex gap-[8px]">
-            <input
-              id="errors-email"
-              value={emailInput}
-              onChange={(e) => setEmailInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') onApplyEmail();
-              }}
-              placeholder="user@example.com"
-              className="bg-newBgColorInner h-[38px] border border-newTableBorder rounded-[8px] px-[10px] text-[14px] text-textColor w-[240px] min-w-0"
-            />
-            <Button onClick={onApplyEmail}>Apply</Button>
-          </div>
-        </div>
-
-        <label className="flex items-center gap-[6px] text-[13px] cursor-pointer h-[38px]">
-          <input
-            type="checkbox"
-            checked={unknownFirst}
-            onChange={(e) => {
-              setPage(0);
-              setUnknownFirst(e.target.checked);
+        <div className="flex min-w-0 max-w-full items-end gap-[8px]">
+          <Input
+            label="Email contains"
+            name="errors-email"
+            disableForm
+            removeError
+            value={emailInput}
+            onChange={(e) => setEmailInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') onApplyEmail();
             }}
+            placeholder="user@example.com"
+            autoComplete="off"
+            className="w-[240px] min-w-0"
           />
-          Unknown Error first
-        </label>
-
-        <div className="flex min-w-0 max-w-full flex-col gap-[6px]">
-          <label className="text-[12px] opacity-70" htmlFor="errors-limit">
-            Per page
-          </label>
-          <select
-            id="errors-limit"
-            value={limit}
-            onChange={(e) => {
-              setPage(0);
-              setLimit(parseInt(e.target.value, 10));
-            }}
-            className="bg-newBgColorInner h-[38px] border border-newTableBorder rounded-[8px] px-[10px] text-[14px] text-textColor"
-          >
-            {[10, 20, 50, 100].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
+          <Button onClick={onApplyEmail}>Apply</Button>
         </div>
+
+        <Checkbox
+          label="Unknown Error first"
+          checked={unknownFirst}
+          onChange={(e) => {
+            setPage(0);
+            setUnknownFirst(e.target.checked);
+          }}
+        />
+
+        <Select
+          label="Per page"
+          name="errors-limit"
+          disableForm
+          hideErrors
+          value={String(limit)}
+          onChange={(e) => {
+            setPage(0);
+            setLimit(parseInt(e.target.value, 10));
+          }}
+          className="w-[110px] min-w-0"
+        >
+          {[10, 20, 50, 100].map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </Select>
 
         <Button secondary onClick={onClear}>
           Clear filters
@@ -366,20 +352,14 @@ export const AdminErrorsComponent: FC = () => {
                   .filter(Boolean)
                   .join(', ') || '—';
               const preview =
-                (row.message || '').length > 280
-                  ? row.message.slice(0, 280) + '…'
-                  : row.message;
+                (row.message || '').length > 280 ? row.message.slice(0, 280) + '…' : row.message;
               return (
                 <tr key={row.id}>
-                  <td className="opacity-90">
-                    {new Date(row.createdAt).toLocaleString()}
-                  </td>
+                  <td className="opacity-90">{new Date(row.createdAt).toLocaleString()}</td>
                   <td>
                     <span
                       className={
-                        isUnknown
-                          ? 'text-red-700 dark:text-red-300 font-[600]'
-                          : 'opacity-90'
+                        isUnknown ? 'text-red-700 dark:text-red-300 font-[600]' : 'opacity-90'
                       }
                     >
                       {row.platform}
@@ -387,9 +367,7 @@ export const AdminErrorsComponent: FC = () => {
                   </td>
                   <td className="break-all">
                     <div>{emails}</div>
-                    <div className="opacity-75 text-[12px]">
-                      {row.organization?.name}
-                    </div>
+                    <div className="opacity-75 text-[12px]">{row.organization?.name}</div>
                   </td>
                   <td className="break-all whitespace-pre-wrap font-mono text-[12px] opacity-90">
                     {preview}

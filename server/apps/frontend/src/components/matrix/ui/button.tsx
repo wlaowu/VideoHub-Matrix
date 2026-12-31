@@ -4,7 +4,15 @@ import { Button as PostizButton } from '@gitroom/react/form/button';
 import { controlFocus } from './focus';
 
 type ButtonProps = ComponentProps<typeof PostizButton> & {
-  variant?: 'editor' | 'navigation' | 'section' | 'quiet' | 'danger' | 'icon';
+  variant?:
+    | 'editor'
+    | 'navigation'
+    | 'section'
+    | 'quiet'
+    | 'danger'
+    | 'icon'
+    | 'toolbar'
+    | 'destructive';
 };
 
 export function Button({ variant, className, loading, ...props }: ButtonProps) {

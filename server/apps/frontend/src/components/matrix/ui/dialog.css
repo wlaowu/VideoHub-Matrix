@@ -1,0 +1,49 @@
+.matrix-confirm {
+  width: min(440px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--matrix-line, #c8d5d1);
+  border-radius: var(--matrix-radius-panel, 12px);
+  color: var(--matrix-text, CanvasText);
+  background: var(--matrix-surface, Canvas);
+  box-shadow: 0 20px 72px rgb(7 26 27 / 20%);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.matrix-confirm::backdrop {
+  background: rgb(6 24 26 / 46%);
+}
+.matrix-confirm-title,
+.matrix-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.matrix-confirm-title svg {
+  color: var(--matrix-focus);
+}
+.matrix-confirm-title[data-danger='true'] svg {
+  color: var(--matrix-danger);
+}
+.matrix-confirm-description {
+  margin-block: 16px 24px;
+  line-height: 1.7;
+  color: var(--matrix-muted, inherit);
+}
+.matrix-confirm-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .matrix-confirm[open] {
+    animation: matrix-confirm-in 140ms ease-out;
+  }
+  @keyframes matrix-confirm-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}

@@ -3,8 +3,7 @@
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import Link from 'next/link';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
+import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
 import { CreateOrgUserDto } from '@gitroom/nestjs-libraries/dtos/auth/create.org.user.dto';
@@ -17,10 +16,7 @@ import { AppleProvider } from '@gitroom/frontend/components/auth/providers/apple
 import { OauthProvider } from '@gitroom/frontend/components/auth/providers/oauth.provider';
 import { useFireEvents } from '@gitroom/helpers/utils/use.fire.events';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
-import {
-  usePixelEvent,
-  usePixelsEnabled,
-} from '@gitroom/react/helpers/use.track';
+import { usePixelEvent, usePixelsEnabled } from '@gitroom/react/helpers/use.track';
 import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
 import { FarcasterProvider } from '@gitroom/frontend/components/auth/providers/farcaster.provider';
 import dynamic from 'next/dynamic';
@@ -33,7 +29,7 @@ const WalletProvider = dynamic(
   {
     ssr: false,
     loading: () => <WalletUiProvider />,
-  }
+  },
 );
 type Inputs = {
   email: string;
@@ -58,16 +54,13 @@ export function Register() {
   }, []);
   const load = useCallback(async () => {
     try {
-      const response = await fetch(
-        `/auth/oauth/${provider?.toUpperCase() || 'LOCAL'}/exists`,
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            code,
-            state,
-          }),
-        }
-      );
+      const response = await fetch(`/auth/oauth/${provider?.toUpperCase() || 'LOCAL'}/exists`, {
+        method: 'POST',
+        body: JSON.stringify({
+          code,
+          state,
+        }),
+      });
       if (!response.ok) {
         setFailed(true);
         return;
@@ -89,7 +82,7 @@ export function Register() {
       <div className="text-center">
         {t(
           'sign_in_failed_try_again',
-          'We could not sign you in. The sign-in may have expired or continued in another browser. Please try again.'
+          'We could not sign you in. The sign-in may have expired or continued in another browser. Please try again.',
         )}
         <br />
         <Link className="underline hover:font-bold" href="/auth/login">
@@ -101,9 +94,7 @@ export function Register() {
   if (!show) {
     return <LoadingComponent />;
   }
-  return (
-    <RegisterAfter token={code} provider={provider?.toUpperCase() || 'LOCAL'} />
-  );
+  return <RegisterAfter token={code} provider={provider?.toUpperCase() || 'LOCAL'} />;
 }
 function getHelpfulReasonForRegistrationFailure(httpCode: number) {
   switch (httpCode) {
@@ -114,21 +105,9 @@ function getHelpfulReasonForRegistrationFailure(httpCode: number) {
   }
   return 'Unhandled error: ' + httpCode;
 }
-export function RegisterAfter({
-  token,
-  provider,
-}: {
-  token: string;
-  provider: string;
-}) {
+export function RegisterAfter({ token, provider }: { token: string; provider: string }) {
   const t = useT();
-  const {
-    isGeneral,
-    genericOauth,
-    neynarClientId,
-    appleClientId,
-    billingEnabled,
-  } = useVariables();
+  const { isGeneral, genericOauth, neynarClientId, appleClientId, billingEnabled } = useVariables();
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const fireEvents = useFireEvents();
@@ -183,10 +162,7 @@ export function RegisterAfter({
       })
       .catch((e) => {
         form.setError('email', {
-          message:
-            'General error: ' +
-            e.toString() +
-            '. Please check your browser console.',
+          message: 'General error: ' + e.toString() + '. Please check your browser console.',
         });
       });
   };
@@ -208,11 +184,7 @@ export function RegisterAfter({
                 <GithubProvider />
               ) : (
                 <div className="gap-[8px] flex">
-                  {genericOauth && isGeneral ? (
-                    <OauthProvider />
-                  ) : (
-                    <GoogleProvider />
-                  )}
+                  {genericOauth && isGeneral ? <OauthProvider /> : <GoogleProvider />}
                   {!!appleClientId && <AppleProvider />}
                   {!!neynarClientId && <FarcasterProvider />}
                   {billingEnabled && <WalletProvider />}
@@ -259,10 +231,7 @@ export function RegisterAfter({
                 />
               </div>
               <div className={clsx('text-[12px]')}>
-                {t(
-                  'by_registering_you_agree_to_our',
-                  'By registering you agree to our'
-                )}
+                {t('by_registering_you_agree_to_our', 'By registering you agree to our')}
                 &nbsp;
                 <a
                   href={`https://postiz.com/terms`}
@@ -284,21 +253,14 @@ export function RegisterAfter({
               </div>
               <div className="text-center mt-6">
                 <div className="w-full flex">
-                  <Button
-                    type="submit"
-                    className="flex-1 rounded-[10px] !h-[52px]"
-                    loading={loading}
-                  >
+                  <Button type="submit" className="flex-1" loading={loading}>
                     {t('create_account', 'Create Account')}
                   </Button>
                 </div>
                 <p className="mt-4 text-sm">
                   {t('already_have_an_account', 'Already Have An Account?')}
                   &nbsp;
-                  <Link
-                    href="/auth/login"
-                    className="underline  cursor-pointer"
-                  >
+                  <Link href="/auth/login" className="underline  cursor-pointer">
                     {t('sign_in', 'Sign In')}
                   </Link>
                 </p>

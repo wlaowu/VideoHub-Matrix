@@ -1,16 +1,14 @@
 'use client';
 
+import { Input, Select, Checkbox } from '@gitroom/frontend/components/matrix/ui';
 import {
   PostComment,
   withProvider,
 } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
 import { ThreadFinisher } from '@gitroom/frontend/components/new-launch/finisher/thread.finisher';
-import { Select } from '@gitroom/react/form/select';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
 import { XDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/x.dto';
-import { Input } from '@gitroom/react/form/input';
-import { Checkbox } from '@gitroom/react/form/checkbox';
 import { MediaComponent } from '@gitroom/frontend/components/media/media.component';
 
 const whoCanReply = [
@@ -52,17 +50,12 @@ const SettingsComponent = () => {
         })}
       >
         <option value="post">{t('label_post_type_post', 'Post')}</option>
-        <option value="article">
-          {t('label_post_type_article', 'Article (long-form)')}
-        </option>
+        <option value="article">{t('label_post_type_article', 'Article (long-form)')}</option>
       </Select>
 
       {postType === 'article' ? (
         <>
-          <Input
-            label={t('label_article_title', 'Article title')}
-            {...register('article_title')}
-          />
+          <Input label={t('label_article_title', 'Article title')} {...register('article_title')} />
           <Select
             label={t('label_article_status', 'Article status')}
             className="mb-5"
@@ -71,30 +64,20 @@ const SettingsComponent = () => {
               value: 'draft',
             })}
           >
-            <option value="draft">
-              {t('label_article_status_draft', 'Save as draft')}
-            </option>
-            <option value="published">
-              {t('label_article_status_published', 'Publish')}
-            </option>
+            <option value="draft">{t('label_article_status_draft', 'Save as draft')}</option>
+            <option value="published">{t('label_article_status_published', 'Publish')}</option>
           </Select>
           <MediaComponent
             type="image"
             label={t('label_article_cover', 'Cover image')}
-            description={t(
-              'description_article_cover',
-              'Cover picture for the article (optional)'
-            )}
+            description={t('description_article_cover', 'Cover picture for the article (optional)')}
             {...register('article_cover')}
           />
         </>
       ) : (
         <>
           <Select
-            label={t(
-              'label_who_can_reply_to_this_post',
-              'Who can reply to this post?'
-            )}
+            label={t('label_who_can_reply_to_this_post', 'Who can reply to this post?')}
             className="mb-5"
             hideErrors={true}
             {...register('who_can_reply_post', {
@@ -109,9 +92,7 @@ const SettingsComponent = () => {
           </Select>
 
           <Input
-            label={
-              'Post to a community, URL (Ex: https://x.com/i/communities/1493446837214187523)'
-            }
+            label={'Post to a community, URL (Ex: https://x.com/i/communities/1493446837214187523)'}
             {...register('community')}
           />
 

@@ -5,8 +5,7 @@ import React, { FC, Fragment, useCallback, useMemo, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import useSWR from 'swr';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
+import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import clsx from 'clsx';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
@@ -147,7 +146,7 @@ export const Sets: FC = () => {
         title: ``,
       });
     },
-    [integrations]
+    [integrations],
   );
 
   const deleteSet = useCallback(
@@ -160,7 +159,7 @@ export const Sets: FC = () => {
         toaster.show('Set deleted successfully', 'success');
       }
     },
-    []
+    [],
   );
 
   const t = useT();
@@ -188,9 +187,7 @@ export const Sets: FC = () => {
                   </div>
                   <div className="flex flex-col justify-center">
                     <div>
-                      <Button onClick={deleteSet(p)}>
-                        {t('delete', 'Delete')}
-                      </Button>
+                      <Button onClick={deleteSet(p)}>{t('delete', 'Delete')}</Button>
                     </div>
                   </div>
                 </Fragment>
@@ -198,10 +195,7 @@ export const Sets: FC = () => {
             </div>
           )}
           <div>
-            <Button
-              onClick={addSet()}
-              className={clsx((data?.length || 0) > 0 && 'my-[16px]')}
-            >
+            <Button onClick={addSet()} className={clsx((data?.length || 0) > 0 && 'my-[16px]')}>
               Add a set
             </Button>
           </div>

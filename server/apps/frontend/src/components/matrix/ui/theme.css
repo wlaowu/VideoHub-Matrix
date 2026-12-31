@@ -5,6 +5,7 @@
   --matrix-subtle: #f2f7f4;
   --matrix-line: #dce7e1;
   --matrix-text: #132b23;
+  --matrix-text-rgb: 19 43 35;
   --matrix-muted: #49635a;
   --matrix-accent: #0e7857;
   --matrix-on-accent: #fff;
@@ -23,6 +24,7 @@
   --matrix-subtle: #192f26;
   --matrix-line: #30483e;
   --matrix-text: #edfbf5;
+  --matrix-text-rgb: 237 251 245;
   --matrix-muted: #b2c8bd;
   --matrix-accent: #10b981;
   --matrix-on-accent: #10251c;
@@ -41,6 +43,7 @@
   --new-table-border: var(--matrix-line);
   --new-table-header: var(--matrix-subtle);
   --new-btn-text: var(--matrix-text);
+  --new-textColor: var(--matrix-text-rgb);
   --new-boxFocused: var(--matrix-highlight);
   --new-textItemFocused: var(--matrix-focus);
 }
@@ -59,6 +62,12 @@
 
 [data-matrix-theme='emerald'] .matrix-field {
   border-color: var(--matrix-control) !important;
+  color: var(--matrix-text) !important;
+}
+
+[data-matrix-theme='emerald'] .matrix-field option {
+  color: var(--matrix-text);
+  background: var(--matrix-surface);
 }
 
 [data-matrix-theme='emerald'] .matrix-field input::placeholder {
@@ -142,201 +151,347 @@
   }
 }
 
-/* Matrix product only. Keep the gallery, recovery lab and Postiz screens independent. */
+/* Shared action variants also appear in Postiz dialogs mounted outside the Matrix shell. */
+[data-matrix-action] {
+  --action-ink: var(--matrix-text, var(--new-btn-text, CanvasText));
+  --action-hover: var(--matrix-highlight, var(--new-boxFocused, #ede8fc));
+  --action-emphasis: var(--matrix-focus, var(--new-btn-primary, #592aba));
+  --action-danger: var(--matrix-danger, #a42c29);
+  --action-alert: var(--matrix-danger-surface, #fff1ee);
+  transition: color 130ms ease, background-color 130ms ease, border-color 130ms ease;
+  touch-action: manipulation;
+}
+.dark [data-matrix-action] {
+  --action-hover: var(--matrix-highlight, #352d49);
+  --action-danger: var(--matrix-danger, #ffb5ac);
+  --action-alert: var(--matrix-danger-surface, #49282a);
+  --action-emphasis: var(--matrix-focus, #d3c4ff);
+}
+[data-matrix-action]:is(
+    [data-matrix-action='toolbar'],
+    [data-matrix-action='icon'],
+    [data-matrix-action='danger'],
+    [data-matrix-action='quiet']
+  ) {
+  min-height: 32px;
+  height: auto;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 550;
+  background: transparent;
+  color: var(--action-ink);
+}
+[data-matrix-action='icon'][type] {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: var(--matrix-muted, var(--action-ink));
+}
+[data-matrix-action='quiet'][type] {
+  color: var(--action-emphasis);
+}
+[data-matrix-action='danger'][type] {
+  color: var(--action-danger);
+}
+[data-matrix-action='destructive'][type] {
+  color: white;
+  background: #b3312b;
+}
+[data-matrix-action='destructive'][type]:enabled:hover {
+  color: white;
+  background: #8d211d;
+}
+[data-matrix-action]:is(
+    [data-matrix-action='icon'],
+    [data-matrix-action='quiet'],
+    [data-matrix-action='toolbar']
+  ):enabled:hover,
+[data-matrix-action='toolbar'][aria-pressed='true'] {
+  color: var(--action-emphasis);
+  background-color: var(--action-hover);
+}
+[data-matrix-action='danger'][type]:enabled:hover {
+  background-color: var(--action-alert);
+  color: var(--action-danger);
+}
+[data-matrix-action='toolbar'] > div {
+  gap: 6px;
+  min-width: 0;
+}
+[data-matrix-action]:enabled:active {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+[data-matrix-action]:disabled {
+  cursor: not-allowed;
+}
+/* Workspace tokens. Both color schemes inherit the same type, size and spacing roles. */
 .vh-surface [data-matrix-theme='emerald'] {
-  --matrix-canvas: #f4f7f6;
+  --matrix-canvas: #f4f7f8;
   --matrix-surface: #fff;
-  --matrix-control: #cedad6;
-  --matrix-text: #192e2a;
-  --matrix-muted: #586e69;
-  --matrix-line: #e0e8e5;
-  --matrix-highlight: #e3f6ef;
-  --matrix-accent: #08795d;
-  --matrix-focus: #07654f;
-  --matrix-hover: #07614b;
+  --matrix-subtle: #f2f6f6;
+  --matrix-text: #142c2c;
+  --matrix-text-rgb: 20 44 44;
+  --matrix-muted: #53696a;
+  --matrix-line: #dce5e5;
+  --matrix-control: #869997;
+  --matrix-highlight: #e0f4ee;
+  --matrix-accent: #067459;
+  --matrix-focus: #00654f;
+  --matrix-hover: #035c48;
+  --matrix-danger: #a52c2c;
+  --matrix-danger-surface: #ffefed;
+  --matrix-warning: #8c5306;
+  --matrix-warning-surface: #fff3db;
+  --matrix-info: #285bbc;
+  --matrix-info-surface: #e9f1ff;
+  --matrix-success: #08724f;
+  --matrix-success-surface: #e1f6ed;
+  --matrix-rail: #102c30;
+  --matrix-rail-active: #1f584f;
+  --matrix-rail-hover: #1c4042;
+  --matrix-rail-line: #2a474a;
+  --matrix-rail-muted: #a6c3c2;
+  --matrix-rail-text: #e0efed;
+  --matrix-rail-current: #97f1ce;
+  --matrix-unit: 4px;
+  --matrix-gap: 16px;
+  --matrix-panel-inset: 20px;
+  --matrix-page-x: clamp(20px, 2vw, 40px);
+  --matrix-radius-panel: 12px;
+  --matrix-radius-control: 8px;
+  --matrix-elevation: 0 1px 2px rgb(18 50 49 / 3%);
+  --matrix-header: 64px;
+  --matrix-control-h: 36px;
+  --matrix-title: 24px;
+  --matrix-section: 16px;
+  --matrix-body: 14px;
+  --matrix-meta: 13px;
+  --matrix-label: 12px;
+  --matrix-duration: 140ms;
+  --matrix-rail-level: 40;
   --new-btn-primary: var(--matrix-accent);
   --new-table-text-focused: var(--matrix-accent);
-  --new-textColor: 25 46 42;
-  --new-btn-simple: #edf4f1;
-  --new-table-text: #475f59;
-  --new-textItemBlur: #566b67;
-  --new-bgLineColor: #e3ebe8;
-  --new-table-border: var(--matrix-line);
+  --new-textColor: var(--matrix-text-rgb);
+  --new-btn-simple: var(--matrix-subtle);
+  --new-table-text: var(--matrix-muted);
+  --new-textItemBlur: var(--matrix-muted);
+  --new-bgLineColor: var(--matrix-line);
   --new-blockSeparator: var(--matrix-line);
   --new-small-strips: #f7faf9;
   --new-big-strips: #eff4f2;
   color-scheme: light;
 }
-
+.vh-surface.dark [data-matrix-theme='emerald'] {
+  --matrix-canvas: #10191d;
+  --matrix-surface: #19262c;
+  --matrix-subtle: #22333a;
+  --matrix-text: #ebf4f4;
+  --matrix-text-rgb: 235 244 244;
+  --matrix-muted: #adc1c7;
+  --matrix-line: #34464e;
+  --matrix-highlight: #18463e;
+  --matrix-focus: #85e4c7;
+  --matrix-control: #748f99;
+  --matrix-accent: #62d9b5;
+  --matrix-on-accent: #092d22;
+  --matrix-hover: #85e5c5;
+  --matrix-danger: #ffb5b2;
+  --matrix-danger-surface: #482b32;
+  --matrix-warning: #ffcd89;
+  --matrix-warning-surface: #44341e;
+  --matrix-info: #a6caff;
+  --matrix-info-surface: #223957;
+  --matrix-success: #81e7bd;
+  --matrix-success-surface: #193d35;
+  --matrix-rail: #0c1f24;
+  --new-small-strips: #1b262e;
+  --new-big-strips: #25323c;
+  color-scheme: dark;
+}
 .vh-shell [data-matrix-action] {
-  padding-inline: 15px;
-  min-height: 36px;
-  height: 36px;
-  font-size: 13px;
-  font-weight: 550;
-  border-radius: 7px;
-  white-space: nowrap;
-  transition: color 0.15s, background-color 0.15s;
-}
-.vh-surface [data-matrix-action] > div {
-  gap: 7px;
-}
-.vh-surface [data-matrix-action]:focus-visible,
-.vh-surface .matrix-field:focus-within {
-  outline: 2px solid var(--matrix-focus) !important;
-  outline-offset: 2px;
-}
-.vh-shell .matrix-field {
-  min-height: 36px;
-  height: 36px;
-  font-size: 13px;
-  border-radius: 7px;
-}
-.vh-shell .matrix-field input {
-  font-size: 13px;
-}
-.vh-shell [data-matrix-action='secondary'] {
-  background: white;
-  color: #344c48;
-}
-.vh-shell [data-matrix-action='secondary']:enabled:hover {
-  color: #07664f;
-  background: #eff9f5;
-  border-color: #8abfae;
+  font-size: var(--matrix-meta);
+  min-width: 0;
+  font-weight: 570;
+  border-radius: var(--matrix-radius-control);
+  max-width: 100%;
+  height: auto;
 }
 .vh-shell
   [data-matrix-action]:is(
-    [data-matrix-action='quiet'],
-    [data-matrix-action='danger'],
-    [data-matrix-action='icon']
+    [data-matrix-action='primary'],
+    [data-matrix-action='secondary'],
+    [data-matrix-action='destructive']
   ) {
-  padding-inline: 6px;
-  color: var(--matrix-accent);
-  background: transparent;
-  min-height: 32px;
-  height: 32px;
+  padding: 6px 14px;
+  min-height: var(--matrix-control-h);
 }
-.vh-shell [data-matrix-action='icon'][type] {
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  color: #51665f;
+.vh-shell [data-matrix-action='secondary'] {
+  color: var(--matrix-text);
+  background: var(--matrix-surface);
+  border-color: var(--matrix-control);
 }
-.vh-shell [data-matrix-action='danger'][type] {
-  color: #aa3e36;
-}
-.vh-shell [data-matrix-action='quiet']:enabled:hover,
-.vh-shell [data-matrix-action='icon']:enabled:hover {
+.vh-shell [data-matrix-action='secondary']:enabled:hover {
   color: var(--matrix-focus);
+  border-color: var(--matrix-accent);
   background: var(--matrix-highlight);
 }
-.vh-shell [data-matrix-action='danger']:enabled:hover {
-  color: #922e27;
-  background: #fff1ee;
+.vh-shell [data-matrix-action='danger'],
+.vh-shell [data-matrix-action='quiet'] {
+  padding-inline: 6px;
 }
-.vh-shell .vh-rail [data-matrix-action='navigation'] {
-  color: #40514f;
-  font-weight: 500;
-  font-size: 14px;
-  letter-spacing: 0.01em;
-  padding: 0 14px;
-  min-height: 42px;
-  width: 100%;
-  height: 42px;
-  border: 0;
+.vh-surface [data-matrix-action] > div {
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vh-surface [data-matrix-action]:focus-visible,
+.vh-surface .matrix-field:focus-within {
+  outline: 2px solid var(--matrix-focus, currentColor) !important;
+  outline-offset: 2px !important;
+}
+.vh-surface .matrix-field {
+  font-size: var(--matrix-meta);
+  border-radius: var(--matrix-radius-control);
+  background-color: var(--matrix-surface);
+  min-height: var(--matrix-control-h);
+  height: var(--matrix-control-h);
+  transition: border-color var(--matrix-duration), box-shadow var(--matrix-duration);
+}
+.vh-surface .matrix-field:hover {
+  border-color: var(--matrix-focus) !important;
+}
+.vh-surface .matrix-field input {
+  font-size: inherit;
+}
+/* The enclosing field already draws a ring around both icon and text. */
+.vh-surface .matrix-field:focus-within input:focus-visible {
+  outline: none;
+}
+.vh-surface .matrix-field-group > label {
+  color: var(--matrix-text);
+  font-size: var(--matrix-meta);
+  font-weight: 550;
+  white-space: normal;
+}
+.vh-shell .vh-rail [data-matrix-action] {
+  color: var(--matrix-rail-text);
   background: transparent;
+}
+.vh-shell .vh-rail [data-matrix-action='navigation'],
+.vh-shell .vh-rail [data-matrix-action='section'] {
+  display: flex;
+  width: 100%;
+  padding: 6px 12px;
+  min-height: 40px;
+  text-align: start;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .vh-shell .vh-rail [data-matrix-action='navigation'] > div {
   justify-content: flex-start;
   gap: 12px;
 }
-.vh-shell .vh-rail [data-matrix-action='navigation']:hover {
-  color: #164338;
-  background: #f3f7f5;
-}
-.vh-shell .vh-rail [data-matrix-action='navigation'][aria-current='page'] {
-  background: #e3f6ed;
-  color: #087456;
-  font-weight: 650;
-}
 .vh-shell .vh-rail [data-matrix-action='section'] {
-  width: 100%;
-  padding: 0 12px;
   min-height: 32px;
-  height: 32px;
+  color: var(--matrix-rail-muted);
   font-size: 12px;
   font-weight: 550;
-  color: #6b7878;
-  background: transparent;
-  letter-spacing: 0.05em;
 }
 .vh-shell .vh-rail [data-matrix-action='section'] > div {
   justify-content: space-between;
 }
-.vh-shell .vh-rail [data-matrix-action='section']:enabled:hover {
-  color: var(--matrix-text);
-  background: #f7f9f8;
+.vh-shell .vh-rail [data-matrix-action='section'] svg {
+  transition: transform var(--matrix-duration);
 }
 .vh-shell .vh-rail [data-matrix-action='section'][aria-expanded='false'] svg {
   transform: rotate(-90deg);
 }
+.vh-shell .vh-rail [data-matrix-action]:enabled:hover {
+  background: var(--matrix-rail-hover);
+  color: white;
+}
+.vh-shell .vh-rail [data-matrix-action='navigation'][aria-current='page'] {
+  background: var(--matrix-rail-active);
+  color: #fff;
+  font-weight: 630;
+  box-shadow: inset 3px 0 var(--matrix-rail-current);
+}
+.vh-shell .vh-rail [aria-current='page'] svg {
+  color: var(--matrix-rail-current);
+}
+.vh-shell .vh-rail [data-matrix-action]:focus-visible {
+  outline-color: var(--matrix-rail-current) !important;
+  outline-offset: -2px !important;
+}
+.vh-login .matrix-field,
+.vh-login [data-matrix-action] {
+  min-height: 44px;
+  font-size: 14px;
+}
+.vh-login .matrix-field-group > label {
+  font-size: 14px;
+}
+.vh-login [data-matrix-action='primary'] {
+  box-shadow: 0 2px 4px rgb(7 90 69 / 12%);
+}
 @media (max-width: 600px) {
+  .vh-surface [data-matrix-theme='emerald'] {
+    --matrix-control-h: 40px;
+    --matrix-panel-inset: 16px;
+    --matrix-page-x: 12px;
+    --matrix-gap: 12px;
+    --matrix-title: 21px;
+    --matrix-header: 56px;
+  }
   .vh-shell [data-matrix-action]:not([data-matrix-action='section']) {
     min-height: 40px;
   }
-  .vh-shell .matrix-field {
-    height: 40px;
+}
+@media (max-height: 800px) and (min-width: 880px) {
+  .vh-shell .vh-rail [data-matrix-action='navigation'] {
+    min-height: 36px;
+  }
+  .vh-shell .vh-rail [data-matrix-action='section'] {
+    min-height: 28px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .vh-shell [data-matrix-action] {
-    transition: none;
+@media (forced-colors: active) {
+  .vh-shell .vh-rail [aria-current='page'] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  [data-matrix-action]:focus-visible {
+    outline-color: Highlight !important;
   }
 }
-
-.vh-surface.dark .vh-shell [data-matrix-theme='emerald'],
-.vh-surface.dark .vh-shell[data-matrix-theme='emerald'] {
-  --matrix-canvas: #12191f;
-  --matrix-surface: #1c252c;
-  --matrix-subtle: #232e37;
-  --matrix-text: #ecf3f6;
-  --matrix-muted: #abbcc5;
-  --matrix-line: #303f48;
-  --matrix-highlight: #1a3f38;
-  --matrix-focus: #87e0c3;
-  --matrix-control: #475a65;
-  --matrix-accent: #54d2ac;
-  --matrix-on-accent: #102b21;
-  --matrix-hover: #73e5bf;
-  --new-textColor: 236 243 246;
-  --new-boxFocused: #214940;
-  --new-textItemBlur: #acbbc5;
-  --new-btn-simple: #2b3740;
-  --new-table-text: #c3d4d7;
-  --new-small-strips: #1b262e;
-  --new-big-strips: #25323c;
-  color-scheme: dark;
+/* The original modal manager renders beside the themed page. Only the Matrix
+   workspace gets the compact confirm treatment, other Postiz themes are unchanged. */
+.vh-surface .matrix-modal-panel[aria-modal='true'] {
+  --matrix-focus: #00654f;
+  width: min(440px, calc(100vw - 32px));
+  min-width: 0;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid #dce5e5;
+  background: white;
+  color: #142c2c;
+  border-radius: 12px;
+  box-shadow: 0 20px 72px rgb(7 26 27 / 20%);
 }
-.dark .vh-shell [data-matrix-action='secondary'],
-.dark .vh-shell [data-matrix-action='icon'][type],
-.dark .vh-shell .vh-rail [data-matrix-action='navigation'],
-.dark .vh-shell .vh-rail [data-matrix-action='section'] {
-  color: var(--matrix-text);
+.vh-surface.dark .matrix-modal-panel[aria-modal='true'] {
+  --matrix-focus: #85e4c7;
+  background: #19262c;
+  border-color: #34464e;
+  color: #ebf4f4;
+}
+.vh-surface .matrix-modal-panel [data-dismiss] {
+  color: inherit;
   background: transparent;
+  border: 1px solid currentColor;
 }
-.dark .vh-shell .vh-rail [data-matrix-action='section'] {
-  color: var(--matrix-muted);
-}
-.dark .vh-shell [data-matrix-action='danger'][type] {
-  color: #ffaaa3;
-}
-.dark .vh-shell [data-matrix-action='danger'][type]:hover {
-  background: #422d30;
-}
-.dark .vh-shell .vh-rail [data-matrix-action][aria-current='page'],
-.dark .vh-shell .vh-rail [data-matrix-action]:hover,
-.dark .vh-shell [data-matrix-action='secondary']:enabled:hover,
-.dark .vh-shell [data-matrix-action='icon']:enabled:hover {
-  color: var(--matrix-focus);
-  background: var(--matrix-highlight);
+.vh-surface .matrix-modal-panel [data-matrix-action] {
+  border-radius: 8px;
 }

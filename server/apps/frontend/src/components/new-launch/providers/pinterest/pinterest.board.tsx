@@ -1,8 +1,8 @@
 'use client';
 
+import { Select } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useEffect, useState } from 'react';
 import { useCustomProviderFunction } from '@gitroom/frontend/components/launches/helpers/use.custom.provider.function';
-import { Select } from '@gitroom/react/form/select';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 export const PinterestBoard: FC<{
@@ -44,12 +44,7 @@ export const PinterestBoard: FC<{
     return 'No boards found, you have to create a board first';
   }
   return (
-    <Select
-      name={name}
-      label="Select board"
-      onChange={onChangeInner}
-      value={currentMedia}
-    >
+    <Select name={name} label="Select board" onChange={onChangeInner} value={currentMedia}>
       <option value="">{t('select_1', '--Select--')}</option>
       {orgs.map((org: any) => (
         <option key={org.id} value={org.id}>

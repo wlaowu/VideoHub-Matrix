@@ -1,4 +1,5 @@
 import { FC, useMemo, useState } from 'react';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import clsx from 'clsx';
 import {
   AnalyticsBreakdownItem,
@@ -46,13 +47,8 @@ const Meter: FC<{ breakdown: AnalyticsBreakdownItem }> = ({ breakdown }) => {
       </div>
       <div className="flex flex-col gap-[10px]">
         {parts.map((part) => (
-          <div
-            key={part.label}
-            className="flex items-center gap-[8px] text-[14px]"
-          >
-            <div
-              className={clsx('w-[8px] h-[8px] rounded-full shrink-0', part.color)}
-            />
+          <div key={part.label} className="flex items-center gap-[8px] text-[14px]">
+            <div className={clsx('w-[8px] h-[8px] rounded-full shrink-0', part.color)} />
             <div className="flex-1 truncate">{part.label}</div>
             <div className="tabular-nums" title={exact(part.total)}>
               {format(part.total)}
@@ -114,37 +110,26 @@ const BreakdownPanel: FC<{
         {items.length > 1 && (
           <div className="flex flex-wrap p-[2px] border border-newTableBorder rounded-[8px] text-[12px] font-[500]">
             {items.map((item, position) => (
-              <button
+              <Button
                 type="button"
                 key={item.metric}
                 onClick={() => setCurrent(position)}
-                className={clsx(
-                  'px-[8px] py-[2px] rounded-[6px] transition-all',
-                  position === index
-                    ? 'text-textItemFocused bg-boxFocused'
-                    : 'text-textItemBlur'
-                )}
+                secondary={position !== index}
               >
                 {item.metric}
-              </button>
+              </Button>
             ))}
           </div>
         )}
       </div>
-      {parts.length <= 4 ? (
-        <Meter breakdown={breakdown} />
-      ) : (
-        <BarList breakdown={breakdown} />
-      )}
+      {parts.length <= 4 ? <Meter breakdown={breakdown} /> : <BarList breakdown={breakdown} />}
     </div>
   );
 };
 
 // The splits of the metrics, one panel per dimension (content type,
 // audience, reaction...) with a toggle between the metrics it splits
-export const BreakdownPanels: FC<{ metrics: AnalyticsMetric[] }> = ({
-  metrics,
-}) => {
+export const BreakdownPanels: FC<{ metrics: AnalyticsMetric[] }> = ({ metrics }) => {
   const panels = useMemo(() => {
     const byDimension = new Map<
       string,
@@ -171,10 +156,7 @@ export const BreakdownPanels: FC<{ metrics: AnalyticsMetric[] }> = ({
   return (
     <div className="grid grid-cols-2 mobile:grid-cols-1 gap-[16px]">
       {panels.map(([label, items]) => (
-        <div
-          key={label}
-          className={clsx(panels.length === 1 && 'col-span-2 mobile:col-span-1')}
-        >
+        <div key={label} className={clsx(panels.length === 1 && 'col-span-2 mobile:col-span-1')}>
           <BreakdownPanel label={label} items={items} />
         </div>
       ))}

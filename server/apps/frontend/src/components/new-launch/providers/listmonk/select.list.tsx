@@ -1,7 +1,7 @@
 'use client';
 
+import { Select } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useEffect, useState } from 'react';
-import { Select } from '@gitroom/react/form/select';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useCustomProviderFunction } from '@gitroom/frontend/components/launches/helpers/use.custom.provider.function';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
@@ -40,12 +40,7 @@ export const SelectList: FC<{
     return null;
   }
   return (
-    <Select
-      name={name}
-      label="Select List"
-      onChange={onChangeInner}
-      value={currentMedia}
-    >
+    <Select name={name} label="Select List" onChange={onChangeInner} value={currentMedia}>
       <option value="">{t('select_1', '--Select--')}</option>
       {orgs.map((org: any) => (
         <option key={org.id} value={org.id}>

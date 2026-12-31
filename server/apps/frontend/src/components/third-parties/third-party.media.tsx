@@ -1,17 +1,9 @@
 'use client';
 
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import clsx from 'clsx';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import React, {
-  createContext,
-  FC,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { createContext, FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import useSWR from 'swr';
 import { TopTitle } from '@gitroom/frontend/components/launches/helpers/top.title.component';
@@ -76,8 +68,8 @@ export const ThirdPartyPopup: FC<{
     }
 
     return (
-      thirdPartyList.find((p) => p.identifier === thirdParty.identifier)
-        ?.Component || EmptyComponent
+      thirdPartyList.find((p) => p.identifier === thirdParty.identifier)?.Component ||
+      EmptyComponent
     );
   }, [thirdParty]);
 
@@ -102,20 +94,15 @@ export const ThirdPartyPopup: FC<{
                 setThirdParty(p);
               }}
               key={p.identifier}
-              className="w-full h-full p-[20px] mobile:p-[14px] min-h-[100px] text-[14px] bg-newTableHeader hover:bg-newTableBorder rounded-[8px] transition-all text-textColor relative flex flex-col gap-[15px] cursor-pointer"
+              className="w-full h-full p-[20px] mobile:p-[14px] min-h-[100px] text-[14px] bg-newTableHeader hover:bg-newTableBorder rounded-[8px] transition-[color,background-color,border-color,opacity,transform] text-textColor relative flex flex-col gap-[15px] cursor-pointer"
             >
               <div>
-                <img
-                  className="w-[32px] h-[32px]"
-                  src={`/icons/third-party/${p.identifier}.png`}
-                />
+                <img className="w-[32px] h-[32px]" src={`/icons/third-party/${p.identifier}.png`} />
               </div>
               <div className="whitespace-pre-wrap text-left text-lg">
                 {p.title}: {p.name}
               </div>
-              <div className="whitespace-pre-wrap text-left">
-                {p.description}
-              </div>
+              <div className="whitespace-pre-wrap text-left">{p.description}</div>
               <div className="w-full flex">
                 <Button className="w-full">Use</Button>
               </div>
@@ -126,16 +113,11 @@ export const ThirdPartyPopup: FC<{
       {thirdParty && (
         <>
           <div>
-            <div
-              className="cursor-pointer float-left"
-              onClick={() => setThirdParty(null)}
-            >
+            <div className="cursor-pointer float-left" onClick={() => setThirdParty(null)}>
               {'<'} Back
             </div>
           </div>
-          <ThirdPartyContext.Provider
-            value={{ ...thirdParty, data: allData, close, onChange }}
-          >
+          <ThirdPartyContext.Provider value={{ ...thirdParty, data: allData, close, onChange }}>
             <Component />
           </ThirdPartyContext.Provider>
         </>
@@ -161,9 +143,7 @@ export const ThirdPartyMedia: FC<{
   const modals = useModals();
 
   const thirdParties = useCallback(async () => {
-    return (await (await fetch('/third-party')).json()).filter(
-      (f: any) => f.position === 'media'
-    );
+    return (await (await fetch('/third-party')).json()).filter((f: any) => f.position === 'media');
   }, []);
 
   const { data, isLoading, mutate } = useSWR('third-party', thirdParties, {
@@ -184,7 +164,7 @@ export const ThirdPartyMedia: FC<{
       <div className="relative group mobile:hidden">
         <div
           className={clsx(
-            'cursor-pointer h-[30px] rounded-[6px] justify-center items-center flex bg-newColColor px-[8px]'
+            'cursor-pointer h-[30px] rounded-[6px] justify-center items-center flex bg-newColColor px-[8px]',
           )}
           onClick={() => {
             modals.openModal({

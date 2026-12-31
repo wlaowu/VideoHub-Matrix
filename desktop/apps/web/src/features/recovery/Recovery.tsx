@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { ClipboardList, RefreshCw, Settings2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { CircleAlert, ClipboardList, History, RefreshCw, Settings2 } from 'lucide-react';
 import {
   Button,
   EmptyState,
+  LoadingState,
   Notice,
   PageHeader,
   Pagination,
@@ -68,20 +69,30 @@ function JobRow({ job, deferred }: { job: Job; deferred: boolean }) {
   return (
     <li className="collection-job">
       <div>
-        <strong>{endpoints[job.endpoint]}</strong>
-        <p>{job.uid ? 'UID ' + job.uid : '尚无博主 UID'}</p>
+        <div className="collection-job-name">
+          <strong>{endpoints[job.endpoint]}</strong>
+          <span translate="no">{job.uid ? 'UID ' + job.uid : '尚无博主 UID'}</span>
+        </div>
         <p>
           请求号 <bdi translate="no">{job.id}</bdi>
         </p>
       </div>
-      <div>
-        <StatusLabel tone={tone}>{deferred ? '待重新核验' : text}</StatusLabel>
+      <div className="collection-job-state">
+        <StatusLabel tone={tone} waiting={job.state === 'PENDING'}>
+          {deferred ? '待重新核验' : text}
+        </StatusLabel>
         {deferred && <p>限制解除后，请在“我的博主”重试原任务。</p>}
         {job.fault && <p>{fault(job.fault)}</p>}
       </div>
       <div>
-        <span>预计费用 {cost(job.estimatedUsdMicros)}</span>
-        <p>{when(job.createdAt)}</p>
+        <span>
+          预计费用 <bdi translate="no">{cost(job.estimatedUsdMicros)}</bdi>
+        </span>
+        <p>
+          <time dateTime={new Date(job.createdAt).toISOString()} translate="no">
+            {when(job.createdAt)}
+          </time>
+        </p>
       </div>
     </li>
   );
@@ -95,6 +106,7 @@ function Tasks({
   creators: Creator[];
   page: 'tasks' | 'issues' | 'history';
 }) {
+  const search = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('');
   const [selected, setPage] = useState(1);
   const term = filter.trim().toLowerCase();
@@ -106,18 +118,22 @@ function Tasks({
     )
     .filter((job) => job.id.toLowerCase().includes(term) || job.uid?.includes(term))
     .sort((a, b) => b.createdAt - a.createdAt);
+  const ListIcon = page === 'history' ? History : page === 'issues' ? CircleAlert : ClipboardList;
   const size = 10;
   const current = Math.min(selected, Math.max(1, Math.ceil(rows.length / size)));
   return (
     <Surface flush className="collection-list">
       <div className="collection-head">
         <h2>
-          <ClipboardList size={18} />
+          <ListIcon size={18} aria-hidden="true" />
           {page === 'tasks' ? '进行中' : page === 'issues' ? '需关注' : '本站请求'}
-          <span>{rows.length}</span>
+          <span aria-live="polite" aria-atomic="true">
+            {rows.length}
+          </span>
         </h2>
         {(jobs.length > 0 || filter) && (
           <SearchInput
+            ref={search}
             aria-label="筛选任务"
             placeholder="按 UID 或请求号筛选"
             value={filter}
@@ -143,7 +159,7 @@ function Tasks({
         </ul>
       ) : (
         <EmptyState
-          icon={<ClipboardList size={26} />}
+          icon={<ListIcon size={26} />}
           title={
             filter
               ? '暂无匹配记录'
@@ -166,6 +182,7 @@ function Tasks({
                 density="compact"
                 onClick={() => {
                   setFilter('');
+                  search.current?.focus();
                   setPage(1);
                 }}
               >
@@ -215,11 +232,15 @@ export function CollectionPage({
       {state?.truncated && (
         <Notice tone="neutral">仅显示最近返回的部分记录，作品目录每位最多显示 20 条。</Notice>
       )}
-      {!state && !workspace.error && (
-        <p role="status">
-          {online ? '正在读取采集状态…' : '恢复连接并核对本机权限后，即可查看采集数据。'}
-        </p>
-      )}
+      {!state &&
+        !workspace.error &&
+        (online ? (
+          <LoadingState centered label="正在读取采集状态…" />
+        ) : (
+          <p className="collection-unavailable" role="status">
+            恢复连接并核对本机权限后，即可查看采集数据。
+          </p>
+        ))}
       {page === 'discover' || page === 'creators' ? (
         <Creators workspace={workspace} page={page} />
       ) : (

@@ -1,9 +1,9 @@
 'use client';
 
+import { Slider } from '@gitroom/frontend/components/matrix/ui';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import useSWR from 'swr';
-import { Slider } from '@gitroom/react/form/slider';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
@@ -55,84 +55,76 @@ const EmailNotificationsComponent = () => {
     }
   }, [data]);
 
-  const updateSetting = useCallback(
-    async (key: keyof EmailNotifications, value: boolean) => {
-      // Use ref to get the latest state
-      const currentSettings = settingsRef.current;
-      const newData = {
-        ...currentSettings,
-        [key]: value,
-      };
+  const updateSetting = useCallback(async (key: keyof EmailNotifications, value: boolean) => {
+    // Use ref to get the latest state
+    const currentSettings = settingsRef.current;
+    const newData = {
+      ...currentSettings,
+      [key]: value,
+    };
 
-      // Update local state immediately
-      setLocalSettings(newData);
+    // Update local state immediately
+    setLocalSettings(newData);
 
-      await fetch('/user/email-notifications', {
-        method: 'POST',
-        body: JSON.stringify(newData),
-      });
+    await fetch('/user/email-notifications', {
+      method: 'POST',
+      body: JSON.stringify(newData),
+    });
 
-      toaster.show(t('settings_updated', 'Settings updated'), 'success');
-    },
-    []
-  );
+    toaster.show(t('settings_updated', 'Settings updated'), 'success');
+  }, []);
 
   const handleSuccessEmailsChange = useCallback(
     (value: 'on' | 'off') => {
       updateSetting('sendSuccessEmails', value === 'on');
     },
-    [updateSetting]
+    [updateSetting],
   );
 
   const handleFailureEmailsChange = useCallback(
     (value: 'on' | 'off') => {
       updateSetting('sendFailureEmails', value === 'on');
     },
-    [updateSetting]
+    [updateSetting],
   );
 
   const handleStreakEmailsChange = useCallback(
     (value: 'on' | 'off') => {
       updateSetting('sendStreakEmails', value === 'on');
     },
-    [updateSetting]
+    [updateSetting],
   );
 
   const handleInfoEmailsChange = useCallback(
     (value: 'on' | 'off') => {
       updateSetting('sendInfoEmails', value === 'on');
     },
-    [updateSetting]
+    [updateSetting],
   );
 
   if (isLoading) {
     return (
       <div className="my-[16px] mt-[16px] bg-sixth border-fifth border rounded-[4px] p-[24px]">
-        <div className="animate-pulse">
-          {t('loading', 'Loading...')}
-        </div>
+        <div className="animate-pulse">{t('loading', 'Loading...')}</div>
       </div>
     );
   }
 
   return (
     <div className="my-[16px] mt-[16px] bg-sixth border-fifth border rounded-[4px] p-[24px] flex flex-col gap-[24px]">
-      <div className="mt-[4px]">
-        {t('email_notifications', 'Email Notifications')}
-      </div>
+      <div className="mt-[4px]">{t('email_notifications', 'Email Notifications')}</div>
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
-          <div className="text-[14px]">
-            {t('success_emails', 'Success Emails')}
-          </div>
+          <div className="text-[14px]">{t('success_emails', 'Success Emails')}</div>
           <div className="text-[12px] text-customColor18">
             {t(
               'success_emails_description',
-              'Receive email notifications when posts are published successfully'
+              'Receive email notifications when posts are published successfully',
             )}
           </div>
         </div>
         <Slider
+          label={t('success_emails', 'Success Emails')}
           value={localSettings.sendSuccessEmails ? 'on' : 'off'}
           onChange={handleSuccessEmailsChange}
           fill={true}
@@ -140,17 +132,16 @@ const EmailNotificationsComponent = () => {
       </div>
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
-          <div className="text-[14px]">
-            {t('failure_emails', 'Failure Emails')}
-          </div>
+          <div className="text-[14px]">{t('failure_emails', 'Failure Emails')}</div>
           <div className="text-[12px] text-customColor18">
             {t(
               'failure_emails_description',
-              'Receive email notifications when posts fail to publish'
+              'Receive email notifications when posts fail to publish',
             )}
           </div>
         </div>
         <Slider
+          label={t('failure_emails', 'Failure Emails')}
           value={localSettings.sendFailureEmails ? 'on' : 'off'}
           onChange={handleFailureEmailsChange}
           fill={true}
@@ -158,17 +149,16 @@ const EmailNotificationsComponent = () => {
       </div>
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
-          <div className="text-[14px]">
-            {t('streak_emails', 'Streak Reminder Emails')}
-          </div>
+          <div className="text-[14px]">{t('streak_emails', 'Streak Reminder Emails')}</div>
           <div className="text-[12px] text-customColor18">
             {t(
               'streak_emails_description',
-              'Receive email reminders when your posting streak is about to end'
+              'Receive email reminders when your posting streak is about to end',
             )}
           </div>
         </div>
         <Slider
+          label={t('streak_emails', 'Streak Reminder Emails')}
           value={localSettings.sendStreakEmails ? 'on' : 'off'}
           onChange={handleStreakEmailsChange}
           fill={true}
@@ -176,17 +166,16 @@ const EmailNotificationsComponent = () => {
       </div>
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
-          <div className="text-[14px]">
-            {t('info_emails', 'Channel Status Emails')}
-          </div>
+          <div className="text-[14px]">{t('info_emails', 'Channel Status Emails')}</div>
           <div className="text-[12px] text-customColor18">
             {t(
               'info_emails_description',
-              'Receive email notifications when a channel needs to be reconnected or is disabled, including for each post that could not be published because of it'
+              'Receive email notifications when a channel needs to be reconnected or is disabled, including for each post that could not be published because of it',
             )}
           </div>
         </div>
         <Slider
+          label={t('info_emails', 'Channel Status Emails')}
           value={localSettings.sendInfoEmails ? 'on' : 'off'}
           onChange={handleInfoEmailsChange}
           fill={true}
@@ -197,4 +186,3 @@ const EmailNotificationsComponent = () => {
 };
 
 export default EmailNotificationsComponent;
-

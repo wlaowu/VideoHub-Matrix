@@ -1,9 +1,9 @@
 'use client';
 
+import { Slider } from '@gitroom/frontend/components/matrix/ui';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import useSWR from 'swr';
-import { Slider } from '@gitroom/react/form/slider';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
@@ -48,7 +48,7 @@ const AutoLinkPreviewComponent = () => {
       mutate({ autoLinkPreview });
       toaster.show(t('settings_updated', 'Settings updated'), 'success');
     },
-    [fetch, mutate, toaster, t]
+    [fetch, mutate, toaster, t],
   );
 
   if (isLoading) {
@@ -61,9 +61,7 @@ const AutoLinkPreviewComponent = () => {
 
   return (
     <div className="my-[16px] mt-[16px] bg-sixth border-fifth border rounded-[4px] p-[24px] flex flex-col gap-[24px]">
-      <div className="mt-[4px]">
-        {t('link_preview_cards', 'Link Preview Cards')}
-      </div>
+      <div className="mt-[4px]">{t('link_preview_cards', 'Link Preview Cards')}</div>
       <div className="flex items-center justify-between gap-[24px]">
         <div className="flex flex-col flex-1">
           <div className="text-[14px]">
@@ -72,11 +70,12 @@ const AutoLinkPreviewComponent = () => {
           <div className="text-[12px] text-customColor18">
             {t(
               'auto_link_preview_description',
-              'Facebook and LinkedIn posts without media get a link preview card for the first link in their text. Each channel shows the link in its Link preview URL setting, where you can change it or clear it for no card. Applies to posts created in the editor, the public API and MCP.'
+              'Facebook and LinkedIn posts without media get a link preview card for the first link in their text. Each channel shows the link in its Link preview URL setting, where you can change it or clear it for no card. Applies to posts created in the editor, the public API and MCP.',
             )}
           </div>
         </div>
         <Slider
+          label={t('auto_link_preview', 'Automatic link preview cards')}
           value={enabled ? 'on' : 'off'}
           onChange={handleChange}
           fill={true}

@@ -16,7 +16,7 @@ import {
 import { useWorkstation } from '../../hooks/useWorkstation';
 import { TaskTable } from './TaskTable';
 import logo from '../../../../../crates/desktop-shell/icons/source.svg';
-import { ThemePicker } from './ThemePicker';
+import { ThemePicker } from '../appearance/ThemePicker';
 import './workstation.css';
 
 export default function Workstation() {

@@ -1,6 +1,8 @@
-import { Fragment, useId, useState, useSyncExternalStore } from 'react';
+import { Fragment, useId, useRef, useState, useSyncExternalStore } from 'react';
 import {
+  Activity,
   ArrowRight,
+  BookOpen,
   ChevronDown,
   Compass,
   ChevronUp,
@@ -44,6 +46,7 @@ type Props = { snapshot: DeviceView; home?: boolean; info?: boolean; workspace?:
 export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
   const columns = useSyncExternalStore(subscribeWidth, visibleColumns, () => 4);
   const detailId = useId();
+  const search = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState(1);
   const [query, setQuery] = useState('');
   const [opened, setOpened] = useState('');
@@ -69,6 +72,7 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
           </h2>
           <div className="station-search">
             <SearchInput
+              ref={search}
               aria-label="搜索博主 UID 或分配编号"
               placeholder="搜索博主 UID 或分配编号"
               value={query}
@@ -118,7 +122,7 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
                 const catalog = creator?.catalog;
                 return (
                   <Fragment key={a.assignmentId}>
-                    <TableRow>
+                    <TableRow data-selected={expanded}>
                       <TableCell>
                         <div className="station-person">
                           <span aria-hidden="true">
@@ -128,7 +132,7 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
                             {catalog && (
                               <strong className="station-author">{catalog.displayName}</strong>
                             )}
-                            <bdi translate="no">
+                            <bdi translate="no" title={a.creatorUid}>
                               {info || a.creatorUid.length <= 16
                                 ? a.creatorUid
                                 : a.creatorUid.slice(0, 6) + '…' + a.creatorUid.slice(-6)}
@@ -168,6 +172,7 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
                                 aria-controls={expanded ? detailId : undefined}
                                 onClick={() => setOpened(expanded ? '' : a.assignmentId)}
                               >
+                                <BookOpen size={14} aria-hidden="true" />
                                 作品目录
                               </Button>
                             ) : (
@@ -189,7 +194,7 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
                             ))}
                           <Button
                             density="compact"
-                            variant="row"
+                            variant="ghost"
                             aria-label={
                               (expanded ? '收起分配详情 ' : '查看分配详情 ') + a.creatorUid
                             }
@@ -242,6 +247,7 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
               onClick={() => {
                 setQuery('');
                 setSelected(1);
+                search.current?.focus();
               }}
             >
               清空搜索
@@ -251,7 +257,7 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
       ) : (
         <div className="station-empty">
           <StationArt mode="empty" />
-          <h3>{connected ? '还没有负责的博主' : '上次确认时暂无分配'}</h3>
+          <h2>{connected ? '还没有负责的博主' : '上次确认时暂无分配'}</h2>
           <p>
             {!connected
               ? '恢复连接后将重新核对本机归属。'
@@ -314,6 +320,21 @@ export function Summary({ snapshot: v }: { snapshot: DeviceView }) {
         </div>
         <a href={href('mine')}>
           查看我的博主 <ArrowRight size={15} />
+        </a>
+      </div>
+      <div className="station-heartbeat">
+        <div className="station-summary-title">
+          <Activity size={17} aria-hidden="true" /> 最近心跳
+        </div>
+        {v.lastHeartbeat ? (
+          <time dateTime={v.lastHeartbeat} translate="no">
+            {new Date(v.lastHeartbeat).toLocaleString('zh-CN', { hour12: false })}
+          </time>
+        ) : (
+          <span>暂无记录</span>
+        )}
+        <a href={href('info')}>
+          查看工作站信息 <ArrowRight size={15} aria-hidden="true" />
         </a>
       </div>
       <StationArt mode="paired" />

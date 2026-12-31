@@ -1,11 +1,10 @@
 'use client';
 
+import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
 import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { Web3ProviderInterface } from '@gitroom/frontend/components/launches/web3/web3.provider.interface';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { timer } from '@gitroom/helpers/utils/timer';
-import { Input } from '@gitroom/react/form/input';
-import { Button } from '@gitroom/react/form/button';
 import copy from 'copy-to-clipboard';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
@@ -65,7 +64,9 @@ export const MoltbookProvider: FC<Web3ProviderInterface> = (props) => {
 
     while (!stop.current) {
       try {
-        const response = await fetch(`/integrations/moltbook/status?apiKey=${encodeURIComponent(key)}`);
+        const response = await fetch(
+          `/integrations/moltbook/status?apiKey=${encodeURIComponent(key)}`,
+        );
         const data = await response.json();
 
         if (data.claimed) {
@@ -123,9 +124,7 @@ export const MoltbookProvider: FC<Web3ProviderInterface> = (props) => {
       )}
 
       {step === 'registering' && (
-        <div className="text-center">
-          {t('registering_agent', 'Registering agent...')}
-        </div>
+        <div className="text-center">{t('registering_agent', 'Registering agent...')}</div>
       )}
 
       {step === 'waiting' && (
@@ -135,13 +134,7 @@ export const MoltbookProvider: FC<Web3ProviderInterface> = (props) => {
           </div>
           <div className="flex gap-[8px]">
             <div className="flex-1">
-              <Input
-                label=""
-                value={claimUrl}
-                name="claimUrl"
-                disableForm={true}
-                readOnly
-              />
+              <Input label="" value={claimUrl} name="claimUrl" disableForm={true} readOnly />
             </div>
             <Button onClick={copyClaimUrl}>{t('copy', 'Copy')}</Button>
           </div>
@@ -164,9 +157,7 @@ export const MoltbookProvider: FC<Web3ProviderInterface> = (props) => {
       {step === 'error' && (
         <div className="w-full text-center">
           <div className="text-red-500 mb-[16px]">{error}</div>
-          <Button onClick={() => setStep('init')}>
-            {t('try_again', 'Try Again')}
-          </Button>
+          <Button onClick={() => setStep('init')}>{t('try_again', 'Try Again')}</Button>
         </div>
       )}
     </div>

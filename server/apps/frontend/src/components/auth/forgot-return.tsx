@@ -2,8 +2,8 @@
 import { useForm, SubmitHandler, FormProvider } from 'react-hook-form';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import Link from 'next/link';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
+import { Input } from '@gitroom/frontend/components/matrix/ui';
 import { useMemo, useState } from 'react';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
 import { ForgotReturnPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/forgot-return.password.dto';
@@ -42,7 +42,10 @@ export function ForgotReturn({ token }: { token: string }) {
     if (!reset) {
       form.setError('password', {
         type: 'manual',
-        message: t('password_reset_link_expired', 'Your password reset link has expired. Please try again.'),
+        message: t(
+          'password_reset_link_expired',
+          'Your password reset link has expired. Please try again.',
+        ),
       });
       return false;
     }
@@ -92,7 +95,7 @@ export function ForgotReturn({ token }: { token: string }) {
             <div className="text-start mt-6">
               {t(
                 'we_successfully_reset_your_password_you_can_now_login_with_your',
-                'We successfully reset your password. You can now login with your'
+                'We successfully reset your password. You can now login with your',
               )}
             </div>
             <p className="mt-4 text-sm">

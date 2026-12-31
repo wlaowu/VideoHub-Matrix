@@ -6,7 +6,7 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { getTimezone } from '@gitroom/frontend/components/layout/set.timezone';
 
@@ -28,13 +28,17 @@ const colorStyles: Record<AnnouncementColor, { bg: string; hover: string }> = {
 
 const useAnnouncements = () => {
   const fetch = useFetch();
-  return useSWR<Announcement[]>('/announcements', async () => {
-    return (await fetch('/announcements')).json();
-  }, {
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
-    revalidateIfStale: false,
-  });
+  return useSWR<Announcement[]>(
+    '/announcements',
+    async () => {
+      return (await fetch('/announcements')).json();
+    },
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      revalidateIfStale: false,
+    },
+  );
 };
 
 const AnnouncementDetailModal: FC<{
@@ -49,13 +53,10 @@ const AnnouncementDetailModal: FC<{
   const handleDelete = useCallback(async () => {
     if (
       !(await deleteDialog(
-        t(
-          'delete_announcement_confirm',
-          'Are you sure you want to delete this announcement?'
-        ),
+        t('delete_announcement_confirm', 'Are you sure you want to delete this announcement?'),
         t('yes_delete', 'Yes, delete'),
         t('confirm_delete', 'Confirm Delete'),
-        t('no_cancel', 'No, cancel')
+        t('no_cancel', 'No, cancel'),
       ))
     ) {
       return;
@@ -76,16 +77,10 @@ const AnnouncementDetailModal: FC<{
           timeZone: getTimezone(),
         })}
       </div>
-      <div className="whitespace-pre-wrap text-newTextColor">
-        {announcement.description}
-      </div>
+      <div className="whitespace-pre-wrap text-newTextColor">{announcement.description}</div>
       {isAdmin && (
         <div className="flex justify-end">
-          <Button
-            onClick={handleDelete}
-            loading={deleting}
-            className="!bg-red-700 rounded-[4px]"
-          >
+          <Button variant="danger" onClick={handleDelete} loading={deleting}>
             {t('delete_announcement', 'Delete Announcement')}
           </Button>
         </div>
@@ -108,7 +103,7 @@ export const AnnouncementBanner: FC = () => {
       });
       await mutate();
     },
-    [fetch, mutate]
+    [fetch, mutate],
   );
 
   const handleClick = useCallback(
@@ -125,7 +120,7 @@ export const AnnouncementBanner: FC = () => {
         ),
       });
     },
-    [user?.isSuperAdmin, handleDelete]
+    [user?.isSuperAdmin, handleDelete],
   );
 
   if (!announcements?.length) return null;
@@ -144,7 +139,9 @@ export const AnnouncementBanner: FC = () => {
           (+{announcements.length - 1} {t('more', 'more')})
         </span>
       )}
-      <style>{`#left-menu {padding-top: ${user?.isSuperAdmin ? '100px !important;' : '60px !important;'}`}</style>
+      <style>{`#left-menu {padding-top: ${
+        user?.isSuperAdmin ? '100px !important;' : '60px !important;'
+      }`}</style>
     </div>
   );
 };

@@ -1,8 +1,8 @@
 'use client';
 
+import { Select } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useEffect, useState } from 'react';
 import { useCustomProviderFunction } from '@gitroom/frontend/components/launches/helpers/use.custom.provider.function';
-import { Select } from '@gitroom/react/form/select';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
@@ -45,12 +45,7 @@ export const MeweGroupSelect: FC<{
   }
 
   return (
-    <Select
-      name={name}
-      label="Select Group"
-      onChange={onChangeInner}
-      value={currentGroup}
-    >
+    <Select name={name} label="Select Group" onChange={onChangeInner} value={currentGroup}>
       <option value="">{t('select_1', '--Select--')}</option>
       {groups.map((group: any) => (
         <option key={group.id} value={group.id}>

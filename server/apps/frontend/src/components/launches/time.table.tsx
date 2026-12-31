@@ -1,11 +1,10 @@
 'use client';
 
+import { Button, Select } from '@gitroom/frontend/components/matrix/ui';
 import React, { FC, useCallback, useMemo, useState } from 'react';
 import { Integrations } from '@gitroom/frontend/components/launches/calendar.context';
 import dayjs from 'dayjs';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { Select } from '@gitroom/react/form/select';
-import { Button } from '@gitroom/react/form/button';
 import utc from 'dayjs/plugin/utc';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 // @ts-ignore
@@ -14,16 +13,9 @@ import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { sortBy } from 'lodash';
 import { usePreventWindowUnload } from '@gitroom/react/helpers/use.prevent.window.unload';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import {
-  fromUtc,
-  newDayjs,
-} from '@gitroom/frontend/components/layout/set.timezone';
+import { fromUtc, newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import clsx from 'clsx';
-import {
-  TrashIcon,
-  PlusIcon,
-  DelayIcon,
-} from '@gitroom/frontend/components/ui/icons';
+import { TrashIcon, PlusIcon, DelayIcon } from '@gitroom/frontend/components/ui/icons';
 
 dayjs.extend(utc);
 
@@ -56,9 +48,9 @@ export const TimeTable: FC<{
       !(await deleteDialog(
         t(
           'are_you_sure_you_want_to_close_the_window',
-          'Are you sure you want to close the window?'
+          'Are you sure you want to close the window?',
         ),
-        t('yes_close', 'Yes, close')
+        t('yes_close', 'Yes, close'),
       ))
     ) {
       return;
@@ -74,15 +66,15 @@ export const TimeTable: FC<{
         !(await deleteDialog(
           t(
             'are_you_sure_you_want_to_delete_this_slot',
-            'Are you sure you want to delete this slot?'
-          )
+            'Are you sure you want to delete this slot?',
+          ),
         ))
       ) {
         return;
       }
       setCurrentTimes((prev) => prev.filter((_, i) => i !== index));
     },
-    []
+    [],
   );
 
   const addHour = useCallback(() => {
@@ -92,8 +84,7 @@ export const TimeTable: FC<{
         .startOf('day')
         .add(hour, 'hours')
         .add(minute, 'minutes')
-        .diff(newDayjs().utc().startOf('day'), 'minutes') -
-      newDayjs().utcOffset();
+        .diff(newDayjs().utc().startOf('day'), 'minutes') - newDayjs().utcOffset();
     setCurrentTimes((prev) => [
       ...prev,
       {
@@ -106,11 +97,9 @@ export const TimeTable: FC<{
     return sortBy(
       currentTimes.map(({ time }) => ({
         value: time,
-        formatted: fromUtc(
-          dayjs.utc().startOf('day').add(time, 'minutes')
-        ).format('HH:mm'),
+        formatted: fromUtc(dayjs.utc().startOf('day').add(time, 'minutes')).format('HH:mm'),
       })),
-      (p) => p.value
+      (p) => p.value,
     );
   }, [currentTimes]);
 
@@ -197,14 +186,12 @@ export const TimeTable: FC<{
                   'group flex items-center justify-between',
                   'h-[48px] px-[16px] rounded-[8px]',
                   'bg-newBgColorInner border border-newTableBorder',
-                  'hover:border-[#612BD3]/40 transition-colors'
+                  'hover:border-[#612BD3]/40 transition-colors',
                 )}
               >
                 <div className="flex items-center gap-[12px]">
                   <div className="w-[8px] h-[8px] rounded-full bg-[#612BD3]" />
-                  <span className="text-[15px] font-medium tabular-nums">
-                    {timeSlot.formatted}
-                  </span>
+                  <span className="text-[15px] font-medium tabular-nums">{timeSlot.formatted}</span>
                 </div>
                 <button
                   type="button"
@@ -221,7 +208,7 @@ export const TimeTable: FC<{
 
       {/* Save Button */}
       <div className="mt-[24px]">
-        <Button type="button" className="w-full rounded-[8px]" onClick={save}>
+        <Button type="button" onClick={save}>
           {t('save_changes', 'Save Changes')}
         </Button>
       </div>

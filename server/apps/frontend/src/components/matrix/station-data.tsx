@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Pagination } from '@gitroom/frontend/components/matrix/ui';
+import { Pagination, StatusBadge } from '@gitroom/frontend/components/matrix/ui';
 export const labels = {
   approve: '批准',
   reject: '拒绝',
@@ -93,11 +93,7 @@ export function statusKey(s: Station) {
   return s.state === 'BOUND' ? (s.online ? 'online' : 'offline') : s.state;
 }
 export function Status({ station }: { station: Station }) {
-  return (
-    <span className="vh-status" data-state={statusKey(station)}>
-      {currentState(station)}
-    </span>
-  );
+  return <StatusBadge state={statusKey(station)}>{currentState(station)}</StatusBadge>;
 }
 export function Paged<T>({
   items,

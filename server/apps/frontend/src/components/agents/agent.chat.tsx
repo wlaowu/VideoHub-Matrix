@@ -1,14 +1,6 @@
 'use client';
 
-import React, {
-  FC,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { FC, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CopilotChat,
   CopilotKitCSSProperties,
@@ -17,22 +9,12 @@ import {
 } from '@copilotkit/react-ui';
 import { Input } from '@gitroom/frontend/components/agents/agent.input';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import {
-  CopilotKit,
-  useCopilotAction,
-  useCopilotMessagesContext,
-} from '@copilotkit/react-core';
-import {
-  MediaPortal,
-  PropertiesContext,
-} from '@gitroom/frontend/components/agents/agent';
+import { CopilotKit, useCopilotAction, useCopilotMessagesContext } from '@copilotkit/react-core';
+import { MediaPortal, PropertiesContext } from '@gitroom/frontend/components/agents/agent';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useParams } from 'next/navigation';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import {
-  Message as CopilotMessage,
-  TextMessage,
-} from '@copilotkit/runtime-client-gql';
+import { Message as CopilotMessage, TextMessage } from '@copilotkit/runtime-client-gql';
 import { AddEditModal } from '@gitroom/frontend/components/new-launch/add.edit.modal';
 import dayjs from 'dayjs';
 import { fromUtc } from '@gitroom/frontend/components/layout/set.timezone';
@@ -68,14 +50,16 @@ export const AgentChat: FC = () => {
             '--copilot-kit-background-color': 'var(--new-bg-color)',
           } as CopilotKitCSSProperties
         }
-        className="trz agent bg-newBgColorInner flex flex-col gap-[15px] transition-all flex-1 items-center relative"
+        className="trz agent bg-newBgColorInner flex flex-col gap-[15px] transition-[color,background-color,border-color,opacity,transform] flex-1 items-center relative"
       >
         <div className="absolute left-0 w-full h-full pb-[20px]">
           <CopilotChat
             className="w-full h-full"
             labels={{
               title: t('your_assistant', 'Your Assistant'),
-              initial: t('agent_welcome_message', `Hello, I am your Postiz agent 🙌🏻.
+              initial: t(
+                'agent_welcome_message',
+                `Hello, I am your Postiz agent 🙌🏻.
               
 I can schedule a post or multiple posts to multiple channels and generate pictures and videos.
 
@@ -84,7 +68,8 @@ You can select the channels you want to use from the left menu.
 You can see your previous conversations from the right menu.
 
 You can also use me as an MCP Server, check Settings >> Agents / Dev
-`),
+`,
+              ),
             }}
             UserMessage={Message}
             Input={NewInput}
@@ -99,9 +84,7 @@ const LoadMessages: FC<{ id: string }> = ({ id }) => {
   const { messages, setMessages } = useCopilotMessagesContext();
   const fetch = useFetch();
   const currentId = useRef<string | null>(null);
-  const loaded = useRef<{ id: string; messages: CopilotMessage[] } | null>(
-    null
-  );
+  const loaded = useRef<{ id: string; messages: CopilotMessage[] } | null>(null);
 
   const loadMessages = useCallback(async (idToSet: string) => {
     const data = await (await fetch(`/copilot/${idToSet}/list`)).json();
@@ -180,12 +163,9 @@ const Message: FC<UserMessageProps> = (props) => {
       .replace(/\[\-\-Media\-\-\](.*)\[\-\-Media\-\-\]/g, (match, p1) => {
         return `<div class="flex justify-center mt-[20px]">${p1}</div>`;
       })
-      .replace(
-        /(\[--integrations--\][\s\S]*?\[--integrations--\])/g,
-        (match, p1) => {
-          return ``;
-        }
-      );
+      .replace(/(\[--integrations--\][\s\S]*?\[--integrations--\])/g, (match, p1) => {
+        return ``;
+      });
   }, [props.message?.content]);
   return (
     <div
@@ -200,11 +180,7 @@ const NewInput: FC<InputProps> = (props) => {
   const { properties } = useContext(PropertiesContext);
   return (
     <>
-      <MediaPortal
-        value={value}
-        media={media}
-        setMedia={(e) => setMedia(e.target.value)}
-      />
+      <MediaPortal value={value} media={media} setMedia={(e) => setMedia(e.target.value)} />
       <Input
         {...props}
         onChange={setValue}
@@ -215,9 +191,7 @@ const NewInput: FC<InputProps> = (props) => {
                 ? '\n[--Media--]' +
                   media
                     .map((m) =>
-                      hasExtension(m.path, 'mp4')
-                        ? `Video: ${m.path}`
-                        : `Image: ${m.path}`
+                      hasExtension(m.path, 'mp4') ? `Video: ${m.path}` : `Image: ${m.path}`,
                     )
                     .join('\n') +
                   '\n[--Media--]'
@@ -232,11 +206,11 @@ Use the following social media platforms: ${JSON.stringify(
           platform: p.identifier,
           profilePicture: p.picture,
           additionalSettings: p.additionalSettings,
-        }))
+        })),
       )}
 [--integrations--]`
     : ``
-}`
+}`,
           );
           setValue('');
           setMedia([]);
@@ -258,8 +232,7 @@ export const Hooks: FC = () => {
       {
         name: 'list',
         type: 'object[]',
-        description:
-          'list of posts to schedule to different social media (integration ids)',
+        description: 'list of posts to schedule to different social media (integration ids)',
         attributes: [
           {
             name: 'integrationId',
@@ -354,8 +327,7 @@ const OpenModal: FC<{
                 group,
                 integration: integration.integrationId,
                 integrationPicture:
-                  properties.find((p) => p.id === integration.integrationId)
-                    ?.picture || '',
+                  properties.find((p) => p.id === integration.integrationId)?.picture || '',
                 settings: integration.settings || {},
                 posts: integration.posts.map((p) => ({
                   approvedSubmitForOrder: 'NO',
@@ -366,9 +338,7 @@ const OpenModal: FC<{
                   settings: JSON.stringify(integration.settings || {}),
                   group,
                   integrationId: integration.integrationId,
-                  integration: properties.find(
-                    (p) => p.id === integration.integrationId
-                  ),
+                  integration: properties.find((p) => p.id === integration.integrationId),
                   publishDate: dayjs.utc(integration.date).toISOString(),
                   image: p.attachments.map((a) => ({
                     id: a.id,
@@ -380,9 +350,7 @@ const OpenModal: FC<{
               <AddEditModal
                 date={fromUtc(integration.date)}
                 allIntegrations={properties}
-                integrations={properties.filter(
-                  (p) => p.id === integration.integrationId
-                )}
+                integrations={properties.filter((p) => p.id === integration.integrationId)}
                 onlyValues={integration.posts.map((p) => ({
                   content: p.content,
                   id: makeId(10),
@@ -407,9 +375,5 @@ const OpenModal: FC<{
   useEffect(() => {
     startModal();
   }, []);
-  return (
-    <div onClick={() => respond('continue')}>
-      Opening manually ${JSON.stringify(args)}
-    </div>
-  );
+  return <div onClick={() => respond('continue')}>Opening manually ${JSON.stringify(args)}</div>;
 };

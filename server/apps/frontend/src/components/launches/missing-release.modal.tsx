@@ -7,7 +7,7 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 import { useToaster } from '@gitroom/react/toaster/toaster';
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { StatisticsModal } from '@gitroom/frontend/components/launches/statistics';
 
 export const MissingReleaseModal: FC<{
@@ -25,10 +25,7 @@ export const MissingReleaseModal: FC<{
     return (await fetch(`/posts/${postId}/missing`)).json();
   }, [postId, fetch]);
 
-  const { data, isLoading } = useSWR(
-    `/posts/${postId}/missing`,
-    loadMissingContent
-  );
+  const { data, isLoading } = useSWR(`/posts/${postId}/missing`, loadMissingContent);
 
   const handleSave = useCallback(async () => {
     if (!selected) return;
@@ -52,10 +49,7 @@ export const MissingReleaseModal: FC<{
         size: '80%',
       });
     } catch {
-      toaster.show(
-        t('release_id_update_failed', 'Failed to connect post'),
-        'warning'
-      );
+      toaster.show(t('release_id_update_failed', 'Failed to connect post'), 'warning');
     } finally {
       setSaving(false);
     }
@@ -74,7 +68,7 @@ export const MissingReleaseModal: FC<{
       <div className="text-center text-textColor py-[20px]">
         {t(
           'no_missing_content',
-          'No content found from this provider. The provider may not support this feature.'
+          'No content found from this provider. The provider may not support this feature.',
         )}
       </div>
     );
@@ -83,27 +77,20 @@ export const MissingReleaseModal: FC<{
   return (
     <div className="flex flex-col gap-[16px]">
       <div className="text-[14px] text-textColor/70">
-        {t(
-          'select_matching_content',
-          'Select the content that matches this post:'
-        )}
+        {t('select_matching_content', 'Select the content that matches this post:')}
       </div>
       <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-[10px] max-h-[400px] overflow-y-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor p-[4px]">
         {data.map((item: { id: string; url: string }) => (
           <div
             key={item.id}
             onClick={() => setSelected(item.id)}
-            className={`cursor-pointer rounded-[8px] overflow-hidden border-2 transition-all ${
+            className={`cursor-pointer rounded-[8px] overflow-hidden border-2 transition-[color,background-color,border-color,opacity,transform] ${
               selected === item.id
                 ? 'border-[#612BD3] scale-[1.02]'
                 : 'border-transparent hover:border-textColor/20'
             }`}
           >
-            <img
-              src={item.url}
-              alt={item.id}
-              className="w-full aspect-square object-cover"
-            />
+            <img src={item.url} alt={item.id} className="w-full aspect-square object-cover" />
           </div>
         ))}
       </div>
@@ -111,16 +98,11 @@ export const MissingReleaseModal: FC<{
         <Button
           type="button"
           onClick={() => modal.closeAll()}
-          className="bg-transparent border border-tableBorder text-textColor"
+          secondary={true}
         >
           {t('cancel', 'Cancel')}
         </Button>
-        <Button
-          type="button"
-          onClick={handleSave}
-          disabled={!selected || saving}
-          loading={saving}
-        >
+        <Button type="button" onClick={handleSave} disabled={!selected || saving} loading={saving}>
           {t('connect_post', 'Connect Post')}
         </Button>
       </div>

@@ -158,3 +158,77 @@ test('分配详情跨越实际可见列，展开和窗口缩放不挤压 UID 或
     assert.equal((await measure()).gap, 0);
   }
 });
+
+test('跳过导航保留当前路由和筛选，抽屉内键盘可循环并返回当前页', async (t) => {
+  const page = await workstation(t);
+  const main = page.getByRole('main');
+  const search = page.getByRole('searchbox');
+  await search.fill('001');
+  const original = page.url();
+  const skip = page.getByRole('link', { name: '跳到主要内容' });
+  await skip.press('Enter');
+  await expect(main).toBeFocused();
+  assert.equal(page.url(), original);
+  await expect(search).toHaveValue('001');
+  const nav = page.getByRole('navigation', { name: '工作站导航' });
+  await page.getByRole('button', { name: '打开导航' }).press('Enter');
+  await expect(nav.locator('[aria-current="page"]')).toBeFocused();
+  const close = nav.getByRole('button', { name: '关闭导航' });
+  const last = nav.getByRole('link').last();
+  await last.press('Tab');
+  await expect(close).toBeFocused();
+  await close.press('Shift+Tab');
+  await expect(last).toBeFocused();
+  await nav.locator('[aria-current="page"]').press('Enter');
+  await expect(main).toBeFocused();
+  await expect(search).toHaveValue('001');
+  assert.equal(page.url(), original);
+});
+
+test('筛选空态恢复焦点，主题选项可用键盘切换并在刷新后保留', async (t) => {
+  const page = await workstation(t);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const search = page.getByRole('searchbox');
+  await search.fill('no-such-assignment');
+  await page.getByRole('button', { name: '清空搜索' }).press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await page.getByRole('link', { name: '工作站信息', exact: true }).click();
+  const theme = page.getByRole('combobox', { name: '界面主题' });
+  await theme.press('Enter');
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
+  await page.reload();
+  await expect(theme).toContainText('深海蓝高对比');
+  await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
+});
+
+test('退出工作站确认默认聚焦取消，深浅主题与窄窗双向 Tab 不进入背景，取消后归还焦点', async (t) => {
+  const page = await workstation(t);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.getByRole('link', { name: '工作站信息', exact: true }).click();
+  const trigger = page.locator('main').getByRole('button', { name: '退出登录' });
+  const theme = page.getByRole('combobox', { name: '界面主题' });
+  const dialog = page.getByRole('dialog', { name: '退出本机登录？' });
+  for (const label of ['浅色柔和', '深色曜石', '深海蓝高对比']) {
+    await theme.click();
+    await page.getByRole('option', { name: label }).click();
+    await expect(theme).toContainText(label);
+    for (const width of [390, 1366]) {
+      await page.setViewportSize({ width, height: 768 });
+      await trigger.press('Enter');
+      await expect(dialog.getByRole('button', { name: '取消' })).toBeFocused();
+      for (const key of ['Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) {
+        await page.keyboard.press(key);
+        assert.ok(
+          await dialog.evaluate((el) => el.contains(document.activeElement)),
+          `${label} ${width} ${key}`,
+        );
+      }
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+    }
+  }
+});
