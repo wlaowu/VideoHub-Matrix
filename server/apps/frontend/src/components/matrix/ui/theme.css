@@ -65,7 +65,7 @@
   color: var(--matrix-text) !important;
 }
 
-[data-matrix-theme='emerald'] .matrix-field option {
+[data-matrix-theme='emerald'] .matrix-field:not(.matrix-select) option {
   color: var(--matrix-text);
   background: var(--matrix-surface);
 }
@@ -228,17 +228,17 @@
 }
 /* Workspace tokens. Both color schemes inherit the same type, size and spacing roles. */
 .vh-surface [data-matrix-theme='emerald'] {
-  --matrix-canvas: #f4f7f8;
+  --matrix-canvas: #f6f8fa;
   --matrix-surface: #fff;
-  --matrix-subtle: #f2f6f6;
-  --matrix-text: #142c2c;
-  --matrix-text-rgb: 20 44 44;
-  --matrix-muted: #53696a;
-  --matrix-line: #dce5e5;
-  --matrix-control: #869997;
-  --matrix-highlight: #e0f4ee;
-  --matrix-accent: #067459;
-  --matrix-focus: #00654f;
+  --matrix-subtle: #f3f6f8;
+  --matrix-text: #18242f;
+  --matrix-text-rgb: 24 36 47;
+  --matrix-muted: #586779;
+  --matrix-line: #e2e7ed;
+  --matrix-control: #8392a2;
+  --matrix-highlight: #e5f5ef;
+  --matrix-accent: #0e7857;
+  --matrix-focus: #076b50;
   --matrix-hover: #035c48;
   --matrix-danger: #a52c2c;
   --matrix-danger-surface: #ffefed;
@@ -246,24 +246,30 @@
   --matrix-warning-surface: #fff3db;
   --matrix-info: #285bbc;
   --matrix-info-surface: #e9f1ff;
+  --matrix-chart-success: #129675;
+  --matrix-chart-warning: #d39a36;
+  --matrix-chart-info: #5388d7;
+  --matrix-chart-danger: #d96061;
   --matrix-success: #08724f;
   --matrix-success-surface: #e1f6ed;
-  --matrix-rail: #102c30;
-  --matrix-rail-active: #1f584f;
-  --matrix-rail-hover: #1c4042;
-  --matrix-rail-line: #2a474a;
-  --matrix-rail-muted: #a6c3c2;
-  --matrix-rail-text: #e0efed;
-  --matrix-rail-current: #97f1ce;
+  --matrix-brand-panel: #102c30;
+  --matrix-rail-icon: #647384;
+  --matrix-rail: #ffffff;
+  --matrix-rail-active: #e5f5ef;
+  --matrix-rail-hover: #f2f5f8;
+  --matrix-rail-line: #e2e7ed;
+  --matrix-rail-muted: #647384;
+  --matrix-rail-text: #344253;
+  --matrix-rail-current: #00674d;
   --matrix-unit: 4px;
-  --matrix-gap: 16px;
-  --matrix-panel-inset: 20px;
-  --matrix-page-x: clamp(20px, 2vw, 40px);
+  --matrix-gap: 20px;
+  --matrix-panel-inset: 24px;
+  --matrix-page-x: clamp(24px, 2.2vw, 40px);
   --matrix-radius-panel: 12px;
   --matrix-radius-control: 8px;
-  --matrix-elevation: 0 1px 2px rgb(18 50 49 / 3%);
-  --matrix-header: 64px;
-  --matrix-control-h: 36px;
+  --matrix-elevation: 0 1px 2px rgb(31 51 73 / 3%);
+  --matrix-header: 68px;
+  --matrix-control-h: 40px;
   --matrix-title: 24px;
   --matrix-section: 16px;
   --matrix-body: 14px;
@@ -271,6 +277,8 @@
   --matrix-label: 12px;
   --matrix-duration: 140ms;
   --matrix-rail-level: 40;
+  --matrix-focus-level: 80;
+  --matrix-font-number: 'InterVariable', 'Noto Sans SC', sans-serif;
   --new-btn-primary: var(--matrix-accent);
   --new-table-text-focused: var(--matrix-accent);
   --new-textColor: var(--matrix-text-rgb);
@@ -305,7 +313,14 @@
   --matrix-info-surface: #223957;
   --matrix-success: #81e7bd;
   --matrix-success-surface: #193d35;
-  --matrix-rail: #0c1f24;
+  --matrix-rail: #111f24;
+  --matrix-rail-active: #193f37;
+  --matrix-rail-hover: #1d2e36;
+  --matrix-rail-line: #2b3d45;
+  --matrix-rail-icon: #99afb9;
+  --matrix-rail-muted: #9cb1bc;
+  --matrix-rail-text: #dce6eb;
+  --matrix-rail-current: #86e0bf;
   --new-small-strips: #1b262e;
   --new-big-strips: #25323c;
   color-scheme: dark;
@@ -387,8 +402,9 @@
   min-height: 40px;
   text-align: start;
   font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0;
+  font-weight: 470;
+  letter-spacing: 0.005em;
+  border-radius: 8px;
 }
 .vh-shell .vh-rail [data-matrix-action='navigation'] > div {
   justify-content: flex-start;
@@ -396,9 +412,10 @@
 }
 .vh-shell .vh-rail [data-matrix-action='section'] {
   min-height: 32px;
+  padding-block: 4px;
   color: var(--matrix-rail-muted);
-  font-size: 12px;
-  font-weight: 550;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 .vh-shell .vh-rail [data-matrix-action='section'] > div {
   justify-content: space-between;
@@ -411,20 +428,47 @@
 }
 .vh-shell .vh-rail [data-matrix-action]:enabled:hover {
   background: var(--matrix-rail-hover);
-  color: white;
+  color: var(--matrix-text);
 }
 .vh-shell .vh-rail [data-matrix-action='navigation'][aria-current='page'] {
   background: var(--matrix-rail-active);
-  color: #fff;
-  font-weight: 630;
-  box-shadow: inset 3px 0 var(--matrix-rail-current);
+  color: var(--matrix-rail-current);
+  font-weight: 600;
 }
-.vh-shell .vh-rail [aria-current='page'] svg {
+.vh-shell .vh-rail [data-matrix-action='navigation'] svg {
+  stroke-width: 1.75;
+  color: var(--matrix-rail-icon);
+}
+.vh-shell .vh-rail nav > [data-matrix-action='navigation'] {
+  font-size: 15px;
+  min-height: 44px;
+}
+.vh-shell .vh-rail [data-matrix-action='navigation'][aria-current='page'] svg {
+  stroke-width: 2;
+
   color: var(--matrix-rail-current);
 }
 .vh-shell .vh-rail [data-matrix-action]:focus-visible {
   outline-color: var(--matrix-rail-current) !important;
   outline-offset: -2px !important;
+}
+.vh-shell .vh-person [data-matrix-action='icon'] {
+  color: var(--matrix-rail-muted);
+  width: 32px;
+  height: 32px;
+}
+.vh-shell .vh-person [data-matrix-action='icon']:enabled:hover {
+  color: var(--matrix-danger);
+  background: var(--matrix-danger-surface);
+}
+@media (min-width: 880px) {
+  .vh-shell[data-compact='true'] .vh-rail [data-matrix-action='navigation'] {
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .vh-shell[data-compact='true'] .vh-rail [data-matrix-action='navigation'] > div {
+    justify-content: center;
+  }
 }
 .vh-login .matrix-field,
 .vh-login [data-matrix-action] {
@@ -458,7 +502,35 @@
     min-height: 28px;
   }
 }
+@media (max-height: 570px) and (min-width: 880px) {
+  .vh-surface .vh-shell[data-matrix-theme='emerald'] {
+    --matrix-header: 52px;
+  }
+  .vh-shell .vh-rail [data-matrix-action='navigation'] {
+    min-height: 30px;
+    padding-block: 4px;
+  }
+  .vh-shell .vh-rail [data-matrix-action='section'] {
+    min-height: 24px;
+    padding-block: 2px;
+  }
+}
 @media (forced-colors: active) {
+  .vh-shell .vh-rail {
+    --matrix-rail: Canvas;
+    --matrix-rail-text: CanvasText;
+    --matrix-rail-muted: CanvasText;
+    --matrix-rail-current: CanvasText;
+    --matrix-rail-icon: CanvasText;
+    --matrix-rail-active: Canvas;
+    --matrix-rail-hover: Canvas;
+    --matrix-rail-line: CanvasText;
+  }
+  .vh-shell
+    .vh-rail
+    :is(.vh-brand, [data-matrix-action][aria-current='page'], [data-matrix-action]:enabled:hover) {
+    color: CanvasText;
+  }
   .vh-shell .vh-rail [aria-current='page'] {
     outline: 2px solid Highlight;
     outline-offset: -3px;
@@ -469,19 +541,19 @@
 }
 /* The original modal manager renders beside the themed page. Only the Matrix
    workspace gets the compact confirm treatment, other Postiz themes are unchanged. */
-.vh-surface .matrix-modal-panel[aria-modal='true'] {
-  --matrix-focus: #00654f;
+.vh-surface [data-decision-overlay] .matrix-modal-panel[aria-modal='true'] {
+  --matrix-focus: #076b50;
   width: min(440px, calc(100vw - 32px));
   min-width: 0;
   gap: 20px;
   padding: 24px;
-  border: 1px solid #dce5e5;
+  border: 1px solid #e2e7ed;
   background: white;
-  color: #142c2c;
+  color: #18242f;
   border-radius: 12px;
   box-shadow: 0 20px 72px rgb(7 26 27 / 20%);
 }
-.vh-surface.dark .matrix-modal-panel[aria-modal='true'] {
+.vh-surface.dark [data-decision-overlay] .matrix-modal-panel[aria-modal='true'] {
   --matrix-focus: #85e4c7;
   background: #19262c;
   border-color: #34464e;
@@ -494,4 +566,27 @@
 }
 .vh-surface .matrix-modal-panel [data-matrix-action] {
   border-radius: 8px;
+}
+
+.vh-surface [data-decision-overlay] > div > div {
+  display: grid;
+  align-items: center;
+  padding: 16px;
+}
+.vh-surface [data-decision-overlay] [aria-labelledby] > div:first-child > div:first-child {
+  padding-inline-end: 36px;
+  font-size: 18px;
+  line-height: 28px;
+  overflow-wrap: anywhere;
+}
+.vh-surface .matrix-decision-actions {
+  justify-content: end;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.vh-surface .matrix-decision-actions [data-matrix-action] {
+  min-height: 38px;
+  height: auto;
+  padding: 6px 16px;
+  font-size: 14px;
 }

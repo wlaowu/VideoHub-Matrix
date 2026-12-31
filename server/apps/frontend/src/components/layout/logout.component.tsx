@@ -38,9 +38,8 @@ export const LogoutComponent: FC<{ isShort?: boolean; workspace?: boolean }> = (
   }, [fetch, t, toast, workspace]);
   if (workspace)
     return (
-      <Button variant="navigation" onClick={logout}>
+      <Button variant="icon" aria-label="退出登录" title="退出登录" onClick={logout}>
         <LogOut size={18} aria-hidden />
-        退出登录
       </Button>
     );
   return (

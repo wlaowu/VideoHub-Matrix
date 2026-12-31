@@ -1,0 +1,145 @@
+/* Keep the native form value, label, type-ahead and validation contract. In supporting
+   browsers both halves of the field are authored here, including the top-layer list. */
+select.matrix-select {
+  --picker-active: var(--matrix-highlight, #f1edff);
+  --picker-hover: var(--matrix-subtle, #f5f5f8);
+  --picker-ink: var(--matrix-focus, #5829b3);
+  --picker-line: var(--matrix-line, #dfdfe6);
+  --picker-shadow: 0 10px 30px rgb(17 33 50 / 10%), 0 2px 6px rgb(17 33 50 / 5%);
+  cursor: pointer;
+  text-align: start;
+  padding-inline: 12px;
+  line-height: 1.5;
+}
+.dark select.matrix-select {
+  --picker-active: var(--matrix-highlight, #403652);
+  --picker-hover: var(--matrix-subtle, #332e3e);
+  --picker-ink: var(--matrix-focus, #dccaff);
+  --picker-line: var(--matrix-line, #494550);
+  --picker-shadow: 0 10px 32px rgb(0 0 0 / 28%), 0 2px 6px rgb(0 0 0 / 12%);
+}
+select.matrix-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+@supports (appearance: base-select) and selector(::picker(select)) {
+  select.matrix-select,
+  select.matrix-select::picker(select) {
+    appearance: base-select;
+  }
+  select.matrix-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+  select.matrix-select::picker-icon {
+    content: '';
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    flex: none;
+    color: var(--matrix-muted, currentColor);
+    margin: 0 3px 4px;
+    border-right: 1.5px solid;
+    border-bottom: 1.5px solid;
+    transform: rotate(45deg);
+    transition: transform 140ms ease;
+  }
+  select.matrix-select:open::picker-icon {
+    transform: translateY(4px) rotate(225deg);
+    color: var(--picker-ink);
+  }
+  select.matrix-select::picker(select) {
+    box-sizing: border-box;
+    inline-size: anchor-size(width);
+    min-inline-size: min(156px, calc(100vw - 24px));
+    max-inline-size: calc(100vw - 24px);
+    max-block-size: min(320px, 45dvh);
+    margin-block: 6px;
+    padding: 5px;
+    border: 1px solid var(--picker-line);
+    border-radius: 12px;
+    background: var(--field-surface);
+    color: var(--field-ink);
+    box-shadow: var(--picker-shadow);
+    font: inherit;
+    text-align: start;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--matrix-control, var(--field-edge)) transparent;
+  }
+  select.matrix-select option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 36px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    line-height: 1.5;
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: inherit;
+    background: transparent;
+    text-align: start;
+  }
+  select.matrix-select option:enabled:hover,
+  select.matrix-select option:focus-visible {
+    background: var(--picker-hover);
+  }
+  select.matrix-select option:checked {
+    background: var(--picker-active);
+    color: var(--picker-ink);
+    font-weight: 580;
+  }
+  select.matrix-select option::checkmark {
+    content: '';
+    order: 1;
+    width: 7px;
+    height: 12px;
+    margin-inline: auto 4px;
+    margin-block-end: 2px;
+    flex: none;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  select.matrix-select option:focus-visible {
+    outline: 2px solid var(--picker-ink);
+    outline-offset: -2px;
+  }
+  select.matrix-select option:disabled {
+    color: var(--matrix-muted, GrayText);
+    cursor: not-allowed;
+  }
+  @media (pointer: coarse), (max-width: 600px) {
+    select.matrix-select option {
+      min-height: 44px;
+    }
+  }
+  @media (forced-colors: active) {
+    select.matrix-select::picker(select) {
+      border-color: CanvasText;
+    }
+    select.matrix-select option:checked {
+      color: SelectedItemText;
+      background: SelectedItem;
+    }
+    select.matrix-select option:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    select.matrix-select:open::picker(select) {
+      animation: matrix-options-in 110ms ease-out;
+    }
+    @keyframes matrix-options-in {
+      from {
+        opacity: 0.92;
+        transform: translateY(-2px);
+      }
+    }
+  }
+}

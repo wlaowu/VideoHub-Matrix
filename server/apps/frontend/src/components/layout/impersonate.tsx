@@ -948,8 +948,13 @@ const CreditUsageMedia: FC<{ row: CreditUsage }> = ({ row }) => {
     }
 
     return (
-      <select
-        className="h-[32px] max-w-[220px] bg-newBgColorInner px-[8px] outline-none border-newTableBorder border rounded-[8px] text-[14px]"
+      <Select
+        label=""
+        name="usageClip"
+        aria-label={t('clips_count', '{{count}} clips', { count: row.clips.length })}
+        disableForm
+        hideErrors
+        className="max-w-[220px]"
         value=""
         onChange={(e) => {
           if (e.target.value) {
@@ -963,7 +968,7 @@ const CreditUsageMedia: FC<{ row: CreditUsage }> = ({ row }) => {
             {clip.title}
           </option>
         ))}
-      </select>
+      </Select>
     );
   }
 

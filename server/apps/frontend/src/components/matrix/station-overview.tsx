@@ -15,6 +15,7 @@ import {
   CalendarDays,
   UserRoundCog,
   ArrowUpRight,
+  Clock,
 } from 'lucide-react';
 import { Select } from '@gitroom/frontend/components/matrix/ui';
 import {
@@ -93,56 +94,10 @@ export function Operations({ data }: Props) {
   return (
     <>
       <Metrics data={data} />
-      <InsightHeader info={info} overview />
       <div className="vh-overview">
-        <div className="vh-flow">
-          <section className="vh-box">
-            <header className="vh-headrow">
-              <h2>工作站动态</h2>
-              <Link href="/workstations">
-                管理工作站 <ChevronRight size={15} />
-              </Link>
-            </header>
-            {stats.total === 0 ? (
-              <div className="vh-empty">
-                <span className="vh-empty-icon">
-                  <Monitor size={30} />
-                </span>
-                <h3>暂无工作站</h3>
-                <p>{stats.queue ? '有新的申请等待核准。' : '请在客户端发起首次登记申请。'}</p>
-                <Link href="/workstations">
-                  前往工作站管理 <ChevronRight size={15} />
-                </Link>
-              </div>
-            ) : (
-              <div>
-                {[...data.stations]
-                  .sort((a, b) => (b.lastSeenAt || '').localeCompare(a.lastSeenAt || ''))
-                  .slice(0, 6)
-                  .map((s) => (
-                    <div className="vh-recent" key={s.workstationId}>
-                      <div className="vh-name">
-                        <span className="vh-symbol" data-tone={s.online ? 'green' : 'neutral'}>
-                          <Monitor size={18} />
-                        </span>
-                        <div>
-                          <h3>{s.deviceName}</h3>
-                          <small>已分配 {active(s)} 位博主</small>
-                        </div>
-                      </div>
-                      <Status station={s} />
-                      <time title={time(s.lastSeenAt)}>
-                        {elapsed(s.lastSeenAt, data.serverTime)}
-                      </time>
-                    </div>
-                  ))}
-              </div>
-            )}
-          </section>
-          <RecentOperations data={data} />
-        </div>
-        <div className="vh-flow">
-          <section className="vh-box">
+        <InsightHeader info={info} overview />
+        <div className="vh-box vh-priorities">
+          <section className="vh-priority-list">
             <header className="vh-headrow">
               <h2>待处理</h2>
             </header>
@@ -164,7 +119,7 @@ export function Operations({ data }: Props) {
               </div>
             )}
           </section>
-          <section className="vh-box">
+          <section className="vh-shortcuts">
             <header className="vh-headrow">
               <h2>常用入口</h2>
             </header>
@@ -192,6 +147,48 @@ export function Operations({ data }: Props) {
             </div>
           </section>
         </div>
+        <section className="vh-box vh-active-stations">
+          <header className="vh-headrow">
+            <h2>工作站动态</h2>
+            <Link href="/workstations">
+              管理工作站 <ChevronRight size={15} />
+            </Link>
+          </header>
+          {stats.total === 0 ? (
+            <div className="vh-empty">
+              <span className="vh-empty-icon">
+                <Monitor size={30} />
+              </span>
+              <h3>暂无工作站</h3>
+              <p>{stats.queue ? '有新的申请等待核准。' : '请在客户端发起首次登记申请。'}</p>
+              <Link href="/workstations">
+                前往工作站管理 <ChevronRight size={15} />
+              </Link>
+            </div>
+          ) : (
+            <div>
+              {[...data.stations]
+                .sort((a, b) => (b.lastSeenAt || '').localeCompare(a.lastSeenAt || ''))
+                .slice(0, 6)
+                .map((s) => (
+                  <div className="vh-recent" key={s.workstationId}>
+                    <div className="vh-name">
+                      <span className="vh-symbol" data-tone={s.online ? 'green' : 'neutral'}>
+                        <Monitor size={18} />
+                      </span>
+                      <div>
+                        <h3>{s.deviceName}</h3>
+                        <small>已分配 {active(s)} 位博主</small>
+                      </div>
+                    </div>
+                    <Status station={s} />
+                    <time title={time(s.lastSeenAt)}>{elapsed(s.lastSeenAt, data.serverTime)}</time>
+                  </div>
+                ))}
+            </div>
+          )}
+        </section>
+        <RecentOperations data={data} />
       </div>
     </>
   );
@@ -239,6 +236,7 @@ function RecentOperations({ data }: Props) {
         <ul>
           {data.history.slice(0, 3).map((item) => (
             <li key={item.id}>
+              <Clock size={15} aria-hidden />
               <span>{describe(item)}</span>
               <time dateTime={item.createdAt} title={time(item.createdAt)}>
                 {new Date(item.createdAt).toLocaleTimeString('zh-CN', {

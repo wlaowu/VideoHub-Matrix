@@ -1,40 +1,51 @@
-{"file":"(app)/(preview)/delete-account/[token]/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(preview)/p/[id]/page.tsx","pageHeader":false,"loading":false,"error":false,"table":true,"form":false}
-{"file":"(app)/(preview)/review-ask/[action]/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/admin/errors/page.tsx","pageHeader":false,"loading":false,"error":true,"table":false,"form":false}
-{"file":"(app)/(site)/admin/stats/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/agents/[id]/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/agents/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/analytics/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/automations/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/billing/lifetime/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/billing/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/collection/issues/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/collection/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/collection/settings/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/collection/usage/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/creators/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/err/page.tsx","pageHeader":false,"loading":false,"error":true,"table":false,"form":false}
-{"file":"(app)/(site)/events/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/launches/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/media/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/members/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/overview/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/plugs/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/settings/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/third-party/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/(site)/workstations/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/auth/activate/[code]/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/auth/activate/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/auth/forgot/[token]/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/auth/forgot/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/auth/login/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/auth/login-required/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/auth/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/integrations/connect/[token]/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/integrations/social/[provider]/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(app)/oauth/authorize/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(extension)/modal/[style]/[platform]/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
-{"file":"(provider)/provider/[p]/page.tsx","pageHeader":false,"loading":true,"error":true,"table":false,"form":false}
-{"file":"(provider)/provider/add/page.tsx","pageHeader":false,"loading":false,"error":false,"table":false,"form":false}
+"端","路径","装配文件","状态","对应证据"
+"Web","/delete-account/[token]","server/apps/frontend/src/app/(app)/(preview)/delete-account/[token]/page.tsx","代理关闭","web-results.json · GET /delete-account/sample → 404"
+"Web","/p/[id]","server/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx","代理关闭","web-results.json · GET /p/sample → 404"
+"Web","/review-ask/[action]","server/apps/frontend/src/app/(app)/(preview)/review-ask/[action]/page.tsx","代理关闭","web-results.json · GET /review-ask/sample → 404"
+"Web","/admin/errors","server/apps/frontend/src/app/(app)/(site)/admin/errors/page.tsx","代理关闭","web-results.json · GET /admin/errors → 404"
+"Web","/admin/stats","server/apps/frontend/src/app/(app)/(site)/admin/stats/page.tsx","代理关闭","web-results.json · GET /admin/stats → 404"
+"Web","/agents/[id]","server/apps/frontend/src/app/(app)/(site)/agents/[id]/page.tsx","代理关闭","web-results.json · GET /agents/sample → 404"
+"Web","/agents","server/apps/frontend/src/app/(app)/(site)/agents/page.tsx","代理关闭","web-results.json · GET /agents → 404"
+"Web","/analytics","server/apps/frontend/src/app/(app)/(site)/analytics/page.tsx","代理关闭","web-results.json · GET /analytics → 404"
+"Web","/automations","server/apps/frontend/src/app/(app)/(site)/automations/page.tsx","代理关闭","web-results.json · GET /automations → 404"
+"Web","/billing/lifetime","server/apps/frontend/src/app/(app)/(site)/billing/lifetime/page.tsx","代理关闭","web-results.json · GET /billing/lifetime → 404"
+"Web","/billing","server/apps/frontend/src/app/(app)/(site)/billing/page.tsx","代理关闭","web-results.json · GET /billing → 404"
+"Web","/collection/issues","server/apps/frontend/src/app/(app)/(site)/collection/issues/page.tsx","工作区","after/web-collection-issues.png"
+"Web","/collection","server/apps/frontend/src/app/(app)/(site)/collection/page.tsx","工作区","after/web-collection.png"
+"Web","/collection/settings","server/apps/frontend/src/app/(app)/(site)/collection/settings/page.tsx","工作区","after/web-collection-settings.png"
+"Web","/collection/usage","server/apps/frontend/src/app/(app)/(site)/collection/usage/page.tsx","工作区","after/web-collection-usage.png"
+"Web","/creators","server/apps/frontend/src/app/(app)/(site)/creators/page.tsx","工作区","after/web-creators.png"
+"Web","/err","server/apps/frontend/src/app/(app)/(site)/err/page.tsx","代理关闭","web-results.json · GET /err → 404"
+"Web","/events","server/apps/frontend/src/app/(app)/(site)/events/page.tsx","工作区","after/web-events.png"
+"Web","/launches","server/apps/frontend/src/app/(app)/(site)/launches/page.tsx","工作区","after/web-launches.png"
+"Web","/media","server/apps/frontend/src/app/(app)/(site)/media/page.tsx","代理关闭","web-results.json · GET /media → 404"
+"Web","/members","server/apps/frontend/src/app/(app)/(site)/members/page.tsx","工作区","after/web-members.png"
+"Web","/overview","server/apps/frontend/src/app/(app)/(site)/overview/page.tsx","工作区","after/web-overview.png"
+"Web","/","server/apps/frontend/src/app/(app)/(site)/page.tsx","根入口跳转","after/web-overview.png"
+"Web","/plugs","server/apps/frontend/src/app/(app)/(site)/plugs/page.tsx","代理关闭","web-results.json · GET /plugs → 404"
+"Web","/settings","server/apps/frontend/src/app/(app)/(site)/settings/page.tsx","代理关闭","web-results.json · GET /settings → 404"
+"Web","/third-party","server/apps/frontend/src/app/(app)/(site)/third-party/page.tsx","代理关闭","web-results.json · GET /third-party → 404"
+"Web","/workstations","server/apps/frontend/src/app/(app)/(site)/workstations/page.tsx","工作区","after/web-workstations.png"
+"Web","/auth/activate/[code]","server/apps/frontend/src/app/(app)/auth/activate/[code]/page.tsx","代理关闭","web-results.json · GET /auth/activate/sample → 404"
+"Web","/auth/activate","server/apps/frontend/src/app/(app)/auth/activate/page.tsx","代理关闭","web-results.json · GET /auth/activate → 404"
+"Web","/auth/change-password","server/apps/frontend/src/app/(app)/auth/change-password/page.tsx","身份页","after/web-first-password.png"
+"Web","/auth/forgot/[token]","server/apps/frontend/src/app/(app)/auth/forgot/[token]/page.tsx","代理关闭","web-results.json · GET /auth/forgot/sample → 404"
+"Web","/auth/forgot","server/apps/frontend/src/app/(app)/auth/forgot/page.tsx","代理关闭","web-results.json · GET /auth/forgot → 404"
+"Web","/auth/login-required","server/apps/frontend/src/app/(app)/auth/login-required/page.tsx","代理关闭","web-results.json · GET /auth/login-required → 404"
+"Web","/auth/login","server/apps/frontend/src/app/(app)/auth/login/page.tsx","身份页","after/web-login.png"
+"Web","/auth","server/apps/frontend/src/app/(app)/auth/page.tsx","登录别名","after/web-login.png"
+"Web","/integrations/connect/[token]","server/apps/frontend/src/app/(app)/integrations/connect/[token]/page.tsx","代理关闭","web-results.json · GET /integrations/connect/sample → 404"
+"Web","/integrations/social/[provider]","server/apps/frontend/src/app/(app)/integrations/social/[provider]/page.tsx","代理关闭","web-results.json · GET /integrations/social/sample → 404"
+"Web","/oauth/authorize","server/apps/frontend/src/app/(app)/oauth/authorize/page.tsx","代理关闭","web-results.json · GET /oauth/authorize → 404"
+"Web","/modal/[style]/[platform]","server/apps/frontend/src/app/(extension)/modal/[style]/[platform]/page.tsx","代理关闭","web-results.json · GET /modal/sample/sample → 404"
+"Web","/provider/[p]","server/apps/frontend/src/app/(provider)/provider/[p]/page.tsx","代理关闭","web-results.json · GET /provider/sample → 404"
+"Web","/provider/add","server/apps/frontend/src/app/(provider)/provider/add/page.tsx","代理关闭","web-results.json · GET /provider/add → 404"
+"Desktop","#station","desktop/apps/web/src/features/device/Assignments.tsx","总工作台","after/desktop-home-light-1366.png"
+"Desktop","#station/discover","desktop/apps/web/src/features/recovery/Creators.tsx","发现博主","after/desktop-discover-light-1366.png"
+"Desktop","#station/mine","desktop/apps/web/src/features/device/Assignments.tsx","我的博主","after/desktop-mine-light-1366.png"
+"Desktop","#station/creators","desktop/apps/web/src/features/recovery/Creators.tsx","全部博主","after/desktop-creators-light-1366.png"
+"Desktop","#station/tasks","desktop/apps/web/src/features/recovery/Recovery.tsx","采集任务","after/desktop-tasks-light-1366.png"
+"Desktop","#station/issues","desktop/apps/web/src/features/recovery/Recovery.tsx","异常任务","after/desktop-issues-light-1366.png"
+"Desktop","#station/history","desktop/apps/web/src/features/recovery/Recovery.tsx","采集记录","after/desktop-history-light-1366.png"
+"Desktop","#station/info","desktop/apps/web/src/features/device/Device.tsx","工作站信息","after/desktop-info-light-1366.png"
+"Desktop","#station/settings","desktop/apps/web/src/features/recovery/Recovery.tsx","采集设置","after/desktop-settings-light-1366.png"

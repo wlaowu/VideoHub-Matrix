@@ -3,9 +3,14 @@
 import { useState, type FormEvent } from 'react';
 import useSWR from 'swr';
 import { UserRoundPlus, UsersRound, ArrowRightLeft, ShieldAlert } from 'lucide-react';
-import './members.css';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button, Input, Select, MatrixLoadingState } from '@gitroom/frontend/components/matrix/ui';
+import {
+  Button,
+  Input,
+  Select,
+  MatrixLoadingState,
+  ReadFailure,
+} from '@gitroom/frontend/components/matrix/ui';
 
 type Member = {
   id: string;
@@ -45,6 +50,7 @@ function AccessForms({ orgName, channels, reload }: Props) {
   const request = useFetch();
   const {
     data: members,
+    isValidating,
     error,
     mutate,
   } = useSWR<Member[]>('/matrix/members', async (path: string) => {
@@ -106,9 +112,11 @@ function AccessForms({ orgName, channels, reload }: Props) {
   }
   if (error)
     return (
-      <p className="vh-member-note" role="alert">
-        无法获取成员，请刷新页面。
-      </p>
+      <ReadFailure
+        description="无法获取成员，请重新加载。"
+        busy={isValidating}
+        onRetry={() => void mutate()}
+      />
     );
   if (!members) return <MatrixLoadingState label="正在核对成员…" />;
   return (
@@ -116,8 +124,9 @@ function AccessForms({ orgName, channels, reload }: Props) {
       <header className="vh-headrow">
         <h2>
           <UsersRound size={18} aria-hidden />
-          {orgName} · 运营成员与频道负责人
+          {orgName}
         </h2>
+        <span className="vh-muted">管理运营账号与频道负责人</span>
       </header>
       <div className="vh-member-columns">
         <form className="vh-member-group" method="post" onSubmit={create}>

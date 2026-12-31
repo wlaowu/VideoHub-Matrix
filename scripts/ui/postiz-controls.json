@@ -74,7 +74,7 @@
   "components/launches/new.post.tsx": ["<button>"],
   "components/launches/time.table.tsx": ["<button>", "<button>"],
   "components/launches/web3/providers/telegram.provider.tsx": ["<button>"],
-  "components/layout/impersonate.tsx": ["<button>", "<select>", "<textarea>"],
+  "components/layout/impersonate.tsx": ["<button>", "<textarea>"],
   "components/layout/language.component.tsx": ["@mantine/core"],
   "components/media/media.component.tsx": ["<input>"],
   "components/new-launch/delay.component.tsx": ["<button>", "<button>", "<input>"],

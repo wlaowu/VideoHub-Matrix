@@ -1,15 +1,8 @@
 'use client';
 
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import {
-  AccessDeniedState,
-  Button,
-  MatrixLoadingState,
-} from '@gitroom/frontend/components/matrix/ui';
-import { Eye, TriangleAlert } from 'lucide-react';
-import { isMatrixAdmin } from '@gitroom/frontend/matrix/web';
+import { MatrixLoadingState, ReadFailure } from '@gitroom/frontend/components/matrix/ui';
+import { Eye } from 'lucide-react';
 
-import { AccessPanel } from './access';
 import { Calendar } from '@gitroom/frontend/components/launches/calendar';
 import {
   CalendarWeekProvider,
@@ -54,13 +47,12 @@ export function MatrixCalendar() {
       {isLoading ? (
         <MatrixLoadingState label="正在读取频道…" />
       ) : error ? (
-        <div className="vh-box vh-date-message" role="alert">
-          <TriangleAlert size={24} aria-hidden />
-          <strong>{t('channel_load_error', 'Unable to load channels.')}</strong>
-          <Button secondary loading={isValidating} onClick={() => void mutate()}>
-            {t('try_again', 'Try again')}
-          </Button>
-        </div>
+        <ReadFailure
+          description={t('channel_load_error', '无法读取频道。')}
+          label={t('try_again', '重试')}
+          busy={isValidating}
+          onRetry={() => void mutate()}
+        />
       ) : (
         <DNDProvider>
           <CalendarWeekProvider integrations={channels} readOnly defaultDisplay="day">
@@ -74,35 +66,5 @@ export function MatrixCalendar() {
         </DNDProvider>
       )}
     </div>
-  );
-}
-
-export function MembersPage() {
-  const user = useUser();
-  if (!isMatrixAdmin(user))
-    return (
-      <AccessDeniedState
-        title="无法管理成员与频道"
-        description="当前账号没有成员和频道管理权限。"
-      />
-    );
-  return <MemberTools orgName={user.orgName} />;
-}
-function MemberTools({ orgName }: { orgName: string }) {
-  const { isLoading, error, data, mutate } = useIntegrationList();
-  if (isLoading) return <MatrixLoadingState label="正在核对频道权限…" />;
-  if (error) return <p role="alert">无法核实频道权限。</p>;
-  return (
-    <>
-      <div className="vh-heading">
-        <div>
-          <h1>成员与频道</h1>
-          <p>管理运营账号与已有频道的负责人</p>
-        </div>
-      </div>
-      <div className="vh-box">
-        <AccessPanel orgName={orgName} channels={data} reload={() => mutate()} standalone />
-      </div>
-    </>
   );
 }

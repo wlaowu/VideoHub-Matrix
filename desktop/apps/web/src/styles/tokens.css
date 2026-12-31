@@ -15,6 +15,13 @@
   --font-family-chrome:
     'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
     system-ui, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --layer-scrim: 19;
+  --layer-drawer: 20;
+  --layer-skip: 100;
   --motion-feedback: 150ms;
   --scrollbar-thumb: color-mix(in srgb, var(--muted) 72%, var(--surface));
   --scrollbar-thumb-hover: var(--muted);

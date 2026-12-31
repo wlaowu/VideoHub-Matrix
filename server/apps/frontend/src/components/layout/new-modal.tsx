@@ -26,6 +26,7 @@ interface OpenModalInterface {
   closeOnEscape?: boolean;
   withCloseButton?: boolean;
   destructive?: boolean;
+  decision?: boolean;
   askClose?: boolean;
   onClose?: () => void;
   children: ReactNode | ((close: () => void) => ReactNode);
@@ -175,6 +176,7 @@ export const Component: FC<{
     <CurrentModalContext.Provider value={{ id: modal.id }}>
       <div
         onClick={closeModalFunction}
+        data-decision-overlay={modal.decision || undefined}
         style={{ zIndex }}
         className={clsx(
           'fixed flex left-0 top-0 min-w-full min-h-full bg-popup transition-[color,background-color,border-color,opacity,transform] animate-fadeIn overflow-y-auto text-newTextColor',
@@ -345,7 +347,7 @@ export const DecisionModal: FC<{
   return (
     <div className="flex flex-col">
       <div className="max-w-[600px]">{description}</div>
-      <div className="flex gap-[12px] mt-[16px]">
+      <div className="matrix-decision-actions flex gap-[12px] mt-[16px]">
         <Button
           variant={destructive ? 'destructive' : undefined}
           onClick={() => {
@@ -427,6 +429,7 @@ export const useDecisionModal = () => {
         modals.openModal({
           title,
           askClose: false,
+          decision: true,
           destructive,
           onClose: () => finish(false),
           children: (

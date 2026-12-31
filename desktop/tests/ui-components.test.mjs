@@ -202,3 +202,34 @@ test('密集任务详情保持一集一格，断连时不再显示执行中', as
   assert.match(stale, /上次记录，等待重连/);
   assert.doesNotMatch(stale, /执行中|正在模拟/);
 });
+
+test('总工作台快捷入口只统计同一工作站已读取的快照，缺失不当零，部分结果有范围说明', async () => {
+  const { Summary } = await vite.ssrLoadModule('/apps/web/src/features/device/Assignments.tsx');
+  const snapshot = { phase: 'CONNECTED', workstationId: 'here', assignments: [{}] };
+  const collection = {
+    workstationId: 'here',
+    jobs: ['PENDING', 'CONFIRMED', 'REVIEW', 'FAILED'].map((state) => ({ state })),
+  };
+  const html = render(Summary, { snapshot, collection });
+  assert.match(html, /href="#station\/tasks"[^>]*>.*?<strong[^>]*>1<\/strong>/);
+  assert.match(html, /href="#station\/issues"[^>]*>.*?<strong[^>]*>2<\/strong>/);
+  assert.equal(
+    (
+      render(Summary, { snapshot, collection: { ...collection, jobs: [] } }).match(
+        />0<\/strong>/g,
+      ) || []
+    ).length,
+    2,
+  );
+  for (const props of [
+    { snapshot },
+    { snapshot, collection: { ...collection, workstationId: 'other' } },
+    { snapshot: { ...snapshot, phase: 'OFFLINE' }, collection },
+  ]) {
+    assert.equal((render(Summary, props).match(/>—<\/strong>/g) || []).length, 2);
+  }
+  assert.match(
+    render(Summary, { snapshot, collection: { ...collection, truncated: true } }),
+    /当前快照/,
+  );
+});

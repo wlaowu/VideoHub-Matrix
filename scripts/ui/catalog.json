@@ -107,6 +107,7 @@
         "DialogPanel",
         "AccessDeniedState",
         "MatrixLoadingState",
+        "ReadFailure",
         "Checkbox",
         "Textarea",
         "Slider",

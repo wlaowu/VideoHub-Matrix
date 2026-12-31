@@ -1,4 +1,4 @@
-import { MembersPage } from '@gitroom/frontend/components/matrix/calendar';
+import { MembersPage } from '@gitroom/frontend/components/matrix/members';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: '成员与频道 · VideoHub Matrix' };
 export default function Page() {

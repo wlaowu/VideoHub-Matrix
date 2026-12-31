@@ -12,6 +12,7 @@ import {
   MultiSelect,
   ConfirmationDialog,
   MatrixLoadingState,
+  ReadFailure,
   AccessDeniedState,
   Input,
   Select,
@@ -160,6 +161,16 @@ function ReviewExample() {
             <Checkbox disableForm label="只读示例" checked disabled />
           </div>
         </div>
+        <Select name="reviewOwner" label="长列表预览" disableForm hideErrors defaultValue="all">
+          <option value="all">全部工作站</option>
+          {Array.from({ length: 40 }, (_, i) => (
+            <option key={i} value={String(i)} disabled={i === 38}>
+              {i === 39
+                ? '剪辑工作站 · Studio A · ' + '0123456789'.repeat(8)
+                : `Studio ${String(i + 1).padStart(2, '0')}`}
+            </option>
+          ))}
+        </Select>
         <div className="spec-review-actions">
           <Button secondary onClick={() => setState('confirm')} disabled={!note}>
             清空备注
@@ -178,7 +189,21 @@ function ReviewExample() {
           >
             预览权限提示
           </Button>
+          <Button
+            secondary={state !== 'unavailable'}
+            aria-pressed={state === 'unavailable'}
+            onClick={() => setState(state === 'unavailable' ? 'ready' : 'unavailable')}
+          >
+            预览读取失败
+          </Button>
         </div>
+        {state === 'unavailable' && (
+          <ReadFailure
+            description="无法读取复核记录。"
+            busy={false}
+            onRetry={() => setState('ready')}
+          />
+        )}
         {state === 'loading' && <MatrixLoadingState label="正在读取复核记录…" />}
         {state === 'denied' && (
           <AccessDeniedState destination="#examples" destinationLabel="返回组件示例" />
