@@ -94,7 +94,7 @@ fn history_all_pages_recent_twenty_reuse_and_assignment_loss() {
     let sample = assessment_sample(input);
     assert_eq!(sample.len(), 20);
     assert_eq!(sample[0].work_id, "0029");
-    assert_eq!(sample[14].title, "作品0");
+    assert_eq!(sample[14].title.as_deref(), Some("作品0"));
     let result = Screening {
         genre: "爱情".into(),
         rationale: "样本含花絮".into(),
@@ -138,6 +138,8 @@ fn daily_windows_are_explicit_deduplicated_and_board_local() {
         keyword: Some("剧".into()),
         seed: Some("001".into()),
         boards: vec!["1002".into(), "1003".into()],
+        strategy: "P1".into(),
+        free_slots: 2,
     };
     let time = 16 * 3600000;
     assert!(plan.due(0).is_empty());
@@ -229,11 +231,12 @@ fn fallback_only_for_checked_first_app_outage_and_mix_has_own_cursor() {
     assert!(web_first_page(&later, true, true).is_none());
     let mut a = assessment_sample([Sample {
         work_id: "00019".into(),
-        title: "散发".into(),
-        published_at: "2026-12-01T00:00:00.000Z".into(),
+        title: Some("散发".into()),
+        published_at: Some("2026-12-01T00:00:00.000Z".into()),
         episode: None,
         mix_id: None,
-        duration_ms: 200,
+        duration_ms: Some(200),
+        details: Default::default(),
         suggest_words: None,
     }]);
     let mut b = a[0].clone();
@@ -289,4 +292,129 @@ fn only_same_query_coverage_resolves_a_gap_in_a_fresh_confirmed_batch() {
             .unwrap(),
         2
     );
+}
+
+#[test]
+fn scope18_unknown_metadata_is_durable_without_inventing_a_release_time() {
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("unknown");
+    let db = open(&path);
+    let i = intent("0");
+    db.enqueue(&i).unwrap();
+    let job = db.pending().unwrap().pop().unwrap();
+    db.start(&job).unwrap();
+    db.remember(&job, "o1").unwrap();
+    let unknown = json!({"workId":"00090","title":null,"publishedAt":null,"durationMs":null,"episode":null,"mixId":null,"topics":["都市"],"homePosition":0,"pinned":false});
+    let raw = json!({"items":[unknown],"hasMore":false,"nextPosition":null});
+    assert!(Page::parse(&raw, &i).is_err());
+    let page = Page::paired(&raw, &i).unwrap();
+    db.complete(&job, &page).unwrap();
+    drop(db);
+    let db = open(&path);
+    let (total, items) = db.history("007", "a", 0).unwrap();
+    assert_eq!(total, 1);
+    assert_eq!(json!(items)[0], unknown);
+    assert!(db.drama_groups("007").unwrap().is_empty());
+}
+
+#[test]
+fn scope18_ack_isolates_only_signed_positions_and_commits_original_and_projection_together() {
+    let f: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../contracts/fixtures/collection-v1.json"
+    )))
+    .unwrap();
+    let ack = &f["scope18"]["mixed"]["ack"];
+    let items = &f["scope18"]["mixed"]["items"];
+    let body = json!({"version":1,"receiptId":ack["receiptId"],"executionId":ack["executionId"],"orderId":ack["orderId"],"requestId":"request0","outcome":"PAGE","items":items,"hasMore":true,"nextPosition":ack["nextPosition"]});
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("mixed");
+    let db = open(&path);
+    let i = intent("0");
+    db.enqueue(&i).unwrap();
+    db.db
+        .execute(
+            "UPDATE jobs SET order_id='order-04',started=1 WHERE id='request0'",
+            [],
+        )
+        .unwrap();
+    db.db.execute("INSERT INTO executions(id,job,order_id,request,attempt,key_version,sent,reported,receipt) VALUES('execution-3','request0','order-04','request0',0,'k',1,0,?)",[body.to_string()]).unwrap();
+    let pending = db.pending().unwrap().pop().unwrap();
+    let original = Page::pending_receipt(&body, &i).unwrap();
+    assert!(Page::paired(&body, &i).is_err());
+    assert!(db.complete(&pending, &original).is_err());
+    let mut expected = body.clone();
+    expected["items"].as_array_mut().unwrap().remove(7);
+    let accepted = Page::paired(&expected, &i).unwrap();
+    assert_eq!(ack["pageSha256"], accepted.digest());
+    for (key, value) in [
+        ("accepted", json!(20)),
+        ("quarantined", json!(2)),
+        ("isolated", json!([])),
+        ("isolated", json!([{"itemIndex":6,"reason":"INVALID_ID"}])),
+        ("isolated", json!([{"itemIndex":7,"reason":"NEW"}])),
+        ("pageSha256", json!(original.digest())),
+    ] {
+        let mut bad = ack.clone();
+        bad[key] = value;
+        assert!(
+            Ledger::checked_page(&pending, &accepted, &bad, true).is_err(),
+            "{key}"
+        );
+    }
+    assert!(db.confirmed_page(&i).unwrap().is_none());
+    let commit = Ledger::checked_page(&pending, &accepted, ack, true).unwrap();
+    commit(&db).unwrap();
+    drop(db);
+    let db = open(&path);
+    assert_eq!(db.history("007", "a", 0).unwrap().0, 19);
+    assert_eq!(
+        db.confirmed_page(&i).unwrap().unwrap().digest(),
+        accepted.digest()
+    );
+    let stored: String = db
+        .db
+        .query_row(
+            "SELECT receipt FROM executions WHERE id='execution-3'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&stored).unwrap(), body);
+}
+
+#[test]
+fn scope18_round_robin_is_durable_and_preserves_earlier_turns() {
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("turns");
+    let db = open(&path);
+    db.add_assignment("b", "008").unwrap();
+    db.set_ready("b", true).unwrap();
+    db.tracking("007", "a", Some(Tracking::Auto)).unwrap();
+    db.tracking("008", "b", Some(Tracking::Catalog)).unwrap();
+    assert_eq!(db.due_creators(0).unwrap()[0].0, "007");
+    db.mark_turn("007", "a", 1).unwrap();
+    assert_eq!(db.due_creators(0).unwrap()[0].0, "008");
+    let stable = db.reserve_request("CREATOR", "new-1").unwrap();
+    drop(db);
+    let db = open(&path);
+    // Reopening clears authorization. Only the fixture's first assignment
+    // is active until the second is verified again.
+    assert_eq!(
+        db.due_creators(0).unwrap(),
+        vec![("007".to_string(), "a".to_string())]
+    );
+    db.set_ready("b", true).unwrap();
+    assert_eq!(db.due_creators(0).unwrap()[0].0, "008");
+    assert_eq!(db.reserve_request("CREATOR", "new-2").unwrap(), stable);
+    db.finish_reservation("CREATOR", &stable).unwrap();
+    assert_eq!(db.reserve_request("CREATOR", "new-3").unwrap(), "new-3");
+    db.mark_turn("008", "b", 4).unwrap();
+    for _ in 0..5 {
+        if db.due_creators(0).unwrap()[0].0 == "008" {
+            return;
+        }
+        db.mark_turn("007", "a", 1).unwrap();
+    }
+    panic!("history page starved");
 }

@@ -93,7 +93,7 @@ impl Service {
             return Err("invalid");
         }
         let page = match body["outcome"].as_str() {
-            Some("PAGE") => Some(Page::paired(body, &job.intent).map_err(|_| "invalid")?),
+            Some("PAGE") => Some(Page::pending_receipt(body, &job.intent).map_err(|_| "invalid")?),
             Some("UNKNOWN") => None,
             _ => return Err("invalid"),
         };
@@ -188,6 +188,24 @@ impl Service {
             .any(|k| ack.get(k).is_some_and(|v| !v.is_null()))
         {
             return Err("invalid");
+        }
+        if job.intent.endpoint == CATALOG && ack["reason"] == "ALL_IDENTITIES_INVALID" {
+            let count = body["items"].as_array().map_or(0, Vec::len);
+            if count == 0
+                || ack["billing"] != "REVIEW"
+                || ack["quarantined"] != count
+                || !ack["nextPosition"].is_null()
+                || ack.get("accepted").is_some()
+                || ack.get("gap").is_some()
+            {
+                return Err("invalid");
+            }
+            db.rejected(job, "ALL_IDENTITIES_INVALID")
+                .map_err(|_| "invalid")?;
+            return Err("catalog_format");
+        }
+        if Ledger::has_isolation(&ack) {
+            page = Some(Ledger::accepted_catalog(job, &ack).map_err(|_| "invalid")?);
         }
         if let Some(ref result) = page
             && (result.empty_continuation(&job.intent)

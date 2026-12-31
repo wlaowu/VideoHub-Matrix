@@ -59,6 +59,9 @@ test('TXT 逐行留证、保留空行后的原行号、相同输入只需核对�
   assert.equal(first.rows[2].raw, '=SUM(B1:B2)');
   assert.equal(first.rows[0].key, '000017');
   await assert.rejects(readImport(new File(['broken'], 'a.xlsx')));
+  const tooMany = Array.from({ length: 501 }, (_, i) => `${i + 1}\tUID`).join('\n');
+  await assert.rejects(readImport(new File([tooMany], 'too-many.txt')));
+  await assert.rejects(readImport(new File(['x'.repeat(100 * 1024 + 1)], 'too-large.txt')));
 });
 test('抖音号按原文查找，代表作只展示直接共现且排除自己与推荐循环', async (t) => {
   const load = await setup(t);
@@ -189,4 +192,131 @@ test('本机历史和缺口只接受本站原分配，其他 REVIEW、暂停跟�
   state.provider = 'tikhub';
   assert(!canSend(g, { action: 'plan', plan: { ...local.plan, enabled: true } }));
   assert(!canSend(g, { action: 'track', uid: '001', assignmentId: 'a', mode: 'AUTO' }));
+});
+
+test('矩阵目录核验总数、页码和权限，低分人工继续与 AI 通过分开', async (t) => {
+  const load = await setup(t);
+  const { directoryPage, detailPage, policySchema } = await load('api/creatorDirectory.ts');
+  const { catalogAction } = await load('features/recovery/catalog.ts');
+  const catalog = {
+    secUserId: 'known',
+    displayName: '蓝天',
+    blocked: false,
+    screening: 'PENDING',
+    manualContinue: true,
+    status: 'INCOMPLETE',
+    pages: 1,
+    items: [],
+  };
+  const row = {
+    uid: '000002',
+    owner: '甲',
+    workstationId: 'a',
+    assignmentId: 'x',
+    lastSeen: 45,
+    completed: 0,
+    catalog,
+    nextPosition: { cursor: '020' },
+    sources: ['IMPORT'],
+    eligible: false,
+    control: {
+      blocked: false,
+      revision: 0,
+      reason: null,
+      screening: 'PENDING',
+      issues: 0,
+      hasGap: false,
+      firstSource: 'IMPORT',
+      firstStationId: 'a',
+      completion: 'INCOMPLETE',
+      lastCheckedAt: null,
+    },
+    assessment: null,
+  };
+  const page = { version: 1, total: 121, page: 11, pageSize: 12, items: [row] };
+  assert(directoryPage.safeParse(page).success);
+  assert(!directoryPage.safeParse({ ...page, total: 123 }).success);
+  assert(!directoryPage.safeParse({ ...page, page: 0 }).success);
+  assert.equal(catalogAction(catalog), '继续采集');
+  assert.equal(catalogAction({ ...catalog, manualContinue: undefined }), undefined);
+  assert.equal(catalogAction({ ...catalog, blocked: true }), undefined);
+  const item = {
+    workId: '00001',
+    title: null,
+    publishedAt: null,
+    durationMs: null,
+    mixId: null,
+    episode: null,
+    topics: ['短剧'],
+    pinned: false,
+  };
+  const detail = {
+    version: 1,
+    page: 1,
+    pageSize: 20,
+    total: 1,
+    creatorUid: row.uid,
+    focus: ['00001'],
+    sources: [],
+    assessment: null,
+    items: [item],
+  };
+  assert(detailPage.safeParse(detail).success);
+  assert(!detailPage.safeParse({ ...detail, items: [{ ...item, durationMs: 0 }] }).success);
+  assert(!detailPage.safeParse({ ...detail, items: [{ ...item, workId: 1 }] }).success);
+  assert(
+    policySchema.safeParse({
+      version: 1,
+      revision: 0,
+      days: 60,
+      sampleSize: 20,
+      automatic: true,
+      matrixDay: '2027-01-01',
+      timeZone: 'Asia/Shanghai',
+    }).success,
+  );
+});
+
+test('导入分片按最终 UTF-8 字节和行数限制，跨片保留原行号和用途', async (t) => {
+  const load = await setup(t);
+  const { readImport, partitionImport } = await load('api/discoveryImport.ts');
+  const { identify } = await load('domain/discovery.ts');
+  const share = '1.23 复制链接 https://www.douyin.com/video/0001203?from=copy 打开抖音';
+  assert.deepEqual(identify(share), { kind: 'VIDEO', key: '0001203' });
+  assert.equal(identify(share + ' https://example.invalid').kind, 'BAD');
+  assert.equal(identify('复制 https://v.douyin.com/Q_8a/ 打开').kind, 'SHORT');
+  const file = new File(
+    [
+      Array.from({ length: 520 }, (_, i) =>
+        i === 519
+          ? '0000\tUID'
+          : i < 501
+            ? '000' + i + '\tUID'
+            : '昵称' + i + '剧'.repeat(210) + '\t昵称',
+      ).join('\n'),
+    ],
+    'batch.txt',
+  );
+  const batch = await readImport(file, true);
+  const split = partitionImport(batch, 'DIRECT');
+  assert.equal(split.length, 2);
+  assert.equal(split[1].rows.at(-1).line, 520);
+  assert.equal(batch.rows.at(-1).duplicate, 1);
+  assert.deepEqual(partitionImport(await readImport(file, true), 'DIRECT'), split);
+  assert.notEqual(partitionImport(batch, 'DISCOVER')[0].batchId, split[0].batchId);
+  const long = await readImport(
+    new File(
+      [Array.from({ length: 415 }, (_, i) => '成长' + i + '语'.repeat(110) + '\t昵称').join('\n')],
+      'long.txt',
+    ),
+    true,
+  );
+  const chunks = partitionImport(long, 'DISCOVER');
+  assert.ok(chunks.length > 1);
+  assert.equal(chunks.flatMap((s) => s.rows).length, 415);
+  for (const { action, ...chunk } of [...split, ...chunks]) {
+    assert.equal(action, 'importBatch');
+    assert.ok(chunk.rows.length <= 500);
+    assert.ok(Buffer.byteLength(JSON.stringify({ version: 1, ...chunk })) < 100 * 1024);
+  }
 });

@@ -298,6 +298,9 @@ pub(super) fn project(db: &Connection, intent: &Intent, page: &Page) -> io::Resu
             .map_err(storage)?;
         let items = value["items"].as_array().ok_or_else(invalid)?;
         for item in items {
+            if !super::valid_catalog_item(item, true) {
+                return Err(invalid());
+            }
             if insert
                 .execute(params![item["workId"].as_str(), uid, item.to_string()])
                 .map_err(storage)?
@@ -321,7 +324,12 @@ pub(super) fn project(db: &Connection, intent: &Intent, page: &Page) -> io::Resu
         let mut records = catalog_stmt.query([uid]).map_err(storage)?;
         while let Some(row) = records.next().map_err(storage)? {
             let item: String = row.get(0).map_err(storage)?;
-            all_items.push(serde_json::from_str(&item).map_err(|_| invalid())?);
+            let record: Value = serde_json::from_str(&item).map_err(|_| invalid())?;
+            // Preserve the directory row, but do not infer a drama title or a
+            // completion time from absent evidence.
+            if record["title"].is_string() && record["publishedAt"].is_string() {
+                all_items.push(record);
+            }
         }
         let result =
             crate::drama::group_catalog_json(uid, &all_items, now_ms).map_err(|_| invalid())?;

@@ -1,7 +1,10 @@
 use super::{model::Preview, *};
+use std::collections::HashSet;
 use videohub_matrix_core::collection::{Job, Page, Permit};
 mod discovery;
+mod imports;
 mod pause;
+mod schedule;
 pub(super) use pause::Deferred;
 use pause::{same_input, ungranted};
 mod receipts;
@@ -10,6 +13,20 @@ const DISCOVERY: &str = "mock.discovery.page";
 const PROFILE: &str = "mock.creator.profile";
 const CATALOG: &str = "mock.catalog.page";
 const LEGACY: &str = "mock.creator.page";
+
+fn same_text(data: &Value, field: &str, expected: &str) -> Outcome<()> {
+    (data.get(field).and_then(Value::as_str) == Some(expected))
+        .then_some(())
+        .ok_or("invalid")
+}
+
+fn allowed_text(data: &Value, field: &str, allowed: &[&str]) -> Outcome<()> {
+    data.get(field)
+        .and_then(Value::as_str)
+        .filter(|value| allowed.contains(value))
+        .map(|_| ())
+        .ok_or("invalid")
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -64,6 +81,189 @@ impl Service {
                 };
                 self.discover(db, view, &query, position).await?;
             }
+            Action::ImportBatch {
+                batch_id,
+                mode,
+                format,
+                rows,
+            } => {
+                let body =
+                    json!({"version":1,"batchId":batch_id,"mode":mode,"format":format,"rows":rows});
+                self.import_rows(db, body).await?;
+            }
+            Action::ResolveImport { batch_id, line } => {
+                self.resolve_row(db, view, &batch_id, line).await?;
+            }
+            Action::RelatedWork { work_id } => {
+                if view.provider != "mock" {
+                    return Err("disabled");
+                }
+                self.discover(
+                    db,
+                    view,
+                    &format!("RELATED:{work_id}"),
+                    json!({"cursor":"0"}),
+                )
+                .await?;
+            }
+            Action::ConfirmImport {
+                batch_id,
+                line,
+                creator_uid,
+            } => {
+                let result = self.read("creators/confirm", Some(json!({"version":1,"batchId":batch_id,"line":line,"creatorUid":creator_uid}))).await?;
+                same_text(&result, "batchId", &batch_id)?;
+                if result["line"] != line || result["creatorUid"] != creator_uid {
+                    return Err("invalid");
+                }
+                allowed_text(&result, "state", &["NEW", "EXISTS"])?;
+                self.confirm_selection(db, view, &batch_id, line, result, auto)
+                    .await?;
+            }
+            Action::FocusWork {
+                creator_uid,
+                work_id,
+            } => {
+                let result = self
+                    .read(
+                        "creators/focus",
+                        Some(json!({"version":1,"creatorUid":creator_uid,"workId":work_id})),
+                    )
+                    .await?;
+                same_text(&result, "creatorUid", &creator_uid)?;
+                same_text(&result, "workId", &work_id)?;
+                allowed_text(&result, "state", &["RECORDED", "EXISTS"])?;
+                db.save_focus(&creator_uid, &work_id)
+                    .map_err(|_| "unavailable")?;
+                self.last_action = Some(result);
+            }
+            Action::NextCreator { kind, request_id } => {
+                let result = self
+                    .read(
+                        "creators/next",
+                        Some(json!({"version":1,"kind":kind,"requestId":request_id})),
+                    )
+                    .await?;
+                let state = result["state"].as_str().ok_or("invalid")?;
+                if !matches!(state, "CLAIMED" | "EMPTY") {
+                    return Err("invalid");
+                }
+                if state == "CLAIMED" {
+                    match kind.as_str() {
+                        "CREATOR" if result.get("plan").is_none() => {
+                            let a = &result["assignment"];
+                            let uid = a["creatorUid"]
+                                .as_str()
+                                .filter(|s| model::decimal(s))
+                                .ok_or("invalid")?;
+                            let id = a["assignmentId"]
+                                .as_str()
+                                .filter(|s| valid_id(s))
+                                .ok_or("invalid")?;
+                            same_text(a, "platform", "douyin")?;
+                            self.wait_assignment(uid, id).await?;
+                            db.add_assignment(id, uid).map_err(|_| "denied")?;
+                            db.set_ready(id, true).map_err(|_| "denied")?;
+                        }
+                        "DISCOVERY" if result.get("assignment").is_none() => {
+                            let plan = &result["plan"];
+                            same_text(plan, "batchId", &view.batch_id)?;
+                            if !plan["query"].is_string()
+                                || !plan["key"].as_str().is_some_and(valid_id)
+                            {
+                                return Err("invalid");
+                            }
+                            allowed_text(plan, "source", &["HOT", "SEARCH", "SIMILAR"])?;
+                        }
+                        _ => return Err("invalid"),
+                    }
+                } else if result.get("assignment").is_some() || result.get("plan").is_some() {
+                    return Err("invalid");
+                }
+                self.last_action = Some(result);
+            }
+            Action::ReleaseAssignments { assignments } => {
+                let result = self
+                    .read(
+                        "creators/release",
+                        Some(json!({"version":1,"assignments":assignments})),
+                    )
+                    .await?;
+                let rows = result["results"].as_array().ok_or("invalid")?;
+                if rows.len() != assignments.len() {
+                    return Err("invalid");
+                }
+                let expected: HashSet<&str> = assignments
+                    .iter()
+                    .map(|assignment| assignment.assignment_id.as_str())
+                    .collect();
+                let mut seen = HashSet::new();
+                for row in rows {
+                    let id = row["assignmentId"].as_str().ok_or("invalid")?;
+                    if !expected.contains(id) || !seen.insert(id) {
+                        return Err("invalid");
+                    }
+                    allowed_text(row, "state", &["RELEASED", "BUSY", "STALE", "BLOCKED"])?;
+                }
+                self.last_action = Some(result);
+            }
+            Action::Assessment {
+                creator_uid,
+                assignment_id,
+                work_ids,
+                revision,
+                outcome,
+                topics,
+                content_types,
+                quality,
+                fit,
+                reason,
+                order_id,
+                model_revision,
+            } => {
+                let mut body = json!({"version":1,"creatorUid":creator_uid,"assignmentId":assignment_id,"workIds":work_ids,"revision":revision,"outcome":outcome,"topics":topics,"contentTypes":content_types,"quality":quality,"fit":fit,"reason":reason});
+                // No model credentials, raw prompts or arbitrary URLs enter IPC.
+                // A non-mock result always needs its original attested order.
+                match (view.provider.as_str(), order_id, model_revision) {
+                    ("mock", None, None) if cfg!(debug_assertions) => {}
+                    ("tikhub", Some(order), Some(config)) => {
+                        self.owned_row(view, &creator_uid, &assignment_id)?;
+                        body["orderId"] = json!(order);
+                        body["modelRevision"] = json!(config);
+                    }
+                    _ => return Err("disabled"),
+                }
+                let result = self.read("creators/assessment", Some(body.clone())).await?;
+                let returned = result["workIds"].as_array().ok_or("invalid")?;
+                if returned.len() != work_ids.len()
+                    || work_ids.iter().any(|id| !returned.iter().any(|v| v == id))
+                    || [
+                        "topics",
+                        "contentTypes",
+                        "quality",
+                        "fit",
+                        "reason",
+                        "outcome",
+                    ]
+                    .iter()
+                    .any(|k| body[k] != result[k])
+                {
+                    return Err("invalid");
+                }
+                same_text(&result, "creatorUid", &creator_uid)?;
+                same_text(&result, "assignmentId", &assignment_id)?;
+                if result["revision"] != revision || result["reused"].as_bool().is_none() {
+                    return Err("invalid");
+                }
+                allowed_text(
+                    &result,
+                    "outcome",
+                    &["PASSED", "FILTERED", "PENDING", "REVIEW"],
+                )?;
+                db.save_assessment(&creator_uid, &assignment_id, revision, &result)
+                    .map_err(|_| "unavailable")?;
+                self.last_action = Some(result);
+            }
             Action::Search { source, query } => {
                 let query = match source {
                     Source::Hot => format!("HOT:{query}"),
@@ -84,6 +284,7 @@ impl Service {
                     if view.unresolved(&preview.uid) {
                         return Err("busy");
                     }
+                    self.confirmed_candidates.insert(preview.uid.clone());
                     return Ok(Some(preview));
                 }
                 let job = intent(
@@ -100,12 +301,14 @@ impl Service {
                     return Err("invalid");
                 }
                 let uid = row["creatorUid"].as_str().ok_or("invalid")?;
-                return Ok(Some(Preview {
+                let preview = Preview {
                     uid: uid.into(),
                     sec_user_id,
                     display_name: row["displayName"].as_str().ok_or("invalid")?.into(),
                     blocked: false,
-                }));
+                };
+                self.confirmed_candidates.insert(preview.uid.clone());
+                return Ok(Some(preview));
             }
             Action::Claim { uid, source } => {
                 if auto {
@@ -119,18 +322,7 @@ impl Service {
                         return Err("busy");
                     }
                 }
-                let (id, new) = self.claim(view, &uid, source).await?;
-                // claim() has already waited for the authenticated assignment
-                // update. The ledger was opened before this assignment existed.
-                db.add_assignment(&id, &uid).map_err(|_| "denied")?;
-                db.set_ready(&id, true).map_err(|_| "denied")?;
-                if auto && new {
-                    let latest = self.workspace().await?;
-                    if latest.provider != view.provider {
-                        return Err("stale");
-                    }
-                    self.collect(db, &latest, &uid, &id).await?;
-                }
+                self.accept_creator(db, view, &uid, source, auto).await?;
             }
             Action::CollectCreator { uid, assignment_id } => {
                 self.collect(db, view, &uid, &assignment_id).await?
@@ -156,8 +348,12 @@ impl Service {
                 || c.workstation_id
                     .as_ref()
                     .is_some_and(|w| w != &view.workstation_id)
-        }) || (source != Source::Import && !row.is_some_and(|c| c.sources.contains(&source)))
-        {
+        }) {
+            return Err("denied");
+        }
+        let confirmed = row.is_some_and(|c| c.sources.contains(&source))
+            || self.confirmed_candidates.contains(uid);
+        if !confirmed {
             return Err("denied");
         }
         let query = json!({"version":1,"creators":[{"platform":"douyin","creatorUid":uid}]});
@@ -175,7 +371,7 @@ impl Service {
             _ => return Err("denied"),
         };
         self.current()?;
-        let claim = json!({"version":1,"platform":"douyin","creatorUid":uid,"source":source,"batchId":view.batch_id});
+        let claim = json!({"version":1,"platform":"douyin","creatorUid":uid,"source":source,"batchId":view.batch_id,"manual":true});
         let result = self.read("creators/claim", Some(claim)).await?;
         if result["result"] != "OWNED_HERE" {
             return Err("denied");
@@ -189,21 +385,26 @@ impl Service {
             .filter(|s| valid_id(s))
             .ok_or("invalid")?
             .to_owned();
-        self.refresh.notify_one();
-        timeout(
-            Duration::from_secs(5),
-            self.state.wait_for(|v| {
-                v.phase == Phase::Connected
-                    && v.assignments
-                        .iter()
-                        .any(|a| a.assignment_id == id && a.creator_uid == uid)
-            }),
-        )
-        .await
-        .map_err(|_| "unavailable")?
-        .map_err(|_| "stale")?;
-        self.current()?;
+        self.wait_assignment(uid, &id).await?;
         Ok((id, new))
+    }
+
+    async fn wait_assignment(&mut self, uid: &str, id: &str) -> Outcome<()> {
+        self.current()?;
+        let active = |state: &View| {
+            state.phase == Phase::Connected
+                && state.assignments.iter().any(|v| {
+                    v.assignment_id == id && v.creator_uid == uid && v.platform == "douyin"
+                })
+        };
+        if !active(&self.state.borrow()) {
+            self.refresh.notify_one();
+            timeout(Duration::from_secs(5), self.state.wait_for(active))
+                .await
+                .map_err(|_| "unavailable")?
+                .map_err(|_| "stale")?;
+        }
+        self.current()
     }
 
     fn check_owner(&self, job: &Intent) -> Outcome<()> {
@@ -231,7 +432,9 @@ impl Service {
         let (endpoint, cursor) = if let Some(c) = &row.catalog {
             if c.blocked
                 || c.status == "COMPLETE"
-                || (c.status == "INCOMPLETE" && c.screening != "PASSED")
+                || (c.status == "INCOMPLETE"
+                    && c.screening != "PASSED"
+                    && c.manual_continue != Some(true))
             {
                 return Err("denied");
             }

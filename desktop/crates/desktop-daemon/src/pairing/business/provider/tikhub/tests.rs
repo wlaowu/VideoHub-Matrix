@@ -87,7 +87,10 @@ fn pages_check_ownership_and_keep_opaque_position() {
     assert!(p.next().is_none());
     assert_eq!(evidence, Some(json!({"cursor":"879"})));
     raw["data"]["aweme_list"][0]["author"]["uid"] = json!("123");
-    assert!(normalize(&serde_json::to_vec(&raw).unwrap(), &i).is_err());
+    let held = normalize(&serde_json::to_vec(&raw).unwrap(), &i).unwrap();
+    assert!(held["items"][0].get("workId").is_none());
+    assert!(held["items"][0].get("sourceDigest").is_some());
+    assert!(Page::from_provider(&held, &i).is_err());
     let i = sample("mock.discovery.page");
     let hit = json!({"aweme_info":work});
     let mut raw = json!({"code":200,"request_id":"up","data":{"status_code":0,"has_more":1,"pagination":{"offset":10,"search_id":"0foo","backtrace":"00a"},"data":[hit,hit]}});
@@ -164,4 +167,26 @@ fn text_account_number_and_name_are_local_clues_only() {
     assert_eq!(page["localLeads"][0]["name"], "小剧");
     let (matrix, _) = Page::paired_provider(&page, &i).unwrap();
     assert!(!json!(matrix).to_string().contains("0009"));
+}
+
+#[test]
+fn scope18_keeps_valid_rows_and_original_positions_for_invalid_identities() {
+    let i = sample("mock.catalog.page");
+    let raw = r#"{"code":200,"request_id":"r","data":{"status_code":0,"has_more":0,"max_cursor":0,"aweme_list":[{"aweme_id":"00077","author":{"uid":"0000123","sec_uid":"owner_a"}},{"author":{"uid":"0000123","sec_uid":"owner_a"},"url":"do-not-forward"},{"aweme_id":"24","aweme_id":"25","author":{"uid":"0000123","sec_uid":"owner_a"}},{"aweme_id":"0098","author":{"uid":"123","sec_uid":"owner_a"}}]}}"#;
+    let page = normalize(raw.as_bytes(), &i).unwrap();
+    assert_eq!(page["items"].as_array().unwrap().len(), 4);
+    assert_eq!(page["items"][0]["workId"], "00077");
+    assert_eq!(page["items"][0].get("title"), Some(&Value::Null));
+    for idx in 1..4 {
+        let evidence = &page["items"][idx];
+        assert_eq!(evidence.as_object().unwrap().len(), 1);
+        assert!(
+            evidence["sourceDigest"]
+                .as_str()
+                .unwrap()
+                .starts_with("sha256:")
+        );
+    }
+    assert!(!page.to_string().contains("do-not-forward"));
+    assert!(Page::paired_provider(&page, &i).is_ok());
 }

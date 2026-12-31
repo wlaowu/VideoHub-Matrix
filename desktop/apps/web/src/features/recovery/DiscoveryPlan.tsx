@@ -26,11 +26,11 @@ export function DiscoverySchedule({
   const disabled = workspace.locked || workspace.state?.provider !== 'mock';
   const ready =
     !plan.enabled ||
-    ((plan.keyword || plan.seed || plan.boards.length > 0) &&
+    ((plan.freeSlots > 0 || plan.keyword || plan.seed || plan.boards.length > 0) &&
       (!plan.seed || /^\d{1,248}$/.test(plan.seed)) &&
       (!plan.keyword ||
         (plan.keyword.trim() === plan.keyword &&
-          !/^(HOT|SIMILAR):/i.test(plan.keyword) &&
+          !/^(HOT|SIMILAR|RELATED):/i.test(plan.keyword) &&
           new TextEncoder().encode(plan.keyword).length <= 256)));
   return (
     <Surface className="collection-settings">
@@ -54,7 +54,10 @@ export function DiscoverySchedule({
         <>
           {plan.enabled && (
             <>
-              <p>模拟数据源 · 每天在指定时段各查首屏一次，不自动领取。开始与结束相同表示全天。</p>
+              <p>
+                模拟数据源 · 先领可采集博主，空闲时再领发现任务。自动领取上限为 0
+                时只执行明确配置的定时查询。开始和结束相同表示全天。
+              </p>
               <div className="discovery-fields">
                 <TextField
                   label="开始"
@@ -96,7 +99,28 @@ export function DiscoverySchedule({
                   disabled={disabled}
                   onChange={(e) => setPlan({ ...plan, seed: e.target.value || null })}
                 />
+                <TextField
+                  label="自动领取上限"
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={plan.freeSlots}
+                  disabled={disabled}
+                  onChange={(e) => setPlan({ ...plan, freeSlots: Number(e.target.value) })}
+                />
               </div>
+              <Segmented
+                label="策略优先级"
+                value={plan.strategy}
+                options={[
+                  { value: 'P1', label: 'P1 人工关注' },
+                  { value: 'P2', label: 'P2 补集跟踪' },
+                  { value: 'P3', label: 'P3 热榜优质' },
+                  { value: 'P4', label: 'P4 普通历史' },
+                ]}
+                onChange={(strategy) => setPlan({ ...plan, strategy })}
+                disabled={disabled}
+              />
               <div className="discovery-fields">
                 {boards.map(([code, label]) => (
                   <Toggle
@@ -121,7 +145,7 @@ export function DiscoverySchedule({
             !Number.isInteger(plan.offsetMinutes) ||
             plan.offsetMinutes < -720 ||
             plan.offsetMinutes > 840) && (
-            <p role="alert">请核对时区，至少填写一项有效关键词、种子或榜单。</p>
+            <p role="alert">请核对时区，设置自动领取上限，或填写有效关键词、种子或榜单。</p>
           )}
           <div>
             <Button

@@ -20,6 +20,13 @@ pub struct Plan {
     pub keyword: Option<String>,
     pub seed: Option<String>,
     pub boards: Vec<String>,
+    #[serde(default = "default_strategy")]
+    pub strategy: String,
+    #[serde(default)]
+    pub free_slots: u8,
+}
+fn default_strategy() -> String {
+    "P1".into()
 }
 impl Plan {
     pub fn valid(&self) -> bool {
@@ -31,6 +38,7 @@ impl Plan {
                     && !q.contains(char::is_control)
                     && !q.to_ascii_uppercase().starts_with("HOT:")
                     && !q.to_ascii_uppercase().starts_with("SIMILAR:")
+                    && !q.to_ascii_uppercase().starts_with("RELATED:")
             })
             && self
                 .seed
@@ -40,7 +48,10 @@ impl Plan {
             && self.boards.iter().enumerate().all(|(n, b)| {
                 matches!(b.as_str(), "1002" | "1003" | "1004") && !self.boards[..n].contains(b)
             })
+            && matches!(self.strategy.as_str(), "P1" | "P2" | "P3" | "P4")
+            && self.free_slots <= 100
             && (!self.enabled
+                || self.free_slots > 0
                 || self.keyword.is_some()
                 || self.seed.is_some()
                 || !self.boards.is_empty())
@@ -49,18 +60,20 @@ impl Plan {
         (i64::try_from(utc_ms / 60000).unwrap_or_default() + i64::from(self.offset_minutes))
             .div_euclid(1440)
     }
-    pub fn due(&self, utc_ms: u64) -> Vec<String> {
+    pub fn in_window(&self, utc_ms: u64) -> bool {
         let current = (i64::try_from(utc_ms / 60000).unwrap_or_default()
             + i64::from(self.offset_minutes))
         .rem_euclid(1440) as u16;
-        if !self.enabled
-            || !self.valid()
-            || !(if self.start < self.end {
+        self.enabled
+            && self.valid()
+            && if self.start < self.end {
                 (self.start..self.end).contains(&current)
             } else {
                 current >= self.start || current < self.end
-            })
-        {
+            }
+    }
+    pub fn due(&self, utc_ms: u64) -> Vec<String> {
+        if !self.in_window(utc_ms) {
             return vec![];
         }
         self.keyword
@@ -90,7 +103,10 @@ impl Ledger {
         let plan: Plan = raw
             .map(|s| serde_json::from_str(&s))
             .transpose()?
-            .unwrap_or_default();
+            .unwrap_or_else(|| Plan {
+                strategy: "P1".into(),
+                ..Default::default()
+            });
         plan.valid().then_some(plan).ok_or_else(invalid)
     }
     pub fn daily_run(
@@ -146,12 +162,62 @@ impl Ledger {
             )
             .map_err(storage)
     }
+    // A lost reservation reply may only be checked with its original request.
+    pub fn reserve_request(&self, kind: &str, id: &str) -> io::Result<String> {
+        if !matches!(kind, "CREATOR" | "DISCOVERY") || !valid_id(id) {
+            return Err(invalid());
+        }
+        self.db
+            .execute(
+                "INSERT INTO discovery_requests VALUES(?,?) ON CONFLICT(kind) DO NOTHING",
+                [kind, id],
+            )
+            .map_err(storage)?;
+        self.db
+            .query_row(
+                "SELECT request FROM discovery_requests WHERE kind=?",
+                [kind],
+                |r| r.get(0),
+            )
+            .map_err(storage)
+    }
+    pub fn finish_reservation(&self, kind: &str, id: &str) -> io::Result<()> {
+        if self
+            .db
+            .execute(
+                "DELETE FROM discovery_requests WHERE kind=? AND request=?",
+                [kind, id],
+            )
+            .map_err(storage)?
+            != 1
+        {
+            return Err(invalid());
+        }
+        Ok(())
+    }
+    pub fn has_reservation(&self, kind: &str) -> io::Result<bool> {
+        self.db
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM discovery_requests WHERE kind=?)",
+                [kind],
+                |r| r.get(0),
+            )
+            .map_err(storage)
+    }
+    // A shorter cooldown gives urgent creators more turns. Every eligible
+    // creator eventually precedes a recently served one, even after restart.
+    pub fn mark_turn(&self, uid: &str, id: &str, priority: u8) -> io::Result<()> {
+        self.require_owner(uid, id)?;
+        self.db.execute("INSERT INTO catalog_turns(assignment,served,priority) VALUES(?1,(SELECT coalesce(max(served),0)+1 FROM catalog_turns),?2) ON CONFLICT(assignment) DO UPDATE SET served=excluded.served,priority=excluded.priority",params![id,priority]).map_err(storage)?;
+        Ok(())
+    }
     pub fn due_creators(&self, now: i64) -> io::Result<Vec<(String, String)>> {
         let mut stmt=self.db.prepare("SELECT t.uid,t.assignment FROM tracking_modes t JOIN assignments a
            ON a.id=t.assignment AND a.creator=t.uid AND a.ready=1
+           LEFT JOIN catalog_turns s ON s.assignment=a.id
            WHERE json_extract(t.mode,'$') IN ('AUTO','CATALOG') AND NOT EXISTS(
              SELECT 1 FROM completed_catalog_rounds r WHERE r.uid=t.uid AND r.assignment=t.assignment AND r.finished>?1)
-           ORDER BY t.rowid").map_err(storage)?;
+           ORDER BY coalesce(s.served+s.priority,0),t.rowid").map_err(storage)?;
         stmt.query_map([now.saturating_sub(60 * 86_400_000)], |r| {
             Ok((r.get(0)?, r.get(1)?))
         })

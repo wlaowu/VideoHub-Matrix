@@ -53,7 +53,7 @@ fn mock(intent: &Intent) -> Outcome<Value> {
             let query = params["query"].as_str().ok_or("INVALID_PAGE")?;
             let source = if query.starts_with("HOT:") {
                 "HOT"
-            } else if query.starts_with("SIMILAR:") {
+            } else if query.starts_with("SIMILAR:") || query.starts_with("RELATED:") {
                 "SIMILAR"
             } else {
                 "SEARCH"
@@ -75,10 +75,20 @@ fn mock(intent: &Intent) -> Outcome<Value> {
                 Some(json!({"platform":"douyin","creatorUid":uid,"source":source}))
             }).collect()
         }
+        "mock.creator.resolve" => {
+            let kind = params["type"].as_str().ok_or("INVALID_PAGE")?;
+            let value = params["value"].as_str().ok_or("INVALID_PAGE")?;
+            (0..if matches!(kind,"NICKNAME"|"AUTO"){2}else{1}).map(|n|{
+             let sec=format!("demo_{}",id(&format!("lookup/{kind}/{value}/{n}")));
+             let name=if matches!(kind,"NICKNAME"|"AUTO"){value.to_owned()}else{format!("演示博主 {}",n+1)};
+             let work=match kind{"VIDEO"=>Some(value.to_owned()),"SHORT_LINK"=>Some(id(value)),_=>None};
+             json!({"platform":"douyin","creatorUid":id(&format!("profile/{sec}")),"secUserId":sec,"handle":(kind=="HANDLE").then_some(value),"displayName":name,"avatar":null,"followers":null,"workId":work})
+          }).collect()
+        }
         "mock.creator.profile" => {
             let sec = params["secUserId"].as_str().ok_or("INVALID_PAGE")?;
             vec![
-                json!({"platform":"douyin","creatorUid":id(&format!("profile/{sec}")),"secUserId":sec,"source":"IMPORT","displayName":format!("示例博主 {}",sec.chars().take(24).collect::<String>())}),
+                json!({"platform":"douyin","creatorUid":sec.strip_prefix("mock_").filter(|v|model::decimal(v)).map(str::to_owned).unwrap_or_else(||id(&format!("profile/{sec}"))),"secUserId":sec,"source":"IMPORT","displayName":format!("示例博主 {}",sec.chars().take(24).collect::<String>())}),
             ]
         }
         "mock.creator.page" | "mock.catalog.page" => {

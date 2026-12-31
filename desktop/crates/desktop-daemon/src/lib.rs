@@ -47,13 +47,21 @@ async fn read_frame<T: DeserializeOwned>(
     socket: &mut (impl AsyncReadExt + Unpin),
     limit: u32,
 ) -> io::Result<T> {
+    read_sized_frame(socket, limit)
+        .await
+        .map(|(_, value)| value)
+}
+async fn read_sized_frame<T: DeserializeOwned>(
+    socket: &mut (impl AsyncReadExt + Unpin),
+    limit: u32,
+) -> io::Result<(u32, T)> {
     let size = socket.read_u32().await?;
     if size == 0 || size > limit {
         return Err(io::ErrorKind::InvalidData.into());
     }
     let mut bytes = vec![0; size as usize];
     socket.read_exact(&mut bytes).await?;
-    serde_json::from_slice(&bytes).map_err(Into::into)
+    Ok((size, serde_json::from_slice(&bytes)?))
 }
 
 async fn write_frame(

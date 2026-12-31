@@ -1,4 +1,5 @@
 //! A short-lived actor bound to the original authenticated device session.
+mod directory;
 mod model;
 mod orders;
 mod provider;
@@ -8,6 +9,7 @@ use model::{Action, Settings, Source};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
+    collections::HashSet,
     io,
     path::{Path, PathBuf},
     sync::Arc,
@@ -84,6 +86,8 @@ pub(super) struct Service {
     cached: Option<(Instant, String, CollectionView)>,
     recheck: Option<Instant>,
     deferred: std::collections::HashMap<String, orders::Deferred>,
+    confirmed_candidates: HashSet<String>,
+    last_action: Option<Value>,
 }
 
 impl Service {
@@ -102,7 +106,9 @@ impl Service {
             refresh: d.refresh.clone(),
             cached: None,
             deferred: Default::default(),
+            confirmed_candidates: Default::default(),
             recheck: None,
+            last_action: None,
         })
     }
 
@@ -201,6 +207,7 @@ impl Service {
                         s.as_str(),
                         "mock.creator.page"
                             | "mock.creator.profile"
+                            | "mock.creator.resolve"
                             | "mock.catalog.page"
                             | "mock.discovery.page"
                     )
@@ -363,6 +370,7 @@ impl Service {
             return Ok(view.clone());
         }
         self.cached = None;
+        self.last_action = None;
         let mut view = self.workspace().await?;
         if view.provider == "disabled" {
             if !matches!(action, Action::Snapshot {}) {
@@ -389,7 +397,15 @@ impl Service {
             .map_err(|_| "unavailable")?;
         let mut history = None;
         let mut preview = None;
-        if let Action::Plan { plan } = &action {
+        if let Some(projection) = self.shared_read(&action, &view).await? {
+            self.current()?;
+            // Ephemeral query results must not contaminate a later snapshot.
+            let mut local = self.local_state(&ledger, &view)?;
+            local["lastAction"] = projection;
+            view.local = Some(local);
+            view.settings = Some(Settings { auto_collect: auto });
+            return Ok(view);
+        } else if let Action::Plan { plan } = &action {
             if plan.enabled && view.provider != "mock" {
                 return Err("disabled");
             }
@@ -439,13 +455,19 @@ impl Service {
             }
         }
         self.current()?;
-        view.local = Some(self.local_state(&ledger, &view)?);
+        view.local = Some(self.local_state(&ledger, &view).map_err(|_| "invalid")?);
+
         view.settings = Some(Settings { auto_collect: auto });
         self.cached = Some((
             Instant::now(),
             self.state.borrow().stamp.clone(),
             view.clone(),
         ));
+        if let Some(action) = self.last_action.take()
+            && let Some(local) = &mut view.local
+        {
+            local["lastAction"] = action;
+        }
         view.preview = preview;
         if let Some(history) = history
             && let Some(local) = &mut view.local

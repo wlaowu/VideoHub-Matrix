@@ -70,7 +70,10 @@ impl Service {
             });
         }
         let plan = db.plan(None).map_err(|_| "invalid")?;
-        Ok(json!({"plan":plan,"pages":pages,"tracking":tracking}))
+        Ok(json!({"plan":plan,"pages":pages,"tracking":tracking,
+            "imports":db.imports().map_err(|_| "invalid")?,
+            "focus":db.focuses().map_err(|_| "invalid")?,
+            "assessments":db.assessments().map_err(|_| "invalid")?}))
     }
     pub(super) async fn discover(
         &mut self,
@@ -120,8 +123,7 @@ impl Service {
 }
 
 impl Service {
-    // The current workspace protocol has no authoritative matrix clock or
-    // schedule lease. Keep automatic sends in the isolated debug provider.
+    // Formal supplier execution stays disabled until its separate acceptance.
     pub(in crate::pairing::business) fn plan_enabled(&self, mode: &str) -> bool {
         cfg!(debug_assertions)
             && mode == "mock"
@@ -138,6 +140,12 @@ impl Service {
         let plan = db.plan(None).map_err(|_| "unavailable")?;
         let now = now_ms().map_err(|_| "unavailable")?;
         let day = plan.day(now);
+        if plan.free_slots > 0
+            && plan.in_window(now)
+            && self.fill_slot(&mut db, plan.free_slots).await?
+        {
+            return Ok(());
+        }
         for topic in plan.due(now) {
             if db
                 .daily_run(day, &topic, "", None)
@@ -201,6 +209,38 @@ impl Service {
                     continue;
                 }
                 self.permit(CATALOG, &view.key_version)?;
+                let priority = if db
+                    .focuses()
+                    .map_err(|_| "invalid")?
+                    .iter()
+                    .any(|w| w["creatorUid"] == uid)
+                {
+                    1
+                } else if db
+                    .last_complete(&uid, &id)
+                    .map_err(|_| "invalid")?
+                    .is_some()
+                {
+                    2
+                } else if view.row(&uid).is_some_and(|c| {
+                    c.sources.contains(&Source::Hot)
+                        || c.catalog.as_ref().is_some_and(|c| c.screening == "PASSED")
+                }) {
+                    3
+                } else {
+                    4
+                };
+                let preferred = plan.strategy == format!("P{priority}");
+                db.mark_turn(
+                    &uid,
+                    &id,
+                    if preferred && priority > 1 {
+                        priority - 1
+                    } else {
+                        priority
+                    },
+                )
+                .map_err(|_| "invalid")?;
                 db.daily_run(day, &topic, &view.batch_id, Some("PENDING"))
                     .map_err(|_| "unavailable")?;
                 self.cached = None;

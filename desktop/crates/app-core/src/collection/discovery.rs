@@ -31,8 +31,24 @@ pub(super) fn initialize(db: &Connection) -> io::Result<()> {
         CREATE TABLE IF NOT EXISTS tracking_modes(
         assignment TEXT PRIMARY KEY, uid TEXT NOT NULL, mode TEXT NOT NULL) STRICT;
         CREATE TABLE IF NOT EXISTS discovery_plan(id INTEGER PRIMARY KEY CHECK(id=1),settings TEXT NOT NULL) STRICT;
+        CREATE TABLE IF NOT EXISTS discovery_requests(
+          kind TEXT PRIMARY KEY,request TEXT NOT NULL UNIQUE
+        ) STRICT;
+        CREATE TABLE IF NOT EXISTS catalog_turns(
+          assignment TEXT PRIMARY KEY REFERENCES assignments(id),served INTEGER NOT NULL,priority INTEGER NOT NULL CHECK(priority BETWEEN 1 AND 4)
+        ) STRICT;
         CREATE TABLE IF NOT EXISTS plan_runs(day TEXT NOT NULL, topic TEXT NOT NULL, batch TEXT NOT NULL, state TEXT NOT NULL,
-        PRIMARY KEY(day,topic)) STRICT;").map_err(storage)
+        PRIMARY KEY(day,topic)) STRICT;
+        CREATE TABLE IF NOT EXISTS discovery_imports(
+          batch TEXT PRIMARY KEY, payload TEXT NOT NULL, observed INTEGER NOT NULL DEFAULT(unixepoch()*1000)
+        ) STRICT;
+        CREATE TABLE IF NOT EXISTS discovery_focus(
+          creator TEXT NOT NULL, work TEXT NOT NULL, observed INTEGER NOT NULL DEFAULT(unixepoch()*1000), PRIMARY KEY(creator,work)
+        ) STRICT;
+        CREATE TABLE IF NOT EXISTS remote_assessments(
+          creator TEXT NOT NULL, assignment TEXT NOT NULL, revision INTEGER NOT NULL, payload TEXT NOT NULL,
+          PRIMARY KEY(creator,assignment)
+        ) STRICT;").map_err(storage)
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
@@ -58,6 +74,81 @@ pub struct HitPage {
 }
 
 impl Ledger {
+    pub fn save_import(&self, batch: &str, payload: &Value) -> io::Result<()> {
+        self.db.execute("INSERT INTO discovery_imports(batch,payload) VALUES(?,?) ON CONFLICT(batch) DO UPDATE SET payload=excluded.payload, observed=unixepoch()*1000",params![batch,payload.to_string()]).map_err(storage)?;
+        Ok(())
+    }
+    pub fn import_batch(&self, batch: &str) -> io::Result<Value> {
+        let raw: String = self
+            .db
+            .query_row(
+                "SELECT payload FROM discovery_imports WHERE batch=?",
+                [batch],
+                |row| row.get(0),
+            )
+            .map_err(storage)?;
+        serde_json::from_str(&raw).map_err(|_| invalid())
+    }
+    pub fn imports(&self) -> io::Result<Vec<Value>> {
+        let mut stmt = self
+            .db
+            .prepare(
+                "SELECT payload FROM discovery_imports ORDER BY observed DESC,rowid DESC LIMIT 32",
+            )
+            .map_err(storage)?;
+        let mut rows = stmt.query([]).map_err(storage)?;
+        let mut used = 0;
+        let mut list = vec![];
+        while let Some(r) = rows.next().map_err(storage)? {
+            let raw: String = r.get(0).map_err(storage)?;
+            let mut data: Value = serde_json::from_str(&raw)?;
+            data.as_object_mut().ok_or_else(invalid)?.remove("request");
+            used += data.to_string().len();
+            if used > 1024 * 1024 {
+                break;
+            }
+            list.push(data);
+        }
+        Ok(list)
+    }
+    pub fn save_focus(&self, creator: &str, work: &str) -> io::Result<()> {
+        self.db.execute("INSERT INTO discovery_focus(creator,work) VALUES(?,?) ON CONFLICT(creator,work) DO UPDATE SET observed=unixepoch()*1000",params![creator,work]).map_err(storage)?;
+        Ok(())
+    }
+    pub fn focuses(&self) -> io::Result<Vec<Value>> {
+        let mut stmt = self
+            .db
+            .prepare(
+                "SELECT creator,work,observed FROM discovery_focus ORDER BY observed DESC LIMIT 32",
+            )
+            .map_err(storage)?;
+        stmt.query_map([],|r|Ok(json!({"creatorUid":r.get::<_,String>(0)?,"workId":r.get::<_,String>(1)?,"observed":r.get::<_,i64>(2)?}))).map_err(storage)?.collect::<rusqlite::Result<Vec<_>>>().map_err(storage)
+    }
+    pub fn save_assessment(
+        &self,
+        creator: &str,
+        assignment: &str,
+        revision: u32,
+        payload: &Value,
+    ) -> io::Result<()> {
+        self.db.execute("INSERT INTO remote_assessments(creator,assignment,revision,payload) VALUES(?,?,?,?) ON CONFLICT(creator,assignment) DO UPDATE SET revision=excluded.revision,payload=excluded.payload",params![creator,assignment,i64::from(revision),payload.to_string()]).map_err(storage)?;
+        Ok(())
+    }
+    pub fn assessments(&self) -> io::Result<Vec<Value>> {
+        let mut stmt=self.db.prepare("SELECT creator,assignment,revision,payload FROM remote_assessments ORDER BY rowid DESC LIMIT 100").map_err(storage)?;
+        stmt.query_map([], |r| {
+            let mut v: Value = serde_json::from_str(&r.get::<_, String>(3)?)
+                .map_err(|_| rusqlite::Error::InvalidQuery)?;
+            v["creatorUid"] = json!(r.get::<_, String>(0)?);
+            v["assignmentId"] = json!(r.get::<_, String>(1)?);
+            v["revision"] = json!(r.get::<_, i64>(2)?);
+            Ok(v)
+        })
+        .map_err(storage)?
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .map_err(storage)
+    }
+
     pub fn legacy_discovery_position(&self, batch: &str, query: &str) -> io::Result<Option<Value>> {
         let raw:Option<String>=self.db.query_row("SELECT intent FROM jobs WHERE json_extract(intent,'$.endpoint')='mock.discovery.page'
          AND json_extract(intent,'$.batchId')=? AND json_extract(intent,'$.params.query')=? AND json_extract(intent,'$.position.cursor')='0' LIMIT 1",
@@ -117,6 +208,19 @@ impl Ledger {
             } else {
                 vec![]
             };
+            if hits.is_empty()
+                && let Some(items) = page["items"].as_array()
+            {
+                hits.extend(items.iter().filter_map(|i| {
+                    Some(Lead {
+                        uid: i["creatorUid"].as_str()?.into(),
+                        work_id: i["workId"].as_str()?.into(),
+                        sec_user_id: i["secUserId"].as_str()?.into(),
+                        account: None,
+                        name: None,
+                    })
+                }));
+            }
             hits.retain(|h| {
                 valid_id(&h.sec_user_id)
                     && super::page::decimal(&h.work_id)
@@ -163,6 +267,7 @@ impl Ledger {
                             | "result"
                             | "billing"
                             | "gap"
+                            | "pageSha256"
                             | "nextPosition"
                             | "requestId"
                     )
@@ -171,6 +276,9 @@ impl Ledger {
             || ack.get("requestId").is_some_and(|id| id != retry)
             || ack["gap"] != true
             || ack["result"] != "ACK"
+            || ack
+                .get("pageSha256")
+                .is_some_and(|sha| sha != &page.digest())
             || ack["billing"] != "REVIEW"
             || ack["version"] != 1
         {

@@ -4,9 +4,9 @@ import { identify, type Kind } from '../domain/discovery';
 // strings are read. Never resolve relationships, external links or formulas.
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 const invalid = () =>
-  new Error('请检查文件格式。支持 UTF-8 TXT 或普通 Excel .xlsx，最多 1000 行、2 MB。');
+  new Error('请检查文件格式。支持 UTF-8 TXT 或普通 Excel .xlsx，最多 500 行、100 KiB。');
 type Raw = { line: number; raw: string; type: string };
-const max = 2 * 1024 * 1024;
+const max = 100 * 1024;
 function parseXml(bytes: Uint8Array) {
   const source = utf8.decode(bytes);
   if (/<!DOCTYPE|<!ENTITY/i.test(source)) throw invalid();
@@ -42,7 +42,7 @@ async function sheet(bytes: Uint8Array): Promise<Raw[]> {
     if (!['xl/worksheets/sheet1.xml', 'xl/sharedStrings.xml'].includes(name)) continue;
     if (
       parts.has(name) ||
-      expanded > max * 2 ||
+      expanded > 4 * 1024 * 1024 ||
       flags & 1 ||
       long(at) !== 0x04034b50 ||
       ![0, 8].includes(method) ||
@@ -127,8 +127,9 @@ const kinds = new Map<string, Kind>([
   ['主页', 'PROFILE'],
   ['视频', 'VIDEO'],
 ]);
-export async function readImport(file: File) {
-  if (!/\.(xlsx|txt)$/i.test(file.name) || file.size > max) throw invalid();
+export async function readImport(file: File, split = false) {
+  if (!/\.(xlsx|txt)$/i.test(file.name) || file.size > (split ? 2 * 1024 * 1024 : max))
+    throw invalid();
   const bytes = await file.arrayBuffer();
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   const id = Array.from(hash, (v) => v.toString(16).padStart(2, '0')).join('');
@@ -141,7 +142,7 @@ export async function readImport(file: File) {
           const [raw, type = '', ...other] = s.split('\t');
           return s ? [{ line: index + 1, raw, type: other.length ? '!' : type }] : [];
         });
-  if (!inputs.length || inputs.length > 1000) throw invalid();
+  if (!inputs.length || inputs.length > (split ? 5000 : 500)) throw invalid();
   const seen = new Map<string, number>();
   const rows = inputs.map(({ line, raw, type }) => {
     const parsed = identify(raw, type ? (kinds.get(type) ?? 'BAD') : 'AUTO');
@@ -154,3 +155,37 @@ export async function readImport(file: File) {
   return { id, rows };
 }
 export type ImportBatch = Awaited<ReturnType<typeof readImport>>;
+
+// Batch identity includes both purpose and part. The original file and all
+// duplicate-to-first-line relationships remain available for local review.
+export function partitionImport(batch: ImportBatch, mode: 'DISCOVER' | 'DIRECT') {
+  type Part = Extract<import('./collection').CollectionCommand, { action: 'importBatch' }>;
+  const types: Record<string, string> = {
+    UID: 'UID',
+    ACCOUNT: 'HANDLE',
+    NAME: 'NICKNAME',
+    PROFILE: 'PROFILE',
+    VIDEO: 'VIDEO',
+    CHOICE: 'AUTO',
+    SHORT: 'AUTO',
+  };
+  const encoder = new TextEncoder();
+  const size = (input: unknown) => encoder.encode(JSON.stringify(input)).byteLength;
+  const result: Part[] = [];
+  function next() {
+    const batchId = `file-${batch.id}-${mode}-${result.length + 1}`;
+    const part: Part = { action: 'importBatch', batchId, mode, format: 'ROWS', rows: [] };
+    result.push(part);
+    return { part, bytes: size({ version: 1, batchId, mode, format: 'ROWS', rows: [] }) };
+  }
+  let current = next();
+  for (const row of batch.rows) {
+    if (row.kind === 'BAD' || encoder.encode(row.raw).byteLength > 4096) continue;
+    const entry = { line: row.line, raw: row.raw, type: types[row.kind] ?? 'AUTO' };
+    const bytes = size(entry);
+    if (current.bytes + bytes + 1 >= max || current.part.rows.length === 500) current = next();
+    current.bytes += bytes + (current.part.rows.length ? 1 : 0);
+    current.part.rows.push(entry);
+  }
+  return result.filter((v) => v.rows.length > 0);
+}

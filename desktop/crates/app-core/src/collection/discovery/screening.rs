@@ -5,16 +5,18 @@ use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "camelCase")]
 pub struct Sample {
     pub work_id: String,
-    pub title: String,
-    pub published_at: String,
-    pub duration_ms: i32,
+    pub title: Option<String>,
+    pub published_at: Option<String>,
+    pub duration_ms: Option<i32>,
     pub episode: Option<i32>,
     pub mix_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub suggest_words: Option<Vec<String>>,
+    #[serde(flatten)]
+    pub details: std::collections::BTreeMap<String, Value>,
 }
 
 pub fn assessment_sample(input: impl IntoIterator<Item = Sample>) -> Vec<Sample> {
@@ -70,9 +72,11 @@ impl Ledger {
         let mut count = 0;
         while let Some(row) = rows.next().map_err(storage)? {
             count = row.get(0).map_err(storage)?;
-            items.push(serde_json::from_str(
-                &row.get::<_, String>(1).map_err(storage)?,
-            )?);
+            let row: Value = serde_json::from_str(&row.get::<_, String>(1).map_err(storage)?)?;
+            if !super::super::valid_catalog_item(&row, true) {
+                return Err(invalid());
+            }
+            items.push(serde_json::from_value(row)?);
         }
         if items.is_empty() && offset > 0 {
             return Err(invalid());

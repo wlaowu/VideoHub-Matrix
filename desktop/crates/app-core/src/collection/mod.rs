@@ -12,7 +12,7 @@ mod waits;
 mod workspace;
 use crate::reconnect::{Assignment, Session, Workspace};
 pub use orders::{Job, Permit};
-pub use page::{Intent, Page, Position, valid_timestamp};
+pub use page::{Intent, Page, Position, valid_catalog_item, valid_timestamp};
 use rusqlite::{Connection, OpenFlags, params};
 use std::{fs::File, io, path::Path, time::Duration};
 

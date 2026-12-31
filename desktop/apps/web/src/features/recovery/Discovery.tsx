@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { AtSign, FileUp, Plus, Search } from 'lucide-react';
+import { AtSign, FileUp, ListPlus, Plus, Search } from 'lucide-react';
 import { Button, TextField, Segmented, Select, Surface } from '../../components/ui';
 import type { Source } from '../../api/collection';
 import { identify, candidates, related, type Kind } from '../../domain/discovery';
+import { IdentityCheck } from './IdentityCheck';
 import { BatchImport } from './BatchImport';
 import { href } from '../device/routes';
 import { homepageId, previewStatus } from './catalog';
@@ -95,7 +96,7 @@ function inputError(mode: Source, query: string, id: string | null | undefined) 
   if (mode === 'HOT' && !['1002', '1003', '1004'].includes(query))
     return '可用榜单编号为 1002、1003、1004。';
   if (mode !== 'SEARCH' && !/^\d+$/.test(query)) return fields[mode] + '只能包含数字。';
-  if (/^(HOT|SIMILAR):/i.test(query)) return '请选择热门发现或相似推荐后输入编号。';
+  if (/^(HOT|SIMILAR|RELATED):/i.test(query)) return '请选择热门发现或相似推荐后输入编号。';
   const prefix = mode === 'HOT' || mode === 'SIMILAR' ? mode + ':' : '';
   return new TextEncoder().encode(prefix + query).length > 256 ? '输入过长，请缩短后再试。' : '';
 }
@@ -127,7 +128,8 @@ export function Discovery({ workspace }: { workspace: Workspace }) {
   const direct = mode === 'SEARCH' && kind === 'UID';
   const profile = mode === 'SEARCH' && identity.kind === 'PROFILE' ? identity.key : undefined;
   const local =
-    byWork || (mode === 'SEARCH' && ['NAME', 'ACCOUNT', 'VIDEO', 'CHOICE'].includes(identity.kind));
+    byWork ||
+    (mode === 'SEARCH' && ['NAME', 'ACCOUNT', 'VIDEO', 'CHOICE', 'SHORT'].includes(identity.kind));
   const pages = state?.local?.pages ?? [];
   const similar = byWork ? related(query, pages) : [];
   const matches =
@@ -143,7 +145,7 @@ export function Discovery({ workspace }: { workspace: Workspace }) {
       ? inputError(direct ? 'IMPORT' : 'SEARCH', query, homepageId(query)) ||
         '请核对输入内容和类型。'
       : inputError(direct ? 'IMPORT' : mode, query, profile || undefined);
-  const topic = mode === 'SEARCH' ? query : `${mode}:${query}`;
+  const topic = mode === 'SEARCH' ? query : byWork ? `RELATED:${query}` : `${mode}:${query}`;
   const latest = pages.find((p) => p.query === topic);
   const cmd = profile
     ? ({ action: 'previewCreator', secUserId: profile } as const)
@@ -180,8 +182,25 @@ export function Discovery({ workspace }: { workspace: Workspace }) {
         />
         <Button
           density="compact"
+          disabled={workspace.locked}
+          onClick={() =>
+            workspace.send({
+              action: 'nextCreator',
+              kind: 'CREATOR',
+              requestId: 'desktop-' + Date.now(),
+            })
+          }
+        >
+          <ListPlus size={15} />
+          领取下一个候选
+        </Button>
+        <Button
+          density="compact"
           aria-expanded={batch}
-          onClick={() => setBatch(!batch)}
+          onClick={() => {
+            setBatch(!batch);
+            setRequested(false);
+          }}
           disabled={workspace.locked}
         >
           <FileUp size={15} />
@@ -194,6 +213,7 @@ export function Discovery({ workspace }: { workspace: Workspace }) {
         </div>
       )}
       <form
+        className={mode === 'SEARCH' ? 'lookup-form' : ''}
         onSubmit={(e) => {
           e.preventDefault();
           if (ready) {
@@ -281,15 +301,37 @@ export function Discovery({ workspace }: { workspace: Workspace }) {
             {byWork
               ? similar.length
                 ? '同一发现页出现的其他作者，仅供核对。'
-                : '仅匹配本机已命中作品。未找到唯一、有效的同页作者。'
+                : '请输入已确认的作品编号。'
               : identity.kind === 'CHOICE'
                 ? '请在输入类型中选择抖音号、昵称或关键词。数字 UID 需单独指定。'
                 : identity.kind === 'ACCOUNT' && !matches.length
-                  ? '本站暂无可核实的抖音号映射，请改用博主主页链接。'
+                  ? '本站尚无相同抖音号，可先查全矩阵。'
                   : matches.length
                     ? '以下是已有记录中的候选，请先核对账号。'
-                    : '已有记录未找到匹配项，请改用博主主页链接。'}
+                    : '本站未找到匹配项，可先查全矩阵。'}
           </p>
+          {byWork ? (
+            <Button
+              density="compact"
+              disabled={
+                !!error ||
+                !/^[0-9]{1,248}$/.test(query) ||
+                !canSend(workspace, { action: 'relatedWork', workId: query })
+              }
+              onClick={() => send({ action: 'relatedWork', workId: query })}
+            >
+              查询作品推荐
+            </Button>
+          ) : (
+            state?.local && (
+              <IdentityCheck
+                key={identity.kind + query}
+                raw={query}
+                kind={identity.kind}
+                workspace={workspace}
+              />
+            )
+          )}
           {matches.map((c) => (
             <Button
               key={c.uid}
@@ -331,7 +373,7 @@ export function Discovery({ workspace }: { workspace: Workspace }) {
           {state?.provider === 'tikhub' && !direct ? ' 新请求可能产生费用。' : ''}
         </p>
       )}
-      {latest && !local && !direct && !profile && (
+      {latest && (!local || byWork) && !direct && !profile && (
         <div className="discovery-toolbar">
           <p>
             本批已读 {latest.page} 页 · 命中{' '}

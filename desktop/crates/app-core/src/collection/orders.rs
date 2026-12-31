@@ -243,6 +243,9 @@ impl Ledger {
     // A queued page is not authoritative. The preceding job in this read
     // chain must have committed this exact continuation, including its mode.
     pub fn can_start(&self, intent: &Intent) -> io::Result<bool> {
+        if intent.endpoint == super::page::RESOLVE {
+            return Ok(matches!(&intent.position,Position::App{cursor} if cursor=="0"));
+        }
         if intent.endpoint == super::page::CATALOG {
             return self.catalog_start(intent);
         }
@@ -497,7 +500,10 @@ impl Ledger {
     /// only this execution reported and exclude this job from future scans.
     pub fn rejected(&self, job: &Job, code: &str) -> io::Result<()> {
         if !job.intent.is_catalog_read()
-            || !matches!(code, "IDENTITY_CONFLICT" | "CATALOG_NO_PROGRESS")
+            || !matches!(
+                code,
+                "IDENTITY_CONFLICT" | "CATALOG_NO_PROGRESS" | "ALL_IDENTITIES_INVALID"
+            )
         {
             return Err(invalid());
         }
@@ -571,7 +577,8 @@ impl Ledger {
         }
         confirm(&tx)?;
         super::catalog::project(&tx, &job.intent, page)?;
-        if job.intent.endpoint == super::page::CATALOG
+        let clean=job.intent.endpoint==super::page::CATALOG && !tx.query_row("SELECT EXISTS(SELECT 1 FROM catalog_isolations x JOIN executions e ON e.id=x.execution JOIN jobs j ON j.id=e.job WHERE json_extract(j.intent,'$.batchId')=?1 AND json_extract(j.intent,'$.assignmentId')=?2 AND json_extract(j.intent,'$.params.creatorUid')=?3)",params![job.intent.batch_id,job.intent.assignment_id,job.intent.params["creatorUid"].as_str()],|row|row.get::<_,bool>(0)).map_err(storage)?;
+        if clean
             && json!(page)["items"]
                 .as_array()
                 .is_some_and(|items| !items.is_empty())
@@ -584,7 +591,7 @@ impl Ledger {
                AND json_extract(prior.intent,'$.position.cursor')=?6 AND (g.successor=?7 OR ?7='null')",
               params![job.intent.request_id,job.intent.assignment_id,job.intent.params["creatorUid"].as_str(),job.intent.params["secUserId"].as_str(),job.intent.batch_id,json!(job.intent.position)["cursor"].as_str(),json!(page.next()).to_string()]).map_err(storage)?;
         }
-        if job.intent.endpoint == super::page::CATALOG && page.next().is_none() {
+        if clean && page.next().is_none() {
             tx.execute("INSERT INTO completed_catalog_rounds(assignment,uid,job)
               SELECT ?1,?2,?3 WHERE NOT EXISTS(SELECT 1 FROM catalog_gaps WHERE assignment=?1 AND uid=?2 AND job NOT IN(SELECT gap FROM resolved_catalog_gaps))",
               params![job.intent.assignment_id,job.intent.params["creatorUid"].as_str(),job.intent.request_id]).map_err(storage)?;

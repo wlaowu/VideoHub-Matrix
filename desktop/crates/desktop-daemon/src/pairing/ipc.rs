@@ -2,7 +2,7 @@
 //! the displayed page are required for every mutating action.
 use super::{Phase, View, business};
 use crate::{
-    DEADLINE, Request, VERSION, read_frame,
+    DEADLINE, Request, VERSION, read_frame, read_sized_frame,
     transport::{Endpoint, Listener},
     write_frame,
 };
@@ -69,6 +69,23 @@ async fn request_logout(requests: &mpsc::Sender<Logout>, command: Command) -> Re
         .map_err(|_| "unavailable")?
 }
 
+const SMALL_FRAME: u32 = 2048;
+const COLLECTION_FRAME: u32 = 100 * 1024 + SMALL_FRAME;
+fn bounded_command(size: u32, command: &serde_json::Value) -> bool {
+    if size <= SMALL_FRAME {
+        return true;
+    }
+    if command["action"] != "collection_action" {
+        return false;
+    }
+    // The outer stamp and IPC session occupy the framing allowance. The
+    // original Matrix request is independently bounded including its envelope.
+    match command["command"]["action"].as_str() {
+        Some("importBatch" | "releaseAssignments" | "assessment") => size <= COLLECTION_FRAME,
+        _ => false,
+    }
+}
+
 pub(super) async fn listen(
     mut listener: Listener,
     endpoint: Endpoint,
@@ -80,10 +97,15 @@ pub(super) async fn listen(
     let slot = std::sync::Arc::new(tokio::sync::Semaphore::new(1));
     loop {
         let mut stream = listener.accept().await?;
-        let Ok(Ok(r)) = timeout(DEADLINE, read_frame::<Request>(&mut stream, 2048)).await else {
+        let Ok(Ok((size, r))) = timeout(
+            DEADLINE,
+            read_sized_frame::<Request>(&mut stream, COLLECTION_FRAME),
+        )
+        .await
+        else {
             continue;
         };
-        if r.version != VERSION || r.token != endpoint.token {
+        if r.version != VERSION || r.token != endpoint.token || !bounded_command(size, &r.command) {
             continue;
         }
         let view = state.borrow().clone();
@@ -209,4 +231,23 @@ async fn exchange<T: serde::de::DeserializeOwned>(
     })
     .await
     .map_err(|_| "unavailable")?
+}
+
+#[cfg(test)]
+mod collection_bounds {
+    use super::*;
+    #[test]
+    fn scope18_only_typed_collection_bodies_get_the_larger_frame() {
+        let batch = json!({"action":"collection_action","command":{"action":"importBatch"}});
+        assert!(bounded_command(COLLECTION_FRAME, &batch));
+        assert!(!bounded_command(COLLECTION_FRAME + 1, &batch));
+        assert!(!bounded_command(
+            SMALL_FRAME + 1,
+            &json!({"action":"snapshot"})
+        ));
+        assert!(!bounded_command(
+            SMALL_FRAME + 1,
+            &json!({"action":"collection_action","command":{"action":"claim"}})
+        ));
+    }
 }

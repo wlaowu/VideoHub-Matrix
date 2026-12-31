@@ -73,6 +73,7 @@ async fn duplicate_creator_is_visible_but_does_not_get_a_second_assignment() {
         let mut lab = Lab::new("discovery").await;
         lab.config["requests"] = json!([]);
         lab.config["claim"] = lab.sample["creators"]["claim"]["request"].clone();
+        lab.config["claim"]["manual"] = json!(true);
         let _worker = lab.launch().await;
         let w = lab.next().await;
         w.check("POST", "creators/lookup");
@@ -122,6 +123,7 @@ async fn creator_claim_binds_the_returned_assignment_and_rechecks_it() {
     let mut lab = Lab::new("assigned").await;
     lab.config["assignments"] = json!([]);
     lab.config["claim"] = lab.sample["creators"]["claim"]["request"].clone();
+    lab.config["claim"]["manual"] = json!(true);
     let _worker = lab.launch().await;
     let w = lab.next().await;
     w.check("POST", "creators/lookup");

@@ -11,7 +11,16 @@ export function homepageId(input: string) {
 }
 
 export type Kind =
-  'AUTO' | 'KEYWORD' | 'ACCOUNT' | 'NAME' | 'UID' | 'PROFILE' | 'VIDEO' | 'CHOICE' | 'BAD';
+  | 'AUTO'
+  | 'KEYWORD'
+  | 'ACCOUNT'
+  | 'NAME'
+  | 'UID'
+  | 'PROFILE'
+  | 'VIDEO'
+  | 'SHORT'
+  | 'CHOICE'
+  | 'BAD';
 export function videoId(input: string) {
   return /[\s\u0000-\u001f\\]/u.test(input)
     ? null
@@ -22,13 +31,24 @@ export function videoId(input: string) {
 export function identify(raw: string, as: Kind = 'AUTO'): { kind: Kind; key: string } {
   const bad = { kind: 'BAD', key: raw } as const;
   if (!raw || raw !== raw.trim() || /[\u0000-\u001f]/u.test(raw) || /^[=+\-]/.test(raw)) return bad;
-  const video = videoId(raw),
-    profile = homepageId(raw);
+  const links = raw.match(/https?:\/\/[^\s，。]+/gi);
+  if (links && links.length !== 1) return bad;
+  const address = links?.[0] ?? raw;
+  if (
+    links &&
+    /^(?:AUTO|SHORT)$/.test(as) &&
+    /^https:\/\/v\.douyin\.com\/[A-Za-z0-9_-]+\/?(?:[?#][^\s\\]*)?$/i.test(address)
+  )
+    return { kind: 'SHORT', key: address.split(/[?#]/)[0] };
+  const video = videoId(address),
+    profile = homepageId(address);
+  if (links && !video && !profile) return bad;
   if (video) return as === 'AUTO' || as === 'VIDEO' ? { kind: 'VIDEO', key: video } : bad;
   if (profile) return as === 'AUTO' || as === 'PROFILE' ? { kind: 'PROFILE', key: profile } : bad;
   if (profile === null || as === 'PROFILE' || as === 'VIDEO' || as === 'BAD') return bad;
   const key = raw.replace(/^@/u, '');
-  if (!key || new TextEncoder().encode(raw).length > 256) return bad;
+  if (!key || key.length > 256 || (as !== 'NAME' && new TextEncoder().encode(raw).length > 256))
+    return bad;
   if (as === 'UID') return /^\d+$/.test(raw) ? { kind: as, key: raw } : bad;
   if (as === 'ACCOUNT') return /^[\w.-]+$/.test(key) ? { kind: as, key } : bad;
   if (as === 'NAME') return { kind: 'NAME', key };

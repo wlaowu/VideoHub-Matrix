@@ -11,9 +11,11 @@ const CATALOG: &str = "https://api.tikhub.io/api/v1/douyin/app/v3/fetch_user_pos
 
 pub(super) fn supported(intent: &Intent) -> bool {
     match (&*intent.endpoint, &intent.position) {
-        ("mock.discovery.page", Position::V5 { .. }) => intent.params["query"]
-            .as_str()
-            .is_some_and(|q| !q.starts_with("HOT:") && !q.starts_with("SIMILAR:")),
+        ("mock.discovery.page", Position::V5 { .. }) => {
+            intent.params["query"].as_str().is_some_and(|q| {
+                !q.starts_with("HOT:") && !q.starts_with("SIMILAR:") && !q.starts_with("RELATED:")
+            })
+        }
         ("mock.creator.profile", Position::App { cursor }) => cursor == "0",
         ("mock.catalog.page", Position::App { cursor }) => cursor
             .parse::<u64>()
@@ -176,21 +178,23 @@ struct Posts {
     status_code: i32,
     has_more: u8,
     max_cursor: Box<RawValue>,
-    aweme_list: Vec<Post>,
+    aweme_list: Vec<Box<RawValue>>,
 }
 #[derive(Deserialize)]
 struct Post {
     series_info: Option<Series>,
     aweme_id: Box<RawValue>,
     author: Author,
-    desc: String,
-    duration: i32,
-    create_time: i64,
+    desc: Option<String>,
+    duration: Option<i32>,
+    create_time: Option<i64>,
+    is_top: Option<Value>,
     mix_info: Option<Mix>,
 }
 #[derive(Deserialize)]
 struct Mix {
-    mix_id: Box<RawValue>,
+    mix_id: Option<Box<RawValue>>,
+    mix_name: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -323,20 +327,43 @@ fn normalize(bytes: &[u8], i: &Intent) -> io::Result<Value> {
                 return Err(invalid());
             }
             let nonempty = !posts.aweme_list.is_empty();
-            for (index, work) in posts.aweme_list.into_iter().enumerate() {
-                if digits(&work.author.uid)? != i.params["creatorUid"]
-                    || work.author.sec_uid != i.params["secUserId"]
-                {
-                    return Err(invalid());
-                }
-                let published = OffsetDateTime::from_unix_timestamp(work.create_time)
-                    .map_err(|_| invalid())?
-                    .format(time::macros::format_description!(
-                        "[year]-[month]-[day]T[hour]:[minute]:[second].000Z"
-                    ))
-                    .map_err(|_| invalid())?;
-                let mix = work.mix_info.map(|m| digits(&m.mix_id)).transpose()?;
-                let id = digits(&work.aweme_id)?;
+            for (index, raw) in posts.aweme_list.into_iter().enumerate() {
+                let work = serde_json::from_str::<Post>(raw.get())
+                    .ok()
+                    .and_then(|work| {
+                        let id = digits(&work.aweme_id).ok()?;
+                        (digits(&work.author.uid).ok().as_deref()
+                            == i.params["creatorUid"].as_str()
+                            && work.author.sec_uid == i.params["secUserId"])
+                            .then_some((work, id))
+                    });
+                let Some((work, id)) = work else {
+                    // Keep the original index and a bounded digest only. No
+                    // arbitrary supplier payload enters Matrix or the catalog.
+                    let hash = ring::digest::digest(&ring::digest::SHA256, raw.get().as_bytes());
+                    let hex = hash
+                        .as_ref()
+                        .iter()
+                        .map(|v| format!("{v:02x}"))
+                        .collect::<String>();
+                    items.push(json!({"sourceDigest":format!("sha256:{hex}")}));
+                    continue;
+                };
+                let published = work
+                    .create_time
+                    .and_then(|t| OffsetDateTime::from_unix_timestamp(t).ok())
+                    .and_then(|t| {
+                        t.format(time::macros::format_description!(
+                            "[year]-[month]-[day]T[hour]:[minute]:[second].000Z"
+                        ))
+                        .ok()
+                    })
+                    .filter(|t| videohub_matrix_core::collection::valid_timestamp(t));
+                let mix = work
+                    .mix_info
+                    .as_ref()
+                    .and_then(|m| m.mix_id.as_ref())
+                    .and_then(|v| digits(v).ok());
                 let series = series_id(&work.series_info)?;
                 let kind = match (&series, &mix) {
                     (Some(_), None) => "PLATFORM",
@@ -350,10 +377,28 @@ fn normalize(bytes: &[u8], i: &Intent) -> io::Result<Value> {
                 if series.is_some() {
                     continue;
                 }
-                items.push(
-                    json!({"workId":id,"title":work.desc,"publishedAt":published,
-                 "episode":episode(&work.desc),"durationMs":work.duration,"mixId":mix}),
-                );
+                let desc = work.desc.filter(|t| {
+                    !t.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
+                        .is_empty()
+                        && !t.contains('\0')
+                });
+                let mut item = json!({"workId":id,"title":desc,"publishedAt":published,"episode":desc.as_deref().and_then(episode),"durationMs":work.duration.filter(|v|*v>0),"mixId":mix});
+                if let Some(mix_name) = work
+                    .mix_info
+                    .and_then(|m| m.mix_name)
+                    .map(|s| s.trim().to_owned())
+                    .filter(|s| !s.is_empty() && s.len() <= 256 && !s.contains(char::is_control))
+                {
+                    item["mixName"] = json!(mix_name);
+                }
+                if let Some(v) = work.is_top.and_then(|v| match v.as_u64() {
+                    Some(0) => Some(false),
+                    Some(1) => Some(true),
+                    _ => v.as_bool(),
+                }) {
+                    item["pinned"] = json!(v);
+                }
+                items.push(item);
             }
             // A page filtered to zero must never trigger empty-page retry or completion.
             if nonempty && items.is_empty() {

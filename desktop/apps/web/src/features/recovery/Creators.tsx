@@ -10,6 +10,7 @@ import {
   StatusLabel,
 } from '../../components/ui';
 import type { Creator } from '../../api/collection';
+import { CreatorDirectory } from './CreatorDirectory';
 import { CatalogDetail, CatalogProgress } from './CatalogDetail';
 import { href } from '../device/routes';
 import { canSend, owns, type Workspace } from './useStation';
@@ -80,7 +81,17 @@ function CreatorLine({ creator: c, workspace }: { creator: Creator; workspace: W
               <summary>命中 {new Set(leads.map((h) => h.workId)).size} 部作品</summary>
               <p>{topics.join('、')}</p>
               {Array.from(new Set(leads.map((h) => h.workId))).map((id) => (
-                <p key={id}>作品 {id}</p>
+                <div key={id} className="discovery-toolbar">
+                  <p>作品 {id}</p>
+                  <Button
+                    density="compact"
+                    onClick={() =>
+                      workspace.send({ action: 'focusWork', creatorUid: c.uid, workId: id })
+                    }
+                  >
+                    聚焦作品
+                  </Button>
+                </div>
               ))}
               <p>主页 {leads[0].secUserId}</p>
               {leads[0].account && <p>抖音号 {leads[0].account}</p>}
@@ -91,9 +102,25 @@ function CreatorLine({ creator: c, workspace }: { creator: Creator; workspace: W
           {c.catalog?.blocked ? (
             <StatusLabel tone="warning">禁止采集</StatusLabel>
           ) : mine ? (
-            <a href={href('mine')}>
-              我的博主 <ArrowRight size={14} />
-            </a>
+            <>
+              <a href={href('mine')}>
+                我的博主 <ArrowRight size={14} />
+              </a>
+              {c.assignmentId && (
+                <Button
+                  density="compact"
+                  variant="row"
+                  onClick={() =>
+                    workspace.send({
+                      action: 'releaseAssignments',
+                      assignments: [{ creatorUid: c.uid, assignmentId: c.assignmentId! }],
+                    })
+                  }
+                >
+                  释放分配
+                </Button>
+              )}
+            </>
           ) : !other && !assigned && !c.workstationId ? (
             match ? (
               <span>请核对主页预览</span>
@@ -139,6 +166,8 @@ export function Creators({
   const [filter, setFilter] = useState('');
   const [selected, setPage] = useState(1);
   const discover = page === 'discover';
+  if (!discover && workspace.state?.local && workspace.state.provider !== 'disabled')
+    return <CreatorDirectory workspace={workspace} key={workspace.station} />;
   const term = filter.trim().toLowerCase();
   const rows = (workspace.state?.creators ?? [])
     .filter((c) => source === 'ALL' || c.sources.some((s) => s === source))
