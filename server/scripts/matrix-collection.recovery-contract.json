@@ -1,0 +1,599 @@
+{
+  "version": 1,
+  "authentication": "paired-device-bearer",
+  "recoveryCheckTtlMs": 120000,
+  "maxAdditionalAttempts": 1,
+  "proofRequiredAfterLookup": [
+    "ended",
+    "localMissing",
+    "pendingMissing",
+    "cacheMissing",
+    "chargeUnknown"
+  ],
+  "rules": {
+    "lookupRequestId": "original.request.requestId",
+    "retryRequestId": "new",
+    "retryPosition": "original.request.position",
+    "retryPermit": "201 GRANTED",
+    "sendOnlyAfterDispatch": true,
+    "sameOrderAcrossReasons": true,
+    "recheckOnExpiredCheck": true,
+    "onMissingProof": "DO_NOT_SEND",
+    "reviewIsPageSuccess": false,
+    "proofSource": "fresh workstation evidence after RECOVERY_ELIGIBLE"
+  },
+  "cases": {
+    "READ_TIMEOUT": {
+      "waitMs": 300000,
+      "original": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/authorize",
+        "request": {
+          "version": 1,
+          "requestId": "req-timeout",
+          "scope": "assigned",
+          "assignmentId": "assignment-timeout",
+          "batchId": "batch-1",
+          "policyVersion": "p1",
+          "endpoint": "mock.catalog.page",
+          "params": {
+            "platform": "douyin",
+            "creatorUid": "0009990001",
+            "secUserId": "profile_timeout"
+          },
+          "position": {
+            "cursor": "0"
+          }
+        },
+        "status": 201,
+        "response": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "executionId": "exec-timeout-1",
+          "requestId": "req-timeout",
+          "decision": "GRANTED",
+          "keyVersion": "v1",
+          "reservedUsdMicros": "0"
+        }
+      },
+      "firstDispatch": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/dispatch",
+        "request": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "executionId": "exec-timeout-1",
+          "requestId": "req-timeout",
+          "keyVersion": "v1",
+          "provider": "mock"
+        },
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "executionId": "exec-timeout-1",
+          "requestId": "req-timeout",
+          "keyVersion": "v1",
+          "provider": "mock",
+          "apiKey": null
+        }
+      },
+      "receipt": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/receipts",
+        "request": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "executionId": "exec-timeout-1",
+          "requestId": "req-timeout",
+          "receiptId": "receipt-timeout",
+          "outcome": "UNKNOWN",
+          "error": "READ_TIMEOUT"
+        },
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "executionId": "exec-timeout-1",
+          "receiptId": "receipt-timeout",
+          "result": "ACK",
+          "billing": "REVIEW"
+        }
+      },
+      "receiptLookup": {
+        "method": "GET",
+        "path": "/api/account/v1/collection/receipts/receipt-timeout",
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "executionId": "exec-timeout-1",
+          "receiptId": "receipt-timeout",
+          "result": "ACK",
+          "billing": "REVIEW"
+        }
+      },
+      "beforeDeadline": {
+        "method": "GET",
+        "path": "/api/account/v1/collection/requests/req-timeout",
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "decision": "REVIEW"
+        }
+      },
+      "eligible": {
+        "method": "GET",
+        "path": "/api/account/v1/collection/requests/req-timeout",
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "previousExecutionId": "exec-timeout-1",
+          "reason": "READ_TIMEOUT",
+          "decision": "RECOVERY_ELIGIBLE",
+          "recoveryCheck": "00000000-0000-4000-8000-000000000001"
+        }
+      },
+      "missingEvidence": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/authorize",
+        "request": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "previousExecutionId": "exec-timeout-1",
+          "reason": "READ_TIMEOUT",
+          "requestId": "req-timeout-retry"
+        },
+        "status": 400,
+        "response": {
+          "version": 1,
+          "code": "INVALID_INPUT"
+        }
+      },
+      "invalidCheck": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/authorize",
+        "request": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "previousExecutionId": "exec-timeout-1",
+          "reason": "READ_TIMEOUT",
+          "requestId": "req-timeout-retry",
+          "recoveryCheck": "expired-check",
+          "proof": {
+            "ended": true,
+            "localMissing": true,
+            "pendingMissing": true,
+            "cacheMissing": true,
+            "chargeUnknown": true
+          }
+        },
+        "status": 409,
+        "response": {
+          "version": 1,
+          "code": "RECHECK_REQUIRED"
+        }
+      },
+      "authorize": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/authorize",
+        "request": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "previousExecutionId": "exec-timeout-1",
+          "reason": "READ_TIMEOUT",
+          "requestId": "req-timeout-retry",
+          "recoveryCheck": "00000000-0000-4000-8000-000000000001",
+          "proof": {
+            "ended": true,
+            "localMissing": true,
+            "pendingMissing": true,
+            "cacheMissing": true,
+            "chargeUnknown": true
+          }
+        },
+        "status": 201,
+        "response": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "executionId": "exec-timeout-2",
+          "requestId": "req-timeout-retry",
+          "decision": "GRANTED",
+          "previousExecutionId": "exec-timeout-1",
+          "recoveryNumber": 1,
+          "keyVersion": "v1",
+          "reservedUsdMicros": "0"
+        }
+      },
+      "replay": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/authorize",
+        "request": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "previousExecutionId": "exec-timeout-1",
+          "reason": "READ_TIMEOUT",
+          "requestId": "req-timeout-retry",
+          "recoveryCheck": "00000000-0000-4000-8000-000000000001",
+          "proof": {
+            "ended": true,
+            "localMissing": true,
+            "pendingMissing": true,
+            "cacheMissing": true,
+            "chargeUnknown": true
+          }
+        },
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "decision": "WAIT"
+        }
+      },
+      "dispatch": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/dispatch",
+        "request": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "executionId": "exec-timeout-2",
+          "requestId": "req-timeout-retry",
+          "keyVersion": "v1",
+          "provider": "mock"
+        },
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "executionId": "exec-timeout-2",
+          "requestId": "req-timeout-retry",
+          "keyVersion": "v1",
+          "provider": "mock",
+          "apiKey": null
+        }
+      },
+      "secondReceipt": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/receipts",
+        "request": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "executionId": "exec-timeout-2",
+          "requestId": "req-timeout-retry",
+          "receiptId": "receipt-timeout-retry",
+          "outcome": "UNKNOWN",
+          "error": "READ_TIMEOUT"
+        },
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "executionId": "exec-timeout-2",
+          "receiptId": "receipt-timeout-retry",
+          "result": "ACK",
+          "billing": "REVIEW"
+        }
+      },
+      "secondReceiptLookup": {
+        "method": "GET",
+        "path": "/api/account/v1/collection/receipts/receipt-timeout-retry",
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "executionId": "exec-timeout-2",
+          "receiptId": "receipt-timeout-retry",
+          "result": "ACK",
+          "billing": "REVIEW"
+        }
+      },
+      "finalLookup": {
+        "method": "GET",
+        "path": "/api/account/v1/collection/requests/req-timeout",
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-timeout",
+          "decision": "REVIEW"
+        }
+      }
+    },
+    "EMPTY_PAGE": {
+      "waitMs": 5000,
+      "original": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/authorize",
+        "request": {
+          "version": 1,
+          "requestId": "req-empty",
+          "scope": "assigned",
+          "assignmentId": "assignment-empty",
+          "batchId": "batch-1",
+          "policyVersion": "p1",
+          "endpoint": "mock.catalog.page",
+          "params": {
+            "platform": "douyin",
+            "creatorUid": "0009990002",
+            "secUserId": "profile_empty"
+          },
+          "position": {
+            "cursor": "0"
+          }
+        },
+        "status": 201,
+        "response": {
+          "version": 1,
+          "orderId": "order-empty",
+          "executionId": "exec-empty-1",
+          "requestId": "req-empty",
+          "decision": "GRANTED",
+          "keyVersion": "v1",
+          "reservedUsdMicros": "0"
+        }
+      },
+      "firstDispatch": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/dispatch",
+        "request": {
+          "version": 1,
+          "orderId": "order-empty",
+          "executionId": "exec-empty-1",
+          "requestId": "req-empty",
+          "keyVersion": "v1",
+          "provider": "mock"
+        },
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-empty",
+          "executionId": "exec-empty-1",
+          "requestId": "req-empty",
+          "keyVersion": "v1",
+          "provider": "mock",
+          "apiKey": null
+        }
+      },
+      "receipt": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/receipts",
+        "request": {
+          "version": 1,
+          "orderId": "order-empty",
+          "executionId": "exec-empty-1",
+          "requestId": "req-empty",
+          "receiptId": "receipt-empty",
+          "outcome": "PAGE",
+          "items": [],
+          "hasMore": true,
+          "nextPosition": {
+            "cursor": "000011"
+          }
+        },
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-empty",
+          "executionId": "exec-empty-1",
+          "receiptId": "receipt-empty",
+          "result": "ACK",
+          "billing": "REVIEW"
+        }
+      },
+      "receiptLookup": {
+        "method": "GET",
+        "path": "/api/account/v1/collection/receipts/receipt-empty",
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-empty",
+          "executionId": "exec-empty-1",
+          "receiptId": "receipt-empty",
+          "result": "ACK",
+          "billing": "REVIEW",
+          "pageSha256": "5830f2959bcb2296b19cd4e1d4b8d8acdb04dafa9bc63dade4f11216596d9016"
+        }
+      },
+      "beforeDeadline": {
+        "method": "GET",
+        "path": "/api/account/v1/collection/requests/req-empty",
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-empty",
+          "decision": "REVIEW"
+        }
+      },
+      "eligible": {
+        "method": "GET",
+        "path": "/api/account/v1/collection/requests/req-empty",
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-empty",
+          "previousExecutionId": "exec-empty-1",
+          "reason": "EMPTY_PAGE",
+          "decision": "RECOVERY_ELIGIBLE",
+          "recoveryCheck": "00000000-0000-4000-8000-000000000002"
+        }
+      },
+      "missingEvidence": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/authorize",
+        "request": {
+          "version": 1,
+          "orderId": "order-empty",
+          "previousExecutionId": "exec-empty-1",
+          "reason": "EMPTY_PAGE",
+          "requestId": "req-empty-retry"
+        },
+        "status": 400,
+        "response": {
+          "version": 1,
+          "code": "INVALID_INPUT"
+        }
+      },
+      "invalidCheck": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/authorize",
+        "request": {
+          "version": 1,
+          "orderId": "order-empty",
+          "previousExecutionId": "exec-empty-1",
+          "reason": "EMPTY_PAGE",
+          "requestId": "req-empty-retry",
+          "recoveryCheck": "expired-check",
+          "proof": {
+            "ended": true,
+            "localMissing": true,
+            "pendingMissing": true,
+            "cacheMissing": true,
+            "chargeUnknown": true
+          }
+        },
+        "status": 409,
+        "response": {
+          "version": 1,
+          "code": "RECHECK_REQUIRED"
+        }
+      },
+      "authorize": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/authorize",
+        "request": {
+          "version": 1,
+          "orderId": "order-empty",
+          "previousExecutionId": "exec-empty-1",
+          "reason": "EMPTY_PAGE",
+          "requestId": "req-empty-retry",
+          "recoveryCheck": "00000000-0000-4000-8000-000000000002",
+          "proof": {
+            "ended": true,
+            "localMissing": true,
+            "pendingMissing": true,
+            "cacheMissing": true,
+            "chargeUnknown": true
+          }
+        },
+        "status": 201,
+        "response": {
+          "version": 1,
+          "orderId": "order-empty",
+          "executionId": "exec-empty-2",
+          "requestId": "req-empty-retry",
+          "decision": "GRANTED",
+          "previousExecutionId": "exec-empty-1",
+          "recoveryNumber": 1,
+          "keyVersion": "v1",
+          "reservedUsdMicros": "0"
+        }
+      },
+      "replay": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/authorize",
+        "request": {
+          "version": 1,
+          "orderId": "order-empty",
+          "previousExecutionId": "exec-empty-1",
+          "reason": "EMPTY_PAGE",
+          "requestId": "req-empty-retry",
+          "recoveryCheck": "00000000-0000-4000-8000-000000000002",
+          "proof": {
+            "ended": true,
+            "localMissing": true,
+            "pendingMissing": true,
+            "cacheMissing": true,
+            "chargeUnknown": true
+          }
+        },
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-empty",
+          "decision": "WAIT"
+        }
+      },
+      "dispatch": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/dispatch",
+        "request": {
+          "version": 1,
+          "orderId": "order-empty",
+          "executionId": "exec-empty-2",
+          "requestId": "req-empty-retry",
+          "keyVersion": "v1",
+          "provider": "mock"
+        },
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-empty",
+          "executionId": "exec-empty-2",
+          "requestId": "req-empty-retry",
+          "keyVersion": "v1",
+          "provider": "mock",
+          "apiKey": null
+        }
+      },
+      "secondReceipt": {
+        "method": "POST",
+        "path": "/api/account/v1/collection/receipts",
+        "request": {
+          "version": 1,
+          "orderId": "order-empty",
+          "executionId": "exec-empty-2",
+          "requestId": "req-empty-retry",
+          "receiptId": "receipt-empty-retry",
+          "outcome": "PAGE",
+          "items": [],
+          "hasMore": true,
+          "nextPosition": {
+            "cursor": "000011"
+          }
+        },
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-empty",
+          "executionId": "exec-empty-2",
+          "receiptId": "receipt-empty-retry",
+          "result": "ACK",
+          "billing": "REVIEW",
+          "gap": true,
+          "nextPosition": {
+            "cursor": "000011"
+          }
+        }
+      },
+      "secondReceiptLookup": {
+        "method": "GET",
+        "path": "/api/account/v1/collection/receipts/receipt-empty-retry",
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-empty",
+          "executionId": "exec-empty-2",
+          "receiptId": "receipt-empty-retry",
+          "result": "ACK",
+          "billing": "REVIEW",
+          "gap": true,
+          "nextPosition": {
+            "cursor": "000011"
+          },
+          "pageSha256": "5830f2959bcb2296b19cd4e1d4b8d8acdb04dafa9bc63dade4f11216596d9016"
+        }
+      },
+      "finalLookup": {
+        "method": "GET",
+        "path": "/api/account/v1/collection/requests/req-empty",
+        "status": 200,
+        "response": {
+          "version": 1,
+          "orderId": "order-empty",
+          "decision": "REVIEW"
+        }
+      }
+    }
+  }
+}

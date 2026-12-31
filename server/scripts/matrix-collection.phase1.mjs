@@ -87,6 +87,10 @@ export async function verifyPhase1(lab) {
     }
   }
   const ctx = { ...lab, first, a, b, client, api, cfg };
+  await group('01-02.14/15 HTTP contract', async () => {
+    const { recoveryContract } = await import('./matrix-collection.recovery-contract.mjs');
+    await recoveryContract(ctx);
+  });
   await group('01-02.05', async () => {
     const q = term('无单价'),
       g = await api.issue(q),
