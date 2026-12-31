@@ -34,6 +34,33 @@ async fn page_and_pending_report_survive_lost_ack_without_a_second_charge() {
 }
 
 #[tokio::test]
+async fn estimated_ack_with_unknown_price_completes_and_preserves_unknown() {
+    let lab = Lab::new("assigned").await;
+    let _worker = lab.launch().await;
+    let receipt = lab.page().await;
+    let mut ack = lab.sample["assigned"]["receipt"]["response"].clone();
+    ack["receiptId"] = receipt.body["receiptId"].clone();
+    ack["billing"] = json!("ESTIMATED");
+    ack["estimatedUsdMicros"] = Value::Null;
+    let execution_id = receipt.body["executionId"].as_str().unwrap().to_owned();
+    receipt.reply(200, &ack).await;
+    let current = incoming(&lab.matrix).await;
+    current.check("POST", "workstations/sync");
+    assert_eq!(current.body, lab.sample["workstation"]["sync"]["request"]);
+    current
+        .reply(200, &lab.sample["workstation"]["sync"]["response"])
+        .await;
+    lab.wait_reported(&execution_id).await;
+    lab.no_packet().await;
+    assert!(
+        lab.db()
+            .query_row("SELECT reported FROM executions", [], |row| row
+                .get::<_, bool>(0))
+            .unwrap()
+    );
+}
+
+#[tokio::test]
 async fn restart_after_send_queries_by_original_number_only() {
     let lab = Lab::new("discovery").await;
     let worker = lab.launch().await;
@@ -312,5 +339,46 @@ async fn invalid_receipt_does_not_advance_on_conflicting_or_missing_work_ids() {
         let receipt = lab.next().await;
         assert_eq!(receipt.body["error"], "INVALID_PAGE");
         assert_eq!(lab.position(), json!({"cursor":"0"}));
+    }
+}
+
+#[tokio::test]
+async fn unknown_price_is_durable_after_restart_lookup_and_repost() {
+    for found in [true, false] {
+        let lab = Lab::new("assigned").await;
+        let child = lab.launch().await;
+        let packet = lab.page().await;
+        let receipt = packet.body.clone();
+        drop(packet);
+        drop(child);
+        let child = lab.launch().await;
+        let mut ack = lab.sample["assigned"]["receiptLookup"]["response"].clone();
+        ack["receiptId"] = receipt["receiptId"].clone();
+        ack["billing"] = json!("ESTIMATED");
+        ack["estimatedUsdMicros"] = Value::Null;
+        let lookup = lab.next().await;
+        lookup.check(
+            "GET",
+            &format!(
+                "collection/receipts/{}",
+                receipt["receiptId"].as_str().unwrap()
+            ),
+        );
+        let answer = if found {
+            lookup
+        } else {
+            lookup
+                .reply(404, &json!({"version":1,"code":"NOT_FOUND"}))
+                .await;
+            let again = lab.next().await;
+            assert_eq!(again.body, receipt);
+            again
+        };
+        answer.reply(200, &ack).await;
+        lab.advanced().await;
+        drop(child);
+        let _next = lab.launch().await;
+        assert_eq!(lab.db().query_row("SELECT count(*) FROM receipt_confirmations WHERE estimated_usd_micros IS NULL AND billing='ESTIMATED'",[],|r|r.get::<_,i64>(0)).unwrap(),1);
+        lab.no_packet().await;
     }
 }

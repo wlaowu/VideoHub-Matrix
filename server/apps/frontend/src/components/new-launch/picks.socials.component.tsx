@@ -8,10 +8,7 @@ import { useExistingData } from '@gitroom/frontend/components/launches/helpers/u
 import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
 import { Check } from '@gitroom/frontend/components/launches/tags.component';
 import { Integrations } from '@gitroom/frontend/components/launches/calendar.context';
-import {
-  isBrandMark,
-  PlatformIcon,
-} from '@gitroom/frontend/components/ui/platform.icon.component';
+import { isBrandMark, PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
 
 const PlatformBadge: FC<{ integration: Integrations; inactive?: boolean }> = ({
   integration,
@@ -38,14 +35,13 @@ export const IntegrationListRow: FC<{
   dimmed?: boolean;
 }> = ({ integration, selected, onClick, dimmed }) => {
   // a brand mark can't be dimmed with its row (see isBrandMark)
-  const dimParts =
-    isBrandMark(integration.identifier) && dimmed && 'opacity-50';
+  const dimParts = isBrandMark(integration.identifier) && dimmed && 'opacity-50';
   return (
     <div
       onClick={onClick}
       className={clsx(
         'flex items-center gap-[12px] py-[8px] cursor-pointer select-none',
-        !isBrandMark(integration.identifier) && dimmed && 'opacity-50'
+        !isBrandMark(integration.identifier) && dimmed && 'opacity-50',
       )}
     >
       <div className="relative">
@@ -59,12 +55,7 @@ export const IntegrationListRow: FC<{
         />
         <PlatformBadge integration={integration} inactive={dimmed} />
       </div>
-      <div
-        className={clsx(
-          'flex-1 min-w-0 truncate text-[14px] font-[600]',
-          dimParts
-        )}
-      >
+      <div className={clsx('flex-1 min-w-0 truncate text-[14px] font-[600]', dimParts)}>
         {integration.name}
       </div>
       <div className={clsx(dimParts)}>
@@ -80,19 +71,15 @@ export const PicksSocialsComponent: FC<{
 }> = ({ toolTip, list }) => {
   const exising = useExistingData();
 
-  const {
-    locked,
-    addOrRemoveSelectedIntegration,
-    integrations,
-    selectedIntegrations,
-  } = useLaunchStore(
-    useShallow((state) => ({
-      integrations: state.integrations,
-      selectedIntegrations: state.selectedIntegrations,
-      addOrRemoveSelectedIntegration: state.addOrRemoveSelectedIntegration,
-      locked: state.locked,
-    }))
-  );
+  const { locked, addOrRemoveSelectedIntegration, integrations, selectedIntegrations } =
+    useLaunchStore(
+      useShallow((state) => ({
+        integrations: state.integrations,
+        selectedIntegrations: state.selectedIntegrations,
+        addOrRemoveSelectedIntegration: state.addOrRemoveSelectedIntegration,
+        locked: state.locked,
+      })),
+    );
 
   const availableIntegrations = integrations.filter((f) => {
     if (exising.integration) {
@@ -113,19 +100,12 @@ export const PicksSocialsComponent: FC<{
 
   if (list) {
     return (
-      <div
-        className={clsx(
-          'flex flex-col gap-[4px]',
-          locked && 'pointer-events-none'
-        )}
-      >
+      <div className={clsx('flex flex-col gap-[4px]', locked && 'pointer-events-none')}>
         {availableIntegrations.map((integration) => (
           <IntegrationListRow
             key={integration.id}
             integration={integration}
-            selected={selectedIntegrations.some(
-              (p) => p.integration.id === integration.id
-            )}
+            selected={selectedIntegrations.some((p) => p.integration.id === integration.id)}
             onClick={toggleIntegration(integration)}
             dimmed={locked}
           />
@@ -138,10 +118,9 @@ export const PicksSocialsComponent: FC<{
   // brand mark can't be: only its avatar is (see isBrandMark)
   const dimChannel = (integration: Integrations) =>
     clsx(
-      selectedIntegrations.findIndex(
-        (p) => p.integration.id === integration.id
-      ) === -1 && 'grayscale',
-      locked && 'opacity-50'
+      selectedIntegrations.findIndex((p) => p.integration.id === integration.id) === -1 &&
+        'grayscale',
+      locked && 'opacity-50',
     );
 
   return (
@@ -161,37 +140,30 @@ export const PicksSocialsComponent: FC<{
                 <div
                   onClick={toggleIntegration(integration)}
                   className={clsx(
-                    'cursor-pointer border-[2px] relative rounded-full flex justify-center items-center bg-fifth filter transition-all duration-500',
-                    selectedIntegrations.findIndex(
-                      (p) => p.integration.id === integration.id
-                    ) === -1
+                    'cursor-pointer border-[2px] relative rounded-full flex justify-center items-center bg-fifth filter transition-[color,background-color,border-color,opacity,transform] duration-500',
+                    selectedIntegrations.findIndex((p) => p.integration.id === integration.id) ===
+                      -1
                       ? 'border-transparent'
                       : 'border-[#622FF6]',
-                    !isBrandMark(integration.identifier) &&
-                      dimChannel(integration)
+                    !isBrandMark(integration.identifier) && dimChannel(integration),
                   )}
                 >
                   <ImageWithFallback
                     fallbackSrc="/no-picture.jpg"
                     src={integration.picture || '/no-picture.jpg'}
                     className={clsx(
-                      'rounded-full transition-all min-w-[42px] border-[1.5px] min-h-[42px]',
-                      selectedIntegrations.findIndex(
-                        (p) => p.integration.id === integration.id
-                      ) === -1
+                      'rounded-full transition-[color,background-color,border-color,opacity,transform] min-w-[42px] border-[1.5px] min-h-[42px]',
+                      selectedIntegrations.findIndex((p) => p.integration.id === integration.id) ===
+                        -1
                         ? 'border-transparent'
                         : 'border-[#000]',
-                      isBrandMark(integration.identifier) &&
-                        dimChannel(integration)
+                      isBrandMark(integration.identifier) && dimChannel(integration),
                     )}
                     alt={integration.identifier}
                     width={42}
                     height={42}
                   />
-                  <PlatformBadge
-                    integration={integration}
-                    inactive={!!dimChannel(integration)}
-                  />
+                  <PlatformBadge integration={integration} inactive={!!dimChannel(integration)} />
                 </div>
               </div>
             ))}

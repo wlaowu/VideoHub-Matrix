@@ -1,15 +1,13 @@
 import React, { FC, useCallback } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import useSWR from 'swr';
-import { Button } from '@gitroom/react/form/button';
+import { Button, Select } from '@gitroom/frontend/components/matrix/ui';
 import clsx from 'clsx';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { TopTitle } from '@gitroom/frontend/components/launches/helpers/top.title.component';
-import { array, boolean, object, string } from 'yup';
+import { boolean, object, string } from 'yup';
 import { FormProvider, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { CopilotTextarea } from '@copilotkit/react-textarea';
-import { Select } from '@gitroom/react/form/select';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
@@ -32,18 +30,16 @@ export const SignaturesComponent: FC<{
         children: <AddOrRemoveSignature data={data} reload={mutate} />,
       });
     },
-    [mutate]
+    [mutate],
   );
 
   const deleteSignature = useCallback(
     (data: any) => async () => {
       if (
         await deleteDialog(
-          t(
-            'are_you_sure_you_want_to_delete',
-            `Are you sure you want to delete?`,
-            { name: data.content.slice(0, 15) + '...' }
-          )
+          t('are_you_sure_you_want_to_delete', `Are you sure you want to delete?`, {
+            name: data.content.slice(0, 15) + '...',
+          }),
         )
       ) {
         await fetch(`/signatures/${data.id}`, {
@@ -53,7 +49,7 @@ export const SignaturesComponent: FC<{
         toaster.show('Signature deleted successfully', 'success');
       }
     },
-    []
+    [],
   );
 
   const t = useT();
@@ -64,7 +60,7 @@ export const SignaturesComponent: FC<{
       <div className="text-customColor18 mt-[4px]">
         {t(
           'you_can_add_signatures_to_your_account_to_be_used_in_your_posts',
-          'You can add signatures to your account to be used in your posts.'
+          'You can add signatures to your account to be used in your posts.',
         )}
       </div>
       <div className="my-[16px] mt-[16px] bg-sixth border-fifth items-center border rounded-[4px] p-[24px] mobile:p-[12px] flex gap-[24px]">
@@ -78,18 +74,12 @@ export const SignaturesComponent: FC<{
               } mobile:grid-cols-1 w-full gap-y-[10px] mobile:gap-y-[8px]`}
             >
               <div className="mobile:hidden">{t('content', 'Content')}</div>
-              <div className="text-center mobile:hidden">
-                {t('auto_add', 'Auto Add?')}
-              </div>
+              <div className="text-center mobile:hidden">{t('auto_add', 'Auto Add?')}</div>
               {!!appendSignature && (
-                <div className="text-center mobile:hidden">
-                  {t('actions', 'Actions')}
-                </div>
+                <div className="text-center mobile:hidden">{t('actions', 'Actions')}</div>
               )}
               <div className="text-center mobile:hidden">{t('edit', 'Edit')}</div>
-              <div className="text-center mobile:hidden">
-                {t('delete', 'Delete')}
-              </div>
+              <div className="text-center mobile:hidden">{t('delete', 'Delete')}</div>
               {data?.map((p: any) => (
                 // a row of the table, a card on phones
                 <div
@@ -103,9 +93,7 @@ export const SignaturesComponent: FC<{
                   </div>
                   <div className="flex flex-col justify-center relative me-[20px] mobile:basis-full mobile:me-0">
                     <div className="text-center w-full absolute start-0 line-clamp-1 top-[50%] -translate-y-[50%] mobile:static mobile:translate-y-0 mobile:text-start mobile:text-[12px] mobile:text-newTextColor/60">
-                      <span className="hidden mobile:inline">
-                        {t('auto_add', 'Auto Add?')}{' '}
-                      </span>
+                      <span className="hidden mobile:inline">{t('auto_add', 'Auto Add?')} </span>
                       {p.autoAdd ? 'Yes' : 'No'}
                     </div>
                   </div>
@@ -121,10 +109,7 @@ export const SignaturesComponent: FC<{
                   )}
                   <div className="flex justify-center mobile:flex-1">
                     <div className="mobile:w-full">
-                      <Button
-                        className="mobile:w-full mobile:px-[12px]"
-                        onClick={addSignature(p)}
-                      >
+                      <Button className="mobile:w-full mobile:px-[12px]" onClick={addSignature(p)}>
                         {t('edit', 'Edit')}
                       </Button>
                     </div>
@@ -146,10 +131,7 @@ export const SignaturesComponent: FC<{
           <div>
             <Button
               onClick={addSignature()}
-              className={clsx(
-                (data?.length || 0) > 0 && 'my-[16px]',
-                'mobile:w-full'
-              )}
+              className={clsx((data?.length || 0) > 0 && 'my-[16px]', 'mobile:w-full')}
             >
               {t('add_a_signature', 'Add a signature')}
             </Button>
@@ -187,15 +169,13 @@ const AddOrRemoveSignature: FC<{
         body: JSON.stringify(values),
       });
       toast.show(
-        data?.id
-          ? 'Signature updated successfully'
-          : 'Signature added successfully',
-        'success'
+        data?.id ? 'Signature updated successfully' : 'Signature added successfully',
+        'success',
       );
       modal.closeCurrent();
       reload();
     },
-    [data, modal]
+    [data, modal],
   );
 
   const t = useT();
@@ -204,8 +184,10 @@ const AddOrRemoveSignature: FC<{
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(callBack)}>
         <div className="relative flex gap-[20px] flex-col flex-1 rounded-[4px] pt-0">
-          <button
-            className="outline-none absolute end-[20px] top-[15px] mantine-UnstyledButton-root mantine-ActionIcon-root hover:bg-tableBorder cursor-pointer mantine-Modal-close mantine-1dcetaa"
+          <Button
+            variant="icon"
+            aria-label={t('close', 'Close')}
+            className="!absolute end-[20px] top-[15px]"
             type="button"
             onClick={() => modal.closeCurrent()}
           >
@@ -223,13 +205,14 @@ const AddOrRemoveSignature: FC<{
                 clipRule="evenodd"
               ></path>
             </svg>
-          </button>
+          </Button>
 
           <div className="relative bg-customColor2">
             <CopilotTextarea
+              aria-label={t('signatures', 'Signatures')}
               disableBranding={true}
               className={clsx(
-                '!min-h-40 !max-h-80 p-2 overflow-x-hidden scrollbar scrollbar-thumb-[#612AD5] bg-bigStrip outline-none'
+                '!min-h-40 !max-h-80 p-2 overflow-x-hidden scrollbar scrollbar-thumb-[#612AD5] bg-bigStrip outline-none',
               )}
               value={text}
               onChange={(e) => {
@@ -250,12 +233,8 @@ const AddOrRemoveSignature: FC<{
               setValueAs: (value) => value === 'true',
             })}
           >
-            <option value="false">
-              {t('no', 'No')}
-            </option>
-            <option value="true">
-              {t('yes', 'Yes')}
-            </option>
+            <option value="false">{t('no', 'No')}</option>
+            <option value="true">{t('yes', 'Yes')}</option>
           </Select>
 
           <Button type="submit">{t('save', 'Save')}</Button>

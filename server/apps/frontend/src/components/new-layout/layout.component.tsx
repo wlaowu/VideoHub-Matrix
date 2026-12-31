@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import React, { ReactNode, useCallback, useEffect, useState } from 'react';
 import { Logo } from '@gitroom/frontend/components/new-layout/logo';
 const ModeComponent = dynamic(() => import('@gitroom/frontend/components/layout/mode.component'), {
@@ -65,7 +66,19 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
       </MantineWrapper>
     );
   }
-  if (!user) return null;
+  if (!user)
+    return (
+      <MantineWrapper>
+        <Toaster />
+        <main className="vh-loading-screen" role="status" aria-live="polite" aria-busy="true">
+          <Logo />
+          <div>
+            <strong>VideoHub Matrix</strong>
+            <span>正在核对工作区…</span>
+          </div>
+        </main>
+      </MantineWrapper>
+    );
   if (pathname === '/') redirect(landingPage(user));
 
   return (
@@ -110,8 +123,9 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                 <div className="flex-1 min-w-0 bg-newBgLineColor rounded-[12px] overflow-hidden flex flex-col gap-[1px] blurMe">
                   {/* relative: the notifications popup spans this bar on phones */}
                   <div className="relative flex bg-newBgColorInner h-[80px] mobile:h-[64px] px-[20px] mobile:px-[12px] gap-[12px] items-center">
-                    <button
-                      className="hidden mobile:flex items-center justify-center w-[36px] h-[36px] -ms-[6px] rounded-[8px] text-textItemBlur hover:text-newTextColor hover:bg-boxFocused"
+                    <Button
+                      variant="icon"
+                      className="hidden mobile:flex -ms-[6px]"
                       onClick={() => setMenuOpen(true)}
                       aria-label="Open menu"
                     >
@@ -129,7 +143,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           strokeLinecap="round"
                         />
                       </svg>
-                    </button>
+                    </Button>
                     <div className="text-[24px] mobile:text-[20px] font-[600] flex flex-1 min-w-0">
                       <Title />
                     </div>

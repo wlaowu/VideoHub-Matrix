@@ -1,11 +1,10 @@
 'use client';
 
+import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
 import { TopTitle } from '@gitroom/frontend/components/launches/helpers/top.title.component';
 import React, { FC, FormEventHandler, useCallback, useState } from 'react';
 import { Integrations } from '@gitroom/frontend/components/launches/calendar.context';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { Input } from '@gitroom/react/form/input';
-import { Button } from '@gitroom/react/form/button';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { showMediaBox } from '@gitroom/frontend/components/media/media.component';
@@ -19,12 +18,8 @@ export const BotPicture: FC<{
   const t = useT();
   const modal = useModals();
   const toast = useToaster();
-  const [nick, setNickname] = useState(
-    props.integration.originalName || props.integration.name
-  );
-  const [picture, setPicture] = useState(
-    props.integration.picture || '/no-picture.jpg'
-  );
+  const [nick, setNickname] = useState(props.integration.originalName || props.integration.name);
+  const [picture, setPicture] = useState(props.integration.picture || '/no-picture.jpg');
   const fetch = useFetch();
   const submitForm: FormEventHandler<HTMLFormElement> = useCallback(
     async (e) => {
@@ -40,7 +35,7 @@ export const BotPicture: FC<{
       toast.show(t('updated', 'Updated'), 'success');
       modal.closeAll();
     },
-    [nick, picture, props.mutate]
+    [nick, picture, props.mutate],
   );
   const openMedia = useCallback(() => {
     showMediaBox((values) => {
@@ -75,11 +70,7 @@ export const BotPicture: FC<{
         <form onSubmit={submitForm} className="gap-[50px] flex flex-col">
           {props.canChangeProfilePicture && (
             <div className="flex items-center gap-[20px]">
-              <img
-                src={picture}
-                alt="Bot Picture"
-                className="w-[100px] h-[100px] rounded-full"
-              />
+              <img src={picture} alt="Bot Picture" className="w-[100px] h-[100px] rounded-full" />
               <Button type="button" onClick={openMedia}>
                 {t('upload', 'Upload')}
               </Button>

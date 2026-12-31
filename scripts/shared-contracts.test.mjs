@@ -339,3 +339,67 @@ test('01-01 v5 · 设备证明和分配快照共用同一条可复验轨迹', ()
   assert.equal(p.afterTransfer.revision, change.revision);
   assert.deepEqual(p.afterTransfer.assignments, []);
 });
+
+test('01-03 · 发现、导入、缺口查单、隔离与接手样例可交叉核验', () => {
+  const { scope18: s } = JSON.parse(
+    readFileSync(
+      new URL('../desktop/contracts/fixtures/collection-v1.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  assert.ok(s, 'missing first 18 discovery contract');
+  assert.equal(s.batch.path, 'creators/imports');
+  assert.equal(s.batch.request.format, 'ROWS');
+  assert.equal(s.batch.request.mode, 'DISCOVER');
+  assert.deepEqual(
+    s.batch.request.rows.map((r) => r.line),
+    s.batch.response.rows.map((r) => r.line),
+  );
+  const [row, duplicate, ambiguous] = s.batch.response.rows;
+  assert.equal(duplicate.duplicateOf, row.line);
+  assert.equal(ambiguous.state, 'CHOOSE');
+  assert.equal(s.confirm.request.creatorUid, row.candidates[0].creatorUid);
+  assert.equal(s.confirm.request.batchId, s.batch.request.batchId);
+  assert.notEqual(s.claim.request.batchId, s.confirm.request.batchId);
+  assert.equal(s.claim.request.creatorUid, s.confirm.request.creatorUid);
+  assert.equal(s.priority.request.workId, s.hits[0].workId);
+  assert.ok(s.hits.every((h) => h.creatorUid === s.claim.request.creatorUid));
+  assert.equal(new Set(s.hits.map((h) => h.workId)).size, 2);
+  const canonical = (v) =>
+    Array.isArray(v)
+      ? v.map(canonical)
+      : v && typeof v === 'object'
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .map((key) => [key, canonical(v[key])]),
+        )
+      : v;
+  const hash = (v) =>
+    createHash('sha256')
+      .update(JSON.stringify(canonical(v)))
+      .digest('hex');
+  assert.equal(s.gap.lookup.pageSha256, hash(s.gap.page));
+  assert.deepEqual(s.gap.lookup.nextPosition, s.gap.page.nextPosition);
+  assert.equal(s.mixed.items.length, 20);
+  assert.deepEqual(
+    s.mixed.ack.isolated.map((x) => x.itemIndex),
+    [7],
+  );
+  const kept = s.mixed.items.filter((x, i) => !s.mixed.ack.isolated.some((r) => r.itemIndex === i));
+  assert.equal(kept.length, s.mixed.ack.accepted);
+  assert.equal(
+    s.mixed.ack.pageSha256,
+    hash({ items: kept, hasMore: true, nextPosition: s.mixed.ack.nextPosition }),
+  );
+  assert.deepEqual(
+    s.release.request.assignments.map((r) => r.assignmentId),
+    s.release.response.results.map((r) => r.assignmentId),
+  );
+  assert.ok(
+    !s.release.response.results.some((r) => r.state === 'RELEASED' && r.assignmentId === 'held-2'),
+  );
+  assert.equal(s.queue.request.kind, 'CREATOR');
+  assert.equal(s.review.request.outcome, 'FILTERED');
+  assert.equal(s.review.request.blocked, undefined);
+});

@@ -1,4 +1,8 @@
-import { INestApplication, PayloadTooLargeException, ValidationPipe } from '@nestjs/common';
+import {
+  INestApplication,
+  PayloadTooLargeException,
+  ValidationPipe,
+} from '@nestjs/common';
 import { hasMoreArrayItemsThan } from '@gitroom/helpers/utils/array.items.limit';
 import { inspectReceipt } from './receipt-input';
 import compression from 'compression';
@@ -42,7 +46,7 @@ export function configureApi(app: INestApplication) {
         return value;
       },
     },
-    new ValidationPipe({ transform: true, whitelist: true }),
+    new ValidationPipe({ transform: true, whitelist: true })
   );
 }
 

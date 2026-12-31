@@ -32,13 +32,11 @@ export default function FirstPassword() {
     }
   }
   return (
-    <section
-      className="flex w-full min-w-0 flex-col gap-4 rounded-xl p-5"
-      data-matrix-theme="emerald"
-    >
-      <h1 className="text-xl font-semibold">首次登录 · 修改密码</h1>
-      <p className="text-sm">新密码至少 8 个字符，最多 72 字节。保存后请用新密码重新登录。</p>
-      <form method="post" onSubmit={submit} className="flex flex-col gap-2">
+    <section className="vh-password-reset">
+      <title>首次登录 · 修改密码 · VideoHub Matrix</title>
+      <h1>首次登录 · 修改密码</h1>
+      <p className="vh-muted">新密码至少 8 个字符，最多 72 字节。保存后请用新密码重新登录。</p>
+      <form method="post" onSubmit={submit} className="vh-login-form">
         <Input
           disableForm
           required

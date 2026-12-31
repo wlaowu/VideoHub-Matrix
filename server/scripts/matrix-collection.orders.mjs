@@ -6,7 +6,7 @@ import { api, database, prisma, schema, wire } from './matrix-collection.fixture
 
 const { redis, restartRedis } = await database();
 prisma('db', 'push', '--skip-generate', '--schema', schema);
-const { app, db, call, devices } = await api();
+const { app, db, call, callRaw, devices } = await api();
 const { workstation: w, discovery: d, assigned: s, creators } = wire;
 const auth = (a, body, status = 200) => call(a, s.authorize.path, body, status);
 const report = (a, body, status = 200) => call(a, s.receipt.path, body, status);
@@ -143,6 +143,26 @@ try {
   await report(first, { ...long, items: Array(101).fill(samples[0]) }, 413);
   await report(first, { ...long, nextPosition: next.position }, 409);
   await report(first, long);
+  const parserBoundary = (size) => {
+    const body = page(nextGrant, 'parser-' + size, {
+      items: [{ workId: '1', padding: '' }],
+      hasMore: false,
+      nextPosition: null,
+    });
+    let padding = '';
+    for (let i = 0; i < 8; i++) {
+      body.items[0].padding = padding;
+      const delta = size - Buffer.byteLength(JSON.stringify(body));
+      if (delta === 0) return JSON.stringify(body);
+      padding = delta > 0 ? padding + 'x'.repeat(delta) : padding.slice(0, delta);
+    }
+    throw new Error('could not size receipt body');
+  };
+  const oneMiB = await callRaw(first, s.receipt.path, parserBoundary(1048576), 0);
+  assert.equal(oneMiB.status, 400, '1 MiB receipt reaches Matrix validation');
+  assert.equal(oneMiB.value.code, 'INVALID_INPUT');
+  const overMiB = await callRaw(first, s.receipt.path, parserBoundary(1048577), 0);
+  assert.equal(overMiB.status, 413, 'receipts above 1 MiB are rejected at the transport boundary');
   const saved = await lookup(first, next.requestId);
   assert.deepEqual(saved.items, samples);
   assert.deepEqual(saved.nextPosition, cursor);

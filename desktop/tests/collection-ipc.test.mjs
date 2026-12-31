@@ -170,3 +170,76 @@ test('任务页区分未知费用和零费用，内部接口、密钥、未验�
   assert.doesNotMatch(view('history'), /mock\.|sensitive-fault/);
   assert.doesNotMatch(view('issues'), /sensitive-fault/);
 });
+
+test('原机明确未放行仅能对同 UID 同分配的单笔待发目录请求重新核验', async (t) => {
+  const load = await setup(t);
+  const { collectionView } = await load('api/collection.ts');
+  const { canSend, explain } = await load('features/recovery/useStation.ts');
+  const { CatalogDetail } = await load('features/recovery/CatalogDetail.tsx');
+  const { CollectionPage } = await load('features/recovery/Recovery.tsx');
+  const job = {
+    uid,
+    id: 'original',
+    endpoint: 'mock.catalog.page',
+    state: 'PENDING',
+    createdAt: 1,
+    fault: null,
+    estimatedUsdMicros: null,
+  };
+  const creator = { ...person, deferredRequestId: job.id };
+  const state = { ...reply, creators: [creator], jobs: [job] };
+  const parsed = collectionView.parse(state);
+  assert.equal(parsed.creators[0].deferredRequestId, job.id);
+  const g = {
+    online: true,
+    station: actor.workstationId,
+    locked: false,
+    holds: [],
+    assignments: [{ assignmentId: 'a', creatorUid: uid }],
+    state: parsed,
+  };
+  const cmd = { action: 'collectCreator', uid, assignmentId: 'a' };
+  assert(canSend(g, cmd));
+  const detail = renderToStaticMarkup(
+    createElement(CatalogDetail, { workspace: g, creator, mine: true }),
+  );
+  assert.match(detail, /重新核验并采集/);
+  assert.doesNotMatch(detail, /<button[^>]+disabled=""/);
+  const tasks = renderToStaticMarkup(
+    createElement(CollectionPage, { workspace: g, page: 'tasks' }),
+  );
+  assert.match(tasks, /待重新核验/);
+  assert(!canSend(g, { ...cmd, assignmentId: 'retired' }));
+  for (const delta of [
+    { online: false },
+    { locked: true },
+    { station: 'other' },
+    { assignments: [] },
+    { holds: ['account'] },
+    { holds: [job.endpoint] },
+  ]) {
+    assert(!canSend({ ...g, ...delta }, cmd));
+  }
+  for (const change of [
+    { id: 'other' },
+    { uid: '123' },
+    { state: 'REVIEW' },
+    { state: 'FAILED' },
+    { state: 'CONFIRMED' },
+    { fault: 'READ_TIMEOUT' },
+    { estimatedUsdMicros: '0' },
+    { endpoint: 'mock.creator.page' },
+  ]) {
+    const invalid = { ...state, jobs: [{ ...job, ...change }] };
+    assert(!collectionView.safeParse(invalid).success);
+    assert(!canSend({ ...g, state: invalid }, cmd));
+  }
+  const multiple = { ...state, jobs: [job, { ...job, id: 'other' }] };
+  assert(!collectionView.safeParse(multiple).success);
+  assert(!canSend({ ...g, state: multiple }, cmd));
+  assert(!canSend({ ...g, state: { ...state, creators: [person] } }, cmd));
+  assert.match(explain('paused'), /暂停.*解除/);
+  assert.match(explain('rate_limited'), /限流/);
+  assert.match(explain('denied'), /权限/);
+  assert.doesNotMatch(explain('other'), /暂停|重试/);
+});

@@ -1,7 +1,7 @@
 'use client';
 
+import { Select } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useMemo, useState } from 'react';
-import { Select } from '@gitroom/react/form/select';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useClickOutside } from '@mantine/hooks';
 import { isUSCitizen } from '@gitroom/frontend/components/launches/helpers/isuscitizen.utils';
@@ -75,10 +75,7 @@ export const RepeatComponent: FC<{
 
   if (props.list) {
     // the radio list starts with "do not repeat", the dropdown ends with cancel
-    const options = [
-      ...list.filter((p) => !p.value),
-      ...list.filter((p) => p.value),
-    ];
+    const options = [...list.filter((p) => !p.value), ...list.filter((p) => p.value)];
     return (
       <div className="flex flex-col gap-[8px]">
         {options.map((p) => {
@@ -95,12 +92,10 @@ export const RepeatComponent: FC<{
               <div
                 className={clsx(
                   'w-[24px] h-[24px] rounded-full border-[1.5px] flex justify-center items-center',
-                  selected ? 'border-[#FC69FF]' : 'border-newTextColor/20'
+                  selected ? 'border-[#FC69FF]' : 'border-newTextColor/20',
                 )}
               >
-                {selected && (
-                  <div className="w-[12px] h-[12px] rounded-full bg-[#FC69FF]" />
-                )}
+                {selected && <div className="w-[12px] h-[12px] rounded-full bg-[#FC69FF]" />}
               </div>
             </div>
           );

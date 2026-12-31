@@ -1,8 +1,8 @@
 'use client';
 
+import { Input } from '@gitroom/frontend/components/matrix/ui';
 import { FC, FormEvent, useCallback, useState } from 'react';
 import { useCustomProviderFunction } from '@gitroom/frontend/components/launches/helpers/use.custom.provider.function';
-import { Input } from '@gitroom/react/form/input';
 import { useDebouncedCallback } from 'use-debounce';
 import { useWatch } from 'react-hook-form';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
@@ -66,7 +66,7 @@ export const Subreddit: FC<{
         },
       });
     },
-    [value]
+    [value],
   );
   const setURL = useCallback(
     (e: any) => {
@@ -80,7 +80,7 @@ export const Subreddit: FC<{
         },
       });
     },
-    [value]
+    [value],
   );
   const search = useDebouncedCallback(
     useCallback(async (e: FormEvent<HTMLInputElement>) => {
@@ -95,7 +95,7 @@ export const Subreddit: FC<{
       // @ts-ignore
       setResults(results);
     }, []),
-    500
+    500,
   );
   return (
     <div className="bg-primary p-[20px]">

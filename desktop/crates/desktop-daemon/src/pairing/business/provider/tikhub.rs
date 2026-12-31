@@ -62,19 +62,46 @@ fn build(client: &Client, i: &Intent) -> io::Result<RequestBuilder> {
     Ok(client.get(url))
 }
 
+#[cfg(test)]
+tokio::task_local! {static LOOPBACK: std::net::SocketAddr;}
+
 pub(super) async fn send(client: &Client, key: &str, i: &Intent) -> io::Result<Response> {
-    let mut res = build(client, i)?
+    let request = build(client, i)?
         .timeout(Duration::from_secs(12))
         .bearer_auth(key)
-        .send()
-        .await
+        .build()
         .map_err(http_error)?;
+    // Unit-test binaries can never contact the public provider. The only test
+    // transport rewrites the origin after the actual request was built.
+    #[cfg(test)]
+    let request = {
+        let address = LOOPBACK.try_with(|a| *a).map_err(|_| invalid())?;
+        if !address.ip().is_loopback() {
+            return Err(invalid());
+        }
+        let mut req = request;
+        let mut url = Url::parse(&format!("http://{address}")).map_err(|_| invalid())?;
+        url.set_path(req.url().path());
+        url.set_query(req.url().query());
+        *req.url_mut() = url;
+        req
+    };
+    let mut res = client.execute(request).await.map_err(http_error)?;
     let status = res.status().as_u16();
     let retry_after = res
         .headers()
         .get("retry-after")
         .and_then(|h| h.to_str().ok())
         .map(str::to_owned);
+    let scope = match res
+        .headers()
+        .get("x-ratelimit-scope")
+        .and_then(|value| value.to_str().ok())
+    {
+        Some("endpoint") => Some("endpoint"),
+        Some("account") => Some("account"),
+        _ => None,
+    };
     // Never read an error body or follow an upstream link.
     let mut body = Vec::new();
     if status == 200 {
@@ -90,7 +117,7 @@ pub(super) async fn send(client: &Client, key: &str, i: &Intent) -> io::Result<R
         status,
         body,
         retry_after,
-        scope: None,
+        scope,
     })
 }
 
@@ -100,6 +127,7 @@ pub(super) async fn send(client: &Client, key: &str, i: &Intent) -> io::Result<R
 struct Envelope {
     code: u16,
     request_id: String,
+    cache_url: Option<String>,
     data: Box<RawValue>,
 }
 #[derive(Deserialize)]
@@ -239,8 +267,13 @@ fn normalize(bytes: &[u8], i: &Intent) -> io::Result<Value> {
         }
         _ => return Err(invalid()),
     };
-    let page = json!({"providerRequestId":root.request_id,"items":items,"hasMore":more,"nextPosition":next});
-    videohub_matrix_core::collection::Page::from_provider(&page, i)?;
+    let mut page = json!({"providerRequestId":root.request_id,"items":items,"hasMore":more,"nextPosition":next});
+    // Never copy a signed URL into a receipt. An unverified cache prevents
+    // claiming cacheMissing even after a crash and restart.
+    if root.cache_url.is_some_and(|s| !s.is_empty()) {
+        page["cachePresent"] = json!(true);
+    }
+    videohub_matrix_core::collection::Page::paired_provider(&page, i)?;
     Ok(page)
 }
 

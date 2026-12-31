@@ -1,5 +1,17 @@
 import { useEffect, useState } from 'react';
-import { LogOut, Monitor, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
+import {
+  AlertTriangle,
+  CircleX,
+  Clock3,
+  KeyRound,
+  Link2Off,
+  LogOut,
+  Monitor,
+  RefreshCw,
+  ShieldAlert,
+  WifiOff,
+} from 'lucide-react';
+import { ThemePicker } from '../appearance/ThemePicker';
 import {
   Button,
   ConfirmationDialog,
@@ -105,6 +117,26 @@ const states: Record<DeviceView['phase'], StateCopy> = {
     '重新读取证明',
   ],
 };
+const stateIcons = {
+  STARTING: Clock3,
+  PENDING: Clock3,
+  CHECKING: Clock3,
+  CONNECTED: Monitor,
+  OFFLINE: WifiOff,
+  LIMITED: Clock3,
+  DISABLED: ShieldAlert,
+  UNBOUND: Link2Off,
+  REJECTED: CircleX,
+  EXPIRED: Clock3,
+  INVALID: KeyRound,
+  LOGOUT_PENDING: Clock3,
+  LOGGED_OUT: LogOut,
+  CONFLICT: AlertTriangle,
+  DENIED: ShieldAlert,
+  LOST: KeyRound,
+  STORAGE: ShieldAlert,
+};
+
 const time = (value: string) => new Date(value).toLocaleString('zh-CN', { hour12: false });
 
 type Props = {
@@ -128,6 +160,7 @@ function Enrollment({ snapshot: v, busy, send }: Props) {
       : states[v.phase];
   const [title, detail, tone, action, label] = state;
   const expired = v.expiresAt && Date.parse(v.expiresAt) <= Date.now();
+  const StateIcon = stateIcons[v.phase];
   return (
     <main className="station-enroll" data-density="compact">
       <Surface flush className="station-welcome">
@@ -136,7 +169,7 @@ function Enrollment({ snapshot: v, busy, send }: Props) {
           <StationArt mode="pairing" />
         ) : (
           <div className="station-symbol" data-tone={tone}>
-            <ShieldCheck size={32} />
+            <StateIcon aria-hidden="true" size={30} />
           </div>
         )}
         <h1>{title}</h1>
@@ -202,6 +235,10 @@ export function StationInfo({ snapshot: v, busy, send }: Props) {
           <dt>分配版本</dt>
           <dd translate="no">{v.revision}</dd>
         </dl>
+        <div className="station-appearance">
+          <span>界面主题</span>
+          <ThemePicker />
+        </div>
       </Surface>
       <AssignmentList snapshot={v} info />
       {confirm === v.stamp && (

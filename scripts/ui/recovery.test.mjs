@@ -114,7 +114,7 @@ try {
   await go('采集记录');
   await expect(page.getByText('已确认', { exact: true })).toHaveCount(3);
   console.log('PASS 搜索与复用 · 主页认领 · 首屏目录 · 初筛拦截 · 3 笔回执');
-  await verifyAdmin(admin, web, uid, station.name, 3);
+  await verifyAdmin(admin, web, uid, station.name, 3, id);
   await go('采集设置');
   await page.getByRole('switch').click();
   await expect(page.getByRole('switch')).toBeChecked();

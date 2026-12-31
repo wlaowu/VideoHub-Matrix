@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useCallback } from 'react';
 import {
   PostComment,
@@ -7,7 +8,6 @@ import {
 } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
 import { useFieldArray } from 'react-hook-form';
-import { Button } from '@gitroom/react/form/button';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { Subreddit } from './subreddit';
 import { LemmySettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/lemmy.dto';
@@ -30,14 +30,14 @@ const LemmySettings: FC = () => {
         !(await deleteDialog(
           t(
             'are_you_sure_you_want_to_delete_this_subreddit',
-            'Are you sure you want to delete this Subreddit?'
-          )
+            'Are you sure you want to delete this Subreddit?',
+          ),
         ))
       )
         return;
       remove(index);
     },
-    [fields, remove]
+    [fields, remove],
   );
   return (
     <>
@@ -57,10 +57,7 @@ const LemmySettings: FC = () => {
       <Button onClick={addField}>{t('add_community', 'Add Community')}</Button>
       {fields.length === 0 && (
         <div className="text-red-500 text-[12px] mt-[10px]">
-          {t(
-            'please_add_at_least_one_subreddit',
-            'Please add at least one Subreddit'
-          )}
+          {t('please_add_at_least_one_subreddit', 'Please add at least one Subreddit')}
         </div>
       )}
     </>

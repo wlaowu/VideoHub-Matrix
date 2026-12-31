@@ -5,20 +5,16 @@ import { useCallback, useMemo, useState } from 'react';
 import { orderBy, uniqBy } from 'lodash';
 import clsx from 'clsx';
 import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
-import {
-  isBrandMark,
-  PlatformIcon,
-} from '@gitroom/frontend/components/ui/platform.icon.component';
+import { isBrandMark, PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { RenderAnalytics } from '@gitroom/frontend/components/platform-analytics/render.analytics';
 import dayjs from 'dayjs';
-import { Button } from '@gitroom/react/form/button';
+import { Button, MatrixLoadingState } from '@gitroom/frontend/components/matrix/ui';
 import { useRouter } from 'next/navigation';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import useCookie from 'react-use-cookie';
 import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
-import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 import {
   suggestedFeatures,
   useReconnectSuggested,
@@ -29,7 +25,7 @@ const useAnalyticsProviders = (enabled: boolean) => {
   const fetch = useFetch();
   const load = useCallback(async () => {
     return (await (await fetch('/integrations')).json()).social.filter(
-      (p: any) => p.analyticsDays?.length
+      (p: any) => p.analyticsDays?.length,
     );
   }, []);
   return useSWR(enabled ? 'analytics-providers' : null, load, {
@@ -52,9 +48,9 @@ export const PlatformAnalytics = () => {
   const toaster = useToaster();
   const reconnectSuggested = useReconnectSuggested('analytics');
   const load = useCallback(async () => {
-    return (
-      await (await fetch('/integrations/list')).json()
-    ).integrations.filter((f: any) => f.analyticsDays?.length);
+    return (await (await fetch('/integrations/list')).json()).integrations.filter(
+      (f: any) => f.analyticsDays?.length,
+    );
   }, []);
   const { data, isLoading } = useSWR('analytics-list', load, {
     revalidateOnFocus: false,
@@ -66,14 +62,10 @@ export const PlatformAnalytics = () => {
     fallbackData: [],
   });
   const sortedIntegrations = useMemo(() => {
-    return orderBy(
-      data,
-      ['type', 'disabled', 'identifier'],
-      ['desc', 'asc', 'asc']
-    );
+    return orderBy(data, ['type', 'disabled', 'identifier'], ['desc', 'asc', 'asc']);
   }, [data]);
   const { data: analyticsProviders } = useAnalyticsProviders(
-    !isLoading && !sortedIntegrations.length
+    !isLoading && !sortedIntegrations.length,
   );
   const currentIntegration = useMemo(() => {
     return sortedIntegrations[current];
@@ -107,50 +99,44 @@ export const PlatformAnalytics = () => {
 
   if (isLoading) {
     return (
-      <div className="bg-newBgColorInner p-[20px] flex flex-1 flex-col gap-[15px] transition-all items-center justify-center">
-        <LoadingComponent />
-      </div>
+      <main className="platform-analytics-state">
+        <MatrixLoadingState label="正在读取分析数据…" />
+      </main>
     );
   }
 
   if (!sortedIntegrations.length && !isLoading) {
     return (
-      <div className="bg-newBgColorInner p-[20px] flex flex-col gap-[15px] transition-all flex-1 justify-center items-center text-center">
+      <main className="platform-analytics-state">
         <div>
           <img src="/peoplemarketplace.svg" />
         </div>
         <div className="text-[48px]">
           {t('can_t_show_analytics_yet', "Can't show analytics yet")}
           <br />
-          {t(
-            'you_have_to_add_social_media_channels',
-            'You have to add Social Media channels'
-          )}
+          {t('you_have_to_add_social_media_channels', 'You have to add Social Media channels')}
         </div>
         {!!analyticsProviders.length && (
           <div className="text-[20px]">
             {t('supported', 'Supported:')}
             {uniqBy(
               analyticsProviders.map((p: any) => p.name),
-              (p: string) => p.toLowerCase()
+              (p: string) => p.toLowerCase(),
             ).join(', ')}
           </div>
         )}
         <Button onClick={() => router.push('/launches')}>
-          {t(
-            'go_to_the_calendar_to_add_channels',
-            'Go to the calendar to add channels'
-          )}
+          {t('go_to_the_calendar_to_add_channels', 'Go to the calendar to add channels')}
         </Button>
-      </div>
+      </main>
     );
   }
   return (
     <>
       <div
         className={clsx(
-          'bg-newBgColorInner p-[20px] mobile:p-[12px] flex flex-col gap-[15px] transition-all mobile:w-full',
-          collapseMenu === '1' ? 'group sidebar w-[100px]' : 'w-[260px]'
+          'bg-newBgColorInner p-[20px] mobile:p-[12px] flex flex-col gap-[15px] transition-[color,background-color,border-color,opacity,transform] mobile:w-full',
+          collapseMenu === '1' ? 'group sidebar w-[100px]' : 'w-[260px]',
         )}
       >
         <div className="flex gap-[12px] flex-col">
@@ -185,10 +171,7 @@ export const PlatformAnalytics = () => {
                 key={integration.id}
                 onClick={() => {
                   if (integration.refreshNeeded) {
-                    toaster.show(
-                      'Please reconnect the channel from the calendar',
-                      'warning'
-                    );
+                    toaster.show('Please reconnect the channel from the calendar', 'warning');
                     return;
                   }
                   setRefresh(true);
@@ -202,7 +185,7 @@ export const PlatformAnalytics = () => {
                   currentIntegration.id !== integration.id && 'cursor-pointer',
                   currentIntegration.id !== integration.id &&
                     !isBrandMark(integration.identifier) &&
-                    'opacity-20 hover:opacity-100'
+                    'opacity-20 hover:opacity-100',
                 )}
               >
                 {/* a brand mark can't be dimmed with its row: the avatar and
@@ -212,11 +195,10 @@ export const PlatformAnalytics = () => {
                     'relative rounded-full flex justify-center items-center gap-[6px]',
                     isBrandMark(integration.identifier)
                       ? 'isolate'
-                      : integration.disabled && 'opacity-50'
+                      : integration.disabled && 'opacity-50',
                   )}
                 >
-                  {(integration.inBetweenSteps ||
-                    integration.refreshNeeded) && (
+                  {(integration.inBetweenSteps || integration.refreshNeeded) && (
                     <div className="absolute start-0 top-0 w-[39px] h-[46px] cursor-pointer">
                       <div className="bg-red-500 w-[15px] h-[15px] rounded-full -start-[7px] top-[5px] absolute z-[200] text-[10px] flex justify-center items-center">
                         !
@@ -230,7 +212,7 @@ export const PlatformAnalytics = () => {
                       data-tooltip-id="tooltip"
                       data-tooltip-content={t(
                         'reconnect_suggested',
-                        'Reconnect suggested, click to see why.'
+                        'Reconnect suggested, click to see why.',
                       )}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -251,7 +233,7 @@ export const PlatformAnalytics = () => {
                       isBrandMark(integration.identifier) &&
                         (currentIntegration.id !== integration.id
                           ? 'opacity-20 group-hover/profile:opacity-100'
-                          : integration.disabled && 'opacity-50')
+                          : integration.disabled && 'opacity-50'),
                     )}
                     alt={integration.identifier}
                     width={36}
@@ -269,18 +251,16 @@ export const PlatformAnalytics = () => {
                     iconClassName="z-10 rounded-[8px] border border-fifth"
                     markClassName={clsx(
                       'z-[201] -mb-[5px] -me-[3px] bg-newBgColorInner group-hover/profile:bg-boxHover',
-                      currentIntegration.id !== integration.id &&
-                        'hidden group-hover/profile:flex'
+                      currentIntegration.id !== integration.id && 'hidden group-hover/profile:flex',
                     )}
                   />
                 </div>
                 <div
                   className={clsx(
                     'flex-1 whitespace-nowrap text-ellipsis overflow-hidden group-[.sidebar]:hidden mobile:hidden',
-                    currentIntegration.id !== integration.id &&
-                      isBrandMark(integration.identifier)
+                    currentIntegration.id !== integration.id && isBrandMark(integration.identifier)
                       ? 'opacity-20 group-hover/profile:opacity-100'
-                      : integration.disabled && 'opacity-50'
+                      : integration.disabled && 'opacity-50',
                   )}
                 >
                   {integration.name}
@@ -295,29 +275,22 @@ export const PlatformAnalytics = () => {
           <div className="flex-1 flex flex-col gap-[14px]">
             <div className="flex items-center justify-between gap-[12px] mobile:flex-col mobile:items-stretch">
               <div className="flex flex-col min-w-0">
-                <div className="text-[18px] font-[600] truncate">
-                  {currentIntegration?.name}
-                </div>
+                <div className="text-[18px] font-[600] truncate">{currentIntegration?.name}</div>
                 <div className="text-[13px] text-textItemBlur">
-                  {dayjs().subtract(keys, 'day').format('MMM D')} -{' '}
-                  {dayjs().format('MMM D, YYYY')}
+                  {dayjs().subtract(keys, 'day').format('MMM D')} - {dayjs().format('MMM D, YYYY')}
                 </div>
               </div>
               <div className="flex p-[4px] border border-newTableBorder rounded-[8px] text-[14px] font-[500]">
                 {options.map((option) => (
-                  <button
+                  <Button
                     type="button"
                     key={option.key}
                     onClick={() => setKey(option.key)}
-                    className={clsx(
-                      'pt-[6px] pb-[5px] px-[12px] min-w-[80px] text-center rounded-[6px] mobile:flex-1 mobile:min-w-0',
-                      keys === option.key
-                        ? 'text-textItemFocused bg-boxFocused'
-                        : 'text-textItemBlur'
-                    )}
+                    secondary={keys !== option.key}
+                    className="min-w-[80px] mobile:flex-1 mobile:min-w-0"
                   >
                     {option.value}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>

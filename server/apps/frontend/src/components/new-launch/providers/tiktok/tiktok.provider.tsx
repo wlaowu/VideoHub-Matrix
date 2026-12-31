@@ -1,21 +1,16 @@
 'use client';
 
-import {
-  FC,
-  useMemo,
-} from 'react';
+import { Input, Select, Checkbox } from '@gitroom/frontend/components/matrix/ui';
+import { FC, useMemo } from 'react';
 import {
   PostComment,
   withProvider,
 } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
 import { TikTokDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/tiktok.dto';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { Select } from '@gitroom/react/form/select';
-import { Checkbox } from '@gitroom/react/form/checkbox';
 import clsx from 'clsx';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { Input } from '@gitroom/react/form/input';
 import { TiktokPreview } from '@gitroom/frontend/components/new-launch/providers/tiktok/tiktok.preview';
 import { TikTokMusicSelector } from '@gitroom/frontend/components/new-launch/providers/tiktok/tiktok.music';
 import { TikTokLocationSelector } from '@gitroom/frontend/components/new-launch/providers/tiktok/tiktok.location';
@@ -56,12 +51,12 @@ const TikTokSettings: FC<{
     if (!isUploadMode) {
       return t(
         'tiktok_restriction_direct_video',
-        'TikTok restriction: For direct post with video, your post content is used as the title. A separate title field is not available.'
+        'TikTok restriction: For direct post with video, your post content is used as the title. A separate title field is not available.',
       );
     }
     return t(
       'tiktok_restriction_upload_video',
-      'TikTok restriction: For upload-only video, TikTok does not accept a title or message. The content will default to "#Postiz" and you can edit it inside the TikTok app before publishing.'
+      'TikTok restriction: For upload-only video, TikTok does not accept a title or message. The content will default to "#Postiz" and you can edit it inside the TikTok app before publishing.',
     );
   }, [hasMedia, isUploadMode, isVideo, t]);
 
@@ -86,16 +81,13 @@ const TikTokSettings: FC<{
   const contentPostingMethod = [
     {
       value: 'DIRECT_POST',
-      label: t(
-        'post_content_directly_to_tiktok',
-        'Post content directly to TikTok'
-      ),
+      label: t('post_content_directly_to_tiktok', 'Post content directly to TikTok'),
     },
     {
       value: 'UPLOAD',
       label: t(
         'upload_content_to_tiktok_without_posting',
-        'Upload content to TikTok without posting it'
+        'Upload content to TikTok without posting it',
       ),
     },
   ];
@@ -153,7 +145,7 @@ const TikTokSettings: FC<{
         {t(
           'choose_upload_without_posting_description',
           `Choose upload without posting if you want to review and edit your content within TikTok's app before publishing.
-        This gives you access to TikTok's built-in editing tools and lets you make final adjustments before posting. The additional settings are only available when posting directly to TikTok.`
+        This gives you access to TikTok's built-in editing tools and lets you make final adjustments before posting. The additional settings are only available when posting directly to TikTok.`,
         )}
       </div>
       <Select
@@ -169,7 +161,12 @@ const TikTokSettings: FC<{
           </option>
         ))}
       </Select>
-      {isUploadMode && <div className="-mt-[23px] mb-[23px] text-red-600">After posting you fill find a notification inside your Inbox about your post (not content studio)</div>}
+      {isUploadMode && (
+        <div className="-mt-[23px] mb-[23px] text-red-600">
+          After posting you fill find a notification inside your Inbox about your post (not content
+          studio)
+        </div>
+      )}
       <div className={clsx('flex flex-col', directPostOnly)}>
         <Select
           label={
@@ -193,11 +190,11 @@ const TikTokSettings: FC<{
           {isBusiness
             ? t(
                 'tiktok_random_music_only_for_photos',
-                'This feature is available only for photos, it adds a random trending track from TikTok\'s commercial music library.'
+                "This feature is available only for photos, it adds a random trending track from TikTok's commercial music library.",
               )
             : t(
                 'this_feature_available_only_for_photos',
-                'This feature available only for photos, it will add a default music that\n        you can change later.'
+                'This feature available only for photos, it will add a default music that\n        you can change later.',
               )}
         </div>
         {isBusiness && (
@@ -206,9 +203,7 @@ const TikTokSettings: FC<{
                 selector is hidden (but stays registered) while it's on. */}
             <div
               className={clsx(
-                !isVideo &&
-                  autoAddMusic === 'yes' &&
-                  'invisible h-0 overflow-hidden'
+                !isVideo && autoAddMusic === 'yes' && 'invisible h-0 overflow-hidden',
               )}
             >
               <TikTokMusicSelector
@@ -224,9 +219,7 @@ const TikTokSettings: FC<{
           </div>
         )}
         <hr className="mb-[15px] border-tableBorder" />
-        <div className="text-[14px] mb-[10px]">
-          {t('tiktok_video_features', 'Video features')}
-        </div>
+        <div className="text-[14px] mb-[10px]">{t('tiktok_video_features', 'Video features')}</div>
         <div className="flex gap-[40px]">
           <Checkbox
             variant="hollow"
@@ -290,12 +283,12 @@ const TikTokSettings: FC<{
               <div>
                 {t(
                   'your_video_will_be_labeled_promotional',
-                  'Your video will be labeled "Promotional Content".'
+                  'Your video will be labeled "Promotional Content".',
                 )}
                 <br />
                 {t(
                   'this_cannot_be_changed_once_posted',
-                  'This cannot be changed once your video is posted.'
+                  'This cannot be changed once your video is posted.',
                 )}
               </div>
             </div>
@@ -303,7 +296,7 @@ const TikTokSettings: FC<{
           <div className="text-[14px] my-[10px] text-balance">
             {t(
               'turn_on_to_disclose_video_promotes',
-              'Turn on to disclose that this video promotes goods or services in\n          exchange for something of value. You video could promote yourself, a\n          third party, or both.'
+              'Turn on to disclose that this video promotes goods or services in\n          exchange for something of value. You video could promote yourself, a\n          third party, or both.',
             )}
           </div>
         </div>
@@ -317,14 +310,11 @@ const TikTokSettings: FC<{
             })}
           />
           <div className="text-balance my-[10px] text-[14px]">
-            {t(
-              'you_are_promoting_yourself',
-              'You are promoting yourself or your own brand.'
-            )}
+            {t('you_are_promoting_yourself', 'You are promoting yourself or your own brand.')}
             <br />
             {t(
               'this_video_will_be_classified_brand_organic',
-              'This video will be classified as Brand Organic.'
+              'This video will be classified as Brand Organic.',
             )}
           </div>
           <Checkbox
@@ -338,20 +328,17 @@ const TikTokSettings: FC<{
           <div className="text-balance my-[10px] text-[14px]">
             {t(
               'you_are_promoting_another_brand',
-              'You are promoting another brand or a third party.'
+              'You are promoting another brand or a third party.',
             )}
             <br />
             {t(
               'this_video_will_be_classified_branded_content',
-              'This video will be classified as Branded Content.'
+              'This video will be classified as Branded Content.',
             )}
           </div>
           {(brand_organic_toggle || brand_content_toggle) && (
             <div className="my-[10px] text-[14px] text-balance">
-              {t(
-                'by_posting_you_agree_to_tiktoks',
-                "By posting, you agree to TikTok's"
-              )}
+              {t('by_posting_you_agree_to_tiktoks', "By posting, you agree to TikTok's")}
               {[
                 brand_organic_toggle || brand_content_toggle ? (
                   <a

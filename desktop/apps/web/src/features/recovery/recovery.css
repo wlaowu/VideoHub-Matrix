@@ -1,5 +1,8 @@
 /* One canvas for assignment, discovery and activity. Long identifiers wrap inside their rows. */
 .source-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--accent);
   background: var(--selected);
   border-radius: 5px;
@@ -20,7 +23,7 @@
 .station-actions {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 .collection-head,
 .collection-preview,
@@ -38,11 +41,11 @@
 }
 .collection-head {
   justify-content: space-between;
-  padding: 16px 20px;
+  padding: 12px 16px;
   gap: 12px;
 }
 .collection-head .ui-search {
-  width: min(220px, 100%);
+  width: min(240px, 100%);
 }
 .collection-head h2 span {
   font-size: 12px;
@@ -53,7 +56,7 @@
 }
 .collection-discovery,
 .collection-settings {
-  padding: 18px 20px;
+  padding: 16px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
@@ -74,6 +77,25 @@
   margin-bottom: 0;
   flex: 1;
   min-width: 0;
+}
+/* Keep the submit button aligned with the input when validation adds a row. */
+@media (min-width: 701px) {
+  .collection-discovery form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    row-gap: 0;
+    align-items: stretch;
+  }
+  .collection-discovery .ui-field {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .collection-discovery form > button {
+    grid-area: 2 / 2;
+  }
 }
 .collection-list p,
 .collection-discovery p:not([role='alert']),
@@ -114,7 +136,7 @@
 .collection-row,
 .collection-job {
   border-top: 1px solid var(--station-line);
-  padding: 15px 20px;
+  padding: 12px 16px;
 }
 .collection-row:hover,
 .collection-job:hover {
@@ -124,7 +146,7 @@
 .collection-job {
   display: grid;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1fr) minmax(106px, auto);
 }
 .collection-avatar {
@@ -145,7 +167,7 @@
 }
 .station-author {
   display: block;
-  color: var(--accent);
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 .collection-tools,
@@ -153,24 +175,69 @@
   justify-content: flex-end;
 }
 .station-actions {
-  gap: 4px;
+  gap: 6px;
 }
 .collection-list .ui-pagination {
-  margin: 12px 16px;
+  margin: 0 4px;
 }
 .station-list[data-collect='true'] .station-action-col {
-  width: 194px;
+  width: 210px;
 }
 .collection-job {
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  min-height: 70px;
+}
+.collection-job-name {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.collection-job-name span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.collection-job-state {
+  display: grid;
+  justify-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.collection-job :is(bdi, time),
+.collection-account [translate='no'] {
+  font-variant-numeric: tabular-nums;
+}
+.collection-job p bdi,
+.collection-job-name span {
+  font: 12px/1.5 var(--font-family-mono);
+}
+.collection-job > div:last-child bdi {
+  font-weight: 600;
+}
+.collection-unavailable {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.collection-line .collection-tools a {
+  color: var(--accent);
+  min-height: 30px;
+}
+.collection-line .collection-account p {
+  font-size: 12px;
+}
+.collection-account strong {
+  display: inline-block;
+  margin-bottom: 2px;
 }
 .collection-job > div:last-child {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .collection-catalog {
-  background: var(--subtle);
-  margin-block: 14px 4px;
+  container: catalog / inline-size;
+  background: var(--surface-muted);
+  margin-block: 8px 4px;
   padding: 16px;
   border-radius: 10px;
   white-space: normal;
@@ -189,7 +256,7 @@
 .collection-catalog-progress {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px 8px;
   flex-wrap: wrap;
   font-size: 12px;
   color: var(--muted);
@@ -200,8 +267,19 @@
 .catalog-head > button {
   margin-inline-start: auto;
 }
+.catalog-scroll-hint {
+  display: none;
+}
+@container catalog (width < 540px) {
+  .catalog-scroll-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
 .collection-table {
   overflow: auto;
+  overscroll-behavior-x: contain;
   max-width: 100%;
   outline-offset: 2px;
 }
@@ -241,7 +319,7 @@
     max-width: 120px;
   }
   .station-list[data-collect='true'] .station-action-col {
-    width: 170px;
+    width: 186px;
   }
 }
 @media (max-width: 700px) {
@@ -270,6 +348,9 @@
   }
   .collection-line > div:nth-child(2) {
     max-width: 101px;
+  }
+  .collection-job {
+    grid-template-columns: minmax(0, 1fr) minmax(100px, 39%);
   }
   .collection-job > div:last-child {
     grid-column: 1/-1;
@@ -301,7 +382,7 @@
     font-size: 11px;
   }
   .station-list[data-collect='true'] .station-action-col {
-    width: 103px;
+    width: 116px;
   }
   .station-actions {
     justify-content: center;

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 320" width="1320" height="320" fill="none">
+  <rect width="1320" height="320" fill="#FFFFFF"/>
+  <g transform="translate(24 24) scale(.53125)">
+    <image href="icon.svg" x="0" y="0" width="512" height="512" preserveAspectRatio="xMidYMid meet"/>
+  </g>
+  <text x="314" y="184" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="84" font-weight="700" letter-spacing="-2.5" fill="#112A58">VideoHub</text>
+  <text x="784" y="184" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="84" font-weight="700" letter-spacing="-2.5" fill="#1764EA">Matrix</text>
+</svg>

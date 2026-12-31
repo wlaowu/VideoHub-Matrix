@@ -1,26 +1,17 @@
 'use client';
 
-import React, {
-  FC,
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { FC, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import useCookie from 'react-use-cookie';
 import { useRouter } from 'next/navigation';
 import { useClickOutside } from '@mantine/hooks';
 import SafeImage from '@gitroom/react/helpers/safe.image';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button } from '@gitroom/react/form/button';
-import { Slider } from '@gitroom/react/form/slider';
+import { Button, MatrixLoadingState, Slider } from '@gitroom/frontend/components/matrix/ui';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
 import { useIntegrationList } from '@gitroom/frontend/components/launches/helpers/use.integration.list';
 import {
@@ -86,7 +77,7 @@ const RowMenu: FC<{
       }}
       className={clsx(
         'w-full text-start px-[12px] h-[36px] rounded-[6px] text-[14px] hover:bg-boxHover',
-        danger && 'text-red-400'
+        danger && 'text-red-400',
       )}
     >
       {label}
@@ -138,9 +129,7 @@ const RowMenu: FC<{
   );
 };
 
-const Stat: FC<{ label: string; value: number; danger?: boolean }> = (
-  props
-) => {
+const Stat: FC<{ label: string; value: number; danger?: boolean }> = (props) => {
   const { label, value, danger } = props;
   return (
     <div className="flex flex-col items-end min-w-[56px]">
@@ -148,10 +137,7 @@ const Stat: FC<{ label: string; value: number; danger?: boolean }> = (
         {label}
       </div>
       <div
-        className={clsx(
-          'text-[18px] font-[600] tabular-nums',
-          danger && !!value && 'text-red-400'
-        )}
+        className={clsx('text-[18px] font-[600] tabular-nums', danger && !!value && 'text-red-400')}
       >
         {value}
       </div>
@@ -182,11 +168,8 @@ const AutomationRow: FC<{
         toaster.show(
           typeof message === 'string'
             ? message
-            : t(
-                'could_not_save_the_automation',
-                'Could not save the automation'
-              ),
-          'warning'
+            : t('could_not_save_the_automation', 'Could not save the automation'),
+          'warning',
         );
         return;
       }
@@ -200,11 +183,11 @@ const AutomationRow: FC<{
               name: automation.name,
               interpolation: { escapeValue: false },
             }),
-        'success'
+        'success',
       );
       reload();
     },
-    [automation, reload]
+    [automation, reload],
   );
 
   const deleteAutomation = useCallback(async () => {
@@ -213,8 +196,8 @@ const AutomationRow: FC<{
         t(
           'are_you_sure_you_want_to_delete',
           `Are you sure you want to delete ${automation.name}?`,
-          { name: automation.name, interpolation: { escapeValue: false } }
-        )
+          { name: automation.name, interpolation: { escapeValue: false } },
+        ),
       ))
     ) {
       return;
@@ -237,12 +220,10 @@ const AutomationRow: FC<{
         <span
           className={clsx(
             'text-[13px] font-[500]',
-            automation.activated ? 'text-newTextColor' : 'text-textItemBlur'
+            automation.activated ? 'text-newTextColor' : 'text-textItemBlur',
           )}
         >
-          {automation.activated
-            ? t('status_live', 'Live')
-            : t('status_paused', 'Paused')}
+          {automation.activated ? t('status_live', 'Live') : t('status_paused', 'Paused')}
         </span>
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-[4px] mobile:basis-full mobile:order-first">
@@ -257,18 +238,9 @@ const AutomationRow: FC<{
       </div>
       <div className="flex gap-[16px] mobile:flex-1 mobile:justify-end">
         <Stat label={t('run_sent', 'Sent')} value={automation.stats.sent} />
-        <Stat
-          label={t('failed', 'Failed')}
-          value={automation.stats.failed}
-          danger={true}
-        />
+        <Stat label={t('failed', 'Failed')} value={automation.stats.failed} danger={true} />
       </div>
-      <RowMenu
-        name={automation.name}
-        edit={edit}
-        duplicate={duplicate}
-        remove={deleteAutomation}
-      />
+      <RowMenu name={automation.name} edit={edit} duplicate={duplicate} remove={deleteAutomation} />
     </li>
   );
 };
@@ -287,7 +259,7 @@ const useTemplates = () => {
         title: t('template_link_title', 'Send a link by private message'),
         description: t(
           'template_link_description',
-          'People comment LINK and get your link in their messages.'
+          'People comment LINK and get your link in their messages.',
         ),
         draft: {
           match: 'word',
@@ -305,7 +277,7 @@ const useTemplates = () => {
         title: t('template_guide_title', 'Give away a free guide'),
         description: t(
           'template_guide_description',
-          'People comment GUIDE and get your guide, a public thank you shows others it works.'
+          'People comment GUIDE and get your guide, a public thank you shows others it works.',
         ),
         draft: {
           match: 'word',
@@ -322,7 +294,7 @@ const useTemplates = () => {
         title: t('template_thanks_title', 'Thank everyone who comments'),
         description: t(
           'template_thanks_description',
-          'A public thank you under every comment, no private message.'
+          'A public thank you under every comment, no private message.',
         ),
         draft: {
           match: 'any',
@@ -336,13 +308,11 @@ const useTemplates = () => {
         },
       },
     ],
-    [t]
+    [t],
   );
 };
 
-const EmptyState: FC<{ start: (draft?: AutomationDraft) => void }> = (
-  props
-) => {
+const EmptyState: FC<{ start: (draft?: AutomationDraft) => void }> = (props) => {
   const { start } = props;
   const t = useT();
   const templates = useTemplates();
@@ -361,7 +331,7 @@ const EmptyState: FC<{ start: (draft?: AutomationDraft) => void }> = (
         <p className="text-[14px] text-textItemBlur">
           {t(
             'automations_empty_description',
-            'Answer every comment in seconds, even while you sleep. Pick an automation when you schedule a post, or run it on every post of a channel.'
+            'Answer every comment in seconds, even while you sleep. Pick an automation when you schedule a post, or run it on every post of a channel.',
           )}
         </p>
       </div>
@@ -391,9 +361,7 @@ const EmptyState: FC<{ start: (draft?: AutomationDraft) => void }> = (
               className="flex flex-col gap-[6px] text-start p-[16px] rounded-[12px] bg-newTableHeader border border-newTableBorder hover:border-newTextColor/60 transition-colors"
             >
               <span className="text-[14px] font-[600]">{template.title}</span>
-              <span className="text-[13px] text-textItemBlur">
-                {template.description}
-              </span>
+              <span className="text-[13px] text-textItemBlur">{template.description}</span>
             </button>
           ))}
         </div>
@@ -426,16 +394,11 @@ const AutomationsList: FC<{
         size: '1040px',
         maxSize: '96vw',
         children: (
-          <AutomationModal
-            type={type}
-            automation={automation}
-            draft={draft}
-            reload={reload}
-          />
+          <AutomationModal type={type} automation={automation} draft={draft} reload={reload} />
         ),
       });
     },
-    [type, reload]
+    [type, reload],
   );
 
   const duplicate = useCallback(
@@ -452,7 +415,7 @@ const AutomationsList: FC<{
         dm: automation.dm,
         channels: automation.channels,
       }),
-    [open]
+    [open],
   );
 
   // the channels of this platform that can't run all of its actions
@@ -461,17 +424,14 @@ const AutomationsList: FC<{
       channels.filter(
         (channel: any) =>
           !channel.disabled &&
-          type.actions.some(
-            (action) => !(channel.automations || []).includes(action.type)
-          )
+          type.actions.some((action) => !(channel.automations || []).includes(action.type)),
       ),
-    [channels, type]
+    [channels, type],
   );
 
   const live = automations.filter((p) => p.activated);
   const paused = automations.filter((p) => !p.activated);
-  const shown =
-    status === 'live' ? live : status === 'paused' ? paused : automations;
+  const shown = status === 'live' ? live : status === 'paused' ? paused : automations;
   const tabs: { id: Status; label: string; count: number }[] = [
     { id: 'all', label: t('all', 'All'), count: automations.length },
     { id: 'live', label: t('status_live', 'Live'), count: live.length },
@@ -486,29 +446,22 @@ const AutomationsList: FC<{
     <div className="flex-1 flex flex-col gap-[16px] min-w-0">
       <div className="flex items-center justify-between gap-[12px] mobile:flex-col mobile:items-stretch">
         <div className="flex flex-col min-w-0">
-          <h2 className="text-[20px] font-[600] truncate">
-            {type.name.split('\n')[0]}
-          </h2>
+          <h2 className="text-[20px] font-[600] truncate">{type.name.split('\n')[0]}</h2>
           <div className="text-[13px] text-textItemBlur">
             {t(
               'automations_description',
-              'Reply to comments and send private messages automatically. Pick the automation of a post when you schedule it.'
+              'Reply to comments and send private messages automatically. Pick the automation of a post when you schedule it.',
             )}
           </div>
         </div>
-        <Button onClick={() => open()}>
-          {t('create_automation', 'Create automation')}
-        </Button>
+        <Button onClick={() => open()}>{t('create_automation', 'Create automation')}</Button>
       </div>
       {!!needsReconnect.length && (
         <ReconnectBanner
-          title={t(
-            'reconnect_needed_title',
-            'Reconnect to turn on replies and messages'
-          )}
+          title={t('reconnect_needed_title', 'Reconnect to turn on replies and messages')}
           description={t(
             'reconnect_needed_description',
-            'These channels were connected before automations and miss the permissions they need. Nothing is sent from them until they are reconnected.'
+            'These channels were connected before automations and miss the permissions they need. Nothing is sent from them until they are reconnected.',
           )}
         >
           <ReconnectChannels channels={needsReconnect} />
@@ -528,9 +481,7 @@ const AutomationsList: FC<{
                   onClick={() => setStatus(tab.id)}
                   className={clsx(
                     'pt-[6px] pb-[5px] px-[12px] min-w-[80px] text-center rounded-[6px] mobile:flex-1 mobile:min-w-0',
-                    status === tab.id
-                      ? 'text-textItemFocused bg-boxFocused'
-                      : 'text-textItemBlur'
+                    status === tab.id ? 'text-textItemFocused bg-boxFocused' : 'text-textItemBlur',
                   )}
                 >
                   {tab.label} <span className="tabular-nums">{tab.count}</span>
@@ -574,11 +525,7 @@ export const Automations = () => {
   const [collapseMenu, setCollapseMenu] = useCookie('collapseMenu', '0');
   const { data: types, isLoading: typesLoading } = useAutomationTypes();
   const { data: channels, isLoading: channelsLoading } = useIntegrationList();
-  const {
-    data: automations,
-    isLoading: automationsLoading,
-    mutate,
-  } = useAutomations();
+  const { data: automations, isLoading: automationsLoading, mutate } = useAutomations();
   const user = useUser();
   const { billingEnabled } = useVariables();
 
@@ -586,11 +533,9 @@ export const Automations = () => {
   const platforms = useMemo(
     () =>
       (types || []).filter((type) =>
-        (channels || []).some(
-          (channel: any) => channel.identifier === type.identifier
-        )
+        (channels || []).some((channel: any) => channel.identifier === type.identifier),
       ),
-    [types, channels]
+    [types, channels],
   );
 
   const currentPlatform = platforms[current] || platforms[0];
@@ -598,7 +543,7 @@ export const Automations = () => {
   if (typesLoading || channelsLoading || automationsLoading) {
     return (
       <div className="bg-newBgColorInner p-[20px] flex flex-1 flex-col gap-[15px] items-center justify-center">
-        <LoadingComponent />
+        <MatrixLoadingState label={t('loading', 'Loading…')} />
       </div>
     );
   }
@@ -608,14 +553,9 @@ export const Automations = () => {
     return (
       <div className="bg-newBgColorInner p-[20px] flex flex-1 flex-col gap-[15px] items-center justify-center text-center">
         <div className="text-[24px]">
-          {t(
-            'automations_need_a_plan',
-            'Automations are part of the paid plans'
-          )}
+          {t('automations_need_a_plan', 'Automations are part of the paid plans')}
         </div>
-        <Button onClick={() => router.push('/billing')}>
-          {t('upgrade', 'Upgrade')}
-        </Button>
+        <Button onClick={() => router.push('/billing')}>{t('upgrade', 'Upgrade')}</Button>
       </div>
     );
   }
@@ -626,14 +566,11 @@ export const Automations = () => {
         <div className="text-[24px]">
           {t(
             'automations_need_a_channel',
-            'Connect a channel that supports automations to start using them'
+            'Connect a channel that supports automations to start using them',
           )}
         </div>
         <Button onClick={() => router.push('/launches')}>
-          {t(
-            'go_to_the_calendar_to_add_channels',
-            'Go to the calendar to add channels'
-          )}
+          {t('go_to_the_calendar_to_add_channels', 'Go to the calendar to add channels')}
         </Button>
       </div>
     );
@@ -643,21 +580,26 @@ export const Automations = () => {
     <div className="flex flex-1 gap-[1px] mobile:flex-col">
       <div
         className={clsx(
-          'bg-newBgColorInner p-[20px] mobile:p-[12px] flex flex-col gap-[15px] transition-all',
+          'bg-newBgColorInner p-[20px] mobile:p-[12px] flex flex-col gap-[15px] transition-[color,background-color,border-color,opacity,transform]',
           collapseMenu === '1'
             ? 'group sidebar w-[100px] mobile:w-full'
-            : 'w-[260px] mobile:w-full'
+            : 'w-[260px] mobile:w-full',
         )}
       >
         <div className="flex items-center mobile:hidden">
           <h2 className="group-[.sidebar]:hidden flex-1 text-[20px] font-[500]">
             {t('platforms', 'Platforms')}
           </h2>
-          <div
+          <Button
+            variant="icon"
+            type="button"
+            aria-label={t('platforms', 'Platforms')}
+            aria-expanded={collapseMenu !== '1'}
             onClick={() => setCollapseMenu(collapseMenu === '1' ? '0' : '1')}
-            className="group-[.sidebar]:rotate-[180deg] group-[.sidebar]:mx-auto text-btnText bg-btnSimple rounded-[6px] w-[24px] h-[24px] flex items-center justify-center cursor-pointer select-none"
+            className="group-[.sidebar]:rotate-[180deg] group-[.sidebar]:mx-auto"
           >
             <svg
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               width="7"
               height="13"
@@ -672,12 +614,12 @@ export const Automations = () => {
                 strokeLinejoin="round"
               />
             </svg>
-          </div>
+          </Button>
         </div>
         <div className="flex gap-[15px] mobile:gap-[12px] flex-col mobile:flex-row mobile:overflow-x-auto">
           {platforms.map((platform, index) => {
             const count = (automations || []).filter(
-              (p) => p.platform === platform.identifier
+              (p) => p.platform === platform.identifier,
             ).length;
             const selected = currentPlatform.identifier === platform.identifier;
             return (
@@ -688,7 +630,7 @@ export const Automations = () => {
                 onClick={() => setCurrent(index)}
                 className={clsx(
                   'flex gap-[8px] items-center text-start group/profile hover:bg-boxHover rounded-e-[8px] mobile:shrink-0',
-                  !selected && 'opacity-20 hover:opacity-100'
+                  !selected && 'opacity-20 hover:opacity-100',
                 )}
               >
                 <div className="relative flex items-center gap-[8px]">
@@ -726,10 +668,10 @@ export const Automations = () => {
           key={currentPlatform.identifier}
           type={currentPlatform}
           automations={(automations || []).filter(
-            (automation) => automation.platform === currentPlatform.identifier
+            (automation) => automation.platform === currentPlatform.identifier,
           )}
           channels={(channels || []).filter(
-            (channel: any) => channel.identifier === currentPlatform.identifier
+            (channel: any) => channel.identifier === currentPlatform.identifier,
           )}
           reload={mutate}
         />

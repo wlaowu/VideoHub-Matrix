@@ -94,12 +94,26 @@
     },
     {
       "title": "任务状态",
-      "names": ["TaskStatus"],
-      "use": "按当前阶段已确认的状态展示图形和本地化文字。过期时保留上次记录，不能由传输进度推断发布结果。"
+      "names": ["TaskStatus", "StatusBadge"],
+      "use": "TaskStatus 表示执行任务，StatusBadge 标识工作站、数据源及原单回执。按已确认状态展示图形和本地化文字。过期时保留上次记录，不能由传输进度推断发布结果。"
     },
     {
       "title": "表单与操作",
-      "names": ["Button", "Input", "Select"],
+      "names": [
+        "Button",
+        "Input",
+        "Select",
+        "ConfirmationDialog",
+        "DialogPanel",
+        "AccessDeniedState",
+        "MatrixLoadingState",
+        "Checkbox",
+        "Textarea",
+        "Slider",
+        "Canonical",
+        "ColorPicker",
+        "MultiSelect"
+      ],
       "use": "由 Matrix 入口适配 Postiz 表单。侧栏折叠分组使用 navigation。新区域可启用翡翠曜石外观，既有页面默认保留 Postiz 主题。"
     }
   ]

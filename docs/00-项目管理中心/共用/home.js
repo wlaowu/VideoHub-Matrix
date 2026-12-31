@@ -3,12 +3,48 @@
   const $ = (id) => document.getElementById(id);
   const { esc: e, icon } = VH,
     { progress: p } = VHIndex;
+  const states = ['已完成', '部分完成', '待验证', '未开发'];
+  const sum = (counts) => states.reduce((n, state) => n + counts[state], 0);
+
+  // The document home and management center use the same per-phase totals.
+  globalThis.VHPhaseSummary = (phase, board, acceptance) => {
+    if (!phase?.business || !phase.joint || !phase.acceptance) return '';
+    const { owned, related, passed } = phase.acceptance;
+    const track = (key, title) => {
+      const count = phase[key];
+      return `<a data-track="${key}" href="${e(board)}#lists/${e(phase.id)}?track=${key}">
+        <strong>${title}<b>${sum(count)} 项</b></strong>
+        <span class="vh-split">${states.map((name) => `<span>${name} <b>${count[name]}</b></span>`).join('')}</span>
+        ${icon('right')}</a>`;
+    };
+    return `<section class="vh-breakdown" aria-label="阶段 ${e(phase.id)} 进度">
+      <div class="vh-breakdown-head">
+        <h2>阶段 ${e(phase.id)} · ${e(phase.name)}</h2>
+        <span>业务、联调与正式验收分别统计。</span>
+      </div>
+      ${track('business', '业务开发')}
+      ${track('joint', '联调验证')}
+      <a data-track="acceptance" href="${e(acceptance)}/${e(phase.id)}">
+        <strong>正式验收<b>${related} 项</b></strong>
+        <span class="vh-split"><span>已通过 <b>${passed}</b></span>
+        <span>本阶段负责 <b>${owned}</b></span><span>其他阶段负责 <b>${related - owned}</b></span></span>
+        ${icon('right')}</a>
+    </section>`;
+  };
+
+  // On the management center only the shared renderer is needed.
+  if (!$('phaseNow')) return;
   const { batch } = VHReport;
-  $('phaseNow').innerHTML =
-    `<div><span class="vh-pill">阶段 ${e(p.phase.id)}</span><b>${e(p.phase.name)}</b><span>·　${e(p.phase.status)}</span></div><div>审计基线 <code>${e(batch.commit.slice(0, 7))}</code>　${e(VH.period(batch))}</div>`;
+  $('phaseNow').innerHTML = VHPhaseSummary(
+    p.phase,
+    '07-开发任务/index.html',
+    '00-项目管理中心/index.html#acceptance',
+  );
+  $('auditInfo').innerHTML =
+    `<div>核对日期 ${e(p.date)}　·　${e(p.phase.status)}</div><div>审计基线 <code>${e(batch.commit.slice(0, 7))}</code>　${e(VH.period(batch))}</div>`;
   $('audit').innerHTML = VHReport.main();
-  $('listMark').textContent = '已勾选 ' + p.marked + ' / ' + p.total + ' 项';
-  $('caseMark').textContent = p.pending + ' 项待执行';
+  $('listMark').textContent = '各阶段分项与依赖';
+  $('caseMark').textContent = '全项目 ' + p.pending + ' 项待执行';
   document
     .querySelectorAll('[data-icon]')
     .forEach((a) => a.insertAdjacentHTML('afterbegin', icon(a.dataset.icon)));

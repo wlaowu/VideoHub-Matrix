@@ -1,21 +1,18 @@
 'use client';
 
-import React, { FC, Fragment, useCallback, useMemo, useState } from 'react';
+import React, { FC, Fragment, useCallback, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import useSWR from 'swr';
-import { Button } from '@gitroom/react/form/button';
+import { Button, Input, Select, Slider } from '@gitroom/frontend/components/matrix/ui';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { Input } from '@gitroom/react/form/input';
 import { FormProvider, useForm } from 'react-hook-form';
 import { array, boolean, object, string } from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Select } from '@gitroom/react/form/select';
 import { PickPlatforms } from '@gitroom/frontend/components/launches/helpers/pick.platform.component';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import clsx from 'clsx';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { CopilotTextarea } from '@copilotkit/react-textarea';
-import { Slider } from '@gitroom/react/form/slider';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 export const Autopost: FC = () => {
   const fetch = useFetch();
@@ -34,17 +31,15 @@ export const Autopost: FC = () => {
         children: <AddOrEditWebhook data={data} reload={mutate} />,
       });
     },
-    []
+    [],
   );
   const deleteHook = useCallback(
     (data: any) => async () => {
       if (
         await deleteDialog(
-          t(
-            'are_you_sure_you_want_to_delete',
-            `Are you sure you want to delete ${data.name}?`,
-            { name: data.name }
-          )
+          t('are_you_sure_you_want_to_delete', `Are you sure you want to delete ${data.name}?`, {
+            name: data.name,
+          }),
         )
       ) {
         await fetch(`/autopost/${data.id}`, {
@@ -54,7 +49,7 @@ export const Autopost: FC = () => {
         toaster.show(t('webhook_deleted_successfully', 'Webhook deleted successfully'), 'success');
       }
     },
-    []
+    [],
   );
   const changeActive = useCallback(
     (data: any) => async (ac: 'on' | 'off') => {
@@ -66,7 +61,7 @@ export const Autopost: FC = () => {
       });
       mutate();
     },
-    [mutate]
+    [mutate],
   );
   return (
     <div className="flex flex-col">
@@ -74,7 +69,7 @@ export const Autopost: FC = () => {
       <div className="text-customColor18 mt-[4px]">
         {t(
           'autopost_creates_drafts_from_your_rss_new_items',
-          'Autopost creates drafts from your RSS new items, review and schedule them from the calendar to publish them'
+          'Autopost creates drafts from your RSS new items, review and schedule them from the calendar to publish them',
         )}
       </div>
       <div className="my-[16px] mt-[16px] bg-sixth border-fifth items-center border rounded-[4px] p-[24px] flex gap-[24px]">
@@ -92,20 +87,17 @@ export const Autopost: FC = () => {
                   <div className="flex flex-col justify-center">{p.url}</div>
                   <div className="flex flex-col justify-center">
                     <div>
-                      <Button onClick={addWebhook(p)}>
-                        {t('edit', 'Edit')}
-                      </Button>
+                      <Button onClick={addWebhook(p)}>{t('edit', 'Edit')}</Button>
                     </div>
                   </div>
                   <div className="flex flex-col justify-center">
                     <div>
-                      <Button onClick={deleteHook(p)}>
-                        {t('delete', 'Delete')}
-                      </Button>
+                      <Button onClick={deleteHook(p)}>{t('delete', 'Delete')}</Button>
                     </div>
                   </div>
                   <div>
                     <Slider
+                      label={`${t('active', 'Active')} · ${p.title}`}
                       value={p.active ? 'on' : 'off'}
                       onChange={changeActive(p)}
                       fill={true}
@@ -116,10 +108,7 @@ export const Autopost: FC = () => {
             </div>
           )}
           <div>
-            <Button
-              onClick={addWebhook()}
-              className={clsx((data?.length || 0) > 0 && 'my-[16px]')}
-            >
+            <Button onClick={addWebhook()} className={clsx((data?.length || 0) > 0 && 'my-[16px]')}>
               {t('add_an_autopost', 'Add an autopost')}
             </Button>
           </div>
@@ -140,7 +129,7 @@ const details = object().shape({
   integrations: array().of(
     object().shape({
       id: string().required(),
-    })
+    }),
   ),
 });
 const getOptions = (t: (key: string, fallback: string) => string) => [
@@ -173,9 +162,7 @@ export const AddOrEditWebhook: FC<{
   const options = getOptions(t);
   const optionsChoose = getOptionsChoose(t);
   const [allIntegrations, setAllIntegrations] = useState(
-    (JSON.parse(data?.integrations || '[]')?.length || 0) > 0
-      ? options[1]
-      : options[0]
+    (JSON.parse(data?.integrations || '[]')?.length || 0) > 0 ? options[1] : options[0],
   );
   const modal = useModals();
   const toast = useToaster();
@@ -193,9 +180,7 @@ export const AddOrEditWebhook: FC<{
       active: data?.hasOwnProperty?.('active') ? data?.active : true,
       addPicture: data?.addPicture || false,
       // eslint-disable-next-line no-prototype-builtins
-      generateContent: data?.hasOwnProperty?.('generateContent')
-        ? data?.generateContent
-        : true,
+      generateContent: data?.hasOwnProperty?.('generateContent') ? data?.generateContent : true,
       integrations: JSON.parse(data?.integrations || '[]') || [],
     },
   });
@@ -207,18 +192,13 @@ export const AddOrEditWebhook: FC<{
   const integration = useCallback(async () => {
     return (await fetch('/integrations/list')).json();
   }, []);
-  const changeIntegration = useCallback(
-    (e: React.ChangeEvent<HTMLSelectElement>) => {
-      const findValue = options.find(
-        (option) => option.value === e.target.value
-      )!;
-      setAllIntegrations(findValue);
-      if (findValue.value === 'all') {
-        form.setValue('integrations', []);
-      }
-    },
-    []
-  );
+  const changeIntegration = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    const findValue = options.find((option) => option.value === e.target.value)!;
+    setAllIntegrations(findValue);
+    if (findValue.value === 'all') {
+      form.setValue('integrations', []);
+    }
+  }, []);
   const { data: dataList, isLoading } = useSWR('integrations', integration, {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
@@ -254,12 +234,12 @@ export const AddOrEditWebhook: FC<{
         data?.id
           ? t('autopost_updated_successfully', 'Autopost updated successfully')
           : t('autopost_added_successfully', 'Autopost added successfully'),
-        'success'
+        'success',
       );
       modal.closeAll();
       reload();
     },
-    [data, integrations, lastUrl, syncLast]
+    [data, integrations, lastUrl, syncLast],
   );
   const sendTest = useCallback(async () => {
     const url = form.getValues('url');
@@ -290,16 +270,8 @@ export const AddOrEditWebhook: FC<{
       <form onSubmit={form.handleSubmit(callBack)}>
         <div className="relative flex gap-[20px] flex-col flex-1 rounded-[4px] border border-customColor6 pt-0">
           <div>
-            <Input
-              label="Title"
-              translationKey="label_title"
-              {...form.register('title')}
-            />
-            <Input
-              label="URL"
-              translationKey="label_url"
-              {...form.register('url')}
-            />
+            <Input label="Title" translationKey="label_title" {...form.register('title')} />
+            <Input label="URL" translationKey="label_url" {...form.register('url')} />
             <Select
               label="Should we sync the current last post?"
               translationKey="label_should_sync_last_post"
@@ -330,13 +302,12 @@ export const AddOrEditWebhook: FC<{
             </Select>
             {!generateContent && (
               <>
-                <div className={`text-[14px] mb-[6px]`}>
-                  {t('post_content', 'Post content')}
-                </div>
+                <div className={`text-[14px] mb-[6px]`}>{t('post_content', 'Post content')}</div>
                 <CopilotTextarea
+                  aria-label={t('post_content', 'Post content')}
                   disableBranding={true}
                   className={clsx(
-                    '!min-h-40 !max-h-80 p-2 overflow-x-hidden scrollbar scrollbar-thumb-[#612AD5] bg-customColor2 outline-none mb-[16px] border-fifth border rounded-[4px]'
+                    '!min-h-40 !max-h-80 p-2 overflow-x-hidden scrollbar scrollbar-thumb-[#612AD5] bg-customColor2 outline-none mb-[16px] border-fifth border rounded-[4px]',
                   )}
                   value={content}
                   onChange={(e) => {
@@ -395,8 +366,7 @@ export const AddOrEditWebhook: FC<{
                   disabled={
                     valid !== url ||
                     !form.formState.isValid ||
-                    (allIntegrations.value === 'specific' &&
-                      !integrations?.length)
+                    (allIntegrations.value === 'specific' && !integrations?.length)
                   }
                 >
                   {t('save', 'Save')}
@@ -408,8 +378,7 @@ export const AddOrEditWebhook: FC<{
                 onClick={sendTest}
                 disabled={
                   !form.formState.isValid ||
-                  (allIntegrations.value === 'specific' &&
-                    !integrations?.length)
+                  (allIntegrations.value === 'specific' && !integrations?.length)
                 }
               >
                 {t('send_test', 'Send Test')}

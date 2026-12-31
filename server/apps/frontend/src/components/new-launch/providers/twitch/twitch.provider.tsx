@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from '@gitroom/frontend/components/matrix/ui';
 import { FC } from 'react';
 import {
   PostComment,
@@ -7,7 +8,6 @@ import {
 } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
 import { TwitchDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/twitch.dto';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { Select } from '@gitroom/react/form/select';
 import { useWatch } from 'react-hook-form';
 
 const messageTypes = [

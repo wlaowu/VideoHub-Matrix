@@ -6,6 +6,7 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useMediaDirectory } from '@gitroom/react/helpers/use.media.directory';
 import { formatMetric } from '@gitroom/frontend/components/platform-analytics/analytics.metric';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 
 interface ChannelPost {
   id: string;
@@ -27,27 +28,20 @@ const useChannelPosts = (integrationId: string, date: number) => {
     return (await fetch(`/analytics/${integrationId}/posts?date=${date}`)).json();
   }, [integrationId, date]);
 
-  return useSWR<ChannelPost[]>(
-    `analytics-posts-${integrationId}-${date}`,
-    load,
-    {
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      revalidateIfStale: false,
-      refreshWhenHidden: false,
-      refreshWhenOffline: false,
-    }
-  );
+  return useSWR<ChannelPost[]>(`analytics-posts-${integrationId}-${date}`, load, {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    revalidateIfStale: false,
+    refreshWhenHidden: false,
+    refreshWhenOffline: false,
+  });
 };
 
 const isVideo = (path: string) => /\.(mp4|mov|webm)(\?|$)/i.test(path);
 
 // The channel's posts of the period with their metrics, sortable by any of
 // them. Hidden when the channel has no post metrics.
-export const TopPosts: FC<{ integrationId: string; date: number }> = ({
-  integrationId,
-  date,
-}) => {
+export const TopPosts: FC<{ integrationId: string; date: number }> = ({ integrationId, date }) => {
   const t = useT();
   const mediaDirectory = useMediaDirectory();
   const { data, isLoading } = useChannelPosts(integrationId, date);
@@ -79,14 +73,9 @@ export const TopPosts: FC<{ integrationId: string; date: number }> = ({
   if (isLoading) {
     return (
       <div className="flex flex-col gap-[12px] p-[16px] bg-newTableHeader border border-newTableBorder rounded-[12px]">
-        <div className="text-[15px] font-[600]">
-          {t('analytics_top_posts', 'Top posts')}
-        </div>
+        <div className="text-[15px] font-[600]">{t('analytics_top_posts', 'Top posts')}</div>
         {[0, 1, 2].map((row) => (
-          <div
-            key={row}
-            className="h-[48px] rounded-[8px] bg-newBgLineColor animate-pulse"
-          />
+          <div key={row} className="h-[48px] rounded-[8px] bg-newBgLineColor animate-pulse" />
         ))}
       </div>
     );
@@ -98,25 +87,21 @@ export const TopPosts: FC<{ integrationId: string; date: number }> = ({
 
   return (
     <div className="flex flex-col gap-[8px] p-[16px] bg-newTableHeader border border-newTableBorder rounded-[12px] min-w-0">
-      <div className="text-[15px] font-[600] pb-[4px]">
-        {t('analytics_top_posts', 'Top posts')}
-      </div>
+      <div className="text-[15px] font-[600] pb-[4px]">{t('analytics_top_posts', 'Top posts')}</div>
       <div className="flex items-center gap-[12px] px-[8px] text-[12px] font-[500] uppercase tracking-[0.04em] text-textItemBlur mobile:hidden">
         <div className="flex-1">{t('post', 'Post')}</div>
         <div className="w-[80px]">{t('published', 'Published')}</div>
         {columns.map((column) => (
-          <button
+          <Button
+            variant="quiet"
             type="button"
             key={column}
             onClick={() => setSortBy(column)}
-            className={clsx(
-              'w-[110px] text-end uppercase truncate',
-              column === sortColumn && 'text-newTextColor'
-            )}
+            className="w-[110px] text-end uppercase truncate"
           >
             {column}
             {column === sortColumn ? ' ↓' : ''}
-          </button>
+          </Button>
         ))}
       </div>
       {sorted.map((post) => (
@@ -145,17 +130,11 @@ export const TopPosts: FC<{ integrationId: string; date: number }> = ({
                   strokeWidth="2"
                   className="text-textItemBlur"
                 >
-                  {post.image ? (
-                    <path d="M8 5v14l11-7z" />
-                  ) : (
-                    <path d="M4 6h16M4 12h16M4 18h10" />
-                  )}
+                  {post.image ? <path d="M8 5v14l11-7z" /> : <path d="M4 6h16M4 12h16M4 18h10" />}
                 </svg>
               )}
             </div>
-            <div className="flex-1 min-w-0 text-[14px] truncate">
-              {post.content || '-'}
-            </div>
+            <div className="flex-1 min-w-0 text-[14px] truncate">{post.content || '-'}</div>
             <div className="w-[80px] shrink-0 text-[13px] text-textItemBlur mobile:w-auto">
               {dayjs(post.publishDate).format('MMM D')}
             </div>
@@ -168,9 +147,7 @@ export const TopPosts: FC<{ integrationId: string; date: number }> = ({
                   key={column}
                   className="w-[110px] text-end text-[14px] tabular-nums mobile:w-auto mobile:text-start"
                 >
-                  <span className="hidden mobile:inline text-textItemBlur">
-                    {column}{' '}
-                  </span>
+                  <span className="hidden mobile:inline text-textItemBlur">{column} </span>
                   {metric ? formatMetric(Number(metric.total) || 0, metric) : '-'}
                 </div>
               );

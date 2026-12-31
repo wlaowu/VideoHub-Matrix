@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  createContext,
-  FC,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { createContext, FC, useContext, useEffect, useMemo, useState } from 'react';
 import { TopTitle } from '@gitroom/frontend/components/launches/helpers/top.title.component';
 import 'polotno/polotno.blueprint.css';
 import { createStore } from 'polotno/model/store';
@@ -16,7 +9,7 @@ import { PolotnoContainer, SidePanelWrap, WorkspaceWrap } from 'polotno';
 import { SidePanel, DEFAULT_SECTIONS } from 'polotno/side-panel';
 import Toolbar from 'polotno/toolbar/toolbar';
 import ZoomButtons from 'polotno/toolbar/zoom-buttons';
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { PictureGeneratorSection } from '@gitroom/frontend/components/launches/polonto/polonto.picture.generation';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
@@ -41,7 +34,7 @@ const aiCreditIds = (elements: any[]): string[] => [
     elements.flatMap((element) => [
       ...(element.custom?.creditId ? [element.custom.creditId] : []),
       ...aiCreditIds(element.children || []),
-    ])
+    ]),
   ),
 ];
 const ActionControls = ({ store }: any) => {
@@ -53,7 +46,6 @@ const ActionControls = ({ store }: any) => {
     <div>
       <Button
         loading={load}
-        className="outline-none"
         innerClassName="invert outline-none text-black"
         onClick={async () => {
           setLoad(true);

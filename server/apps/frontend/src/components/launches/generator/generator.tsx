@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, Select, Textarea, Checkbox } from '@gitroom/frontend/components/matrix/ui';
 import React, { FC, useCallback, useMemo, useState } from 'react';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useRouter } from 'next/navigation';
@@ -8,17 +9,13 @@ import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
 import { GeneratorDto } from '@gitroom/nestjs-libraries/dtos/generator/generator.dto';
-import { Button } from '@gitroom/react/form/button';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Textarea } from '@gitroom/react/form/textarea';
-import { Checkbox } from '@gitroom/react/form/checkbox';
 import clsx from 'clsx';
 import {
   CalendarWeekProvider,
   useCalendar,
 } from '@gitroom/frontend/components/launches/calendar.context';
 import { fromUtc } from '@gitroom/frontend/components/layout/set.timezone';
-import { Select } from '@gitroom/react/form/select';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { AddEditModal } from '@gitroom/frontend/components/new-launch/add.edit.modal';
 import { useToaster } from '@gitroom/react/toaster/toaster';
@@ -58,9 +55,7 @@ const FirstStep: FC = (props) => {
         const chunkStr = decoder.decode(value, {
           stream: true,
         });
-        for (const chunk of chunkStr
-          .split('\n')
-          .filter((f) => f && f.indexOf('{') > -1)) {
+        for (const chunk of chunkStr.split('\n').filter((f) => f && f.indexOf('{') > -1)) {
           let data: any;
           try {
             data = JSON.parse(chunk);
@@ -72,8 +67,7 @@ const FirstStep: FC = (props) => {
           // Server emits this when a node in the generation graph throws.
           if (data?.error) {
             throw new Error(
-              data.message ||
-                t('generation_failed', 'Failed to generate posts, please try again.')
+              data.message || t('generation_failed', 'Failed to generate posts, please try again.'),
             );
           }
 
@@ -83,17 +77,10 @@ const FirstStep: FC = (props) => {
                 setShowStep(t('agent_starting', 'Agent starting'));
                 break;
               case 'research':
-                setShowStep(
-                  t('researching_your_content', 'Researching your content...')
-                );
+                setShowStep(t('researching_your_content', 'Researching your content...'));
                 break;
               case 'find-category':
-                setShowStep(
-                  t(
-                    'understanding_the_category',
-                    'Understanding the category...'
-                  )
-                );
+                setShowStep(t('understanding_the_category', 'Understanding the category...'));
                 break;
               case 'find-topic':
                 setShowStep(t('finding_the_topic', 'Finding the topic...'));
@@ -102,8 +89,8 @@ const FirstStep: FC = (props) => {
                 setShowStep(
                   t(
                     'finding_popular_posts_to_match_with',
-                    'Finding popular posts to match with...'
-                  )
+                    'Finding popular posts to match with...',
+                  ),
                 );
                 break;
               case 'generate-hook':
@@ -119,9 +106,7 @@ const FirstStep: FC = (props) => {
                 setShowStep(t('uploading_pictures', 'Uploading pictures...'));
                 break;
               case 'post-time':
-                setShowStep(
-                  t('finding_time_to_post', 'Finding time to post...')
-                );
+                setShowStep(t('finding_time_to_post', 'Finding time to post...'));
                 break;
             }
             lastResponse = data;
@@ -129,7 +114,7 @@ const FirstStep: FC = (props) => {
         }
       }
     },
-    [t]
+    [t],
   );
   const onSubmit: SubmitHandler<{
     research: string;
@@ -142,16 +127,12 @@ const FirstStep: FC = (props) => {
           body: JSON.stringify(value),
         });
         if (!response.body) {
-          throw new Error(
-            t('generation_failed', 'Failed to generate posts, please try again.')
-          );
+          throw new Error(t('generation_failed', 'Failed to generate posts, please try again.'));
         }
         const reader = response.body.getReader();
         const load = await generateStep(reader);
         if (!load?.content) {
-          throw new Error(
-            t('generation_failed', 'Failed to generate posts, please try again.')
-          );
+          throw new Error(t('generation_failed', 'Failed to generate posts, please try again.'));
         }
         const messages = load.content.map((p: any, index: number) => {
           if (index === 0) {
@@ -203,16 +184,15 @@ const FirstStep: FC = (props) => {
         });
       } catch (e: any) {
         toaster.show(
-          e?.message ||
-            t('generation_failed', 'Failed to generate posts, please try again.'),
-          'warning'
+          e?.message || t('generation_failed', 'Failed to generate posts, please try again.'),
+          'warning',
         );
       } finally {
         setShowStep('');
         setLoading(false);
       }
     },
-    [integrations, reloadCalendarView, fetch, generateStep, modal, toaster, t]
+    [integrations, reloadCalendarView, fetch, generateStep, modal, toaster, t],
   );
   return (
     <form
@@ -227,10 +207,7 @@ const FirstStep: FC = (props) => {
                 {!showStep ? (
                   <div className="loading-shimmer pb-[10px]">&nbsp;</div>
                 ) : (
-                  <div
-                    className="loading-shimmer pb-[10px]"
-                    data-text={showStep}
-                  >
+                  <div className="loading-shimmer pb-[10px]" data-text={showStep}>
                     {showStep}
                   </div>
                 )}
@@ -239,50 +216,35 @@ const FirstStep: FC = (props) => {
                   disabled={loading}
                   placeholder={t(
                     'you_can_write_anything_you_want_and_also_add_links_we_will_do_the_research_for_you',
-                    'You can write anything you want, and also add links, we will do the research for you...'
+                    'You can write anything you want, and also add links, we will do the research for you...',
                   )}
                   {...form.register('research')}
                 />
-                <Select
-                  label={t('output_format', 'Output format')}
-                  {...form.register('format')}
-                >
-                  <option value="one_short">
-                    {t('short_post', 'Short post')}
-                  </option>
-                  <option value="one_long">
-                    {t('long_post', 'Long post')}
-                  </option>
+                <Select label={t('output_format', 'Output format')} {...form.register('format')}>
+                  <option value="one_short">{t('short_post', 'Short post')}</option>
+                  <option value="one_long">{t('long_post', 'Long post')}</option>
                   <option value="thread_short">
-                    {t(
-                      'a_thread_with_short_posts',
-                      'A thread with short posts'
-                    )}
+                    {t('a_thread_with_short_posts', 'A thread with short posts')}
                   </option>
                   <option value="thread_long">
                     {t('a_thread_with_long_posts', 'A thread with long posts')}
                   </option>
                 </Select>
-                <Select
-                  label={t('output_format', 'Output format')}
-                  {...form.register('tone')}
-                >
+                <Select label={t('output_format', 'Output format')} {...form.register('tone')}>
                   <option value="personal">
                     {t(
                       'personal_voice_i_am_happy_to_announce',
-                      'Personal voice ("I am happy to announce")'
+                      'Personal voice ("I am happy to announce")',
                     )}
                   </option>
                   <option value="company">
                     {t(
                       'company_voice_we_are_happy_to_announce',
-                      'Company voice ("We are happy to announce")'
+                      'Company voice ("We are happy to announce")',
                     )}
                   </option>
                 </Select>
-                <div
-                  className={clsx('flex items-center', loading && 'opacity-50')}
-                >
+                <div className={clsx('flex items-center', loading && 'opacity-50')}>
                   <Checkbox
                     disabled={loading}
                     {...form.register('isPicture')}
@@ -294,11 +256,7 @@ const FirstStep: FC = (props) => {
           </div>
         </div>
         <div className="mt-[20px] flex justify-end">
-          <Button
-            type="submit"
-            disabled={research.length < 10}
-            loading={loading}
-          >
+          <Button type="submit" disabled={research.length < 10} loading={loading}>
             {t('generate', 'Generate')}
           </Button>
         </div>
@@ -331,7 +289,7 @@ export const GeneratorComponent = () => {
         await deleteDialog(
           t('upgrade_required', 'You need to upgrade to use this feature'),
           t('move_to_billing', 'Move to billing'),
-          t('payment_required', 'Payment Required')
+          t('payment_required', 'Payment Required'),
         )
       ) {
         router.push('/billing');

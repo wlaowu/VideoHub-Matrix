@@ -2,11 +2,11 @@
 
 按[产品设计总纲](产品设计总纲.md)与桌面共用业务术语、状态含义、数据口径和安全规则。管理台围绕频道、内容和时间组织信息，采用适中密度，为触摸、键盘、浏览器导航和长翻译留出空间。配色、控件和断点由 Web 独立维护。
 
-**当前实现。** [Matrix 页面范围](../../../server/apps/frontend/src/matrix/web.ts)仅开放 `/launches` 业务入口。[只读发布日历](../../../server/apps/frontend/src/components/matrix/calendar.tsx)在内容区启用翡翠曜石。外层导航和未迁移区域沿用 Postiz 外观。五处源码调用同一分页，包含旧星标表。组件复用情况与页面访问权限分开验收。
+**当前实现。** [Matrix 页面范围](../../../server/apps/frontend/src/matrix/web.ts)与[业务导航](../../../server/apps/frontend/src/matrix/navigation.ts)共同限定单个管理台。管理员默认到总览，运营成员到[只读日历](../../../server/apps/frontend/src/components/matrix/calendar.tsx)。显式日历链接仍按所选日期和视图打开。
 
 [运营与采集](../../09-部署与运维/本地联调.md#工作站热加载)共用同一个 Next.js 应用。管理员在[采集页](../../../server/apps/frontend/src/components/matrix/collection.tsx)看本矩阵结果，测试样例明确标注模拟数据源。不得展示切换工作站、充值或模拟故障按钮。
 
-运营总览直接进入。「矩阵管理」包含工作站管理、博主管理。「原单与费用」包含采集原单、待核账原单、费用管理。「系统管理」包含采集设置、事件记录。未接入的功能单独折叠，仅供查看。窄屏切换为顶部导航。正式入口、调试入口和组件展示中心统一使用[管理台字体](../../../server/apps/frontend/src/fonts/matrix/typography.css)。两端独立打包，更新字体时同步 WOFF2、分片声明、清单和 OFL 原文，运行 `npm run check:ui` 核对字节一致。保留图标专用字形与两端各自的布局密度。
+「矩阵管理」含工作站管理、博主归属。「采集管理」含采集原单、异常原单、消费统计、采集设置。「运营管理」含发布日历、成员与频道管理。「系统管理」含事件记录与退出操作。未实施功能不提供空菜单。窄屏使用可收起的导航抽屉，切换页面后关闭，保留键盘焦点。正式入口、开发入口与组件展示中心共用[管理台字体](../../../server/apps/frontend/src/fonts/matrix/typography.css)，两端独立打包。
 
 **定制目标。** 其余页面随业务迁移，`.vb-tray`、发布状态图标和频道权限流程按接入进度验收。参照[全系统设计方案](Plan-B-全系统设计方案.md)确定页面分工，在[状态图鉴](Plan-B-状态与场景.html)核对轮廓和术语。在[双端样例](Plan-B-双端样例.html)选择「Web 管理台」，可对照列表和日视图的改期结果。
 

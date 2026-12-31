@@ -4,7 +4,7 @@ import React, { FC, useCallback, useState } from 'react';
 import useSWR from 'swr';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { setCookie } from '@gitroom/frontend/components/layout/layout.context';
 import { useToaster } from '@gitroom/react/toaster/toaster';
@@ -42,27 +42,24 @@ export const useDeleteAccountConfirm = () => {
       info?.hasSubscription && info?.hasAdditionalMembers
         ? t(
             'delete_account_confirm_subscription_members',
-            'Your account, organizations, channels and posts will be deleted, your subscription will be cancelled and the additional team members will be removed from your organization. This action cannot be undone, are you sure?'
+            'Your account, organizations, channels and posts will be deleted, your subscription will be cancelled and the additional team members will be removed from your organization. This action cannot be undone, are you sure?',
           )
         : info?.hasSubscription
         ? t(
             'delete_account_confirm_subscription',
-            'Your account, organizations, channels and posts will be deleted and your subscription will be cancelled. This action cannot be undone, are you sure?'
+            'Your account, organizations, channels and posts will be deleted and your subscription will be cancelled. This action cannot be undone, are you sure?',
           )
         : info?.hasAdditionalMembers
         ? t(
             'delete_account_confirm_members',
-            'Your account, organizations, channels and posts will be deleted and the additional team members will be removed from your organization. This action cannot be undone, are you sure?'
+            'Your account, organizations, channels and posts will be deleted and the additional team members will be removed from your organization. This action cannot be undone, are you sure?',
           )
         : t(
             'delete_account_confirm',
-            'Your account, organizations, channels and posts will be deleted. This action cannot be undone, are you sure?'
+            'Your account, organizations, channels and posts will be deleted. This action cannot be undone, are you sure?',
           );
 
-    return deleteDialog(
-      message,
-      t('yes_delete_my_account', 'Yes, delete my account')
-    );
+    return deleteDialog(message, t('yes_delete_my_account', 'Yes, delete my account'));
   }, []);
 };
 
@@ -97,9 +94,8 @@ const DeleteAccountComponent: FC<{ isLink?: boolean }> = ({ isLink }) => {
           message: '',
         }));
         toaster.show(
-          message ||
-            t('could_not_delete_account', 'Could not delete your account'),
-          'warning'
+          message || t('could_not_delete_account', 'Could not delete your account'),
+          'warning',
         );
         return;
       }
@@ -122,7 +118,7 @@ const DeleteAccountComponent: FC<{ isLink?: boolean }> = ({ isLink }) => {
       <div className="text-[14px] text-textItemBlur">
         {t(
           'deleting_your_account_description',
-          'We are removing your channels and posts, this can take a while. Please don’t close this window.'
+          'We are removing your channels and posts, this can take a while. Please don’t close this window.',
         )}
       </div>
     </div>
@@ -149,21 +145,15 @@ const DeleteAccountComponent: FC<{ isLink?: boolean }> = ({ isLink }) => {
       <div className="mt-[4px]">{t('delete_account', 'Delete Account')}</div>
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
-          <div className="text-[14px]">
-            {t('delete_your_account', 'Delete your account')}
-          </div>
+          <div className="text-[14px]">{t('delete_your_account', 'Delete your account')}</div>
           <div className="text-[12px] text-textItemBlur">
             {t(
               'delete_account_description',
-              'Your account, organizations and channels will be deleted permanently'
+              'Your account, organizations and channels will be deleted permanently',
             )}
           </div>
         </div>
-        <Button
-          className="!bg-red-800"
-          loading={loading}
-          onClick={deleteAccount}
-        >
+        <Button variant="danger" loading={loading} onClick={deleteAccount}>
           {t('delete_account', 'Delete Account')}
         </Button>
       </div>

@@ -3,7 +3,7 @@
 import { FC, Fragment, useCallback } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import useSWR from 'swr';
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
@@ -34,25 +34,22 @@ export const ApprovedAppsComponent: FC = () => {
           t(
             'are_you_sure_revoke_access',
             `Are you sure you want to revoke access for ${app.oauthApp?.name}?`,
-            { name: app.oauthApp?.name }
-          )
+            { name: app.oauthApp?.name },
+          ),
         )
       ) {
         try {
           await fetch(`/user/approved-apps/${app.id}`, {
             method: 'DELETE',
           });
-          toaster.show(
-            t('access_revoked', 'Access revoked successfully'),
-            'success'
-          );
+          toaster.show(t('access_revoked', 'Access revoked successfully'), 'success');
           mutate();
         } catch {
           toaster.show(t('failed_to_revoke', 'Failed to revoke access'), 'warning');
         }
       }
     },
-    []
+    [],
   );
 
   if (apps === undefined) {
@@ -64,15 +61,13 @@ export const ApprovedAppsComponent: FC = () => {
       <div className="text-customColor18">
         {t(
           'apps_you_have_authorized',
-          'Applications you have authorized to access your Postiz account.'
+          'Applications you have authorized to access your Postiz account.',
         )}
       </div>
 
       <div className="bg-sixth border-fifth border rounded-[4px] p-[24px]">
         {!apps?.length ? (
-          <div className="text-customColor18">
-            {t('no_approved_apps', 'No approved apps yet.')}
-          </div>
+          <div className="text-customColor18">{t('no_approved_apps', 'No approved apps yet.')}</div>
         ) : (
           <div className="flex flex-col gap-[16px]">
             {apps.map((app: any) => (
@@ -93,9 +88,7 @@ export const ApprovedAppsComponent: FC = () => {
                     </div>
                   )}
                   <div>
-                    <div className="text-[14px] font-bold">
-                      {app.oauthApp?.name}
-                    </div>
+                    <div className="text-[14px] font-bold">{app.oauthApp?.name}</div>
                     {app.oauthApp?.description && (
                       <div className="text-customColor18 text-[12px]">
                         {app.oauthApp.description}
@@ -109,9 +102,7 @@ export const ApprovedAppsComponent: FC = () => {
                     </div>
                   </div>
                 </div>
-                <Button onClick={revokeApp(app)}>
-                  {t('revoke', 'Revoke')}
-                </Button>
+                <Button onClick={revokeApp(app)}>{t('revoke', 'Revoke')}</Button>
               </div>
             ))}
           </div>

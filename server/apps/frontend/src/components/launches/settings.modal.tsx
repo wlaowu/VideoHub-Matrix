@@ -1,10 +1,8 @@
-import { TopTitle } from '@gitroom/frontend/components/launches/helpers/top.title.component';
+import { Button, Slider } from '@gitroom/frontend/components/matrix/ui';
 import React, { FC, useCallback, useState } from 'react';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { Integration } from '@prisma/client';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button } from '@gitroom/react/form/button';
-import { Slider } from '@gitroom/react/form/slider';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
 export const Element: FC<{
@@ -18,6 +16,7 @@ export const Element: FC<{
       <div>{setting.title}</div>
       <div className="text-[14px]">{setting.description}</div>
       <Slider
+        label={setting.title}
         value={value === true ? 'on' : 'off'}
         onChange={() => {
           setValue(!value);
@@ -41,16 +40,14 @@ export const SettingsModal: FC<{
   const t = useT();
   const { onClose, integration } = props;
   const modal = useModals();
-  const [values, setValues] = useState(
-    JSON.parse(integration?.additionalSettings || '[]')
-  );
+  const [values, setValues] = useState(JSON.parse(integration?.additionalSettings || '[]'));
   const changeValue = useCallback(
     (index: number) => (value: any) => {
       const newValues = [...values];
       newValues[index].value = value;
       setValues(newValues);
     },
-    [values]
+    [values],
   );
   const save = useCallback(async () => {
     await fetch(`/integrations/${integration.id}/settings`, {
@@ -66,11 +63,7 @@ export const SettingsModal: FC<{
     <div>
       <div className="mt-[16px]">
         {values.map((setting: any, index: number) => (
-          <Element
-            key={setting.title}
-            setting={setting}
-            onChange={changeValue(index)}
-          />
+          <Element key={setting.title} setting={setting} onChange={changeValue(index)} />
         ))}
       </div>
 

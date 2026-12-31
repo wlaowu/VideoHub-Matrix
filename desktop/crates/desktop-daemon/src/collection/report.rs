@@ -79,19 +79,28 @@ impl Station {
             return Err(invalid());
         }
         let path = format!("collection/receipts/{id}");
-        if lookup {
+        let only = self.ledger.lookup_only(job, receipt, false)?;
+        if lookup || only {
             let response = self.call(&path, None).await?;
             let missing = if catalog_page {
                 response.status == 404 && receipt_error(&response)? == "NOT_FOUND"
             } else {
                 response.missing(receipt["requestId"].as_str().ok_or_else(invalid)?, Some(id))
             };
+            if only && missing {
+                return Err(invalid());
+            }
             if !missing {
                 return self.confirm(job, receipt, response, true).await;
             }
         }
         if !invalid_page {
             let response = self.call("collection/receipts", Some(receipt)).await?;
+            if response.status == 413 {
+                self.ledger.lookup_only(job, receipt, true)?;
+                let existing = self.call(&path, None).await?;
+                return self.confirm(job, receipt, existing, true).await;
+            }
             if !catalog_page
                 || response.status != 400
                 || receipt_error(&response)? != "INVALID_INPUT"
@@ -152,17 +161,9 @@ impl Station {
             return self.ledger.reported(job);
         }
         let page = Page::parse(receipt, &job.intent)?;
-        if receipt["outcome"] != "PAGE"
-            || !matches!(ack["billing"].as_str(), Some("ESTIMATED" | "CHARGED"))
-            || ack.get("nextPosition") != receipt.get("nextPosition")
-            || !ack["estimatedUsdMicros"]
-                .as_str()
-                .is_some_and(|s| s.parse::<u64>().is_ok_and(|n| n.to_string() == s))
-            || ((lookup || ack.get("pageSha256").is_some()) && ack["pageSha256"] != page.digest())
-        {
-            return Err(invalid());
-        }
+        let commit =
+            videohub_matrix_core::collection::Ledger::checked_page(job, &page, &ack, lookup)?;
         self.current(job).await?;
-        self.ledger.complete(job, &page)
+        commit(&self.ledger)
     }
 }

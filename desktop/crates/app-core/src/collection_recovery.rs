@@ -36,16 +36,30 @@ impl PendingRecovery {
         status: u16,
         body: &[u8],
     ) -> rusqlite::Result<Option<String>> {
+        self.consume(db, current, status, body, false)
+    }
+
+    pub(crate) fn consume(
+        &self,
+        db: &mut Connection,
+        current: &Session,
+        status: u16,
+        body: &[u8],
+        paired: bool,
+    ) -> rusqlite::Result<Option<String>> {
         if status != 201 || current != &self.session || body.len() > 8192 {
             return Ok(None);
         }
         let Ok(grant) = serde_json::from_slice::<Grant>(body) else {
             return Ok(None);
         };
-        let valid_amount = grant
-            .reserved_usd_micros
-            .parse::<u32>()
-            .is_ok_and(|v| (1..=10_000).contains(&v) && v.to_string() == grant.reserved_usd_micros);
+        let valid_amount = if paired {
+            grant.reserved_usd_micros == "0"
+        } else {
+            grant.reserved_usd_micros.parse::<u32>().is_ok_and(|v| {
+                (1..=10_000).contains(&v) && v.to_string() == grant.reserved_usd_micros
+            })
+        };
         if grant.version != 1
             || grant.decision != "GRANTED"
             || grant.recovery_number != 1

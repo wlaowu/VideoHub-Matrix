@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowRight,
   AtSign,
@@ -282,6 +282,7 @@ export function Creators({
   workspace: Workspace;
   page: 'creators' | 'discover';
 }) {
+  const search = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('');
   const [selected, setPage] = useState(1);
   const discover = page === 'discover';
@@ -304,10 +305,13 @@ export function Creators({
             <h2>
               <Users size={18} />
               {discover ? '最近发现' : '矩阵博主'}
-              <span>{rows.length}</span>
+              <span aria-live="polite" aria-atomic="true">
+                {rows.length}
+              </span>
             </h2>
             {(!!workspace.state.creators.length || !!filter) && (
               <SearchInput
+                ref={search}
                 aria-label="按 UID 筛选博主"
                 placeholder="筛选 UID、昵称或工作站"
                 value={filter}
@@ -337,6 +341,7 @@ export function Creators({
                     density="compact"
                     onClick={() => {
                       setFilter('');
+                      search.current?.focus();
                       setPage(1);
                     }}
                   >

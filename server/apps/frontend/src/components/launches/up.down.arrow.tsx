@@ -1,6 +1,7 @@
 import { FC, useCallback } from 'react';
-import clsx from 'clsx';
+import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { ChevronUpIcon } from '@gitroom/frontend/components/ui/icons';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 
 const Arrow: FC<{
   flip: boolean;
@@ -20,36 +21,35 @@ export const UpDownArrow: FC<{
   onChange: (type: 'up' | 'down') => void;
 }> = (props) => {
   const { isUp, isDown, onChange } = props;
+  const t = useT();
   const changePosition = useCallback(
     (type: 'up' | 'down') => () => {
       onChange(type);
     },
-    []
+    [],
   );
   return (
     <div className="flex flex-col gap-[8px] pt-[8px]">
-      <button
+      <Button
+        variant="icon"
+        type="button"
+        aria-label={t('move_up', 'Move up')}
         onClick={changePosition('up')}
-        className={clsx(
-          'outline-none w-[20px] h-[20px] flex justify-center items-center',
-          isUp
-            ? 'cursor-pointer'
-            : 'pointer-events-none text-textColor opacity-50'
-        )}
+        disabled={!isUp}
+        className="w-[20px] h-[20px] p-0"
       >
         <Arrow flip={true} />
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="icon"
+        type="button"
+        aria-label={t('move_down', 'Move down')}
         onClick={changePosition('down')}
-        className={clsx(
-          'outline-none rounded-bl-[20px] w-[20px] h-[20px] flex justify-center items-center',
-          isDown
-            ? 'cursor-pointer'
-            : 'pointer-events-none text-textColor opacity-50'
-        )}
+        disabled={!isDown}
+        className="w-[20px] h-[20px] p-0"
       >
         <Arrow flip={false} />
-      </button>
+      </Button>
     </div>
   );
 };

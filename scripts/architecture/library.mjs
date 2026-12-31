@@ -58,6 +58,8 @@ const plan = [
   ['', 'q10', 'Q10 发布日历与记录', '08-测试与验收/VER-20261229-q10.md'],
   ['', 'q12', 'Q12 平台定时与撤销', '08-测试与验收/VER-20261229-q12.md'],
   ['', 'q14', 'Q14 补集后旧文件清理', '08-测试与验收/VER-20261229-q14.md'],
+  ['', 'web-coverage', 'Web 页面与功能核对', '08-测试与验收/VER-20261230-web-coverage.md'],
+  ['', 'phase1-check', '第一阶段清单校准', '08-测试与验收/VER-20261230-phase1-calibration.md'],
   ['', 'maintain', '文档维护', '00-项目管理中心/README.md'],
   ['', 'directions', '文档总索引', 'README.md'],
   ['', 'brief-notes', '演示维护', '03-架构演示/README.md'],

@@ -3,6 +3,7 @@
 import React, { FC, useCallback, useMemo, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import { useDebounce } from 'use-debounce';
+import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import {
@@ -100,12 +101,9 @@ const SearchPostsPage: FC<{
         </div>
       ))}
       {isLast && data?.hasMore && (
-        <div
-          onClick={() => loadMore(data.cursor)}
-          className="self-center cursor-pointer px-[16px] py-[8px] rounded-[8px] border border-newTableBorder hover:text-textItemFocused hover:bg-boxFocused text-[14px]"
-        >
+        <Button secondary className="self-center" onClick={() => loadMore(data.cursor)}>
           {t('load_more', 'Load more')}
-        </div>
+        </Button>
       )}
     </>
   );
@@ -160,6 +158,7 @@ const SearchPostsContent: FC = () => {
     );
   }, [mutate, params]);
 
+  const searchLabel = t('search_posts_placeholder', 'Search posts by keywords');
   const filterButtons = (
     <>
       <SelectCustomer
@@ -182,44 +181,47 @@ const SearchPostsContent: FC = () => {
     >
       <div className="flex flex-col gap-[16px] text-textColor">
         <div className="flex flex-row gap-[8px] items-center">
-          <input
-            type="text"
-            autoFocus={true}
-            value={keywords}
-            onChange={(e) => setKeywords(e.target.value)}
-            placeholder={t(
-              'search_posts_placeholder',
-              'Search posts by keywords'
-            )}
-            className="flex-1 min-w-0 h-[44px] px-[14px] rounded-[8px] bg-newBgColorInner border border-newColColor text-[14px] outline-none focus:border-[#612BD3]"
-          />
+          <div className="min-w-0 flex-1">
+            <Input
+              name="post-keywords"
+              label=""
+              aria-label={searchLabel}
+              disableForm
+              removeError
+              type="text"
+              autoFocus
+              value={keywords}
+              onChange={(e) => setKeywords(e.target.value)}
+              placeholder={searchLabel}
+            />
+          </div>
           <div className="hidden mobile:contents">{filterButtons}</div>
         </div>
         <div className="flex flex-row flex-wrap gap-[8px] items-end">
           <div className="contents mobile:hidden">{filterButtons}</div>
-          <div className="flex flex-row gap-[8px] mobile:w-full">
-            <div className="flex flex-col gap-[6px] mobile:flex-1 mobile:min-w-0">
-              <div className="text-[12px] opacity-70">
-                {t('search_posts_from', 'From')}
-              </div>
-              <input
+          <div className="flex min-w-0 flex-wrap gap-[8px] mobile:w-full">
+            <div className="min-w-0 flex-1 basis-[152px]">
+              <Input
                 type="date"
+                name="post-start-date"
+                label={t('search_posts_from', 'From')}
+                disableForm
+                removeError
                 value={startDate}
                 max={endDate || undefined}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full bg-newBgColorInner h-[42px] border border-newTableBorder rounded-[8px] px-[10px] mobile:px-[6px] mobile:text-[13px] text-[14px] text-textColor"
               />
             </div>
-            <div className="flex flex-col gap-[6px] mobile:flex-1 mobile:min-w-0">
-              <div className="text-[12px] opacity-70">
-                {t('search_posts_to', 'To')}
-              </div>
-              <input
+            <div className="min-w-0 flex-1 basis-[152px]">
+              <Input
                 type="date"
+                name="post-end-date"
+                label={t('search_posts_to', 'To')}
+                disableForm
+                removeError
                 value={endDate}
                 min={startDate || undefined}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full bg-newBgColorInner h-[42px] border border-newTableBorder rounded-[8px] px-[10px] mobile:px-[6px] mobile:text-[13px] text-[14px] text-textColor"
               />
             </div>
           </div>

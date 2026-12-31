@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { StatusBadge } from '@gitroom/frontend/components/matrix/ui';
 import { ArrowUpRight, ChevronRight, Clock3, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import {
   type History,
@@ -42,7 +43,7 @@ function Restrictions({ data }: { data: Snapshot }) {
   return (
     <div className="vh-restrictions">
       <div className="vh-source-row">
-        <span className="vh-status" data-state={limited ? 'APPROVED' : 'online'}>
+        <StatusBadge state={limited ? 'restricted' : 'normal'}>
           {account.paused
             ? '已暂停新采集'
             : account.warning === 'EMPTY'
@@ -50,7 +51,7 @@ function Restrictions({ data }: { data: Snapshot }) {
             : alerts.length
             ? '存在接口或账号限制'
             : '未报告采集限制'}
-        </span>
+        </StatusBadge>
         {account.warning !== 'NORMAL' && account.warning !== 'EMPTY' && (
           <Link href="/collection/usage">
             <TriangleAlert aria-hidden size={15} />
@@ -86,7 +87,11 @@ export function InsightHeader({ info, overview = false }: { info: Insights; over
       <header className="vh-headrow">
         <div className="vh-row">
           <h2>{heading}</h2>
-          {source.data && <span className="vh-status">{providers[source.data.provider]}</span>}
+          {source.data && (
+            <StatusBadge state={source.data.provider}>
+              {providers[source.data.provider]}
+            </StatusBadge>
+          )}
         </div>
         <div className="vh-source-row">
           <Link href="/collection/usage">
@@ -119,7 +124,7 @@ export function InsightHeader({ info, overview = false }: { info: Insights; over
                   </Link>
                   {categories.map(({ name, state, key }) => (
                     <Link key={state} href={'/collection?state=' + state} data-kind={key}>
-                      <span>{name}</span>
+                      <StatusBadge state={state}>{name}</StatusBadge>
                       <strong>{numbers[key]}</strong>
                     </Link>
                   ))}

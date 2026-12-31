@@ -1,7 +1,13 @@
 //! Bound workspace ledger for the paired daemon and isolated test harness. The daemon owns the workspace lock throughout its lifetime.
 mod catalog;
+mod confirmation;
+pub use confirmation::MAX_RECEIPT_BYTES;
 mod orders;
 mod page;
+pub mod powertokens;
+mod recheck;
+pub use recheck::RecoveryCheck;
+mod waits;
 mod workspace;
 use crate::reconnect::{Assignment, Session, Workspace};
 pub use orders::{Job, Permit};
@@ -94,6 +100,8 @@ impl Ledger {
             return Err(invalid());
         }
         catalog::initialize(&tx).map_err(storage)?;
+        confirmation::initialize(&tx)?;
+        tx.execute_batch("CREATE TABLE IF NOT EXISTS collection_waits(scope TEXT PRIMARY KEY,until_ms INTEGER NOT NULL) STRICT;").map_err(storage)?;
         tx.execute("UPDATE assignments SET ready=0", [])
             .map_err(storage)?;
         tx.commit().map_err(storage)?;

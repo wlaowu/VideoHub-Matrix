@@ -3,8 +3,8 @@
 import { useForm, SubmitHandler, FormProvider } from 'react-hook-form';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import Link from 'next/link';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
+import { Input } from '@gitroom/frontend/components/matrix/ui';
 import { useMemo, useState } from 'react';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
 import { ForgotPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/forgot.password.dto';
@@ -57,11 +57,8 @@ export function Forgot() {
               </div>
               <div className="text-center mt-6">
                 <div className="w-full flex">
-                  <Button type="submit" className="flex-1 !h-[52px] !rounded-[10px]" loading={loading}>
-                    {t(
-                      'send_password_reset_email',
-                      'Send Password Reset Email'
-                    )}
+                  <Button type="submit" className="flex-1" loading={loading}>
+                    {t('send_password_reset_email', 'Send Password Reset Email')}
                   </Button>
                 </div>
                 <p className="mt-4 text-sm">
@@ -76,7 +73,7 @@ export function Forgot() {
               <div className="text-start mt-6">
                 {t(
                   'we_have_send_you_an_email_with_a_link_to_reset_your_password',
-                  'We have send you an email with a link to reset your password.'
+                  'We have send you an email with a link to reset your password.',
                 )}
               </div>
               <p className="mt-4 text-sm">

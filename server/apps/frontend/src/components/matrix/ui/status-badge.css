@@ -1,0 +1,36 @@
+.vh-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 6px;
+  gap: 6px;
+  color: var(--matrix-muted, #425861);
+  background: var(--matrix-subtle, #edf2f5);
+  font-weight: 570;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.vh-status[data-tone='success'] {
+  color: var(--matrix-success, #056446);
+  background: var(--matrix-success-surface, #e4f7ed);
+}
+.vh-status[data-tone='warning'] {
+  color: var(--matrix-warning, #844c04);
+  background: var(--matrix-warning-surface, #fff4dc);
+}
+.vh-status[data-tone='danger'] {
+  color: var(--matrix-danger, #962d2e);
+  background: var(--matrix-danger-surface, #ffefee);
+}
+.vh-status[data-tone='info'] {
+  color: var(--matrix-info, #174aad);
+  background: var(--matrix-info-surface, #e8f0ff);
+}
+@media (forced-colors: active) {
+  .vh-status {
+    border: 1px solid CanvasText;
+  }
+}

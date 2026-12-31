@@ -78,6 +78,7 @@ impl Device<'_> {
                 .recovery
                 .iter()
                 .flat_map(|r| &r.holds)
+                .filter(|h| !matches!(h.reason.as_str(), "UNKNOWN" | "WARNING" | "CRITICAL"))
                 .map(|h| h.scope.clone())
                 .collect();
         }
@@ -115,7 +116,7 @@ impl Device<'_> {
         };
         self.access()?
             .matches(sync.version, &sync.workstation_id, &sync.session_id)?;
-        let recovery = sync.recovery;
+        let mut recovery = sync.recovery;
         if recovery.version != 1 || !valid_id(&recovery.key_version) {
             return Err(Failure::Invalid);
         }
@@ -125,6 +126,34 @@ impl Device<'_> {
             }
             if let Some(until) = &h.until {
                 date(until)?;
+            }
+        }
+        // A stale clear or key rotation cannot shorten an already observed
+        // provider deadline. Recovery is saved with this device's vault.
+        let now = OffsetDateTime::now_utc();
+        for old in self.proof.recovery.iter().flat_map(|r| &r.holds) {
+            if !matches!(old.reason.as_str(), "429" | "RATE_LIMITED") {
+                continue;
+            }
+            let Some(until) = &old.until else { continue };
+            let expiry = date(until)?;
+            if expiry <= now {
+                continue;
+            }
+            if let Some(current) = recovery.holds.iter_mut().find(|h| {
+                h.scope == old.scope && matches!(h.reason.as_str(), "429" | "RATE_LIMITED")
+            }) {
+                if let Some(new) = &current.until
+                    && date(new)? < expiry
+                {
+                    current.until = Some(until.clone())
+                }
+            } else {
+                recovery.holds.push(Hold {
+                    scope: old.scope.clone(),
+                    reason: old.reason.clone(),
+                    until: Some(until.clone()),
+                })
             }
         }
         Ok(Some(recovery))

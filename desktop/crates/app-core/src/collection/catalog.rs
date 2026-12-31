@@ -5,10 +5,13 @@ use super::{
     page::{CATALOG, PROFILE},
     storage,
 };
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
-use std::io;
+use std::{
+    io,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS catalog_creators(
@@ -17,6 +20,17 @@ CREATE TABLE IF NOT EXISTS catalog_creators(
 CREATE TABLE IF NOT EXISTS catalog_works(
  work_id TEXT PRIMARY KEY, creator TEXT NOT NULL REFERENCES catalog_creators(uid),
  item TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS drama_groups(
+ group_id TEXT PRIMARY KEY, creator TEXT NOT NULL, drama_key TEXT NOT NULL,
+ weak INTEGER NOT NULL, works TEXT NOT NULL, missing TEXT NOT NULL,
+ completion TEXT NOT NULL, delivery_blocked INTEGER NOT NULL,
+ version TEXT NOT NULL, updated_at INTEGER NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS drama_downloads(
+ group_id TEXT NOT NULL, version TEXT NOT NULL, episode INTEGER NOT NULL,
+ work_id TEXT NOT NULL, path TEXT NOT NULL, digest TEXT NOT NULL, status TEXT NOT NULL,
+ updated_at INTEGER NOT NULL, PRIMARY KEY(group_id,version,episode)
 ) STRICT;";
 
 // Called inside the workspace binding transaction. Old v4 builds replaced
@@ -72,6 +86,106 @@ pub(super) fn initialize(db: &Connection) -> rusqlite::Result<()> {
 }
 
 impl Ledger {
+    /// Read the durable grouping projection. This is the hand-off used by the
+    /// desktop task/IPC layer, so a restart or a different workstation keeps
+    /// the same group ID and version instead of recomputing from page order.
+    pub fn drama_groups(&self, creator_uid: &str) -> io::Result<Vec<crate::drama::DramaGroup>> {
+        let mut stmt = self.db.prepare(
+            "SELECT group_id,creator,drama_key,weak,works,missing,completion,delivery_blocked,version
+             FROM drama_groups WHERE creator=?1 ORDER BY group_id",
+        ).map_err(storage)?;
+        let rows = stmt
+            .query_map([creator_uid], |row| {
+                let completion: String = row.get(6)?;
+                let completion =
+                    serde_json::from_str(&completion).map_err(|_| rusqlite::Error::InvalidQuery)?;
+                let works: String = row.get(4)?;
+                let missing: String = row.get(5)?;
+                Ok(crate::drama::DramaGroup {
+                    group_id: row.get(0)?,
+                    creator_uid: row.get(1)?,
+                    drama_key: row.get(2)?,
+                    weak_clue: row.get(3)?,
+                    works: serde_json::from_str(&works)
+                        .map_err(|_| rusqlite::Error::InvalidQuery)?,
+                    missing_episodes: serde_json::from_str(&missing)
+                        .map_err(|_| rusqlite::Error::InvalidQuery)?,
+                    completion,
+                    delivery_blocked: row.get(7)?,
+                    version: row.get(8)?,
+                })
+            })
+            .map_err(storage)?;
+        rows.collect::<rusqlite::Result<Vec<_>>>().map_err(storage)
+    }
+
+    /// Persist a downloaded episode against the exact group version. An old
+    /// version remains evidence but can never become a current delivery.
+    pub fn record_drama_download(
+        &self,
+        group_id: &str,
+        version: &str,
+        episode: u32,
+        work_id: &str,
+        path: &str,
+        digest: &str,
+    ) -> io::Result<()> {
+        if group_id.is_empty()
+            || version.is_empty()
+            || work_id.is_empty()
+            || path.is_empty()
+            || digest.is_empty()
+        {
+            return Err(invalid());
+        }
+        self.db.execute(
+            "INSERT INTO drama_downloads(group_id,version,episode,work_id,path,digest,status,updated_at)
+             VALUES(?1,?2,?3,?4,?5,?6,'downloaded',?7)
+             ON CONFLICT(group_id,version,episode) DO UPDATE SET work_id=excluded.work_id,
+             path=excluded.path,digest=excluded.digest,status='downloaded',updated_at=excluded.updated_at",
+            params![group_id, version, episode, work_id, path, digest, now_ms()],
+        ).map_err(storage)?;
+        Ok(())
+    }
+
+    /// A delivery must match the current durable version and all episodes in
+    /// that version. This blocks stale output after a supplement arrives.
+    pub fn can_deliver_drama(&self, group_id: &str, version: &str) -> io::Result<bool> {
+        let Some((current_version, blocked, missing_json, work_json)): Option<(
+            String,
+            bool,
+            String,
+            String,
+        )> = self
+            .db
+            .query_row(
+                "SELECT version,delivery_blocked,missing,works FROM drama_groups WHERE group_id=?1",
+                [group_id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .optional()
+            .map_err(storage)?
+        else {
+            return Ok(false);
+        };
+        if blocked || current_version != version {
+            return Ok(false);
+        }
+        let missing: Vec<u32> = serde_json::from_str(&missing_json).map_err(|_| invalid())?;
+        if !missing.is_empty() {
+            return Ok(false);
+        }
+        let works: Vec<crate::drama::GroupedWork> =
+            serde_json::from_str(&work_json).map_err(|_| invalid())?;
+        let count: i64 = self.db.query_row(
+            "SELECT count(*) FROM drama_downloads WHERE group_id=?1 AND version=?2 AND status='downloaded'",
+            params![group_id, version], |r| r.get(0),
+        ).map_err(storage)?;
+        Ok(count == i64::try_from(works.len()).map_err(|_| invalid())? && works.iter().all(|work| {
+            self.db.query_row("SELECT EXISTS(SELECT 1 FROM drama_downloads WHERE group_id=?1 AND version=?2 AND episode=?3 AND work_id=?4 AND status='downloaded')", params![group_id,version,work.episode,work.work_id], |r| r.get::<_,bool>(0)).unwrap_or(false)
+        }))
+    }
+
     pub(super) fn catalog_start(&self, intent: &Intent) -> io::Result<bool> {
         // A fresh request number or batch does not certify a continuation.
         let uid = intent.params["creatorUid"].as_str().ok_or_else(invalid)?;
@@ -182,7 +296,8 @@ pub(super) fn project(db: &Connection, intent: &Intent, page: &Page) -> io::Resu
             ON CONFLICT(work_id) DO UPDATE SET item=catalog_works.item WHERE creator=excluded.creator",
             )
             .map_err(storage)?;
-        for item in value["items"].as_array().ok_or_else(invalid)? {
+        let items = value["items"].as_array().ok_or_else(invalid)?;
+        for item in items {
             if insert
                 .execute(params![item["workId"].as_str(), uid, item.to_string()])
                 .map_err(storage)?
@@ -191,13 +306,97 @@ pub(super) fn project(db: &Connection, intent: &Intent, page: &Page) -> io::Resu
                 return Err(invalid());
             }
         }
+        let now_ms = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(|_| invalid())?
+            .as_millis();
+        let now_ms = i64::try_from(now_ms).map_err(|_| invalid())?;
+        // Rebuild from the durable creator projection, not only this page.
+        // That makes a later page a supplement to the same fixed manifest and
+        // prevents page boundaries from splitting one drama into two groups.
+        let mut all_items = Vec::new();
+        let mut catalog_stmt = db
+            .prepare("SELECT item FROM catalog_works WHERE creator=?1 ORDER BY rowid")
+            .map_err(storage)?;
+        let mut records = catalog_stmt.query([uid]).map_err(storage)?;
+        while let Some(row) = records.next().map_err(storage)? {
+            let item: String = row.get(0).map_err(storage)?;
+            all_items.push(serde_json::from_str(&item).map_err(|_| invalid())?);
+        }
+        let result =
+            crate::drama::group_catalog_json(uid, &all_items, now_ms).map_err(|_| invalid())?;
+        for group in result.groups {
+            db.execute(
+                "INSERT INTO drama_groups(group_id,creator,drama_key,weak,works,missing,completion,delivery_blocked,version,updated_at)
+                 VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)
+                 ON CONFLICT(group_id) DO UPDATE SET creator=excluded.creator, drama_key=excluded.drama_key,
+                 weak=excluded.weak, works=excluded.works, missing=excluded.missing, completion=excluded.completion,
+                 delivery_blocked=excluded.delivery_blocked, version=excluded.version, updated_at=excluded.updated_at",
+                params![
+                    group.group_id,
+                    group.creator_uid,
+                    group.drama_key,
+                    group.weak_clue,
+                    serde_json::to_string(&group.works).map_err(|_| invalid())?,
+                    serde_json::to_string(&group.missing_episodes).map_err(|_| invalid())?,
+                    serde_json::to_string(&group.completion).map_err(|_| invalid())?,
+                    group.delivery_blocked,
+                    group.version,
+                    now_ms,
+                ],
+            )
+            .map_err(storage)?;
+        }
     }
     Ok(())
+}
+
+fn now_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or_default()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn versioned_downloads_gate_delivery_and_old_version_is_blocked() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(super::super::orders::SCHEMA).unwrap();
+        db.execute_batch(SCHEMA).unwrap();
+        let works = serde_json::to_string(&vec![crate::drama::GroupedWork {
+            work_id: "w1".into(),
+            episode: Some(1),
+            published_at_ms: 1,
+            title: "剧 第1集".into(),
+        }])
+        .unwrap();
+        db.execute(
+            "INSERT INTO drama_groups VALUES('g','c','剧',0,?1,'[]','\"Complete\"',0,'v1',1)",
+            [&works],
+        )
+        .unwrap();
+        let ledger = Ledger {
+            db,
+            workspace_id: "w".into(),
+            organization_id: "o".into(),
+        };
+        ledger
+            .record_drama_download("g", "v1", 1, "w1", "ep1.mp4", "sha256-a")
+            .unwrap();
+        assert!(ledger.can_deliver_drama("g", "v1").unwrap());
+        ledger
+            .db
+            .execute(
+                "UPDATE drama_groups SET version='v2' WHERE group_id='g'",
+                [],
+            )
+            .unwrap();
+        assert!(!ledger.can_deliver_drama("g", "v1").unwrap());
+    }
 
     #[test]
     fn recover_first_record_from_confirmed_pages_in_cursor_not_enqueue_order() {

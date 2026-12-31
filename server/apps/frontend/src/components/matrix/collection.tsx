@@ -13,7 +13,12 @@ import {
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { isMatrixAdmin } from '@gitroom/frontend/matrix/web';
-import { Button } from '@gitroom/frontend/components/matrix/ui';
+import {
+  AccessDeniedState,
+  Button,
+  MatrixLoadingState,
+  StatusBadge,
+} from '@gitroom/frontend/components/matrix/ui';
 import {
   type View,
   type Snapshot,
@@ -34,11 +39,17 @@ import './collection.css';
 
 export { DiscoveryPanel } from './collection-discovery';
 
-const titles = { orders: '采集原单', issues: '异常原单', usage: '消费统计', settings: '采集设置' };
+const titles = {
+  orders: '采集原单',
+  issues: '异常原单',
+  usage: '消费统计',
+  settings: '采集设置',
+};
 
 export function CollectionPage({ view = 'orders' }: { view?: View }) {
   const user = useUser();
-  if (!isMatrixAdmin(user)) return <p role="alert">该页面仅限矩阵管理员访问。</p>;
+  if (!isMatrixAdmin(user))
+    return <AccessDeniedState title="无法管理采集" description="当前账号没有采集管理权限。" />;
   return <CollectionRead view={view} />;
 }
 
@@ -59,20 +70,21 @@ function CollectionRead({ view }: { view: View }) {
   if (error)
     return (
       <div className="vh-box vh-empty" role="alert">
+        <h1>{titles[view]}</h1>
         <AlertTriangle size={24} />
         采集状态无法核实，已隐藏记录。{refresh}
       </div>
     );
-  if (!data) return <p role="status">正在读取采集记录…</p>;
+  if (!data) return <MatrixLoadingState label="正在读取采集记录…" />;
   const ready = data.configuration === 'READY';
   return (
     <section className="vh-flow vh-source">
       <header className="vh-heading">
         <div className="vh-row">
           <h1>{titles[view]}</h1>
-          <span className="vh-status" data-state={ready ? 'online' : 'offline'}>
+          <StatusBadge state={ready ? data.provider : 'offline'}>
             {providers[data.provider]}
-          </span>
+          </StatusBadge>
         </div>
         <div className="vh-row">
           {view === 'orders' ? (
@@ -116,7 +128,12 @@ function Summary({ data }: { data: Snapshot }) {
     <>
       <section className="vh-metrics vh-box" aria-label="采集统计">
         {[
-          { Icon: Activity, title: '本矩阵已放行', value: stats.dispatched, tone: 'blue' },
+          {
+            Icon: Activity,
+            title: '本矩阵已放行',
+            value: stats.dispatched,
+            tone: 'blue',
+          },
           {
             Icon: Coins,
             title: '已知预计消费',
@@ -150,9 +167,9 @@ function Summary({ data }: { data: Snapshot }) {
       <section className="vh-box vh-config">
         <div className="vh-row">
           <h2>采集配置</h2>
-          <span className="vh-status" data-state={attention ? 'APPROVED' : 'online'}>
+          <StatusBadge state={attention ? 'restricted' : 'normal'}>
             {account.paused ? '账号已暂停' : warnings[account.warning]}
-          </span>
+          </StatusBadge>
           <span className="vh-muted">余额最近成功更新　{date(account.lastSuccess)}</span>
           <Link className="vh-policy-link" href="/collection/settings">
             管理设置 <ChevronRight size={14} />

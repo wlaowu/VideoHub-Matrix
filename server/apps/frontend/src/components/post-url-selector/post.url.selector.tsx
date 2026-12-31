@@ -10,6 +10,7 @@ import removeMd from 'remove-markdown';
 import clsx from 'clsx';
 import { PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 const postUrlEmitter = new EventEmitter();
 export const ShowPostSelector = () => {
@@ -25,14 +26,11 @@ export const ShowPostSelector = () => {
   useEffect(() => {
     postUrlEmitter.on(
       'show',
-      (params: {
-        date: dayjs.Dayjs;
-        callback: (url: string | undefined) => void;
-      }) => {
+      (params: { date: dayjs.Dayjs; callback: (url: string | undefined) => void }) => {
         setCallback(params);
         setDate(params.date);
         setShowPostSelector(true);
-      }
+      },
     );
     return () => {
       setShowPostSelector(false);
@@ -49,9 +47,7 @@ export const ShowPostSelector = () => {
   if (!showPostSelector) {
     return <></>;
   }
-  return (
-    <PostSelector onClose={close} onSelect={callback?.callback!} date={date} />
-  );
+  return <PostSelector onClose={close} onSelect={callback?.callback!} date={date} />;
 };
 export const showPostSelector = (date: dayjs.Dayjs) => {
   return new Promise<string>((resolve) => {
@@ -78,15 +74,12 @@ export const PostSelector: FC<{
   const { onClose, onSelect, only, date, noModal } = props;
   const fetch = useFetch();
   const fetchOldPosts = useCallback(() => {
-    return fetch(
-      '/posts/old?date=' + date.utc().format('YYYY-MM-DDTHH:mm:00'),
-      {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      }
-    ).then((res) => res.json());
+    return fetch('/posts/old?date=' + date.utc().format('YYYY-MM-DDTHH:mm:00'), {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    }).then((res) => res.json());
   }, [date]);
   const onCloseWithEmptyString = useCallback(() => {
     onSelect('');
@@ -99,7 +92,7 @@ export const PostSelector: FC<{
       onSelect(current === id ? undefined : `(post:${id})`);
       onClose();
     },
-    [current]
+    [current],
   );
   const { data: loadData } = useSWR('old-posts', fetchOldPosts);
   const data = useMemo(() => {
@@ -132,16 +125,13 @@ export const PostSelector: FC<{
               {!noModal && (
                 <div className="flex">
                   <div className="flex-1">
-                    <TopTitle
-                      title={
-                        'Select Post Before ' +
-                        date.format('DD/MM/YYYY HH:mm:ss')
-                      }
-                    />
+                    <TopTitle title={'Select Post Before ' + date.format('DD/MM/YYYY HH:mm:ss')} />
                   </div>
-                  <button
+                  <Button
+                    variant="icon"
+                    aria-label={t('close', 'Close')}
                     onClick={onCloseWithEmptyString}
-                    className="outline-none absolute end-[20px] top-[20px] mantine-UnstyledButton-root mantine-ActionIcon-root bg-primary hover:bg-tableBorder cursor-pointer mantine-Modal-close mantine-1dcetaa"
+                    className="absolute end-[20px] top-[20px]"
                     type="button"
                   >
                     <svg
@@ -158,7 +148,7 @@ export const PostSelector: FC<{
                         clipRule="evenodd"
                       ></path>
                     </svg>
-                  </button>
+                  </Button>
                 </div>
               )}
               {!!data && data.length > 0 && (
@@ -169,7 +159,7 @@ export const PostSelector: FC<{
                         onClick={select(p.id)}
                         className={clsx(
                           'cursor-pointer overflow-hidden flex gap-[20px] flex-col w-[200px] h-[200px] text-ellipsis p-3 border border-tableBorder rounded-[8px] hover:bg-primary',
-                          current === p.id ? 'bg-primary' : 'bg-secondary'
+                          current === p.id ? 'bg-primary' : 'bg-secondary',
                         )}
                         key={p.id}
                       >

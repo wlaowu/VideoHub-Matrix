@@ -5,7 +5,13 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { ChevronDown, ClipboardList, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import useSWR from 'swr';
-import { Button, Input, Pagination, Select } from '@gitroom/frontend/components/matrix/ui';
+import {
+  Button,
+  Input,
+  Pagination,
+  Select,
+  StatusBadge,
+} from '@gitroom/frontend/components/matrix/ui';
 import { shortId } from './station-data';
 import {
   type History,
@@ -161,14 +167,7 @@ function RecordDetail({ job, usage }: { job: HistoryJob; usage: boolean }) {
           <b>{job.station ?? '历史工作站'}</b>
           <small>{date(job.createdAt)}</small>
         </span>
-        <span
-          className="vh-status"
-          data-state={
-            job.state === 'CONFIRMED' ? 'online' : job.state === 'FAILED' ? 'DISABLED' : 'APPROVED'
-          }
-        >
-          {states[job.state]}
-        </span>
+        <StatusBadge state={job.state}>{states[job.state]}</StatusBadge>
         {usage ? (
           <span className="vh-order-price">
             预计 {estimated}
@@ -316,11 +315,13 @@ export function CollectionOrders({
         </div>
       ) : data.items.length === 0 ? (
         <div className="vh-empty">
-          {issues ? (
-            <ShieldCheck className="vh-empty-icon" size={26} />
-          ) : (
-            <ClipboardList size={28} />
-          )}
+          <span className="vh-empty-icon">
+            {issues ? (
+              <ShieldCheck size={26} aria-hidden />
+            ) : (
+              <ClipboardList size={26} aria-hidden />
+            )}
+          </span>
           <h3>
             {filter.page > 1
               ? '当前页暂无记录'

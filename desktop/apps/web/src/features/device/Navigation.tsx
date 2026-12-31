@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ChevronDown,
   ChevronRight,
+  FlaskConical,
   Menu,
   Monitor,
   PanelLeftClose,
@@ -15,9 +16,10 @@ import { groups, home, href, type Destination, type Group, type PageId } from '.
 export function Brand() {
   return (
     <div className="station-brand" translate="no">
-      <img src={logo} width={34} height={34} alt="" />
+      <img src={logo} width={36} height={36} alt="" />
       <strong>
         VideoHub <span>Matrix</span>
+        <small translate="yes">视频创作与发布</small>
       </strong>
     </div>
   );
@@ -36,7 +38,23 @@ export function StationLayout({ page, deviceName, status, tone, children, simula
   const active = page;
   const section = groups.find((g) => g.pages.some((p) => p.id === active));
   const title = section?.pages.find((p) => p.id === active)?.title ?? home.title;
-  const [compact, setCompact] = useState(false);
+  const [compact, setCompact] = useState(() => {
+    try {
+      return window.localStorage.getItem('videohub.desktop.sidebar-density') === 'compact';
+    } catch {
+      return false;
+    }
+  });
+  useLayoutEffect(() => {
+    try {
+      window.localStorage.setItem(
+        'videohub.desktop.sidebar-density',
+        compact ? 'compact' : 'comfortable',
+      );
+    } catch {
+      // Keep the manual toggle available when local storage is unavailable.
+    }
+  }, [compact]);
   const [closed, setClosed] = useState<Group[]>([]);
   const [mobile, setMobile] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -79,9 +97,12 @@ export function StationLayout({ page, deviceName, status, tone, children, simula
         aria-label={title}
         title={icons ? title : undefined}
         aria-current={active === id ? 'page' : undefined}
-        onClick={() => setMobile(false)}
+        onClick={() => {
+          if (mobile && active === id) pendingFocus.current = 'main';
+          setMobile(false);
+        }}
       >
-        <Icon size={18} aria-hidden="true" />
+        <Icon size={17} aria-hidden="true" />
         <span>{title}</span>
       </a>
     );
@@ -97,12 +118,37 @@ export function StationLayout({ page, deviceName, status, tone, children, simula
       data-compact={icons}
       data-open={mobile}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && mobile) {
+        if (!mobile) return;
+        if (e.key === 'Tab') {
+          const links = Array.from(
+            nav.current?.querySelectorAll<HTMLElement>('a[href],button:enabled') ?? [],
+          ).filter((node) => !node.closest('[hidden]'));
+          const first = links[0];
+          const last = links.at(-1);
+          if (e.shiftKey ? e.target === first : e.target === last) {
+            e.preventDefault();
+            (e.shiftKey ? last : first)?.focus();
+          }
+        }
+        if (e.key === 'Escape') {
           e.preventDefault();
           closeMenu();
         }
       }}
     >
+      {!mobile && (
+        <a
+          className="station-skip"
+          href="#station-main"
+          onClick={(event) => {
+            // The hash belongs to the page router. Skipping must preserve the current route.
+            event.preventDefault();
+            main.current?.focus({ preventScroll: true });
+          }}
+        >
+          跳到主要内容
+        </a>
+      )}
       {mobile && <div className="station-shade" aria-hidden="true" onClick={closeMenu} />}
       <nav ref={nav} className="station-nav" aria-label="工作站导航" id="station-nav">
         <div className="station-brand-row">
@@ -172,26 +218,31 @@ export function StationLayout({ page, deviceName, status, tone, children, simula
               {icons ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
             </IconButton>
           </div>
-          <div className="station-trail" aria-label="当前位置">
+          <div className="station-trail" role="group" aria-label="当前位置">
             <span>{section?.title ?? '工作站'}</span>
-            <ChevronRight size={13} />
+            <ChevronRight size={13} aria-hidden="true" />
             <strong>{title}</strong>
           </div>
-          {simulated && <span className="source-mode">模拟数据源</span>}
+          {simulated && (
+            <span className="source-mode">
+              <FlaskConical size={13} aria-hidden="true" />
+              模拟数据源
+            </span>
+          )}
           <a
             className="station-name"
             href={href('info')}
             aria-label={'查看工作站信息，' + deviceName}
             title={deviceName}
           >
-            <Monitor size={16} />
+            <Monitor size={16} aria-hidden="true" />
             <bdi>{deviceName}</bdi>
           </a>
           <StatusLabel tone={tone} pending={status === '正在复核'}>
             {status}
           </StatusLabel>
         </header>
-        <main className="station-main" ref={main} tabIndex={-1}>
+        <main id="station-main" className="station-main" ref={main} tabIndex={-1}>
           <div className="station-content">{children}</div>
         </main>
       </div>

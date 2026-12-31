@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   collectionRequest,
+  deferredMatches,
   endpoints,
   type CollectionCommand,
   type CollectionView,
@@ -34,10 +35,19 @@ export function requestBlocked(g: Gate, endpoint: Endpoint, uid?: string) {
   return !!uid && g.state.jobs.some((j) => j.uid === uid && j.state !== 'CONFIRMED');
 }
 export function creatorBlocked(g: Gate, c: Creator) {
+  if (!owns(g, c) || (c.catalog && (!catalogAction(c.catalog) || !c.nextPosition))) return true;
+  const endpoint = c.catalog ? 'mock.catalog.page' : 'mock.creator.page';
+  if (!c.deferredRequestId) return requestBlocked(g, endpoint, c.uid);
   return (
-    !owns(g, c) ||
-    (!!c.catalog && (!catalogAction(c.catalog) || !c.nextPosition)) ||
-    requestBlocked(g, c.catalog ? 'mock.catalog.page' : 'mock.creator.page', c.uid)
+    !g.state ||
+    requestBlocked(g, endpoint) ||
+    !g.state.creators.some(
+      (row) =>
+        row.uid === c.uid &&
+        row.assignmentId === c.assignmentId &&
+        row.deferredRequestId === c.deferredRequestId,
+    ) ||
+    !deferredMatches(c, g.state.jobs)
   );
 }
 export function canSend(g: Gate, cmd: CollectionCommand) {
@@ -71,7 +81,7 @@ export function canSend(g: Gate, cmd: CollectionCommand) {
   return !!c && cmd.assignmentId === c.assignmentId && !creatorBlocked(g, c);
 }
 
-function explain(error: unknown) {
+export function explain(error: unknown) {
   switch (error) {
     case 'stale':
       return '工作站状态已更新。请刷新后核对本次结果。';
@@ -83,8 +93,10 @@ function explain(error: unknown) {
       return '采集数据源未启用，请联系管理员。';
     case 'invalid':
       return '无法核实返回的数据，请刷新并核对原任务。';
+    case 'paused':
+      return '采集账号已暂停，请在限制解除后刷新并重试原任务。';
     case 'rate_limited':
-      return '请求过于频繁，请稍后刷新原任务。';
+      return '采集请求已限流，请稍后刷新并重试原任务。';
     default:
       return '采集服务暂不可用，请刷新后核对结果。';
   }

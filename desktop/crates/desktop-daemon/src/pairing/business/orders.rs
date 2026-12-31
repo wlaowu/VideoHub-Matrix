@@ -1,6 +1,10 @@
 use super::{model::Preview, *};
 use videohub_matrix_core::collection::{Job, Page, Permit};
+mod pause;
+pub(super) use pause::Deferred;
+use pause::{same_input, ungranted};
 mod receipts;
+mod recovery;
 const DISCOVERY: &str = "mock.discovery.page";
 const PROFILE: &str = "mock.creator.profile";
 const CATALOG: &str = "mock.catalog.page";
@@ -18,7 +22,7 @@ struct Dispatch {
     api_key: Value,
 }
 
-fn now_ms() -> io::Result<u64> {
+pub(super) fn now_ms() -> io::Result<u64> {
     u64::try_from(OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000)
         .map_err(|_| videohub_matrix_core::collection::invalid())
 }
@@ -209,21 +213,12 @@ impl Service {
         Ok(())
     }
 
-    async fn collect(
-        &self,
-        db: &mut Ledger,
-        view: &CollectionView,
-        uid: &str,
-        assignment_id: &str,
-    ) -> Outcome<()> {
+    fn collection_intent(view: &CollectionView, uid: &str, assignment_id: &str) -> Outcome<Intent> {
         let row = view.row(uid).ok_or("denied")?;
         if row.workstation_id.as_ref() != Some(&view.workstation_id)
             || row.assignment_id.as_deref() != Some(assignment_id)
         {
             return Err("denied");
-        }
-        if view.unresolved(uid) {
-            return Err("busy");
         }
         let mut params = json!({"platform":"douyin","creatorUid":uid});
         let (endpoint, cursor) = if let Some(c) = &row.catalog {
@@ -245,18 +240,41 @@ impl Service {
                 row.next_position.as_ref().map_or("0", |p| &p.cursor),
             )
         };
-        let job = intent(
+        intent(
             view,
             endpoint,
             params,
             json!({"cursor":cursor}),
             Some(assignment_id),
-        )?;
+        )
+    }
+
+    async fn collect(
+        &mut self,
+        db: &mut Ledger,
+        view: &CollectionView,
+        uid: &str,
+        assignment_id: &str,
+    ) -> Outcome<()> {
+        let job = Self::collection_intent(view, uid, assignment_id)?;
+        self.permit(&job.endpoint, &view.key_version)?;
+        if view.unresolved(uid)
+            && !view
+                .row(uid)
+                .is_some_and(|c| c.deferred_request_id.is_some())
+        {
+            return Err("busy");
+        }
         self.order(db, view, job).await?;
         Ok(())
     }
 
-    async fn order(&self, db: &mut Ledger, view: &CollectionView, intent: Intent) -> Outcome<Page> {
+    async fn order(
+        &mut self,
+        db: &mut Ledger,
+        view: &CollectionView,
+        intent: Intent,
+    ) -> Outcome<Page> {
         self.permit(&intent.endpoint, &view.key_version)?;
         self.check_owner(&intent)?;
         provider::supported(&view.provider, &intent)?;
@@ -264,7 +282,7 @@ impl Service {
             return Ok(page);
         }
         db.enqueue(&intent).map_err(|_| "unavailable")?;
-        let job = db
+        let mut job = db
             .pending()
             .map_err(|_| "unavailable")?
             .into_iter()
@@ -273,12 +291,21 @@ impl Service {
         if job.intent.assignment_id != intent.assignment_id {
             return Err("denied");
         }
-        if job.started {
-            self.resume(db, &job).await?;
+        if job.started && !self.deferred.contains_key(&job.intent.request_id) {
+            self.resume(db, view, &mut job).await?;
             return db
                 .confirmed_page(&intent)
                 .map_err(|_| "unavailable")?
                 .ok_or("busy");
+        }
+        if !same_input(&job.intent, &intent) {
+            return Err("stale");
+        }
+        if db
+            .waiting(&intent.endpoint, now_ms().map_err(|_| "unavailable")?)
+            .map_err(|_| "unavailable")?
+        {
+            return Err("rate_limited");
         }
         if db
             .blocked(
@@ -291,15 +318,35 @@ impl Service {
         {
             return Err("denied");
         }
-        if !db.allowed(&intent).map_err(|_| "denied")?
-            || !db.can_start(&job.intent).map_err(|_| "denied")?
-        {
+        if !db.allowed(&intent).map_err(|_| "denied")? {
+            return Err("denied");
+        }
+        // A local policy hold above must not consume an earlier refusal.
+        if let Some(grant) = self.deferred.remove(&job.intent.request_id) {
+            if !grant.matches(view, &intent)
+                || !db
+                    .awaiting_dispatch(&job.intent, &grant.permit, &view.key_version)
+                    .map_err(|_| "unavailable")?
+            {
+                return Err("stale");
+            }
+            return self.dispatch(db, view, &job, grant).await;
+        }
+        if !db.can_start(&job.intent).map_err(|_| "denied")? {
             return Err("denied");
         }
         db.start(&job).map_err(|_| "unavailable")?;
         let (status, bytes) = self
-            .call("collection/authorize", Some(json!(job.intent)))
+            .transmit(
+                "collection/authorize",
+                Some(json!(job.intent)),
+                Some((db, &job.intent.endpoint)),
+            )
             .await?;
+        if let Some(reason) = ungranted(status, &bytes) {
+            db.defer_ungranted(&job).map_err(|_| "unavailable")?;
+            return Err(reason);
+        }
         if status == 200 {
             return self.reuse(db, &job, &bytes);
         }
@@ -309,25 +356,46 @@ impl Service {
         let permit = Permit::paired(&bytes, &job, &view.key_version).map_err(|_| "invalid")?;
         db.grant(&job, &permit, &bytes, &self.access.session)
             .map_err(|_| "unavailable")?;
-        self.dispatch(db, view, &job, &permit).await
+        let grant = Deferred::new(permit, &job.intent, view);
+        self.dispatch(db, view, &job, grant).await
     }
 
     // Only a fresh 201 grant can reach this boundary. Lookup and recovery
     // paths cannot call the provider with historical execution details.
     async fn dispatch(
-        &self,
+        &mut self,
         db: &mut Ledger,
         view: &CollectionView,
         job: &Job,
-        permit: &Permit,
+        grant: Deferred,
     ) -> Outcome<Page> {
+        let permit = &grant.permit;
         self.check_owner(&job.intent)?;
         self.permit(&job.intent.endpoint, &view.key_version)?;
         let dispatch = json!({"version":1,"requestId":permit.request_id,"orderId":permit.order_id,
           "executionId":permit.execution_id,"provider":view.provider,"keyVersion":view.key_version});
-        let (status, raw) = self.call("collection/dispatch", Some(dispatch)).await?;
+        let (status, raw) = self
+            .transmit(
+                "collection/dispatch",
+                Some(dispatch),
+                Some((db, &job.intent.endpoint)),
+            )
+            .await?;
         if status != 200 {
-            return Err(Self::failure(status));
+            let reason = match (status, crate::receipt::error_code(&raw).as_deref()) {
+                (403, Ok("DISPATCH_DENIED")) => "paused",
+                (429, Ok("RATE_LIMITED")) => "rate_limited",
+                _ => return Err(Self::failure(status)),
+            };
+            // The request was already removed from memory before calling
+            // Matrix. Only an explicit pre-send refusal can put it back.
+            if job.recovery.is_none() {
+                self.deferred.insert(permit.request_id.clone(), grant);
+            }
+            return Err(reason);
+        }
+        if raw.trim_ascii_start().first() != Some(&b'{') {
+            return Err("invalid");
         }
         let check: Dispatch = serde_json::from_slice(&raw).map_err(|_| "invalid")?;
         drop(raw);

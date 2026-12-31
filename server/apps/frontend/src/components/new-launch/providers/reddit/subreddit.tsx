@@ -1,16 +1,13 @@
 'use client';
 
+import { Button, Input, Select, Canonical } from '@gitroom/frontend/components/matrix/ui';
 import { FC, FormEvent, useCallback, useMemo, useState } from 'react';
 import { useCustomProviderFunction } from '@gitroom/frontend/components/launches/helpers/use.custom.provider.function';
-import { Input } from '@gitroom/react/form/input';
 import { useDebouncedCallback } from 'use-debounce';
-import { Button } from '@gitroom/react/form/button';
 import clsx from 'clsx';
 import { MultiMediaComponent } from '@gitroom/frontend/components/media/media.component';
 import { useWatch } from 'react-hook-form';
-import { Select } from '@gitroom/react/form/select';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { Canonical } from '@gitroom/react/form/canonical';
 import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useLaunchStore } from '@gitroom/frontend/components/new-launch/store';
@@ -21,30 +18,20 @@ export const RenderOptions: FC<{
 }> = (props) => {
   const { options, onClick, value } = props;
   const mapValues = useMemo(() => {
-    return options?.map((p) => ({
-      children: (
-        <>
-          {p === 'self'
-            ? 'Post'
-            : p === 'link'
-            ? 'Link'
-            : p === 'media'
-            ? 'Media'
-            : ''}
-        </>
-      ),
-      id: p,
-      onClick: () => onClick(p),
-    })) || [];
+    return (
+      options?.map((p) => ({
+        children: (
+          <>{p === 'self' ? 'Post' : p === 'link' ? 'Link' : p === 'media' ? 'Media' : ''}</>
+        ),
+        id: p,
+        onClick: () => onClick(p),
+      })) || []
+    );
   }, [options]);
   return (
     <div className="flex">
       {mapValues.map((p) => (
-        <Button
-          className={clsx('flex-1', p.id !== value && 'bg-secondary')}
-          key={p.id}
-          {...p}
-        />
+        <Button className="flex-1" secondary={p.id !== value} key={p.id} {...p} />
       ))}
     </div>
   );
@@ -108,7 +95,7 @@ export const Subreddit: FC<{
         },
       });
     },
-    [value]
+    [value],
   );
   const setType = useCallback(
     (e: string) => {
@@ -122,7 +109,7 @@ export const Subreddit: FC<{
         },
       });
     },
-    [value]
+    [value],
   );
   const setMedia = useCallback(
     (e: any) => {
@@ -136,7 +123,7 @@ export const Subreddit: FC<{
         },
       });
     },
-    [value]
+    [value],
   );
   const setURL = useCallback(
     (e: any) => {
@@ -150,7 +137,7 @@ export const Subreddit: FC<{
         },
       });
     },
-    [value]
+    [value],
   );
   const setFlair = useCallback(
     (e: any) => {
@@ -164,7 +151,7 @@ export const Subreddit: FC<{
         },
       });
     },
-    [value]
+    [value],
   );
   const search = useDebouncedCallback(
     useCallback(async (e: FormEvent<HTMLInputElement>) => {
@@ -179,7 +166,7 @@ export const Subreddit: FC<{
       // @ts-ignore
       setResults(results);
     }, []),
-    500
+    500,
   );
   return (
     <div className="bg-primary p-[20px]">
@@ -194,11 +181,7 @@ export const Subreddit: FC<{
             name="subreddit"
           />
           <div className="mb-[12px]">
-            <RenderOptions
-              value={value.type}
-              options={value.allow}
-              onClick={setType}
-            />
+            <RenderOptions value={value.type} options={value.allow} onClick={setType} />
           </div>
           <Input
             error={errors?.title?.message}

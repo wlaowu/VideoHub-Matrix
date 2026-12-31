@@ -300,3 +300,97 @@
     padding: 4px 0;
   }
 }
+
+/* 首页和项目管理中心共用。分项进度与正式验收各有独立统计口径。 */
+.feature + .vh-breakdown {
+  margin-top: 18px;
+}
+.vh-breakdown {
+  margin-bottom: 18px;
+  padding: 0 clamp(14px, 2vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  font: 15px/1.55 var(--ui);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  break-inside: avoid;
+}
+.vh-breakdown-head,
+.vh-breakdown strong {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  color: var(--ink);
+}
+.vh-breakdown-head {
+  justify-content: space-between;
+  padding: 14px 0 12px;
+}
+.vh-breakdown-head h2 {
+  margin: 0;
+  font: 620 18px/1.55 var(--ui);
+}
+.vh-breakdown-head span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.vh-breakdown a {
+  display: grid;
+  grid-template-columns: minmax(155px, 21%) minmax(0, 1fr) 18px;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+  text-decoration: none;
+  color: inherit;
+}
+.vh-breakdown strong {
+  font-size: 16px;
+}
+.vh-breakdown b {
+  color: var(--ink);
+  font-weight: 650;
+}
+.vh-breakdown a[data-track='business'] strong,
+.vh-breakdown a[data-track='business'] strong b,
+.vh-breakdown a .vh-symbol {
+  color: var(--sea);
+}
+.vh-breakdown a:hover,
+.vh-breakdown a:focus-visible {
+  background: var(--light);
+  text-decoration: none;
+}
+.vh-breakdown .vh-split {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 10px;
+}
+.vh-breakdown [data-track='acceptance'] .vh-split span:last-child {
+  grid-column: span 2;
+}
+@media (max-width: 1060px) {
+  .vh-breakdown .vh-split {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .vh-breakdown a {
+    grid-template-columns: 1fr 18px;
+    gap: 6px;
+  }
+  .vh-breakdown a .vh-symbol {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .vh-breakdown .vh-split {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 500px) {
+  .vh-breakdown .vh-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

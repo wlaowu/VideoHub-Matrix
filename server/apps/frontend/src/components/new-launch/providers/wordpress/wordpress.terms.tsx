@@ -1,7 +1,7 @@
 'use client';
 
+import { MultiSelect } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useEffect, useState } from 'react';
-import { MultiSelect } from '@gitroom/react/form/multi.select';
 import { useCustomProviderFunction } from '@gitroom/frontend/components/launches/helpers/use.custom.provider.function';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
 

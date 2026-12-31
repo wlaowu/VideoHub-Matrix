@@ -46,6 +46,9 @@ pub struct Permit {
 }
 
 impl Permit {
+    pub fn paired_grant(&self) -> bool {
+        self.reserved_usd_micros == "0"
+    }
     pub fn parse(bytes: &[u8], job: &Job, key: &str) -> io::Result<Self> {
         Self::validate(bytes, job, key, false)
     }
@@ -53,10 +56,6 @@ impl Permit {
     /// The paired API does not reserve funds. A legacy reservation must
     /// never be accepted as a v7 grant, even on a subsequent lookup.
     pub fn paired(bytes: &[u8], job: &Job, key: &str) -> io::Result<Self> {
-        if job.recovery.is_some() {
-            // Paired v7 does not turn recovery eligibility into a second send.
-            return Err(invalid());
-        }
         Self::validate(bytes, job, key, true)
     }
 
@@ -86,6 +85,9 @@ impl Permit {
                 || p.recovery_number != Some(1)
                 || p.previous_execution_id != job.execution
                 || job.execution.is_none()
+                || job.order.is_none()
+                || job.execution.as_ref() == Some(&p.execution_id)
+                || (paired && !job.reported)
             {
                 return Err(invalid());
             }
@@ -129,10 +131,9 @@ impl Ledger {
         self.db
             .query_row(
                 "SELECT EXISTS(SELECT 1 FROM executions e JOIN jobs j ON j.id=e.job WHERE
-              (reported=0 OR NOT ?1)
-              AND (json_extract(receipt,'$.scope') IS NOT 'endpoint' OR json_extract(intent,'$.endpoint')=?2)
+              (json_extract(receipt,'$.scope') IS NOT 'endpoint' OR json_extract(intent,'$.endpoint')=?2)
               AND ((fault IN ('429','RATE_LIMITED') AND deadline>?3)
-              OR (key_version=?4 AND fault IN ('401','402','403','KEY_INVALID','FORBIDDEN','BALANCE'))))",
+              OR ((reported=0 OR NOT ?1) AND (key_version=?4 OR fault IN ('402','BALANCE')) AND fault IN ('401','402','403','KEY_INVALID','FORBIDDEN','BALANCE'))))",
                 params![synchronized,endpoint,i64::try_from(now).map_err(|_| invalid())?, key],
                 |r| r.get(0),
             )
@@ -283,6 +284,18 @@ impl Ledger {
             [&job.intent.request_id],
         ))
     }
+    /// Only after an explicit no-grant response. Keep the frozen input and
+    /// request ID. Never reopen a job which has crossed the grant boundary.
+    pub fn defer_ungranted(&self, job: &Job) -> io::Result<()> {
+        one(self.db.execute(
+            "UPDATE jobs SET started=0
+             WHERE id=?1 AND intent=?2 AND started=1 AND order_id IS NULL
+             AND page IS NULL AND recovery_id IS NULL AND evidence=0
+             AND NOT EXISTS (SELECT 1 FROM executions WHERE job=?1 OR request=?1)",
+            params![job.intent.request_id, json!(job.intent).to_string()],
+        ))
+    }
+
     pub fn remember(&self, job: &Job, order: &str) -> io::Result<()> {
         if !valid_id(order) {
             return Err(invalid());
@@ -294,10 +307,15 @@ impl Ledger {
         ))
     }
     pub fn recover(&self, job: &mut Job, id: String) -> io::Result<()> {
+        if !valid_id(&id) || id == job.intent.request_id || job.retry_deadline().is_none() {
+            return Err(invalid());
+        }
         one(self.db.execute(
-            "UPDATE jobs SET recovery_id=? WHERE id=? AND recovery_id IS NULL
-             AND page IS NULL AND evidence=0",
-            params![id, job.intent.request_id],
+            "UPDATE jobs SET recovery_id=? WHERE id=? AND recovery_id IS NULL AND started=1
+             AND page IS NULL AND evidence=0 AND order_id=? AND EXISTS(SELECT 1 FROM executions e
+             WHERE e.job=jobs.id AND e.id=? AND e.order_id=jobs.order_id AND e.attempt=0 AND e.sent=1
+             AND e.reported=1 AND e.receipt IS NOT NULL AND e.deadline IS NOT NULL)",
+            params![id, job.intent.request_id,job.order,job.execution],
         ))?;
         job.recovery = Some(id);
         Ok(())
@@ -321,7 +339,13 @@ impl Ledger {
                 key_version: p.key_version.clone(),
             };
             if pending
-                .claim(&mut self.db, session, 201, body)
+                .consume(
+                    &mut self.db,
+                    session,
+                    201,
+                    body,
+                    p.reserved_usd_micros == "0",
+                )
                 .map_err(storage)?
                 .as_ref()
                 != Some(&p.execution_id)
@@ -342,6 +366,35 @@ impl Ledger {
             ],
         ))
     }
+    /// A live permit may be rechecked only while the exact persisted execution
+    /// is still unsent. Never reconstruct that permit from this predicate.
+    pub fn awaiting_dispatch(
+        &self,
+        intent: &Intent,
+        permit: &Permit,
+        key: &str,
+    ) -> io::Result<bool> {
+        self.db
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM jobs j JOIN executions e ON e.job=j.id
+             WHERE j.id=?1 AND j.intent=?2 AND j.started=1 AND j.order_id=?3
+             AND j.recovery_id IS NULL AND j.page IS NULL AND j.evidence=0
+             AND e.request=?1 AND e.order_id=?3 AND e.id=?4 AND e.key_version=?5
+             AND e.attempt=0 AND e.sent=0 AND e.receipt IS NULL AND e.reported=0
+             AND e.fault IS NULL AND NOT EXISTS(SELECT 1 FROM executions x
+             WHERE x.job=j.id AND x.id<>e.id))",
+                params![
+                    permit.request_id,
+                    json!(intent).to_string(),
+                    permit.order_id,
+                    permit.execution_id,
+                    key
+                ],
+                |r| r.get(0),
+            )
+            .map_err(storage)
+    }
+
     pub fn mark_sent(&self, job: &Job, p: &Permit) -> io::Result<()> {
         if !self.allowed(&job.intent)? {
             return Err(invalid());
@@ -441,6 +494,16 @@ impl Ledger {
         self.evidence(job)?;
         tx.commit().map_err(storage)
     }
+    // Server registration can be later than the local read timeout. A lost
+    // ACK delays the conservative local deadline, never brings it forward.
+    pub fn timeout_acknowledged(&self, job: &Job, now: u64) -> io::Result<u64> {
+        let until = job
+            .deadline
+            .ok_or_else(invalid)?
+            .max(now.checked_add(300_000).ok_or_else(invalid)?);
+        one(self.db.execute("UPDATE executions SET reported=1,deadline=? WHERE id=? AND job=? AND order_id=? AND sent=1 AND reported=0 AND attempt=0 AND fault='READ_TIMEOUT' AND receipt IS NOT NULL",params![i64::try_from(until).map_err(|_|invalid())?,job.execution,job.intent.request_id,job.order]))?;
+        Ok(until)
+    }
     pub fn reported(&self, job: &Job) -> io::Result<()> {
         one(self.db.execute(
             "UPDATE executions SET reported=1 WHERE id=? AND receipt IS NOT NULL",
@@ -475,6 +538,14 @@ impl Ledger {
         Ok(false)
     }
     pub fn complete(&self, job: &Job, page: &Page) -> io::Result<()> {
+        self.commit_page(job, page, |_| Ok(()))
+    }
+    pub(super) fn commit_page(
+        &self,
+        job: &Job,
+        page: &Page,
+        confirm: impl FnOnce(&rusqlite::Connection) -> io::Result<()>,
+    ) -> io::Result<()> {
         if !self.allowed(&job.intent)? {
             return Err(invalid());
         }
@@ -482,6 +553,7 @@ impl Ledger {
         if self.visited(&job.intent, page)? {
             return Err(invalid());
         }
+        confirm(&tx)?;
         super::catalog::project(&tx, &job.intent, page)?;
         one(tx.execute(
             "UPDATE jobs SET page=?,position=? WHERE id=?

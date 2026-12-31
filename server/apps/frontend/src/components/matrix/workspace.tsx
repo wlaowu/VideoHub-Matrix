@@ -23,7 +23,7 @@ import {
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { LogoutComponent } from '@gitroom/frontend/components/layout/logout.component';
 import NotificationComponent from '@gitroom/frontend/components/notifications/notification.component';
-import { Button } from '@gitroom/frontend/components/matrix/ui';
+import { AccessDeniedState, Button } from '@gitroom/frontend/components/matrix/ui';
 import { isMatrixAdmin, matrixHome } from '@gitroom/frontend/matrix/web';
 import { destinations, sections, type Destination } from '@gitroom/frontend/matrix/navigation';
 
@@ -45,8 +45,24 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
   const admin = isMatrixAdmin(user);
   const router = useRouter();
   const [drawer, setDrawer] = useState(false);
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState<boolean | null>(null);
   useEffect(() => {
+    try {
+      setDark(window.localStorage.getItem('videohub.matrix.theme') === 'dark');
+    } catch {
+      setDark(false);
+    }
+  }, []);
+  useEffect(() => {
+    if (dark === null) return;
+    try {
+      window.localStorage.setItem('videohub.matrix.theme', dark ? 'dark' : 'light');
+    } catch {
+      // Preference persistence is optional and must not block navigation.
+    }
+  }, [dark]);
+  useEffect(() => {
+    if (dark === null) return;
     const body = document.body;
     body.classList.toggle('dark', dark);
     body.classList.toggle('light', !dark);
@@ -76,9 +92,26 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
       if (!event.matches) setDrawer(false);
     };
     narrow.addEventListener('change', closeOnDesktop);
-    const previous = document.activeElement;
-    rail.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus();
+    const previous = toggle.current?.querySelector('button');
+    const menu = rail.current;
+    const initial =
+      menu?.querySelector<HTMLElement>('[aria-current="page"]') ?? menu?.querySelector('button');
+    initial?.focus();
     const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Tab' && menu) {
+        const controls = Array.from(
+          menu.querySelectorAll<HTMLElement>('button:enabled, a[href]'),
+        ).filter((el) => el.getClientRects().length);
+        const first = controls[0],
+          last = controls.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
       if (event.key === 'Escape') {
         setDrawer(false);
         toggle.current?.querySelector('button')?.focus();
@@ -113,8 +146,20 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
   const name = user.name?.trim() || user.email?.split('@')[0] || '当前用户';
   return (
     <div className="vh-shell" data-matrix-theme="emerald" data-open={drawer}>
+      {!drawer && (
+        <a className="vh-skip" href="#workspace-main">
+          跳到主要内容
+        </a>
+      )}
       {drawer && <div className="vh-dimmer" aria-hidden onClick={() => setDrawer(false)} />}
-      <aside className="vh-rail" ref={rail} id="workspace-nav">
+      <aside
+        className="vh-rail"
+        ref={rail}
+        id="workspace-nav"
+        role={drawer ? 'dialog' : undefined}
+        aria-modal={drawer || undefined}
+        aria-label="工作区导航"
+      >
         <div className="vh-brand">
           <img src="/icons/videohub.svg" width="32" height="32" alt="" />
           <span>
@@ -131,7 +176,7 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
           {sections.map((group) => {
             const paths = group.routes.filter((p) => admin || p === matrixHome);
             const open = !closed.includes(group.name);
-            if (!paths.length && group.name !== '系统管理') return null;
+            if (!paths.length) return null;
             return (
               <section key={group.name}>
                 <Button
@@ -164,6 +209,7 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
               {user.role === 'SUPERADMIN' ? '超级管理员' : admin ? '矩阵管理员' : '运营成员'}
             </small>
           </div>
+          {!admin && <LogoutComponent workspace />}
         </div>
       </aside>
       <div className="vh-work" inert={drawer}>
@@ -203,15 +249,17 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
             <NotificationComponent workspace />
           </div>
         </header>
-        <main className="vh-body">
+        <main className="vh-body" id="workspace-main" tabIndex={-1}>
           {canSee ? (
             children
           ) : (
-            <p role="alert">
-              {route === '/workstations'
-                ? '仅矩阵管理员可管理工作站。'
-                : '该页面仅限矩阵管理员访问。'}
-            </p>
+            <AccessDeniedState
+              description={
+                route === '/workstations'
+                  ? '仅矩阵管理员可管理工作站。'
+                  : '该页面仅限矩阵管理员访问。'
+              }
+            />
           )}
         </main>
       </div>

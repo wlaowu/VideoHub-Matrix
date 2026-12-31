@@ -1,4 +1,4 @@
-import { BookOpen } from 'lucide-react';
+import { BookOpen, MoveHorizontal } from 'lucide-react';
 import {
   Button,
   StatusLabel,
@@ -45,6 +45,7 @@ export function CatalogDetail({
   if (!catalog) return null;
   const local = mine && owns(workspace, creator);
   const action = local && assignmentId?.trim() && creator.nextPosition && catalogAction(catalog);
+  const label = creator.deferredRequestId ? '重新核验并采集' : action;
   const pending = catalog.screening === 'PENDING';
   const unresolved =
     local && workspace.state?.jobs.find((j) => j.uid === uid && j.state !== 'CONFIRMED' && j.fault);
@@ -62,14 +63,19 @@ export function CatalogDetail({
           <Button
             density="compact"
             variant="primary"
-            aria-label={action + ' ' + uid}
+            aria-label={label + ' ' + uid}
             disabled={creatorBlocked(workspace, creator)}
             onClick={() => workspace.send({ action: 'collectCreator', uid, assignmentId })}
           >
-            {action}
+            {label}
           </Button>
         )}
       </div>
+      {local && creator.deferredRequestId && (
+        <p className="collection-warning" role="status">
+          上次请求未放行。请在限制解除后重新核验原任务。
+        </p>
+      )}
       {unresolved && (
         <p className="collection-warning" role="status">
           {unresolved.fault === 'CATALOG_NO_PROGRESS'
@@ -90,35 +96,43 @@ export function CatalogDetail({
         <p>已保留首屏，等待初筛通过后读取历史页。</p>
       ) : null}
       {catalog.items.length ? (
-        <div className="collection-table" role="region" aria-label="作品列表" tabIndex={0}>
-          <Table density="compact" aria-label="已确认的作品">
-            <TableHeader>
-              <TableRow>
-                {['作品标题 / ID', '集号', '发布时间（本地）', '时长', '合集 ID'].map((label) => (
-                  <TableHead key={label}>{label}</TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {catalog.items.map((item) => (
-                <TableRow key={item.workId}>
-                  <TableCell>
-                    <strong>{item.title}</strong>
-                    <p translate="no">{item.workId}</p>
-                  </TableCell>
-                  <TableCell>{item.episode ?? '未知'}</TableCell>
-                  <TableCell>
-                    <time dateTime={item.publishedAt}>
-                      {new Date(item.publishedAt).toLocaleString('zh-CN', { hour12: false })}
-                    </time>
-                  </TableCell>
-                  <TableCell>{duration(item.durationMs)}</TableCell>
-                  <TableCell translate="no">{item.mixId ?? '未知'}</TableCell>
+        <>
+          <p className="catalog-scroll-hint">
+            <MoveHorizontal size={14} aria-hidden="true" />
+            左右滚动查看全部列
+          </p>
+          <div className="collection-table" role="region" aria-label="作品列表" tabIndex={0}>
+            <Table density="compact" aria-label="已确认的作品">
+              <TableHeader>
+                <TableRow>
+                  {['作品标题 / ID', '集号', '发布时间（本地）', '时长', '合集 ID'].map((label) => (
+                    <TableHead scope="col" key={label}>
+                      {label}
+                    </TableHead>
+                  ))}
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {catalog.items.map((item) => (
+                  <TableRow key={item.workId}>
+                    <TableCell>
+                      <strong translate="no">{item.title}</strong>
+                      <p translate="no">{item.workId}</p>
+                    </TableCell>
+                    <TableCell>{item.episode ?? '未知'}</TableCell>
+                    <TableCell>
+                      <time dateTime={item.publishedAt}>
+                        {new Date(item.publishedAt).toLocaleString('zh-CN', { hour12: false })}
+                      </time>
+                    </TableCell>
+                    <TableCell>{duration(item.durationMs)}</TableCell>
+                    <TableCell translate="no">{item.mixId ?? '未知'}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
       ) : (
         <p>
           {!local

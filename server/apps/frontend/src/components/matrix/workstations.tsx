@@ -1,10 +1,16 @@
 'use client';
-import { useRef, useState, useEffect, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { isMatrixAdmin } from '@gitroom/frontend/matrix/web';
-import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
+import {
+  AccessDeniedState,
+  Button,
+  ConfirmationDialog,
+  Input,
+  MatrixLoadingState,
+} from '@gitroom/frontend/components/matrix/ui';
 import {
   RefreshCw,
   MonitorUp,
@@ -41,7 +47,10 @@ const headings = {
 
 export function Workstations({ view = 'workstations' }: { view?: DeskView }) {
   const user = useUser();
-  if (!isMatrixAdmin(user)) return <p role="alert">仅矩阵管理员可管理工作站。</p>;
+  if (!isMatrixAdmin(user))
+    return (
+      <AccessDeniedState title="无法管理工作站" description="当前账号仅可访问获准的运营页面。" />
+    );
   return <Management view={view} />;
 }
 
@@ -110,28 +119,16 @@ function Management({ view }: { view: DeskView }) {
   }
 
   const anchor = useRef<HTMLElement | null>(null);
-  const dialog = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (!confirm) return;
-    dialog.current?.querySelector('button')?.focus();
-    return () => {
-      anchor.current?.focus({ preventScroll: true });
-    };
-  }, [confirm]);
   if (error)
     return (
       <div className="vh-box vh-empty" role="alert">
+        <h1>{headings[view]}</h1>
         <WifiOff size={24} />
         <p>无法核实权限或连接状态，已隐藏工作站数据。</p>
         <Button onClick={() => void mutate()}>重新加载</Button>
       </div>
     );
-  if (!data)
-    return (
-      <p role="status" className="vh-muted">
-        正在核对工作站…
-      </p>
-    );
+  if (!data) return <MatrixLoadingState label="正在核对工作站…" />;
   const actions: Actions = {
     disabled: busy || !!confirm,
     confirm(change) {
@@ -148,7 +145,10 @@ function Management({ view }: { view: DeskView }) {
         <h1>{headings[view]}</h1>
         <div className="vh-row vh-refresh">
           <span className="vh-muted">
-            更新于 {new Date(data.serverTime).toLocaleTimeString('zh-CN', { hour12: false })}
+            更新于{' '}
+            {new Date(data.serverTime).toLocaleTimeString('zh-CN', {
+              hour12: false,
+            })}
           </span>
           <Button
             type="button"
@@ -162,7 +162,11 @@ function Management({ view }: { view: DeskView }) {
               void refresh(sourceQuery);
             }}
           >
-            <RefreshCw size={15} aria-hidden />
+            <RefreshCw
+              size={15}
+              aria-hidden
+              className={isValidating ? 'vh-refreshing' : undefined}
+            />
             刷新列表
           </Button>
         </div>
@@ -183,33 +187,20 @@ function Management({ view }: { view: DeskView }) {
         </div>
       )}
       {confirm && (
-        <div
-          className="vh-curtain"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape' && !busy) setConfirm(undefined);
-            if (e.key === 'Tab') {
-              const items = dialog.current?.querySelectorAll('button');
-              if (items?.length) {
-                e.preventDefault();
-                (items[0] === document.activeElement ? items[1] : items[0])?.focus();
-              }
-            }
-          }}
-        >
-          <section className="vh-confirm vh-box" aria-label="核对操作" ref={dialog}>
-            <TriangleAlert size={24} />
-            <h2>确认{labels[confirm.action]}？</h2>
-            <p>{confirm.summary}</p>
-            <div className="vh-row">
-              <Button secondary disabled={busy} onClick={() => setConfirm(undefined)}>
-                取消
-              </Button>
-              <Button loading={busy} onClick={() => send(confirm.action, confirm.data)}>
-                确认{labels[confirm.action]}
-              </Button>
-            </div>
-          </section>
-        </div>
+        <ConfirmationDialog
+          returnFocus={anchor.current}
+          destructive={
+            confirm.action === 'reject' ||
+            confirm.action === 'disable' ||
+            confirm.action === 'unbind'
+          }
+          title={`确认${labels[confirm.action]}？`}
+          description={confirm.summary}
+          confirmLabel={`确认${labels[confirm.action]}`}
+          busy={busy}
+          onCancel={() => setConfirm(undefined)}
+          onConfirm={() => void send(confirm.action, confirm.data)}
+        />
       )}
       <div className="vh-flow" inert={!!confirm}>
         {view === 'workstations' && (
