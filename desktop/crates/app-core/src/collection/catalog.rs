@@ -1,12 +1,12 @@
 //! A workspace is bound to one matrix. Retain original pages in jobs and
 //! receipts, and project each Douyin work only once for local recovery.
 use super::{
-    invalid,
+    Intent, Job, Ledger, Page, invalid,
     page::{CATALOG, PROFILE},
-    storage, Intent, Job, Ledger, Page,
+    storage,
 };
-use rusqlite::{params, Connection, OptionalExtension};
-use serde_json::{json, Value};
+use rusqlite::{Connection, OptionalExtension, params};
+use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::{
     io,
@@ -198,13 +198,13 @@ impl Ledger {
               AND json_extract(intent,'$.endpoint')=?4
               AND json_extract(intent,'$.params.creatorUid')=?1
               AND json_extract(intent,'$.params.secUserId')=?2
-              AND position=?5))",
+              AND position=?5) OR EXISTS(SELECT 1 FROM catalog_gaps WHERE assignment=?6 AND uid=?1 AND sec=?2 AND batch=?7 AND successor=?5 AND stopped=0))",
                 params![
                     uid,
                     sec,
                     cursor["cursor"].as_str(),
                     CATALOG,
-                    cursor.to_string()
+                    cursor.to_string(),intent.assignment_id,intent.batch_id
                 ],
                 |row| row.get(0),
             )

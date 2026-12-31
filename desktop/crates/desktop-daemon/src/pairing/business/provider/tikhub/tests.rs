@@ -107,3 +107,61 @@ fn cache_hint_on_empty_response_blocks_missing_proof_without_leaking_url() {
     assert_eq!(normalized["cachePresent"], true);
     assert!(!normalized.to_string().contains("redacted"));
 }
+
+#[test]
+fn v5_preserves_distinct_work_leads_but_reports_one_creator() {
+    let i = sample("mock.discovery.page");
+    let hit = |id: &str| json!({"aweme_info":{"aweme_id":id,"author":{"uid":"0000123","sec_uid":"owner_a"}}});
+    let response = json!({"code":200,"request_id":"hit-1","data":{"status_code":0,"has_more":1,"pagination":{"offset":"0010","search_id":"0foo","backtrace":"00a"},"data":[hit("00077"),hit("00078"),hit("00077")]}});
+    let page = normalize(response.to_string().as_bytes(), &i).unwrap();
+    assert_eq!(
+        page["items"],
+        json!([{"platform":"douyin","source":"SEARCH","creatorUid":"0000123"}])
+    );
+    assert_eq!(page["nextPosition"]["offset"], "0010");
+    assert_eq!(
+        page["localLeads"],
+        json!([{"uid":"0000123","secUserId":"owner_a","workId":"00077"},{"uid":"0000123","secUserId":"owner_a","workId":"00078"}])
+    );
+}
+#[test]
+fn native_cursor_and_catalog_classification_are_not_guessed_from_default_paid_fields() {
+    let mut i = sample("mock.discovery.page");
+    i.position = Position::V5 {
+        page: 2,
+        offset: "00010".into(),
+        search_id: "a".into(),
+        backtrace: "b".into(),
+    };
+    let r = build(&Client::new(), &i).unwrap().build().unwrap();
+    let value: Value = serde_json::from_slice(r.body().unwrap().as_bytes().unwrap()).unwrap();
+    assert_eq!(
+        value,
+        json!({"offset":"00010","search_id":"a","backtrace":"b","keyword":"短剧","page":2})
+    );
+    let post = |id: &str| json!({"aweme_id":id,"author":{"uid":"0000123","sec_uid":"owner_a"},"duration":1011,"desc":"新剧 第18集","create_time":1609459200,"series_paid_info":{}});
+    let mut raw = json!({"code":200,"request_id":"r","data":{"status_code":0,"has_more":0,"max_cursor":0,"aweme_list":[post("1"),post("2"),post("3")]}});
+    raw["data"]["aweme_list"][0]["series_info"] = json!({"series_id":"55"});
+    raw["data"]["aweme_list"][1]["mix_info"] = json!({"mix_id":"03"});
+    raw["data"]["aweme_list"][2]["series_info"] = json!({"series_id":55});
+    raw["data"]["aweme_list"][2]["mix_info"] = json!({"mix_id":"03"});
+    let i = sample("mock.catalog.page");
+    let page = normalize(raw.to_string().as_bytes(), &i).unwrap();
+    assert_eq!(page["items"].as_array().unwrap().len(), 1);
+    assert_eq!(page["items"][0]["episode"], 18);
+    assert_eq!(page["items"][0]["mixId"], "03");
+    assert_eq!(page["localTypes"][0]["kind"], "PLATFORM");
+    assert_eq!(page["localTypes"][2]["kind"], "REVIEW");
+    raw["data"]["aweme_list"].as_array_mut().unwrap().remove(1);
+    assert!(normalize(raw.to_string().as_bytes(), &i).is_err());
+}
+#[test]
+fn text_account_number_and_name_are_local_clues_only() {
+    let i = sample("mock.discovery.page");
+    let raw = json!({"code":200,"request_id":"h","data":{"status_code":0,"has_more":0,"data":[{"aweme_info":{"aweme_id":"00023","author":{"uid":"0005","sec_uid":"a5","unique_id":"0009","nickname":"小剧"}}}]}});
+    let page = normalize(raw.to_string().as_bytes(), &i).unwrap();
+    assert_eq!(page["localLeads"][0]["account"], "0009");
+    assert_eq!(page["localLeads"][0]["name"], "小剧");
+    let (matrix, _) = Page::paired_provider(&page, &i).unwrap();
+    assert!(!json!(matrix).to_string().contains("0009"));
+}

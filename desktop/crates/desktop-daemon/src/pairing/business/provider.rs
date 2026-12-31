@@ -47,6 +47,7 @@ fn mock(intent: &Intent) -> Outcome<Value> {
     let cursor = json!(intent.position);
     let first = cursor["cursor"] == "0";
     let mut next = Value::Null;
+    let mut leads = vec![];
     let items = match intent.endpoint.as_str() {
         "mock.discovery.page" => {
             let query = params["query"].as_str().ok_or("INVALID_PAGE")?;
@@ -57,7 +58,22 @@ fn mock(intent: &Intent) -> Outcome<Value> {
             } else {
                 "SEARCH"
             };
-            (1..=3).map(|i|json!({"platform":"douyin","creatorUid":id(&format!("search/{query}/{i}")),"source":source})).collect()
+            let page = match intent.position {
+                Position::V5 { page, .. } => page,
+                _ => 0,
+            };
+            if page == 1 {
+                next =
+                    json!({"page":2,"offset":"0010","search_id":"search_0","backtrace":"trace_0"});
+            }
+            (1..=3).filter_map(|i|{
+                let index=if page>1{i+2}else{i};
+                let topic=if source=="HOT"&&i==1{"hot-overlap"}else{query};
+                let uid=id(&format!("search/{topic}/{index}"));
+                if query.strip_prefix("SIMILAR:")==Some(uid.as_str()){return None;}
+                leads.push(json!({"uid":uid,"workId":id(&format!("hit/{topic}/{index}")),"secUserId":format!("mock_{uid}"),"account":format!("demo_{uid}"),"name":format!("示例作者 {index}")}));
+                Some(json!({"platform":"douyin","creatorUid":uid,"source":source}))
+            }).collect()
         }
         "mock.creator.profile" => {
             let sec = params["secUserId"].as_str().ok_or("INVALID_PAGE")?;
@@ -81,6 +97,6 @@ fn mock(intent: &Intent) -> Outcome<Value> {
         _ => return Err("INVALID_PAGE"),
     };
     Ok(
-        json!({"providerRequestId":Uuid::new_v4().to_string(),"items":items,"hasMore":!next.is_null(),"nextPosition":next}),
+        json!({"providerRequestId":Uuid::new_v4().to_string(),"items":items,"localLeads":leads,"hasMore":!next.is_null(),"nextPosition":next}),
     )
 }

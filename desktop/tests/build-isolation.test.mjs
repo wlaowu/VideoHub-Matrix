@@ -42,11 +42,17 @@ async function assertIsolatedBuild(defines = {}) {
     .filter((id) => id.replaceAll('\\', '/').includes('/features/recovery/'))
     .map((id) => id.replaceAll('\\', '/').split('/features/recovery/')[1]);
   assert.ok(unified.includes('Creators.tsx') && unified.includes('Recovery.tsx'));
+  assert.ok(unified.includes('Discovery.tsx'));
+  assert.ok(unified.includes('BatchImport.tsx') && unified.includes('DiscoveryPlan.tsx'));
+  assert.ok(modules.some((id) => id.replaceAll('\\', '/').endsWith('/api/discoveryImport.ts')));
   assert.deepEqual(
     unified.filter(
       (name) =>
         ![
           'catalog.ts',
+          'BatchImport.tsx',
+          'Discovery.tsx',
+          'DiscoveryPlan.tsx',
           'Creators.tsx',
           'CatalogDetail.tsx',
           'Recovery.tsx',

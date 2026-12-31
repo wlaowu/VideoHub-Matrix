@@ -379,4 +379,5 @@ mod pause;
 mod interleaving;
 
 mod controlled_retry;
+mod discovery;
 mod restrictions;

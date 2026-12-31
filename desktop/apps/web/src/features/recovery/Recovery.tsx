@@ -13,6 +13,7 @@ import {
 } from '../../components/ui';
 import { endpoints, type Creator, type Job } from '../../api/collection';
 import { href } from '../device/routes';
+import { DiscoverySchedule } from './DiscoveryPlan';
 import { Creators } from './Creators';
 import type { Workspace } from './useStation';
 import './recovery.css';
@@ -213,12 +214,21 @@ export function CollectionPage({
         }
       />
       {state?.truncated && (
-        <Notice tone="neutral">仅显示最近返回的部分记录，作品目录每位最多显示 20 条。</Notice>
+        <Notice tone="neutral">
+          矩阵仅返回最近的部分记录。可在本机作品目录中翻阅已确认的历史。
+        </Notice>
       )}
       {!state && !workspace.error && (
         <p role="status">
           {online ? '正在读取采集状态…' : '恢复连接并核对本机权限后，即可查看采集数据。'}
         </p>
+      )}
+      {page === 'tasks' && state?.local && (
+        <DiscoverySchedule
+          workspace={workspace}
+          initial={state.local.plan}
+          key={JSON.stringify(state.local.plan)}
+        />
       )}
       {page === 'discover' || page === 'creators' ? (
         <Creators workspace={workspace} page={page} />

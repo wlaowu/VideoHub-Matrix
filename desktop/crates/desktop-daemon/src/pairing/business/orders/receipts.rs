@@ -57,8 +57,14 @@ impl Service {
         let result =
             crate::receipt::prepare(db, job, p, response, now_ms, true).map_err(|_| "invalid")?;
         let body = result.body;
-        db.save_receipt(p, &body, result.deadline, result.raw_position.as_ref())
-            .map_err(|_| "unavailable")?;
+        db.save_with_clues(
+            p,
+            &body,
+            result.deadline,
+            result.raw_position.as_ref(),
+            result.clues.as_ref(),
+        )
+        .map_err(|_| "unavailable")?;
         let stored = db
             .pending()
             .map_err(|_| "unavailable")?
@@ -190,7 +196,10 @@ impl Service {
             if ack["billing"] != "REVIEW" {
                 return Err("invalid");
             }
-            if job.recovery.is_none() && job.deadline.is_some() {
+            if ack.get("gap").is_some() {
+                self.check_owner(&job.intent)?;
+                db.record_gap(job, result, &ack).map_err(|_| "invalid")?;
+            } else if job.recovery.is_none() && job.deadline.is_some() {
                 // The server starts its own five-second clock on this ACK.
                 let now = now_ms().map_err(|_| "unavailable")?;
                 let until = db.empty_acknowledged(job, now).map_err(|_| "invalid")?;

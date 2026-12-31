@@ -1,6 +1,7 @@
 use super::{Outcome, valid_id};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
+use videohub_matrix_core::collection::discovery::{Plan, Tracking};
 use videohub_matrix_core::collection::valid_timestamp;
 
 #[derive(Deserialize, Serialize, Clone, Copy, PartialEq, Eq)]
@@ -21,11 +22,41 @@ pub(super) enum Source {
 )]
 pub(super) enum Action {
     Snapshot {},
-    Search { query: String, source: Source },
-    PreviewCreator { sec_user_id: String },
-    Claim { uid: String, source: Source },
-    CollectCreator { uid: String, assignment_id: String },
-    Settings { auto_collect: bool },
+    KeywordPage {
+        query: String,
+        after: Option<String>,
+    },
+    History {
+        uid: String,
+        assignment_id: String,
+        offset: u32,
+    },
+    Track {
+        uid: String,
+        assignment_id: String,
+        mode: Tracking,
+    },
+    Plan {
+        plan: Plan,
+    },
+    Search {
+        query: String,
+        source: Source,
+    },
+    PreviewCreator {
+        sec_user_id: String,
+    },
+    Claim {
+        uid: String,
+        source: Source,
+    },
+    CollectCreator {
+        uid: String,
+        assignment_id: String,
+    },
+    Settings {
+        auto_collect: bool,
+    },
 }
 
 pub(super) fn decimal(s: &str) -> bool {
@@ -36,6 +67,23 @@ impl Action {
     pub fn valid(&self) -> bool {
         match self {
             Self::Snapshot {} | Self::Settings { .. } => true,
+            Self::KeywordPage { query, after } => {
+                after.as_deref().is_none_or(valid_id)
+                    && Self::Search {
+                        query: query.clone(),
+                        source: Source::Search,
+                    }
+                    .valid()
+            }
+            Self::History {
+                uid,
+                assignment_id,
+                offset,
+            } => decimal(uid) && valid_id(assignment_id) && offset.is_multiple_of(20),
+            Self::Track {
+                uid, assignment_id, ..
+            } => decimal(uid) && valid_id(assignment_id),
+            Self::Plan { plan } => plan.valid(),
             Self::Search { source, query } => match source {
                 Source::Search => {
                     !query.is_empty()
@@ -197,6 +245,8 @@ pub struct CollectionView {
     pub(super) preview: Option<Preview>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) local: Option<serde_json::Value>,
 }
 
 impl CollectionView {
@@ -207,6 +257,7 @@ impl CollectionView {
         let mut job_ids = HashSet::new();
         if w.version != 1
             || w.workstation_id != station
+            || w.local.is_some()
             || w.settings.is_some()
             || w.preview.is_some()
             || w.message.is_some()
@@ -275,6 +326,16 @@ impl CollectionView {
         !self.jobs.iter().any(|j| j.id == id) || self.refused_job_unchanged(id, endpoint, None)
     }
 
+    pub(super) fn blocked_except_gap(&self, uid: &str, confirmed: &[String]) -> bool {
+        self.jobs.iter().any(|j| {
+            j.uid.as_deref() == Some(uid)
+                && j.state != "CONFIRMED"
+                && !(j.endpoint == "mock.catalog.page"
+                    && j.state == "REVIEW"
+                    && j.fault.is_none()
+                    && confirmed.contains(&j.id))
+        })
+    }
     pub(super) fn unresolved(&self, uid: &str) -> bool {
         self.jobs
             .iter()

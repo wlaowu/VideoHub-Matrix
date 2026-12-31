@@ -33,7 +33,13 @@ fn build(client: &Client, i: &Intent) -> io::Result<RequestBuilder> {
         page,
     } = &i.position
     {
-        let offset = offset.parse::<u64>().map_err(|_| invalid())?;
+        // Preserve the provider's opaque decimal string when a JSON number
+        // would change it. Page is the only counter.
+        let offset = offset
+            .parse::<u64>()
+            .ok()
+            .filter(|n| n.to_string() == *offset)
+            .map_or_else(|| json!(offset), |n| json!(n));
         let params = json!({"keyword":i.params["query"],"offset":offset,"search_id":search_id,"backtrace":backtrace,"page":page});
         return Ok(client
             .post(SEARCH)
@@ -135,6 +141,7 @@ struct Author {
     uid: Box<RawValue>,
     sec_uid: String,
     nickname: Option<String>,
+    unique_id: Option<String>,
 }
 #[derive(Deserialize)]
 struct User {
@@ -154,6 +161,7 @@ struct Hit {
 }
 #[derive(Deserialize)]
 struct Video {
+    series_info: Option<Series>,
     aweme_id: Box<RawValue>,
     author: Author,
 }
@@ -172,6 +180,7 @@ struct Posts {
 }
 #[derive(Deserialize)]
 struct Post {
+    series_info: Option<Series>,
     aweme_id: Box<RawValue>,
     author: Author,
     desc: String,
@@ -182,6 +191,41 @@ struct Post {
 #[derive(Deserialize)]
 struct Mix {
     mix_id: Box<RawValue>,
+}
+
+#[derive(Deserialize)]
+struct Series {
+    series_id: Option<Box<RawValue>>,
+}
+
+// An empty or zero-valued structure is not platform evidence. Never
+// classify from series_paid_info, a name present even on ordinary posts.
+fn series_id(info: &Option<Series>) -> io::Result<Option<String>> {
+    info.as_ref()
+        .and_then(|s| s.series_id.as_ref())
+        .filter(|v| v.get() != r#""""#)
+        .map(|raw| digits(raw))
+        .transpose()
+        .map(|id| id.filter(|s| s.bytes().any(|b| b != b'0')))
+}
+
+fn episode(title: &str) -> Option<i32> {
+    let mut markers = title.match_indices('第').filter_map(|(index, _)| {
+        let candidate = title[index..].strip_prefix('第')?;
+        let digits = candidate
+            .get(..candidate.floor_char_boundary(48.min(candidate.len())))?
+            .split_once('集')?
+            .0
+            .trim();
+        digits
+            .bytes()
+            .all(|c| c.is_ascii_digit())
+            .then(|| digits.parse::<i32>().ok())
+            .flatten()
+            .filter(|n| *n > 0)
+    });
+    let value = markers.next()?;
+    markers.all(|n| n == value).then_some(value)
 }
 
 fn digits(raw: &RawValue) -> io::Result<String> {
@@ -204,6 +248,8 @@ fn normalize(bytes: &[u8], i: &Intent) -> io::Result<Value> {
     let data = root.data.get();
     let mut next = Value::Null;
     let mut items = Vec::new();
+    let mut leads = Vec::new();
+    let mut types = Vec::new();
     let more = match (&*i.endpoint, &i.position) {
         ("mock.creator.profile", _) => {
             let User { status_code, user } = serde_json::from_str(data).map_err(|_| invalid())?;
@@ -222,10 +268,37 @@ fn normalize(bytes: &[u8], i: &Intent) -> io::Result<Value> {
                 return Err(invalid());
             }
             let mut seen = std::collections::HashMap::new();
+            let mut authors = std::collections::HashMap::new();
+            let nonempty = !result.data.is_empty();
             for Hit { aweme_info: v } in result.data {
+                if series_id(&v.series_info)?.is_some() {
+                    continue;
+                }
                 let uid = digits(&v.author.uid)?;
-                if digits(&v.aweme_id).is_err() || !valid_id(&v.author.sec_uid) {
+                let work = digits(&v.aweme_id)?;
+                if !valid_id(&v.author.sec_uid) {
                     return Err(invalid());
+                }
+                if let Some(old) = authors.insert(work.clone(), uid.clone()) {
+                    if old != uid {
+                        return Err(invalid());
+                    }
+                } else {
+                    let mut lead = json!({"uid":uid,"secUserId":v.author.sec_uid,"workId":work});
+                    if let Some(account) = v.author.unique_id.filter(|s| {
+                        !s.is_empty()
+                            && s.len() <= 256
+                            && s.bytes()
+                                .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+                    }) {
+                        lead["account"] = json!(account);
+                    }
+                    if let Some(name) = v.author.nickname.filter(|s| {
+                        !s.trim().is_empty() && s.len() <= 256 && !s.contains(char::is_control)
+                    }) {
+                        lead["name"] = json!(name);
+                    }
+                    leads.push(lead);
                 }
                 if let Some(old) = seen.insert(uid.clone(), v.author.sec_uid.clone()) {
                     if old != v.author.sec_uid {
@@ -234,6 +307,9 @@ fn normalize(bytes: &[u8], i: &Intent) -> io::Result<Value> {
                     continue;
                 }
                 items.push(json!({"platform":"douyin","source":"SEARCH","creatorUid":uid}));
+            }
+            if nonempty && items.is_empty() {
+                return Err(invalid());
             }
             if result.has_more == 1 {
                 let p = result.pagination.ok_or_else(invalid)?;
@@ -246,7 +322,8 @@ fn normalize(bytes: &[u8], i: &Intent) -> io::Result<Value> {
             if posts.status_code != 0 || posts.has_more > 1 || posts.aweme_list.len() > 20 {
                 return Err(invalid());
             }
-            for work in posts.aweme_list {
+            let nonempty = !posts.aweme_list.is_empty();
+            for (index, work) in posts.aweme_list.into_iter().enumerate() {
                 if digits(&work.author.uid)? != i.params["creatorUid"]
                     || work.author.sec_uid != i.params["secUserId"]
                 {
@@ -259,8 +336,28 @@ fn normalize(bytes: &[u8], i: &Intent) -> io::Result<Value> {
                     ))
                     .map_err(|_| invalid())?;
                 let mix = work.mix_info.map(|m| digits(&m.mix_id)).transpose()?;
-                items.push(json!({"workId":digits(&work.aweme_id)?,"title":work.desc,"publishedAt":published,
-                 "episode":null,"durationMs":work.duration,"mixId":mix}));
+                let id = digits(&work.aweme_id)?;
+                let series = series_id(&work.series_info)?;
+                let kind = match (&series, &mix) {
+                    (Some(_), None) => "PLATFORM",
+                    (Some(_), Some(_)) => "REVIEW",
+                    (None, Some(_)) => "MIX",
+                    (None, None) => "UNVERIFIED",
+                };
+                types.push(
+                    json!({"workId":id,"kind":kind,"index":index,"seriesId":series,"mixId":mix}),
+                );
+                if series.is_some() {
+                    continue;
+                }
+                items.push(
+                    json!({"workId":id,"title":work.desc,"publishedAt":published,
+                 "episode":episode(&work.desc),"durationMs":work.duration,"mixId":mix}),
+                );
+            }
+            // A page filtered to zero must never trigger empty-page retry or completion.
+            if nonempty && items.is_empty() {
+                return Err(invalid());
             }
             next = json!({"cursor":digits(&posts.max_cursor)?});
             posts.has_more == 1
@@ -268,6 +365,12 @@ fn normalize(bytes: &[u8], i: &Intent) -> io::Result<Value> {
         _ => return Err(invalid()),
     };
     let mut page = json!({"providerRequestId":root.request_id,"items":items,"hasMore":more,"nextPosition":next});
+    if !leads.is_empty() {
+        page["localLeads"] = json!(leads);
+    }
+    if !types.is_empty() {
+        page["localTypes"] = json!(types);
+    }
     // Never copy a signed URL into a receipt. An unverified cache prevents
     // claiming cacheMissing even after a crash and restart.
     if root.cache_url.is_some_and(|s| !s.is_empty()) {

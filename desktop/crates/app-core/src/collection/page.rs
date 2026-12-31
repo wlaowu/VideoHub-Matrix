@@ -8,7 +8,7 @@ use std::io;
 pub(super) const PROFILE: &str = "mock.creator.profile";
 pub(super) const CATALOG: &str = "mock.catalog.page";
 
-fn decimal(s: &str) -> bool {
+pub(super) fn decimal(s: &str) -> bool {
     !s.is_empty() && s.len() <= 256 && s.bytes().all(|b| b.is_ascii_digit())
 }
 
@@ -16,7 +16,7 @@ fn catalog_text(text: &str) -> bool {
     !text.contains('\0') && text.chars().any(|c| !c.is_whitespace() && c != '\u{feff}')
 }
 
-fn valid_query(query: &str) -> bool {
+pub(super) fn valid_query(query: &str) -> bool {
     // Match ECMAScript trim without changing the frozen request or its key.
     let whitespace = |c: char| c == '\u{feff}' || (c.is_whitespace() && c != '\u{85}');
     !query.is_empty()

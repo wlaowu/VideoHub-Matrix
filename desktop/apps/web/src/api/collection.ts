@@ -15,6 +15,10 @@ export type CollectionCommand =
   | { action: 'previewCreator'; secUserId: string }
   | { action: 'claim'; uid: string; source: Source }
   | { action: 'collectCreator'; uid: string; assignmentId: string }
+  | { action: 'keywordPage'; query: string; after: string | null }
+  | { action: 'history'; uid: string; assignmentId: string; offset: number }
+  | { action: 'track'; uid: string; assignmentId: string; mode: Tracking }
+  | { action: 'plan'; plan: DiscoveryPlan }
   | { action: 'settings'; autoCollect: boolean };
 
 const digits = z.string().regex(/^\d{1,256}$/);
@@ -91,6 +95,88 @@ export function deferredMatches(c: z.infer<typeof creator>, jobs: z.infer<typeof
     pending[0].estimatedUsdMicros === null
   );
 }
+const tracking = z.enum(['AUTO', 'CATALOG', 'MANUAL', 'PAUSED']);
+const minute = z.number().int().min(0).max(1439);
+const plan = z.object({
+  enabled: z.boolean(),
+  start: minute,
+  end: minute,
+  offsetMinutes: z.number().int().min(-720).max(840),
+  keyword: plain.nullable(),
+  seed: digits.nullable(),
+  boards: z.array(z.enum(['1002', '1003', '1004'])).max(3),
+});
+export type DiscoveryPlan = z.infer<typeof plan>;
+export type Tracking = z.infer<typeof tracking>;
+const scope = z.object({ uid: digits, assignmentId: id });
+const local = z.object({
+  plan,
+  tracking: z
+    .array(
+      scope.extend({
+        mode: tracking,
+        gaps: z.array(id),
+        gapCount: z.number().int().nonnegative(),
+        last: timestamp.nullable(),
+        next: timestamp.nullable(),
+      }),
+    )
+    .max(100),
+  pages: z
+    .array(
+      z.object({
+        request: id,
+        query: plain,
+        page: pos.max(200),
+        more: z.boolean(),
+        observed: timestamp.nullable(),
+        hits: z
+          .array(
+            z.object({
+              uid: digits,
+              workId: digits,
+              secUserId: id,
+              account: z
+                .string()
+                .regex(/^[\w.-]{1,256}$/)
+                .optional(),
+              name: plain.optional(),
+            }),
+          )
+          .max(100),
+      }),
+    )
+    .max(200),
+  history: scope
+    .extend({
+      offset: z.number().int().nonnegative().multipleOf(20),
+      total: z.number().int().nonnegative(),
+      items: z.array(work).max(20),
+      supplements: z.object({
+        mixes: z.array(digits).max(20),
+        standalone: z.number().int().min(0).max(20),
+      }),
+      types: z.object({
+        excluded: z.number().int().nonnegative(),
+        review: z.number().int().nonnegative(),
+        unknown: z.number().int().nonnegative(),
+      }),
+      sampleSize: z.number().int().min(0).max(20),
+      assessment: z
+        .object({
+          genre: plain,
+          rationale: plain,
+          priority: z.enum(['PENDING', 'HIGH', 'NORMAL', 'LOW']),
+          supporting: z.array(digits),
+          uncertain: z.array(plain),
+          dramaCount: z.number().int().min(0).max(20),
+          continuity: z.boolean().nullable(),
+        })
+        .nullable(),
+    })
+    .optional(),
+});
+export type LocalDiscovery = z.infer<typeof local>;
 export const collectionView = z
   .object({
     version: z.literal(1),
@@ -104,9 +190,20 @@ export const collectionView = z
     jobs: z.array(job).max(100),
     settings: z.object({ autoCollect: z.boolean() }),
     preview: previewSchema.optional(),
+    local: local.optional(),
   })
   .refine(
     (s) =>
+      (!s.local ||
+        (s.provider !== 'disabled' &&
+          [...s.local.tracking, ...(s.local.history ? [s.local.history] : [])].every((row) =>
+            s.creators.some(
+              (c) =>
+                c.uid === row.uid &&
+                c.workstationId === s.workstationId &&
+                row.assignmentId === c.assignmentId,
+            ),
+          ))) &&
       new Set(s.creators.map((c) => c.uid)).size === s.creators.length &&
       new Set(s.jobs.map((j) => j.id)).size === s.jobs.length &&
       s.creators.every((c) => {

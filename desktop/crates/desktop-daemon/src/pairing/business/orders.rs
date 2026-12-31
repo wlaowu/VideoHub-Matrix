@@ -1,5 +1,6 @@
 use super::{model::Preview, *};
 use videohub_matrix_core::collection::{Job, Page, Permit};
+mod discovery;
 mod pause;
 pub(super) use pause::Deferred;
 use pause::{same_input, ungranted};
@@ -52,6 +53,17 @@ impl Service {
         auto: bool,
     ) -> Outcome<Option<Preview>> {
         match action {
+            Action::KeywordPage { query, after } => {
+                let position = if let Some(last) = after {
+                    json!(
+                        db.search_position(&view.batch_id, &view.policy_version, &query, &last)
+                            .map_err(|_| "stale")?
+                    )
+                } else {
+                    json!({"offset":"0","search_id":"","backtrace":"","page":"1"})
+                };
+                self.discover(db, view, &query, position).await?;
+            }
             Action::Search { source, query } => {
                 let query = match source {
                     Source::Hot => format!("HOT:{query}"),
@@ -64,14 +76,7 @@ impl Service {
                 } else {
                     json!({"cursor":"0"})
                 };
-                let job = intent(
-                    view,
-                    DISCOVERY,
-                    json!({"platform":"douyin","query":query}),
-                    position,
-                    None,
-                )?;
-                self.order(db, view, job).await?;
+                self.discover(db, view, &query, position).await?;
             }
             Action::PreviewCreator { sec_user_id } => {
                 self.permit(PROFILE, &view.key_version)?;
@@ -115,13 +120,15 @@ impl Service {
                     }
                 }
                 let (id, new) = self.claim(view, &uid, source).await?;
+                // claim() has already waited for the authenticated assignment
+                // update. The ledger was opened before this assignment existed.
+                db.add_assignment(&id, &uid).map_err(|_| "denied")?;
+                db.set_ready(&id, true).map_err(|_| "denied")?;
                 if auto && new {
                     let latest = self.workspace().await?;
                     if latest.provider != view.provider {
                         return Err("stale");
                     }
-                    db.add_assignment(&id, &uid).map_err(|_| "denied")?;
-                    db.set_ready(&id, true).map_err(|_| "denied")?;
                     self.collect(db, &latest, &uid, &id).await?;
                 }
             }
@@ -229,7 +236,12 @@ impl Service {
                 return Err("denied");
             }
             let cursor = &row.next_position.as_ref().ok_or("denied")?.cursor;
-            if (c.status == "UNREAD") != (cursor == "0") {
+            // Matrix may expose the successor of a first-page gap before
+            // any successful catalog page. begin_read_batch still requires
+            // the two original receipts and the matching local predecessor.
+            if (c.status == "UNREAD") != (cursor == "0")
+                && !(c.status == "UNREAD" && c.screening == "PASSED" && cursor != "0")
+            {
                 return Err("invalid");
             }
             params["secUserId"] = json!(c.sec_user_id);
@@ -258,12 +270,25 @@ impl Service {
     ) -> Outcome<()> {
         let job = Self::collection_intent(view, uid, assignment_id)?;
         self.permit(&job.endpoint, &view.key_version)?;
-        if view.unresolved(uid)
+        if db
+            .tracking(uid, assignment_id, None)
+            .map_err(|_| "denied")?
+            == videohub_matrix_core::collection::discovery::Tracking::Paused
+        {
+            return Err("paused");
+        }
+        let gaps = db
+            .gap_requests(assignment_id, uid, &view.batch_id)
+            .map_err(|_| "unavailable")?;
+        if view.blocked_except_gap(uid, &gaps)
             && !view
                 .row(uid)
                 .is_some_and(|c| c.deferred_request_id.is_some())
         {
             return Err("busy");
+        }
+        if job.endpoint == CATALOG {
+            db.begin_read_batch(&job).map_err(|_| "denied")?;
         }
         self.order(db, view, job).await?;
         Ok(())
