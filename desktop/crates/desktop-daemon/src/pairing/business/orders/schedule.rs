@@ -3,7 +3,7 @@
 use super::*;
 use videohub_matrix_core::collection::discovery::Tracking;
 impl Service {
-    async fn reserve(&self, db: &Ledger, kind: &str) -> Outcome<Option<(String, Value)>> {
+    async fn reserve(&mut self, db: &Ledger, kind: &str) -> Outcome<Option<(String, Value)>> {
         self.current()?;
         let request = db
             .reserve_request(kind, &Uuid::new_v4().to_string())

@@ -98,10 +98,16 @@ fn service(peer: &TcpListener, root: &Path, id: &str) -> (Service, watch::Sender
             access,
             state,
             refresh: Default::default(),
+            policy: crate::foundation::RequestPolicy::default(),
+            breaker: crate::foundation::CircuitBreaker::new(
+                &crate::foundation::RequestPolicy::default(),
+            )
+            .unwrap(),
             cached: None,
             recheck: None,
             deferred: Default::default(),
             confirmed_candidates: Default::default(),
+            policy_snapshot: None,
             last_action: None,
         },
         tx,

@@ -102,6 +102,21 @@ impl Service {
                 {
                     return Err("invalid");
                 }
+                self.policy_snapshot = Some(videohub_matrix_core::foundation::PolicySnapshot {
+                    schema_version: 1,
+                    revision: source["revision"].as_u64().unwrap_or_default().to_string(),
+                    environment: if self.base.starts_with("http://") {
+                        videohub_matrix_core::foundation::RuntimeEnvironment::Development
+                    } else {
+                        videohub_matrix_core::foundation::RuntimeEnvironment::Production
+                    },
+                    flags: videohub_matrix_core::foundation::FeatureFlags {
+                        catalog_fallback: source["catalogFallback"] == true,
+                        source_classification: source["sourceClassification"] != false,
+                        foundation_health: true,
+                    },
+                    captured_at_ms: super::orders::now_ms().map_err(|_| "unavailable")?,
+                });
                 json!({"version":1,"revision":source["revision"],"sampleSize":source["sampleSize"],"automatic":source["automatic"],"matrixDay":source["matrixDay"],"timeZone":source["timeZone"],"days":source["days"]})
             }
             Action::Directory {

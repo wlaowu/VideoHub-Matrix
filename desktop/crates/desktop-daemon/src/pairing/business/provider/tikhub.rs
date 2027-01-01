@@ -73,9 +73,19 @@ fn build(client: &Client, i: &Intent) -> io::Result<RequestBuilder> {
 #[cfg(test)]
 tokio::task_local! {static LOOPBACK: std::net::SocketAddr;}
 
-pub(super) async fn send(client: &Client, key: &str, i: &Intent) -> io::Result<Response> {
+pub(super) async fn send(
+    client: &Client,
+    key: &str,
+    i: &Intent,
+    policy: &crate::foundation::RequestPolicy,
+    breaker: &mut crate::foundation::CircuitBreaker,
+) -> io::Result<Response> {
+    let now = time::OffsetDateTime::now_utc().unix_timestamp_nanos() as u64 / 1_000_000;
+    if !breaker.allow(now) {
+        return Err(io::ErrorKind::WouldBlock.into());
+    }
     let request = build(client, i)?
-        .timeout(Duration::from_secs(12))
+        .timeout(policy.total_timeout())
         .bearer_auth(key)
         .build()
         .map_err(http_error)?;
@@ -94,7 +104,16 @@ pub(super) async fn send(client: &Client, key: &str, i: &Intent) -> io::Result<R
         *req.url_mut() = url;
         req
     };
-    let mut res = client.execute(request).await.map_err(http_error)?;
+    let mut res = match client.execute(request).await {
+        Ok(response) => {
+            breaker.success();
+            response
+        }
+        Err(error) => {
+            breaker.failure(now);
+            return Err(http_error(error));
+        }
+    };
     let status = res.status().as_u16();
     let retry_after = res
         .headers()

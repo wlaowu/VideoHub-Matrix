@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { z } from 'zod';
 import type { DeviceView } from './device';
+import { healthSnapshot, policySnapshot } from './foundation';
 
 export const endpoints = {
   'mock.discovery.page': '博主发现',
@@ -185,6 +186,15 @@ const local = z.object({
     .max(32)
     .default([]),
   assessments: z.array(z.unknown()).max(100).default([]),
+  health: healthSnapshot.optional(),
+  policySnapshot: policySnapshot.optional(),
+  featureFlags: z
+    .object({
+      catalogFallback: z.boolean(),
+      sourceClassification: z.boolean(),
+      foundationHealth: z.boolean(),
+    })
+    .optional(),
   lastAction: z.unknown().optional(),
   pages: z
     .array(

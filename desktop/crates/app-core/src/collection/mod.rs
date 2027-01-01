@@ -103,6 +103,7 @@ impl Ledger {
         catalog::initialize(&tx).map_err(storage)?;
         confirmation::initialize(&tx)?;
         discovery::initialize(&tx)?;
+        crate::foundation::TaskEventStore::initialize(&tx)?;
         tx.execute_batch("CREATE TABLE IF NOT EXISTS collection_waits(scope TEXT PRIMARY KEY,until_ms INTEGER NOT NULL) STRICT;").map_err(storage)?;
         tx.execute("UPDATE assignments SET ready=0", [])
             .map_err(storage)?;
@@ -151,6 +152,17 @@ impl Ledger {
             })
             .map_err(storage)?
             .collect::<rusqlite::Result<_>>()
+            .map_err(storage)
+    }
+
+    pub fn append_task_event(&self, event: &crate::foundation::TaskEvent) -> io::Result<()> {
+        crate::foundation::TaskEventStore::append(&self.db, event)
+    }
+
+    pub fn storage_health(&self) -> io::Result<bool> {
+        self.db
+            .query_row("PRAGMA quick_check(1)", [], |row| row.get::<_, String>(0))
+            .map(|value| value == "ok")
             .map_err(storage)
     }
 

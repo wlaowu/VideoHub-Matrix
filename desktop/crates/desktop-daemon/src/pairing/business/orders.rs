@@ -654,7 +654,15 @@ impl Service {
         self.check_owner(&job.intent)?;
         self.permit(&job.intent.endpoint, &view.key_version)?;
         db.mark_sent(job, permit).map_err(|_| "unavailable")?;
-        let output = provider::request(&self.client, &view.provider, secret, &job.intent).await;
+        let output = provider::request(
+            &self.client,
+            &view.provider,
+            secret,
+            &job.intent,
+            &self.policy,
+            &mut self.breaker,
+        )
+        .await;
         drop(check);
         self.record(db, job, permit, output).await
     }
