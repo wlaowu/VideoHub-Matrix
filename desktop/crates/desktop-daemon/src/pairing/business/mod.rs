@@ -83,6 +83,9 @@ pub(super) struct Service {
     access: Access,
     state: watch::Receiver<View>,
     refresh: Arc<Notify>,
+    policy: crate::foundation::RequestPolicy,
+    breaker: crate::foundation::CircuitBreaker,
+    pub(super) policy_snapshot: Option<videohub_matrix_core::foundation::PolicySnapshot>,
     cached: Option<(Instant, String, CollectionView)>,
     recheck: Option<Instant>,
     deferred: std::collections::HashMap<String, orders::Deferred>,
@@ -96,6 +99,8 @@ impl Service {
         let origin = &d.config.settings.root;
         let purpose = format!("{}\n{}", origin, d.proof.public_key()?);
         let hash = ring::digest::digest(&ring::digest::SHA256, purpose.as_bytes());
+        let policy = crate::foundation::RequestPolicy::default();
+        let breaker = crate::foundation::CircuitBreaker::new(&policy)?;
         Ok(Self {
             root: root.to_owned(),
             binding: URL_SAFE_NO_PAD.encode(hash),
@@ -104,6 +109,9 @@ impl Service {
             access,
             state: d.view.subscribe(),
             refresh: d.refresh.clone(),
+            policy,
+            breaker,
+            policy_snapshot: None,
             cached: None,
             deferred: Default::default(),
             confirmed_candidates: Default::default(),
@@ -218,16 +226,20 @@ impl Service {
         Ok(())
     }
 
-    async fn call(&self, path: &str, body: Option<Value>) -> Outcome<(u16, Vec<u8>)> {
+    async fn call(&mut self, path: &str, body: Option<Value>) -> Outcome<(u16, Vec<u8>)> {
         self.transmit(path, body, None).await
     }
     async fn transmit(
-        &self,
+        &mut self,
         path: &str,
         body: Option<Value>,
         limit: Option<(&Ledger, &str)>,
     ) -> Outcome<(u16, Vec<u8>)> {
         self.current()?;
+        let now = orders::now_ms().map_err(|_| "unavailable")?;
+        if !self.breaker.allow(now) {
+            return Err("busy");
+        }
         let url = format!("{}/{path}", self.base);
         let req = if let Some(v) = body {
             self.client
@@ -237,12 +249,21 @@ impl Service {
         } else {
             self.client.get(url)
         };
-        let mut res = req
+        let res = req
             .bearer_auth(&self.access.token)
-            .timeout(Duration::from_secs(8))
+            .timeout(self.policy.total_timeout())
             .send()
-            .await
-            .map_err(|_| "unavailable")?;
+            .await;
+        let mut res = match res {
+            Ok(response) => {
+                self.breaker.success();
+                response
+            }
+            Err(_) => {
+                self.breaker.failure(now);
+                return Err("unavailable");
+            }
+        };
         let status = res.status().as_u16();
         if status == 429
             && let Some((db, endpoint)) = limit
@@ -286,7 +307,7 @@ impl Service {
             _ => "unavailable",
         }
     }
-    async fn read(&self, path: &str, body: Option<Value>) -> Outcome<Value> {
+    async fn read(&mut self, path: &str, body: Option<Value>) -> Outcome<Value> {
         let (status, bytes) = self.call(path, body).await?;
         if status != 200 {
             return Err(Self::failure(status));
@@ -387,6 +408,18 @@ impl Service {
             return Ok(view);
         }
         let mut ledger = self.ledger(&view.provider)?;
+        let event_task = format!("collection-{}", action.event_name());
+        let event_id = Uuid::new_v4().to_string();
+        let _ = ledger.append_task_event(&videohub_matrix_core::foundation::TaskEvent {
+            event_id: event_id.clone(),
+            task_id: event_task.clone(),
+            kind: videohub_matrix_core::foundation::TaskEventKind::Started,
+            state: videohub_matrix_core::foundation::TaskState::Running,
+            at_ms: orders::now_ms().unwrap_or_default(),
+            request_id: None,
+            execution_id: None,
+            error: None,
+        });
         self.annotate(&mut view, &ledger)?;
         let auto = ledger
             .auto_collect(if let Action::Settings { auto_collect } = action {
@@ -404,6 +437,16 @@ impl Service {
             local["lastAction"] = projection;
             view.local = Some(local);
             view.settings = Some(Settings { auto_collect: auto });
+            let _ = ledger.append_task_event(&videohub_matrix_core::foundation::TaskEvent {
+                event_id: Uuid::new_v4().to_string(),
+                task_id: event_task,
+                kind: videohub_matrix_core::foundation::TaskEventKind::Completed,
+                state: videohub_matrix_core::foundation::TaskState::Completed,
+                at_ms: orders::now_ms().unwrap_or_default(),
+                request_id: None,
+                execution_id: None,
+                error: None,
+            });
             return Ok(view);
         } else if let Action::Plan { plan } = &action {
             if plan.enabled && view.provider != "mock" {
@@ -473,6 +516,16 @@ impl Service {
         {
             local["history"] = history;
         }
+        let _ = ledger.append_task_event(&videohub_matrix_core::foundation::TaskEvent {
+            event_id: Uuid::new_v4().to_string(),
+            task_id: event_task,
+            kind: videohub_matrix_core::foundation::TaskEventKind::Completed,
+            state: videohub_matrix_core::foundation::TaskState::Completed,
+            at_ms: orders::now_ms().unwrap_or_default(),
+            request_id: None,
+            execution_id: None,
+            error: None,
+        });
         Ok(view)
     }
 }

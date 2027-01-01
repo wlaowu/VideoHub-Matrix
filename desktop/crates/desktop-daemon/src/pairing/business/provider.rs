@@ -19,6 +19,7 @@ pub(super) async fn request(
     provider: &str,
     key: Option<&str>,
     intent: &Intent,
+    policy: &crate::foundation::RequestPolicy,
 ) -> io::Result<Response> {
     match (provider, key) {
         #[cfg(debug_assertions)]
@@ -28,7 +29,7 @@ pub(super) async fn request(
             retry_after: None,
             scope: None,
         }),
-        ("tikhub", Some(key)) => tikhub::send(client, key, intent).await,
+        ("tikhub", Some(key)) => tikhub::send(client, key, intent, policy).await,
         _ => Err(invalid()),
     }
 }

@@ -1,7 +1,9 @@
 use super::{Phase, invalid};
+use crate::foundation::{CircuitBreaker, RequestPolicy};
 use reqwest::{Client, Response};
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::Value;
+use std::sync::{Arc, Mutex};
 use std::{io, time::Duration};
 use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
@@ -31,22 +33,48 @@ pub(super) fn date(s: &str) -> Result<OffsetDateTime> {
 pub(super) struct Api {
     pub(super) client: Client,
     base: String,
+    policy: RequestPolicy,
+    breaker: Arc<Mutex<CircuitBreaker>>,
 }
 
 impl Api {
     pub fn new(root: &str) -> io::Result<Self> {
+        let policy = RequestPolicy::default();
+        let breaker = CircuitBreaker::new(&policy)?;
         let client = Client::builder()
             .no_proxy()
             .http1_only()
             .redirect(reqwest::redirect::Policy::none())
             .retry(reqwest::retry::never())
-            .connect_timeout(Duration::from_secs(6))
+            .connect_timeout(Duration::from_millis(policy.connect_timeout_ms))
             .build()
             .map_err(|_| invalid())?;
         Ok(Self {
             client,
             base: format!("{root}/api/account/v1/workstations"),
+            policy,
+            breaker: Arc::new(Mutex::new(breaker)),
         })
+    }
+
+    fn allow_request(&self) -> bool {
+        let now = OffsetDateTime::now_utc().unix_timestamp_nanos() as u64 / 1_000_000;
+        self.breaker
+            .lock()
+            .is_ok_and(|mut breaker| breaker.allow(now))
+    }
+
+    fn request_failed(&self) {
+        let now = OffsetDateTime::now_utc().unix_timestamp_nanos() as u64 / 1_000_000;
+        if let Ok(mut breaker) = self.breaker.lock() {
+            breaker.failure(now);
+        }
+    }
+
+    fn request_succeeded(&self) {
+        if let Ok(mut breaker) = self.breaker.lock() {
+            breaker.success();
+        }
     }
 
     pub async fn post<T: DeserializeOwned>(
@@ -55,16 +83,28 @@ impl Api {
         body: &Value,
         token: Option<&str>,
     ) -> Result<T> {
+        if !self.allow_request() {
+            return Err(Failure::Retry(self.policy.breaker_cooldown_ms / 1000));
+        }
         let mut req = self
             .client
             .post(format!("{}/{path}", self.base))
-            .timeout(Duration::from_secs(12))
+            .timeout(self.policy.total_timeout())
             .header("Content-Type", "application/json")
             .body(serde_json::to_vec(body).map_err(|_| Failure::Invalid)?);
         if let Some(t) = token {
             req = req.bearer_auth(t);
         }
-        let response = req.send().await.map_err(|_| Failure::Network)?;
+        let response = match req.send().await {
+            Ok(response) => {
+                self.request_succeeded();
+                response
+            }
+            Err(_) => {
+                self.request_failed();
+                return Err(Failure::Network);
+            }
+        };
         let mut response = checked(response)?;
         let mut data = Vec::new();
         while let Some(chunk) = response.chunk().await.map_err(|_| Failure::Network)? {
@@ -80,15 +120,25 @@ impl Api {
     }
 
     pub async fn events(&self, token: &str) -> Result<Response> {
+        if !self.allow_request() {
+            return Err(Failure::Retry(self.policy.breaker_cooldown_ms / 1000));
+        }
         let request = self
             .client
             .get(format!("{}/events", self.base))
             .header("Accept", "text/event-stream")
             .bearer_auth(token);
-        let response = tokio::time::timeout(Duration::from_secs(12), request.send())
-            .await
-            .map_err(|_| Failure::Network)?
-            .map_err(|_| Failure::Network)?;
+        let response = tokio::time::timeout(Duration::from_secs(12), request.send()).await;
+        let response = match response {
+            Ok(Ok(response)) => {
+                self.request_succeeded();
+                response
+            }
+            _ => {
+                self.request_failed();
+                return Err(Failure::Network);
+            }
+        };
         let response = checked(response)?;
         if !response
             .headers()

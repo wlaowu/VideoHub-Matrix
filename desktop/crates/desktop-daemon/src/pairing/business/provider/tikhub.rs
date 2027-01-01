@@ -73,9 +73,14 @@ fn build(client: &Client, i: &Intent) -> io::Result<RequestBuilder> {
 #[cfg(test)]
 tokio::task_local! {static LOOPBACK: std::net::SocketAddr;}
 
-pub(super) async fn send(client: &Client, key: &str, i: &Intent) -> io::Result<Response> {
+pub(super) async fn send(
+    client: &Client,
+    key: &str,
+    i: &Intent,
+    policy: &crate::foundation::RequestPolicy,
+) -> io::Result<Response> {
     let request = build(client, i)?
-        .timeout(Duration::from_secs(12))
+        .timeout(policy.total_timeout())
         .bearer_auth(key)
         .build()
         .map_err(http_error)?;

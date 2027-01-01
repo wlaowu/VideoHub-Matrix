@@ -82,10 +82,25 @@ impl Service {
             });
         }
         let plan = db.plan(None).map_err(|_| "invalid")?;
-        Ok(json!({"plan":plan,"pages":pages,"tracking":tracking,
+        let disk = crate::foundation::probe_disk(&self.root, &self.root, 0)
+            .unwrap_or_else(|_| crate::foundation::DiskHealth::from_probe(false, false, None, 0));
+        let health = crate::foundation::health_snapshot(
+            now_ms().map_err(|_| "unavailable")?,
+            &disk,
+            true,
+            true,
+            true,
+            Some(v.provider != "disabled"),
+        );
+        let mut local = json!({"plan":plan,"pages":pages,"tracking":tracking,
             "imports":db.imports().map_err(|_| "invalid")?,
             "focus":db.focuses().map_err(|_| "invalid")?,
-            "assessments":db.assessments().map_err(|_| "invalid")?}))
+            "assessments":db.assessments().map_err(|_| "invalid")?,
+            "health":health});
+        if let Some(policy) = &self.policy_snapshot {
+            local["policySnapshot"] = json!(policy);
+        }
+        Ok(local)
     }
     pub(super) async fn discover(
         &mut self,

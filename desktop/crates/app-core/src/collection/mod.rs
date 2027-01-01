@@ -155,6 +155,10 @@ impl Ledger {
             .map_err(storage)
     }
 
+    pub fn append_task_event(&self, event: &crate::foundation::TaskEvent) -> io::Result<()> {
+        crate::foundation::TaskEventStore::append(&self.db, event)
+    }
+
     pub fn pause(&self) -> io::Result<()> {
         self.db
             .execute("UPDATE assignments SET ready=0 WHERE ready=1", [])
