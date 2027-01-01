@@ -73,7 +73,9 @@ export async function initialProfile(
   // Neither stale installation hints nor unverified reapplications can rename a known device.
   if (old?.displayName && old.displayNameKey) return platform ? metadata : {};
   const manual = app.displayNameSource === 'USER';
-  const candidate = app.displayName ?? app.deviceName;
+  // A machine name is the best automatic clue. Legacy fixed launcher labels are
+  // rejected by automaticName, which then falls back to a short device fingerprint.
+  const candidate = app.displayName ?? app.machineName ?? app.deviceName;
   const name = manual
     ? nameParts(candidate)
     : await uniqueAutoName(tx, organizationId, id, candidate);
