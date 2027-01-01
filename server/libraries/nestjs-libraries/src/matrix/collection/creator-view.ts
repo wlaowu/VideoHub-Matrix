@@ -219,7 +219,7 @@ export async function creatorView(
               screening: row.screening,
               firstSource: row.firstSource,
               firstStationId: row.firstStationId,
-...(admin ? { firstDisplayNameSnapshot: row.firstDisplayNameSnapshot } : {}),
+              ...(admin ? { firstDisplayNameSnapshot: row.firstDisplayNameSnapshot } : {}),
               issues,
               completion: p?.completion ?? null,
               lastCheckedAt: tracking?.lastSuccessfulCheckAt ?? null,

@@ -21,6 +21,7 @@ const row = {
   retired: 0,
   holds: [],
   lastHeartbeat: null,
+  firstBoundAtUnknown: false,
   events: false,
   canLogout: false,
 };
