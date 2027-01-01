@@ -248,4 +248,133 @@ export async function verifyTracking(ctx) {
   assert.equal(failed.failureReason, 'ALL_IDENTITIES_INVALID');
   assert.equal(failed.currentRunId, null);
   console.log('PASS 手动完整成功重算 60 天，未决、空页缺口、末页未补齐和全页异常都不推进成功时间');
+
+  const transfer = (from, to, assignmentId) =>
+    change('transfer', {
+      workstationId: from.workstationId,
+      targetWorkstationId: to.workstationId,
+      assignmentId,
+    });
+  const target = await transfer(a, b, assignmentId);
+  const receivedByB = await directory(b);
+  assert.equal(receivedByB.assignmentId, target.assignmentId);
+  assert.equal(receivedByB.control.hasGap, true, 'unresolved catalog coverage remains shared');
+  assert.deepEqual(
+    receivedByB.control.tracking,
+    neverChecked,
+    'B inherited A failure, attempt or cycle',
+  );
+  assert.deepEqual(await tracking(), neverChecked);
+  assert.equal((await directory(a)).control.tracking, undefined);
+  // A transfer cannot reissue an unresolved supplier operation or turn a lookup into a check.
+  const review = await grant({ ...q('failure'), assignmentId: target.assignmentId }, 200, b);
+  assert.equal(review.orderId, failedAttempt.orderId);
+  assert.equal(review.decision, 'REVIEW');
+  assert.deepEqual((await directory(b)).control.tracking, neverChecked);
+  console.log('PASS 全坏页后转派不泄露原分配尝试、失败和周期，旧单仍待核，保留全局缺口');
+  await batch('batch-1');
+  await verifyManualTransfer(ctx, batch, transfer);
+}
+
+const neverChecked = {
+  lastAttemptAt: null,
+  lastSuccessfulCheckAt: null,
+  nextCheckAt: null,
+  currentRunId: null,
+  failureReason: null,
+  hasGap: false,
+};
+
+// A quarantined terminal page is repairable in the next authorized batch. No
+// outstanding paid order is cleared, and both assignments retain their history.
+async function verifyManualTransfer(
+  { db, profile, call, web, grant, send, issue, body, save, a, b, restart },
+  batch,
+  transfer,
+) {
+  const uid = '001900000000000000000021',
+    secUserId = 'tracking_21';
+  await profile(uid, secUserId, '分配隔离', 'tracking21');
+  const claim = { ...wire.creators.claim.request, creatorUid: uid, manual: true };
+  const { assignment: original } = await call('creators/claim', claim);
+  await web('moderation', { ...v, uid, revision: 0, action: 'PASS' });
+  const row = async (s) =>
+    (await call('creators/directory?query=' + uid, undefined, 200, s)).items[0];
+  const summary = async (s) => (await row(s)).control.tracking;
+  const query = (batchId, assignmentId) => ({
+    ...wire.catalog.first.intent,
+    requestId: randomUUID(),
+    batchId,
+    assignmentId,
+    params: { platform, creatorUid: uid, secUserId },
+  });
+  const first = await issue(query('batch-1', original.assignmentId));
+  await save(body(first, [{ workId: '19021' }]));
+  const previous = await summary(a);
+  assert.ok(previous.nextCheckAt);
+  await batch('incomplete-a');
+  const sourceDigest = 'sha256:' + 'c'.repeat(64);
+  const partial = await issue(query('incomplete-a', original.assignmentId));
+  const receipt = body(partial, [{ workId: '19022' }, { title: '待修复', sourceDigest }]);
+  const ack = await save(receipt);
+  assert.equal(ack.quarantined, 1);
+  const failed = await summary(a);
+  assert.equal(failed.failureReason, 'REVIEW');
+  assert.equal(failed.nextCheckAt, previous.nextCheckAt);
+  const history = () =>
+    db.matrixSourceAttempt.findMany({
+      where: { organizationId, request: { assignmentId: original.assignmentId } },
+      orderBy: { executionId: 'asc' },
+      select: { executionId: true, state: true, createdAt: true, pageHash: true },
+    });
+  const old = await history();
+  const moved = await transfer(a, b, original.assignmentId);
+  assert.deepEqual(
+    await summary(b),
+    neverChecked,
+    'A review and prior success cannot follow a transfer',
+  );
+  assert.equal((await row(b)).control.lastCheckedAt, null);
+  const manual = await call('creators/claim', { ...claim, batchId: 'incomplete-a' }, 200, b);
+  assert.equal(manual.assignment.assignmentId, moved.assignmentId);
+  const reuse = await grant(query('incomplete-a', moved.assignmentId), 200, b);
+  assert.equal(reuse.decision, 'REUSE');
+  assert.deepEqual(await summary(b), neverChecked);
+  await batch('manual-b');
+  const fresh = await grant(query('manual-b', moved.assignmentId), 201, b);
+  const own = await db.matrixSourceAttempt.findUniqueOrThrow({
+    where: { executionId: fresh.executionId },
+    include: { request: true },
+  });
+  assert.equal(own.request.assignmentId, moved.assignmentId);
+  assert.equal(own.workstationId, b.workstationId);
+  assert.deepEqual(
+    await summary(b),
+    { ...neverChecked, lastAttemptAt: own.createdAt.getTime(), currentRunId: fresh.executionId },
+    'B READY cannot reactivate the A cycle',
+  );
+  await send(fresh, 200, b);
+  await save(body(fresh, [{ workId: '19023', sourceDigest }]), 200, b);
+  await restart();
+  const current = await summary(b);
+  assert.equal(current.lastAttemptAt, own.createdAt.getTime());
+  assert.equal(current.currentRunId, null);
+  assert.equal(current.failureReason, null);
+  assert.ok(current.lastSuccessfulCheckAt > previous.lastSuccessfulCheckAt);
+  assert.equal(current.nextCheckAt, current.lastSuccessfulCheckAt + interval);
+  assert.deepEqual((await web('creators?query=' + uid)).items[0].control.tracking, current);
+  assert.deepEqual(await save(receipt), ack);
+  assert.deepEqual(await summary(b), current);
+  assert.deepEqual(await history(), old);
+  assert.equal((await row(a)).control.tracking, undefined);
+  const again = await transfer(b, a, moved.assignmentId);
+  assert.notEqual(again.assignmentId, original.assignmentId);
+  assert.deepEqual(
+    await summary(a),
+    neverChecked,
+    'reassignment to the same device must start a new cycle',
+  );
+  console.log(
+    'PASS A 失败转 B，复用与待发不继承 A 周期，B 手动补齐仅记 B，重启、迟到重报和转回 A 均隔离',
+  );
 }

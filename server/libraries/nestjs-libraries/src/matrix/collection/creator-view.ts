@@ -33,29 +33,53 @@ function workView({
   };
 }
 
-// Select one actual attempt per requested creator. WAIT/REUSE aliases have no
-// attempt. The workspace job window and unrelated traffic must not affect this.
+// Assignment IDs change even on A -> B -> A. Scope before ranking, including
+// the winning terminal page, unresolved gaps and isolated items. WAIT/REUSE
+// aliases have no execution and cannot acquire another station's check time.
 type Attempt = {
-  uid: string;
+  assignmentId: string;
   createdAt: Date;
   executionId: string;
-  assignmentId: string;
   state: string;
   reason: string | null;
+  lastSuccessfulCheckAt: Date | null;
+  hasGap: boolean;
+  hasIssue: boolean;
 };
-async function latestChecks(tx: Tx, organizationId: string, uids: string[]) {
-  if (!uids.length) return new Map<string, Attempt>();
+async function latestChecks(tx: Tx, organizationId: string, assignments: string[]) {
+  if (!assignments.length) return new Map<string, Attempt>();
   const checks = await tx.$queryRaw<Attempt[]>`
     WITH latest AS (
-      SELECT DISTINCT ON (o.params->>'creatorUid') o.params->>'creatorUid' AS uid,
-        a."createdAt", a."executionId", r."assignmentId", a.state, o."acceptedExecution"
-      FROM "MatrixSourceOrder" o
-      JOIN "MatrixSourceAttempt" a ON a."organizationId"=o."organizationId" AND a."orderId"=o.id
-      JOIN "MatrixSourceRequest" r ON r."organizationId"=a."organizationId"
-        AND r."workstationId"=a."workstationId" AND r."requestId"=a."requestId"
-      WHERE o."organizationId"=${organizationId}
-        AND o.endpoint=${catalogEndpoint} AND o.params->>'creatorUid' IN (${Prisma.join(uids)})
-      ORDER BY o.params->>'creatorUid', a."createdAt" DESC, a.number DESC, a."executionId"
+      SELECT DISTINCT ON (m."assignmentId", m."creatorUid") m."assignmentId",
+        a."createdAt", a."executionId", a.state, o."acceptedExecution",
+        MAX(p."lastCheckedAt") FILTER (WHERE o."acceptedExecution"=a."executionId"
+          AND a.state='PAGE' AND a."pageHash"=o."pageHash" AND o.page->>'hasMore'='false'
+          -- Authorization precedes completion. The ACK is inserted afterwards.
+          AND a."createdAt"<=p."lastCheckedAt"
+          AND EXISTS (SELECT 1 FROM "MatrixSourceReceipt" e
+            WHERE e."organizationId"=m."organizationId" AND e."executionId"=a."executionId"
+              AND e."pageHash"=o."pageHash" AND e.confirmation->>'result'='ACK'
+              AND e.confirmation->>'quarantined' IS NULL))
+          OVER own AS "lastSuccessfulCheckAt",
+        BOOL_OR(o."gapCoveredAt" IS NULL AND o.page->>'gap'='true' AND a.state='REVIEW')
+          OVER own IS TRUE AS "hasGap",
+        BOOL_OR(i."executionId" IS NOT NULL) OVER own AS "hasIssue"
+      FROM "MatrixAssignment" m
+      JOIN "MatrixSourceRequest" r ON r."organizationId"=m."organizationId"
+        AND r."workstationId"=m."workstationId" AND r."assignmentId"=m."assignmentId"
+      JOIN "MatrixSourceOrder" o ON o."organizationId"=r."organizationId" AND o.id=r."orderId"
+        AND o.params->>'creatorUid'=m."creatorUid" AND o.params->>'platform'=m.platform
+      JOIN "MatrixSourceAttempt" a ON a."organizationId"=r."organizationId" AND a."orderId"=o.id
+        AND a."workstationId"=r."workstationId" AND a."requestId"=r."requestId"
+      JOIN "MatrixCatalogProfile" p ON p."organizationId"=m."organizationId"
+        AND p."creatorUid"=m."creatorUid" AND p.platform=m.platform
+      LEFT JOIN "MatrixCatalogIssue" i ON i."organizationId"=m."organizationId"
+        AND i."executionId"=a."executionId" AND i."repairedAt" IS NULL
+      WHERE m."organizationId"=${organizationId} AND m."releasedAt" IS NULL
+        AND o.endpoint=${catalogEndpoint}
+        AND m."assignmentId" IN (${Prisma.join(assignments)})
+      WINDOW own AS (PARTITION BY m."assignmentId",m."creatorUid")
+      ORDER BY m."assignmentId",m."creatorUid",a."createdAt" DESC,a.number DESC,a."executionId"
     )
     SELECT l.*, CASE WHEN l."acceptedExecution" IS NOT NULL THEN NULL
       WHEN l.state='SUPERSEDED' THEN 'NOT_SENT'
@@ -65,26 +89,19 @@ async function latestChecks(tx: Tx, organizationId: string, uids: string[]) {
           AND e."executionId"=l."executionId" AND e.confirmation->>'result' IS DISTINCT FROM 'EVIDENCE_ONLY'
         ORDER BY e."createdAt",e."receiptId" LIMIT 1),l.state)
     END AS reason FROM latest l`;
-  return new Map(checks.map((check) => [check.uid, check]));
+  return new Map(checks.map((check) => [check.assignmentId, check]));
 }
 
-function trackingFacts(
-  attempt: Attempt | undefined,
-  assignmentId: string | undefined,
-  lastSuccessfulCheckAt: number | null,
-  hasGap: boolean,
-  issues: number,
-) {
-  const active =
-    assignmentId &&
-    attempt?.assignmentId === assignmentId &&
-    ['READY', 'IN_FLIGHT'].includes(attempt.state);
+function trackingFacts(attempt: Attempt | undefined) {
+  const lastSuccessfulCheckAt = attempt?.lastSuccessfulCheckAt?.getTime() ?? null;
+  const hasGap = attempt?.hasGap ?? false;
   return {
     lastAttemptAt: attempt?.createdAt.getTime() ?? null,
     lastSuccessfulCheckAt,
     nextCheckAt: lastSuccessfulCheckAt === null ? null : lastSuccessfulCheckAt + 60 * 86400000,
-    currentRunId: active ? attempt.executionId : null,
-    failureReason: attempt?.reason ?? (hasGap ? 'EMPTY_PAGE' : issues ? 'REVIEW' : null),
+    currentRunId:
+      attempt && ['READY', 'IN_FLIGHT'].includes(attempt.state) ? attempt.executionId : null,
+    failureReason: attempt?.reason ?? (hasGap ? 'EMPTY_PAGE' : attempt?.hasIssue ? 'REVIEW' : null),
     hasGap,
   };
 }
@@ -159,7 +176,7 @@ export async function creatorView(
   });
   const items = new Map(details.map((r) => [r.creatorUid, r.works]));
   const workCounts = new Map(details.map((r) => [r.creatorUid, r._count.works]));
-  const checks = await latestChecks(tx, organizationId, admin || includeControl ? uids : []);
+  const checks = await latestChecks(tx, organizationId, admin || includeControl ? own : []);
   const totals = !uids.length
     ? []
     : await tx.$queryRaw<{ uid: string; total: number }[]>`
@@ -184,8 +201,10 @@ export async function creatorView(
       row.blocked || row.identityConflict || !['PENDING', 'PASSED'].includes(row.screening);
     const works = items.get(uid) ?? [];
     const issues = repairs.find((i) => i.creatorUid === uid)?._count._all ?? 0;
-    const lastCheckedAt = p?.lastCheckedAt?.getTime() ?? null;
-    const hasGap = p?.hasGap ?? false;
+    const tracking =
+      admin || (mine && !blocked)
+        ? trackingFacts(owner && checks.get(owner.assignmentId))
+        : undefined;
     if (works.length > 20) truncated = true;
     return {
       uid,
@@ -200,20 +219,11 @@ export async function creatorView(
               firstStationId: row.firstStationId,
               issues,
               completion: p?.completion ?? null,
-              lastCheckedAt,
-              hasGap,
+              lastCheckedAt: tracking?.lastSuccessfulCheckAt ?? null,
+              // Company coverage remains visible independently of this assignment's cycle.
+              hasGap: p?.hasGap ?? false,
               trackingPaused: row.trackingPaused,
-              ...(admin || (mine && !blocked)
-                ? {
-                    tracking: trackingFacts(
-                      checks.get(uid),
-                      owner?.assignmentId,
-                      lastCheckedAt,
-                      hasGap,
-                      issues,
-                    ),
-                  }
-                : {}),
+              ...(tracking ? { tracking } : {}),
             },
           }
         : {}),
