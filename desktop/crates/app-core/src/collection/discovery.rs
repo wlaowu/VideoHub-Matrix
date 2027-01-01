@@ -22,6 +22,9 @@ pub(super) fn initialize(db: &Connection) -> io::Result<()> {
         CREATE TABLE IF NOT EXISTS completed_catalog_rounds(
         assignment TEXT NOT NULL,uid TEXT NOT NULL, job TEXT PRIMARY KEY REFERENCES jobs(id),
         finished INTEGER NOT NULL DEFAULT(unixepoch()*1000)) STRICT;
+        CREATE TABLE IF NOT EXISTS catalog_schedule(
+        assignment TEXT PRIMARY KEY REFERENCES assignments(id), uid TEXT NOT NULL,
+        last_attempt INTEGER, last_success INTEGER, next_check INTEGER) STRICT;
         CREATE TABLE IF NOT EXISTS catalog_gaps(
         job TEXT PRIMARY KEY REFERENCES jobs(id),retry TEXT UNIQUE NOT NULL,assignment TEXT NOT NULL,
         uid TEXT NOT NULL,sec TEXT NOT NULL,batch TEXT NOT NULL,successor TEXT NOT NULL,stopped INTEGER NOT NULL,

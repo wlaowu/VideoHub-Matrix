@@ -189,6 +189,53 @@ fn automatic_tracking_honors_ownership_pause_and_complete_interval() {
 }
 
 #[test]
+fn catalog_schedule_facts_keep_attempt_success_and_failure_separate() {
+    let tmp = tempfile::tempdir().unwrap();
+    let db = open(&tmp.path().join("schedule"));
+    db.tracking("007", "a", Some(Tracking::Catalog)).unwrap();
+
+    db.catalog_attempt_at("007", "a", 1_000).unwrap();
+    assert_eq!(
+        db.catalog_schedule("007", "a").unwrap(),
+        (Some(1_000), None, None)
+    );
+    // A failed/unfinished attempt is not retried in the same scheduler tick.
+    assert!(db.due_creators(1_000).unwrap().is_empty());
+    assert_eq!(
+        db.due_creators(61_000).unwrap(),
+        vec![("007".into(), "a".into())]
+    );
+
+    db.catalog_success_at("007", "a", 2_000).unwrap();
+    assert_eq!(
+        db.catalog_schedule("007", "a").unwrap(),
+        (Some(1_000), Some(2_000), Some(2_000 + 60 * 86_400_000_i64))
+    );
+    assert!(
+        db.due_creators(2_000 + 60 * 86_400_000_i64 - 1)
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(
+        db.due_creators(2_000 + 60 * 86_400_000_i64).unwrap(),
+        vec![("007".into(), "a".into())]
+    );
+
+    // A later failed attempt advances only lastAttemptAt. Success and next
+    // check remain tied to the last complete, gap-free round.
+    db.catalog_attempt_at("007", "a", 3_000).unwrap();
+    assert_eq!(
+        db.catalog_schedule("007", "a").unwrap(),
+        (Some(3_000), Some(2_000), Some(2_000 + 60 * 86_400_000_i64))
+    );
+    db.tracking("007", "a", Some(Tracking::Paused)).unwrap();
+    assert!(db.due_creators(9_000_000_000_000).unwrap().is_empty());
+    db.tracking("007", "a", Some(Tracking::Auto)).unwrap();
+    db.set_ready("a", false).unwrap();
+    assert!(db.due_creators(9_000_000_000_000).unwrap().is_empty());
+}
+
+#[test]
 fn new_batch_starts_at_home_cannot_adopt_an_older_cursor_or_skip_pending() {
     let tmp = tempfile::tempdir().unwrap();
     let db = open(&tmp.path().join("r"));

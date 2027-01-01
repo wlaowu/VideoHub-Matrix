@@ -4,6 +4,7 @@ use rusqlite::{OptionalExtension, params};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::io;
+use time::OffsetDateTime;
 
 pub(super) const SCHEMA: &str = "
 CREATE TABLE other_owners(creator TEXT PRIMARY KEY, station TEXT NOT NULL) STRICT;
@@ -592,9 +593,28 @@ impl Ledger {
               params![job.intent.request_id,job.intent.assignment_id,job.intent.params["creatorUid"].as_str(),job.intent.params["secUserId"].as_str(),job.intent.batch_id,json!(job.intent.position)["cursor"].as_str(),json!(page.next()).to_string()]).map_err(storage)?;
         }
         if clean && page.next().is_none() {
-            tx.execute("INSERT INTO completed_catalog_rounds(assignment,uid,job)
-              SELECT ?1,?2,?3 WHERE NOT EXISTS(SELECT 1 FROM catalog_gaps WHERE assignment=?1 AND uid=?2 AND job NOT IN(SELECT gap FROM resolved_catalog_gaps))",
-              params![job.intent.assignment_id,job.intent.params["creatorUid"].as_str(),job.intent.request_id]).map_err(storage)?;
+            let complete = tx
+                .query_row(
+                    "SELECT NOT EXISTS(SELECT 1 FROM catalog_gaps WHERE assignment=?1 AND uid=?2 AND job NOT IN(SELECT gap FROM resolved_catalog_gaps))",
+                    params![job.intent.assignment_id,job.intent.params["creatorUid"].as_str()],
+                    |row| row.get::<_, bool>(0),
+                )
+                .map_err(storage)?;
+            if complete {
+                let success_at =
+                    OffsetDateTime::now_utc().unix_timestamp_nanos() as i64 / 1_000_000;
+                tx.execute("INSERT INTO completed_catalog_rounds(assignment,uid,job,finished)
+                  SELECT ?1,?2,?3,?4 WHERE NOT EXISTS(SELECT 1 FROM catalog_gaps WHERE assignment=?1 AND uid=?2 AND job NOT IN(SELECT gap FROM resolved_catalog_gaps))",
+                  params![job.intent.assignment_id,job.intent.params["creatorUid"].as_str(),job.intent.request_id,success_at]).map_err(storage)?;
+                super::Ledger::catalog_success_tx(
+                    &tx,
+                    job.intent.params["creatorUid"]
+                        .as_str()
+                        .ok_or_else(invalid)?,
+                    job.intent.assignment_id.as_deref().ok_or_else(invalid)?,
+                    success_at,
+                )?;
+            }
         }
         one(tx.execute(
             "UPDATE jobs SET page=?,position=? WHERE id=?

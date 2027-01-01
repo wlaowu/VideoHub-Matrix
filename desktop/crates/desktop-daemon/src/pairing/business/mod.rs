@@ -416,11 +416,10 @@ impl Service {
             mode,
         } = &action
         {
-            use videohub_matrix_core::collection::discovery::Tracking;
             self.owned_row(&view, uid, assignment_id)?;
-            if matches!(mode, Tracking::Auto | Tracking::Catalog) && view.provider != "mock" {
-                return Err("disabled");
-            }
+            // Auto and catalog tracking are local scheduling preferences. The
+            // actual catalog request still goes through the paired provider,
+            // current assignment and normal source authorization checks.
             ledger
                 .tracking(uid, assignment_id, Some(*mode))
                 .map_err(|_| "denied")?;

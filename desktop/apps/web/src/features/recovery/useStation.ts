@@ -120,12 +120,6 @@ export function canSend(g: Gate, cmd: CollectionCommand) {
       return false;
     return true;
   }
-  if (
-    cmd.action === 'track' &&
-    (cmd.mode === 'AUTO' || cmd.mode === 'CATALOG') &&
-    state.provider !== 'mock'
-  )
-    return false;
   if (cmd.action === 'history' || cmd.action === 'track')
     return !!c && cmd.assignmentId === c.assignmentId && owns(g, c);
   return !!c && cmd.assignmentId === c.assignmentId && !creatorBlocked(g, c);
