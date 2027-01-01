@@ -660,6 +660,7 @@ impl Service {
             secret,
             &job.intent,
             &self.policy,
+            &mut self.breaker,
         )
         .await;
         drop(check);

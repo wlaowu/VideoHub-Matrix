@@ -84,13 +84,15 @@ impl Service {
         let plan = db.plan(None).map_err(|_| "invalid")?;
         let disk = crate::foundation::probe_disk(&self.root, &self.root, 0)
             .unwrap_or_else(|_| crate::foundation::DiskHealth::from_probe(false, false, None, 0));
+        let connected = matches!(self.state.borrow().phase, crate::pairing::Phase::Connected)
+            && !self.state.borrow().policy_unavailable;
         let health = crate::foundation::health_snapshot(
             now_ms().map_err(|_| "unavailable")?,
             &disk,
             true,
-            true,
-            true,
-            Some(v.provider != "disabled"),
+            connected,
+            connected,
+            None,
         );
         let mut local = json!({"plan":plan,"pages":pages,"tracking":tracking,
             "imports":db.imports().map_err(|_| "invalid")?,
@@ -98,6 +100,10 @@ impl Service {
             "assessments":db.assessments().map_err(|_| "invalid")?,
             "health":health});
         if let Some(policy) = &self.policy_snapshot {
+            if !policy.flags.foundation_health {
+                local.as_object_mut().ok_or("invalid")?.remove("health");
+            }
+            local["featureFlags"] = json!(policy.flags);
             local["policySnapshot"] = json!(policy);
         }
         Ok(local)

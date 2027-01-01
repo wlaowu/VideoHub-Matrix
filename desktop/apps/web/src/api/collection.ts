@@ -188,6 +188,13 @@ const local = z.object({
   assessments: z.array(z.unknown()).max(100).default([]),
   health: healthSnapshot.optional(),
   policySnapshot: policySnapshot.optional(),
+  featureFlags: z
+    .object({
+      catalogFallback: z.boolean(),
+      sourceClassification: z.boolean(),
+      foundationHealth: z.boolean(),
+    })
+    .optional(),
   lastAction: z.unknown().optional(),
   pages: z
     .array(

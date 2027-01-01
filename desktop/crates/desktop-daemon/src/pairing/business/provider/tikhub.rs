@@ -78,7 +78,12 @@ pub(super) async fn send(
     key: &str,
     i: &Intent,
     policy: &crate::foundation::RequestPolicy,
+    breaker: &mut crate::foundation::CircuitBreaker,
 ) -> io::Result<Response> {
+    let now = time::OffsetDateTime::now_utc().unix_timestamp_nanos() as u64 / 1_000_000;
+    if !breaker.allow(now) {
+        return Err(io::ErrorKind::WouldBlock.into());
+    }
     let request = build(client, i)?
         .timeout(policy.total_timeout())
         .bearer_auth(key)
@@ -99,7 +104,16 @@ pub(super) async fn send(
         *req.url_mut() = url;
         req
     };
-    let mut res = client.execute(request).await.map_err(http_error)?;
+    let mut res = match client.execute(request).await {
+        Ok(response) => {
+            breaker.success();
+            response
+        }
+        Err(error) => {
+            breaker.failure(now);
+            return Err(http_error(error));
+        }
+    };
     let status = res.status().as_u16();
     let retry_after = res
         .headers()
