@@ -30,6 +30,7 @@ export function profileView(ws: Pick<MatrixWorkstation, keyof typeof profileFiel
     environment: ws.environment,
     firstBoundAt: ws.firstBoundAt,
     lastBoundAt: ws.lastBoundAt,
+    firstBoundAtUnknown: ws.firstBoundAtUnknown,
   };
 }
 

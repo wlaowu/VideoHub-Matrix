@@ -73,6 +73,7 @@ fn service(peer: &TcpListener, root: &Path, id: &str) -> (Service, watch::Sender
         approved_at: None,
         bound_at: None,
         first_bound_at: None,
+        first_bound_at_unknown: false,
         last_bound_at: None,
         workstation_id: Some(id.into()),
         code: None,

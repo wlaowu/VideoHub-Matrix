@@ -260,7 +260,15 @@ export function ProfileFacts({
       {dates.map(([label, value]) => (
         <div key={label}>
           <dt>{label}</dt>
-          <dd>{value ? <time dateTime={value}>{time(value)}</time> : '暂无记录'}</dd>
+          <dd>
+            {value ? (
+              <time dateTime={value}>{time(value)}</time>
+            ) : label === '首次加入' && v.firstBoundAtUnknown ? (
+              '历史时间未知'
+            ) : (
+              '暂无记录'
+            )}
+          </dd>
         </div>
       ))}
     </>

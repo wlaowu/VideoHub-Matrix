@@ -23,6 +23,8 @@ struct Response {
     environment: Option<String>,
     #[serde(deserialize_with = "Option::deserialize")]
     first_bound_at: Option<String>,
+    #[serde(default)]
+    first_bound_at_unknown: bool,
     #[serde(deserialize_with = "Option::deserialize")]
     last_bound_at: Option<String>,
     #[serde(deserialize_with = "Option::deserialize")]
@@ -103,6 +105,7 @@ impl Device<'_> {
         let record = Record {
             revision: response.profile_revision,
             first_bound_at: response.first_bound_at,
+            first_bound_at_unknown: response.first_bound_at_unknown,
             last_bound_at: response.last_bound_at,
             approved_at: response.approved_at,
             bound_at: response.bound_at,

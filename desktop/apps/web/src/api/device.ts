@@ -51,6 +51,7 @@ export const deviceView = z
     profileRevision: revision.nullish(),
     autoApplyAt: instant.nullish(),
     firstBoundAt: instant.nullish(),
+    firstBoundAtUnknown: z.boolean(),
     lastBoundAt: instant.nullish(),
     approvedAt: instant.nullish(),
     boundAt: instant.nullish(),

@@ -79,6 +79,8 @@ pub(super) enum Enrollment {
 pub(super) struct Record {
     revision: String,
     first_bound_at: Option<String>,
+    #[serde(default)]
+    first_bound_at_unknown: bool,
     last_bound_at: Option<String>,
     approved_at: Option<String>,
     bound_at: Option<String>,
@@ -160,6 +162,7 @@ impl Device<'_> {
         let record = p.profile.as_ref();
         v.profile_revision = record.map(|r| r.revision.clone());
         v.first_bound_at = record.and_then(|r| r.first_bound_at.clone());
+        v.first_bound_at_unknown = record.is_some_and(|r| r.first_bound_at_unknown);
         v.last_bound_at = record.and_then(|r| r.last_bound_at.clone());
         v.approved_at = record.and_then(|r| r.approved_at.clone());
         v.bound_at = record.and_then(|r| r.bound_at.clone());
