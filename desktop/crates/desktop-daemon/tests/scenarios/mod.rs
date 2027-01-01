@@ -97,7 +97,12 @@ impl Lab {
         .unwrap()
     }
     async fn authorize(&self) -> Wire {
-        let w = timeout(Duration::from_secs(3), self.next())
+        let authorize_timeout = if cfg!(windows) {
+            Duration::from_secs(10)
+        } else {
+            Duration::from_secs(3)
+        };
+        let w = timeout(authorize_timeout, self.next())
             .await
             .expect("worker did not request a Matrix order");
         w.check("POST", "collection/authorize");

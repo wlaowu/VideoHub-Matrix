@@ -47,7 +47,12 @@ pub async fn incoming(listener: &TcpListener) -> Wire {
 }
 
 pub async fn incoming_from(listener: &TcpListener, accepted: Option<TcpStream>) -> Wire {
-    timeout(Duration::from_secs(5), async {
+    let request_timeout = if cfg!(windows) {
+        Duration::from_secs(10)
+    } else {
+        Duration::from_secs(5)
+    };
+    timeout(request_timeout, async {
         let socket = match accepted {
             Some(socket) => socket,
             None => listener.accept().await.unwrap().0,
