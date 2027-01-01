@@ -58,8 +58,20 @@ impl Service {
             let gaps = db
                 .gap_requests(id, &c.uid, &v.batch_id)
                 .map_err(|_| "invalid")?;
-            let last = db.last_complete(&c.uid, id).map_err(|_| "invalid")?;
-            tracking.push(json!({"assignmentId":id,"uid":c.uid,"mode":mode,"gaps":gaps,"gapCount":db.gap_count(id,&c.uid).map_err(|_|"invalid")?,"last":last,"next":last.map(|n|n+60*86_400_000_i64)}));
+            let (last_attempt, last_success, next_check) =
+                db.catalog_schedule(&c.uid, id).map_err(|_| "invalid")?;
+            tracking.push(json!({
+                "assignmentId":id,
+                "uid":c.uid,
+                "mode":mode,
+                "gaps":gaps,
+                "gapCount":db.gap_count(id,&c.uid).map_err(|_|"invalid")?,
+                "lastAttemptAt":last_attempt,
+                "lastSuccessfulCheckAt":last_success,
+                "nextCheckAt":next_check,
+                "last":last_success,
+                "next":next_check
+            }));
         }
         let mut pages = db.hit_pages(&v.batch_id).map_err(|_| "invalid")?;
         for page in &mut pages {
@@ -123,16 +135,17 @@ impl Service {
 }
 
 impl Service {
-    // Formal supplier execution stays disabled until its separate acceptance.
+    // The local scheduler may run existing creator tracking for either the
+    // isolated provider or the configured TikHub provider. New-creator
+    // discovery remains limited to the mock plan path below.
     pub(in crate::pairing::business) fn plan_enabled(&self, mode: &str) -> bool {
-        cfg!(debug_assertions)
-            && mode == "mock"
+        matches!(mode, "mock" | "tikhub")
             && self.ledger(mode).ok().is_some_and(|db| {
                 db.plan(None).is_ok_and(|p| p.enabled) || db.tracks_any().unwrap_or(false)
             })
     }
     pub(in crate::pairing::business) async fn run_plan(&mut self, mode: &str) -> Outcome<()> {
-        if !cfg!(debug_assertions) || mode != "mock" {
+        if !matches!(mode, "mock" | "tikhub") {
             return Err("disabled");
         }
         self.current()?;
@@ -140,41 +153,46 @@ impl Service {
         let plan = db.plan(None).map_err(|_| "unavailable")?;
         let now = now_ms().map_err(|_| "unavailable")?;
         let day = plan.day(now);
-        if plan.free_slots > 0
+        if mode == "mock"
+            && plan.free_slots > 0
             && plan.in_window(now)
             && self.fill_slot(&mut db, plan.free_slots).await?
         {
             return Ok(());
         }
-        for topic in plan.due(now) {
-            if db
-                .daily_run(day, &topic, "", None)
-                .map_err(|_| "unavailable")?
-                .is_some()
-            {
-                continue;
-            }
-            let view = self.workspace().await?;
-            if view.provider != mode {
-                return Err("stale");
-            }
-            self.permit(DISCOVERY, &view.key_version)?;
-            let position = if topic.starts_with("HOT:") || topic.starts_with("SIMILAR:") {
-                json!({"cursor":"0"})
-            } else {
-                json!({"offset":"0","search_id":"","backtrace":"","page":"1"})
-            };
-            self.cached = None;
-            // One topic per tick. A refusal or lost response is not an
-            // instruction to try again. Restart rechecks the original ledger.
-            db.daily_run(day, &topic, &view.batch_id, Some("PENDING"))
-                .map_err(|_| "unavailable")?;
-            let result = self.discover(&mut db, &view, &topic, position).await;
-            if result.is_err() {
-                db.daily_run(day, &topic, &view.batch_id, Some("REVIEW"))
+        // TikHub tracking only advances already-owned creators. The discovery
+        // plan is intentionally not used to create new creator assignments.
+        if mode == "mock" {
+            for topic in plan.due(now) {
+                if db
+                    .daily_run(day, &topic, "", None)
+                    .map_err(|_| "unavailable")?
+                    .is_some()
+                {
+                    continue;
+                }
+                let view = self.workspace().await?;
+                if view.provider != mode {
+                    return Err("stale");
+                }
+                self.permit(DISCOVERY, &view.key_version)?;
+                let position = if topic.starts_with("HOT:") || topic.starts_with("SIMILAR:") {
+                    json!({"cursor":"0"})
+                } else {
+                    json!({"offset":"0","search_id":"","backtrace":"","page":"1"})
+                };
+                self.cached = None;
+                // One topic per tick. A refusal or lost response is not an
+                // instruction to try again. Restart rechecks the original ledger.
+                db.daily_run(day, &topic, &view.batch_id, Some("PENDING"))
                     .map_err(|_| "unavailable")?;
+                let result = self.discover(&mut db, &view, &topic, position).await;
+                if result.is_err() {
+                    db.daily_run(day, &topic, &view.batch_id, Some("REVIEW"))
+                        .map_err(|_| "unavailable")?;
+                }
+                return result;
             }
-            return result;
         }
         // Work on one eligible creator per tick. Never derive a provider
         // cursor from local history or revive an order refused at dispatch.
@@ -244,7 +262,7 @@ impl Service {
                 db.daily_run(day, &topic, &view.batch_id, Some("PENDING"))
                     .map_err(|_| "unavailable")?;
                 self.cached = None;
-                let result = self.collect(&mut db, &view, &uid, &id).await;
+                let result = self.collect(&mut db, &view, &uid, &id, true).await;
                 db.daily_run(
                     day,
                     &topic,

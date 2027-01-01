@@ -257,9 +257,58 @@ export function work(item: unknown) {
     mixId: item.mixId === null ? null : digits(item.mixId),
   };
 }
+export const classificationFields = [
+  'contentForm',
+  'classificationStatus',
+  'classificationReason',
+  'classificationRevision',
+];
+const contentForms = new Set([
+  'SERIES_EPISODE',
+  'STANDALONE',
+  'COLLECTION_ITEM',
+  'PLATFORM_SERIES',
+  'CLIP',
+  'EXPLAINER',
+  'UNKNOWN',
+  'REVIEW_REQUIRED',
+]);
+
+// These are observations from a catalog page, never a production or screening decision.
+// Omitted fields must remain absent so old pages retain their exact digest.
+function classification(item: Body) {
+  const result: Record<string, string | number | null> = {};
+  for (const key of classificationFields) {
+    if (!(key in item)) continue;
+    const value = item[key];
+    if (value === null) result[key] = null;
+    else if (key === 'contentForm') {
+      check(typeof value === 'string' && contentForms.has(value));
+      result[key] = value;
+    } else if (key === 'classificationReason') result[key] = literal(value);
+    else if (key === 'classificationRevision' && typeof value === 'number') {
+      check(Number.isSafeInteger(value) && value >= 0);
+      result[key] = value;
+    } else result[key] = identifier(value);
+  }
+  return result;
+}
+
 function optionalWork(input: unknown) {
   const item = input as Body;
-  const extras: Record<string, string | number | boolean | string[] | null> = {};
+  const extras: Record<string, Prisma.InputJsonValue | null> = classification(item);
+  if ('classificationHistory' in item) {
+    const history = item.classificationHistory;
+    if (history === null) extras.classificationHistory = null;
+    else {
+      check(Array.isArray(history));
+      extras.classificationHistory = history.map((entry) => {
+        fields(entry, classificationFields);
+        check(Object.keys(entry).length > 0);
+        return classification(entry);
+      });
+    }
+  }
   for (const key of [
     'mixName',
     'workType',

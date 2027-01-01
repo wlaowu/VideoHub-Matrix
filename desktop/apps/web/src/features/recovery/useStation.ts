@@ -35,13 +35,13 @@ export function requestBlocked(g: Gate, endpoint: Endpoint, uid?: string) {
     return true;
   return !!uid && g.state.jobs.some((j) => j.uid === uid && j.state !== 'CONFIRMED');
 }
-export function creatorBlocked(g: Gate, c: Creator) {
+export function creatorBlocked(g: Gate, c: Creator, automatic = false) {
   if (!owns(g, c) || (c.catalog && (!catalogAction(c.catalog) || !c.nextPosition))) return true;
   const endpoint = c.catalog ? 'mock.catalog.page' : 'mock.creator.page';
   const tracking = g.state?.local?.tracking.find(
     (t) => t.assignmentId === c.assignmentId && t.uid === c.uid,
   );
-  if (tracking?.mode === 'PAUSED') return true;
+  if (automatic && tracking?.mode === 'PAUSED') return true;
   if (!c.deferredRequestId)
     return (
       requestBlocked(g, endpoint) ||
@@ -120,12 +120,6 @@ export function canSend(g: Gate, cmd: CollectionCommand) {
       return false;
     return true;
   }
-  if (
-    cmd.action === 'track' &&
-    (cmd.mode === 'AUTO' || cmd.mode === 'CATALOG') &&
-    state.provider !== 'mock'
-  )
-    return false;
   if (cmd.action === 'history' || cmd.action === 'track')
     return !!c && cmd.assignmentId === c.assignmentId && owns(g, c);
   return !!c && cmd.assignmentId === c.assignmentId && !creatorBlocked(g, c);

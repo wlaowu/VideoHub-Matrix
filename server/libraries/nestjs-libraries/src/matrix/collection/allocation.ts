@@ -138,7 +138,26 @@ export async function takeNext(
       const item = result.assignment as Body;
       const identity = creator({ platform, creatorUid: item.creatorUid });
       await assigned(tx, actor, identifier(item.assignmentId), identity);
-      await canClaim(tx, { organizationId, ...identity });
+      // A cached reservation is not a new grant. Recheck eligibility under the
+      // same organization/account locks as fresh allocation and authorization.
+      const row = await canClaim(tx, { organizationId, ...identity });
+      if (
+        !row?.firstVerifiedAt ||
+        row.trackingPaused ||
+        row.autoFiltered ||
+        !['PASSED', 'PENDING'].includes(row.screening)
+      )
+        return empty;
+      const pending = await tx.matrixSourceOrder.findFirst({
+        where: {
+          organizationId,
+          activeKey: { not: null },
+          acceptedExecution: null,
+          params: { path: ['creatorUid'], equals: identity.creatorUid },
+        },
+        select: { id: true },
+      });
+      if (pending) return empty;
     }
     return result;
   }
@@ -230,6 +249,7 @@ export async function takeNext(
     { creatorUid: string }[]
   >`SELECT c."creatorUid" FROM "MatrixSourceCreator" c
  WHERE c."organizationId"=${organizationId} AND c.platform='douyin' AND c."firstVerifiedAt" IS NOT NULL AND NOT c."identityConflict" AND NOT c.blocked AND NOT c."trackingPaused" AND NOT c."autoFiltered" AND c.screening IN ('PASSED','PENDING')
+ AND NOT EXISTS(SELECT 1 FROM "MatrixSourceOrder" o WHERE o."organizationId"=c."organizationId" AND o.params->>'creatorUid'=c."creatorUid" AND o."activeKey" IS NOT NULL AND o."acceptedExecution" IS NULL)
  AND NOT EXISTS(SELECT 1 FROM "MatrixAssignment" a WHERE a."organizationId"=c."organizationId" AND a.platform=c.platform AND a."creatorUid"=c."creatorUid" AND a."releasedAt" IS NULL)
  ORDER BY (EXTRACT(EPOCH FROM (NOW() AT TIME ZONE 'UTC'-c."firstSeen"))/3600 + CASE WHEN EXISTS(SELECT 1 FROM "MatrixDiscoveryWork" f WHERE f."organizationId"=c."organizationId" AND f.platform=c.platform AND f."creatorUid"=c."creatorUid" AND f."focusedAt" IS NOT NULL) THEN 6 WHEN c."firstSource"='HOT' OR c.screening='PASSED' THEN 2 ELSE 0 END) DESC,c."creatorUid" LIMIT 1`;
   if (!next) return empty;

@@ -76,7 +76,7 @@ impl Service {
             if latest.provider != view.provider {
                 return Err("stale");
             }
-            self.collect(db, &latest, uid, &id).await?;
+            self.collect(db, &latest, uid, &id, true).await?;
         }
         Ok(())
     }

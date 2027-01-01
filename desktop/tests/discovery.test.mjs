@@ -92,7 +92,7 @@ test('抖音号按原文查找，代表作只展示直接共现且排除自己�
   );
 });
 
-test('本机历史和缺口只接受本站原分配，其他 REVIEW、暂停跟踪和正式源定时均不放行', async (t) => {
+test('本机历史和缺口只接受本站原分配，暂停跟踪阻止执行，正式源仍不开放新发现计划', async (t) => {
   const load = await setup(t);
   const { collectionView } = await load('api/collection.ts');
   const { canSend, creatorBlocked } = await load('features/recovery/useStation.ts');
@@ -188,10 +188,12 @@ test('本机历史和缺口只接受本站原分配，其他 REVIEW、暂停跟�
   ])
     assert(creatorBlocked({ ...g, state: { ...state, jobs: [{ ...job, ...change }] } }, row));
   track.mode = 'PAUSED';
-  assert(creatorBlocked(g, row));
+  assert(!creatorBlocked(g, row));
+  assert(creatorBlocked(g, row, true));
   state.provider = 'tikhub';
   assert(!canSend(g, { action: 'plan', plan: { ...local.plan, enabled: true } }));
-  assert(!canSend(g, { action: 'track', uid: '001', assignmentId: 'a', mode: 'AUTO' }));
+  assert(canSend(g, { action: 'track', uid: '001', assignmentId: 'a', mode: 'AUTO' }));
+  assert(canSend(g, { action: 'track', uid: '001', assignmentId: 'a', mode: 'CATALOG' }));
 });
 
 test('矩阵目录核验总数、页码和权限，低分人工继续与 AI 通过分开', async (t) => {

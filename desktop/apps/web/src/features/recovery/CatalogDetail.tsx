@@ -111,12 +111,8 @@ export function CatalogDetail({
             value={track.mode}
             options={[
               { value: 'MANUAL', label: '手动采集' },
-              {
-                value: 'CATALOG',
-                label: '仅更新目录',
-                disabled: workspace.state?.provider !== 'mock',
-              },
-              { value: 'AUTO', label: '自动采集', disabled: workspace.state?.provider !== 'mock' },
+              { value: 'CATALOG', label: '仅更新目录' },
+              { value: 'AUTO', label: '自动采集' },
               { value: 'PAUSED', label: '暂停跟踪' },
             ]}
             onChange={(mode) => workspace.send({ action: 'track', assignmentId, uid, mode })}
@@ -126,13 +122,16 @@ export function CatalogDetail({
               ? '已暂停本机后续采集。'
               : track.mode === 'MANUAL'
                 ? '按需核对，采集前仍须核权。'
-                : '已保存跟踪偏好，后续增量仍需矩阵开放新批次。'}{' '}
-            {track.last && track.next
+                : '已保存跟踪偏好，到期后自动核对目录；新作品先入目录，再按策略决定是否采集。'}{' '}
+            {track.lastSuccessfulCheckAt && track.nextCheckAt
               ? '上次完整核对 ' +
-                new Date(track.last).toLocaleDateString('zh-CN') +
+                new Date(track.lastSuccessfulCheckAt).toLocaleDateString('zh-CN') +
                 ' · 计划检查 ' +
-                new Date(track.next).toLocaleDateString('zh-CN')
+                new Date(track.nextCheckAt).toLocaleDateString('zh-CN')
               : '尚无本机完整核对时间。'}
+            {track.lastAttemptAt && (
+              <> · 最近尝试 {new Date(track.lastAttemptAt).toLocaleDateString('zh-CN')}</>
+            )}
           </p>
           {!!track.gapCount && (
             <p className="collection-warning">未读完 · {track.gapCount} 处空页缺口待核对。</p>

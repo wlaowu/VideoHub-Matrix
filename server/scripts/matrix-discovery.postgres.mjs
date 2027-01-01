@@ -95,9 +95,13 @@ export async function discovery(lab) {
   console.log('discovery policy import moderation strategy', statuses);
   assert.deepEqual(statuses, [200, 200, 200, 400, 400]);
   const ctx = { ...lab, a, b, web, call, grant, send, issue, body, save, search, profile };
-  if (process.argv.includes('--profile-discovery')) {
+if (process.argv.includes('--profile-discovery')) {
     const { profileDiscovery } = await import('./matrix-profile.discovery.mjs');
     return profileDiscovery(ctx);
+  }
+  if (process.argv.includes('--tracking')) {
+    const { verifyTracking } = await import('./matrix-discovery.tracking.mjs');
+    return verifyTracking(ctx);
   }
   if (process.argv.includes('--scope18')) {
     await verifyShared(ctx);

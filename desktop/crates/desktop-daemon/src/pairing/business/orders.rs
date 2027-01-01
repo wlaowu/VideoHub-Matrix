@@ -325,7 +325,7 @@ impl Service {
                 self.accept_creator(db, view, &uid, source, auto).await?;
             }
             Action::CollectCreator { uid, assignment_id } => {
-                self.collect(db, view, &uid, &assignment_id).await?
+                self.collect(db, view, &uid, &assignment_id, false).await?
             }
             _ => return Err("invalid"),
         }
@@ -470,13 +470,15 @@ impl Service {
         view: &CollectionView,
         uid: &str,
         assignment_id: &str,
+        automatic: bool,
     ) -> Outcome<()> {
         let job = Self::collection_intent(view, uid, assignment_id)?;
         self.permit(&job.endpoint, &view.key_version)?;
-        if db
-            .tracking(uid, assignment_id, None)
-            .map_err(|_| "denied")?
-            == videohub_matrix_core::collection::discovery::Tracking::Paused
+        if automatic
+            && db
+                .tracking(uid, assignment_id, None)
+                .map_err(|_| "denied")?
+                == videohub_matrix_core::collection::discovery::Tracking::Paused
         {
             return Err("paused");
         }
@@ -491,6 +493,10 @@ impl Service {
             return Err("busy");
         }
         if job.endpoint == CATALOG {
+            let attempt =
+                i64::try_from(now_ms().map_err(|_| "unavailable")?).map_err(|_| "unavailable")?;
+            db.catalog_attempt_at(uid, assignment_id, attempt)
+                .map_err(|_| "unavailable")?;
             db.begin_read_batch(&job).map_err(|_| "denied")?;
         }
         self.order(db, view, job).await?;

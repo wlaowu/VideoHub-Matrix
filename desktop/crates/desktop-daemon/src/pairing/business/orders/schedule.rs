@@ -105,7 +105,7 @@ impl Service {
                 .and_then(|r| r.catalog.as_ref())
                 .is_some_and(|c| c.status == "UNREAD")
             {
-                self.collect(db, &current, uid, id).await?;
+                self.collect(db, &current, uid, id, true).await?;
             }
             return Ok(true);
         }
