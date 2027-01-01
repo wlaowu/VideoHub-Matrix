@@ -21,6 +21,7 @@ export const keys = [
   'clientVersion',
   'environment',
   'firstBoundAt',
+  'firstBoundAtUnknown',
   'lastBoundAt',
   'approvedAt',
   'boundAt',

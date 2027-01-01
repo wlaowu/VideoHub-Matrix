@@ -12,7 +12,12 @@ export function nameParts(value: unknown, code = 'INVALID_INPUT') {
 
 // These were legacy launcher labels, not machine-specific aliases. They must never
 // be copied to every workstation as an AUTO display name.
-const genericLabels = new Set(['Matrix 开发工作站', 'Windows 工作站', 'Windows开发工作站', '工作站']);
+const genericLabels = new Set([
+  'Matrix 开发工作站',
+  'Windows 工作站',
+  'Windows开发工作站',
+  '工作站',
+]);
 
 // Only AUTO names can be disambiguated. The suffix is not an identity or a credential.
 export function automaticName(candidate: string | null, id: string, attempt = 0) {
