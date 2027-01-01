@@ -188,7 +188,8 @@ test('本机历史和缺口只接受本站原分配，暂停跟踪阻止执行�
   ])
     assert(creatorBlocked({ ...g, state: { ...state, jobs: [{ ...job, ...change }] } }, row));
   track.mode = 'PAUSED';
-  assert(creatorBlocked(g, row));
+  assert(!creatorBlocked(g, row));
+  assert(creatorBlocked(g, row, true));
   state.provider = 'tikhub';
   assert(!canSend(g, { action: 'plan', plan: { ...local.plan, enabled: true } }));
   assert(canSend(g, { action: 'track', uid: '001', assignmentId: 'a', mode: 'AUTO' }));

@@ -262,7 +262,7 @@ impl Service {
                 db.daily_run(day, &topic, &view.batch_id, Some("PENDING"))
                     .map_err(|_| "unavailable")?;
                 self.cached = None;
-                let result = self.collect(&mut db, &view, &uid, &id).await;
+                let result = self.collect(&mut db, &view, &uid, &id, true).await;
                 db.daily_run(
                     day,
                     &topic,
