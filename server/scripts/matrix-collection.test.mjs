@@ -155,3 +155,33 @@ for (const [sample, key] of [
     assert.throws(() => parse('中\u0000文'), { status: 400 });
   });
 }
+
+test('01-03.19 · 目录分类事实进入摘要，旧页不补造字段，人工修正不能夹带执行指令', () => {
+  const { pageData, digest, catalog } = domain('collection/input');
+  const original = wire.catalog.first.page;
+  assert.equal(digest(pageData(original, catalog, true)), digest(original));
+  const previous = {
+    contentForm: 'UNKNOWN',
+    classificationStatus: 'UNKNOWN',
+    classificationReason: null,
+    classificationRevision: 1,
+  };
+  const item = {
+    ...original.items[0],
+    contentForm: 'STANDALONE',
+    classificationStatus: 'MANUAL',
+    classificationReason: '人工复核为单条',
+    classificationRevision: 2,
+    classificationHistory: [previous],
+  };
+  const page = (patch) => ({ ...original, items: [{ ...item, ...patch }] });
+  assert.deepEqual(pageData(page({}), catalog, true), page({}));
+  for (const invalid of [
+    { contentForm: 'DOWNLOADED' },
+    { classificationRevision: -1 },
+    { classificationReason: '\u0000' },
+    { classificationHistory: [{ ...previous, download: true }] },
+    { classificationHistory: [{ ...previous, classificationHistory: [] }] },
+  ])
+    assert.throws(() => pageData(page(invalid), catalog, true));
+});
