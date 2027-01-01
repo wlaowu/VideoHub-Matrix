@@ -3,7 +3,7 @@
 //! These helpers are transport-neutral. Business code still owns original
 //! orders, permissions, and unknown-result recovery.
 use serde::{Deserialize, Serialize};
-use std::{fs, io, path::Path, time::Duration};
+use std::{fs, io, path::Path, process::Command, time::Duration};
 use videohub_matrix_core::foundation::{HealthSnapshot, HealthState};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -198,12 +198,33 @@ fn writable_directory(path: &Path) -> io::Result<bool> {
 pub fn probe_disk(root: &Path, temp: &Path, required_bytes: u64) -> io::Result<DiskHealth> {
     let writable = writable_directory(root)?;
     let temp_writable = writable_directory(temp)?;
+    let free_bytes = available_bytes(root);
     Ok(DiskHealth::from_probe(
         writable,
         temp_writable,
-        None,
+        free_bytes,
         required_bytes,
     ))
+}
+
+#[cfg(unix)]
+fn available_bytes(path: &Path) -> Option<u64> {
+    let output = Command::new("df")
+        .args(["-Pk", path.to_str()?])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let text = String::from_utf8(output.stdout).ok()?;
+    let line = text.lines().last()?;
+    let available_kib = line.split_whitespace().nth(3)?.parse::<u64>().ok()?;
+    available_kib.checked_mul(1024)
+}
+
+#[cfg(not(unix))]
+fn available_bytes(_: &Path) -> Option<u64> {
+    None
 }
 
 pub fn sanitize_diagnostic(value: &str) -> String {
@@ -315,6 +336,8 @@ mod tests {
         let root = tempdir().unwrap();
         let disk = probe_disk(root.path(), root.path(), 1).unwrap();
         assert!(disk.writable && disk.temp_writable);
+        #[cfg(unix)]
+        assert!(disk.free_bytes.is_some());
         let text = serde_json::to_string(&disk).unwrap();
         assert!(!text.contains(root.path().to_str().unwrap()));
     }

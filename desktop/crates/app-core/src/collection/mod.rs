@@ -159,6 +159,13 @@ impl Ledger {
         crate::foundation::TaskEventStore::append(&self.db, event)
     }
 
+    pub fn storage_health(&self) -> io::Result<bool> {
+        self.db
+            .query_row("PRAGMA quick_check(1)", [], |row| row.get::<_, String>(0))
+            .map(|value| value == "ok")
+            .map_err(storage)
+    }
+
     pub fn pause(&self) -> io::Result<()> {
         self.db
             .execute("UPDATE assignments SET ready=0 WHERE ready=1", [])

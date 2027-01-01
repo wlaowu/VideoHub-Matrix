@@ -68,10 +68,15 @@ const healthCheck = z.object({
 export const healthSnapshot = z.object({
   version: z.literal(1),
   checkedAtMs: z.number().int().nonnegative(),
-  components: z.record(
-    z.enum(['desktop', 'daemon', 'sqlite', 'network', 'server', 'supplier', 'disk']),
-    healthCheck,
-  ),
+  components: z.object({
+    desktop: healthCheck,
+    daemon: healthCheck,
+    sqlite: healthCheck,
+    network: healthCheck,
+    server: healthCheck,
+    supplier: healthCheck,
+    disk: healthCheck,
+  }),
 });
 
 const mapping: Record<

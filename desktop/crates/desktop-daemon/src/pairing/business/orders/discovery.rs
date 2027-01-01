@@ -86,10 +86,11 @@ impl Service {
             .unwrap_or_else(|_| crate::foundation::DiskHealth::from_probe(false, false, None, 0));
         let connected = matches!(self.state.borrow().phase, crate::pairing::Phase::Connected)
             && !self.state.borrow().policy_unavailable;
+        let sqlite_ok = db.storage_health().unwrap_or(false);
         let health = crate::foundation::health_snapshot(
             now_ms().map_err(|_| "unavailable")?,
             &disk,
-            true,
+            sqlite_ok,
             connected,
             connected,
             None,
@@ -104,6 +105,16 @@ impl Service {
                 local.as_object_mut().ok_or("invalid")?.remove("health");
             }
             local["featureFlags"] = json!(policy.flags);
+            local["catalogFallbackState"] = json!(if policy.flags.catalog_fallback {
+                "ENABLED"
+            } else {
+                "DISABLED"
+            });
+            local["sourceClassificationState"] = json!(if policy.flags.source_classification {
+                "ENABLED"
+            } else {
+                "DISABLED"
+            });
             local["policySnapshot"] = json!(policy);
         }
         Ok(local)
