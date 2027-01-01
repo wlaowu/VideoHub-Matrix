@@ -1,5 +1,14 @@
 import type { MatrixSourceOrder } from '@prisma/client';
-import { assignedCreator, check, digest, fail, fields, type Tx, type Body } from './input';
+import {
+  assignedCreator,
+  check,
+  classificationFields,
+  digest,
+  fail,
+  fields,
+  type Tx,
+  type Body,
+} from './input';
 
 // A page may have zero usable works without having been an empty input page.
 // Keep the original positions before deduplication and never guess a work ID.
@@ -43,6 +52,8 @@ export async function separate(
         'topics',
         'suggestWords',
         'workType',
+        ...classificationFields,
+        'classificationHistory',
         'pinned',
         'homePosition',
         'mixPosition',

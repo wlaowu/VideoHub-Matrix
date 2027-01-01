@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import { creator, type Body, type Tx } from './input';
+import { catalog as catalogEndpoint, creator, type Body, type Tx } from './input';
 import { paging, filters } from './admin-input';
 
 export const windowSize = 100;
@@ -32,6 +32,63 @@ function workView({
     publishedAt: publishedAt?.toISOString() ?? null,
   };
 }
+
+// Select one actual attempt per requested creator. WAIT/REUSE aliases have no
+// attempt. The workspace job window and unrelated traffic must not affect this.
+type Attempt = {
+  uid: string;
+  createdAt: Date;
+  executionId: string;
+  assignmentId: string;
+  state: string;
+  reason: string | null;
+};
+async function latestChecks(tx: Tx, organizationId: string, uids: string[]) {
+  if (!uids.length) return new Map<string, Attempt>();
+  const checks = await tx.$queryRaw<Attempt[]>`
+    WITH latest AS (
+      SELECT DISTINCT ON (o.params->>'creatorUid') o.params->>'creatorUid' AS uid,
+        a."createdAt", a."executionId", r."assignmentId", a.state, o."acceptedExecution"
+      FROM "MatrixSourceOrder" o
+      JOIN "MatrixSourceAttempt" a ON a."organizationId"=o."organizationId" AND a."orderId"=o.id
+      JOIN "MatrixSourceRequest" r ON r."organizationId"=a."organizationId"
+        AND r."workstationId"=a."workstationId" AND r."requestId"=a."requestId"
+      WHERE o."organizationId"=${organizationId}
+        AND o.endpoint=${catalogEndpoint} AND o.params->>'creatorUid' IN (${Prisma.join(uids)})
+      ORDER BY o.params->>'creatorUid', a."createdAt" DESC, a.number DESC, a."executionId"
+    )
+    SELECT l.*, CASE WHEN l."acceptedExecution" IS NOT NULL THEN NULL
+      WHEN l.state='SUPERSEDED' THEN 'NOT_SENT'
+      WHEN l.state IN ('REVIEW','TIMEOUT_UNKNOWN','EMPTY_PAGE') THEN COALESCE((
+        SELECT COALESCE(e.confirmation->>'code',e.confirmation->>'reason',e.evidence->>'error')
+        FROM "MatrixSourceReceipt" e WHERE e."organizationId"=${organizationId}
+          AND e."executionId"=l."executionId" AND e.confirmation->>'result' IS DISTINCT FROM 'EVIDENCE_ONLY'
+        ORDER BY e."createdAt",e."receiptId" LIMIT 1),l.state)
+    END AS reason FROM latest l`;
+  return new Map(checks.map((check) => [check.uid, check]));
+}
+
+function trackingFacts(
+  attempt: Attempt | undefined,
+  assignmentId: string | undefined,
+  lastSuccessfulCheckAt: number | null,
+  hasGap: boolean,
+  issues: number,
+) {
+  const active =
+    assignmentId &&
+    attempt?.assignmentId === assignmentId &&
+    ['READY', 'IN_FLIGHT'].includes(attempt.state);
+  return {
+    lastAttemptAt: attempt?.createdAt.getTime() ?? null,
+    lastSuccessfulCheckAt,
+    nextCheckAt: lastSuccessfulCheckAt === null ? null : lastSuccessfulCheckAt + 60 * 86400000,
+    currentRunId: active ? attempt.executionId : null,
+    failureReason: attempt?.reason ?? (hasGap ? 'EMPTY_PAGE' : issues ? 'REVIEW' : null),
+    hasGap,
+  };
+}
+
 export async function creatorView(
   tx: Tx,
   organizationId: string,
@@ -102,6 +159,7 @@ export async function creatorView(
   });
   const items = new Map(details.map((r) => [r.creatorUid, r.works]));
   const workCounts = new Map(details.map((r) => [r.creatorUid, r._count.works]));
+  const checks = await latestChecks(tx, organizationId, admin || includeControl ? uids : []);
   const totals = !uids.length
     ? []
     : await tx.$queryRaw<{ uid: string; total: number }[]>`
@@ -125,6 +183,9 @@ export async function creatorView(
     const blocked =
       row.blocked || row.identityConflict || !['PENDING', 'PASSED'].includes(row.screening);
     const works = items.get(uid) ?? [];
+    const issues = repairs.find((i) => i.creatorUid === uid)?._count._all ?? 0;
+    const lastCheckedAt = p?.lastCheckedAt?.getTime() ?? null;
+    const hasGap = p?.hasGap ?? false;
     if (works.length > 20) truncated = true;
     return {
       uid,
@@ -137,10 +198,22 @@ export async function creatorView(
               screening: row.screening,
               firstSource: row.firstSource,
               firstStationId: row.firstStationId,
-              issues: repairs.find((i) => i.creatorUid === uid)?._count._all ?? 0,
+              issues,
               completion: p?.completion ?? null,
-              lastCheckedAt: p?.lastCheckedAt?.getTime() ?? null,
-              hasGap: p?.hasGap ?? false,
+              lastCheckedAt,
+              hasGap,
+              trackingPaused: row.trackingPaused,
+              ...(admin || (mine && !blocked)
+                ? {
+                    tracking: trackingFacts(
+                      checks.get(uid),
+                      owner?.assignmentId,
+                      lastCheckedAt,
+                      hasGap,
+                      issues,
+                    ),
+                  }
+                : {}),
             },
           }
         : {}),

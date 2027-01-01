@@ -31,6 +31,7 @@ export async function canClaim(tx: Tx, key: Key) {
   });
   const code = restriction(row);
   if (code) denyRestriction(code);
+  return row;
 }
 
 export function denyRestriction(code: string): never {
@@ -160,7 +161,7 @@ export class MatrixCreators {
           fail(403, 'STATION_DENIED');
       }
       if (batch !== settings.batchId) fail(409, 'POLICY_CHANGED');
-      await canClaim(tx, { organizationId, ...key });
+      const selectable = await canClaim(tx, { organizationId, ...key });
       if (!mode) await remember(tx, actor, key, origin, batch);
       else if (origin === 'IMPORT') {
         const verified = await tx.matrixSourceCreator.findUnique({
@@ -175,13 +176,14 @@ export class MatrixCreators {
       });
       if (current && !current.releasedAt && current.workstationId !== workstationId)
         return { version: 1, result: 'OWNED_ELSEWHERE', workstationId: current.workstationId };
-      if (mode && !body.manual && (!current || current.releasedAt)) {
-        const selectable = await tx.matrixSourceCreator.findUnique({
-          where: { organizationId_platform_creatorUid: data },
-          select: { autoFiltered: true, trackingPaused: true },
-        });
-        if (selectable?.autoFiltered || selectable?.trackingPaused) fail(409, 'SCREENING_REQUIRED');
-      }
+      // An existing assignment is not permission to resume automatic tracking.
+      if (
+        mode &&
+        !body.manual &&
+        (selectable?.trackingPaused ||
+          (selectable?.autoFiltered && (!current || current.releasedAt)))
+      )
+        fail(409, 'SCREENING_REQUIRED');
       const row = await this.devices.claimLocked(tx, organizationId, key, workstationId);
       if (body.manual === true)
         await tx.matrixSourceCreator.update({
