@@ -1,4 +1,5 @@
 import { strategyAccess, recommendationSeed, isBoard, matrixDay, dayStart } from './strategy';
+import { stationName } from '../devices';
 import { staleGrant, supersede } from './ready';
 import { generation, runtime, scope, endpointAllowed, mappingRequired } from './provider';
 import { checkAccess, matchesProfile } from './catalog';
@@ -30,11 +31,19 @@ export async function consistentInput(
   actor: DeviceContext,
   requestId: string,
   inputHash: string,
+  displayNameSnapshot?: string | null,
 ) {
   const key = requestKey(actor, requestId);
   const existing = await tx.matrixSourceIntent.upsert({
     where: { organizationId_workstationId_requestId: key },
-    create: { ...key, inputHash },
+    create: {
+      ...key,
+      inputHash,
+      displayNameSnapshot:
+        displayNameSnapshot === undefined
+          ? await stationName(tx, actor.organizationId, actor.workstationId)
+          : displayNameSnapshot,
+    },
     update: {},
   });
   return existing.inputHash === inputHash;
@@ -191,7 +200,7 @@ export class MatrixOrders {
     const { organizationId } = actor;
     const inputHash = provider ? digest({ provider, body }) : digest(body);
     const run = (ticket?: Ticket) =>
-      this.devices.withDevice(actor, async (tx) => {
+      this.devices.withDevice(actor, async (tx, displayNameSnapshot) => {
         const settings = await policy(tx, organizationId);
         const account = await lockAccount(tx, settings.accountId);
         if (provider) {
@@ -203,7 +212,7 @@ export class MatrixOrders {
         if (provider && (await mappingRequired(tx, organizationId, q.endpoint, q.params)))
           fail(409, 'IDENTITY_CONFLICT');
         const key = requestKey(actor, q.requestId);
-        if (!(await consistentInput(tx, actor, q.requestId, inputHash)))
+        if (!(await consistentInput(tx, actor, q.requestId, inputHash, displayNameSnapshot)))
           return conflict(tx, organizationId, q.requestId, 'REQUEST_CONFLICT', inputHash);
         if (
           q.policyVersion !== settings.version ||
@@ -253,7 +262,7 @@ export class MatrixOrders {
             orderBy: { createdAt: 'desc' },
           });
         }
-        const request = { ...key, inputHash, assignmentId };
+        const request = { ...key, inputHash, assignmentId, displayNameSnapshot };
         const replacement =
           provider &&
           existing &&
@@ -298,6 +307,8 @@ export class MatrixOrders {
           (await tx.matrixSourceOrder.create({
             data: {
               organizationId,
+              workstationId: actor.workstationId,
+              displayNameSnapshot,
               accountId,
               queryKey,
               activeKey: queryKey,
@@ -314,6 +325,7 @@ export class MatrixOrders {
         const attempt = await tx.matrixSourceAttempt.create({
           data: {
             ...key,
+            displayNameSnapshot,
             ...reservation,
             orderId,
             number: replacement ? replacement.number + 1 : 1,

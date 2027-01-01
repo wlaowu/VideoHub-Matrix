@@ -56,7 +56,7 @@ export class MatrixReceipts {
     const { requestId, orderId, executionId, receiptId, error } = receipt(body);
     const inputHash = duplicates ? digest([body, [...duplicates]]) : digest(body);
     const { organizationId, workstationId } = actor;
-    return this.devices.withDevice(actor, async (tx) => {
+    return this.devices.withDevice(actor, async (tx, displayNameSnapshot) => {
       const settings = actor.tokenHash ? await policy(tx, organizationId) : null;
       if (settings) await scope(tx, settings.accountId, actor);
       const id = { organizationId, receiptId };
@@ -95,6 +95,7 @@ export class MatrixReceipts {
         ].includes(attempt.state)
       )
         return conflict(tx, organizationId, receiptId, 'RECEIPT_CONFLICT', inputHash);
+      const receiptStation = { workstationId, displayNameSnapshot };
       await assertNotHeld(tx, order);
       const { assignmentId } = attempt.request;
       const current =
@@ -191,6 +192,7 @@ export class MatrixReceipts {
             await tx.matrixSourceReceipt.create({
               data: {
                 ...id,
+                ...receiptStation,
                 executionId,
                 inputHash,
                 evidence: evidence as unknown as Prisma.InputJsonObject,
@@ -207,7 +209,7 @@ export class MatrixReceipts {
           page.hasMore &&
           (order.endpoint === catalog || order.endpoint === 'mock.creator.page')
         )
-          return emptyPage(tx, order, attempt, body, inputHash, !!active);
+          return emptyPage(tx, order, attempt, body, inputHash, !!active, displayNameSnapshot);
         if (order.endpoint === resolveCreator) {
           const { type, value } = order.params as Body;
           check(
@@ -272,6 +274,7 @@ export class MatrixReceipts {
             await tx.matrixSourceReceipt.create({
               data: {
                 ...id,
+                ...receiptStation,
                 executionId,
                 inputHash,
                 pageHash,
@@ -296,6 +299,7 @@ export class MatrixReceipts {
               await tx.matrixSourceReceipt.create({
                 data: {
                   ...id,
+                  ...receiptStation,
                   executionId,
                   inputHash,
                   pageHash,
@@ -373,9 +377,18 @@ export class MatrixReceipts {
                             : {}),
                         }
                       : undefined,
+                    displayNameSnapshot,
                   );
                   if (settings && 'workId' in item && item.workId)
-                    await noteWork(tx, actor, item.creatorUid, item.workId, item.source);
+                    await noteWork(
+                      tx,
+                      actor,
+                      item.creatorUid,
+                      item.workId,
+                      item.source,
+                      false,
+                      displayNameSnapshot,
+                    );
                 }
             }
             confirmation = {
@@ -418,6 +431,7 @@ export class MatrixReceipts {
       await tx.matrixSourceReceipt.create({
         data: {
           ...id,
+          ...receiptStation,
           executionId,
           inputHash,
           pageHash,

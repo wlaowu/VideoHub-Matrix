@@ -222,3 +222,140 @@ test('过期控件只读回一次当前快照，只有退出要求重新确认�
     );
   }
 });
+
+test('首启与工作站信息按当前资料状态和编码边界决定是否可改名，旧快照仅展示原名', async (t) => {
+  const vite = await createServer({
+    configFile: false,
+    server: { middlewareMode: true, watch: null, hmr: false, ws: false },
+    optimizeDeps: { noDiscovery: true },
+  });
+  t.after(() => vite.close());
+  const { DeviceStatus, StationInfo } = await vite.ssrLoadModule(
+    '/apps/web/src/features/device/Device.tsx',
+  );
+  const { deviceView, profileRequest, stationName } = await vite.ssrLoadModule(
+    '/apps/web/src/api/device.ts',
+  );
+  const view = (snapshot, component = StationInfo) =>
+    renderToStaticMarkup(
+      createElement(component, {
+        snapshot: deviceView.parse(snapshot),
+        busy: false,
+        send: () => {},
+        profile: async () => undefined,
+      }),
+    );
+  const initial = {
+    ...row,
+    phase: 'NAMING',
+    code: null,
+    expiresAt: null,
+    displayName: '开发工作站-0123456789',
+    displayNameSource: 'AUTO',
+    machineName: null,
+    autoApplyAt: '2030-01-01T06:00:00Z',
+  };
+  assert.match(view(initial, DeviceStatus), /工作站别名/);
+  assert.match(view(initial, DeviceStatus), /提交申请/);
+  assert.match(
+    view({ ...initial, autoApplyAt: null, profileStatus: 'TAKEN' }, DeviceStatus),
+    /名称已存在/,
+  );
+  assert.match(
+    view({ ...initial, autoApplyAt: null, profileStatus: 'INVALID_PROFILE' }, DeviceStatus),
+    /资料未通过校验/,
+  );
+  const station = {
+    ...ready,
+    displayName: '剪辑一组',
+    displayNameSource: 'ADMIN',
+    profileStatus: 'READY',
+    profileRevision: '9007199254740993',
+    machineName: 'ROOM-X',
+    firstBoundAt: '2026-12-01T00:00:00Z',
+    lastBoundAt: null,
+    approvedAt: null,
+    boundAt: null,
+  };
+  const html = view(station);
+  for (const text of ['剪辑一组', 'ROOM-X', '修改别名', '首次加入', '最近绑定', '管理员'])
+    assert(html.includes(text));
+  assert(!html.includes(ready.deviceName));
+  assert(view(station, DeviceStatus).includes('查看工作站信息，剪辑一组'));
+  assert(view(ready).includes(ready.deviceName));
+  assert(!view(ready).includes('修改别名'));
+  assert(!view({ ...station, phase: 'OFFLINE', profileStatus: null }).includes('修改别名'));
+  assert.match(view({ ...station, profileStatus: 'UNSUPPORTED' }), /不支持/);
+  assert(stationName.safeParse('𠮷'.repeat(80)).success);
+  assert(stationName.safeParse('👨‍👩‍👧‍👦').success);
+  for (const name of [
+    '\u200b',
+    '机器\u202e01',
+    '\u2060',
+    'a\u2060b',
+    '\u00ad',
+    '\u200d',
+    'x\ufeff',
+    '𠮷'.repeat(81),
+    '',
+    '  ',
+    'a\u0000',
+    '\u0080',
+    '\u2028',
+    '\u2029',
+    '\ud800',
+    '\udc00',
+  ])
+    assert(!stationName.safeParse(name).success);
+  for (const change of [
+    { profileRevision: 2 },
+    { profileRevision: '01' },
+    { profileRevision: null },
+    { accessToken: 'bad' },
+    { displayNameSource: 'operator' },
+    { firstBoundAt: 'bad' },
+    { autoApplyAt: initial.autoApplyAt },
+  ])
+    assert(!deviceView.safeParse({ ...station, ...change }).success);
+  const calls = [];
+  globalThis.window = {};
+  t.after(() => {
+    clearMocks();
+    delete globalThis.window;
+  });
+  let reply = {
+    ...station,
+    displayName: '新别名',
+    displayNameSource: 'USER',
+    profileRevision: '9007199254740994',
+  };
+  mockIPC((name, args) => {
+    calls.push({ name, args });
+    return reply;
+  });
+  const cmd = { type: 'rename', displayName: '新别名', profileRevision: station.profileRevision };
+  for (const invalid of [
+    { ...cmd, profileRevision: '87' },
+    { ...cmd, displayName: ' ' },
+    { ...cmd, workstationId: 'other' },
+  ])
+    await assert.rejects(profileRequest(station, invalid));
+  await assert.rejects(profileRequest({ ...station, phase: 'OFFLINE' }, cmd));
+  assert.equal(calls.length, 0);
+  assert.deepEqual(await profileRequest(station, cmd), reply);
+  assert.deepEqual(calls, [
+    { name: 'station_profile', args: { stamp: station.stamp, command: cmd } },
+  ]);
+  const valid = reply;
+  for (const change of [
+    { workstationId: 'other' },
+    { organizationId: 'other' },
+    { instance: station.stamp },
+    { profileRevision: '99' },
+    { displayName: 'outdated' },
+    { sessionId: 'secret' },
+  ]) {
+    reply = { ...valid, ...change };
+    await assert.rejects(profileRequest(station, cmd));
+  }
+});

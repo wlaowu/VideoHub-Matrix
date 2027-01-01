@@ -23,6 +23,8 @@ type Work = {
   displayName: string | null;
   workstationId: string | null;
   owner: string | null;
+  ownerMachineName?: string | null;
+  firstDisplayNameSnapshot?: string | null;
   title: string | null;
   episode: number | null;
   mixId: string | null;
@@ -222,6 +224,7 @@ function Resources() {
                         {w.owner ?? (w.workstationId ? '已分配' : '未分配')}
                         {w.workstationId && (
                           <small className="vh-muted" translate="no">
+                            {w.ownerMachineName ? `${w.ownerMachineName} · ` : ''}
                             {w.workstationId.slice(0, 8)}
                           </small>
                         )}
@@ -321,7 +324,11 @@ function ResourceDetail({ work, close }: { work: Work; close: () => void }) {
         </div>
         <div>
           <dt>首次贡献工作站</dt>
-          <dd translate="no">{work.firstStationId ?? '暂无记录'}</dd>
+          <dd translate="no">
+            {work.firstStationId
+              ? `${work.firstDisplayNameSnapshot ?? '历史名称未知'} · ${work.firstStationId}`
+              : '暂无记录'}
+          </dd>
         </div>
         <div>
           <dt>时长与置顶</dt>
@@ -375,7 +382,9 @@ function ResourceDetail({ work, close }: { work: Work; close: () => void }) {
               <time dateTime={e.createdAt}>{new Date(e.createdAt).toLocaleString('zh-CN')}</time>
               <strong>{sources.get(e.source) ?? '来源待核实'}</strong>
               <span>{origin(e)}</span>
-              <span>{e.station ?? e.workstationId}</span>
+              <span>
+                {e.station ?? '历史名称未知'} · {e.workstationId}
+              </span>
             </li>
           ))}
         </ol>

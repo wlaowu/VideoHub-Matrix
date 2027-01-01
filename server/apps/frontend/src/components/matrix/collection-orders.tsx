@@ -164,7 +164,9 @@ function RecordDetail({ job, usage }: { job: HistoryJob; usage: boolean }) {
           <small>{job.uid ? 'UID ' + job.uid : '请求 ' + shortId(job.id)}</small>
         </span>
         <span className="vh-order-station">
-          <b>{job.station ?? '历史工作站'}</b>
+          <b>
+            {job.station ?? '历史名称未知'} · {shortId(job.workstationId)}
+          </b>
           <small>{date(job.createdAt)}</small>
         </span>
         <StatusBadge state={job.state}>{states[job.state]}</StatusBadge>
@@ -196,6 +198,11 @@ function RecordDetail({ job, usage }: { job: HistoryJob; usage: boolean }) {
           <span>执行 {job.executionId}</span>
           <span>请求 {job.id}</span>
           <span>工作站 {job.workstationId}</span>
+          <span>
+            原单工作站 {job.orderDisplayNameSnapshot ?? '历史名称未知'}
+            {job.orderWorkstationId ? ' · ' + job.orderWorkstationId : ''}
+          </span>
+          <span>请求时名称 {job.requestDisplayNameSnapshot ?? '历史名称未知'}</span>
           <span>首份回执 {job.receiptId ?? '尚未收到'}</span>
           <span>首次收到 {date(job.receivedAt)}</span>
         </div>

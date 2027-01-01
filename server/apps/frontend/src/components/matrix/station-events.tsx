@@ -19,7 +19,9 @@ function EventLine({ event }: { event: HistoryEvent }) {
     <details className="vh-entry">
       <summary>
         <time dateTime={new Date(event.at).toISOString()}>{date(event.at)}</time>
-        <span>{event.station ?? '历史工作站'}</span>
+        <span>
+          {event.station ?? '历史名称未知'} · {shortId(event.stationId)}
+        </span>
         <span>
           <b>{eventNames[event.kind]}</b>
           {event.fault && (

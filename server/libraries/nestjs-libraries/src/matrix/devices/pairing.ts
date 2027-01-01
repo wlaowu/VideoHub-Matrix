@@ -1,3 +1,5 @@
+import { applicationProfile } from './profile-input';
+import { nameParts } from './name';
 import { Injectable } from '@nestjs/common';
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import type { MatrixPairing, Prisma } from '@prisma/client';
@@ -22,7 +24,7 @@ function stateOf(row: MatrixPairing, disabled: boolean) {
     expiresAt: ['PENDING', 'APPROVED'].includes(state) ? row.expiresAt : null,
   };
 }
-async function apply(tx: Tx, p: Proof) {
+async function apply(tx: Tx, p: Proof, profile: ReturnType<typeof applicationProfile>) {
   const { organizationId, publicKey, requestId, deviceName } = p;
   const known = await tx.matrixWorkstation.findUnique({
     where: { organizationId_identityRef: { organizationId, identityRef: identity(publicKey) } },
@@ -39,12 +41,23 @@ async function apply(tx: Tx, p: Proof) {
     },
   });
   if (open) conflict();
+  if (profile.displayNameSource === 'USER' && !known?.displayName) {
+    const { displayNameKey } = nameParts(profile.displayName);
+    if (
+      await tx.matrixWorkstation.findUnique({
+        where: { organizationId_displayNameKey: { organizationId, displayNameKey } },
+        select: { id: true },
+      })
+    )
+      fail(409, 'DISPLAY_NAME_TAKEN');
+  }
   return tx.matrixPairing.create({
     data: {
       organizationId,
       requestId,
       publicKey,
       deviceName,
+      ...profile,
       state: 'PENDING',
       reviewCode: randomInt(1000000).toString().padStart(6, '0'),
       expiresAt: expiry(),
@@ -57,6 +70,7 @@ export class MatrixPairingService {
   constructor(private readonly db: PrismaService) {}
   async handle(op: Operation, body: Record<string, unknown>) {
     const p = parsePairing(op, body);
+    const profile = op === 'apply' ? applicationProfile(p.profile, p.deviceName) : undefined;
     const { organizationId, publicKey, requestId, loginId } = p;
     // Keep signature verification outside the organization critical section.
     if (op === 'complete' && !verifyProof(p)) denied();
@@ -69,7 +83,7 @@ export class MatrixPairingService {
         });
         if (!row) {
           if (op !== 'apply') return denied();
-          return stateOf(await apply(tx, p), false);
+          return stateOf(await apply(tx, p, profile), false);
         }
         if (row.organizationId !== organizationId || row.publicKey !== publicKey) return denied();
         const ws = row.workstation;
@@ -126,10 +140,12 @@ export class MatrixPairingService {
           where: { loginId },
           data: { nonceHash: null, sessionId, epoch },
         });
-        if (row.state === 'APPROVED')
+        const now = new Date();
+        const binding = row.state === 'APPROVED';
+        if (binding)
           await tx.matrixPairing.update({
             where: { requestId },
-            data: { state: 'BOUND', expiresAt: null },
+            data: { state: 'BOUND', expiresAt: null, boundAt: now },
           });
         await tx.matrixWorkstation.update({
           where: { id: ws.id },
@@ -138,13 +154,21 @@ export class MatrixPairingService {
             sessionId,
             tokenHash: digest(accessToken),
             sessionExpiresAt: expiresAt,
-            lastSeenAt: new Date(),
+            lastSeenAt: now,
+            // New proof for an already bound login (including recovery) is not a new binding.
+            ...(binding
+              ? {
+                  lastBoundAt: now,
+                  ...(!ws.firstBoundAt && !ws.firstBoundAtUnknown ? { firstBoundAt: now } : {}),
+                }
+              : {}),
           },
         });
         await tx.matrixStationAudit.create({
           data: {
             organizationId,
             actorId: ws.id,
+            displayNameSnapshot: ws.displayName,
             action: login.sessionId ? 'recover' : 'login',
             workstationId: ws.id,
             requestId,

@@ -19,6 +19,23 @@ pub struct Host {
     lab: bool,
 }
 impl Host {
+    pub async fn station_profile(
+        &self,
+        stamp: &str,
+        command: super::ProfileCommand,
+    ) -> Result<View, String> {
+        let before = self.dispatch(Action::Snapshot, None).await?;
+        before.check_profile(stamp, &command)?;
+        let result = super::station_profile(&self.root, stamp, command).await?;
+        if result.instance != before.instance
+            || result.organization_id != self.organization_id
+            || result.workstation_id != before.workstation_id
+        {
+            return Err("stale".into());
+        }
+        Ok(result)
+    }
+
     pub async fn collection_action(
         &self,
         stamp: &str,

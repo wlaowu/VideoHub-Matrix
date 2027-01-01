@@ -1,3 +1,4 @@
+import { stationName } from '../devices';
 import { lookupRetry, authorizeRetry } from './paired-retry';
 import { checkAccess } from './catalog';
 import { Injectable } from '@nestjs/common';
@@ -130,9 +131,11 @@ export class SourceRecovery {
           source.upperUsdMicros !== reservation.upper.toString()
         )
           return false;
+        const displayNameSnapshot = await stationName(tx, organizationId, workstationId);
         await tx.matrixSourceRequest.create({
           data: {
             ...key,
+            displayNameSnapshot,
             orderId: req.orderId,
             inputHash,
             assignmentId: context.assignmentId,
@@ -142,6 +145,7 @@ export class SourceRecovery {
         await tx.matrixSourceAttempt.create({
           data: {
             ...key,
+            displayNameSnapshot,
             ...reservation,
             executionId,
             orderId: req.orderId,

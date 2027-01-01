@@ -163,7 +163,14 @@ async function reconcileParts(
       : row;
   });
 }
-export async function batch(tx: Tx, actor: Station, mode: Provider, body: Body, rows: ImportRow[]) {
+export async function batch(
+  tx: Tx,
+  actor: Station,
+  mode: Provider,
+  body: Body,
+  rows: ImportRow[],
+  displayNameSnapshot: string | null,
+) {
   const key = batchKey(actor, body.batchId),
     inputHash = digest(body);
   const format = String(body.format);
@@ -174,6 +181,7 @@ export async function batch(tx: Tx, actor: Station, mode: Provider, body: Body, 
     create: {
       ...key,
       provider: mode,
+      displayNameSnapshot,
       mode: purpose,
       format,
       inputHash,

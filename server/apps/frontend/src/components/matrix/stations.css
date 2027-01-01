@@ -673,3 +673,16 @@
     height: 28px;
   }
 }
+
+.vh-profile-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+}
+.vh-profile-edit > div:first-child {
+  flex: 0 1 320px;
+  min-width: 0;
+  max-width: 100%;
+}

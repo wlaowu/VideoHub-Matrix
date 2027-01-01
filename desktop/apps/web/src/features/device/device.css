@@ -954,3 +954,33 @@
     forced-color-adjust: none;
   }
 }
+.station-initial-name {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: start;
+}
+.station-initial-name .station-name-note {
+  text-align: center;
+}
+.station-name-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+.station-rename,
+.station-name-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.station-rename {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--station-line);
+}
+.station-alias-field {
+  width: min(100%, 380px);
+  min-width: 0;
+}

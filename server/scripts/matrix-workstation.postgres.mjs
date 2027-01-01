@@ -103,6 +103,12 @@ async function run() {
       assert.equal(res.status, status, path + ' returned ' + res.status + ' expected ' + status);
       return res.json();
     };
+    if (process.argv.includes('--profile')) {
+      const { stationLab } = await import('./matrix-workstation.s7.mjs');
+      const { profileCases } = await import('./matrix-profile.postgres.mjs');
+      await profileCases(await stationLab({ base, prefix, db, lab }));
+      return;
+    }
     if (process.argv.includes('--phase1') || process.argv.includes('--discovery')) {
       const { stationLab } = await import('./matrix-workstation.s7.mjs');
       const { verifyPhase1 } = await import('./matrix-collection.phase1.mjs');
@@ -197,7 +203,12 @@ try {
     e.message.split('\n')[0].replace(/\w+:\/\/[^ ]+/g, '[redacted]'),
     e.stack
       .split('\n')
-      .filter((s) => s.includes('matrix-workstation'))
+      .filter(
+        (s) =>
+          s.includes('matrix-workstation') ||
+          s.includes('matrix-profile') ||
+          s.includes('matrix-collection.admin'),
+      )
       .slice(0, 3)
       .join('\n'),
   );

@@ -22,6 +22,7 @@ export async function emptyPage(
   body: Body,
   inputHash: string,
   active: boolean,
+  displayNameSnapshot: string | null,
 ) {
   const { organizationId, id: orderId } = order;
   const { executionId } = attempt;
@@ -107,6 +108,8 @@ export async function emptyPage(
   await tx.matrixSourceReceipt.create({
     data: {
       organizationId,
+      workstationId: attempt.workstationId,
+      displayNameSnapshot,
       receiptId,
       executionId,
       inputHash,

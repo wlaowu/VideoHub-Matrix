@@ -15,7 +15,13 @@ import { readStrategy, dayStart, strategyAccess } from './strategy';
 import { discoverySource, endpointAllowed, type Provider } from './provider';
 import { outstandingModels } from '../powertokens';
 const platform = 'douyin';
-export async function release(tx: Tx, actor: DeviceContext, body: Body, devices: MatrixDevices) {
+export async function release(
+  tx: Tx,
+  actor: DeviceContext,
+  body: Body,
+  devices: MatrixDevices,
+  displayNameSnapshot: string | null,
+) {
   message(body, ['assignments']);
   const ids = body.assignments;
   check(Array.isArray(ids) && ids.length > 0 && ids.length <= 100);
@@ -81,7 +87,13 @@ export async function release(tx: Tx, actor: DeviceContext, body: Body, devices:
       results.push({ assignmentId, state: 'BUSY' });
       continue;
     }
-    const changed = await devices.releaseLocked(tx, actor, creatorUid, assignmentId);
+    const changed = await devices.releaseLocked(
+      tx,
+      actor,
+      creatorUid,
+      assignmentId,
+      displayNameSnapshot,
+    );
     results.push({ assignmentId, state: changed ? 'RELEASED' : 'STALE' });
   }
   return { version: 1, results };
@@ -92,6 +104,7 @@ export async function takeNext(
   body: Body,
   devices: MatrixDevices,
   mode: Provider,
+  displayNameSnapshot: string | null,
 ) {
   message(body, ['requestId', 'kind']);
   const requestId = identifier(body.requestId);
@@ -200,7 +213,14 @@ export async function takeNext(
         plan: { key: id, query, source: discoverySource(query), batchId },
       };
       await tx.matrixDiscoveryReservation.create({
-        data: { ...key, kind, activeKey: id, response, expiresAt: new Date(Date.now() + 300000) },
+        data: {
+          ...key,
+          displayNameSnapshot,
+          kind,
+          activeKey: id,
+          response,
+          expiresAt: new Date(Date.now() + 300000),
+        },
       });
       return response;
     }
@@ -224,6 +244,8 @@ export async function takeNext(
     state: 'CLAIMED',
     assignment: { assignmentId: row.assignmentId, platform, creatorUid: row.creatorUid },
   };
-  await tx.matrixDiscoveryReservation.create({ data: { ...key, kind, response } });
+  await tx.matrixDiscoveryReservation.create({
+    data: { ...key, displayNameSnapshot, kind, response },
+  });
   return response;
 }

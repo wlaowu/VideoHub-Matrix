@@ -106,7 +106,7 @@ export function DiscoveryPanel({ stations }: { stations: Station[] }) {
               <option value="none">未分配</option>
               {stations.map((s) => (
                 <option key={s.workstationId} value={s.workstationId}>
-                  {s.deviceName} · {shortId(s.workstationId)}
+                  {s.displayName ?? s.deviceName} · {shortId(s.workstationId)}
                 </option>
               ))}
             </Select>
@@ -157,7 +157,9 @@ function CreatorEntry({ row }: { row: Creator }) {
         <div>
           <b>{row.owner ?? '未分配'}</b>
           {row.workstationId && (
-            <small title={row.workstationId}>工作站 {shortId(row.workstationId)}</small>
+            <small title={row.workstationId}>
+              {row.ownerMachineName ?? '工作站'} · {shortId(row.workstationId)}
+            </small>
           )}
           <small>已完成 {row.completed} 条</small>
         </div>

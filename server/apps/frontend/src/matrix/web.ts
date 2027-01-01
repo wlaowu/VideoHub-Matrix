@@ -41,7 +41,7 @@ const writes = new Set([
   '/matrix/collection/settings',
   '/matrix/collection/strategy',
   '/matrix/collection/moderation',
-  ...['approve', 'reject', 'enable', 'disable', 'unbind', 'transfer'].map(
+  ...['approve', 'reject', 'enable', 'disable', 'unbind', 'transfer', 'rename'].map(
     (action) => '/matrix/workstations/' + action,
   ),
 ]);

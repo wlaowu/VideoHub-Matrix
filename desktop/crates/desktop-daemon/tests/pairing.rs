@@ -1106,3 +1106,5 @@ async fn s8_05_failed_persistence_cannot_acknowledge_or_send_logout() {
 }
 
 mod paired_collection;
+
+mod station_names;

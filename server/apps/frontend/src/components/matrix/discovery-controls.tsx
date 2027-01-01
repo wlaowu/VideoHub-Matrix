@@ -284,7 +284,10 @@ export function CreatorControls({ row }: { row: Creator }) {
           <span>
             首次来源 · {sourceNames[c.firstSource]}
             {c.firstStationId && (
-              <span title={c.firstStationId}> · 工作站 {c.firstStationId.slice(0, 8)}</span>
+              <span title={c.firstStationId}>
+                {' '}
+                · {c.firstDisplayNameSnapshot ?? '历史名称未知'} · {c.firstStationId.slice(0, 8)}
+              </span>
             )}
           </span>
         )}

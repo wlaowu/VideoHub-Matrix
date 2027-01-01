@@ -1,3 +1,4 @@
+import { parseProfile } from './profile-input';
 import {
   Injectable,
   Module,
@@ -11,7 +12,9 @@ import { PrismaService } from '../../database/prisma/prisma.service';
 import { lockOrganization } from './lock';
 import { MatrixPairingService } from './pairing';
 import { changeAccess, manage, overview } from './management';
-import type { MatrixSession } from '../session';
+import { requireCurrent, type MatrixSession } from '../session';
+import { profileView, renameStation, stationName, uniqueAutoName } from './profile';
+export { stationName };
 import { eventBatch, snapshot, type RecoveryReader } from './snapshot';
 export { MatrixPairingService };
 import { MatrixStorageModule } from '../storage';
@@ -81,6 +84,53 @@ async function currentCreator(tx: Tx, session: StationSession, assignmentId: str
 export class MatrixDevices {
   constructor(private readonly db: PrismaService) {}
 
+  profile(actor: DeviceContext, body: Record<string, unknown>) {
+    return this.withDevice(actor, async (tx) => {
+      const ws = await tx.matrixWorkstation.findUniqueOrThrow({
+        where: { id: actor.workstationId },
+        include: { binding: true },
+      });
+      if (
+        !actor.tokenHash ||
+        !ws.bindingId ||
+        ws.binding?.state !== 'BOUND' ||
+        ws.binding.organizationId !== actor.organizationId
+      )
+        throw new ForbiddenException();
+      const change = parseProfile(body);
+      const profile =
+        change.kind === 'rename'
+          ? await renameStation(tx, ws, ws.id, 'USER', change.displayName, change.profileRevision)
+          : profileView(
+              change.kind === 'device'
+                ? await tx.matrixWorkstation.update({ where: { id: ws.id }, data: change.device })
+                : ws,
+            );
+      return {
+        version: 1,
+        sessionId: actor.sessionId,
+        ...profile,
+        approvedAt: ws.binding.approvedAt,
+        boundAt: ws.binding.boundAt,
+      };
+    });
+  }
+  rename(
+    actor: MatrixSession,
+    workstationId: string,
+    displayName: unknown,
+    profileRevision: unknown,
+  ) {
+    return this.db.$transaction(async (tx) => {
+      await requireCurrent(tx, actor, true);
+      if (!validId(workstationId)) throw new ForbiddenException();
+      const ws = await tx.matrixWorkstation.findFirst({
+        where: { organizationId: actor.orgId, id: workstationId },
+      });
+      if (!ws) throw new ForbiddenException();
+      return renameStation(tx, ws, actor.id, 'ADMIN', displayName, profileRevision);
+    });
+  }
   overview(actor: MatrixSession) {
     return this.db.$transaction((tx) => overview(tx, actor));
   }
@@ -117,10 +167,14 @@ export class MatrixDevices {
       if (existing?.disabledAt || existing?.bindingId || identityRef.startsWith('ed25519:'))
         throw new ForbiddenException();
       const sessionId = randomUUID();
+      const id = existing?.id ?? randomUUID();
+      const name = existing?.displayNameKey
+        ? {}
+        : await uniqueAutoName(tx, organizationId, id, null);
       const station = await tx.matrixWorkstation.upsert({
         where: { organizationId_identityRef: key },
-        create: { ...key, sessionId },
-        update: { sessionId, revokedAt: null },
+        create: { ...key, id, ...name, displayNameSource: 'AUTO', sessionId },
+        update: { ...name, sessionId, revokedAt: null },
       });
       return { organizationId, workstationId: station.id, sessionId };
     });
@@ -128,7 +182,10 @@ export class MatrixDevices {
 
   // A connection supplies a verified identity AND the original session reference.
   // All mutations below keep the organization lock until the write commits.
-  withDevice<T>(actor: DeviceContext, work: (tx: Tx) => Promise<T>) {
+  withDevice<T>(
+    actor: DeviceContext,
+    work: (tx: Tx, displayNameSnapshot: string | null) => Promise<T>,
+  ) {
     return this.db.$transaction(async (tx) => {
       const { organizationId, workstationId, identityRef, sessionId } = actor;
       if (![organizationId, workstationId, identityRef].every(validId))
@@ -142,7 +199,13 @@ export class MatrixDevices {
           disabledAt: null,
           revokedAt: null,
         },
-        select: { sessionId: true, tokenHash: true, bindingId: true, sessionExpiresAt: true },
+        select: {
+          sessionId: true,
+          tokenHash: true,
+          bindingId: true,
+          sessionExpiresAt: true,
+          displayName: true,
+        },
       });
       if (!station) throw new ForbiddenException();
       if (
@@ -155,7 +218,8 @@ export class MatrixDevices {
             station.sessionExpiresAt <= new Date()))
       )
         throw new AssignmentReadError('SESSION_INVALID');
-      return work(tx);
+      // Capture the authoritative label under the lock, never from the caller or an earlier read.
+      return work(tx, station.displayName);
     });
   }
 
@@ -195,7 +259,7 @@ export class MatrixDevices {
   }
 
   logoutDevice(actor: DeviceContext) {
-    return this.withDevice(actor, async (tx) => {
+    return this.withDevice(actor, async (tx, displayNameSnapshot) => {
       const result = await this.clearSession(tx, actor);
       if (actor.tokenHash)
         await tx.matrixStationAudit.create({
@@ -203,6 +267,7 @@ export class MatrixDevices {
             organizationId: actor.organizationId,
             actorId: actor.workstationId,
             action: 'logout',
+            displayNameSnapshot,
             workstationId: actor.workstationId,
           },
         });
@@ -295,7 +360,13 @@ export class MatrixDevices {
   }
 
   // All keys have been authorized by the collection service under withDevice.
-  async releaseLocked(tx: Tx, actor: DeviceContext, creatorUid: string, assignmentId: string) {
+  async releaseLocked(
+    tx: Tx,
+    actor: DeviceContext,
+    creatorUid: string,
+    assignmentId: string,
+    displayNameSnapshot: string | null,
+  ) {
     const { organizationId, workstationId } = actor;
     const changed = await tx.matrixAssignment.updateMany({
       where: {
@@ -320,6 +391,7 @@ export class MatrixDevices {
         assignmentId,
         actorId: workstationId,
         action: 'release',
+        displayNameSnapshot,
         targetId: creatorUid,
       },
     });

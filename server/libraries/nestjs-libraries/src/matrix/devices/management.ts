@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { initialProfile, profileFields, profileView } from './profile';
 import { ConflictException, ForbiddenException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { requireCurrent, type MatrixSession } from '../session';
@@ -19,6 +21,13 @@ export async function overview(tx: Tx, actor: MatrixSession) {
     select: {
       requestId: true,
       deviceName: true,
+      displayName: true,
+      displayNameSource: true,
+      machineName: true,
+      platform: true,
+      architecture: true,
+      clientVersion: true,
+      environment: true,
       createdAt: true,
       expiresAt: true,
       publicKey: true,
@@ -28,7 +37,9 @@ export async function overview(tx: Tx, actor: MatrixSession) {
     where: { organizationId },
     orderBy: { id: 'asc' },
     select: {
-      id: true,
+      ...profileFields,
+      displayNameUpdatedAt: true,
+      displayNameUpdatedBy: true,
       identityRef: true,
       binding: true,
       sessionId: true,
@@ -64,6 +75,7 @@ export async function overview(tx: Tx, actor: MatrixSession) {
     const previousWorkstationId = previous?.id ?? null;
     return {
       ...row,
+      displayName: previous?.displayName ?? row.displayName ?? row.deviceName,
       state: previous?.disabledAt ? 'DISABLED' : 'PENDING',
       previousWorkstationId,
       lastDisabledAt: lastDisabled.get(previousWorkstationId) ?? null,
@@ -80,8 +92,14 @@ export async function overview(tx: Tx, actor: MatrixSession) {
       ? 'EXPIRED'
       : ws.binding.state;
     return {
-      workstationId: ws.id,
-      deviceName: ws.binding?.deviceName ?? '历史工作站',
+      ...profileView(ws),
+      firstBoundAtUnknown: ws.firstBoundAtUnknown,
+      deviceName: ws.displayName ?? ws.binding?.deviceName ?? '历史工作站',
+      appliedAt: ws.binding?.createdAt ?? null,
+      approvedAt: ws.binding?.approvedAt ?? null,
+      boundAt: ws.binding?.boundAt ?? null,
+      displayNameUpdatedAt: ws.displayNameUpdatedAt,
+      displayNameUpdatedBy: ws.displayNameUpdatedBy,
       state,
       revision: String(ws.revision),
       lastSeenAt: ws.lastSeenAt,
@@ -126,7 +144,7 @@ async function review(
       where: { requestId },
       data: { state: 'REJECTED', reviewCode: null, expiresAt: null },
     });
-    return { requestId };
+    return { requestId, displayNameSnapshot: row.displayName ?? row.deviceName };
   }
   const key = { organizationId, identityRef: identity(row.publicKey) };
   const old = await tx.matrixWorkstation.findUnique({
@@ -136,10 +154,27 @@ async function review(
   if (old?.disabledAt) return fail(403, 'STATION_DENIED');
   if (!/^\d{6}$/.test(code) || code !== row.reviewCode) return denied();
   if (old?.binding && !old.revokedAt && !expired(old.binding)) return conflict();
+  const id = old?.id ?? randomUUID();
+  const now = new Date();
+  const profile = await initialProfile(tx, row, id, old, now);
   const ws = await tx.matrixWorkstation.upsert({
     where: { organizationId_identityRef: key },
-    create: { ...key, bindingId: requestId },
+    create: {
+      ...key,
+      id,
+      ...profile,
+      bindingId: requestId,
+      firstBoundAt: null,
+      lastBoundAt: null,
+      firstBoundAtUnknown: false,
+      profileRevision: BigInt(0),
+    },
     update: {
+      ...profile,
+      // A pre-upgrade bound station without a trustworthy origin must stay unknown.
+      firstBoundAtUnknown:
+        old?.firstBoundAtUnknown ||
+        (!old?.firstBoundAt && !old?.binding?.approvedAt && !!old?.lastSeenAt),
       bindingId: requestId,
       revokedAt: null,
       sessionId: null,
@@ -151,9 +186,15 @@ async function review(
   });
   await tx.matrixPairing.update({
     where: { requestId },
-    data: { state: 'APPROVED', reviewCode: null, expiresAt: expiry() },
+    data: {
+      state: 'APPROVED',
+      approvedAt: now,
+      boundAt: null,
+      reviewCode: null,
+      expiresAt: expiry(),
+    },
   });
-  return { requestId, workstationId: ws.id };
+  return { requestId, workstationId: ws.id, displayNameSnapshot: ws.displayName };
 }
 
 export async function manage(
@@ -187,8 +228,14 @@ export async function manage(
   const { workstationId, assignmentId, targetWorkstationId: targetId } = data;
   const audit = { organizationId, actorId: actor.id, action };
   if (action === 'approve' || action === 'reject') {
-    const { repeated, ...result } = await review(tx, organizationId, action, data);
-    if (!repeated) await tx.matrixStationAudit.create({ data: { ...audit, ...result } });
+    const { repeated, displayNameSnapshot, ...result } = await review(
+      tx,
+      organizationId,
+      action,
+      data,
+    );
+    if (!repeated)
+      await tx.matrixStationAudit.create({ data: { ...audit, ...result, displayNameSnapshot } });
     return result;
   }
   const row = await tx.matrixWorkstation.findFirst({
@@ -214,7 +261,15 @@ export async function manage(
     if (!target) throw new ForbiddenException();
     const moved = await transfer(original, targetId, assignmentId);
     await tx.matrixStationAudit.create({
-      data: { ...audit, workstationId, assignmentId, targetId, replacementId: moved.assignmentId },
+      data: {
+        ...audit,
+        workstationId,
+        assignmentId,
+        targetId,
+        replacementId: moved.assignmentId,
+        displayNameSnapshot: row.displayName,
+        targetDisplayNameSnapshot: target.displayName,
+      },
     });
     return { assignmentId: moved.assignmentId };
   }
@@ -229,7 +284,12 @@ export async function manage(
     throw new ConflictException();
   await changeAccess(tx, row, action);
   await tx.matrixStationAudit.create({
-    data: { ...audit, workstationId, requestId: row.bindingId },
+    data: {
+      ...audit,
+      workstationId,
+      requestId: row.bindingId,
+      displayNameSnapshot: row.displayName,
+    },
   });
   return { workstationId };
 }

@@ -63,7 +63,8 @@ pub fn workspace() -> io::Result<PathBuf> {
 
 pub(super) struct Config {
     pub settings: Install,
-    pub name: String,
+    pub machine_name: Option<String>,
+    pub legacy_name: Option<String>,
     #[cfg(debug_assertions)]
     pub test_key: Option<[u8; 32]>,
 }
@@ -78,7 +79,8 @@ impl Config {
         settings.verify(false)?;
         Ok(Self {
             settings,
-            name: std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Windows 工作站".into()),
+            machine_name: machine_name(std::env::var("COMPUTERNAME").ok()),
+            legacy_name: None,
             #[cfg(debug_assertions)]
             test_key: None,
         })
@@ -91,7 +93,9 @@ impl Config {
         struct Lab {
             root: String,
             organization_id: String,
-            device_name: String,
+            device_name: Option<String>,
+            profile_enabled: Option<bool>,
+            machine_name: Option<String>,
             vault_key: Option<String>,
         }
         let data = std::env::var("VIDEOHUB_PAIRING_LAB").map_err(|_| invalid())?;
@@ -101,9 +105,27 @@ impl Config {
             organization_id: lab.organization_id,
         };
         settings.verify(true)?;
+        // The existing native Windows launcher uses DPAPI and the original
+        // three-key station.json. Only explicit legacy test harnesses use v1.
+        let enabled = lab.profile_enabled.unwrap_or(lab.vault_key.is_none());
+        let legacy_name = if enabled {
+            None
+        } else {
+            Some(
+                lab.device_name
+                    .filter(|v| valid_name(v))
+                    .ok_or_else(invalid)?,
+            )
+        };
+        let machine = if lab.profile_enabled.is_none() && enabled {
+            std::env::var("COMPUTERNAME").ok()
+        } else {
+            lab.machine_name
+        };
         Ok(Self {
             settings,
-            name: lab.device_name,
+            machine_name: machine_name(machine),
+            legacy_name,
             test_key: match lab.vault_key {
                 Some(key) => Some(decode(&key)?),
                 None if cfg!(windows) => None,
@@ -111,6 +133,32 @@ impl Config {
             },
         })
     }
+}
+
+// Unicode Cf format characters do not make an otherwise empty name visible.
+// Joiners can occur *within* a legitimate name (e.g. a family emoji).
+fn format_character(c: char) -> bool {
+    matches!(c as u32,
+        0xad | 0x600..=0x605 | 0x61c | 0x6dd | 0x70f | 0x890..=0x891 | 0x8e2 | 0x180e
+        | 0x200b..=0x200f | 0x202a..=0x202e | 0x2060..=0x2064 | 0x2066..=0x206f
+        | 0xfeff | 0xfff9..=0xfffb | 0x110bd | 0x110cd | 0x13430..=0x1343f
+        | 0x1bca0..=0x1bca3 | 0x1d173..=0x1d17a | 0xe0001 | 0xe0020..=0xe007f)
+}
+
+pub(super) fn valid_name(name: &str) -> bool {
+    name.chars().count() <= 80
+        && name
+            .chars()
+            .any(|c| !c.is_whitespace() && !format_character(c))
+        && !name.contains(|c: char| {
+            c.is_control()
+                || matches!(c as u32,
+          0x61c | 0x200b | 0x200e | 0x200f | 0x2028..=0x202e | 0x2060 | 0x2066..=0x2069 | 0xfeff)
+        })
+}
+
+fn machine_name(name: Option<String>) -> Option<String> {
+    name.filter(|v| valid_name(v)).map(|v| v.trim().to_owned())
 }
 
 pub(super) fn decode(text: &str) -> io::Result<[u8; 32]> {
@@ -126,6 +174,15 @@ pub(super) struct Proof {
     key: Vec<u8>,
     pub request: String,
     pub name: String,
+    #[serde(default, skip_serializing_if = "super::profile::Source::is_auto")]
+    pub source: super::profile::Source,
+    // A rebind hint must never replace the last confirmed name and revision.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub application_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enrollment: Option<super::profile::Enrollment>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile: Option<super::profile::Record>,
     pub applied: bool,
     pub login: Option<String>,
     pub station: Option<String>,
@@ -142,10 +199,30 @@ pub(super) struct Proof {
 impl Proof {
     pub fn new(name: &str) -> io::Result<Self> {
         let key = Ed25519KeyPair::generate_pkcs8(&SystemRandom::new()).map_err(|_| invalid())?;
+        let name = if valid_name(name) {
+            name.to_owned()
+        } else {
+            // Derive the hint only after the device key exists. It is not a credential.
+            let pair = Ed25519KeyPair::from_pkcs8(key.as_ref()).map_err(|_| invalid())?;
+            let hash = ring::digest::digest(&ring::digest::SHA256, pair.public_key().as_ref());
+            let prefix = if cfg!(debug_assertions) {
+                "开发工作站"
+            } else {
+                "工作站"
+            };
+            let [a, b, c, d, e, ..] = hash.as_ref() else {
+                return Err(invalid());
+            };
+            format!("{prefix}-{a:02X}{b:02X}{c:02X}{d:02X}{e:02X}")
+        };
         Ok(Self {
             key: key.as_ref().into(),
             request: Uuid::new_v4().to_string(),
-            name: name.into(),
+            name,
+            source: Default::default(),
+            application_name: None,
+            enrollment: None,
+            profile: None,
             applied: false,
             login: None,
             station: None,
@@ -261,7 +338,8 @@ mod tests {
                 root: "https://matrix.example.test".into(),
                 organization_id: "matrix-a".into(),
             },
-            name: "test".into(),
+            machine_name: Some("test".into()),
+            legacy_name: None,
             #[cfg(debug_assertions)]
             test_key: None,
         };
@@ -338,3 +416,6 @@ mod tests {
         .unwrap();
     }
 }
+
+#[cfg(test)]
+mod names;

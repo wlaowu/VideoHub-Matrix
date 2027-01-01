@@ -181,7 +181,10 @@ export function Operations({ data }: Props) {
                         <Monitor size={18} aria-hidden />
                       </span>
                       <div>
-                        <h3>{s.deviceName}</h3>
+                        <h3>{s.displayName ?? s.deviceName}</h3>
+                        <small>
+                          {s.machineName ?? '机器名未知'} · {shortId(s.workstationId)} ·{' '}
+                        </small>
                         <small>已分配 {active(s)} 位博主</small>
                       </div>
                     </div>
@@ -198,11 +201,18 @@ export function Operations({ data }: Props) {
   );
 }
 
+function eventName(name: string | null | undefined, id?: string) {
+  if (!id) return name ?? null;
+  return `${name ?? '历史名称未知'} · ${shortId(id)}`;
+}
 function RecentOperations({ data }: Props) {
-  const names = new Map(data.stations.map((s) => [s.workstationId, s.deviceName]));
   function describe(item: Log) {
-    const name = item.workstationId && names.get(item.workstationId);
-    const target = item.targetId && names.get(item.targetId);
+    const name = eventName(item.displayNameSnapshot, item.workstationId);
+    const target =
+      item.action === 'transfer' ? eventName(item.targetDisplayNameSnapshot, item.targetId) : null;
+    if (item.action.startsWith('creator'))
+      return `${labels[item.action] ?? '审核博主'} · UID ${item.targetId ?? '未知'}`;
+    if (item.action === 'discoverySettings') return labels.discoverySettings;
     switch (item.action) {
       case 'collectionSettings':
         return '已调整共享采集账号的限流设置';
@@ -214,6 +224,8 @@ function RecentOperations({ data }: Props) {
         return name ? '已批准「' + name + '」的登记申请' : '已批准工作站登记申请';
       case 'reject':
         return '已拒绝工作站登记申请';
+      case 'release':
+        return `${name ?? '工作站'} 已退回博主 UID ${item.targetId ?? '未知'}`;
       case 'transfer':
         return (name || '原工作站') + ' 的任务已转派至 ' + (target || '接收工作站');
       case 'recover':
@@ -266,11 +278,15 @@ function RecentOperations({ data }: Props) {
 export function EventLog({ data }: Props) {
   const [selected, setSelected] = useState('');
   const rows = data.history.filter((item) => !selected || item.action === selected);
-  const names = new Map(data.stations.map((s) => [s.workstationId, s.deviceName]));
   function subject(item: Log) {
     if (item.action.startsWith('collection')) return '共享采集账号';
-    const source = item.workstationId ? names.get(item.workstationId) : null;
-    const target = item.targetId ? names.get(item.targetId) : null;
+    if (item.action.startsWith('creator')) return `博主 UID ${item.targetId ?? '未知'}`;
+    if (item.action === 'discoverySettings') return '发现设置';
+    const source = eventName(item.displayNameSnapshot, item.workstationId);
+    if (item.action === 'release')
+      return `${source ?? '工作站'} · 博主 UID ${item.targetId ?? '未知'}`;
+    const target =
+      item.action === 'transfer' ? eventName(item.targetDisplayNameSnapshot, item.targetId) : null;
     return [source || '登记申请', target].filter(Boolean).join(' → ');
   }
   return (
@@ -311,16 +327,18 @@ export function EventLog({ data }: Props) {
             <summary>
               <span>{time(item.createdAt)}</span>
               <span>{subject(item)}</span>
-              <b>{labels[item.action]}</b>
+              <b>{labels[item.action] ?? '操作记录'}</b>
               <span className="vh-more">事件详情</span>
             </summary>
             <div className="vh-detail vh-facts">
               <span>
-                操作方 {names.get(item.actorId) || shortId(item.actorId)}（{item.actorId}）
+                操作方 {shortId(item.actorId)}（{item.actorId}）
               </span>
               {item.workstationId && <span>工作站 {item.workstationId}</span>}
               {item.requestId && <span>申请号 {item.requestId}</span>}
-              {item.assignmentId && (
+              {item.previousDisplayName && <span>原名 {item.previousDisplayName}</span>}
+              {item.action === 'release' && <span>退回分配 {item.assignmentId}</span>}
+              {item.action === 'transfer' && item.assignmentId && (
                 <span>
                   原分配 {item.assignmentId} → 接收站 {item.targetId} · 新分配 {item.replacementId}
                 </span>

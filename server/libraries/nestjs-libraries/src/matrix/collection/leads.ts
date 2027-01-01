@@ -1,7 +1,7 @@
 import { screeningWorks } from './assessment';
 import { readStrategy } from './strategy';
 import { Prisma } from '@prisma/client';
-import type { DeviceContext } from '../devices';
+import { stationName, type DeviceContext } from '../devices';
 import { check, creator, fail, fields, message, type Body, type Tx } from './input';
 import { filters, paging } from './admin-input';
 import { creatorView, workPage } from './creator-view';
@@ -15,6 +15,7 @@ export async function noteWork(
   workId: string,
   source: string,
   focus = false,
+  displayNameSnapshot?: string | null,
 ) {
   const { organizationId, workstationId } = actor;
   const key = { organizationId, platform, workId };
@@ -26,16 +27,26 @@ export async function noteWork(
     return false;
   const origin = await tx.matrixCatalogWork.findUnique({ where, select: { creatorUid: true } });
   if (origin && origin.creatorUid !== creatorUid) return false;
+  const label =
+    displayNameSnapshot === undefined
+      ? await stationName(tx, organizationId, workstationId)
+      : displayNameSnapshot;
   const recorded = await tx.matrixDiscoveryWork.upsert({
     where,
-    create: { ...key, firstStationId: workstationId, creatorUid, source },
+    create: {
+      ...key,
+      firstStationId: workstationId,
+      firstDisplayNameSnapshot: label,
+      creatorUid,
+      source,
+    },
     update: {},
   });
   if (recorded.creatorUid !== creatorUid) return false;
   if (focus && !recorded.focusedAt)
     await tx.matrixDiscoveryWork.update({
       where,
-      data: { focusedAt: new Date(), focusedBy: workstationId },
+      data: { focusedAt: new Date(), focusedBy: workstationId, focusedDisplayNameSnapshot: label },
     });
   return true;
 }
@@ -80,7 +91,7 @@ export async function directory(tx: Tx, actor: DeviceContext, input: Body) {
   check(typeof filter === 'string' && conditions.has(filter));
   const where = conditions.get(filter)!;
   const search = query
-    ? Prisma.sql`AND (strpos(c."creatorUid",${query})>0 OR strpos(lower(p."displayName"),lower(${query}))>0 OR strpos(p."secUserId",${query})>0 OR strpos(lower(p.handle),lower(${query}))>0 OR strpos(lower(b."deviceName"),lower(${query}))>0)`
+    ? Prisma.sql`AND (strpos(c."creatorUid",${query})>0 OR strpos(lower(p."displayName"),lower(${query}))>0 OR strpos(p."secUserId",${query})>0 OR strpos(lower(p.handle),lower(${query}))>0 OR strpos(lower(COALESCE(w."displayName",b."deviceName")),lower(${query}))>0)`
     : Prisma.empty;
   const [result] = await tx.$queryRaw<
     { total: number; ids: string[]; available: string[] }[]
@@ -184,8 +195,8 @@ export async function resources(tx: Tx, org: string, input: Body) {
   const filter = input.filter ?? 'ALL';
   check(['ALL', 'FOCUS', 'LEAD', 'CATALOG'].includes(String(filter)) && typeof filter === 'string');
   const [result] = await tx.$queryRaw<{ total: number; items: unknown[] }[]>`WITH matched AS (
- SELECT coalesce(w."workId",l."workId") AS "workId",coalesce(w."creatorUid",l."creatorUid") AS "creatorUid",w.title,w.episode,w."durationMs",w.details,w."mixId",w.details->>'mixName' AS "mixName",l."focusedAt" IS NOT NULL AS focused, l.source,l."firstStationId",l."firstSeen" AT TIME ZONE 'UTC' AS "firstSeen",w."workId" IS NOT NULL AS catalogued,
- p."displayName",a."workstationId",b."deviceName" AS owner,coalesce(w."publishedAt",l."firstSeen") AS ordering,w."publishedAt" AT TIME ZONE 'UTC' AS "publishedAt"
+ SELECT coalesce(w."workId",l."workId") AS "workId",coalesce(w."creatorUid",l."creatorUid") AS "creatorUid",w.title,w.episode,w."durationMs",w.details,w."mixId",w.details->>'mixName' AS "mixName",l."focusedAt" IS NOT NULL AS focused, l.source,l."firstStationId",l."firstDisplayNameSnapshot",l."firstSeen" AT TIME ZONE 'UTC' AS "firstSeen",w."workId" IS NOT NULL AS catalogued,
+ p."displayName",a."workstationId",COALESCE(ws."displayName",b."deviceName") AS owner,ws."machineName" AS "ownerMachineName",coalesce(w."publishedAt",l."firstSeen") AS ordering,w."publishedAt" AT TIME ZONE 'UTC' AS "publishedAt"
  FROM (SELECT * FROM "MatrixCatalogWork" WHERE "organizationId"=${org} AND platform='douyin') w
  FULL JOIN (SELECT * FROM "MatrixDiscoveryWork" WHERE "organizationId"=${org} AND platform='douyin') l USING ("organizationId",platform,"creatorUid","workId")
  LEFT JOIN "MatrixCatalogProfile" p ON p."organizationId"=${org} AND p.platform='douyin' AND p."creatorUid"=coalesce(w."creatorUid",l."creatorUid")
@@ -207,17 +218,16 @@ export async function resourceEvents(tx: Tx, org: string, input: Body) {
   const [result] = await tx.$queryRaw<{ total: number; items: unknown[] }[]>`WITH lead AS (
    SELECT * FROM "MatrixDiscoveryWork" WHERE "organizationId"=${org} AND platform='douyin' AND "workId"=${workId}
  ), events AS (
-   SELECT s.source, s."workstationId",s."createdAt",s.reference,s.evidence FROM lead l
+   SELECT s.source, s."workstationId",s."createdAt",s.reference,s.evidence,s."displayNameSnapshot" FROM lead l
    JOIN "MatrixCreatorSource" s USING ("organizationId",platform,"creatorUid")
    WHERE s.evidence->>'workId'=${workId} OR (s.evidence->'workIds') ? ${workId}
-   UNION ALL SELECT source,"firstStationId","firstSeen",'catalog',NULL::jsonb FROM lead WHERE source='CATALOG'
+   UNION ALL SELECT source,"firstStationId","firstSeen",'catalog',NULL::jsonb,"firstDisplayNameSnapshot" FROM lead WHERE source='CATALOG'
  ), shown AS (
-   SELECT e.source, e."workstationId", p."deviceName" AS station,
+   SELECT e.source, e."workstationId", e."displayNameSnapshot" AS station,e."displayNameSnapshot",
      e."createdAt" AT TIME ZONE 'UTC' AS "createdAt",e.evidence->>'keyword' AS keyword,
      e.evidence->>'boardId' AS "boardId",e.evidence->>'day' AS day,e.evidence->>'kind' AS kind,
      e.evidence->>'seedUid' AS "seedUid",e.evidence->>'seedWorkId' AS "seedWorkId"
-   FROM events e LEFT JOIN "MatrixWorkstation" w ON w."organizationId"=${org} AND w.id=e."workstationId"
-   LEFT JOIN "MatrixPairing" p ON p."organizationId"=${org} AND p."requestId"=w."bindingId"
+   FROM events e
    ORDER BY e."createdAt" DESC,e.reference LIMIT ${pageSize} OFFSET ${skip}
  ) SELECT count(*)::int AS total, COALESCE((SELECT jsonb_agg(to_jsonb(shown)) FROM shown),'[]'::jsonb) AS items FROM events`;
   return { version: 1, page, pageSize, ...result };

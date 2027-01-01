@@ -64,7 +64,9 @@ export async function creatorView(
       assignmentId: true,
       creatorUid: true,
       workstationId: true,
-      workstation: { select: { binding: { select: { deviceName: true } } } },
+      workstation: {
+        select: { displayName: true, machineName: true, binding: { select: { deviceName: true } } },
+      },
     },
   });
   const owners = new Map(active.map((a) => [a.creatorUid, a]));
@@ -137,6 +139,7 @@ export async function creatorView(
               screening: row.screening,
               firstSource: row.firstSource,
               firstStationId: row.firstStationId,
+              ...(admin ? { firstDisplayNameSnapshot: row.firstDisplayNameSnapshot } : {}),
               issues: repairs.find((i) => i.creatorUid === uid)?._count._all ?? 0,
               completion: p?.completion ?? null,
               lastCheckedAt: p?.lastCheckedAt?.getTime() ?? null,
@@ -144,7 +147,8 @@ export async function creatorView(
             },
           }
         : {}),
-      owner: owner?.workstation.binding?.deviceName ?? null,
+      owner: owner?.workstation.displayName ?? owner?.workstation.binding?.deviceName ?? null,
+      ...(admin ? { ownerMachineName: owner?.workstation.machineName ?? null } : {}),
       workstationId: owner?.workstationId ?? null,
       assignmentId: mine ? owner?.assignmentId ?? null : null,
       sources: row.sources.map((s) => s.source).sort(),
@@ -197,7 +201,7 @@ export async function creatorPage(tx: Tx, org: string, input: Body) {
     ? Prisma.sql`AND (strpos(c."creatorUid",${query})>0
     OR strpos(lower(p."displayName"),lower(${query}))>0
     OR strpos(lower(p."secUserId"),lower(${query}))>0
-    OR strpos(lower(CASE WHEN w.id IS NOT NULL THEN COALESCE(b."deviceName",'历史工作站') END),lower(${query}))>0)`
+    OR strpos(lower(CASE WHEN w.id IS NOT NULL THEN COALESCE(w."displayName",b."deviceName",'历史工作站') END),lower(${query}))>0)`
     : Prisma.empty;
   // Assignments may exist without a profile, and a released assignment has no owner.
   const [result] = await tx.$queryRaw<{ total: number; ids: string[] }[]>`

@@ -11,13 +11,22 @@ export const jobFields = {
   workstationId: true,
   createdAt: true,
   orderId: true,
-  workstation: { select: { binding: { select: { deviceName: true } } } },
+  displayNameSnapshot: true,
   order: {
-    select: { endpoint: true, position: true, params: true, acceptedExecution: true, page: true },
+    select: {
+      workstationId: true,
+      displayNameSnapshot: true,
+      endpoint: true,
+      position: true,
+      params: true,
+      acceptedExecution: true,
+      page: true,
+    },
   },
   attempt: {
     select: {
       executionId: true,
+      displayNameSnapshot: true,
       state: true,
       generation: true,
       estimate: true,
@@ -72,7 +81,12 @@ export function jobView(r: JobRow, admin: boolean) {
     ...(admin
       ? {
           orderId: r.orderId,
-          station: r.workstation.binding?.deviceName ?? null,
+          workstationId: r.workstationId,
+          station: a?.displayNameSnapshot ?? null,
+          displayNameSnapshot: a?.displayNameSnapshot ?? null,
+          requestDisplayNameSnapshot: r.displayNameSnapshot,
+          orderWorkstationId: o.workstationId,
+          orderDisplayNameSnapshot: o.displayNameSnapshot,
           executionId: a?.executionId ?? null,
           actualUsdMicros: sent ? str(verifiedCharge(a)) : null,
           sent,

@@ -54,7 +54,7 @@ async function selectPage(tx: Tx, org: string, input: Body) {
     ), matched AS (
       SELECT * FROM jobs WHERE true ${owner} ${status} ${search}
     ), stations AS (
-      SELECT w.id AS "workstationId",COALESCE(b."deviceName",'历史工作站') AS name,
+      SELECT w.id AS "workstationId",COALESCE(w."displayName",b."deviceName",'历史工作站') AS name,
        count(j."executionId")::int AS total,
        count(*) FILTER (WHERE status='PENDING')::int AS pending,
        count(*) FILTER (WHERE status='CONFIRMED')::int AS confirmed,
@@ -115,6 +115,8 @@ export async function historyPage(tx: Tx, organizationId: string, input: Body) {
     uid,
   }: ReturnType<typeof item>) => ({
     stationId: workstationId,
+    workstationId,
+    displayNameSnapshot: station,
     station,
     requestId: id,
     orderId,
@@ -132,6 +134,7 @@ export async function historyPage(tx: Tx, organizationId: string, input: Body) {
   const receipts = await tx.$queryRaw<
     {
       id: string;
+      displayNameSnapshot: string | null;
       executionId: string;
       at: Date;
       fault: string | null;
@@ -139,7 +142,7 @@ export async function historyPage(tx: Tx, organizationId: string, input: Body) {
       outcome: string;
     }[]
   >`
-    SELECT "receiptId" AS id,"executionId","createdAt" AS at,COALESCE(confirmation->>'code',evidence->>'error') AS fault,
+    SELECT "receiptId" AS id,"displayNameSnapshot","executionId","createdAt" AS at,COALESCE(confirmation->>'code',evidence->>'error') AS fault,
       confirmation->>'result' AS result,evidence->>'outcome' AS outcome
     FROM "MatrixSourceReceipt" WHERE "organizationId"=${organizationId} AND "executionId" IN (${Prisma.join(
     ids,
@@ -153,7 +156,15 @@ export async function historyPage(tx: Tx, organizationId: string, input: Body) {
         : r.result === 'ACK' && r.outcome === 'PAGE'
         ? 'PAGE'
         : 'EVIDENCE';
-    events.push({ ...common(j), id: 'receipt:' + r.id, kind, at: r.at.getTime(), fault: r.fault });
+    events.push({
+      ...common(j),
+      station: r.displayNameSnapshot ?? null,
+      displayNameSnapshot: r.displayNameSnapshot ?? null,
+      id: 'receipt:' + r.id,
+      kind,
+      at: r.at.getTime(),
+      fault: r.fault,
+    });
   }
   events.sort((a, b) => b.at - a.at || a.id.localeCompare(b.id));
   return { ...page, items, events };

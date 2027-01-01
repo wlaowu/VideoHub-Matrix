@@ -1,3 +1,4 @@
+import { stationName } from '../devices';
 import { scope, discoverySource } from './provider';
 import { confirmedPage } from './pagination';
 import { lockAccount } from './limits';
@@ -50,6 +51,7 @@ export async function remember(
   source: string,
   reference: string,
   evidence?: Prisma.InputJsonObject,
+  displayNameSnapshot?: string | null,
 ) {
   const data = {
     organizationId: actor.organizationId,
@@ -65,19 +67,32 @@ export async function remember(
   // Called under the organization lock. A claim, replay or transfer does not
   // create another discovery. Never backdate a source for historical data.
   const first = !!evidence && !existing;
+  const label =
+    displayNameSnapshot === undefined
+      ? await stationName(tx, actor.organizationId, actor.workstationId)
+      : displayNameSnapshot;
   const now = new Date();
   await tx.matrixSourceCreator.upsert({
     where,
     create: {
       ...data,
       ...(first
-        ? { firstStationId: actor.workstationId, firstSource: source, firstVerifiedAt: now }
+        ? {
+            firstStationId: actor.workstationId,
+            firstDisplayNameSnapshot: label,
+            firstSource: source,
+            firstVerifiedAt: now,
+          }
         : {}),
     },
     update: { lastSeen: now },
   });
   await tx.matrixCreatorSource.create({
-    data: { ...hit, ...(evidence ? { evidence: { ...evidence, first } } : {}) },
+    data: {
+      ...hit,
+      displayNameSnapshot: label,
+      ...(evidence ? { evidence: { ...evidence, first } } : {}),
+    },
   });
   return !existing;
 }

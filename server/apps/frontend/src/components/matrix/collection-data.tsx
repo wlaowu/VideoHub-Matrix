@@ -60,6 +60,7 @@ export type Creator = {
     screening: string;
     firstSource: string | null;
     firstStationId: string | null;
+    firstDisplayNameSnapshot?: string | null;
     completion: string | null;
     hasGap: boolean;
     issues: number;
@@ -68,6 +69,7 @@ export type Creator = {
   workstationId: string | null;
   uid: string;
   owner: string | null;
+  ownerMachineName?: string | null;
   sources: string[];
   lastSeen: number;
   completed: number;
@@ -106,6 +108,9 @@ export type Account = {
   endpointRate: number;
 };
 export type HistoryJob = Job & {
+  orderWorkstationId?: string | null;
+  orderDisplayNameSnapshot?: string | null;
+  requestDisplayNameSnapshot?: string | null;
   workstationId: string;
   cursor: string | null;
   receiptId: string | null;

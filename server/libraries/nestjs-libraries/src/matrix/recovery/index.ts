@@ -1,7 +1,7 @@
 import { Injectable, Module } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
-import { MatrixDevices, MatrixDevicesModule } from '../devices';
+import { MatrixDevices, MatrixDevicesModule, stationName } from '../devices';
 
 export const recoveryLimits = Object.freeze({
   waitMs: 300_000,
@@ -127,6 +127,7 @@ export class MatrixRecovery {
     await tx.matrixTikHubRecovery.create({
       data: {
         ...claim,
+        displayNameSnapshot: await stationName(tx, claim.organizationId, claim.workstationId),
         executionId,
         grantedAt,
         budgetDate: recoveryDay(grantedAt),
@@ -224,6 +225,7 @@ export class MatrixRecovery {
         await tx.matrixTikHubRecovery.create({
           data: {
             organizationId,
+            displayNameSnapshot: await stationName(tx, organizationId, workstationId),
             orderId,
             requestId,
             executionId,

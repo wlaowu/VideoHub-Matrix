@@ -97,12 +97,15 @@ async function moderate(tx: Tx, actor: MatrixSession, body: Body) {
 @Injectable()
 export class MatrixDiscovery {
   constructor(private readonly db: PrismaService, private readonly devices: MatrixDevices) {}
-  private station<T>(actor: Station, work: (tx: Tx, mode: Provider) => Promise<T>) {
-    return this.devices.withDevice(actor, async (tx) => {
+  private station<T>(
+    actor: Station,
+    work: (tx: Tx, mode: Provider, displayNameSnapshot: string | null) => Promise<T>,
+  ) {
+    return this.devices.withDevice(actor, async (tx, displayNameSnapshot) => {
       if (!actor.tokenHash) fail(403, 'STATION_DENIED');
       const p = await policy(tx, actor.organizationId);
       await lockAccount(tx, p.accountId);
-      return work(tx, await scope(tx, p.accountId, actor));
+      return work(tx, await scope(tx, p.accountId, actor), displayNameSnapshot);
     });
   }
   assessment(actor: Station, body: Body) {
@@ -118,17 +121,21 @@ export class MatrixDiscovery {
     return this.station(actor, (tx) => focusWork(tx, actor, input));
   }
   release(actor: Station, input: Body) {
-    return this.station(actor, (tx) => release(tx, actor, input, this.devices));
+    return this.station(actor, (tx, _mode, label) =>
+      release(tx, actor, input, this.devices, label),
+    );
   }
   next(actor: Station, input: Body) {
-    return this.station(actor, (tx, mode) => takeNext(tx, actor, input, this.devices, mode));
+    return this.station(actor, (tx, mode, label) =>
+      takeNext(tx, actor, input, this.devices, mode, label),
+    );
   }
   settings(actor: Station) {
     return this.station(actor, (tx) => readStrategy(tx, actor.organizationId));
   }
   async import(actor: Station, body: Body) {
     const rows = await parseImport(body);
-    return this.station(actor, (tx, mode) => batch(tx, actor, mode, body, rows));
+    return this.station(actor, (tx, mode, label) => batch(tx, actor, mode, body, rows, label));
   }
   confirm(actor: Station, body: Body) {
     return this.station(actor, (tx, mode) => confirm(tx, actor, mode, body));

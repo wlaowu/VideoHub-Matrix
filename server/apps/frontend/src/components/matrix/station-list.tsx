@@ -1,3 +1,4 @@
+import { validStationName } from '@gitroom/helpers/matrix/station-name';
 import { useState } from 'react';
 import Link from 'next/link';
 import { InsightHeader, StationProgress, useInsights } from './collection-insights';
@@ -6,6 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { Monitor, Search, ChevronDown, ArrowRightLeft, UsersRound } from 'lucide-react';
 import { Button, Input, Select } from '@gitroom/frontend/components/matrix/ui';
 import {
+  diagnostics,
   type Station,
   type Job,
   type Snapshot,
@@ -90,11 +92,11 @@ function Transfer({
             '，原任务 ' +
             job.assignmentId +
             '，从 ' +
-            station.deviceName +
+            (station.displayName ?? station.deviceName) +
             '（' +
             station.workstationId +
             '）转到 ' +
-            target.deviceName +
+            (target.displayName ?? target.deviceName) +
             '（' +
             target.workstationId +
             '）。旧分配立即失效，素材不会自动转移。',
@@ -126,7 +128,8 @@ function Transfer({
             <option value="">{targets.length ? '选择接收工作站' : '暂无其他已绑定工作站'}</option>
             {targets.map((t) => (
               <option key={t.workstationId} value={t.workstationId}>
-                {t.deviceName} · {shortId(t.workstationId)}
+                {t.displayName ?? t.deviceName} · {t.machineName ?? '机器名未知'} ·{' '}
+                {shortId(t.workstationId)}
               </option>
             ))}
           </Select>
@@ -147,7 +150,8 @@ export function StationList({ data, ...actions }: Actions & { data: Snapshot }) 
   const [query, setQuery] = useState('');
   const rows = data.stations.filter(
     (s) =>
-      (!filter || statusKey(s) === filter) && match(s.deviceName + ' ' + s.workstationId, query),
+      (!filter || statusKey(s) === filter) &&
+      match([s.displayName ?? s.deviceName, s.machineName, s.workstationId].join(' '), query),
   );
   return (
     <>
@@ -237,6 +241,73 @@ export function StationList({ data, ...actions }: Actions & { data: Snapshot }) 
   );
 }
 
+function RenameStation({ station: s, disabled, confirm }: Actions & { station: Station }) {
+  const [draft, setDraft] = useState<{ name: string; revision: string }>();
+  const original = s.displayName ?? s.deviceName;
+  const begin = () => setDraft({ name: original, revision: s.profileRevision });
+  if (!draft || (draft.revision !== s.profileRevision && draft.name.trim() === original))
+    return (
+      <Button
+        type="button"
+        variant="quiet"
+        disabled={disabled || !s.profileRevision}
+        onClick={begin}
+      >
+        重命名
+      </Button>
+    );
+  const stale = draft.revision !== s.profileRevision;
+  const name = draft.name.trim();
+  const valid = validStationName(draft.name);
+  return (
+    <form
+      className="vh-profile-edit"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!valid || disabled || stale || name === original) return;
+        confirm({
+          action: 'rename',
+          data: {
+            workstationId: s.workstationId,
+            displayName: name,
+            profileRevision: draft.revision,
+          },
+          summary: `将「${original}」（${s.workstationId}）改为「${name}」。不改变设备身份、当前会话和任务分配。`,
+        });
+      }}
+    >
+      <div>
+        <Input
+          label="工作站别名"
+          name="displayName"
+          type="text"
+          disableForm
+          required
+          value={draft.name}
+          disabled={disabled || stale}
+          onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+          error={!valid ? '请输入 1–80 个字符，不可只含空白、控制字符或换行。' : undefined}
+        />
+      </div>
+      {stale ? (
+        <>
+          <span role="status">别名已变更，请核对最新名称。</span>
+          <Button type="button" variant="quiet" onClick={begin} disabled={disabled}>
+            重新编辑
+          </Button>
+        </>
+      ) : (
+        <Button type="submit" disabled={disabled || !valid || name === original}>
+          保存别名
+        </Button>
+      )}
+      <Button type="button" variant="quiet" disabled={disabled} onClick={() => setDraft(undefined)}>
+        取消
+      </Button>
+    </form>
+  );
+}
+
 function StationLine({
   station: s,
   data,
@@ -244,9 +315,12 @@ function StationLine({
   ...actions
 }: Actions & { station: Station; data: Snapshot; stats?: StationStats }) {
   const [open, setOpen] = useState(false);
-  const { workstationId, revision, deviceName, state } = s;
+  const { workstationId, revision, state } = s;
+  const deviceName = s.displayName ?? s.deviceName;
   const latest = data.history.find(
-    (item) => item.workstationId === workstationId || item.targetId === workstationId,
+    (item) =>
+      item.workstationId === workstationId ||
+      (item.action === 'transfer' && item.targetId === workstationId),
   );
   const ops: ('enable' | 'disable' | 'unbind')[] =
     state === 'DISABLED'
@@ -261,7 +335,12 @@ function StationLine({
           <span className="vh-symbol" data-tone={s.online ? 'green' : 'neutral'}>
             <Monitor size={18} />
           </span>
-          <h3>{deviceName}</h3>
+          <div>
+            <h3>{deviceName}</h3>
+            <small className="vh-muted">
+              {s.machineName ?? '机器名未知'} · {shortId(workstationId)}
+            </small>
+          </div>
         </div>
         <div>
           <Status station={s} />
@@ -323,8 +402,28 @@ function StationLine({
           <div className="vh-facts">
             <span>工作站编号 {workstationId}</span>
             <span>最后联系 {time(s.lastSeenAt)}</span>
-            <span>版本 {revision}</span>
+            <span>分配版本 {revision}</span>
+            <span>设备 {diagnostics(s)}</span>
+            <span>申请时间 {s.appliedAt ? time(s.appliedAt) : '未知'}</span>
+            <span>批准时间 {s.approvedAt ? time(s.approvedAt) : '未知'}</span>
+            <span>
+              本次绑定 {s.boundAt ? time(s.boundAt) : state === 'APPROVED' ? '待原机登记' : '未知'}
+            </span>
+            <span>
+              首次加入{' '}
+              {s.firstBoundAt
+                ? time(s.firstBoundAt)
+                : s.firstBoundAtUnknown
+                ? '历史时间未知'
+                : '尚未加入'}
+            </span>
+            <span>最近绑定 {s.lastBoundAt ? time(s.lastBoundAt) : '暂无记录'}</span>
+            <span>
+              别名来源 {{ USER: '工作站用户', ADMIN: '管理员', AUTO: '自动' }[s.displayNameSource]}{' '}
+              · 资料版本 {s.profileRevision}
+            </span>
           </div>
+          <RenameStation station={s} {...actions} />
           {!s.assignments.length && <div className="vh-muted">暂无任务</div>}
           <Paged items={s.assignments} label={deviceName + ' 分配分页'} disabled={actions.disabled}>
             {(job) => (
@@ -394,7 +493,8 @@ export function Ownership({ data, ...actions }: Actions & { data: Snapshot }) {
                   {job.platform === 'douyin' ? '抖音' : job.platform} · {shortId(job.creatorUid)}
                 </span>
                 <span>
-                  {job.releasedAt ? '原工作站' : '当前工作站'}　{station.deviceName}
+                  {job.releasedAt ? '原工作站' : '当前工作站'}　
+                  {station.displayName ?? station.deviceName} · {shortId(station.workstationId)}
                 </span>
                 <span>{job.releasedAt ? '已释放' : '有效分配'}</span>
                 <span className="vh-more">查看分配</span>

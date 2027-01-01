@@ -1,6 +1,6 @@
 //! Only a typed projection leaves the daemon. The instance and revision of
 //! the displayed page are required for every mutating action.
-use super::{Phase, View, business};
+use super::{Phase, ProfileCommand, View, business};
 use crate::{
     DEADLINE, Request, VERSION, read_frame, read_sized_frame,
     transport::{Endpoint, Listener},
@@ -86,6 +86,69 @@ fn bounded_command(size: u32, command: &serde_json::Value) -> bool {
     }
 }
 
+const PROFILE_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ProfileInput {
+    action: String,
+    stamp: String,
+    command: ProfileCommand,
+}
+
+pub(super) struct ProfileRequest {
+    stamp: String,
+    pub command: ProfileCommand,
+    pub reply: oneshot::Sender<Reply>,
+}
+impl ProfileRequest {
+    // Recheck at the single writer, not only at the socket boundary.
+    pub(super) fn current(self, state: &watch::Sender<View>) -> Option<Self> {
+        if self.reply.is_closed() {
+            return None;
+        }
+        if let Err(error) = state.borrow().check_profile(&self.stamp, &self.command) {
+            let _ = self.reply.send(Err(error.into()));
+            return None;
+        }
+        Some(self)
+    }
+}
+
+fn submit_profile(
+    requests: &mpsc::Sender<ProfileRequest>,
+    body: serde_json::Value,
+    view: &View,
+) -> Result<oneshot::Receiver<Reply>, String> {
+    let input: ProfileInput = serde_json::from_value(body).map_err(|_| "invalid")?;
+    if input.action != "station_profile" {
+        return Err("invalid".into());
+    }
+    view.check_profile(&input.stamp, &input.command)?;
+    let (reply, receive) = oneshot::channel();
+    requests
+        .try_send(ProfileRequest {
+            stamp: input.stamp,
+            command: input.command,
+            reply,
+        })
+        .map_err(|_| "busy")?;
+    Ok(receive)
+}
+
+pub async fn station_profile(directory: &Path, stamp: &str, command: ProfileCommand) -> Reply {
+    let (view, instance): (View, _) = exchange(
+        directory,
+        json!({"action":"station_profile","stamp":stamp,"command":command}),
+        PROFILE_WAIT + DEADLINE,
+    )
+    .await?;
+    if view.instance != instance || Uuid::try_parse(&view.stamp).is_err() {
+        return Err("stale".into());
+    }
+    Ok(view)
+}
+
 pub(super) async fn listen(
     mut listener: Listener,
     endpoint: Endpoint,
@@ -93,6 +156,7 @@ pub(super) async fn listen(
     actions: mpsc::Sender<Command>,
     logouts: mpsc::Sender<Logout>,
     collections: mpsc::Sender<business::Request>,
+    profiles: mpsc::Sender<ProfileRequest>,
 ) -> io::Result<()> {
     let slot = std::sync::Arc::new(tokio::sync::Semaphore::new(1));
     loop {
@@ -109,6 +173,25 @@ pub(super) async fn listen(
             continue;
         }
         let view = state.borrow().clone();
+        if r.command["action"] == "station_profile" {
+            let result = submit_profile(&profiles, r.command, &view);
+            // Keep snapshot and logout available during HTTP and read-back.
+            tokio::spawn(async move {
+                let reply = match result {
+                    Err(e) => Err(e),
+                    Ok(receive) => match timeout(PROFILE_WAIT, receive).await {
+                        Ok(Ok(reply)) => reply,
+                        _ => Err("unavailable".into()),
+                    },
+                };
+                let _ = timeout(DEADLINE, async {
+                    write_frame(&mut stream, &reply).await?;
+                    stream.read_u8().await
+                })
+                .await;
+            });
+            continue;
+        }
         if r.command["action"] == "collection_action" {
             let reply = business::submit(&collections, r.command, &view, &slot);
             // The listener must remain available for status and logout

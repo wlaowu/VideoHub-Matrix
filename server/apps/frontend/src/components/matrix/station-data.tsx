@@ -2,11 +2,19 @@ import { useState, type ReactNode } from 'react';
 import { Pagination, StatusBadge } from '@gitroom/frontend/components/matrix/ui';
 export const labels = {
   approve: '批准',
+  rename: '重命名',
+  profile: '工作站自助改名',
+  creatorBLOCK: '屏蔽博主',
+  creatorPASS: '通过博主审核',
+  creatorREVIEW: '复核博主',
+  creatorRESTORE: '恢复博主',
+  discoverySettings: '调整发现设置',
   reject: '拒绝',
   disable: '禁用',
   enable: '解禁',
   unbind: '解绑',
   transfer: '转派',
+  release: '退回分配',
   login: '登记',
   recover: '恢复会话',
   logout: '退出',
@@ -24,7 +32,7 @@ export const states = {
 };
 export type Command = Extract<
   keyof typeof labels,
-  'approve' | 'reject' | 'enable' | 'disable' | 'unbind' | 'transfer'
+  'approve' | 'reject' | 'enable' | 'disable' | 'unbind' | 'transfer' | 'rename'
 >;
 export type Change = { action: Command; data: Record<string, string>; summary: string };
 export type Job = {
@@ -33,7 +41,41 @@ export type Job = {
   platform: string;
   releasedAt: string | null;
 };
-export type Station = {
+type Diagnostics = {
+  displayName: string | null;
+  displayNameSource: 'AUTO' | 'ADMIN' | 'USER';
+  machineName: string | null;
+  platform: string | null;
+  architecture: string | null;
+  clientVersion: string | null;
+  environment: string | null;
+};
+export function diagnostics(s: Diagnostics) {
+  const env: Record<string, string> = {
+    development: '开发',
+    staging: '预发布',
+    production: '正式',
+  };
+  return [
+    s.machineName || '机器名未知',
+    s.platform,
+    s.architecture,
+    s.clientVersion,
+    s.environment ? env[s.environment] : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+export type Station = Diagnostics & {
+  profileRevision: string;
+  appliedAt: string | null;
+  approvedAt: string | null;
+  boundAt: string | null;
+  firstBoundAt: string | null;
+  firstBoundAtUnknown: boolean;
+  lastBoundAt: string | null;
+  displayNameUpdatedAt: string | null;
+
   workstationId: string;
   deviceName: string;
   revision: string;
@@ -42,7 +84,8 @@ export type Station = {
   online: boolean;
   assignments: Job[];
 };
-export type Application = {
+export type Application = Diagnostics & {
+  createdAt: string;
   state: 'PENDING' | 'DISABLED';
   requestId: string;
   deviceName: string;
@@ -51,6 +94,9 @@ export type Application = {
   lastDisabledAt: string | null;
 };
 export type Log = {
+  displayNameSnapshot?: string | null;
+  targetDisplayNameSnapshot?: string | null;
+  previousDisplayName?: string | null;
   id: string;
   action: keyof typeof labels;
   createdAt: string;

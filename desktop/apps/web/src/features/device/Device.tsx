@@ -24,10 +24,16 @@ import {
   Surface,
   type StatusTone,
 } from '../../components/ui';
-import type { DeviceAction, DeviceView } from '../../api/device';
+import {
+  stationLabel,
+  type SaveProfile,
+  type DeviceAction,
+  type DeviceView,
+} from '../../api/device';
 import { useDevice } from '../../hooks/useDevice';
 import { AssignmentList, Summary } from './Assignments';
 import { Brand, StationLayout } from './Navigation';
+import { InitialName, ProfileEditor, ProfileFacts } from './StationProfile';
 import { StationArt } from './StationArt';
 import { href, usePage } from './routes';
 import { useStation } from '../recovery/useStation';
@@ -37,9 +43,10 @@ import './device.css';
 type StateCopy = [string, string, StatusTone, DeviceAction?, string?];
 const states: Record<DeviceView['phase'], StateCopy> = {
   STARTING: ['正在申请配对', '正在核对安装信息和本机证明。', 'neutral'],
+  NAMING: ['确认工作站名称', '管理员将通过这个别名识别本机。', 'neutral'],
   PENDING: [
     '等待管理员核准',
-    '请与矩阵管理员当面核对设备名和下方六位数字。核准后本机会自动登记。',
+    '请与矩阵管理员当面核对工作站别名和下方六位数字。核准后本机会自动登记。',
     'neutral',
     'retry',
     '查询审批结果',
@@ -122,6 +129,7 @@ const states: Record<DeviceView['phase'], StateCopy> = {
 };
 const stateIcons = {
   STARTING: Clock3,
+  NAMING: Monitor,
   PENDING: Clock3,
   CHECKING: Clock3,
   CONNECTED: Monitor,
@@ -146,10 +154,11 @@ type Props = {
   snapshot: DeviceView;
   busy: boolean;
   send: (action: DeviceAction) => void;
+  profile: SaveProfile;
   staleLogout?: boolean;
 };
 
-function Enrollment({ snapshot: v, busy, send }: Props) {
+function Enrollment({ snapshot: v, busy, send, profile }: Props) {
   const pending = v.phase === 'PENDING';
   const state: StateCopy =
     v.phase === 'LOGOUT_PENDING' && !v.canLogout
@@ -177,6 +186,7 @@ function Enrollment({ snapshot: v, busy, send }: Props) {
         )}
         <h1>{title}</h1>
         <p role="status">{detail}</p>
+        {v.phase === 'NAMING' && <InitialName snapshot={v} busy={busy} profile={profile} />}
         {pending && v.expiresAt && (
           <div className="device-code">
             {expired ? (
@@ -193,7 +203,9 @@ function Enrollment({ snapshot: v, busy, send }: Props) {
         {pending && (
           <dl className="station-enroll-id">
             <dt>工作站</dt>
-            <dd>{v.deviceName}</dd>
+            <dd>
+              <bdi>{stationLabel(v)}</bdi>
+            </dd>
             <dt>所属矩阵</dt>
             <dd translate="no">{v.organizationId}</dd>
           </dl>
@@ -208,7 +220,7 @@ function Enrollment({ snapshot: v, busy, send }: Props) {
   );
 }
 
-function SessionExit({ snapshot: v, busy, send }: Props) {
+function SessionExit({ snapshot: v, busy, send }: Pick<Props, 'snapshot' | 'busy' | 'send'>) {
   const [confirm, setConfirm] = useState<string>();
   if (!v.canLogout || (v.phase !== 'CONNECTED' && v.phase !== 'OFFLINE')) return null;
   return (
@@ -244,7 +256,11 @@ function SessionExit({ snapshot: v, busy, send }: Props) {
   );
 }
 
-export function StationInfo({ snapshot: v }: Pick<Props, 'snapshot'>) {
+export function StationInfo({
+  snapshot: v,
+  busy,
+  profile,
+}: Pick<Props, 'snapshot' | 'busy' | 'profile'>) {
   const connected = v.phase === 'CONNECTED';
   return (
     <>
@@ -254,14 +270,16 @@ export function StationInfo({ snapshot: v }: Pick<Props, 'snapshot'>) {
             <Monitor size={22} aria-hidden />
           </span>
           <h2>
-            <bdi>{v.deviceName}</bdi>
+            <bdi>{stationLabel(v)}</bdi>
           </h2>
           <div className="station-appearance">
             <span>界面主题</span>
             <ThemePicker />
           </div>
         </div>
+        <ProfileEditor snapshot={v} busy={busy} profile={profile} />
         <dl className="station-identifiers">
+          <ProfileFacts snapshot={v} time={time} />
           <div>
             <dt>工作站 ID</dt>
             <dd translate="no">{v.workstationId}</dd>
@@ -311,7 +329,7 @@ export function hasWorkspace(v: DeviceView) {
   return !!v.workstationId && v.revision !== null && availablePhases.has(v.phase);
 }
 
-function Dashboard({ snapshot: v, busy, send, staleLogout }: Props) {
+function Dashboard({ snapshot: v, busy, send, profile, staleLogout }: Props) {
   const page = usePage();
   const [status, detail, tone, action, label] = states[v.phase];
   const connected = v.phase === 'CONNECTED';
@@ -334,7 +352,7 @@ function Dashboard({ snapshot: v, busy, send, staleLogout }: Props) {
     <StationLayout
       simulated={workspace.state?.provider === 'mock'}
       page={page}
-      deviceName={v.deviceName}
+      deviceName={stationLabel(v)}
       sessionAction={<SessionExit snapshot={v} busy={busy} send={send} />}
       status={status}
       tone={tone}
@@ -386,7 +404,7 @@ function Dashboard({ snapshot: v, busy, send, staleLogout }: Props) {
           <AssignmentList key={page} snapshot={v} home={page === 'home'} workspace={workspace} />
         </>
       ) : page === 'info' ? (
-        <StationInfo snapshot={v} />
+        <StationInfo snapshot={v} busy={busy} profile={profile} />
       ) : (
         <CollectionPage workspace={workspace} page={page} key={page} />
       )}
@@ -409,7 +427,7 @@ export function DeviceStatus(props: Props) {
   return bound ? (
     <Dashboard key={[v.instance, v.workstationId, v.organizationId].join('/')} {...props} />
   ) : (
-    <Enrollment {...props} />
+    <Enrollment key={v.instance} {...props} />
   );
 }
 
@@ -418,7 +436,13 @@ export default function Device() {
   const { snapshot, busy, failed, send } = device;
   if (snapshot)
     return (
-      <DeviceStatus snapshot={snapshot} busy={busy} send={send} staleLogout={device.staleLogout} />
+      <DeviceStatus
+        snapshot={snapshot}
+        busy={busy}
+        send={send}
+        staleLogout={device.staleLogout}
+        profile={device.profile}
+      />
     );
   return (
     <main className="station-enroll" data-density="compact">

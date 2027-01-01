@@ -7,6 +7,12 @@ use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 pub(super) enum Failure {
     Network,
+    NotSent,
+    BadInput,
+    InvalidProfile,
+    NameTaken,
+    Revision,
+    Unsupported,
     Denied,
     Stop(Phase),
     Retry(u64),
@@ -64,19 +70,37 @@ impl Api {
         if let Some(t) = token {
             req = req.bearer_auth(t);
         }
-        let response = req.send().await.map_err(|_| Failure::Network)?;
-        let mut response = checked(response)?;
-        let mut data = Vec::new();
-        while let Some(chunk) = response.chunk().await.map_err(|_| Failure::Network)? {
-            if data.len() + chunk.len() > 2 * 1024 * 1024 {
-                return Err(Failure::Invalid);
+        let response = req.send().await.map_err(|e| {
+            if path == "pairing/apply" && e.is_connect() {
+                Failure::NotSent
+            } else {
+                Failure::Network
             }
-            data.extend_from_slice(&chunk);
+        })?;
+        let status = response.status().as_u16();
+        if path == "profile" && matches!(status, 404 | 405 | 501) {
+            return Err(Failure::Unsupported);
         }
-        if !data.trim_ascii_start().starts_with(b"{") {
-            return Err(Failure::Invalid);
+        if matches!(path, "profile" | "pairing/apply") && matches!(status, 400 | 409) {
+            #[derive(Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct ErrorBody {
+                version: u8,
+                code: String,
+            }
+            let error: ErrorBody = read_json(response).await?;
+            return Err(match (status, error.version, error.code.as_str()) {
+                (400, 1, "INVALID_INPUT") => Failure::BadInput,
+                (400, 1, "INVALID_PROFILE") => Failure::InvalidProfile,
+                (409, 1, "DISPLAY_NAME_TAKEN") => Failure::NameTaken,
+                (409, 1, "PROFILE_REVISION_CONFLICT") if path == "profile" => Failure::Revision,
+                (409, 1, "PAIRING_CONFLICT") if path == "pairing/apply" => {
+                    Failure::Stop(Phase::Conflict)
+                }
+                _ => Failure::Invalid,
+            });
         }
-        serde_json::from_slice(&data).map_err(|_| Failure::Invalid)
+        read_json(checked(response)?).await
     }
 
     pub async fn events(&self, token: &str) -> Result<Response> {
@@ -101,6 +125,20 @@ impl Api {
         }
         Ok(response)
     }
+}
+
+async fn read_json<T: DeserializeOwned>(mut response: Response) -> Result<T> {
+    let mut data = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|_| Failure::Network)? {
+        if data.len() + chunk.len() > 2 * 1024 * 1024 {
+            return Err(Failure::Invalid);
+        }
+        data.extend_from_slice(&chunk);
+    }
+    if !data.trim_ascii_start().starts_with(b"{") {
+        return Err(Failure::Invalid);
+    }
+    serde_json::from_slice(&data).map_err(|_| Failure::Invalid)
 }
 
 fn checked(response: Response) -> Result<Response> {

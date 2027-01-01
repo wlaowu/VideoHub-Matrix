@@ -83,7 +83,7 @@ impl Device<'_> {
                 .collect();
         }
     }
-    fn access(&self) -> Result<&Access> {
+    pub(super) fn access(&self) -> Result<&Access> {
         self.access
             .as_ref()
             .filter(|a| a.expiry > OffsetDateTime::now_utc())
@@ -253,6 +253,7 @@ impl Device<'_> {
             current = self.pull(seen, true).await?;
         }
         let mut last_beat = Instant::now();
+        self.sync_profile(true).await?;
         let mut reconcile = self.next_review();
         let mut retry = self.events_not_before.unwrap_or_else(Instant::now);
         let mut silence = Instant::now();
@@ -273,11 +274,17 @@ impl Device<'_> {
                     self.show(Phase::Checking);
                     return Ok(())
                 }
-                action = self.command() => {
-                    action?;
+                action = self.commands.recv() => {
+                    if !self.view.borrow().accepts(&action.ok_or(Failure::Storage)?) {continue;}
                     pending = Some(current.max(pending.unwrap_or_default()));
                     check_limits = true;
                     due = Instant::now();
+                }
+                request = self.profiles.recv() => {
+                    self.rename(request.ok_or(Failure::Storage)?).await?;
+                }
+                _ = sleep_until(self.profile_not_before.unwrap_or_else(Instant::now)), if self.profile_not_before.is_some() => {
+                    self.sync_profile(false).await?;
                 }
                 _ = refresh.notified() => {
                     pending=Some(current.max(pending.unwrap_or_default()));
@@ -289,6 +296,7 @@ impl Device<'_> {
                     let was_restricted = self.proof.recovery.is_none();
                     current = self.pull(target, check_limits).await?;
                     if check_limits || was_restricted || self.proof.recovery.is_none() {
+                        self.sync_profile(false).await?;
                         reconcile = self.next_review();
                     }
                     check_limits = false;

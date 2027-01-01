@@ -14,6 +14,7 @@ import {
 } from '@gitroom/frontend/components/matrix/ui';
 import { RefreshCw, MonitorUp, ShieldCheck, TriangleAlert, CheckCircle2 } from 'lucide-react';
 import {
+  diagnostics,
   labels,
   time,
   type Application,
@@ -86,12 +87,26 @@ function Management({ view }: { view: DeskView }) {
         body: JSON.stringify(values),
       });
       if (result.ok) setNotice(labels[action] + '已完成。');
-      else if (result.status === 409) setFailure('申请或归属已变化，请核对最新记录。');
+      else if (result.status === 409) {
+        const error = await result.json().catch(() => null);
+        if (error?.code === 'DISPLAY_NAME_TAKEN')
+          setFailure(
+            action === 'approve'
+              ? '名称已存在。请先重命名占用该别名的工作站，再批准原申请；或拒绝申请后让原机换名申请。'
+              : '名称已存在，请换一个工作站别名。',
+          );
+        else if (error?.code === 'PROFILE_REVISION_CONFLICT')
+          setFailure('工作站别名已变更，请核对最新名称后重新编辑。');
+        else setFailure('申请或归属已变化，请核对最新记录。');
+      } else if (action === 'rename' && result.status === 400)
+        setFailure('别名须为 1–80 个字符，不可使用空白名称、控制字符或换行。');
       else if (result.status === 429) setFailure('操作过于频繁，请稍后刷新列表。');
       else if (result.status === 403) {
         const refusal = await result.json().catch(() => null);
         setFailure(
-          action === 'approve' && refusal?.code === 'STATION_DENIED'
+          action === 'rename'
+            ? '无权修改该工作站，请核对当前矩阵和管理员权限。'
+            : action === 'approve' && refusal?.code === 'STATION_DENIED'
             ? '原工作站已禁用，本次批准未生效。'
             : '请核对操作权限和现场核对码。',
         );
@@ -264,10 +279,13 @@ function Applications({
               <MonitorUp size={19} />
             </span>
             <div>
-              <h3>{a.deviceName}</h3>
+              <h3>{a.displayName ?? a.deviceName}</h3>
+              <p className="vh-muted">{diagnostics(a)}</p>
               <details>
                 <summary>申请详情</summary>
                 <p>申请号 {a.requestId}</p>
+                <p>申请时间 {time(a.createdAt)}</p>
+                <p>申请时名称 {a.deviceName}</p>
                 {a.previousWorkstationId && <p>原工作站 {a.previousWorkstationId}</p>}
               </details>
               {a.lastDisabledAt && <p className="vh-muted">最近禁用 {time(a.lastDisabledAt)}</p>}

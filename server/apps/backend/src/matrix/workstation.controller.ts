@@ -42,6 +42,12 @@ export class WorkstationController {
       deny(503, 'AUTH_UNAVAILABLE');
     }
   }
+  @Post('profile')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  profile(@Req() req: Request, @Body() body: Record<string, unknown>) {
+    return this.adapter.run(req, (actor) => this.devices.profile(actor, body));
+  }
   @Post('heartbeat')
   @HttpCode(200)
   heartbeat(@Req() req: Request, @Body() body: Record<string, unknown>) {

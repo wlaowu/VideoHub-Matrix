@@ -14,6 +14,7 @@ const groups: Record<string, [string, number]> = {
   heartbeat: ['heartbeat', 18],
   events: ['events', 12],
   logout: ['logout', 10],
+  profile: ['profile', 30],
   sync: ['progress', 60],
   authorize: ['issue', 60],
   dispatch: ['dispatch', 60],

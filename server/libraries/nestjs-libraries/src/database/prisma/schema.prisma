@@ -2009,17 +2009,26 @@ model MatrixGrantRequest {
 
 // One application per request. An approval is consumed only by the original device.
 model MatrixPairing {
-  requestId      String              @id
-  organizationId String
-  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  publicKey      String
-  deviceName     String
-  state          String
-  reviewCode     String?
-  expiresAt      DateTime?
-  createdAt      DateTime            @default(now())
-  logins         MatrixDeviceLogin[]
-  workstation    MatrixWorkstation?
+  displayName       String?
+  displayNameSource String              @default("AUTO")
+  machineName       String?
+  platform          String?
+  architecture      String?
+  clientVersion     String?
+  environment       String?
+  approvedAt        DateTime?
+  boundAt           DateTime?
+  requestId         String              @id
+  organizationId    String
+  organization      Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  publicKey         String
+  deviceName        String
+  state             String
+  reviewCode        String?
+  expiresAt         DateTime?
+  createdAt         DateTime            @default(now())
+  logins            MatrixDeviceLogin[]
+  workstation       MatrixWorkstation?
 
   @@unique([organizationId, requestId])
   @@index([organizationId, publicKey, state])
@@ -2038,43 +2047,76 @@ model MatrixDeviceLogin {
   @@index([requestId, epoch])
 }
 
-model MatrixStationAudit {
-  id             String       @id @default(uuid())
+model MatrixWorkstationNameHistory {
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  workstationId  String
+  workstation    MatrixWorkstation @relation(fields: [organizationId, workstationId], references: [organizationId, id], onDelete: Restrict)
+  revision       BigInt
+  oldName        String?
+  newName        String
+  source         String
   actorId        String
-  action         String
-  requestId      String?
-  workstationId  String?
-  assignmentId   String?
-  targetId       String?
-  replacementId  String?
-  createdAt      DateTime     @default(now())
+  createdAt      DateTime          @default(now())
+
+  @@id([organizationId, workstationId, revision])
+}
+
+model MatrixStationAudit {
+  displayNameSnapshot       String?
+  targetDisplayNameSnapshot String?
+  previousDisplayName       String?
+  id                        String       @id @default(uuid())
+  organizationId            String
+  organization              Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  actorId                   String
+  action                    String
+  requestId                 String?
+  workstationId             String?
+  assignmentId              String?
+  targetId                  String?
+  replacementId             String?
+  createdAt                 DateTime     @default(now())
 
   @@index([organizationId, createdAt])
 }
 
 model MatrixWorkstation {
-  id                  String                @id @default(uuid())
-  organizationId      String
-  organization        Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  identityRef         String
-  bindingId           String?
-  binding             MatrixPairing?        @relation(fields: [organizationId, bindingId], references: [organizationId, requestId], onDelete: Restrict)
-  epoch               Int                   @default(0)
-  revision            BigInt                @default(0)
-  eligibilityRevision BigInt                @default(0)
-  eligibilityHash     String?
-  tokenHash           String?               @unique
-  sessionExpiresAt    DateTime?
-  sessionId           String?
-  lastSeenAt          DateTime?
-  revokedAt           DateTime?
-  disabledAt          DateTime?
-  assignments         MatrixAssignment[]
-  sourceRequests      MatrixSourceRequest[]
-  sourceIntents       MatrixSourceIntent[]
+  displayName          String?
+  displayNameSource    String                         @default("AUTO")
+  machineName          String?
+  platform             String?
+  architecture         String?
+  clientVersion        String?
+  environment          String?
+  displayNameKey       String?
+  profileRevision      BigInt                         @default(0)
+  displayNameUpdatedAt DateTime?
+  displayNameUpdatedBy String?
+  firstBoundAt         DateTime?
+  firstBoundAtUnknown  Boolean                        @default(false)
+  lastBoundAt          DateTime?
+  nameHistory          MatrixWorkstationNameHistory[]
+  id                   String                         @id @default(uuid())
+  organizationId       String
+  organization         Organization                   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  identityRef          String
+  bindingId            String?
+  binding              MatrixPairing?                 @relation(fields: [organizationId, bindingId], references: [organizationId, requestId], onDelete: Restrict)
+  epoch                Int                            @default(0)
+  revision             BigInt                         @default(0)
+  eligibilityRevision  BigInt                         @default(0)
+  eligibilityHash      String?
+  tokenHash            String?                        @unique
+  sessionExpiresAt     DateTime?
+  sessionId            String?
+  lastSeenAt           DateTime?
+  revokedAt            DateTime?
+  disabledAt           DateTime?
+  assignments          MatrixAssignment[]
+  sourceRequests       MatrixSourceRequest[]
+  sourceIntents        MatrixSourceIntent[]
 
+  @@unique([organizationId, displayNameKey])
   @@unique([organizationId, bindingId])
   @@unique([organizationId, identityRef])
   @@unique([organizationId, id])
@@ -2096,6 +2138,7 @@ model MatrixAssignment {
 
 // Additional TikHub reads only. Never replace the original execution or its reservation.
 model MatrixTikHubRecovery {
+  displayNameSnapshot String?
   organizationId      String
   organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   orderId             String
@@ -2159,6 +2202,7 @@ model MatrixSourcePolicy {
 }
 
 model MatrixSourceCreator {
+  firstDisplayNameSnapshot String?
   organizationId String
   policy         MatrixSourcePolicy    @relation(fields: [organizationId], references: [organizationId], onDelete: Restrict)
   platform       String
@@ -2233,37 +2277,40 @@ model MatrixCatalogWork {
 }
 
 model MatrixCreatorSource {
-  organizationId String
-  platform       String
-  creatorUid     String
-  creator        MatrixSourceCreator @relation(fields: [organizationId, platform, creatorUid], references: [organizationId, platform, creatorUid], onDelete: Restrict)
-  workstationId  String
-  source         String
-  reference      String
-  evidence       Json?
-  createdAt      DateTime            @default(now())
+  displayNameSnapshot String?
+  organizationId      String
+  platform            String
+  creatorUid          String
+  creator             MatrixSourceCreator @relation(fields: [organizationId, platform, creatorUid], references: [organizationId, platform, creatorUid], onDelete: Restrict)
+  workstationId       String
+  source              String
+  reference           String
+  evidence            Json?
+  createdAt           DateTime            @default(now())
 
   @@id([organizationId, platform, creatorUid, workstationId, source, reference])
 }
 
 model MatrixSourceOrder {
-  id                String                @id @default(uuid())
-  organizationId    String
-  accountId         String
-  policy            MatrixSourcePolicy    @relation(fields: [organizationId, accountId], references: [organizationId, accountId], onDelete: Restrict)
-  queryKey          String
-  activeKey         String?               @unique
-  batchId           String
-  policyVersion     String
-  endpoint          String
-  params            Json
-  position          Json
-  page              Json?
-  pageHash          String?
-  acceptedExecution String?               @unique
-  gapCoveredAt      DateTime?
-  createdAt         DateTime              @default(now())
-  requests          MatrixSourceRequest[]
+  workstationId       String?
+  displayNameSnapshot String?
+  id                  String                @id @default(uuid())
+  organizationId      String
+  accountId           String
+  policy              MatrixSourcePolicy    @relation(fields: [organizationId, accountId], references: [organizationId, accountId], onDelete: Restrict)
+  queryKey            String
+  activeKey           String?               @unique
+  batchId             String
+  policyVersion       String
+  endpoint            String
+  params              Json
+  position            Json
+  page                Json?
+  pageHash            String?
+  acceptedExecution   String?               @unique
+  gapCoveredAt        DateTime?
+  createdAt           DateTime              @default(now())
+  requests            MatrixSourceRequest[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, queryKey, batchId])
@@ -2271,60 +2318,63 @@ model MatrixSourceOrder {
 
 // Even a paused request keeps its immutable input. No execution or budget is implied.
 model MatrixSourceIntent {
-  organizationId String
-  workstationId  String
-  workstation    MatrixWorkstation @relation(fields: [organizationId, workstationId], references: [organizationId, id], onDelete: Restrict)
-  requestId      String
-  inputHash      String
-  createdAt      DateTime          @default(now())
+  displayNameSnapshot String?
+  organizationId      String
+  workstationId       String
+  workstation         MatrixWorkstation @relation(fields: [organizationId, workstationId], references: [organizationId, id], onDelete: Restrict)
+  requestId           String
+  inputHash           String
+  createdAt           DateTime          @default(now())
 
   @@id([organizationId, workstationId, requestId])
 }
 
 model MatrixSourceRequest {
-  organizationId String
-  workstationId  String
-  workstation    MatrixWorkstation    @relation(fields: [organizationId, workstationId], references: [organizationId, id], onDelete: Restrict)
-  requestId      String
-  assignmentId   String?
-  orderId        String
-  order          MatrixSourceOrder    @relation(fields: [organizationId, orderId], references: [organizationId, id], onDelete: Restrict)
-  inputHash      String
-  decision       String
-  attempt        MatrixSourceAttempt?
-  createdAt      DateTime             @default(now())
+  displayNameSnapshot String?
+  organizationId      String
+  workstationId       String
+  workstation         MatrixWorkstation    @relation(fields: [organizationId, workstationId], references: [organizationId, id], onDelete: Restrict)
+  requestId           String
+  assignmentId        String?
+  orderId             String
+  order               MatrixSourceOrder    @relation(fields: [organizationId, orderId], references: [organizationId, id], onDelete: Restrict)
+  inputHash           String
+  decision            String
+  attempt             MatrixSourceAttempt?
+  createdAt           DateTime             @default(now())
 
   @@id([organizationId, workstationId, requestId])
   @@unique([organizationId, workstationId, requestId, orderId])
 }
 
 model MatrixSourceAttempt {
-  executionId    String                @id @default(uuid())
-  organizationId String
-  workstationId  String
-  requestId      String
-  orderId        String
-  request        MatrixSourceRequest   @relation(fields: [organizationId, workstationId, requestId, orderId], references: [organizationId, workstationId, requestId, orderId], onDelete: Restrict)
-  generation     String
-  number         Int
-  keyVersion     String
-  accountId      String
-  budgetDate     String
-  budgetMonth    String
-  upper          BigInt
-  price          BigInt
-  reserved       BigInt
-  occupied       BigInt
-  estimate       BigInt?
-  actual         BigInt?
-  chargeEvidence String?
-  chargedAt      DateTime?
-  state          String                @default("IN_FLIGHT")
-  timedOutAt     DateTime?
-  checkedAt      DateTime?
-  pageHash       String?
-  createdAt      DateTime              @default(now())
-  receipts       MatrixSourceReceipt[]
+  displayNameSnapshot String?
+  executionId         String                @id @default(uuid())
+  organizationId      String
+  workstationId       String
+  requestId           String
+  orderId             String
+  request             MatrixSourceRequest   @relation(fields: [organizationId, workstationId, requestId, orderId], references: [organizationId, workstationId, requestId, orderId], onDelete: Restrict)
+  generation          String
+  number              Int
+  keyVersion          String
+  accountId           String
+  budgetDate          String
+  budgetMonth         String
+  upper               BigInt
+  price               BigInt
+  reserved            BigInt
+  occupied            BigInt
+  estimate            BigInt?
+  actual              BigInt?
+  chargeEvidence      String?
+  chargedAt           DateTime?
+  state               String                @default("IN_FLIGHT")
+  timedOutAt          DateTime?
+  checkedAt           DateTime?
+  pageHash            String?
+  createdAt           DateTime              @default(now())
+  receipts            MatrixSourceReceipt[]
 
   @@unique([organizationId, executionId])
   @@unique([organizationId, workstationId, requestId, orderId])
@@ -2336,15 +2386,17 @@ model MatrixSourceAttempt {
 }
 
 model MatrixSourceReceipt {
-  organizationId String
-  receiptId      String
-  executionId    String
-  attempt        MatrixSourceAttempt @relation(fields: [organizationId, executionId], references: [organizationId, executionId], onDelete: Restrict)
-  inputHash      String
-  evidence       Json
-  confirmation   Json
-  pageHash       String?
-  createdAt      DateTime            @default(now())
+  workstationId       String?
+  displayNameSnapshot String?
+  organizationId      String
+  receiptId           String
+  executionId         String
+  attempt             MatrixSourceAttempt @relation(fields: [organizationId, executionId], references: [organizationId, executionId], onDelete: Restrict)
+  inputHash           String
+  evidence            Json
+  confirmation        Json
+  pageHash            String?
+  createdAt           DateTime            @default(now())
 
   @@id([organizationId, receiptId])
 }
@@ -2408,6 +2460,7 @@ model MatrixSourceConflict {
 // Matrix 01-03. Input files never enter the database. The original cell text,
 // authenticated station, candidate decision and source row survive a restart.
 model MatrixImportBatch {
+  displayNameSnapshot String?
   organizationId String
   policy         MatrixSourcePolicy @relation(fields: [organizationId], references: [organizationId], onDelete: Restrict)
   workstationId  String
@@ -2470,6 +2523,8 @@ model MatrixCatalogIssue {
 
 // Immutable origin of a work, independent of the current workstation assignment.
 model MatrixDiscoveryWork {
+  focusedDisplayNameSnapshot String?
+  firstDisplayNameSnapshot String?
   organizationId String
   platform       String
   workId         String
@@ -2498,6 +2553,7 @@ model MatrixCreatorAssessment {
 }
 
 model MatrixDiscoveryReservation {
+  displayNameSnapshot String?
   organizationId String
   workstationId  String
   requestId      String

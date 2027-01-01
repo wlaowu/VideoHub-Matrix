@@ -399,7 +399,20 @@ async function history({ db, read, save, a, b, admin, accountId }) {
     all.stations.find((s) => s.workstationId === standby.id),
     { ...counts, name: '历史工作站', workstationId: standby.id },
   );
-  assert.equal(all.stations.filter((s) => s.name === '同名采集站').length, 2);
+  // R1: two legacy requests may carry the same original label, but approval
+  // disambiguates the second AUTO alias. Job counts still belong to distinct IDs.
+  const oldLabels = await db.matrixPairing.count({
+    where: { organizationId: org, deviceName: '同名采集站', state: 'BOUND' },
+  });
+  assert.equal(oldLabels, 2);
+  const same = all.stations.filter((s) => s.name.startsWith('同名采集站'));
+  assert.equal(same.length, 2);
+  assert.equal(new Set(same.map((s) => s.name)).size, 2);
+  assert.equal(same.find((s) => s.workstationId === a.workstationId).name, '同名采集站');
+  assert.match(
+    same.find((s) => s.workstationId === b.workstationId).name,
+    /^同名采集站-[a-f0-9]{8}$/,
+  );
   assert.equal(all.stations.find((s) => s.workstationId === b.workstationId).total, 56);
   const end = await read('/history?pageSize=100&page=2');
   const rows = [...all.items, ...end.items];

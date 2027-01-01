@@ -131,7 +131,7 @@ export async function authorizeRetry(
   const inputHash = digest(body);
   const key = requestKey(actor, requestId);
   const run = (ticket?: Ticket) =>
-    devices.withDevice(actor, async (tx) => {
+    devices.withDevice(actor, async (tx, displayNameSnapshot) => {
       const p = await policy(tx, organizationId);
       const account = await lockAccount(tx, p.accountId);
       const mode = await scope(tx, account.id, actor);
@@ -173,7 +173,8 @@ export async function authorizeRetry(
       await strategyAccess(tx, organizationId, order.endpoint, order.params);
       await assertNotHeld(tx, order);
       await checkAccess(tx, organizationId, order, true);
-      if (!(await consistentInput(tx, actor, requestId, inputHash))) fail(409, 'REQUEST_CONFLICT');
+      if (!(await consistentInput(tx, actor, requestId, inputHash, displayNameSnapshot)))
+        fail(409, 'REQUEST_CONFLICT');
       if (!ticket) return { account, endpoint: order.endpoint };
       const grant = await admission(tx, account, order.endpoint, ticket, true, {
         workstationId,
@@ -194,11 +195,19 @@ export async function authorizeRetry(
         data: { checkedAt: new Date(c.started) },
       });
       await tx.matrixSourceRequest.create({
-        data: { ...key, orderId, assignmentId, inputHash, decision: 'GRANTED' },
+        data: {
+          ...key,
+          displayNameSnapshot,
+          orderId,
+          assignmentId,
+          inputHash,
+          decision: 'GRANTED',
+        },
       });
       await tx.matrixSourceAttempt.create({
         data: {
           ...key,
+          displayNameSnapshot,
           ...grant,
           executionId,
           orderId,

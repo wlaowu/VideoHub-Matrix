@@ -1,3 +1,4 @@
+import { stationLabel } from '../../api/device';
 import { Fragment, useId, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Activity,
@@ -233,7 +234,7 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
                             <dt>平台</dt>
                             <dd>抖音</dd>
                             <dt>归属</dt>
-                            <dd>{v.deviceName}</dd>
+                            <dd>{stationLabel(v)}</dd>
                             <dt>分配编号</dt>
                             <dd translate="no">{a.assignmentId}</dd>
                           </dl>

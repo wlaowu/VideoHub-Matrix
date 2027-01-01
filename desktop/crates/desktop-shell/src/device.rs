@@ -1,7 +1,7 @@
 #[cfg(debug_assertions)]
 use tauri::Manager;
 use tauri::{State, WebviewWindow, Wry};
-use videohub_matrix_daemon::pairing::{Action, Host, View};
+use videohub_matrix_daemon::pairing::{Action, Host, ProfileCommand, View};
 
 fn check_window(window: &WebviewWindow) -> Result<(), String> {
     let origin = window
@@ -40,6 +40,17 @@ async fn device_status(
 }
 
 #[tauri::command]
+async fn station_profile(
+    window: WebviewWindow,
+    state: State<'_, Host>,
+    stamp: String,
+    command: ProfileCommand,
+) -> Result<View, String> {
+    check_window(&window)?;
+    state.station_profile(&stamp, command).await
+}
+
+#[tauri::command]
 async fn collection_action(
     window: WebviewWindow,
     state: State<'_, Host>,
@@ -60,7 +71,11 @@ pub fn configure(builder: tauri::Builder<Wry>) -> std::io::Result<tauri::Builder
     }
     Ok(builder
         .manage(host)
-        .invoke_handler(tauri::generate_handler![device_status, collection_action])
+        .invoke_handler(tauri::generate_handler![
+            device_status,
+            collection_action,
+            station_profile
+        ])
         .append_invoke_initialization_script(
             ";if(window===window.top)window.__MATRIX_STATION__=true;",
         ))

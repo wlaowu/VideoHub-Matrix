@@ -10,6 +10,7 @@ pub use host::Host;
 mod identity;
 mod ipc;
 mod online;
+mod profile;
 use self::{
     http::{Api, Application, Challenge, Failure, Login, Result, date},
     identity::{Config, Proof, Vault},
@@ -17,7 +18,9 @@ use self::{
 };
 use crate::transport::{Listener, claim};
 pub use identity::{install_path, workspace};
+pub use ipc::station_profile;
 pub use ipc::{Action, request};
+pub use profile::ProfileCommand;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{io, path::Path, time::Duration};
@@ -33,6 +36,7 @@ use videohub_matrix_core::{
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum Phase {
     Starting,
+    Naming,
     Pending,
     Approved,
     Bound,
@@ -61,6 +65,16 @@ pub struct View {
     pub phase: Phase,
     organization_id: String,
     device_name: String,
+    display_name: Option<String>,
+    display_name_source: Option<profile::Source>,
+    machine_name: Option<String>,
+    auto_apply_at: Option<String>,
+    profile_revision: Option<String>,
+    profile_status: Option<profile::Status>,
+    approved_at: Option<String>,
+    bound_at: Option<String>,
+    first_bound_at: Option<String>,
+    last_bound_at: Option<String>,
     pub workstation_id: Option<String>,
     pub code: Option<String>,
     expires_at: Option<String>,
@@ -95,6 +109,8 @@ struct Device<'a> {
     refresh: std::sync::Arc<tokio::sync::Notify>,
     view: watch::Sender<View>,
     commands: &'a mut mpsc::Receiver<Command>,
+    profiles: &'a mut mpsc::Receiver<ipc::ProfileRequest>,
+    profile_not_before: Option<tokio::time::Instant>,
 }
 
 pub async fn installed() -> io::Result<()> {
@@ -114,12 +130,6 @@ pub async fn isolated(root: &Path) -> io::Result<()> {
 }
 
 async fn serve(root: &Path, config: Config) -> io::Result<()> {
-    if config.name.trim().is_empty()
-        || config.name.chars().count() > 80
-        || config.name.contains(char::is_control)
-    {
-        return Err(invalid());
-    }
     let owner = claim(root)?;
     let endpoint = owner.device_endpoint()?;
     let workspace_id = endpoint.workspace_id.clone();
@@ -130,7 +140,17 @@ async fn serve(root: &Path, config: Config) -> io::Result<()> {
         stamp: Uuid::new_v4().to_string(),
         phase: Phase::Starting,
         organization_id: config.settings.organization_id.clone(),
-        device_name: config.name.clone(),
+        device_name: "正在读取".into(),
+        display_name: None,
+        display_name_source: None,
+        machine_name: None,
+        auto_apply_at: None,
+        profile_revision: None,
+        profile_status: None,
+        approved_at: None,
+        bound_at: None,
+        first_bound_at: None,
+        last_bound_at: None,
         workstation_id: None,
         code: None,
         expires_at: None,
@@ -144,6 +164,7 @@ async fn serve(root: &Path, config: Config) -> io::Result<()> {
         events: false,
         can_logout: false,
     });
+    let (profile_tx, mut profiles) = mpsc::channel(1);
     let (tx, mut commands) = mpsc::channel(1);
     let (logout_tx, mut logouts) = mpsc::channel(1);
     let (collection_tx, mut collections) = mpsc::channel(1);
@@ -155,7 +176,16 @@ async fn serve(root: &Path, config: Config) -> io::Result<()> {
                 let proof = match vault.load()? {
                     Some(p) => p,
                     None => {
-                        let mut p = Proof::new(&config.name)?;
+                        let mut p = Proof::new(
+                            config
+                                .legacy_name
+                                .as_deref()
+                                .or(config.machine_name.as_deref())
+                                .unwrap_or_default(),
+                        )?;
+                        if config.legacy_name.is_none() {
+                            p.enrollment = Some(profile::Enrollment::Waiting);
+                        }
                         if fresh {
                             vault.save(&p)?
                         } else {
@@ -175,7 +205,10 @@ async fn serve(root: &Path, config: Config) -> io::Result<()> {
                     refresh: Default::default(),
                     view: view.clone(),
                     commands: &mut commands,
+                    profiles: &mut profiles,
+                    profile_not_before: None,
                 };
+                device.show(Phase::Starting);
                 // Only a valid current logout can preempt the session. Drop
                 // outstanding reads (including the SSE handshake) before
                 // committing the stop, without ever handing off the token.
@@ -194,6 +227,8 @@ async fn serve(root: &Path, config: Config) -> io::Result<()> {
             fresh = false;
             view.send_modify(|v| {
                 v.phase = Phase::Storage;
+                v.auto_apply_at = None;
+                v.profile_status = None;
                 v.code = None;
                 v.expires_at = None;
                 v.assignments.clear();
@@ -216,7 +251,7 @@ async fn serve(root: &Path, config: Config) -> io::Result<()> {
         }
     };
     tokio::select! {
-        result = ipc::listen(listener,endpoint,rx,tx,logout_tx,collection_tx) => result,
+        result = ipc::listen(listener,endpoint,rx,tx,logout_tx,collection_tx,profile_tx) => result,
         result = work => result,
     }
 }
@@ -226,6 +261,11 @@ impl Device<'_> {
         self.view.send_modify(|v| {
             v.stamp = Uuid::new_v4().to_string();
             v.phase = phase;
+            v.auto_apply_at = None;
+            self.project_name(v);
+            if !matches!(phase, Phase::Connected | Phase::Checking) {
+                v.profile_status = None;
+            }
             v.code = None;
             v.expires_at = None;
             v.events = false;
@@ -318,9 +358,17 @@ impl Device<'_> {
                     }
                     self.proof.request = Uuid::new_v4().to_string();
                     self.proof.clear_eligibility();
-                    self.proof.name = self.config.name.clone();
                     self.proof.applied = false;
+                    self.proof.enrollment = self
+                        .config
+                        .legacy_name
+                        .is_none()
+                        .then_some(profile::Enrollment::Waiting);
                     self.proof.login = None;
+                } else if phase == Phase::Denied && !self.proof.applied {
+                    // Only an explicit retry after a failed status check may
+                    // resume the original, immutable enrollment attempt.
+                    self.proof.allow_application_retry();
                 }
                 self.proof.stopped = None;
                 self.vault.save(&self.proof)?;
@@ -344,7 +392,26 @@ impl Device<'_> {
                 Err(Failure::Stop(phase)) => self.stop(phase)?,
                 Err(Failure::Denied) => self.stop_after_denial().await?,
                 Err(Failure::Retry(secs)) => self.throttle(secs).await,
-                Err(Failure::Invalid | Failure::Network) => {
+                Err(reason @ (Failure::NameTaken | Failure::InvalidProfile))
+                    if !self.proof.applied && self.config.legacy_name.is_none() =>
+                {
+                    self.proof.enrollment = Some(if matches!(reason, Failure::NameTaken) {
+                        profile::Enrollment::Taken
+                    } else {
+                        profile::Enrollment::InvalidProfile
+                    });
+                    self.vault.save(&self.proof)?;
+                }
+                Err(
+                    Failure::NotSent
+                    | Failure::NameTaken
+                    | Failure::InvalidProfile
+                    | Failure::Revision
+                    | Failure::Unsupported
+                    | Failure::BadInput
+                    | Failure::Invalid
+                    | Failure::Network,
+                ) => {
                     self.show(Phase::Offline);
                     tokio::select! {
                         action = self.command() => { action?; },
@@ -368,14 +435,14 @@ impl Device<'_> {
         )
     }
     async fn status(&self) -> Result<Application> {
-        let mut request = self.application()?;
-        let path = if self.proof.applied {
-            "pairing/status"
-        } else {
-            request["deviceName"] = json!(self.proof.name);
-            "pairing/apply"
-        };
-        let response: Application = self.api.post(path, &request, None).await?;
+        let response: Application = self
+            .api
+            .post("pairing/status", &self.application()?, None)
+            .await?;
+        self.check_application(response)
+    }
+
+    fn check_application(&self, response: Application) -> Result<Application> {
         if response.version != 1
             || response.request_id != self.proof.request
             || (!response.expires_at.is_null()
@@ -387,7 +454,11 @@ impl Device<'_> {
     }
 
     async fn register(&mut self) -> Result<()> {
-        let response = self.status().await?;
+        let response = if self.proof.applied {
+            self.status().await?
+        } else {
+            self.apply().await?
+        };
         if matches!(response.state, Phase::Pending | Phase::Approved)
             && self.proof.can_display_assignments()
         {
@@ -397,6 +468,7 @@ impl Device<'_> {
         }
         if !self.proof.applied {
             self.proof.applied = true;
+            self.proof.enrollment = None;
             self.vault.save(&self.proof)?;
         }
         match response.state {
@@ -488,6 +560,7 @@ impl Device<'_> {
             return Err(Failure::Stop(Phase::Conflict));
         }
         self.proof.station = Some(login.workstation_id.clone());
+        self.proof.application_name = None;
         self.proof.login = None;
         self.vault.save(&self.proof)?;
         let workspace = Workspace {
