@@ -66,12 +66,18 @@ impl Response {
         }
         if let Some(old) = &proof.profile {
             let prior = events::revision(&old.revision)?;
+            // A legacy AUTO label may be replaced by the server during profile
+            // backfill without changing the profile revision. USER/ADMIN edits
+            // still require a revision change and never use this exception.
+            let automatic_migration =
+                proof.source == Source::Auto && self.display_name_source == Source::Auto;
             if old.first_bound_at != self.first_bound_at
                 || next < prior
                 || next == prior
-                    && (proof.name != self.display_name
-                        || proof.source != self.display_name_source
-                        || expected.is_some())
+                    && (expected.is_some()
+                        || (!automatic_migration
+                            && (proof.name != self.display_name
+                                || proof.source != self.display_name_source)))
             {
                 return Err(Failure::Invalid);
             }
@@ -101,7 +107,10 @@ impl Device<'_> {
             approved_at: response.approved_at,
             bound_at: response.bound_at,
         };
-        if self.proof.profile.as_ref() != Some(&record) {
+        if self.proof.profile.as_ref() != Some(&record)
+            || self.proof.name != response.display_name
+            || self.proof.source != response.display_name_source
+        {
             self.proof.profile = Some(record);
             self.proof.name = response.display_name;
             self.proof.source = response.display_name_source;
