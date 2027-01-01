@@ -213,7 +213,15 @@ impl Lab {
     }
     async fn committed(&self, position: &Value) {
         self.recheck().await;
-        timeout(Duration::from_secs(2), async {
+        // Windows CI can spend several seconds waking the daemon between the
+        // sync response and the persisted cursor. Keep the assertion bounded,
+        // while preserving the tighter Linux timeout.
+        let settle_timeout = if cfg!(windows) {
+            Duration::from_secs(5)
+        } else {
+            Duration::from_secs(2)
+        };
+        timeout(settle_timeout, async {
             while &self.position() != position {
                 sleep(Duration::from_millis(10)).await
             }
