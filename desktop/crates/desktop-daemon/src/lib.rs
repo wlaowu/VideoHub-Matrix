@@ -3,6 +3,7 @@ mod client;
 #[cfg(debug_assertions)]
 mod collection;
 mod diagnostics;
+pub mod foundation;
 mod launch;
 pub mod pairing;
 mod receipt;

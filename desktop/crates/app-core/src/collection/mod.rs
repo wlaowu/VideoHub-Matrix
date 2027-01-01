@@ -103,6 +103,7 @@ impl Ledger {
         catalog::initialize(&tx).map_err(storage)?;
         confirmation::initialize(&tx)?;
         discovery::initialize(&tx)?;
+        crate::foundation::TaskEventStore::initialize(&tx)?;
         tx.execute_batch("CREATE TABLE IF NOT EXISTS collection_waits(scope TEXT PRIMARY KEY,until_ms INTEGER NOT NULL) STRICT;").map_err(storage)?;
         tx.execute("UPDATE assignments SET ready=0", [])
             .map_err(storage)?;
