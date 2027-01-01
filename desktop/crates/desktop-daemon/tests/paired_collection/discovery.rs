@@ -180,6 +180,54 @@ async fn old_single_page_is_not_dispatched_again_and_http_cannot_inject_local_au
 }
 
 #[tokio::test]
+async fn paused_tracking_keeps_explicit_manual_catalog_check_available() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("s");
+    let server = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (_child, _approved, _events, v) = online(&root, &server).await;
+    let a = &sample()["assignments"]["response"]["assignments"][0];
+    let uid = a["creatorUid"].as_str().unwrap();
+    let assignment = a["assignmentId"].as_str().unwrap();
+    let mut ws = workspace();
+    ws["creators"] = json!([{
+        "uid":uid,"owner":"本机","workstationId":"station-a","assignmentId":assignment,
+        "sources":["IMPORT"],"completed":0,"lastSeen":0,
+        "catalog":{"secUserId":"creator","displayName":"测试作者","blocked":false,"status":"UNREAD","screening":"PENDING","pages":0,"items":[]},
+        "nextPosition":{"cursor":"0"}
+    }]);
+    let pause = call(
+        &root,
+        &v,
+        json!({"action":"track","uid":uid,"assignmentId":assignment,"mode":"PAUSED"}),
+    );
+    snapshot(&server, &ws).await;
+    pause.await.unwrap().unwrap();
+
+    let manual = call(
+        &root,
+        &v,
+        json!({"action":"collectCreator","uid":uid,"assignmentId":assignment}),
+    );
+    snapshot(&server, &ws).await;
+    let auth = api(&server, "POST", "collection/authorize").await;
+    assert_eq!(auth.body["assignmentId"], assignment);
+    assert_eq!(auth.body["endpoint"], "mock.catalog.page");
+    let req = auth.body.clone();
+    auth.reply(201,&json!({"version":1,"decision":"GRANTED","orderId":"manual-paused","executionId":"manual-paused-1","requestId":req["requestId"],"keyVersion":"k1","reservedUsdMicros":"0"})).await;
+    let dispatch = api(&server, "POST", "collection/dispatch").await;
+    let mut grant = dispatch.body.clone();
+    grant["apiKey"] = Value::Null;
+    dispatch.reply(200, &grant).await;
+    let receipt = api(&server, "POST", "collection/receipts").await;
+    let body = receipt.body.clone();
+    receipt.reply(200,&json!({"version":1,"orderId":body["orderId"],"executionId":body["executionId"],"receiptId":body["receiptId"],"result":"ACK","billing":"ESTIMATED","estimatedUsdMicros":"1000","nextPosition":body["nextPosition"]})).await;
+    snapshot(&server, &workspace()).await;
+    let outcome = manual.await.unwrap();
+    assert!(outcome.is_ok(), "manual paused result: {outcome:?}");
+    quiet(&server).await;
+}
+
+#[tokio::test]
 async fn manual_claim_returns_tracking_in_the_same_ipc_without_a_dispatch() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().join("s");

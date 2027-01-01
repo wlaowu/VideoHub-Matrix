@@ -152,6 +152,73 @@ impl Ledger {
             .transpose()?
             .unwrap_or_default())
     }
+    pub fn catalog_attempt_at(&self, uid: &str, assignment: &str, at: i64) -> io::Result<()> {
+        self.require_owner(uid, assignment)?;
+        self.db
+            .execute(
+                "INSERT INTO catalog_schedule(assignment,uid,last_attempt,last_success,next_check) VALUES(?,?,?,NULL,NULL)
+                 ON CONFLICT(assignment) DO UPDATE SET uid=excluded.uid,last_attempt=excluded.last_attempt",
+                params![assignment, uid, at],
+            )
+            .map_err(storage)?;
+        Ok(())
+    }
+
+    pub(crate) fn catalog_success_tx(
+        tx: &rusqlite::Connection,
+        uid: &str,
+        assignment: &str,
+        at: i64,
+    ) -> io::Result<()> {
+        tx.execute(
+            "INSERT INTO catalog_schedule(assignment,uid,last_attempt,last_success,next_check) VALUES(?,?,?, ?, ?)
+             ON CONFLICT(assignment) DO UPDATE SET uid=excluded.uid,last_success=excluded.last_success,next_check=excluded.next_check",
+            params![assignment, uid, at, at, at.saturating_add(60 * 86_400_000_i64)],
+        )
+        .map_err(storage)?;
+        Ok(())
+    }
+
+    pub fn catalog_success_at(&self, uid: &str, assignment: &str, at: i64) -> io::Result<()> {
+        self.require_owner(uid, assignment)?;
+        let tx = self.db.unchecked_transaction().map_err(storage)?;
+        Self::catalog_success_tx(&tx, uid, assignment, at)?;
+        tx.commit().map_err(storage)
+    }
+
+    pub fn catalog_schedule(
+        &self,
+        uid: &str,
+        assignment: &str,
+    ) -> io::Result<(Option<i64>, Option<i64>, Option<i64>)> {
+        self.require_owner(uid, assignment)?;
+        let stored: Option<(Option<i64>, Option<i64>, Option<i64>)> = self
+            .db
+            .query_row(
+                "SELECT last_attempt,last_success,next_check FROM catalog_schedule WHERE assignment=? AND uid=?",
+                params![assignment, uid],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .optional()
+            .map_err(storage)?;
+        if let Some(values) = stored {
+            return Ok(values);
+        }
+        let success: Option<i64> = self
+            .db
+            .query_row(
+                "SELECT max(finished) FROM completed_catalog_rounds WHERE assignment=? AND uid=?",
+                params![assignment, uid],
+                |row| row.get(0),
+            )
+            .map_err(storage)?;
+        Ok((
+            None,
+            success,
+            success.map(|at| at.saturating_add(60 * 86_400_000_i64)),
+        ))
+    }
+
     pub fn last_complete(&self, uid: &str, assignment: &str) -> io::Result<Option<i64>> {
         self.require_owner(uid, assignment)?;
         self.db
@@ -212,19 +279,30 @@ impl Ledger {
         Ok(())
     }
     pub fn due_creators(&self, now: i64) -> io::Result<Vec<(String, String)>> {
-        let mut stmt=self.db.prepare("SELECT t.uid,t.assignment FROM tracking_modes t JOIN assignments a
-           ON a.id=t.assignment AND a.creator=t.uid AND a.ready=1
-           LEFT JOIN catalog_turns s ON s.assignment=a.id
-           WHERE json_extract(t.mode,'$') IN ('AUTO','CATALOG') AND NOT EXISTS(
-             SELECT 1 FROM completed_catalog_rounds r WHERE r.uid=t.uid AND r.assignment=t.assignment AND r.finished>?1)
-           ORDER BY coalesce(s.served+s.priority,0),t.rowid").map_err(storage)?;
-        stmt.query_map([now.saturating_sub(60 * 86_400_000)], |r| {
-            Ok((r.get(0)?, r.get(1)?))
-        })
-        .map_err(storage)?
-        .collect::<rusqlite::Result<_>>()
-        .map_err(storage)
+        let mut stmt = self
+            .db
+            .prepare(
+                "SELECT t.uid,t.assignment FROM tracking_modes t JOIN assignments a
+                 ON a.id=t.assignment AND a.creator=t.uid AND a.ready=1
+                 LEFT JOIN catalog_schedule s ON s.assignment=a.id
+                 LEFT JOIN catalog_turns turn ON turn.assignment=a.id
+                 WHERE json_extract(t.mode,'$') IN ('AUTO','CATALOG')
+                   AND ((s.assignment IS NOT NULL AND (
+                          (s.last_success IS NULL AND (s.last_attempt IS NULL OR s.last_attempt+60000<=?1))
+                          OR (s.last_success IS NOT NULL AND s.next_check<=?1)
+                        ))
+                        OR (s.assignment IS NULL AND NOT EXISTS(
+                          SELECT 1 FROM completed_catalog_rounds r
+                          WHERE r.uid=t.uid AND r.assignment=t.assignment AND r.finished>?1)))
+                 ORDER BY coalesce(turn.served+turn.priority,0),t.rowid",
+            )
+            .map_err(storage)?;
+        stmt.query_map([now], |r| Ok((r.get(0)?, r.get(1)?)))
+            .map_err(storage)?
+            .collect::<rusqlite::Result<_>>()
+            .map_err(storage)
     }
+
     pub fn tracks_any(&self) -> io::Result<bool> {
         self.db.query_row("SELECT EXISTS(SELECT 1 FROM tracking_modes WHERE json_extract(mode,'$') IN ('AUTO','CATALOG'))",[],|r|r.get(0)).map_err(storage)
     }
