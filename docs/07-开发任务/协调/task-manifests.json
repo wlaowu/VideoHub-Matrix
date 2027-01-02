@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "pm": "PM-20270102-003",
+      "kind": "ui",
+      "ownerSession": 3,
+      "baseSha": "c1b1cf9ebef1f12bd47a9ff3dc813234a2e81f80",
+      "candidateSha": null,
+      "branch": "task/PM-20270102-003-ui-platform",
+      "worktree": "/opt/VideoHub-Matrix-worktrees/PM-20270102-003-ui-platform",
+      "allowedPaths": ["desktop/apps/web", "server/apps/frontend", "desktop/crates/desktop-shell/icons", "scripts/ui", "docs/ui-optimization"],
+      "exclusivePaths": ["desktop/apps/web", "server/apps/frontend", "desktop/crates/desktop-shell/icons", "scripts/ui", "docs/ui-optimization"],
+      "dependsOn": [],
+      "testCommands": ["npm run check:ui", "npm run test:ui"],
+      "status": "frozen",
+      "artifactDir": "artifacts/PM-20270102-003"
+    },
+    {
+      "pm": "PM-20261231-001",
+      "kind": "server",
+      "ownerSession": 12,
+      "baseSha": "c1b1cf9ebef1f12bd47a9ff3dc813234a2e81f80",
+      "candidateSha": null,
+      "branch": "task/PM-20261231-001-workstation-names",
+      "worktree": "/home/lipengfei/.codex/worktrees/6b4e/VideoHub-Matrix",
+      "allowedPaths": ["server"],
+      "exclusivePaths": ["server"],
+      "dependsOn": [],
+      "testCommands": ["npm run test:server", "npm run check:data"],
+      "status": "frozen",
+      "artifactDir": "artifacts/PM-20261231-001/server"
+    },
+    {
+      "pm": "PM-20270101-001",
+      "kind": "desktop",
+      "ownerSession": 13,
+      "baseSha": "c1b1cf9ebef1f12bd47a9ff3dc813234a2e81f80",
+      "candidateSha": null,
+      "branch": "task/PM-20270101-001-workstation-profile-desktop",
+      "worktree": "/home/lipengfei/.codex/worktrees/3e76/VideoHub-Matrix",
+      "allowedPaths": ["desktop"],
+      "exclusivePaths": ["desktop"],
+      "dependsOn": [],
+      "testCommands": ["npm run test:desktop", "npm run check:rust"],
+      "status": "frozen",
+      "artifactDir": "artifacts/PM-20270101-001/desktop"
+    }
+  ]
+}
