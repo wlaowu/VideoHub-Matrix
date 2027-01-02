@@ -42,6 +42,20 @@ const control = z.object({
   completion: z.string().nullable(),
   lastCheckedAt: nonnegative.nullable(),
   hasGap: z.boolean(),
+  tracking: z
+    .object({
+      assignmentId: z.string(),
+      uid: decimal,
+      mode: z.enum(['AUTO', 'CATALOG', 'MANUAL', 'PAUSED']),
+      gaps: z.array(z.string()).max(100),
+      gapCount: nonnegative,
+      lastAttemptAt: nonnegative.nullable(),
+      lastSuccessfulCheckAt: nonnegative.nullable(),
+      nextCheckAt: nonnegative.nullable(),
+    })
+    .nullable()
+    .optional(),
+  trackingPaused: z.boolean().optional(),
 });
 export const directoryPage = z
   .object({

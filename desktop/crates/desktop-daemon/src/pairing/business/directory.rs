@@ -53,6 +53,34 @@ fn rating(v: &Value) -> bool {
                 .iter()
                 .all(|key| v[key].is_string()))
 }
+fn tracking(v: &Value) -> bool {
+    v.is_null()
+        || (known(
+            v,
+            &[
+                "assignmentId",
+                "uid",
+                "mode",
+                "gaps",
+                "gapCount",
+                "lastAttemptAt",
+                "lastSuccessfulCheckAt",
+                "nextCheckAt",
+            ],
+        ) && v["assignmentId"].as_str().is_some_and(valid_id)
+            && v["uid"].as_str().is_some_and(decimal)
+            && matches!(
+                v["mode"].as_str(),
+                Some("AUTO" | "CATALOG" | "MANUAL" | "PAUSED")
+            )
+            && v["gaps"].as_array().is_some_and(|gaps| {
+                gaps.len() <= 100 && gaps.iter().all(|gap| gap.as_str().is_some_and(valid_id))
+            })
+            && v["gapCount"].as_u64().is_some()
+            && ["lastAttemptAt", "lastSuccessfulCheckAt", "nextCheckAt"]
+                .iter()
+                .all(|key| v[*key].is_null() || v[*key].as_u64().is_some()))
+}
 fn parse_creator(item: &Value, station: &str) -> Outcome<Creator> {
     let mut row = item.clone();
     let obj = row.as_object_mut().ok_or("invalid")?;
@@ -70,19 +98,12 @@ fn parse_creator(item: &Value, station: &str) -> Outcome<Creator> {
             "completion",
             "lastCheckedAt",
             "hasGap",
-            "trackingPaused",
             "tracking",
         ],
     ) || !control["blocked"].is_boolean()
         || control
-            .get("trackingPaused")
-            .is_some_and(|value| !value.is_boolean())
-        || control.get("tracking").is_some_and(|value| {
-            !matches!(
-                value.as_str(),
-                Some("AUTO" | "CATALOG" | "MANUAL" | "PAUSED")
-            )
-        })
+            .get("tracking")
+            .is_some_and(|value| !tracking(value))
         || !rating(&obj.remove("assessment").ok_or("invalid")?)
         || obj.remove("eligible").is_none_or(|v| !v.is_boolean())
     {
@@ -267,8 +288,10 @@ mod tests {
             "completion": null,
             "lastCheckedAt": null,
             "hasGap": false,
-            "trackingPaused": true,
-            "tracking": "PAUSED"
+            "tracking": {
+                "assignmentId":"assignment-7","uid":"007","mode":"PAUSED","gaps":[],
+                "gapCount":0,"lastAttemptAt":null,"lastSuccessfulCheckAt":null,"nextCheckAt":null
+            }
         });
         assert!(known(
             &control,
@@ -283,13 +306,11 @@ mod tests {
                 "completion",
                 "lastCheckedAt",
                 "hasGap",
-                "trackingPaused",
                 "tracking"
             ]
         ));
-        assert!(control["trackingPaused"].is_boolean());
-        assert!(matches!(control["tracking"].as_str(), Some("PAUSED")));
-        control["trackingPaused"] = json!("yes");
-        assert!(!control["trackingPaused"].is_boolean());
+        assert!(tracking(&control["tracking"]));
+        control["tracking"]["gapCount"] = json!("bad");
+        assert!(!tracking(&control["tracking"]));
     }
 }
