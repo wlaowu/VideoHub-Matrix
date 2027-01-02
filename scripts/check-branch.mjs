@@ -10,7 +10,10 @@ const git = (...args) =>
 
 const task = /^task\/PM-\d{8}-\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const permanent = ['main', 'develop'];
-const maxTemporaryBranches = 4;
+// Keep one slot for each active implementation lane: UI, Server, Desktop,
+// Server remediation and Desktop remediation. Acceptance control is detached
+// at the locked candidate SHA and does not consume a writable task branch.
+const maxTemporaryBranches = 5;
 
 // No arguments keeps the original read-only inventory available for diagnosis.
 function checkAssignment(current, args) {
