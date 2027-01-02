@@ -290,6 +290,7 @@ export class MatrixReceipts {
               actor,
               order,
               page,
+              displayNameSnapshot,
               parts?.indexes,
               parts ? () => parts.repair(executionId) : undefined,
             );
