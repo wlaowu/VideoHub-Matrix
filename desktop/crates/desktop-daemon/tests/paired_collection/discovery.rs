@@ -435,3 +435,166 @@ async fn scope18_new_allocation_waits_for_the_exact_authoritative_assignment() {
     );
     quiet(&server).await;
 }
+
+fn completed_catalog_workspace() -> Value {
+    let a = &sample()["assignments"]["response"]["assignments"][0];
+    let uid = a["creatorUid"].as_str().unwrap();
+    let assignment = a["assignmentId"].as_str().unwrap();
+    let mut ws = workspace();
+    ws["creators"] = json!([{
+        "uid":uid,"owner":"本机","workstationId":"station-a","assignmentId":assignment,
+        "sources":["IMPORT"],"completed":1,"lastSeen":0,
+        "catalog":{"secUserId":"creator","displayName":"测试作者","blocked":false,"status":"COMPLETE","screening":"PASSED","pages":1,"items":[]},
+        "nextPosition":null
+    }]);
+    ws
+}
+
+#[tokio::test]
+async fn complete_without_successor_rechecks_from_zero_on_the_current_assignment() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("s");
+    let server = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (_child, _approved, _events, v) = online(&root, &server).await;
+    let ws = completed_catalog_workspace();
+    let uid = ws["creators"][0]["uid"].as_str().unwrap();
+    let assignment = ws["creators"][0]["assignmentId"].as_str().unwrap();
+    let manual = json!({"action":"collectCreator","uid":uid,"assignmentId":assignment});
+    for (key, value) in [
+        ("blocked", json!(true)),
+        ("screening", json!("PENDING")),
+        ("status", json!("INCOMPLETE")),
+        ("pages", json!(0)),
+    ] {
+        let mut denied = ws.clone();
+        denied["creators"][0]["catalog"][key] = value;
+        let request = call(&root, &v, manual.clone());
+        snapshot(&server, &denied).await;
+        assert!(request.await.unwrap().is_err());
+    }
+    let mut inconsistent = ws.clone();
+    inconsistent["creators"][0]["nextPosition"] = json!({"cursor":"101"});
+    let request = call(&root, &v, manual.clone());
+    snapshot(&server, &inconsistent).await;
+    assert!(request.await.unwrap().is_err());
+    let stale = call(
+        &root,
+        &v,
+        json!({"action":"collectCreator","uid":uid,"assignmentId":"old"}),
+    );
+    snapshot(&server, &ws).await;
+    assert_eq!(stale.await.unwrap().unwrap_err(), "denied");
+    let mut blocked = ws.clone();
+    blocked["jobs"] = json!([{"id":"old","uid":uid,"endpoint":"mock.catalog.page","state":"PENDING","fault":null,"createdAt":0,"estimatedUsdMicros":null}]);
+    let pending = call(&root, &v, manual.clone());
+    snapshot(&server, &blocked).await;
+    assert!(pending.await.unwrap().is_err());
+    let pause = call(
+        &root,
+        &v,
+        json!({"action":"track","uid":uid,"assignmentId":assignment,"mode":"PAUSED"}),
+    );
+    snapshot(&server, &ws).await;
+    pause.await.unwrap().unwrap();
+    let mut recheck = call(&root, &v, manual.clone());
+    snapshot(&server, &ws).await;
+    let auth = tokio::select! {
+        result=&mut recheck=>panic!("manual recheck ended before authorization: {:?}",result.unwrap().err()),
+        request=api(&server,"POST","collection/authorize")=>request,
+    };
+    assert_eq!(auth.body["endpoint"], "mock.catalog.page");
+    assert_eq!(auth.body["scope"], "assigned");
+    assert_eq!(auth.body["assignmentId"], assignment);
+    assert_eq!(auth.body["batchId"], ws["batchId"]);
+    assert_eq!(
+        auth.body["params"],
+        json!({"platform":"douyin","creatorUid":uid,"secUserId":"creator"})
+    );
+    assert_eq!(auth.body["position"], json!({"cursor":"0"}));
+    let request = auth.body.clone();
+    auth.reply(201,&json!({"version":1,"decision":"GRANTED","orderId":"manual-recheck","executionId":"manual-recheck-1","requestId":request["requestId"],"keyVersion":"k1","reservedUsdMicros":"0"})).await;
+    let dispatch = api(&server, "POST", "collection/dispatch").await;
+    let mut grant = dispatch.body.clone();
+    grant["apiKey"] = Value::Null;
+    dispatch.reply(200, &grant).await;
+    let receipt = api(&server, "POST", "collection/receipts").await;
+    let body = receipt.body.clone();
+    assert_eq!(body["requestId"], request["requestId"]);
+    assert_eq!(body["nextPosition"], json!({"cursor":"20"}));
+    receipt.reply(200,&json!({"version":1,"orderId":body["orderId"],"executionId":body["executionId"],"receiptId":body["receiptId"],"result":"ACK","billing":"ESTIMATED","estimatedUsdMicros":"1000","nextPosition":body["nextPosition"]})).await;
+    snapshot(&server, &ws).await;
+    let updated = recheck.await.unwrap().unwrap();
+    let tracking = &updated["local"]["tracking"][0];
+    assert_eq!(tracking["mode"], "PAUSED");
+    assert!(
+        tracking["lastAttemptAt"].is_number()
+            && tracking["lastSuccessfulCheckAt"].is_null()
+            && tracking["nextCheckAt"].is_null()
+    );
+    // A second click in this same Matrix batch reuses the confirmed first page.
+    let repeat = call(&root, &v, manual);
+    snapshot(&server, &ws).await;
+    snapshot(&server, &ws).await;
+    repeat.await.unwrap().unwrap();
+    quiet(&server).await;
+}
+
+#[tokio::test]
+async fn completed_catalog_auto_recheck_waits_for_the_persisted_deadline() {
+    for due in [false, true] {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("s");
+        let server = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let (child, approved, events, v) = online(&root, &server).await;
+        let ws = completed_catalog_workspace();
+        let uid = ws["creators"][0]["uid"].as_str().unwrap();
+        let id = ws["creators"][0]["assignmentId"].as_str().unwrap();
+        let manual = call(
+            &root,
+            &v,
+            json!({"action":"track","uid":uid,"assignmentId":id,"mode":"MANUAL"}),
+        );
+        snapshot(&server, &ws).await;
+        manual.await.unwrap().unwrap();
+        drop(child);
+        drop(events);
+
+        // Seed only the stopped isolated ledger, without changing the system clock.
+        let db = rusqlite::Connection::open_with_flags(
+            root.join("native-collection-mock.sqlite3"),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE,
+        )
+        .unwrap();
+        let now = i64::try_from(time::OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000)
+            .unwrap();
+        let day = 86_400_000_i64;
+        let last = now - if due { 61 } else { 59 } * day;
+        db.execute("INSERT INTO catalog_schedule(assignment,uid,last_attempt,last_success,next_check) VALUES(?1,?2,?3,?3,?4)",
+            rusqlite::params![id,uid,last,last+60*day]).unwrap();
+        drop(db);
+        let (_child, _events, v) = pause::restart(&root, &server, approved).await;
+        let enable = call(
+            &root,
+            &v,
+            json!({"action":"track","uid":uid,"assignmentId":id,"mode":"CATALOG"}),
+        );
+        snapshot(&server, &ws).await;
+        let current = enable.await.unwrap().unwrap();
+        assert_eq!(
+            current["local"]["tracking"][0]["nextCheckAt"],
+            last + 60 * day
+        );
+        if due {
+            snapshot(&server, &ws).await;
+            let auth = api(&server, "POST", "collection/authorize").await;
+            assert_eq!(auth.body["assignmentId"], id);
+            assert_eq!(auth.body["position"], json!({"cursor":"0"}));
+            auth.reply(
+                200,
+                &json!({"version":1,"decision":"PAUSED","reason":"POLICY"}),
+            )
+            .await;
+        }
+        quiet(&server).await;
+    }
+}

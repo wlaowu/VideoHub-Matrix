@@ -431,24 +431,24 @@ impl Service {
         let mut params = json!({"platform":"douyin","creatorUid":uid});
         let (endpoint, cursor) = if let Some(c) = &row.catalog {
             if c.blocked
-                || c.status == "COMPLETE"
-                || (c.status == "INCOMPLETE"
+                || (c.status != "UNREAD"
                     && c.screening != "PASSED"
                     && c.manual_continue != Some(true))
             {
                 return Err("denied");
             }
-            let cursor = &row.next_position.as_ref().ok_or("denied")?.cursor;
-            // Matrix may expose the successor of a first-page gap before
-            // any successful catalog page. begin_read_batch still requires
-            // the two original receipts and the matching local predecessor.
-            if (c.status == "UNREAD") != (cursor == "0")
-                && !(c.status == "UNREAD" && c.screening == "PASSED" && cursor != "0")
-            {
-                return Err("invalid");
-            }
+            // COMPLETE is the end of the previous round, not a continuation.
+            // Keep Matrix's batch and assignment so a confirmed read is reused.
+            let cursor = match (c.status.as_str(), &row.next_position) {
+                ("COMPLETE", None) if c.pages > 0 => "0",
+                ("INCOMPLETE", Some(p)) if p.cursor != "0" => &p.cursor,
+                // A nonzero first-page gap must still match its saved predecessor.
+                ("UNREAD", Some(p)) if p.cursor == "0" || c.screening == "PASSED" => &p.cursor,
+                (_, None) => return Err("denied"),
+                _ => return Err("invalid"),
+            };
             params["secUserId"] = json!(c.sec_user_id);
-            (CATALOG, cursor.as_str())
+            (CATALOG, cursor)
         } else {
             (
                 LEGACY,
@@ -474,13 +474,31 @@ impl Service {
     ) -> Outcome<()> {
         let job = Self::collection_intent(view, uid, assignment_id)?;
         self.permit(&job.endpoint, &view.key_version)?;
-        if automatic
-            && db
+        self.check_owner(&job)?;
+        if automatic {
+            use videohub_matrix_core::collection::discovery::Tracking;
+            let mode = db
                 .tracking(uid, assignment_id, None)
-                .map_err(|_| "denied")?
-                == videohub_matrix_core::collection::discovery::Tracking::Paused
-        {
-            return Err("paused");
+                .map_err(|_| "denied")?;
+            if mode == Tracking::Paused {
+                return Err("paused");
+            }
+            if view
+                .row(uid)
+                .and_then(|row| row.catalog.as_ref())
+                .is_some_and(|c| c.status == "COMPLETE")
+            {
+                let now = i64::try_from(now_ms().map_err(|_| "unavailable")?)
+                    .map_err(|_| "unavailable")?;
+                let (_, _, next) = db
+                    .catalog_schedule(uid, assignment_id)
+                    .map_err(|_| "denied")?;
+                if !matches!(mode, Tracking::Auto | Tracking::Catalog)
+                    || next.is_some_and(|at| at > now)
+                {
+                    return Err("denied");
+                }
+            }
         }
         let gaps = db
             .gap_requests(assignment_id, uid, &view.batch_id)

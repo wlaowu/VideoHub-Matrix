@@ -249,3 +249,76 @@ test('未决记录只暂停对应博主，账户、接口、过期与站点锁�
   assert(disabled([], [], { locked: true }));
   assert(disabled([], [], { online: false }));
 });
+
+test('已读完且无后继页的当前分配可从最新页手动复查，自动仍受模式和到期时间限制', async () => {
+  const { canSend, creatorBlocked } = await vite.ssrLoadModule(
+    '/apps/web/src/features/recovery/useStation.ts',
+  );
+  const finished = { ...creator, nextPosition: null };
+  const cmd = { action: 'collectCreator', uid, assignmentId: creator.assignmentId };
+  const track = {
+    uid,
+    assignmentId: creator.assignmentId,
+    mode: 'PAUSED',
+    gaps: [],
+    gapCount: 0,
+    lastSuccessfulCheckAt: Date.now(),
+    nextCheckAt: Date.now() + 60 * 86400000,
+  };
+  const gate = {
+    ...workspace,
+    state: {
+      ...workspace.state,
+      workstationId: 'station-a',
+      creators: [finished],
+      local: { tracking: [track] },
+    },
+  };
+  const html = render(CatalogDetail, { creator: finished, mine: true, workspace: gate });
+  assert.match(html, /<button[^>]+aria-label="从最新页复查 /);
+  assert.doesNotMatch(html, /继续采集|读取首屏/);
+  assert(canSend(gate, cmd));
+  assert(creatorBlocked(gate, finished, true));
+  track.mode = 'AUTO';
+  assert(creatorBlocked(gate, finished, true));
+  assert(canSend(gate, cmd));
+  track.nextCheckAt = Date.now() - 1;
+  assert(!creatorBlocked(gate, finished, true));
+  track.mode = 'CATALOG';
+  assert(!creatorBlocked(gate, finished, true));
+  track.mode = 'MANUAL';
+  assert(creatorBlocked(gate, finished, true));
+  for (const change of [
+    { online: false },
+    { locked: true },
+    { holds: ['account'] },
+    { holds: ['mock.catalog.page'] },
+    { assignments: [] },
+    { state: { ...gate.state, provider: 'disabled' } },
+    { state: { ...gate.state, jobs: [{ uid, state: 'PENDING' }] } },
+  ]) {
+    assert(!canSend({ ...gate, ...change }, cmd));
+  }
+  for (const row of [
+    creator,
+    { ...finished, assignmentId: 'stale' },
+    { ...finished, workstationId: 'other' },
+    { ...finished, catalog: { ...view, blocked: true } },
+    { ...finished, catalog: { ...view, screening: 'PENDING' } },
+    { ...finished, catalog: { ...view, status: 'INCOMPLETE' } },
+    { ...finished, catalog: { ...view, status: 'UNREAD', pages: 0, items: [] } },
+  ]) {
+    assert(creatorBlocked(gate, row));
+    assert.doesNotMatch(
+      render(CatalogDetail, { creator: row, mine: true, workspace: gate }),
+      /从最新页复查/,
+    );
+  }
+  assert.doesNotMatch(detail({}, false, finished), /从最新页复查/);
+  assert(
+    !creatorBlocked(gate, {
+      ...finished,
+      catalog: { ...view, screening: 'PENDING', manualContinue: true },
+    }),
+  );
+});

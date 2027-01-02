@@ -10,7 +10,7 @@ import {
   type Endpoint,
 } from '../../api/collection';
 import type { DeviceView } from '../../api/device';
-import { catalogAction } from './catalog';
+import { creatorCatalogAction } from './catalog';
 
 type Gate = {
   state?: CollectionView;
@@ -36,12 +36,17 @@ export function requestBlocked(g: Gate, endpoint: Endpoint, uid?: string) {
   return !!uid && g.state.jobs.some((j) => j.uid === uid && j.state !== 'CONFIRMED');
 }
 export function creatorBlocked(g: Gate, c: Creator, automatic = false) {
-  if (!owns(g, c) || (c.catalog && (!catalogAction(c.catalog) || !c.nextPosition))) return true;
+  if (!owns(g, c) || (c.catalog && !creatorCatalogAction(c))) return true;
   const endpoint = c.catalog ? 'mock.catalog.page' : 'mock.creator.page';
   const tracking = g.state?.local?.tracking.find(
     (t) => t.assignmentId === c.assignmentId && t.uid === c.uid,
   );
   if (automatic && tracking?.mode === 'PAUSED') return true;
+  if (automatic && c.catalog?.status === 'COMPLETE') {
+    if (tracking?.mode !== 'AUTO' && tracking?.mode !== 'CATALOG') return true;
+    const next = tracking.nextCheckAt ?? tracking.next;
+    if (next != null && next > Date.now()) return true;
+  }
   if (!c.deferredRequestId)
     return (
       requestBlocked(g, endpoint) ||

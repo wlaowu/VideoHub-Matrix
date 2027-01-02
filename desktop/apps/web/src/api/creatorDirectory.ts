@@ -31,6 +31,7 @@ export const ratingSchema = z.object({
   workIds: z.array(decimal).min(1).max(20),
   revision: nonnegative,
 });
+const checkTime = nonnegative.max(8_640_000_000_000_000).nullable();
 const control = z.object({
   revision: nonnegative,
   firstSource: sourceName.nullable(),
@@ -44,21 +45,38 @@ const control = z.object({
   hasGap: z.boolean(),
   trackingPaused: z.boolean().optional(),
   tracking: z
-    .object({
-      lastAttemptAt: nonnegative.nullable(),
-      lastSuccessfulCheckAt: nonnegative.nullable(),
-      nextCheckAt: nonnegative.nullable(),
-      currentRunId: z.string().nullable(),
-      failureReason: z.string().nullable(),
+    .strictObject({
+      lastAttemptAt: checkTime,
+      lastSuccessfulCheckAt: checkTime,
+      nextCheckAt: checkTime,
+      currentRunId: z
+        .string()
+        .regex(/^[\w-]{1,256}$/)
+        .nullable(),
+      failureReason: z
+        .string()
+        .min(1)
+        .refine((s) => !s.includes('\0'))
+        .nullable(),
       hasGap: z.boolean(),
     })
-    .optional(),
+    .nullish(),
 });
 export const directoryPage = z
   .object({
     ...heading,
     items: z.array(
-      creator.extend({ control, assessment: ratingSchema.nullable(), eligible: z.boolean() }),
+      creator
+        .extend({ control, assessment: ratingSchema.nullable(), eligible: z.boolean() })
+        .refine(
+          (row) =>
+            row.control.tracking == null ||
+            (!!row.workstationId &&
+              !!row.assignmentId &&
+              !row.control.blocked &&
+              row.control.screening !== 'REVIEW' &&
+              !row.catalog?.blocked),
+        ),
     ),
   })
   .refine(validPage)

@@ -98,12 +98,16 @@ fn parse_creator(item: &Value, station: &str) -> Outcome<Creator> {
         || control
             .get("trackingPaused")
             .is_some_and(|v| !v.is_boolean())
-        || control.get("tracking").is_some_and(|facts| {
-            item["workstationId"] != station
-                || control["blocked"] == true
-                || control["screening"] == "REVIEW"
-                || !tracking_facts(facts)
-        })
+        || control
+            .get("tracking")
+            .filter(|facts| !facts.is_null())
+            .is_some_and(|facts| {
+                item["workstationId"] != station
+                    || control["blocked"] == true
+                    || item["catalog"]["blocked"] == true
+                    || control["screening"] == "REVIEW"
+                    || !tracking_facts(facts)
+            })
         || !rating(&obj.remove("assessment").ok_or("invalid")?)
         || obj.remove("eligible").is_none_or(|v| !v.is_boolean())
     {
@@ -283,6 +287,12 @@ mod tests {
             "control":{"blocked":false,"lastCheckedAt":null}, "eligible":false, "assessment":null
         });
         assert!(parse_creator(&row, "station-a").is_ok());
+        row["control"]["tracking"] = Value::Null;
+        assert!(parse_creator(&row, "station-a").is_ok());
+        for value in [json!(false), json!(0), json!(""), json!([]), json!({})] {
+            row["control"]["tracking"] = value;
+            assert!(parse_creator(&row, "station-a").is_err());
+        }
         row["control"]["trackingPaused"] = json!(false);
         row["control"]["tracking"] = json!({
             "lastAttemptAt":10, "lastSuccessfulCheckAt":null, "nextCheckAt":null,
@@ -294,17 +304,39 @@ mod tests {
             ("hasGap", json!(1)),
             ("lastAttemptAt", json!(-1)),
             ("currentRunId", json!([])),
+            ("currentRunId", json!("bad id")),
+            ("nextCheckAt", json!(8_640_000_000_000_001u64)),
+            ("lastSuccessfulCheckAt", json!("now")),
+            ("failureReason", json!("")),
+            ("failureReason", json!("x\0y")),
             ("failureReason", json!({})),
         ] {
             let mut broken = row.clone();
             broken["control"]["tracking"][key] = value;
             assert!(parse_creator(&broken, "station-a").is_err());
         }
+        let mut incomplete = row.clone();
+        incomplete["control"]["tracking"]
+            .as_object_mut()
+            .unwrap()
+            .remove("hasGap");
+        assert!(parse_creator(&incomplete, "station-a").is_err());
+        for (key, value) in [("blocked", json!(true)), ("screening", json!("REVIEW"))] {
+            let mut restricted = row.clone();
+            restricted["control"][key] = value;
+            assert!(parse_creator(&restricted, "station-a").is_err());
+        }
+        let mut blocked = row.clone();
+        blocked["catalog"] = json!({"secUserId":"creator","displayName":"测试作者","blocked":true,
+            "status":"COMPLETE","screening":"PASSED","pages":1,"items":[]});
+        assert!(parse_creator(&blocked, "station-a").is_err());
         row["control"]["trackingPaused"] = json!("false");
         assert!(parse_creator(&row, "station-a").is_err());
         row["control"]["trackingPaused"] = json!(true);
         row["assignmentId"] = Value::Null;
         assert!(parse_creator(&row, "station-b").is_err());
+        row["control"]["tracking"] = Value::Null;
+        assert!(parse_creator(&row, "station-b").is_ok());
         row["control"].as_object_mut().unwrap().remove("tracking");
         assert!(parse_creator(&row, "station-b").is_ok());
         row["control"]["firstDisplayNameSnapshot"] = json!("admin only");

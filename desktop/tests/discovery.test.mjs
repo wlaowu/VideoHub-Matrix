@@ -237,6 +237,55 @@ test('矩阵目录核验总数、页码和权限，低分人工继续与 AI 通�
   };
   const page = { version: 1, total: 121, page: 11, pageSize: 12, items: [row] };
   assert(directoryPage.safeParse(page).success);
+  const facts = {
+    lastAttemptAt: 123,
+    lastSuccessfulCheckAt: null,
+    nextCheckAt: null,
+    currentRunId: 'run-2',
+    failureReason: null,
+    hasGap: false,
+  };
+  const accepts = (tracking, control = {}, identity = {}) =>
+    directoryPage.safeParse({
+      ...page,
+      items: [{ ...row, ...identity, control: { ...row.control, tracking, ...control } }],
+    }).success;
+  assert(accepts(null));
+  assert(accepts(facts));
+  assert(
+    accepts({
+      ...facts,
+      lastSuccessfulCheckAt: 100,
+      nextCheckAt: 100 + 60 * 86400000,
+      currentRunId: null,
+      failureReason: 'REVIEW',
+    }),
+  );
+  assert(accepts(null, { blocked: true }, { workstationId: 'other', assignmentId: null }));
+  for (const value of [
+    false,
+    0,
+    '',
+    [],
+    {},
+    { ...facts, unexpected: true },
+    { ...facts, hasGap: 0 },
+    { ...facts, hasGap: undefined },
+    { ...facts, currentRunId: 'bad id' },
+    { ...facts, currentRunId: 7 },
+    { ...facts, lastAttemptAt: -1 },
+    { ...facts, nextCheckAt: 8640000000000001 },
+    { ...facts, lastSuccessfulCheckAt: 'now' },
+    { ...facts, failureReason: '' },
+    { ...facts, failureReason: 'x\0y' },
+  ])
+    assert(!accepts(value));
+  assert(!accepts(facts, { blocked: true }));
+  assert(!accepts(facts, { screening: 'REVIEW' }));
+  assert(!accepts(facts, {}, { assignmentId: null }));
+  assert(!accepts(facts, {}, { workstationId: null }));
+  assert(!accepts(facts, {}, { catalog: { ...catalog, blocked: true } }));
+  assert(!accepts(null, { trackingPaused: null }));
   assert(!directoryPage.safeParse({ ...page, total: 123 }).success);
   assert(!directoryPage.safeParse({ ...page, page: 0 }).success);
   assert.equal(catalogAction(catalog), '继续采集');

@@ -14,7 +14,7 @@ import {
   TextField,
 } from '../../components/ui';
 import { detailPage, policySchema, type Assessment } from '../../api/creatorDirectory';
-import { catalogAction } from './catalog';
+import { creatorCatalogAction } from './catalog';
 import type { Catalog, Creator } from '../../api/collection';
 import { creatorBlocked, owns, type Workspace } from './useStation';
 
@@ -63,12 +63,11 @@ export function CatalogDetail({
   const action =
     local &&
     assignmentId?.trim() &&
-    creator.nextPosition &&
     (afterGap
-      ? catalog.screening === 'PASSED' && !catalog.blocked
+      ? creator.nextPosition && catalog.screening === 'PASSED' && !catalog.blocked
         ? '继续采集'
         : undefined
-      : catalogAction(catalog));
+      : creatorCatalogAction(creator));
   const label = creator.deferredRequestId ? '重新核验并采集' : action;
   const pending = catalog.screening === 'PENDING';
   const unresolved =

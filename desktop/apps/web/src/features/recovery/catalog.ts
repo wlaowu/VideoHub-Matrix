@@ -36,7 +36,18 @@ export function previewStatus(preview: Preview, rows: Creator[], station: string
 }
 
 export function catalogAction(catalog: Catalog) {
-  if (catalog.blocked || catalog.status === 'COMPLETE') return;
+  if (catalog.blocked) return;
+  if (catalog.status === 'COMPLETE') {
+    if (catalog.pages > 0 && (catalog.screening === 'PASSED' || catalog.manualContinue))
+      return '从最新页复查';
+    return;
+  }
   if (catalog.pages === 0) return '读取首屏';
   if (catalog.screening === 'PASSED' || catalog.manualContinue) return '继续采集';
+}
+
+// Only a confirmed terminal page can start a fresh check without a successor.
+export function creatorCatalogAction({ catalog, nextPosition }: Creator) {
+  if (!catalog || (catalog.status === 'COMPLETE' ? nextPosition !== null : !nextPosition)) return;
+  return catalogAction(catalog);
 }
