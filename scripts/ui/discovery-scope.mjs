@@ -53,8 +53,12 @@ export async function verifyDiscovery(station, admin, web, uid) {
   assert.equal(repeated.jobs.length, original.jobs.length);
   assert.equal(repeated.creators.find((c) => c.uid === uid).assignmentId, row.assignmentId);
   await admin.setViewportSize({ width: 1440, height: 900 });
-  if (!(await button(admin, '作品资源库').isVisible())) await button(admin, '片源管理').click();
-  await button(admin, '作品资源库').click();
+  const resources = admin
+    .getByRole('navigation', { name: '工作区', exact: true })
+    .getByRole('link', { name: '作品资源库', exact: true });
+  if (!(await resources.isVisible())) await button(admin, '片源管理').click();
+  await expect(resources).toHaveAttribute('href', '/resources');
+  await resources.click();
   await admin.waitForURL(web + '/resources');
   await admin
     .getByLabel('搜索作品', { exact: true })
@@ -63,9 +67,23 @@ export async function verifyDiscovery(station, admin, web, uid) {
   await button(admin, '查看作品 ' + workId).click();
   const detail = admin.getByRole('region', { name: '作品详情' });
   await expect(detail.getByText('主页目录', { exact: true })).toBeVisible();
-  await expect(detail.getByText(station.name, { exact: true })).toBeVisible();
+  const currentOwner = detail.locator('dl > div').filter({ hasText: '当前负责工作站' });
+  await expect(currentOwner.getByText(station.name, { exact: true })).toBeVisible();
+  await expect(currentOwner.getByText(original.workstationId, { exact: true })).toBeVisible();
+  const first = detail.locator('dl > div').filter({ hasText: '首次贡献工作站' });
+  await expect(first.getByText(original.workstationId, { exact: true })).toBeVisible();
+  const origins = detail.locator('ol');
+  await expect(origins.getByText(original.workstationId, { exact: true })).toBeVisible();
+  await expect(origins.locator('bdi')).toHaveText(await first.locator('bdi').innerText());
   await expect(detail.getByRole('alert')).toHaveCount(0);
   await capture(admin, 'resources');
+  await expect(detail).toBeFocused();
+  await admin.keyboard.press('Escape');
+  await expect(detail).toHaveCount(0);
+  await expect(button(admin, '查看作品 ' + workId)).toBeFocused();
+  await button(admin, '清除筛选').press('Enter');
+  await expect(admin.getByLabel('搜索作品', { exact: true })).toBeFocused();
+  await expect(admin.getByLabel('搜索作品', { exact: true })).toHaveValue('');
   console.log('PASS 重复行合并、同批确认、关注幂等、管理台作品来源和工作站核对');
   return async (desktop, go) => {
     const current = await station.collection({ action: 'snapshot' });
