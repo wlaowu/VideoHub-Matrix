@@ -70,8 +70,19 @@ fn parse_creator(item: &Value, station: &str) -> Outcome<Creator> {
             "completion",
             "lastCheckedAt",
             "hasGap",
+            "trackingPaused",
+            "tracking",
         ],
     ) || !control["blocked"].is_boolean()
+        || control
+            .get("trackingPaused")
+            .is_some_and(|value| !value.is_boolean())
+        || control.get("tracking").is_some_and(|value| {
+            !matches!(
+                value.as_str(),
+                Some("AUTO" | "CATALOG" | "MANUAL" | "PAUSED")
+            )
+        })
         || !rating(&obj.remove("assessment").ok_or("invalid")?)
         || obj.remove("eligible").is_none_or(|v| !v.is_boolean())
     {
@@ -236,5 +247,49 @@ impl Service {
             _ => return Ok(None),
         };
         Ok(Some(data))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn directory_control_accepts_tracking_projection_fields_and_rejects_bad_types() {
+        let mut control = json!({
+            "revision": 1,
+            "reason": null,
+            "blocked": false,
+            "screening": "PENDING",
+            "firstSource": null,
+            "firstStationId": null,
+            "issues": 0,
+            "completion": null,
+            "lastCheckedAt": null,
+            "hasGap": false,
+            "trackingPaused": true,
+            "tracking": "PAUSED"
+        });
+        assert!(known(
+            &control,
+            &[
+                "revision",
+                "reason",
+                "blocked",
+                "screening",
+                "firstSource",
+                "firstStationId",
+                "issues",
+                "completion",
+                "lastCheckedAt",
+                "hasGap",
+                "trackingPaused",
+                "tracking"
+            ]
+        ));
+        assert!(control["trackingPaused"].is_boolean());
+        assert!(matches!(control["tracking"].as_str(), Some("PAUSED")));
+        control["trackingPaused"] = json!("yes");
+        assert!(!control["trackingPaused"].is_boolean());
     }
 }

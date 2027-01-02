@@ -96,6 +96,7 @@ test('本机历史和缺口只接受本站原分配，暂停跟踪阻止执行�
   const load = await setup(t);
   const { collectionView } = await load('api/collection.ts');
   const { canSend, creatorBlocked } = await load('features/recovery/useStation.ts');
+  const { catalogAction } = await load('features/recovery/catalog.ts');
   const row = {
     uid: '001',
     owner: '本机',
@@ -194,6 +195,12 @@ test('本机历史和缺口只接受本站原分配，暂停跟踪阻止执行�
   assert(!canSend(g, { action: 'plan', plan: { ...local.plan, enabled: true } }));
   assert(canSend(g, { action: 'track', uid: '001', assignmentId: 'a', mode: 'AUTO' }));
   assert(canSend(g, { action: 'track', uid: '001', assignmentId: 'a', mode: 'CATALOG' }));
+  row.catalog.status = 'COMPLETE';
+  row.catalog.pages = 1;
+  row.nextPosition = null;
+  assert.equal(catalogAction(row.catalog), '重新检查目录');
+  assert.equal(creatorBlocked(g, row), false);
+  assert.equal(creatorBlocked(g, row, true), true);
 });
 
 test('矩阵目录核验总数、页码和权限，低分人工继续与 AI 通过分开', async (t) => {

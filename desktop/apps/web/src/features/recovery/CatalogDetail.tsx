@@ -63,7 +63,7 @@ export function CatalogDetail({
   const action =
     local &&
     assignmentId?.trim() &&
-    creator.nextPosition &&
+    (creator.nextPosition || catalog.status === 'COMPLETE') &&
     (afterGap
       ? catalog.screening === 'PASSED' && !catalog.blocked
         ? '继续采集'

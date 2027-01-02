@@ -36,7 +36,12 @@ export function requestBlocked(g: Gate, endpoint: Endpoint, uid?: string) {
   return !!uid && g.state.jobs.some((j) => j.uid === uid && j.state !== 'CONFIRMED');
 }
 export function creatorBlocked(g: Gate, c: Creator, automatic = false) {
-  if (!owns(g, c) || (c.catalog && (!catalogAction(c.catalog) || !c.nextPosition))) return true;
+  if (
+    !owns(g, c) ||
+    (c.catalog &&
+      (!catalogAction(c.catalog) || (!c.nextPosition && c.catalog.status !== 'COMPLETE')))
+  )
+    return true;
   const endpoint = c.catalog ? 'mock.catalog.page' : 'mock.creator.page';
   const tracking = g.state?.local?.tracking.find(
     (t) => t.assignmentId === c.assignmentId && t.uid === c.uid,
