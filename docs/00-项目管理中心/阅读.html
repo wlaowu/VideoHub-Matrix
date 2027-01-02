@@ -858,8 +858,8 @@
 <p><strong>重内容、轻粉丝、轻流量。</strong> 四种方式发现的博主统一按内容评估。优先看短剧占比、剧情连续性和历史作品价值。即使没有合集，也可以凭连续剧情获得高优先级。</p>
 <p>粉丝数、点赞量和更新活跃度只作辅助参考。粉丝少、点赞低或长期停更均不能单独淘汰博主。近期样本不足以判断历史内容时，保留为待评估。评分权重、分级和阈值仍为建议值，待样本验证后确定。</p>
 <h3 id="phase1-3">抖音主页作品列表（已确认）</h3>
-<p>四种发现方式共用一份博主目录。初筛、首次建目录、每 60 天增量检查和手动刷新均使用 <strong>App V3</strong>，从最新页开始，每页最多 20 条。建目录时复用同轮初筛已读的页面，不重复付费。搜索、博主身份查询和普通合集仍按<a href="../01-六阶段方案/依据/VideoHub-TikHub-Douyin-APIs.md">接口清单</a>分别处理。</p>
-<p><strong>Web 仅作备用。</strong> 仅在 App V3 首屏服务故障且确认未发出或未计费时，才可按原授权与限流规则改用 Web。余额、权限、限流和扣费不明按原异常规则处理。翻页中断保留原接口游标，恢复后续读，不跨接口套用游标。Web 返回的作品按作品 ID 去重，保留来源，恢复后在下一次获准的目录读取中核对近期新增，不因恢复自动多查一轮。</p>
+<p>四种发现方式共用一份博主目录。初筛、首次建目录、每 60 天增量检查和手动刷新均使用 <strong>App V3</strong>，从最新页开始，每页最多 20 条。建目录时复用同轮初筛已读的页面，不重复付费。搜索、博主身份查询和普通合集仍按<a href="../01-六阶段方案/依据/VideoHub-TikHub-Douyin-APIs.md">接口清单</a>分别处理。2027-01-02 已确认 01-03.20 不接入 Web 备用，首屏故障沿用原单与既有恢复规则。可靠 <code>mix_id</code> 触发的普通合集补录仍保留。</p>
+<p><strong>当前不接入 Web 备用。</strong> App V3 首屏故障按原单、权限、限流、结果不明和既有恢复规则处理，不切换接口、不跨接口复用游标。发现可靠普通合集 ID 时，按 App V3 合集接口补充目录，按作品 ID 去重并保留主页、合集和散发作品来源。合集补录失败不影响主页结果，不因补录自动下载。</p>
 <h3 id="phase1-4">AI 主导博主初筛</h3>
 <p>四种发现方式共用这套流程。初筛回答“这位博主的历史作品是否值得继续采集”。本地规则只整理数据，AI 综合判断内容价值。初筛不下载视频，也不据此认定剧集齐全或允许发布。</p>
 <ol>
@@ -2852,7 +2852,7 @@
 </ol>
 <h2 id="workflow-2">派工与记录归属</h2>
 <h3 id="workflow-3">同步交付业务与页面</h3>
-<p>用户可操作或需要排障的功能，同批明确入口、双端状态来源、交互、权限与失败恢复。先用隔离样例跑通，再接实际业务模块。总控维护<a href="#local-1">热加载入口</a>，开发会话按任务书在所属端扩展页面，独立工作树避免端口冲突。纯后台变更说明通过哪一页或哪条自动化用例观察，无需重复造页面。</p>
+<p>用户可操作或需要排障的功能，同批明确入口、双端状态来源、交互、权限与失败恢复。先用隔离样例跑通，再接实际业务模块。总控维护<a href="#local-6">热加载入口</a>，开发会话按任务书在所属端扩展页面，独立工作树避免端口冲突。纯后台变更说明通过哪一页或哪条自动化用例观察，无需重复造页面。</p>
 <p>交付报告记录启动方式、可操作步骤、预期与实际状态、模拟边界及未验项。至少核对正常、拒绝、断连和恢复，不让刷新触发付费或重发。分开记录页面演示、隔离联调、原生验证与正式业务验收。</p>
 <p>总控按<a href="#review">需求复核</a>和<a href="../06-开发规范/多Codex会话并行开发规范.md">并行规范</a>确认本批范围，从<a href="../07-开发任务/模板/01-开发任务书.md">任务书</a>派工并维护<a href="#parallel">状态与依赖</a>。开发会话按<a href="../07-开发任务/模板/02-交付报告.md">交付报告</a>记录本任务实施与自审。下文的共享清单、阶段日志、台账、交接及验收表由总控统一更新，避免多个任务改写同一行。</p>
 <h2 id="workflow-4">开发与审计</h2>
@@ -2968,7 +2968,7 @@
 </article>
 <article id="design" data-label="产品设计总纲"><div class="meta">知识库　/　10　·　产品设计总纲<a href="../06-开发规范/UI设计规范/产品设计总纲.md">查看原稿 MD ↗</a></div><h1>产品设计总纲</h1>
 <h2 id="design-1">双端产品入口验收</h2>
-<p>单个功能页通过不代表整条使用路径交付。检查真实启动入口、登录或配对后的默认页、分组导航、实际业务操作、状态更新、返回及退出。空态须说明用户能做的下一步。旧版调试页不代替正式工作台，演练数据不得混入实际归属和统计。移动菜单和桌面宽度切换时恢复焦点及主区可操作性。详见<a href="#local-1">工作站入口</a>。</p>
+<p>单个功能页通过不代表整条使用路径交付。检查真实启动入口、登录或配对后的默认页、分组导航、实际业务操作、状态更新、返回及退出。空态须说明用户能做的下一步。旧版调试页不代替正式工作台，演练数据不得混入实际归属和统计。移动菜单和桌面宽度切换时恢复焦点及主区可操作性。详见<a href="#local-6">工作站入口</a>。</p>
 <p><strong>双端导航</strong>　首页直达，其他已接入页面按业务对象或流程归到二级菜单。新增页面先检查现有分组，避免按功能逐个增加一级入口。组标题只控制展开和折叠。页面链接支持直达、回退和刷新定位，切换导航不产生业务写入。双端分组分别见<a href="../06-开发规范/UI设计规范/桌面端-Plan-B.md">桌面</a>和<a href="../06-开发规范/UI设计规范/管理台-Plan-B.md">管理台</a>。</p>
 <p><a href="../06-开发规范/UI设计规范/README.md">开发前清单</a> · <a href="../06-开发规范/UI设计规范/Plan-B-全系统设计方案.md">全系统方案</a> · <a href="../06-开发规范/UI设计规范/通用交互与数据规范.md">交互与数据</a> · <a href="../06-开发规范/UI设计规范/组件开发规范.md">组件开发</a> · <a href="#accept">UI 质量验收</a></p>
 <p><strong>一个产品，两套界面规范，两套独立组件库。</strong> 两端用户交接同一部剧时，能辨认同一对象、同一版本和同一阶段的结果。各端优先服务自己的高频操作。本文中的管理台指 Next.js Web 界面。NestJS、Temporal 和本机后台负责权威状态、权限和执行，不依赖界面样式或图标。</p>
@@ -3505,7 +3505,7 @@ node scripts/cargo.mjs test --locked --release -p videohub-matrix-core -p videoh
 node scripts/cargo.mjs clippy --locked -p videohub-matrix-core -p videohub-matrix-daemon --all-targets -- -D warnings
 </code></pre>
 <p>构建测试<small>（另见原稿引用的本机或源码材料）</small>分别在默认环境和 <code>NODE_ENV=development</code> 下检查产物不含模拟页面、路由及请求存储。入口测试<small>（另见原稿引用的本机或源码材料）</small>加载实际 Vite 配置，确认开发服务仍能打开指定路由。两种 Rust 配置都校验协议样例和存储行为。调试版另用真实子进程<small>（另见原稿引用的本机或源码材料）</small>测试重连、重放、身份丢失、编号冲突与会话损坏。非调试版用入口测试<small>（另见原稿引用的本机或源码材料）</small>确认明确传入 <code>--lab</code> 仍被拒绝，新目录未创建、已有文件未改写。需要单独复核时，在本地 <code>desktop/</code> 下执行 <code>node scripts/cargo.mjs test --locked --release -p videohub-matrix-daemon --test entry</code>。该命令只验证后台入口，不生成安装包。</p>
-<p>Windows 额外运行 <code>npm.cmd run check:workstation</code>，覆盖旧模拟特性测试配置。日常原生入口按<a href="#local-1">统一启动</a>核对。下列旧骨架场景使用测试夹具，不能据此宣称产品已支持对应功能。</p>
+<p>Windows 额外运行 <code>npm.cmd run check:workstation</code>，覆盖旧模拟特性测试配置。日常原生入口按<a href="#local-6">统一启动</a>核对。下列旧骨架场景使用测试夹具，不能据此宣称产品已支持对应功能。</p>
 <ol>
 <li><p>新建一份模拟任务，记录编号。关闭窗口后从托盘重新打开，核对编号和进度。再次启动不应重复创建任务。</p>
 </li>
@@ -3570,7 +3570,7 @@ node scripts/cargo.mjs clippy --locked -p videohub-matrix-core -p videohub-matri
 <p>复核 Postiz 入口和写入边界时，先完成 <code>npm run test:server</code>，再在有 Docker 的 Linux 仓根运行 <code>scripts/postiz-tools/node_modules/.bin/node scripts/quality/postiz-audit.mjs</code>。使用临时 PostgreSQL 和 Redis，替代 Temporal 连接。脚本分别启动默认配置和开启上游开关的独立进程。核对显式 HTTP 操作、管理员越权拒绝、交接及目录末笔写入回滚。<a href="../08-测试与验收/VER-20261228-postiz-boundaries.md">复验范围与限制</a>。</p>
 <p>跨端改动可用 <code>npm run check:quality</code> 快速核查。编排的静态限制与 <code>npm run test:scenarios</code> 所需独立环境见<a href="#quality">自动检查规范</a>。示范会构建 API 并创建临时 PostgreSQL，不进入默认测试。</p>
 <p>构建后的测试由仓根委派脚本<small>（另见原稿引用的本机或源码材料）</small>调用，包括原接入测试和 <code>server/scripts/matrix-*.test.mjs</code>。新增业务时同步补充真实调用或隔离模拟。Matrix 的新增测试按同一命名进入检查。模块门禁针对直接依赖，无法判断运行时拼接的路径。新增加载方式时要验证实际启动装配。可按<a href="../08-测试与验收/VER-20261225-server-foundation.md">本期验收</a>区分编译、模块加载、回环请求与真实服务。</p>
-<p><a href="#local-9">S3 隔离验证</a>另用一次性 PostgreSQL 空库，覆盖实际数据库约束、交接与设备并发。可同时验证 Next 生产构建和 Chromium。范围与限制见<a href="../08-测试与验收/VER-20261226-server-access.md">验证记录</a>。</p>
+<p><a href="#local-14">S3 隔离验证</a>另用一次性 PostgreSQL 空库，覆盖实际数据库约束、交接与设备并发。可同时验证 Next 生产构建和 Chromium。范围与限制见<a href="../08-测试与验收/VER-20261226-server-access.md">验证记录</a>。</p>
 <p>如需一起检查仓根规则、Rust 核心与后台和双端浏览器交互，在具备两端依赖、Git、Rust、rustfmt、Clippy 和 Chromium 或 Chrome 的 Linux x64 工作树运行 <code>npm run check:linux</code>。该命令已经包含 <code>check:all</code>，无需重复构建。原生窗口验证在 Windows 独立进行。</p>
 <p>需要验证会话、持久化或任务消费时，按<a href="#local">本地联调说明</a>准备隔离环境。涉及外部写操作时，用模拟服务核对并发、超时和重试后的回执。真实凭据、付费请求、上传和发布须另获授权。</p>
 <p>在<a href="../07-开发任务/tasks.md">任务台账</a>关联本次工程验证和未覆盖项。只有实际执行对应业务用例后才更新<a href="../01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx">验收对照表</a>。</p>
@@ -7999,7 +7999,7 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 <td>PM-20261230-003</td>
 <td>01-01 至 03、05 统一采集入口</td>
 <td>已集成，隔离复验通过，真实供方另验</td>
-<td><a href="#local-1">统一入口</a></td>
+<td><a href="#local-6">统一入口</a></td>
 </tr>
 <tr>
 <td>PM-20261230-004</td>
@@ -8211,6 +8211,7 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 <h3 id="parallel-4">下一批计划 · 01-03.20～01-03.24</h3>
 <p>按<a href="#plan-1">总体开发计划</a>执行。下一批先完成 Desktop 最小公共基础层的需求复核和任务书，不提前派发完整公共模块大工程。第 0 批覆盖统一错误、诊断日志、健康检查、网络策略、任务历史、配置版本、磁盘检查和供应商请求接口；随后先做 20/24，再并行 21/22，最后做 23。具体会话和工作树待复核完成后再登记。</p>
 <p>任务书已归档：<a href="../07-开发任务/并行任务/PM-20270101-002-Server-任务书.md">Server</a> · <a href="../07-开发任务/并行任务/PM-20270101-002-Desktop-任务书.md">Desktop</a>。Server/Desktop 已实现并合流 <code>d5e456d</code>，独立复核和本地合流检查完成。真实供方、Windows 原生和正式业务待验证。20-24 仍未派工。</p>
+<p><strong>PM-20270102-004 · 会话 12/13 基线与 UI 边界整改。</strong> 两个旧 Worktree 的未提交候选已保全，分支已 fast-forward 到当前 <code>develop</code> <code>8fcc040</code>。工作站别名、生命周期和历史名称快照业务实现已存在于 <code>develop</code> 的 <code>48894f4</code>、<code>b97e2b4</code>、<code>c6dbd2b</code>、<code>dc90a31</code> 等提交中。旧 stash 只作历史证据，不能再次合入；后续对当前 <code>develop</code> 做独立复核。会话 12/13 的旧 UI 候选仍交会话 3 逐文件复核。详见<a href="../07-开发任务/并行任务/PM-20270102-004-会话12-13基线整改记录.md">整改记录</a>。</p>
 <h3 id="parallel-5">v8 管理台补齐记录</h3>
 <p><strong>PM-20261230-004 · v8 · 管理台十页已集成，隔离复验通过。</strong> 基线 <code>6cc514f</code>。保留一套运行架构，按<a href="#web-coverage">原界面对照表</a>补齐有效管理动作。续办 01-01、01-02、01-03、01-05。</p>
 <table>
@@ -8270,7 +8271,7 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 </tr>
 <tr>
 <td>总控</td>
-<td><a href="#local-1">共用入口与环境</a>、协议、Windows 快捷方式、集成与复测</td>
+<td><a href="#local-6">共用入口与环境</a>、协议、Windows 快捷方式、集成与复测</td>
 <td>先核假源同版数据，再释放旧入口。保留历史库和在用绑定</td>
 </tr>
 </tbody></table>
@@ -8807,7 +8808,7 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 <p><strong>2027-01-01 · PM-20261231-01-03</strong>　<a href="../08-测试与验收/VER-20270101-discovery-scope18.md">前 18 项实测</a> · <a href="../05-技术架构/07-架构图/已确认方案/23-发现分工与博主退回.svg">发现分工与退回</a>。原有勾选保留其原验收范围。候选代码、模拟供方及分项自测不等于开发全集成或正式平台验收。</p>
 <p><strong>PM-20261230-005 · 业务分项。</strong> <a href="../07-开发任务/index.html#lists/01-03">按状态查看</a> · <a href="#phase1-check">判定口径与复现</a> · <a href="#catalog-work-13">原项对照</a>。</p>
 <p><strong>PM-20261230-004 · <a href="#web-coverage">管理台功能对照</a>。</strong> 按站、未分配、UID、名称和主页标识检索发现记录，超过首批预览的目录仍可翻页。Web 不发起外部采集。</p>
-<p><strong>PM-20261230-003 · <a href="#local-1">统一入口</a>。</strong> 在同一工作站搜索、预览、添加、读取首屏。管理台由同一 Matrix API 读取归属、发现记录和采集原单。开发模拟响应不计作真实平台验收。</p>
+<p><strong>PM-20261230-003 · <a href="#local-6">统一入口</a>。</strong> 在同一工作站搜索、预览、添加、读取首屏。管理台由同一 Matrix API 读取归属、发现记录和采集原单。开发模拟响应不计作真实平台验收。</p>
 <p><a href="#plan">总体计划</a> · <a href="#phase1">阶段原稿</a> · <a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">开发日志</a> · <a href="../01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx">业务验收表</a></p>
 <p><strong>建议批次</strong>　 C、D 　　<strong>前置条件</strong>　先接指定博主，原单与标识规则复用同目录 02。</p>
 <h2 id="catalog-work-1">开发与复核</h2>
@@ -8831,7 +8832,7 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 <li><input disabled="" type="checkbox"> <strong>01-03.17 · 部分完成 · 工作站模式与定时发现</strong> 确认按空位分开领取发现任务与候选博主。服务端已测并发分工。模拟源已测重启后领发现任务、领博主、读首屏及满额停止，SQLite 已验轮转。 · T02、T11、T13 · 采集中心<small>（另见原稿引用的本机或源码材料）</small> · <a href="#phase1-14">阶段原稿</a> · <a href="../08-测试与验收/VER-20270101-discovery-scope18.md">二轮核验</a></li>
 <li><input disabled="" type="checkbox"> <strong>01-03.18 · 部分完成 · 客户端三个博主入口与任务明细</strong> 保留三个入口，支持重点线索、矩阵查询、逐人退回与旧分配拒绝。已测 124 位博主、筛选、历史、逐项退回、重启与旧分配重报。正式窗口另验。 · T02、T07、T08 · 发现入口<small>（另见原稿引用的本机或源码材料）</small> · 本机分配<small>（另见原稿引用的本机或源码材料）</small> · 管理摘要<small>（另见原稿引用的本机或源码材料）</small> · <a href="../08-测试与验收/VER-20270101-discovery-scope18.md">二轮核验</a></li>
 <li><input checked="" disabled="" type="checkbox"> <strong>01-03.19 · 已完成 · 按博主跟踪与增量（仅代码与隔离验收）</strong> 已确认自动增量只针对已归属博主。自动任务或手动刷新先发现并写入新作品目录，不直接下载。去重、来源留证、类型与黑名单规则、AI 初筛和采集策略判断后，才进入下载候选或仅目录状态。自动发现新作品不新增博主归属。自动采集、仅更新目录、手动采集、暂停跟踪分开。默认 60 天或手动刷新，从最新页核对，置顶或单条重复不停，成功读完才改时间。Server 已完成当前归属、暂停、转派隔离、分类证据和目录回执边界；Desktop 已接入本机 60 天到期调度、<code>lastAttemptAt</code>、<code>lastSuccessfulCheckAt</code>、<code>nextCheckAt</code>、手动成功更新时间和 TikHub 已归属博主跟踪开关。已合入 <code>develop</code> <code>340801d</code>，本地隔离测试、GitHub Actions 和 Windows Desktop QA 通过。真实 TikHub、正式费用、长期无人值守、Windows 原生安装和业务验收仍待验证。 · T08、T11、T24 · <a href="#phase1-28">阶段原稿</a> · <a href="../08-测试与验收/VER-20270101-01-03.19-tracking-catalog.md">集成验收</a> · <a href="#catalog-work-6">目录验收</a></li>
-<li><input disabled="" type="checkbox"> <strong>01-03.20 · 未开发 · 首屏备用与普通合集补录</strong> 确认 App 首屏故障且未发或未计费才允许 Web 备用。不得复用不同接口的游标。按普通合集 ID 补目录并保留散发作品。 · T08、T09 · <a href="#phase1-3">阶段原稿</a> · 供方适配<small>（另见原稿引用的本机或源码材料）</small></li>
+<li><input disabled="" type="checkbox"> <strong>01-03.20 · 未开发 · App V3 首屏与普通合集补录</strong> 不接入 Web 备用。首屏故障按原单、权限、限流、结果不明和既有恢复规则处理。发现可靠普通合集 ID 后按 App V3 合集接口补目录，按作品 ID 去重，保留主页来源、合集来源和没有合集归属的散发作品。合集不用于直接分剧或下载，补录失败不影响主页目录。 · T08、T09 · <a href="../10-讨论与决策/2027/01月/DEC-021-01-03.20首屏与普通合集补录.md">DEC-021</a> · <a href="#phase1-3">阶段原稿</a> · 供方适配<small>（另见原稿引用的本机或源码材料）</small></li>
 <li><input disabled="" type="checkbox"> <strong>01-03.21 · 未开发 · 来源转化与跨期成果统计</strong> 今日、近 7 天、累计按首次发现和首次通过计数，按四来源看贡献，后续命中另列。下载、入库和实际成本依赖回执，数据未接不显示零。 · T02、T07、T11、T35 · <a href="#phase1-15">阶段原稿</a> · <a href="#web-coverage">Web验收</a></li>
 <li><input disabled="" type="checkbox"> <strong>01-03.22 · 未开发 · 矩阵发现策略与样本配置</strong> 管理端统一维护题材、关键词、检查周期、发现与推荐开关、筛选规则和提示词。客户端同步后按本机模式执行。 · T02、T07、T11 · <a href="#phase1-13">阶段原稿</a></li>
 <li><input disabled="" type="checkbox"> <strong>01-03.23 · 未开发 · 平台剧排除与类型待核</strong> 按明确标识过滤平台结构化短剧，保留同博主普通作品和普通合集。仅有付费字段名不能排除，证据冲突的作品不下载。 · T06、T12 · <a href="#phase1-1">阶段原稿</a> · <a href="#catalog-test">归档首屏</a></li>
@@ -9300,16 +9301,16 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 <tr>
 <td>12</td>
 <td>未勾</td>
-<td>首屏故障时的 Web 备用</td>
+<td>App V3 首屏故障与合集补录</td>
 <td>01-03.20</td>
-<td>只适用于作品首屏，05 身份查询不能代替。</td>
+<td>不切 Web，按原单处理；合集只补目录，不直接下载。</td>
 </tr>
 </tbody></table>
 </article>
 <article id="a4-work" data-label="联调与验收清单"><div class="meta">知识库　/　38　·　联调与验收清单<a href="../07-开发任务/01-片源发现与采集/05-A批次联调与验收清单.md">查看原稿 MD ↗</a></div><h1>A 批次第 02 轮 · 联调与验收清单</h1>
 <p><strong>PM-20261230-005 · 联调分项。</strong> <a href="../07-开发任务/index.html#lists/01-05">按状态查看</a> · <a href="#phase1-check">判定口径与复现</a> · <a href="#a4-work-17">原项对照</a>。</p>
 <p><strong>PM-20261230-004 · <a href="#web-coverage">管理台功能对照</a>。</strong> 按旧版八页、现有入口和角色逐项复测。验第 101 条、双站同名、并发配置、暂停、恢复和留证。</p>
-<p><strong>PM-20261230-003 · <a href="#local-1">统一入口</a>。</strong> 运行 <code>npm run test:matrix</code> 验收原机配对、同库归属、搜索复用、首屏回执、重启、退出。故障专项另跑 <code>npm run test:recovery-matrix</code>，不得作为日常运行应用。</p>
+<p><strong>PM-20261230-003 · <a href="#local-6">统一入口</a>。</strong> 运行 <code>npm run test:matrix</code> 验收原机配对、同库归属、搜索复用、首屏回执、重启、退出。故障专项另跑 <code>npm run test:recovery-matrix</code>，不得作为日常运行应用。</p>
 <p><strong>原轮次范围。</strong> PM-20261226-022 · 2026-12-26 · 隔离联调范围见 023、024 任务书 v1。A 是工作站与原单基础，A4 是合流验收。<strong>这轮验收要求两台工作站对一个模拟目录页完成一次受控采集。</strong> 先分清谁有执行权，再证明只有经额外授权的只读超时才可产生第二笔费用。</p>
 <p><strong>现行补充。</strong> PM-20261229-010 增加<a href="#catalog-work-6">目录非末页空页</a>的有限重试。两种情况均可能再次收费，共用一次补发，不改原轮次成绩。</p>
 <p><a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">上一轮记录</a> · <a href="#phase1">第一阶段原稿</a> · <a href="../01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx">验收对照表</a> · <a href="../05-技术架构/技术手册.html#server-5">Postiz 实施位置</a> · <a href="../05-技术架构/技术手册.html#data-9">协议草案</a> · <a href="#parallel-13">依赖与状态</a></p>
@@ -9463,7 +9464,7 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 </tbody></table>
 <p><strong>范围限制。</strong> 客户端找博主。服务端仅核权、归属去重、限流、统计调用、收回执与余额预警。发现前只做无 UID 的协议反例与并发模拟，不在服务端做搜索。原第 02 轮不实现完整发现策略、60 天目录调度、真实取址下载、PowerTokens 初筛、UI、R2 或发布。PowerTokens 仍按独立的 24 小时授权协议另验。</p>
 <h2 id="a4-work-5">隔离接口</h2>
-<p>历史样例使用受控测试身份。现行先核对<a href="#local-1">原机入口</a>，不能用浏览器选站代替真实配对。</p>
+<p>历史样例使用受控测试身份。现行先核对<a href="#local-6">原机入口</a>，不能用浏览器选站代替真实配对。</p>
 <p>第 02 轮双方以 collection-v1<small>（另见原稿引用的本机或源码材料）</small> 和 workstation-v1<small>（另见原稿引用的本机或源码材料）</small> 为共同输入，优先打通清单 01。限定本机模拟，生产身份和供应商参数另验。</p>
 <ul>
 <li>路径相对 basePath，lookup 中带请求号或回执号的查询用 GET，其余用 POST。测试进程为每个回环连接绑定可信的设备上下文，独立模拟 A、B 和另一矩阵。登记仅携带版本，身份来自模拟适配器，禁止信任调用方自报身份。心跳用 sync，带原分配时将响应中的 assignment 传给重连判断。</li>
@@ -9780,7 +9781,7 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 <ul>
 <li>原有心跳兼容，扩展与分配查询互斥。断网后只在重新同步成功时放行，设备禁用后不自行抢占会话。</li>
 <li>旧版已验部分路径。同一 Key 充值后排队请求重新申请。接口级 403、429 期间目录可继续。已确认暂停时不签新许可。此前通过的用例未覆盖签发后发送前的暂停或版本变化，见 <a href="../08-测试与验收/阶段审计/PM-20261228-006/index.html#tests/E24">E24 反例</a>，临发复核当时待整改。</li>
-<li>当时的桌面调试入口可刷新、重启、模拟异常。当前由<a href="#local-1">统一工作台</a>和测试夹具分别承接。</li>
+<li>当时的桌面调试入口可刷新、重启、模拟异常。当前由<a href="#local-6">统一工作台</a>和测试夹具分别承接。</li>
 <li>真实余额轮询、设备证明、正式接口和 Windows 原生长稳另验。</li>
 </ul>
 <h2 id="a4-work-15">2026-12-27 · 会话 4、5 续办 v2（原交付快照）</h2>
@@ -10035,7 +10036,80 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 </tbody></table>
 </article>
 <article id="local" data-label="本地联调"><div class="meta">知识库　/　40　·　本地联调<a href="../09-部署与运维/本地联调.md">查看原稿 MD ↗</a></div><h1>Matrix 本地联调</h1>
-<h2 id="local-1">工作站热加载</h2>
+<h2 id="local-1">运行目录和版本基线标准</h2>
+<p>本地运行分成四种模式，不能把它们都称为“最新代码”。</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>目录</th>
+<th>用途</th>
+<th>是否允许未提交改动</th>
+<th>能否作为验收基线</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>开发热加载</td>
+<td>当前开发工作树</td>
+<td>日常修改 React、Server 和脚本</td>
+<td>允许</td>
+<td>不能直接作为正式验收</td>
+</tr>
+<tr>
+<td>本地集成验证</td>
+<td>从指定 <code>develop</code> SHA 创建的临时干净工作树</td>
+<td>合流、回归和双端联调</td>
+<td>不允许</td>
+<td>可以</td>
+</tr>
+<tr>
+<td>Windows 原生验证</td>
+<td>独立 Windows 仓库工作树</td>
+<td>Tauri、WebView2、MSVC、托盘和安装验证</td>
+<td>不允许</td>
+<td>可以</td>
+</tr>
+<tr>
+<td>发布/试点</td>
+<td>固定版本或标签的只读构建目录</td>
+<td>受控部署和业务验收</td>
+<td>不允许</td>
+<td>可以</td>
+</tr>
+</tbody></table>
+<h3 id="local-2">开发热加载模式</h3>
+<ul>
+<li><code>npm run dev:matrix</code> 使用当前工作树，因此会读取未提交改动。</li>
+<li>这是为了提高开发效率，不能把页面显示正常当作远端 <code>develop</code> 已同步。</li>
+<li>启动记录必须能查到工作目录、分支、HEAD、是否 dirty、服务端端口和桌面热加载端口。</li>
+<li>开发模式禁止使用真实 TikHub、PowerTokens、R2、YouTube 凭据和正式数据库。</li>
+</ul>
+<h3 id="local-3">验收基线模式</h3>
+<p>验收前必须从目标 SHA 创建干净工作树，并核对：</p>
+<pre><code class="language-bash">git fetch origin develop
+git worktree add --detach /tmp/vhm-accept-&lt;sha&gt; &lt;sha&gt;
+git -C /tmp/vhm-accept-&lt;sha&gt; status --porcelain
+git -C /tmp/vhm-accept-&lt;sha&gt; rev-parse HEAD
+</code></pre>
+<p>只有工作树为空、HEAD 等于批准 SHA、依赖和数据库均为隔离实例时，才可以称为该 SHA 的验收运行。验收服务、端口、SQLite、PostgreSQL、Redis、Temporal 和工作站身份都不能复用开发热加载实例。</p>
+<h3 id="local-4">“最新代码”的判定</h3>
+<p>只有同时满足以下条件才能称为同步到最新 <code>develop</code>：</p>
+<ol>
+<li>本地分支指向批准的远端 <code>develop</code> SHA。</li>
+<li><code>git status --porcelain</code> 为空。</li>
+<li>Desktop、Server、测试脚本和必要文档来自同一 SHA。</li>
+<li>运行中的进程工作目录就是该干净工作树。</li>
+<li>启动日志记录了 SHA、分支、工作目录和配置环境。</li>
+</ol>
+<p>如果工作树存在未提交改动，应称为“本地开发版本”。如果工作树落后或领先远端，应显示具体差异，不得称为“最新”。</p>
+<h3 id="local-5">当前项目的使用约定</h3>
+<ul>
+<li>你平时打开的 5417 管理台和 5297 桌面热加载页面属于开发热加载模式。</li>
+<li>需要测试某个确定版本时，先创建干净验收工作树，再从该目录启动 Server 和 Desktop。</li>
+<li>任何测试结论都要记录被测 SHA，不能只记录端口地址或截图。</li>
+<li>开发工作树、验收工作树和 Windows 原生工作树分别维护依赖、target、SQLite 和凭据，禁止互相复制运行数据。</li>
+</ul>
+<h2 id="local-6">工作站热加载</h2>
 <p><strong>2026-12-30 · PM-20261230-003</strong>　<a href="../05-技术架构/07-架构图/已确认方案/22-统一工作站与采集入口.svg">图 22 · 统一入口</a> · <a href="../00-项目管理中心/index.html#decision/DEC-001">DEC-001</a> · <a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">第一阶段记录</a></p>
 <p>Windows 继续用桌面两个快捷方式。二者都先检查同一套开发服务，重复打开不会再建库或多开一套应用。开发与正式各用各的数据库、设备和供应商配置。</p>
 <table>
@@ -10062,7 +10136,7 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 <td>Vite 提供桌面热加载资源，仅供开发。直接在浏览器打开不能获得设备身份。</td>
 </tr>
 </tbody></table>
-<h3 id="local-2">本机隔离登录凭据</h3>
+<h3 id="local-7">本机隔离登录凭据</h3>
 <p>以下信息只适用于本机 <code>127.0.0.1</code> 隔离联调服务，不适用于生产环境、远程环境或正式账号。</p>
 <table>
 <thead>
@@ -10085,7 +10159,7 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 </tr>
 </tbody></table>
 <p>密码变更后以本节和本地 <code>workbench.json</code> 的最新值为准。不要把这组凭据复制到截图、工单、聊天记录或任何正式配置。</p>
-<h3 id="local-3">Web 管理台操作地图</h3>
+<h3 id="local-8">Web 管理台操作地图</h3>
 <p>管理员使用同一侧栏。窄屏先打开导航。首登需改密时先完成改密流程。运营成员只能访问获准的日历和通知，不能用直接输入网址取得管理权限。</p>
 <table>
 <thead>
@@ -10128,7 +10202,7 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 </tbody></table>
 <p><strong>设置的影响。</strong> 账号限流覆盖所有工作站，接口限流分别约束每类请求。管理员暂停只拦新放行，已有回执仍能提交。手动恢复不会解除供应商余额耗尽、权限或限流。多个矩阵共用同一账号时设置只读。两个管理员同时提交，过期表单须重新载入。开发样本显示的余额和预警不表示真实扣费。没有预算锁定、模拟充值或手工核账操作。</p>
 <p><a href="#web-coverage">旧入口对照及验收</a> · <a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">第一阶段日志</a></p>
-<h3 id="local-4">首次准备与日常命令</h3>
+<h3 id="local-9">首次准备与日常命令</h3>
 <ol>
 <li>WSL 使用 Linux x64、systemd 用户服务、Node 24、仓内锁定工具与双端依赖<small>（另见原稿引用的本机或源码材料）</small>、本机 Docker。预置 <code>postgres:16-alpine</code>、<code>redis:8.2.10-bookworm</code> 和本地 Temporal CLI。CLI 放入 <code>artifacts/postiz-local/temporal</code>，也可设 <code>MATRIX_TEST_TEMPORAL</code> 绝对路径。首次启动会编译实际 API 和管理台。</li>
 <li>Windows 需要 WebView2、MSVC、Rust 和 Node 24。<code>~/.config/videohub-matrix/development.sh</code> 可导出 <code>MATRIX_WINDOWS_BUILD_DIR</code> 指向本项目独占的 NTFS 构建目录（WSL 绝对路径）、<code>MATRIX_WINDOWS_CARGO_HOME</code> 指向已准备依赖的离线 Cargo 缓存、<code>MATRIX_WINDOWS_WORKSPACE</code> 指向原绑定目录。配置仅放本机，不能填供应商凭据。工作区默认在构建根下 <code>workstation-v7</code>，保持稳定，切勿把旧模拟站目录设为绑定目录。</li>
@@ -10136,18 +10210,18 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 <li><code>npm run dev:matrix:status</code> 查三处就绪情况。前端 React 改动热加载。管理台或服务端改动后用 <code>npm run dev:matrix:restart</code>。Rust 改动要在工作空闲时退出旧版原生窗口及其后台，再用客户端快捷方式重新编译。发现其他工作区、端口冲突或已有本机服务配置时停止启动，先核对归属，禁止批量结束进程。</li>
 <li><code>npm run dev:matrix:stop</code> 仅停本项目 WSL 服务，保留业务库、工作站和旧演练资料。Windows 客户端会显示断线。<code>journalctl --user -u videohub-matrix-dev.service</code> 查本机启动记录。测试夹具的进程和随机端口不会成为日常入口。</li>
 </ol>
-<h3 id="local-5">环境和数据</h3>
+<h3 id="local-10">环境和数据</h3>
 <ul>
 <li><code>MATRIX_PROFILE_DIR</code> 默认沿用 <code>~/.local/state/vhm-ui6/demo</code>。首次仅在新建专用目录初始化开发库、矩阵及隔离管理员。账户信息以该目录的私有 <code>workbench.json</code> 为准，本页上方仅登记当前本机联调凭据。不要把凭据复制到截图、工单或正式配置。首次切换可能需重新登录管理台。<code>station.json</code> 只用于本地安装引导。已初始化目录不重置、不自动运行迁移。保留原配对需使用同一 Windows 用户、工作区、矩阵及 API 根地址。</li>
 <li>每套环境一份 PostgreSQL 和 Redis。PostgreSQL 持久化，Redis 与 Temporal 开发进程可重建。仅测试使用临时数据库，独立演练的旧库和工作站原样保留，不自动混入已配对的矩阵。原 5397、5398、站点选择器和模拟故障按钮不再供日常使用。</li>
 <li><code>dev:matrix</code> 显式选择本机 <code>mock</code>。Rust 按已批准的业务请求构造样本，无真实费用。未开通数据源时禁止新请求。正式 <code>tikhub</code> 要求生产配置、API 自身 TLS、HTTPS 管理台、采集策略和服务端专用密钥，参见 Matrix 模板<small>（另见原稿引用的本机或源码材料）</small>。平台访问只在工作站后台。请求地址固定，密钥不交给页面。02、05、10 的请求与解析只做离线核验。热榜、相似推荐等无正式映射的入口不得假装成功。</li>
 <li>不把旧采集库改作正式库，不在开发库切换真实密钥。上线前独立配置数据库、权限、限流、证书与安装证明，实际付费请求另行获准。</li>
 </ul>
-<h3 id="local-6">主页导入与目录演示</h3>
+<h3 id="local-11">主页导入与目录演示</h3>
 <p>打开客户端“发现博主”，搜索“短剧”，对未分配的记录选择“添加采集”。也可以粘贴 <code>https://www.douyin.com/user/matrix_demo_01</code>，预览并确认。进入“我的博主”查看作品目录，读取首屏。回管理台检查同一 UID、工作站、来源、目录和采集原单。未通过初筛不能接着翻页。重复查看不新建任务。已有数据时以本机实际归属和进度为准。</p>
-<h3 id="local-7">双站联调步骤</h3>
+<h3 id="local-12">双站联调步骤</h3>
 <p>日常复核用两个独立的已配对测试工作区。甲领取后乙检查已有归属。管理员只转派指定博主，原工作站同步分配后停止相关采集。独立测试在未运行开发服务的隔离副本执行 <code>npm run test:matrix</code>，使用 Linux Chromium、Rust、随机回环端口和新建库，验证真实后台、登录审批、搜索复用、认领、目录、回执及重启。<code>test:recovery-ui</code> 和 <code>test:recovery-admin</code> 都指向这套联测。<code>npm run test:recovery-matrix</code> 保留旧双站及 402、403、429 故障回归，固定样例仅在测试回调内可用。</p>
-<h2 id="local-8">Postiz 管理台与编排</h2>
+<h2 id="local-13">Postiz 管理台与编排</h2>
 <p>以下用于单独验证自备的隔离服务配置。日常使用上面的成套入口即可，不必再启动这些实例。</p>
 <p>在 Linux x64 仓根按 <a href="../05-技术架构/技术手册.html#server">Postiz 接入说明</a>安装依赖。只做构建和离线测试时运行 <code>npm run test:server</code> 即可。需要联调时再准备以下独立环境。</p>
 <ol>
@@ -10156,13 +10230,13 @@ Windows 工作站  ·  原片留在本机，Rust 后台执行并保存断点
 <li>首次联调需要针对新库单独核准并应用 Prisma 模型<small>（另见原稿引用的本机或源码材料）</small>。仓根安装、构建和默认检查不推送数据库结构。下方独立验证和 <code>npm run test:scenarios</code> 只初始化自己创建的临时库。旧 SQL 和快照<small>（另见原稿引用的本机或源码材料）</small> 仅供历史追溯。上游重置、PM2 和发布脚本未接入仓根流程。</li>
 <li>在隔离环境运行 <code>npm run dev:server</code>。默认 Web、API、编排健康检查分别使用 4200、3000、3002 端口，开发服务可能监听所有网卡。可通过 <code>/health/status</code> 检查编排服务到 Temporal 命名空间的连接。</li>
 </ol>
-<h2 id="local-9">身份与权限的独立验证</h2>
+<h2 id="local-14">身份与权限的独立验证</h2>
 <p>先运行 <code>npm run test:server</code>。如 Prisma 定义有变化，先按<a href="../05-技术架构/技术手册.html#server-8">安装说明</a>重新生成客户端。以下脚本要求 Linux 本机 Docker 已有 <code>postgres:16-alpine</code> 镜像。浏览器验证另需 <code>/usr/bin/chromium</code>。</p>
 <pre><code class="language-bash">scripts/postiz-tools/node_modules/.bin/node server/scripts/matrix-access.postgres.mjs --browser
 </code></pre>
 <p>验证脚本<small>（另见原稿引用的本机或源码材料）</small>每次创建一次性容器，在内存卷上初始化空库，仅使用回环端口和临时凭据。直接运行和从仓根运行均固定使用 <code>unix:///var/run/docker.sock</code> 和临时 Docker 配置，不继承远端上下文，也不会拉取镜像。去掉 <code>--browser</code> 可只验证 NestJS、PostgreSQL 和模拟授权。此检查独立于默认构建和测试，不需要已有数据库、Redis、Temporal 或正式凭据。</p>
 <p>脚本取得容器 ID 后，正常结束、断言失败、收到 SIGINT 或 SIGTERM 时会尝试停止这个容器。Docker 自动移除可能晚于停止命令返回。断电、强制终止或 Docker 不可用时无法保证清理，须核实本次容器归属，不能按镜像名批量停止。</p>
-<h2 id="local-10">验证编排进程实际消费任务</h2>
+<h2 id="local-15">验证编排进程实际消费任务</h2>
 <p>在专用开发环境中使用 Temporal CLI。下例假定本机 7233 端口空闲，使用独立开发命名空间，配置与上文一致。首先在单独终端启动内存服务。停止进程后执行历史会丢失。</p>
 <pre><code class="language-bash">temporal server start-dev --ip 127.0.0.1 --port 7233 --namespace matrix-dev --headless
 </code></pre>
@@ -10173,7 +10247,7 @@ temporal workflow execute --address 127.0.0.1:7233 --namespace matrix-dev \
   --workflow-id &quot;matrix-smoke-$(cat /proc/sys/kernel/random/uuid)&quot; --execution-timeout 30s
 </code></pre>
 <p>健康接口只证明能查询命名空间。验收探针还要看到工作流完成，返回协议版本 1 和平台列表 <code>[&quot;youtube&quot;]</code>。如果超时，先按原编号检查队列、运行历史和活动注册。探针不读业务库、不调用平台。<a href="#readiness-4">本次隔离实测</a>另核对了先投递后启动的执行历史。</p>
-<h2 id="local-11">核对联调范围</h2>
+<h2 id="local-16">核对联调范围</h2>
 <p>当前不提供公开注册或管理员自动建号。空库需另行准备隔离的测试管理员及组织成员关系。管理员可建运营账号和移交已有频道。真实 Google 授权与发布未接入。先确认浏览器和 API 使用同一套隔离配置，编排进程连接目标命名空间。登录、数据库写入和任务消费分别留存验证结果，详见<a href="#server">服务端验证</a>。</p>
 <p>联调使用模拟频道与脱敏数据。生产部署、真实授权和外部发布另行确认。</p>
 </article>
@@ -10211,7 +10285,7 @@ temporal workflow execute --address 127.0.0.1:7233 --namespace matrix-dev \
 </tr>
 </tbody></table>
 <ul>
-<li>临时分支以 <code>task/</code>、台账 PM 编号、英文短描述命名。本地和远端同名计一个，在用和待清理合计不超过四个。已有四个时可继续原任务，不得再建第五个。创建前核实两端名称、用途及剩余名额。优先复用本任务分支，禁止按阶段或每个任务批量建分支。</li>
+<li>临时分支以 <code>task/</code>、台账 PM 编号、英文短描述命名。本地和远端同名计一个，在用和待清理合计不超过五个。五个名额对应 UI、Server、Desktop、Server 整改和 Desktop 整改。已有五个时可继续原任务，不得再建第六个。会话 9 的验收控制 Worktree 使用候选 SHA 的 detached HEAD，不创建额外可写分支。创建前核实两端名称、用途及剩余名额。优先复用本任务分支，禁止按阶段或每个任务批量建分支。</li>
 <li>由总控按<a href="../06-开发规范/Git-Worktree管理规范.md">工作树规范</a>从已核对的 <code>develop</code> 创建。并行工作使用独立工作树，不切换其他会话正在使用的工作区。稳定版紧急修复先明确基线和回合并路径，仍须用户批准进入 <code>main</code>。</li>
 <li>收尾核对任务状态、最后活动和合入证据。已合入或长期无进展时提醒用户。不得按时间自动删除，不得擅自清除未合入的工作。</li>
 <li>标签、Release、删除分支、强推、改写历史、仓库权限、计费、部署、签名和正式发布均未包含在日常授权内。</li>
@@ -10592,7 +10666,7 @@ npm run test:collection
 </tr>
 <tr>
 <td>6 日常环境</td>
-<td><a href="#local-7">双站操作步骤</a>。热加载逻辑在 WSL，Windows 壳显示原生调试，管理台在本机 5397。</td>
+<td><a href="#local-12">双站操作步骤</a>。热加载逻辑在 WSL，Windows 壳显示原生调试，管理台在本机 5397。</td>
 </tr>
 <tr>
 <td>7 自动化与审计</td>
@@ -10807,7 +10881,7 @@ npm run test:collection
 <ol>
 <li><strong>需求、底层和界面（1–3）</strong>　限第一阶段清单 03 方式二中的主页链接。两端实施、分工和复验记录齐备。桌面页实际操作并逐列核对 20 条归档记录，18 个明确集号、2 个未知。假域名提示解析失败。管理台实际操作转派并核对进度。</li>
 <li><strong>接口、持久化、恢复（4–5）</strong>　经过 Rust 后台、SQLite、NestJS、PostgreSQL、Redis 和回环提供方。初筛待定、黑名单、预算、丢回执、重启、拒绝和循环游标有对照证据。隔离复现旧 Prisma 客户端构建报 32 个错误后，开发启动和联调入口改为先用仓内锁定 CLI 生成客户端，再构建，旧客户端升级复跑通过。</li>
-<li><strong>开发环境（6）</strong>　<a href="#local-6">本地操作步骤</a>。在隔离浏览器中操作 Vite 和 Next.js。Windows 独立 WebView2 宿主使用同一页面完成 2 页、3 部、3 次模拟发送。随后使用实际 Tauri 调试程序完成原生复验，见下文。</li>
+<li><strong>开发环境（6）</strong>　<a href="#local-11">本地操作步骤</a>。在隔离浏览器中操作 Vite 和 Next.js。Windows 独立 WebView2 宿主使用同一页面完成 2 页、3 部、3 次模拟发送。随后使用实际 Tauri 调试程序完成原生复验，见下文。</li>
 <li><strong>自动化、独立审计与总控联调（7–8）</strong>　<code>check:quality</code>、<code>test:ui</code>、桌面 Web 构建、桌面前端 100 项、服务端常规四组 100 项通过。PostgreSQL 目录 25 项、边界 21 项、旧库升级与失败回滚、管理台目录组件均通过。Linux 核心和后台调试 130 项、发布配置 50 项通过。Windows 离线工作区 142 项通过。双站恢复、8 组目录联调、37 个 A4 场景、两端页面验证通过。两个任务提交的 GitHub Actions 实际运行数均为 0。</li>
 <li><strong>业务与交接（9–10）</strong>　只勾选清单 03 的四项隔离演示。T02–T05、T08、T10、T12 仅验证所列分项。未使用真实凭据、TikHub 计费、真实后页、AI 评分、下载或上传。未验正式安装包。工作站、管理台、协议、清单、日志和交接同步记录，未标记整项业务完成。</li>
 </ol>
@@ -11313,7 +11387,7 @@ npm run check:architecture
 </article>
 <article id="web-coverage" data-label="Web 页面与功能核对"><div class="meta">知识库　/　50　·　Web 页面与功能核对<a href="../08-测试与验收/VER-20261230-web-coverage.md">查看原稿 MD ↗</a></div><h1>Matrix Web 管理台功能覆盖审计</h1><div class="context-note">这是原验证时点的记录。<a href="../08-测试与验收/阶段审计/PM-20261228-006/index.html#tests">对照 PM-20261228-006 阶段审计测试</a>。</div>
 <p>2026-12-30 · PM-20261230-004 · 第一阶段 01-01、01-02、01-03、01-05 · 开工基线 <code>6cc514f</code></p>
-<p><a href="../07-开发任务/tasks.md">任务台账</a> · <a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">阶段日志</a> · <a href="#local-1">运行入口</a> · <a href="#overview">六阶段方案</a> · <a href="../01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx">正式验收表</a></p>
+<p><a href="../07-开发任务/tasks.md">任务台账</a> · <a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">阶段日志</a> · <a href="#local-6">运行入口</a> · <a href="#overview">六阶段方案</a> · <a href="../01-六阶段方案/VideoHub-阶段与源码验收对照.xlsx">正式验收表</a></p>
 <p><strong>结论。</strong> 日常只有一个运营管理台。v7 保留了 v6 六个业务页面，加了“采集原单”。原演练台的异常查询、费用和策略只迁入了部分内容。最容易漏掉的是早于最近 100 次执行的异常，以及无法在页面修改的采集开关。v8 已接通管理员 10 个业务路由，在原七页基础上增加异常原单、消费统计和采集设置。</p>
 <p>以下“已有”指基线源码与历史记录可证，验收结果见第七节。“后续”只追踪已确认需求，不计入本次完成数。登录、改密、退出、弹窗、抽屉和通知不单独算业务页。本文不变更 T01–T113 的正式验收状态。</p>
 <h2 id="web-coverage-1">一、四个入口分别是什么</h2>
@@ -13892,10 +13966,10 @@ nonce
 <p><strong>第一阶段仍未整体验收。</strong> 先打开<a href="../07-开发任务/index.html#lists/01?track=business">业务分项</a>、<a href="../07-开发任务/index.html#lists/01?track=joint">联调分项</a>或<a href="#phase1-check">校准复验记录</a>。原 52 项及旧勾选均可追溯。业务按已完成、部分完成、待验证、未开发区分，联调与正式 T 表单列。</p>
 <p><strong>PM-20261230-006 已完成两项缺口修复。</strong> <a href="../07-开发任务/index.html#lists/01-02.05">01-02.05</a> 未知单价已允许跨端确认并保留 <code>null</code>，Windows 隔离回归通过。<a href="../07-开发任务/index.html#lists/01-02.06">01-02.06</a> 采集回执入口已对齐 1 MiB，边界回归通过。详见<a href="../08-测试与验收/VER-20261230-phase1-remediation.md">修复复验</a>。重启补报、正式供应商、反向代理和正式安装仍待验证，下载链仍未开发。</p>
 <h3 id="project-6">PM-20261230-004 · 管理台整合记录</h3>
-<p><strong>v8 · 管理台十页已集成，隔离复验通过。</strong> <a href="#local-3">操作地图</a> · <a href="#web-coverage">八页对照与六阶段缺口</a> · <a href="#parallel-1">本轮分工</a> · <a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">阶段日志</a>。</p>
+<p><strong>v8 · 管理台十页已集成，隔离复验通过。</strong> <a href="#local-8">操作地图</a> · <a href="#web-coverage">八页对照与六阶段缺口</a> · <a href="#parallel-1">本轮分工</a> · <a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">阶段日志</a>。</p>
 <p>原开发入口不变。管理员从总览进采集管理，运营成员仍看日历。新增可保存的频率、暂停和恢复控制，按全历史查询原单、异常与作品，保留实际回执和已知费用。优先区分明确未发和结果不明。未实施的后续功能按对照表跟踪，不启用独立演练、模拟核账或智能体。</p>
 <h3 id="project-7">PM-20261230-003 · 上轮统一工作站与采集入口</h3>
-<p><strong>统一工作站与采集入口 v7 · 已集成，隔离复验通过。</strong> 先看<a href="#local-1">本机启动</a>、<a href="../05-技术架构/07-架构图/已确认方案/22-统一工作站与采集入口.svg">图 22</a>、<a href="#parallel-1">分工及复核</a>与<a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">开发日志</a>。本轮只处理统一入口，未接入新的智能体。</p>
+<p><strong>统一工作站与采集入口 v7 · 已集成，隔离复验通过。</strong> 先看<a href="#local-6">本机启动</a>、<a href="../05-技术架构/07-架构图/已确认方案/22-统一工作站与采集入口.svg">图 22</a>、<a href="#parallel-1">分工及复核</a>与<a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">开发日志</a>。本轮只处理统一入口，未接入新的智能体。</p>
 <p>当前管理台 5417、API 5418、Tauri 资源 5297。开发源仅模拟外部响应，配对、归属、授权与回执走真实程序。原 5397、5398 和固定模拟站不再运行，旧数据仍隔离保存。后续要核实生产安装、真实 TikHub 与长时间断线恢复。不要用旧库或页面操作覆盖正式验收。</p>
 <h3 id="project-8">2026-12-30 · v6 与自动检查</h3>
 <p><strong>PM-20261230-002 · Windows 自动检查。</strong> 集成版首轮 Windows 运行曾出现 SQLite 热日志与首请求等待超时。仅调整采集测试的启动和验证方式。复验见<a href="../07-开发任务/01-片源发现与采集/99-开发日志.md">第一阶段日志</a>，远端状态以对应提交的实际检查为准。</p>
@@ -13957,17 +14031,17 @@ nonce
 </li>
 <li><p>2026-12-28 · PM-20261228-001　先看<a href="../07-开发任务/index.html">混合架构与进度总览</a>，可按模块、阶段、清单或验收编号查进展。已确认<a href="../05-技术架构/07-架构图/已确认方案/05-混合架构与执行边界.svg">混合架构与执行边界</a>与<a href="#progress-10">四批强化顺序</a>。Postiz 与数据写入权的后续复验见 PM-20261228-002。本次仅整理架构与进度，无新增派工，未改变验收结果。</p>
 </li>
-<li><p>2026-12-27 · PM-20261227-008 第一阶段清单 03 方式二 <a href="#catalog-work-2">指定博主导入与作品目录采集</a>。<a href="#parallel-1">原会话 4、5</a>分别由 <code>808d0ce</code>、<code>c4de824</code> 集成。<a href="#catalog-test-11">七项整改复验</a>与四项隔离演示通过。<a href="#local-6">本地操作</a>已覆盖预览、添加、转派续采和目录核对。已更新常驻调试服务并重新打开 Tauri 窗口，12 笔原单核对一致。真实供应商待验。未启动会话 6、7。</p>
+<li><p>2026-12-27 · PM-20261227-008 第一阶段清单 03 方式二 <a href="#catalog-work-2">指定博主导入与作品目录采集</a>。<a href="#parallel-1">原会话 4、5</a>分别由 <code>808d0ce</code>、<code>c4de824</code> 集成。<a href="#catalog-test-11">七项整改复验</a>与四项隔离演示通过。<a href="#local-11">本地操作</a>已覆盖预览、添加、转派续采和目录核对。已更新常驻调试服务并重新打开 Tauri 窗口，12 笔原单核对一致。真实供应商待验。未启动会话 6、7。</p>
 </li>
 <li><p>2026-12-27 · PM-20261227-007 <a href="#parallel-1">总控与两端分工</a>已明确。<a href="#a4-12">双端分组导航</a>沿用原链接。客户端按博主管理和采集中心归类，管理台按矩阵管理、原单与费用、系统管理归类。后续按业务分组新增二级页面。</p>
 </li>
-<li><p>2026-12-27 · PM-20261227-006 续办会话 4、5。<a href="#local-7">双站页面与后台</a>已完成隔离联调，保留两棵任务树。新增<a href="#workflow-1">十项交付标准</a>。<a href="#a4-10">验收证据与缺口</a>区分开发入口与真实业务。会话 6、7 仍为讨论稿，不派工。</p>
+<li><p>2026-12-27 · PM-20261227-006 续办会话 4、5。<a href="#local-12">双站页面与后台</a>已完成隔离联调，保留两棵任务树。新增<a href="#workflow-1">十项交付标准</a>。<a href="#a4-10">验收证据与缺口</a>区分开发入口与真实业务。会话 6、7 仍为讨论稿，不派工。</p>
 </li>
 <li><p>2026-12-27 · PM-20261227-005 已接入<a href="#a4-9">双端调试导航与离线字体</a>。客户端与管理台共用本轮采集快照。带「待接入」标记的栏目仅说明范围，正式业务路由和权限保持原状。</p>
 </li>
-<li><p>2026-12-27 · PM-20261227-004 已切换<a href="#local-1">双端热加载</a>。Windows 客户端通过 WebView2 打开桌面 React 页面，管理台在 5397 运行，复用 5398 的采集隔离环境。<a href="#a4-8">实测范围</a>不含正式设备凭据或安装包。</p>
+<li><p>2026-12-27 · PM-20261227-004 已切换<a href="#local-6">双端热加载</a>。Windows 客户端通过 WebView2 打开桌面 React 页面，管理台在 5397 运行，复用 5398 的采集隔离环境。<a href="#a4-8">实测范围</a>不含正式设备凭据或安装包。</p>
 </li>
-<li><p>2026-12-27 · PM-20261227-003 已确认<a href="../05-技术架构/技术手册.html#data-sub-3">工作站协同恢复</a>与<a href="#workflow-3">业务、页面同期交付</a>。<a href="#local-1">热加载调试页</a>接入隔离后台。按 <a href="#a4-7">A4-11</a>区分实测和正式接入。</p>
+<li><p>2026-12-27 · PM-20261227-003 已确认<a href="../05-技术架构/技术手册.html#data-sub-3">工作站协同恢复</a>与<a href="#workflow-3">业务、页面同期交付</a>。<a href="#local-6">热加载调试页</a>接入隔离后台。按 <a href="#a4-7">A4-11</a>区分实测和正式接入。</p>
 </li>
 </ul>
 <p>先看<a href="#readiness">开发前复核</a>、<a href="#plan">总体开发计划讨论稿</a>和<a href="#plan-10">分阶段清单与日志</a>。PM-20261226-007 已梳理并行关系与首批验收范围，2026-12-26 已启动<a href="#parallel">第一批并行开发</a>，先在隔离环境核对当前分配，再联调原单和回执。范围与验收条件见<a href="../05-技术架构/技术手册.html#risks-1">开工前的检查结果</a>。阶段 0.2B 仍暂缓。</p>
@@ -14080,7 +14154,7 @@ nonce
 </tr>
 <tr>
 <td>S3 工程验证</td>
-<td>临时 PostgreSQL 16 空库和 Chromium 通过建号、交接与停用流程。并发设备与模拟频道验证通过。默认测试不写数据库，单独执行方法见<a href="#local-9">本地联调</a>。</td>
+<td>临时 PostgreSQL 16 空库和 Chromium 通过建号、交接与停用流程。并发设备与模拟频道验证通过。默认测试不写数据库，单独执行方法见<a href="#local-14">本地联调</a>。</td>
 </tr>
 <tr>
 <td>双端开发规范</td>
