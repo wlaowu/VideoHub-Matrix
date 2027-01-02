@@ -118,8 +118,8 @@ function validateGit(manifests) {
       }
     }
     if (task.worktree && fs.existsSync(task.worktree)) {
-      const status = git('-C', task.worktree, 'status', '--porcelain=v1');
-      for (const line of status.split('\n').filter(Boolean)) {
+      const status = execFileSync('git', ['-C', task.worktree, 'status', '--porcelain=v1', '-z'], { cwd: root, encoding: 'utf8' });
+      for (const line of status.split('\0').filter(Boolean)) {
         const file = line.slice(3).split(' -> ').at(-1);
         if (!(task.allowedPaths ?? []).some((allowed) => pathOverlaps(file, allowed))) {
           errors.push(`${task.pm}: Worktree 未提交改动超出 allowedPaths: ${file}`);
