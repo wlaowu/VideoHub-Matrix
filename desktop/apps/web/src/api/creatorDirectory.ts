@@ -51,7 +51,8 @@ const control = z.object({
       failureReason: z.string().nullable(),
       hasGap: z.boolean(),
     })
-    .nullable(),
+    .nullable()
+    .optional(),
   trackingPaused: z.boolean(),
 });
 export const directoryPage = z

@@ -253,6 +253,17 @@ test('矩阵目录核验总数、页码和权限，低分人工继续与 AI 通�
   };
   const page = { version: 1, total: 121, page: 11, pageSize: 12, items: [row] };
   assert(directoryPage.safeParse(page).success);
+  const other = {
+    ...row,
+    uid: '000003',
+    owner: '乙',
+    workstationId: 'other-station',
+    assignmentId: null,
+    control: { ...row.control, trackingPaused: false, tracking: undefined },
+  };
+  const mixed = { ...page, items: [row, other], total: 122 };
+  assert(directoryPage.safeParse(mixed).success);
+  assert(directoryPage.safeParse({ ...page, items: [], total: 0, page: 1 }).success);
   assert(!directoryPage.safeParse({ ...page, total: 123 }).success);
   assert(!directoryPage.safeParse({ ...page, page: 0 }).success);
   assert.equal(catalogAction(catalog), '继续采集');
