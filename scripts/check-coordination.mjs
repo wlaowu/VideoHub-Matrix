@@ -32,10 +32,14 @@ function validateManifests(data) {
     if (!pmPattern.test(task.pm ?? '')) errors.push(`${label}: PM 编号无效`);
     if (seenPm.has(task.pm)) errors.push(`${label}: PM 重复登记`);
     seenPm.add(task.pm);
-    if (!branchPattern.test(task.branch ?? '')) errors.push(`${label}: 分支必须是 PM 级 task 分支`);
-    if (task.branch && !task.branch.includes(task.pm)) errors.push(`${label}: 分支没有包含自身 PM 编号`);
-    if (seenBranch.has(task.branch)) errors.push(`${label}: 分支重复登记`);
-    seenBranch.add(task.branch);
+    if (task.kind === 'acceptance' && task.branch === null) {
+      // Acceptance control uses a detached Worktree pinned to candidateSha.
+    } else {
+      if (!branchPattern.test(task.branch ?? '')) errors.push(`${label}: 分支必须是 PM 级 task 分支`);
+      if (task.branch && !task.branch.includes(task.pm)) errors.push(`${label}: 分支没有包含自身 PM 编号`);
+      if (seenBranch.has(task.branch)) errors.push(`${label}: 分支重复登记`);
+      seenBranch.add(task.branch);
+    }
     if (!shaPattern.test(task.baseSha ?? '')) errors.push(`${label}: baseSha 无效`);
     if (task.candidateSha !== null && task.candidateSha !== undefined && !shaPattern.test(task.candidateSha)) errors.push(`${label}: candidateSha 无效`);
     if (task.parentCandidateSha !== null && task.parentCandidateSha !== undefined && !shaPattern.test(task.parentCandidateSha)) errors.push(`${label}: parentCandidateSha 无效`);
@@ -43,6 +47,7 @@ function validateManifests(data) {
     if (!Array.isArray(task.exclusivePaths) || task.exclusivePaths.length === 0) errors.push(`${label}: exclusivePaths 不能为空`);
     if (activeStatuses.has(task.status)) active.push(task);
     if (['testing', 'acceptance', 'tested', 'accepted', 'queued', 'merged'].includes(task.status) && !task.candidateSha) errors.push(`${label}: ${task.status} 状态必须锁定 candidateSha`);
+    if (task.kind === 'acceptance' && !task.candidateSha) errors.push(`${label}: acceptance 必须锁定 candidateSha`);
     if (task.kind === 'remediation' && !task.parentCandidateSha) errors.push(`${label}: remediation 必须填写 parentCandidateSha`);
   }
   for (let i = 0; i < active.length; i += 1) {
@@ -87,6 +92,14 @@ function validateGit(manifests) {
   const errors = [];
   for (const task of manifests.tasks ?? []) {
     let head;
+    if (task.kind === 'acceptance' && task.branch === null) {
+      try {
+        git('cat-file', '-e', `${task.candidateSha}^{commit}`);
+      } catch {
+        errors.push(`${task.pm}: candidateSha 不存在`);
+      }
+      continue;
+    }
     try {
       head = git('rev-parse', task.branch);
     } catch {
