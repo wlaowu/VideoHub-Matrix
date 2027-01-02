@@ -98,19 +98,57 @@ function validateGit(manifests) {
     } catch {
       errors.push(`${task.pm}: baseSha 不是任务分支 HEAD 的祖先`);
     }
+    const changed = git('diff', '--name-only', `${task.baseSha}..${task.branch}`).split('\n').filter(Boolean);
+    for (const file of changed) {
+      if (!(task.allowedPaths ?? []).some((allowed) => pathOverlaps(file, allowed))) {
+        errors.push(`${task.pm}: 实际改动超出 allowedPaths: ${file}`);
+      }
+    }
+    if (task.worktree && fs.existsSync(task.worktree)) {
+      const status = git('-C', task.worktree, 'status', '--porcelain=v1');
+      for (const line of status.split('\n').filter(Boolean)) {
+        const file = line.slice(3).split(' -> ').at(-1);
+        if (!(task.allowedPaths ?? []).some((allowed) => pathOverlaps(file, allowed))) {
+          errors.push(`${task.pm}: Worktree 未提交改动超出 allowedPaths: ${file}`);
+        }
+      }
+    } else if (activeStatuses.has(task.status)) {
+      errors.push(`${task.pm}: 活动任务 Worktree 不存在: ${task.worktree}`);
+    }
     if (task.candidateSha && !shaPattern.test(task.candidateSha)) errors.push(`${task.pm}: candidateSha 无效`);
   }
   return errors;
 }
 
-export { pathOverlaps, validateManifests, validateQueue, validateGit };
+function validateQueueGit(queue) {
+  const errors = [];
+  const develop = git('rev-parse', 'develop');
+  for (const entry of queue.entries ?? []) {
+    try {
+      git('cat-file', '-e', `${entry.submittedSha}^{commit}`);
+    } catch {
+      errors.push(`合流提交不存在: ${entry.pm} ${entry.submittedSha}`);
+      continue;
+    }
+    if (entry.status === 'merged') {
+      try {
+        execFileSync('git', ['merge-base', '--is-ancestor', entry.submittedSha, develop], { cwd: root, stdio: 'ignore' });
+      } catch {
+        errors.push(`合流队列标记 merged 但提交未进入 develop: ${entry.pm}`);
+      }
+    }
+  }
+  return errors;
+}
+
+export { pathOverlaps, validateManifests, validateQueue, validateGit, validateQueueGit };
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMain) {
   const manifests = readJson(manifestsFile);
   const queue = readJson(queueFile);
   const errors = [...validateManifests(manifests), ...validateQueue(queue, manifests)];
-  if (process.argv.includes('--git')) errors.push(...validateGit(manifests));
+  if (process.argv.includes('--git')) errors.push(...validateGit(manifests), ...validateQueueGit(queue));
   if (errors.length) {
     console.error(errors.map((error) => `✗ ${error}`).join('\n'));
     process.exitCode = 1;
