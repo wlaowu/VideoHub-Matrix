@@ -36,3 +36,4 @@ const services = [
   exports: services,
 })
 export class MatrixCollectionModule {}
+export * from '../foundation';

@@ -1,13 +1,17 @@
 //! One request per connection. No DNS, environment proxies, redirects or retries.
+use crate::foundation::{CircuitBreaker, RequestPolicy};
 use reqwest::Client;
 use serde_json::Value;
-use std::{io, net::SocketAddr, time::Duration};
+use std::sync::{Arc, Mutex};
+use std::{io, net::SocketAddr};
 use videohub_matrix_core::collection::invalid;
 
 pub struct Local {
     client: Client,
     address: SocketAddr,
     mock_key: Option<uuid::Uuid>,
+    policy: RequestPolicy,
+    breaker: Arc<Mutex<CircuitBreaker>>,
 }
 
 pub(super) use crate::receipt::Response;
@@ -18,19 +22,29 @@ impl Local {
         if !address.ip().is_loopback() || address.port() == 0 {
             return Err(invalid());
         }
+        // The isolated loopback provider deliberately retains the two-second
+        // lab deadline. Production paths use the longer default policy.
+        let policy = RequestPolicy {
+            total_timeout_ms: 2_000,
+            read_timeout_ms: 2_000,
+            ..RequestPolicy::default()
+        };
+        let breaker = CircuitBreaker::new(&policy)?;
         let client = Client::builder()
             .no_proxy()
             .redirect(reqwest::redirect::Policy::none())
             .retry(reqwest::retry::never())
             .http1_only()
             .pool_max_idle_per_host(0)
-            .timeout(Duration::from_secs(2))
+            .timeout(policy.total_timeout())
             .build()
             .map_err(|_| invalid())?;
         Ok(Self {
             address,
             client,
             mock_key: None,
+            policy,
+            breaker: Arc::new(Mutex::new(breaker)),
         })
     }
     pub fn provider(address: SocketAddr, key: &str) -> io::Result<Self> {
@@ -49,6 +63,14 @@ impl Local {
         session: Option<&str>,
         data: Option<&Value>,
     ) -> io::Result<Response> {
+        let now = time::OffsetDateTime::now_utc().unix_timestamp_nanos() as u64 / 1_000_000;
+        if !self
+            .breaker
+            .lock()
+            .is_ok_and(|mut breaker| breaker.allow(now))
+        {
+            return Err(io::ErrorKind::WouldBlock.into());
+        }
         let url = format!("http://{}{path}", self.address);
         let mut req = match data {
             Some(value) => self
@@ -63,7 +85,20 @@ impl Local {
         } else if let Some(session) = session {
             req = req.header("x-lab-session", session);
         }
-        let mut res = req.send().await.map_err(http_error)?;
+        let mut res = match req.timeout(self.policy.total_timeout()).send().await {
+            Ok(response) => {
+                if let Ok(mut breaker) = self.breaker.lock() {
+                    breaker.success();
+                }
+                response
+            }
+            Err(error) => {
+                if let Ok(mut breaker) = self.breaker.lock() {
+                    breaker.failure(now);
+                }
+                return Err(http_error(error));
+            }
+        };
         let status = res.status().as_u16();
         let retry_after = res
             .headers()

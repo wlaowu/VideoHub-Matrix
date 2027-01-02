@@ -226,6 +226,7 @@ export function CollectionPage({
   page: CollectionPageId;
 }) {
   const { state, send, busy, locked, online, refresh } = workspace;
+  const health = state?.local?.health;
   return (
     <>
       <PageHeader
@@ -242,6 +243,20 @@ export function CollectionPage({
       {state?.truncated && page !== 'creators' && (
         <Notice tone="neutral">
           矩阵仅返回最近的部分记录。可在本机作品目录中翻阅已确认的历史。
+        </Notice>
+      )}
+      {health && (
+        <Notice tone="neutral">
+          运行健康已分层核对。后台 {health.components.daemon.state}，本地库{' '}
+          {health.components.sqlite.state}，网络 {health.components.network.state}，服务端{' '}
+          {health.components.server.state}，供应商 {health.components.supplier.state}，磁盘{' '}
+          {health.components.disk.state}。
+        </Notice>
+      )}
+      {state?.local?.policySnapshot && (
+        <Notice tone="neutral">
+          采集策略版本 {state.local.policySnapshot.revision} · 环境{' '}
+          {state.local.policySnapshot.environment === 'DEVELOPMENT' ? '开发' : '正式'}
         </Notice>
       )}
       {!state &&

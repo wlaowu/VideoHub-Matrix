@@ -27,8 +27,8 @@ struct Event<'a> {
     source: &'static str,
     timestamp_ms: u128,
     instance: &'a str,
-    operation: &'static str,
-    code: &'static str,
+    operation: String,
+    code: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     checkpoint: Option<Checkpoint>,
 }
@@ -37,7 +37,7 @@ pub(super) struct Log<'a> {
     root: &'a Path,
     instance: &'a str,
     current: Option<Checkpoint>,
-    previous: Option<(&'static str, &'static str, Option<Checkpoint>)>,
+    previous: Option<(String, String, Option<Checkpoint>)>,
 }
 
 impl<'a> Log<'a> {
@@ -71,8 +71,10 @@ impl<'a> Log<'a> {
         } else {
             None
         };
-        let key = (operation, code, checkpoint);
-        if self.previous == Some(key) {
+        let operation = crate::foundation::sanitize_diagnostic(operation);
+        let code = crate::foundation::sanitize_diagnostic(code);
+        let key = (operation.clone(), code.clone(), checkpoint);
+        if self.previous == Some(key.clone()) {
             return;
         }
         let event = Event {

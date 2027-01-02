@@ -158,6 +158,32 @@ fn valid_page(page: u32, size: u32) -> bool {
         && u64::from(page - 1) * u64::from(size) <= i32::MAX as u64
 }
 impl Action {
+    pub(super) fn event_name(&self) -> &'static str {
+        match self {
+            Self::Snapshot {} => "snapshot",
+            Self::KeywordPage { .. } => "keywordPage",
+            Self::History { .. } => "history",
+            Self::Track { .. } => "track",
+            Self::Plan { .. } => "plan",
+            Self::ImportBatch { .. } => "importBatch",
+            Self::ResolveImport { .. } => "resolveImport",
+            Self::RelatedWork { .. } => "relatedWork",
+            Self::ConfirmImport { .. } => "confirmImport",
+            Self::FocusWork { .. } => "focusWork",
+            Self::NextCreator { .. } => "nextCreator",
+            Self::ReleaseAssignments { .. } => "releaseAssignments",
+            Self::Assessment { .. } => "assessment",
+            Self::Search { .. } => "search",
+            Self::PreviewCreator { .. } => "previewCreator",
+            Self::Claim { .. } => "claim",
+            Self::CollectCreator { .. } => "collectCreator",
+            Self::Settings { .. } => "settings",
+            Self::Directory { .. } => "directory",
+            Self::CreatorDetail { .. } => "creatorDetail",
+            Self::DiscoveryPolicy {} => "discoveryPolicy",
+        }
+    }
+
     pub fn valid(&self) -> bool {
         match self {
             Self::Snapshot {} | Self::Settings { .. } | Self::DiscoveryPolicy {} => true,

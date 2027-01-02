@@ -5,6 +5,7 @@ import { recoveryDay } from '../recovery';
 import { getApiConfig } from '../config';
 import { alert } from './alerts';
 import { fail, type Tx } from './input';
+import { retryAfterSeconds } from '../foundation';
 
 export async function lockAccount(tx: Tx, id: string) {
   await tx.$queryRaw`SELECT id FROM "MatrixSourceAccount" WHERE id=${id} FOR UPDATE`;
@@ -18,9 +19,7 @@ export class SourceRateLimited extends HttpException {
   readonly retryAfterSeconds: number;
   constructor(until?: Date | null, readonly scope: 'account' | 'endpoint' = 'account') {
     super({ version: 1, code: 'RATE_LIMITED' }, 429);
-    this.retryAfterSeconds = until
-      ? Math.max(1, Math.ceil((until.getTime() - Date.now()) / 1000))
-      : 1;
+    this.retryAfterSeconds = retryAfterSeconds(until);
   }
 }
 
