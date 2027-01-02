@@ -90,6 +90,7 @@ async function connect({
   forced = false,
   catalog = false,
   schedule = false,
+  uidOnly = false,
 } = {}) {
   const page = await browser.newPage({
     viewport: { width: 1366, height: 768 },
@@ -124,6 +125,7 @@ async function connect({
     fault,
     catalog,
     schedule,
+    uidOnly,
   });
   return page;
 }
@@ -219,7 +221,11 @@ async function review(page, name, viewports = sizes, scan = true) {
     });
     if (metrics.overflow.length || metrics.writes) findings.push(metrics);
     record.views.push([width, height]);
-    if ([390, 1366].includes(width) || viewports.length === 1)
+    if (
+      [390, 1366].includes(width) ||
+      viewports.length === 1 ||
+      (name === 'uid-only' && width === 960)
+    )
       await page.screenshot({
         path: resolve(dir, `desktop-${name}-${width}.png`),
         animations: 'disabled',
@@ -255,6 +261,65 @@ async function review(page, name, viewports = sizes, scan = true) {
   writeFileSync(resultFile, JSON.stringify(report, null, 2) + '\n');
 }
 try {
+  // The default Tauri content width is 960px. Before the first catalogue read
+  // a numeric UID is the entire identity, and is larger than the caption.
+  const unprofiled = await connect({ count: 2, uidOnly: true });
+  await navigate(unprofiled, 'home');
+  await expect(unprofiled.getByRole('button', { name: /^立即采集 / })).toHaveCount(2);
+  await review(unprofiled, 'uid-only', [
+    [390, 740],
+    [901, 640],
+    [960, 640],
+    [1024, 720],
+    [1366, 768],
+  ]);
+  for (const width of [701, 760, 900, 901, 960, 1024, 1150, 1366]) {
+    await unprofiled.setViewportSize({ width, height: 640 });
+    const ids = unprofiled.locator('.station-person bdi');
+    await expect(ids).toHaveText(['00987654321012345670', '00987654321012345671']);
+    const lines = await ids.evaluateAll((elements) =>
+      elements.map((el) => {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return new Set(Array.from(r.getClientRects(), (rect) => rect.top)).size;
+      }),
+    );
+    assert.deepEqual(lines, [1, 1], 'UID split at ' + width);
+    await expect(unprofiled.locator('.station-exit-label')).toBeVisible();
+    await expect(unprofiled.locator('.station-name small')).toHaveText('当前工作站');
+    assert.ok(
+      await unprofiled
+        .locator('.station-name small')
+        .evaluate((el) => el.getClientRects().length === 1),
+      'session label split at ' + width,
+    );
+  }
+  await unprofiled.close();
+  const shortWindow = await connect({ scale: 2 });
+  await navigate(shortWindow, 'home');
+  for (const width of [701, 720, 760, 901, 960]) {
+    await shortWindow.setViewportSize({ width, height: 450 });
+    const row = shortWindow.locator('.station-table tbody tr').first();
+    await expect(row.getByRole('button', { name: /^作品目录 / })).toBeVisible();
+    const geometry = await row.evaluate((tr) => {
+      const [catalog, details] = [...tr.querySelectorAll('.station-actions button')].map((button) =>
+        button.getBoundingClientRect(),
+      );
+      return {
+        full: tr.getBoundingClientRect().bottom <= innerHeight,
+        aligned:
+          Math.abs((catalog.top + catalog.bottom) / 2 - (details.top + details.bottom) / 2) <= 1,
+      };
+    });
+    assert.deepEqual(geometry, { full: true, aligned: true }, 'short window at ' + width);
+    const nav = shortWindow.locator('.station-links');
+    await expect(nav.getByRole('link')).toHaveCount(9);
+    assert.ok(
+      await nav.evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+      'last destination below the account bar at ' + width,
+    );
+  }
+  await shortWindow.close();
   for (const theme of ['light', 'dark', 'contrast']) {
     const page = await connect({ theme });
     for (const id of pages) {

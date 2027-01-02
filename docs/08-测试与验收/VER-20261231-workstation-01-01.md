@@ -28,3 +28,14 @@
 ## 仍未完成
 
 01-01.09 和 01-01.10 仍需要正式 Windows 安装包、`matrix-install.json`、升级和重装接管验证。当前没有将它们标记为已完成。
+
+## 2027-01-01 · PM-20261231-01-01 · 01-01.11 / 01-01.12 复验
+
+客户端只显示当前别名，不增加历史列表。服务端保留名称快照，管理台在事件记录中核对改名前后的名称。
+
+- 桌面端：`npm --prefix desktop test` 通过 122 项。旧快照可缺少 `firstBoundAtUnknown`，字符串和空值仍拒绝；仅明确标记未知且没有首次加入时间时显示“历史时间未知”。
+- 客户端界面：`npm run build:desktop:web` 后执行 `node --test desktop/tests/station-profile.browser.mjs`。Chromium 配合模拟 IPC 验证首次命名、非法输入、重名留稿、过期版本、断线禁改与恢复保存。
+- 服务端：`node server/scripts/matrix-station-profile.test.mjs` 通过 30 项，覆盖新绑定与历史未知的响应、同钥重绑、改名审计及原单、执行和转派快照。
+- 管理台：在独立副本用仓内工具链构建后执行 `node server/scripts/matrix-workstation.postgres.mjs --profile --profile-browser`。构建时指定本地固定 API 地址，启动时使用随机回环端口，两次验证登录均命中各自隔离 API。重名、过期表单和成功重命名分别返回 409、409、200；原机读回、历史事件、320 和 1366 像素宽度检查通过。
+
+仅使用隔离 PostgreSQL、Redis、Temporal 和模拟数据源。以上不替代 Windows 安装升级、正式环境或最终业务验收。

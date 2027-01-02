@@ -50,6 +50,39 @@ test('Windows shortcut gives a scoped failure reason without exposing logs or re
   assert.match(launch('client', 0, 1, 1), /客户端未能启动/);
   assert.match(launch('admin', 0, 1, 1), /5417\/overview/);
   assert.match(launch('client', 2, 0, 2), /服务未能启动/);
+  assert.match(launch('admin', 69, 0, 69), /无法连接本机 Docker/);
+});
+
+test('Docker 未就绪时不重建、不打断已运行的联调服务', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'matrix-preflight-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const scripts = join(root, 'scripts/quality');
+  mkdirSync(scripts, { recursive: true });
+  writeFileSync(join(scripts, 'matrix-dev.sh'), text('./matrix-dev.sh'));
+  const stub = (file, script) =>
+    writeFileSync(join(root, file), '#!/bin/sh\n' + script, { mode: 0o700 });
+  stub('docker', 'echo "$*" > "$PWD/probe"; exit 1');
+  stub(
+    'systemctl',
+    'case "$2" in is-active) exit "$ACTIVE";; show) echo "$PWD";; stop) touch stopped;; esac',
+  );
+  for (const [mode, active] of [
+    ['start', '1'],
+    ['restart', '0'],
+  ]) {
+    const result = spawnSync('bash', ['scripts/quality/matrix-dev.sh', mode], {
+      cwd: root,
+      env: { HOME: root, PATH: root + ':/usr/bin:/bin', ACTIVE: active },
+      encoding: 'utf8',
+    });
+    assert.equal(result.status, 69);
+    assert.match(result.stderr, /无法连接本机 Docker/);
+    assert.match(
+      readFileSync(join(root, 'probe'), 'utf8'),
+      /--host unix:\/\/\/var\/run\/docker.sock version/,
+    );
+    assert.equal(existsSync(join(root, 'stopped')), false);
+  }
 });
 
 test('Matrix development and Windows shortcut use one launcher, without the test bridge', () => {

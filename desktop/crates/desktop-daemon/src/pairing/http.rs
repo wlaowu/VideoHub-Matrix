@@ -101,19 +101,19 @@ impl Api {
         if let Some(t) = token {
             req = req.bearer_auth(t);
         }
-        let response = match req.send().await {
-            Ok(response) => {
-                self.request_succeeded();
-                response
-            }
-            Err(error) => {
-                self.request_failed();
-                if path == "pairing/apply" && error.is_connect() {
-                    return Err(Failure::NotSent);
+let response = match req.send().await {
+                Ok(response) => {
+                    self.request_succeeded();
+                    response
                 }
-                return Err(Failure::Network);
-            }
-        };
+                Err(error) => {
+                    self.request_failed();
+                    if path == "pairing/apply" && error.is_connect() {
+                        return Err(Failure::NotSent);
+                    }
+                    return Err(Failure::Network);
+                }
+            };
         let status = response.status().as_u16();
         if path == "profile" && matches!(status, 404 | 405 | 501) {
             return Err(Failure::Unsupported);

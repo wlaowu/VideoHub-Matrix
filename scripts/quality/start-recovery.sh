@@ -24,7 +24,9 @@ report_launch_failure() {
   if ((status == 0)); then return; fi
   printf '\nMatrix %s launcher stopped with exit code %s\n' "$mode" "$status" >&2
   local hint='本机联调服务未能启动，请检查服务状态和端口占用。'
-  if [[ "$stage" = client && "$status" = 73 ]]; then
+  if [[ "$stage" = service && "$status" = 69 ]]; then
+    hint='无法连接本机 Docker。请确认 Debian 中的 Docker 服务已启动且当前用户可访问，再打开快捷方式。无需重启 WSL。'
+  elif [[ "$stage" = client && "$status" = 73 ]]; then
     hint='当前工作区仍由旧版后台使用。请在已打开的窗口继续工作，任务结束并退出旧后台后再启动新版。无需重启 WSL。'
   elif [[ "$stage" = client ]]; then
     hint='客户端未能启动。请核对本机工作站配置和 Windows 构建环境。'

@@ -827,7 +827,7 @@ dialog .dialog-content :is(p, li, dd, code) {
 
 .ui-button.ui-button-navigation {
   width: 100%;
-  min-height: 30px;
+  min-height: var(--station-group-height, 30px);
   padding: 0 12px;
   background: transparent;
   border: 0;
@@ -851,6 +851,12 @@ dialog .dialog-content :is(p, li, dd, code) {
   gap: 5px;
   flex: none;
   font-size: var(--type-caption);
+}
+@media (min-width: 701px) and (max-width: 1150px) {
+  .station-frame[data-compact='false'] .station-session .ui-button-ghost[data-density] {
+    padding-inline: 3px;
+    gap: 3px;
+  }
 }
 .station-session .ui-button-ghost:enabled:hover {
   color: var(--error);

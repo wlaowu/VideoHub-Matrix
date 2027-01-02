@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
@@ -16,7 +16,11 @@
         --mint: #def4ec;
         --wash: #eef3f6;
         --edge: clamp(16px, 3vw, 56px);
-        font: 14px/1.6 Inter, 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+        font:
+          14px/1.6 Inter,
+          'Segoe UI',
+          'Microsoft YaHei UI',
+          sans-serif;
         font-variant-numeric: tabular-nums;
       }
       @media (prefers-color-scheme: dark) {
@@ -341,12 +345,12 @@
       <section id="review-intro" class="report" hidden>
         <h1>双端界面验收</h1>
         <p>
-          覆盖 9 个工作站页面和 10
-          个管理台工作区。复核重点包括浅色导航、展开选择器、分集状态、键盘操作与 Windows 缩放。
+          覆盖 9 个工作站页面、11
+          个管理台工作区、登录与首次改密。可核对导航、批量导入、目录详情、授权操作及 Windows 缩放。
         </p>
         <p>
-          共比对 161 张工作站图和 115 张管理台图。原始截图保存在验收机器的
-          <code>artifacts/ui-review/</code>。本机未保存证据时，仍可从下方链接查阅结果。
+          本轮采集 178 张工作站图和 124 张管理台图。原始截图保存在验收机器的
+          <code>artifacts/ui-review/jan02/</code>。换机后仍可从下方链接查阅验收结果。
         </p>
         <button type="button" id="load-images">载入本机截图</button>
       </section>
@@ -354,7 +358,7 @@
         <div class="line">
           <div class="intro">
             <h1>双端界面对照</h1>
-            <p>同一页面可切换整改前、中间版和当前版。点击截图查看原始尺寸。</p>
+            <p>2027 年 1 月 2 日 · 切换前后版本，点击截图查看原始尺寸。</p>
           </div>
           <div class="switch" role="group" aria-label="浏览页面">
             <button id="prev" aria-label="上一页">←</button><span id="position"></span
@@ -374,16 +378,17 @@
       <section class="report">
         <h2>如何阅读结果</h2>
         <p>
-          <b>管理台</b
-          >使用本地隔离数据库和应用实际页面。重新生成的编号、时间和数据源状态可能不同。中间版保留深青色侧栏，当前版按主题区分导航。
+          <b>管理台</b>本轮基线取自工作站 R18 和管理台
+          R19。历史版保留更早的导航样式。使用本地隔离数据，编号与时间会随测试变化。
         </p>
         <p>
-          <b>桌面</b>使用正式前端与只读 IPC 快照。Windows 组使用独立 WebView2
+          <b>桌面</b>以 R18 为基线，使用正式前端与只读 IPC 快照。Windows 组使用独立 WebView2
           宿主，切换渲染缩放，不更改系统 DPI。浏览器图和 Windows 图分别复核。
         </p>
         <p>
           <b>证据范围</b>编号和账号均来自隔离演练。历史图中的亮色矩形是密码区域遮罩。截图保存在本机
-          <code>artifacts/ui-review/</code>，换机时缺少文件会明确提示。测试覆盖与人工待验项见报告。
+          <code>artifacts/ui-review/jan02/</code
+          >，换机时缺少文件会明确提示。测试覆盖与人工待验项见报告。
         </p>
       </section>
       <footer>
@@ -399,6 +404,7 @@
       const sections = [
         ['web', '管理台'],
         ['desktop', '工作站'],
+        ['detail', '导航与表单'],
         ['interactions', '下拉与反馈'],
         ['flows', '业务操作'],
         ['windows', 'Windows 缩放'],
@@ -415,6 +421,11 @@
         ['collection-settings', '采集设置', '核对状态、策略、表单与设置确认的空间关系。'],
         ['workstations', '工作站管理', '检查登记、刷新、搜索和审批区域。'],
         ['creators', '博主归属', '核对归属、分配和发现记录的筛选。'],
+        [
+          'resources',
+          '作品资源库',
+          '核对筛选、空状态与刷新入口。工作站来源见业务操作中的作品详情。',
+        ],
         ['launches', '发布日历', '检查只读标识、日期和视图切换。'],
         ['members', '成员与频道', '一次只处理一个表单，停用入口与创建、交接分开。'],
         ['events', '事件记录', '操作记录与采集事件分区，核对筛选和单号。'],
@@ -431,8 +442,57 @@
         ['issues', '异常任务', '失败与待核对使用不同图形和说明。'],
         ['history', '采集记录', '核对状态、请求号、预计费用和时间的列对齐。'],
         ['settings', '采集设置', '核对开关、适用范围和禁用状态。'],
-        ['info', '工作站信息', '核对设备身份、主题、分配和退出。'],
+        ['info', '工作站信息', '核对设备身份、主题与分配。退出登录始终在侧栏底部。'],
         ['logout', '退出确认', '默认聚焦取消，Esc 关闭并返回原控件。'],
+      ];
+      const detail = [
+        [
+          'after/desktop-uid-only-960',
+          '默认窗口',
+          '无昵称时完整保留 20 位 UID。展开侧栏常驻显示退出登录。',
+        ],
+        [
+          'focus/zoom-after',
+          '短窗首页',
+          'WebView2 200% 渲染，首屏完整展示两条分配，导航末项位于账号栏上方。',
+        ],
+        [
+          'after/desktop-compact-1366',
+          '工作站折叠',
+          '品牌标记、导航图标和底部操作使用同一条中心线。',
+        ],
+        ['after/desktop-compact-dark-1366', '深色折叠', '检查深色状态、分隔线与图标对比。'],
+        [
+          'after/desktop-sections-closed-1366',
+          '工作站分组',
+          '所有分组均可独立展开，关闭时提供入口数量。',
+        ],
+        ['after/web-sections-closed', '管理台分组', '当前分组收起时，保留正在访问的页面名。'],
+        [
+          'after/web-workstations-compact-dark',
+          '管理台折叠',
+          '深色紧凑模式下仍保留退出和主题操作。',
+        ],
+        [
+          'after/web-workstations-scale-125',
+          '管理台 125%',
+          '1366 × 768 等效视口中核对导航尾部与账号栏。',
+        ],
+        [
+          'after/web-members-scale-150',
+          '管理台 150%',
+          '独立浏览器模拟缩放，核对事件记录与当前用户的位置。',
+        ],
+        ['after/desktop-naming-1366', '首次命名', '机名、所属矩阵与工作站别名分开显示。'],
+        ['after/desktop-plan-1366', '定时发现', '时间、时区、输入、策略与保存分区。'],
+        ['after/desktop-discover-hot-1366', '热门发现', '方向键切换发现方式，选择榜单后查询。'],
+        [
+          'after/desktop-discover-similar-1366',
+          '相似推荐',
+          '从代表作品查找，输入编号与查询操作并排。',
+        ],
+        ['after/desktop-batch-error-390', '文件错误', '错误提示保留在文件选择框下。'],
+        ['after/desktop-batch-preview-1366', '批量预览', '重复项保留原行号，核验前只在本机预览。'],
       ];
       const interactions = [
         [
@@ -489,6 +549,23 @@
         ['workflows-collection/orders-1440', '执行记录', '查看失败、处理中、待核实和已确认。'],
         ['workflows-collection/issues-expanded-1440', '原单详情', '长编号和时间可完整核对。'],
         ['workflows-collection/creators-1440', '作品目录', '检查作者归属和目录展开。'],
+        [
+          'workflows-collection/resource-detail-1440',
+          '作品详情',
+          '当前归属与历史贡献分别核对。缺少历史快照时显示未知。',
+        ],
+        ['workflows-collection/resource-detail-320', '窄屏详情', '窄屏可查工作站完整编号。'],
+        [
+          'flow-45/scope18-resources',
+          '历史名称快照',
+          '独立候选 a834e31 的新记录展示首次贡献名称。当前负责工作站仍单列。',
+        ],
+        [
+          'flow/scope18-directory',
+          '矩阵博主',
+          '隔离工作站重连后核对已确认作品、重点关注与跟踪信息。',
+        ],
+        ['flow/scope18-manual', '人工初筛', '低适配评价和可继续采集状态分别呈现。'],
         ['workflows-collection/usage-1440', '消费明细', '未知费用不显示为零。'],
         ['workflows-collection/settings-review-1440', '配置确认', '确认前保留已输入参数。'],
         ['workflows-station/events-1440', '操作记录', '核对主体、对象、时间与事件类型。'],
@@ -507,8 +584,8 @@
           '实际 WebView2 控件渲染，核对首屏行数、文字和缩放重排。',
         ]),
       );
-      const data = { web, desktop, interactions, flows, windows };
-      const base = new URL('../../artifacts/ui-review/', location.href);
+      const data = { web, desktop, detail, interactions, flows, windows };
+      const base = new URL('../../artifacts/ui-review/jan02/', location.href);
       let [group, id, mode, view] = location.hash.slice(1).split('/');
       id = id?.replaceAll(/%2F/gi, '/');
       function buttons(name, options, current, callback) {
@@ -574,24 +651,24 @@
           group === 'windows'
             ? ['100', '125', '150', '200'].map((x) => [x, x + '%'])
             : group === 'web'
-            ? [
-                ['light', '浅色'],
-                ...(['login', 'first-password'].includes(id) ? [] : [['dark', '深色']]),
-                ['390', '窄屏'],
-              ]
-            : group === 'desktop'
-            ? [
-                ['light', '浅色'],
-                ['dark', '深色'],
-                ['contrast', '高对比'],
-                ['390', '窄屏'],
-              ]
-            : [];
+              ? [
+                  ['light', '浅色'],
+                  ...(['login', 'first-password'].includes(id) ? [] : [['dark', '深色']]),
+                  ['390', '窄屏'],
+                ]
+              : group === 'desktop'
+                ? [
+                    ['light', '浅色'],
+                    ['dark', '深色'],
+                    ['contrast', '高对比'],
+                    ['390', '窄屏'],
+                  ]
+                : [];
         if (!sizes.some(([x]) => x === mode)) mode = sizes[0]?.[0] || 'original';
         const choices = paired
           ? [
               ['split', '前后对照'],
-              ['during', '对照中间版'],
+              ...(id === 'resources' ? [] : [['during', '对照历史版']]),
               ['current', '仅当前版'],
             ]
           : [];
@@ -621,8 +698,8 @@
               : 'desktop-' + id + '-' + (mode === '390' ? 'light-390' : mode + '-1366');
           if (view !== 'current')
             show(
-              view === 'during' ? '中间版' : '整改前',
-              (view === 'during' ? 'iteration-4/' : 'before/') + file,
+              view === 'during' ? '历史版 · R4' : '本轮整改前',
+              (view === 'during' ? '../iteration-4/' : 'before/') + file,
               mode === '390',
             );
           show('当前版', 'after/' + file, mode === '390');

@@ -46,6 +46,15 @@ mkdir -p artifacts/matrix
 exec 9>artifacts/matrix/launch.lock
 flock -w 300 9
 if active && ! owned; then echo '另一工作区已启动，保留其进程。' >&2; exit 1; fi
+# The local database runner requires the Linux socket. Check before stopping
+# a live stack or spending time on a rebuild. Never change Docker permissions.
+if [[ "$action" = restart ]] || { [[ "$action" = start ]] && ! active; }; then
+  if ! timeout 8 env -i PATH="$PATH" HOME="$PWD/artifacts/matrix" \
+    docker --host unix:///var/run/docker.sock version --format '{{.Server.Version}}' >/dev/null 2>&1; then
+    echo '无法连接本机 Docker。请检查 Docker 服务与当前用户的访问权限，再启动 Matrix。' >&2
+    exit 69
+  fi
+fi
 if [[ "$action" = stop || "$action" = restart ]]; then
   if active; then systemctl --user stop "$unit"; fi
   if [[ "$action" = stop ]]; then echo '已停止本项目联调服务，保留本地数据。'; exit; fi

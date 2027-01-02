@@ -35,6 +35,15 @@ function uiReport(page, width, height, scale) {
   )
     .filter((el) => el.clientWidth && el.scrollWidth > el.clientWidth + 1)
     .map((el) => el.className || el.tagName);
+  const nav = document.querySelector('.station-links');
+  if (
+    nav?.clientHeight &&
+    innerWidth >= 701 &&
+    innerHeight >= 450 &&
+    matchMedia('(pointer: fine)').matches &&
+    nav.scrollHeight > nav.clientHeight + 1
+  )
+    overflow.push('navigation height');
   return {
     page,
     theme: themes,

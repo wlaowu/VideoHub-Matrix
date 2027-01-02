@@ -9,6 +9,7 @@ export const stationSnapshot = ({
   fault,
   catalog,
   schedule,
+  uidOnly,
 }) => {
   localStorage.setItem('videohub-matrix.ui-theme', theme);
   window.__MATRIX_STATION__ = true;
@@ -20,7 +21,9 @@ export const stationSnapshot = ({
   const assignments = Array.from({ length: bound ? count : 0 }, (_, i) => ({
     assignmentId: 'assignment-' + String(i + 1).padStart(3, '0') + (long ? '-'.repeat(180) : ''),
     platform: 'douyin',
-    creatorUid: String(900000 + i).padStart(long ? 128 : 19, '0'),
+    creatorUid: uidOnly
+      ? '0098765432101234567' + i
+      : String(900000 + i).padStart(long ? 128 : 19, '0'),
   }));
   const station = {
     instance: 'ef87eb8e-1f95-4f91-8c1a-fb2c3346f26d',
@@ -71,6 +74,9 @@ export const stationSnapshot = ({
       items: [],
     },
   }));
+  if (uidOnly) {
+    for (const creator of creators) delete creator.catalog;
+  }
   if (catalog) {
     const first = creators[0];
     first.catalog.status = 'INCOMPLETE';

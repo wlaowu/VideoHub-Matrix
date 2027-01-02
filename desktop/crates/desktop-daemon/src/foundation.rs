@@ -3,7 +3,7 @@
 //! These helpers are transport-neutral. Business code still owns original
 //! orders, permissions, and unknown-result recovery.
 use serde::{Deserialize, Serialize};
-use std::{fs, io, path::Path, time::Duration};
+use std::{fs, io, path::Path, process::Command, time::Duration};
 use videohub_matrix_core::foundation::{HealthSnapshot, HealthState};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
