@@ -1,22 +1,17 @@
 'use client';
 
+import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
 import { FC, FormEvent, useCallback, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Input } from '@gitroom/react/form/input';
 
 // Where the consent screen may send the browser after the server answers:
 // the client's callback, a web or app (cursor://) address, never a scheme the
 // browser would run on this page
 export const consentRedirect = (url: string) => {
   try {
-    return [
-      'javascript:',
-      'data:',
-      'blob:',
-      'file:',
-      'vbscript:',
-      'about:',
-    ].includes(new URL(url).protocol)
+    return ['javascript:', 'data:', 'blob:', 'file:', 'vbscript:', 'about:'].includes(
+      new URL(url).protocol,
+    )
       ? null
       : url;
   } catch {
@@ -56,12 +51,8 @@ export const OAuthSelfHosted: FC<{
           body: JSON.stringify({
             client_id: params.client_id,
             state: params.state,
-            ...(params.redirect_uri
-              ? { redirect_uri: params.redirect_uri }
-              : {}),
-            ...(params.code_challenge
-              ? { code_challenge: params.code_challenge }
-              : {}),
+            ...(params.redirect_uri ? { redirect_uri: params.redirect_uri } : {}),
+            ...(params.code_challenge ? { code_challenge: params.code_challenge } : {}),
             ...(params.code_challenge_method
               ? { code_challenge_method: params.code_challenge_method }
               : {}),
@@ -82,14 +73,14 @@ export const OAuthSelfHosted: FC<{
           response.status === 429
             ? 'Too many attempts, try again later'
             : (Array.isArray(data.message) ? data.message[0] : data.message) ||
-                'Could not connect to your instance'
+                'Could not connect to your instance',
         );
       } catch {
         setError('Could not connect to your instance');
       }
       setSubmitting(false);
     },
-    [params, instanceUrl, apiKey, email, askEmail]
+    [params, instanceUrl, apiKey, email, askEmail],
   );
 
   return (
@@ -100,8 +91,8 @@ export const OAuthSelfHosted: FC<{
       <div className="flex flex-col gap-[4px]">
         <div className="text-[16px] font-semibold">Use self-hosted</div>
         <div className="text-[14px] text-gray-400">
-          {appName} will work with your own Postiz instance. Postiz Cloud
-          relays its requests, and your API key is stored encrypted.
+          {appName} will work with your own Postiz instance. Postiz Cloud relays its requests, and
+          your API key is stored encrypted.
         </div>
       </div>
 
@@ -133,8 +124,8 @@ export const OAuthSelfHosted: FC<{
           spellCheck={false}
         />
         <div className="text-[12px] text-gray-400">
-          You can also paste the MCP URL from Settings &gt; Agents (Developers or
-          Public API on older versions) in the Instance URL, it includes the key.
+          You can also paste the MCP URL from Settings &gt; Agents (Developers or Public API on
+          older versions) in the Instance URL, it includes the key.
         </div>
       </div>
 
@@ -160,23 +151,23 @@ export const OAuthSelfHosted: FC<{
       {!!error && <div className="text-[14px] text-red-400">{error}</div>}
 
       <div className="flex gap-[12px]">
-        <button
+        <Button
+          variant="editor"
           type="submit"
-          disabled={
-            submitting || !instanceUrl.trim() || (askEmail && !email.trim())
-          }
-          className="flex-1 bg-[#612BD3] hover:bg-[#7B3FF2] disabled:opacity-50 text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
+          disabled={submitting || !instanceUrl.trim() || (askEmail && !email.trim())}
+          className="flex-1"
         >
           {submitting ? 'Connecting...' : 'Connect'}
-        </button>
-        <button
+        </Button>
+        <Button
+          secondary={true}
           type="button"
           onClick={onBack}
           disabled={submitting}
-          className="flex-1 bg-[#2A2929] hover:bg-[#3A3939] disabled:opacity-50 text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
+          className="flex-1"
         >
           Back
-        </button>
+        </Button>
       </div>
 
       <div className="text-[12px] text-gray-400 text-center">

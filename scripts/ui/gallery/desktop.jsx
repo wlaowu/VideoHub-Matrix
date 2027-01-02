@@ -8,6 +8,7 @@ import {
   Pagination,
   TaskProgress,
   TaskStatus,
+  Tooltip,
   taskStateLabels,
 } from '../../../desktop/apps/web/src/components/ui';
 import { Gallery } from './Shared';
@@ -38,9 +39,11 @@ function TaskExamples() {
         <h2>
           任务状态 <code>TaskStatus · TaskProgress</code>
         </h2>
-        <Button density="compact" onClick={() => setStale(!stale)}>
-          {stale ? '恢复连接' : '模拟断连'}
-        </Button>
+        <Tooltip content="切换本页的连接状态" side="right">
+          <Button density="compact" onClick={() => setStale(!stale)}>
+            {stale ? '恢复连接' : '模拟断连'}
+          </Button>
+        </Tooltip>
       </div>
       {stale && (
         <p className="spec-advice" role="status">
@@ -62,6 +65,14 @@ function TaskExamples() {
             </div>
           ),
         )}
+      </div>
+      <div className="spec" data-example="file">
+        <TextField
+          type="file"
+          label="本地文件预览"
+          accept=".txt,.xlsx"
+          hint="仅展示文件名，不上传文件。"
+        />
       </div>
     </>
   );

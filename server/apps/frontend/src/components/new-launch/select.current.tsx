@@ -7,19 +7,13 @@ import {
 } from '@gitroom/frontend/components/new-launch/store';
 import clsx from 'clsx';
 import SafeImage from '@gitroom/react/helpers/safe.image';
-import {
-  isBrandMark,
-  PlatformIcon,
-} from '@gitroom/frontend/components/ui/platform.icon.component';
+import { isBrandMark, PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
 import { useShallow } from 'zustand/react/shallow';
 import { GlobalIcon } from '@gitroom/frontend/components/ui/icons';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { Integrations } from '@gitroom/frontend/components/launches/calendar.context';
 import { useExistingData } from '@gitroom/frontend/components/launches/helpers/use.existing.data';
-import {
-  useDecisionModal,
-  useModals,
-} from '@gitroom/frontend/components/layout/new-modal';
+import { useDecisionModal, useModals } from '@gitroom/frontend/components/layout/new-modal';
 
 export function useHasScroll(ref: RefObject<HTMLElement | null>): boolean {
   const [hasHorizontalScroll, setHasHorizontalScroll] = useState(false);
@@ -73,7 +67,7 @@ export const SelectCurrent: FC = () => {
       setCurrent: state.setCurrent,
       locked: state.locked,
       setHide: state.setHide,
-    }))
+    })),
   );
 
   const contentRef = useRef<HTMLDivElement>(null);
@@ -85,8 +79,7 @@ export const SelectCurrent: FC = () => {
       e.preventDefault();
       const open = await modals.open({
         title: 'Remove Social Account',
-        description:
-          'Are you sure you want to remove this social from scheduling?',
+        description: 'Are you sure you want to remove this social from scheduling?',
       });
 
       if (!open) {
@@ -95,7 +88,7 @@ export const SelectCurrent: FC = () => {
 
       addOrRemoveSelectedIntegration(sIntegration, {});
     },
-    []
+    [],
   );
 
   return (
@@ -105,7 +98,7 @@ export const SelectCurrent: FC = () => {
           ref={contentRef}
           className={clsx(
             'flex gap-[6px] mobile:gap-[4px] w-full overflow-x-auto scrollbar scrollbar-thumb-tableBorder scrollbar-track-secondary mobile:scrollbar-none',
-            locked && 'pointer-events-none'
+            locked && 'pointer-events-none',
           )}
         >
           {/* an existing post opens on its channels, without the global mode */}
@@ -120,7 +113,7 @@ export const SelectCurrent: FC = () => {
                 current !== 'global'
                   ? 'text-[#A3A3A3]'
                   : 'border mobile:border-[1.5px] border-[#FC69FF] text-[#FC69FF]',
-                locked && 'opacity-50'
+                locked && 'opacity-50',
               )}
             >
               <div>
@@ -146,7 +139,7 @@ export const SelectCurrent: FC = () => {
                 !isBrandMark(integration.identifier) && locked && 'opacity-50',
                 current === integration.id
                   ? 'border-[#FC69FF] text-[#FC69FF]'
-                  : 'border-transparent'
+                  : 'border-transparent',
               )}
             >
               {/* an existing post keeps its channels, each with its own content */}
@@ -167,17 +160,15 @@ export const SelectCurrent: FC = () => {
                   'data-tooltip-content': integration.name,
                 }}
                 className={clsx(
-                  'relative w-full h-full rounded-full flex justify-center items-center filter transition-all duration-500',
-                  isBrandMark(integration.identifier) && 'gap-[6px]'
+                  'relative w-full h-full rounded-full flex justify-center items-center filter transition-[color,background-color,border-color,opacity,transform] duration-500',
+                  isBrandMark(integration.identifier) && 'gap-[6px]',
                 )}
               >
                 <SafeImage
                   src={integration.picture || '/no-picture.jpg'}
                   className={clsx(
                     'rounded-full min-w-[26px]',
-                    isBrandMark(integration.identifier) &&
-                      locked &&
-                      'opacity-50'
+                    isBrandMark(integration.identifier) && locked && 'opacity-50',
                   )}
                   alt={integration.identifier}
                   width={26}
@@ -192,8 +183,7 @@ export const SelectCurrent: FC = () => {
                   size={12}
                   inactive={locked}
                   className={clsx(
-                    !isBrandMark(integration.identifier) &&
-                      'absolute z-10 bottom-[6px] end-[6px]'
+                    !isBrandMark(integration.identifier) && 'absolute z-10 bottom-[6px] end-[6px]',
                   )}
                   iconClassName="min-w-[12px] min-h-[12px] rounded-[3px]"
                   markClassName="bg-newBgLineColor mobile:bg-newSettings"
@@ -203,9 +193,7 @@ export const SelectCurrent: FC = () => {
           ))}
         </div>
       </div>
-      <div
-        className={clsx(hasScroll ? 'h-[55px]' : 'h-[40px]', 'mobile:hidden')}
-      />
+      <div className={clsx(hasScroll ? 'h-[55px]' : 'h-[40px]', 'mobile:hidden')} />
     </>
   );
 };
@@ -215,7 +203,7 @@ export const IsGlobal: FC<{ id: string }> = ({ id }) => {
   const { isInternal } = useLaunchStore(
     useShallow((state) => ({
       isInternal: !!state.internal.find((p) => p.integration.id === id),
-    }))
+    })),
   );
 
   if (!isInternal) {
@@ -225,10 +213,7 @@ export const IsGlobal: FC<{ id: string }> = ({ id }) => {
   return (
     <div
       data-tooltip-id="tooltip"
-      data-tooltip-content={t(
-        'no_longer_global_mode',
-        'No longer in global mode'
-      )}
+      data-tooltip-content={t('no_longer_global_mode', 'No longer in global mode')}
       className="w-[8px] h-[8px] bg-[#FC69FF] -top-[1px] -end-[3px] absolute rounded-full"
     />
   );

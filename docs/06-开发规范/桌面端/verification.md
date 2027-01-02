@@ -2,15 +2,15 @@
 
 页面改动先按[组件开发规范](../UI设计规范/组件开发规范.md)检查复用和布局。桌面测试包含组件边界和行为。两端依赖齐备时在仓根运行 `npm run test:ui` 验证真实组件，另用工作站实际窗口检查布局、焦点和断连恢复。
 
-在 Linux x64 仓根首次安装用 `npm run install:all`。运行 `npm run check:all`，覆盖桌面 Web 构建、格式、文档、骨架单测、项目边界、七组冻结夹具及 Postiz 三个应用的构建和接入测试。仅验证桌面时用 `npm run install:desktop`、`npm run build:desktop:web` 和 `npm run test:desktop`。
+在 Linux x64 仓根首次安装用 `npm run install:all`。运行 `npm run check:all`，覆盖桌面 Web 构建、格式、文档、骨架单测、项目边界、十组共享夹具及 Postiz 三个应用的构建和接入测试。仅验证桌面时用 `npm run install:desktop`、`npm run build:desktop:web` 和 `npm run test:desktop`。
 
 ## 仓根验证入口
 
-| 执行环境         | 命令                        | 范围与前提                                                                                                                                                                                                                                       |
-| ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Linux x64 或 WSL | `npm run check:linux`       | 顺序运行 `check:workspace`、`check:all`、`check:rust` 和 `test:ui`。准备 Git 工作树、两端依赖、Rust、rustfmt、Clippy 和本机 Chromium 或 Chrome。                                                                                                 |
-| 只验证核心和后台 | `npm run check:rust`        | 在仓根执行。检查 Rust 格式，运行核心与后台 Clippy、调试和发布配置测试。无需启动桌面窗口。                                                                                                                                                        |
-| Windows 原生     | `npm.cmd run check:windows` | 在独立目录先执行 `npm.cmd run install:desktop`，准备 MSVC、WebView2 及 [Desktop QA](../../../.github/workflows/desktop-qa.yml) 所列工具链。检查七组夹具、两种格式、Web 构建、默认与模拟特性的 Rust 工作区、Node 测试、文档和发布配置的后台入口。 |
+| 执行环境         | 命令                        | 范围与前提                                                                                                                                                                                                   |
+| ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Linux x64 或 WSL | `npm run check:linux`       | 顺序运行 `check:workspace`、`check:all`、`check:rust` 和 `test:ui`。准备 Git 工作树、两端依赖、Rust、rustfmt、Clippy 和本机 Chromium 或 Chrome。                                                             |
+| 只验证核心和后台 | `npm run check:rust`        | 在仓根执行。检查 Rust 格式，运行核心与后台 Clippy、调试和发布配置测试。无需启动桌面窗口。                                                                                                                    |
+| Windows 原生     | `npm.cmd run check:windows` | 在独立目录先执行 `npm.cmd run install:desktop`，准备 MSVC、WebView2 及 Rust 1.98.1、rustfmt 和 Clippy。检查十组夹具、两种格式、Web 构建、默认与模拟特性的 Rust 工作区、Node 测试、文档和发布配置的后台入口。 |
 
 平台专用命令在错误平台会直接失败。Windows 自动检查不覆盖托盘人工操作、安装包或更新。浏览器检查可用 `CHROMIUM_PATH` 指定浏览器。
 
@@ -49,9 +49,9 @@ node scripts/cargo.mjs test --locked --release -p videohub-matrix-core -p videoh
 node scripts/cargo.mjs clippy --locked -p videohub-matrix-core -p videohub-matrix-daemon --all-targets -- -D warnings
 ```
 
-[构建测试](../../../desktop/tests/build-isolation.test.mjs)分别在默认环境和 `NODE_ENV=development` 下检查产物不含模拟页面、路由及请求存储。[入口测试](../../../desktop/tests/workstation.test.mjs)加载实际 Vite 配置，确认开发服务仍能打开指定路由。两种 Rust 配置都校验协议样例和存储行为。调试版另用[真实子进程](../../../desktop/crates/desktop-daemon/tests/recovery.rs)测试重连、重放、身份丢失、编号冲突与会话损坏。非调试版用[入口测试](../../../desktop/crates/desktop-daemon/tests/entry.rs)确认明确传入 `--lab` 仍被拒绝，新目录未创建、已有文件未改写。[Desktop QA](../../../.github/workflows/desktop-qa.yml)另行执行 `node scripts/cargo.mjs test --locked --release -p videohub-matrix-daemon --test entry`。该命令只验证后台入口，不生成安装包。
+[构建测试](../../../desktop/tests/build-isolation.test.mjs)分别在默认环境和 `NODE_ENV=development` 下检查产物不含模拟页面、路由及请求存储。[入口测试](../../../desktop/tests/workstation.test.mjs)加载实际 Vite 配置，确认开发服务仍能打开指定路由。两种 Rust 配置都校验协议样例和存储行为。调试版另用[真实子进程](../../../desktop/crates/desktop-daemon/tests/recovery.rs)测试重连、重放、身份丢失、编号冲突与会话损坏。非调试版用[入口测试](../../../desktop/crates/desktop-daemon/tests/entry.rs)确认明确传入 `--lab` 仍被拒绝，新目录未创建、已有文件未改写。需要单独复核时，在本地 `desktop/` 下执行 `node scripts/cargo.mjs test --locked --release -p videohub-matrix-daemon --test entry`。该命令只验证后台入口，不生成安装包。
 
-Windows 额外运行 `npm.cmd run check:workstation`，在启用工作站的配置下执行 Clippy 和 Rust 工作区测试。用 `npm.cmd run dev:workstation` 观察原生窗口，分别记录以下结果。
+Windows 额外运行 `npm.cmd run check:workstation`，覆盖旧模拟特性测试配置。日常原生入口按[统一启动](../../09-部署与运维/本地联调.md#工作站热加载)核对。下列旧骨架场景使用测试夹具，不能据此宣称产品已支持对应功能。
 
 1. 新建一份模拟任务，记录编号。关闭窗口后从托盘重新打开，核对编号和进度。再次启动不应重复创建任务。
 2. 暂停任务，退出后台，重新连接。暂停和已完成进度应保留。继续后只处理剩余部分。

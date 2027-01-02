@@ -1,0 +1,76 @@
+"""Read the audited source, acceptance sheet and release requirements without running app code."""
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+import hashlib
+import io
+import re
+
+folder = Path(__file__).resolve().parent
+root = folder.parents[2]
+source = folder.parent / '04-control/source'
+prefix = 'docs/01-六阶段方案/'
+if not __debug__:
+    raise SystemExit('Requires Python assertions')
+
+def read(path, binary=False):
+    data=(root/path).read_bytes()
+    if source.is_dir():
+        assert (source/path).read_bytes()==data,path
+    print('sha256',hashlib.sha256(data).hexdigest(),path)
+    return data if binary else data.decode('utf-8')
+
+print('source_matches_control_if_present',source.is_dir())
+root_module=read('server/apps/backend/src/app.module.ts')
+api=read('server/apps/backend/src/matrix/api.module.ts')
+calendar=read('server/apps/backend/src/matrix/calendar.controller.ts')
+orchestrator=read('server/apps/orchestrator/src/app.module.ts')
+workflow=read('server/apps/orchestrator/src/matrix/readiness.workflow.ts')
+assert 'MatrixApiModule,' in root_module and 'matrixTemporalModule(false)' in root_module
+imports = re.search(r'imports:\s*\[([^]]+)\]',api)[1]
+modules=[item.strip() for item in imports.split(',') if item.strip()]
+assert modules == ['Matrix'+n+'Module' for n in ('Members','Channels','Devices','Collection','Recovery','Session','Calendar','Notifications')]
+print('MatrixApiModule',*modules)
+assert not re.search(r'@(Post|Put|Delete|Patch|All)\(',calendar)
+print('Calendar_GET',*re.findall(r"@Get\('([^']+)'\)",calendar))
+assert 'const activities = [MatrixReadinessActivity]' in orchestrator
+assert "require.resolve('./matrix/readiness.workflow')" in orchestrator
+assert re.findall(r'export async function (\w+)',workflow)==['matrixReadinessWorkflow']
+print('Temporal', 'matrixReadinessWorkflow')
+read('desktop/crates/desktop-daemon/src/lib.rs')
+read('server/libraries/nestjs-libraries/src/database/prisma/schema.prisma')
+read('server/libraries/nestjs-libraries/src/temporal/matrix.module.ts')
+read('server/apps/frontend/src/components/media/new.uploader.tsx')
+read('server/libraries/nestjs-libraries/src/upload/r2.uploader.ts')
+read('server/libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts')
+summary=read(prefix+'VideoHub-六阶段统一方案.md').splitlines()
+phase4=read(prefix+'依据/VideoHub-Phase4.md').splitlines()
+phase5=read(prefix+'依据/VideoHub-Phase5.md').splitlines()
+phase6=read(prefix+'依据/VideoHub-Phase6.md').splitlines()
+assert '17:00 入队' in summary[186] and '取得唯一执行权' in summary[186] and '无空位则排队' in summary[186]
+assert '私有 R2' in phase4[10] and '完整摘要' in phase4[10]
+assert '进入待传队列' in phase5[160] and '两个并发上限都有余量' in phase5[160]
+assert '唯一执行权' in phase6[71] and '继续排队' in phase6[74]
+
+book=read(prefix+'VideoHub-阶段与源码验收对照.xlsx',binary=True)
+with ZipFile(io.BytesIO(book)) as z:
+    sheets=ET.fromstring(z.read('xl/workbook.xml')).findall('.//{*}sheet')
+    assert sheets[3].get('name')=='113 项验收'
+    strings=[''.join(s.itertext()) for s in ET.fromstring(z.read('xl/sharedStrings.xml'))]
+    cases={}
+    for row in ET.fromstring(z.read('xl/worksheets/sheet4.xml')).findall('.//{*}row'):
+        cells={}
+        for c in row.findall('{*}c'):
+            val=c.findtext('{*}v','')
+            cells[c.get('r')[0]]=strings[int(val)] if c.get('t')=='s' else val
+        if re.fullmatch(r'T\d{2,3}',cells.get('A','')):
+            cases[cells['A']]=(int(row.get('r')),cells)
+assert len(cases)==113
+for key in ['T35','T37','T38','T41','T63','T64','T85','T89','T90','T91','T92','T93','T94','T104','T105','T106','T107','T108']:
+    row, cells = cases[key]
+    assert cells['B']=='待执行'
+    print('sheet4',row,key,cells['B'],cells['C'])
+assert '开始私密上传' in cases['T63'][1]['I'] and '满载时等待' in cases['T104'][1]['I']
+print('T63 I66', cases['T63'][1]['I'])
+print('T104 I107', cases['T104'][1]['I'])
+print('rules',summary[186],phase6[74])

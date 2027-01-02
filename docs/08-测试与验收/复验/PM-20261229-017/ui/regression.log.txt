@@ -1,0 +1,18 @@
+> test:recovery-ui
+PASS recovery UI
+> test:recovery-admin
+PASS homepage preview, ownership, transfer, continuation, catalog and charges
+PASS invalid links and 20 archived App rows, incomplete first page
+PASS Matrix recovery admin
+> check:architecture · server
+# tests 11
+# pass 11
+# fail 0
+# skipped 0
+> check:architecture · desktop
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+ℹ skipped 0
+> check:contracts
+跨端共享契约夹具 UTF-8 JSON 与逐字节一致性检查通过：10 组。

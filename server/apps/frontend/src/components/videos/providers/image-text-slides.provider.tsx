@@ -1,12 +1,11 @@
+import { Button, Textarea } from '@gitroom/frontend/components/matrix/ui';
 import { videoWrapper } from '@gitroom/frontend/components/videos/video.wrapper';
 import { FC, useCallback, useRef, useState, useEffect } from 'react';
 import { useVideoFunction } from '@gitroom/frontend/components/videos/video.render.component';
 import useSWR from 'swr';
 import { useFormContext } from 'react-hook-form';
-import { Button } from '@gitroom/react/form/button';
 import clsx from 'clsx';
 import { useVideo } from '@gitroom/frontend/components/videos/video.context.wrapper';
-import { Textarea } from '@gitroom/react/form/textarea';
 
 export interface Voices {
   voices: Voice[];
@@ -84,14 +83,14 @@ const VoiceSelector: FC = () => {
         setCurrentlyPlaying(null);
       }
     },
-    [currentlyPlaying]
+    [currentlyPlaying],
   );
 
   const selectVoice = useCallback(
     (voiceId: string) => {
       setValue('voice', voiceId);
     },
-    [setValue]
+    [setValue],
   );
 
   if (isLoading || !data?.voices?.length) {
@@ -104,9 +103,7 @@ const VoiceSelector: FC = () => {
 
   return (
     <div className="space-y-3">
-      <div className="text-sm font-medium text-textColor mb-4">
-        Select a Voice
-      </div>
+      <div className="text-sm font-medium text-textColor mb-4">Select a Voice</div>
       <div className="space-y-2">
         {data.voices.map((voice) => (
           <div
@@ -115,7 +112,7 @@ const VoiceSelector: FC = () => {
               'flex items-center justify-between p-3 rounded-lg border transition-colors cursor-pointer',
               selectedVoice === voice.id
                 ? 'border-primary bg-primary/10'
-                : 'border-tableBorder bg-sixth hover:bg-seventh'
+                : 'border-tableBorder bg-sixth hover:bg-seventh',
             )}
             onClick={() => selectVoice(voice.id)}
           >
@@ -129,19 +126,13 @@ const VoiceSelector: FC = () => {
                 onChange={() => selectVoice(voice.id)}
               />
               <div>
-                <div className="text-sm font-medium text-textColor">
-                  {voice.name}
-                </div>
+                <div className="text-sm font-medium text-textColor">{voice.name}</div>
               </div>
             </div>
 
             <Button
               type="button"
-              className={clsx(
-                'px-3 py-1 text-xs',
-                loadingVoice === voice.id && 'opacity-50 cursor-not-allowed',
-                currentlyPlaying === voice.id && 'bg-red-500 hover:bg-red-600'
-              )}
+              variant={currentlyPlaying === voice.id ? 'editor' : 'quiet'}
               onClick={(e) => {
                 e.stopPropagation();
                 playVoice(voice.id, voice.preview_url);

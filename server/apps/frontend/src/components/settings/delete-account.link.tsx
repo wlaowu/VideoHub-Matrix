@@ -4,7 +4,7 @@ import { FC, useCallback, useEffect, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { useDeleteAccountConfirm } from '@gitroom/frontend/components/settings/delete-account.component';
 
 interface DeletionLink {
@@ -19,10 +19,7 @@ interface DeletionLink {
 
 // Opened from the deletion link email without signing in: the link is the
 // proof, and it is checked again on delete
-export const DeleteAccountLink: FC<{ token: string; logged: boolean }> = ({
-  token,
-  logged,
-}) => {
+export const DeleteAccountLink: FC<{ token: string; logged: boolean }> = ({ token, logged }) => {
   const fetch = useFetch();
   const t = useT();
   const confirmDelete = useDeleteAccountConfirm();
@@ -43,9 +40,7 @@ export const DeleteAccountLink: FC<{ token: string; logged: boolean }> = ({
         ? await response.json()
         : { deleted: false, valid: false };
       setLink(data);
-      setState(
-        data.deleted ? 'already_deleted' : data.valid ? 'confirm' : 'expired'
-      );
+      setState(data.deleted ? 'already_deleted' : data.valid ? 'confirm' : 'expired');
     })();
   }, [token]);
 
@@ -89,7 +84,7 @@ export const DeleteAccountLink: FC<{ token: string; logged: boolean }> = ({
 
   const expiredText = t(
     'deletion_link_expired',
-    'This deletion link has expired or is not valid. You can delete your account yourself from Settings in the app, or contact support for a new deletion link.'
+    'This deletion link has expired or is not valid. You can delete your account yourself from Settings in the app, or contact support for a new deletion link.',
   );
 
   return (
@@ -117,13 +112,13 @@ export const DeleteAccountLink: FC<{ token: string; logged: boolean }> = ({
                     timeStyle: 'short',
                   }),
                   interpolation: { escapeValue: false },
-                }
+                },
               )}
             </div>
             <Button
+              variant="danger"
               onClick={deleteAccount}
               loading={deleting}
-              className="!bg-red-700 rounded-[4px]"
             >
               {t('delete_account', 'Delete Account')}
             </Button>
@@ -131,10 +126,7 @@ export const DeleteAccountLink: FC<{ token: string; logged: boolean }> = ({
         )}
         {state === 'already_deleted' && (
           <div className="text-[16px]">
-            {t(
-              'account_already_deleted',
-              'This account has already been deleted.'
-            )}
+            {t('account_already_deleted', 'This account has already been deleted.')}
           </div>
         )}
         {state === 'deleted' && (
@@ -146,19 +138,13 @@ export const DeleteAccountLink: FC<{ token: string; logged: boolean }> = ({
           <>
             <div className="text-[14px]">
               {state === 'error'
-                ? error ||
-                  t('could_not_delete_account', 'Could not delete your account')
+                ? error || t('could_not_delete_account', 'Could not delete your account')
                 : expiredText}
             </div>
             <Button
-              onClick={() =>
-                (window.location.href = logged ? '/' : '/auth/login')
-              }
-              className="rounded-[4px]"
+              onClick={() => (window.location.href = logged ? '/' : '/auth/login')}
             >
-              {logged
-                ? t('go_to_dashboard', 'Go to dashboard')
-                : t('sign_in', 'Sign In')}
+              {logged ? t('go_to_dashboard', 'Go to dashboard') : t('sign_in', 'Sign In')}
             </Button>
           </>
         )}

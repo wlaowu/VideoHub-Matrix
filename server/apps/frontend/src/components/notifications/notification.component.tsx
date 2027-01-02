@@ -1,5 +1,7 @@
 'use client';
 
+import { Button } from '@gitroom/frontend/components/matrix/ui';
+import { Bell } from 'lucide-react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import useSWR from 'swr';
 import { FC, useCallback, useState } from 'react';
@@ -10,8 +12,7 @@ import ReactLoading from '@gitroom/frontend/components/layout/loading';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 // notifications are plain text, the urls in them become short links
 function replaceLinks(text: string) {
-  const urlRegex =
-    /(\bhttps?:\/\/[-A-Z0-9+&@#/%?=~_|!:,.;]*[-A-Z0-9+&@#/%=~_|])/gi;
+  const urlRegex = /(\bhttps?:\/\/[-A-Z0-9+&@#/%?=~_|!:,.;]*[-A-Z0-9+&@#/%=~_|])/gi;
   return text.split(urlRegex).map((part, index) => {
     if (index % 2 === 0) {
       return part;
@@ -47,10 +48,7 @@ export const ShowNotification: FC<{
         <div className="text-[14px] leading-[20px] break-words">
           {replaceLinks(notification.content)}
         </div>
-        <div
-          className="text-[12px] text-textItemBlur"
-          title={isWithin24h ? fullDate : undefined}
-        >
+        <div className="text-[12px] text-textItemBlur" title={isWithin24h ? fullDate : undefined}>
           {isWithin24h ? createdAt.fromNow() : fullDate}
         </div>
       </div>
@@ -72,30 +70,42 @@ const useNotificationsList = () => {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
       dedupingInterval: 0,
-    }
+    },
   );
 };
 export const NotificationOpenComponent = () => {
   const t = useT();
-  const { data, isLoading, isValidating } = useNotificationsList();
-  const notifications: { createdAt: string; content: string; unread: boolean }[] =
-    data?.notifications || [];
+  const { data, error, isLoading, isValidating } = useNotificationsList();
+  const items: unknown = data?.notifications;
+  const notifications = Array.isArray(items)
+    ? items.filter((item): item is { createdAt: string; content: string; unread: boolean } => {
+        if (typeof item !== 'object' || item === null) return false;
+        const value = item as Record<string, unknown>;
+        return (
+          typeof value.content === 'string' &&
+          typeof value.createdAt === 'string' &&
+          Number.isFinite(Date.parse(value.createdAt)) &&
+          typeof value.unread === 'boolean'
+        );
+      })
+    : [];
+  const unavailable = error || !Array.isArray(items) || notifications.length !== items.length;
   const newCount = isValidating ? 0 : notifications.filter((item) => item.unread).length;
   return (
     <div
       id="notification-popup"
+      role="region"
+      aria-label={t('notifications', 'Notifications')}
       className={clsx(
         'opacity-0 animate-normalFadeDown mt-[10px] absolute w-[400px] top-[100%] end-0 bg-newBgColorInner text-newTextColor rounded-[12px] flex flex-col border border-newTableBorder shadow-menu overflow-hidden z-[600]',
         // on phones it spans the top bar, the ! beats the end-0 of tailwindcss-rtl
-        'mobile:mt-0 mobile:w-auto mobile:start-[8px] mobile:!end-[8px]'
+        'mobile:mt-0 mobile:w-auto mobile:start-[8px] mobile:!end-[8px]',
       )}
     >
       <div className="flex items-center gap-[8px] h-[56px] px-[16px] border-b border-newTableBorder">
-        <div className="flex-1 text-[16px] font-[600]">
-          {t('notifications', 'Notifications')}
-        </div>
+        <div className="flex-1 text-[16px] font-[600]">{t('notifications', 'Notifications')}</div>
         {!!newCount && (
-          <div className="h-[20px] min-w-[20px] px-[6px] rounded-full bg-[#FF3EA2] text-white text-[12px] font-[600] flex items-center justify-center">
+          <div className="vh-notice-count h-[20px] min-w-[20px] px-[6px] rounded-full bg-[#FF3EA2] text-white text-[12px] font-[600] flex items-center justify-center">
             {newCount}
           </div>
         )}
@@ -103,13 +113,22 @@ export const NotificationOpenComponent = () => {
 
       <div className="flex flex-col max-h-[440px] overflow-y-auto scrollbar scrollbar-thumb-newColColor scrollbar-track-newBgColorInner">
         {isLoading && (
-          <div className="h-[160px] flex justify-center items-center">
+          <div
+            role="status"
+            aria-label="正在读取通知"
+            className="h-[160px] flex justify-center items-center"
+          >
             <ReactLoading type="spin" width={32} height={32} />
           </div>
         )}
-        {!isLoading && !notifications.length && (
+        {!isLoading && unavailable && (
+          <p className="p-4" role="alert">
+            {t('notifications_unavailable', '暂时无法读取通知，请稍后重新打开。')}
+          </p>
+        )}
+        {!isLoading && !unavailable && !notifications.length && (
           <div className="flex flex-col items-center justify-center gap-[12px] py-[40px] px-[16px] text-center">
-            <div className="w-[48px] h-[48px] rounded-full bg-[#612bd3]/10 flex items-center justify-center text-[#612bd3]">
+            <div className="vh-notice-bell w-[48px] h-[48px] rounded-full bg-[#612bd3]/10 flex items-center justify-center text-[#612bd3]">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -142,7 +161,7 @@ export const NotificationOpenComponent = () => {
     </div>
   );
 };
-const NotificationComponent = () => {
+const NotificationComponent = ({ workspace = false }: { workspace?: boolean } = {}) => {
   const fetch = useFetch();
   const [show, setShow] = useState(false);
   const loadNotifications = useCallback(async () => {
@@ -156,39 +175,63 @@ const NotificationComponent = () => {
   const ref = useClickAway<HTMLDivElement>(() => setShow(false));
   return (
     // on phones the popup spans the top bar instead of hanging off the bell
-    <div className="relative mobile:static" ref={ref}>
-      <div className="cursor-pointer select-none" onClick={changeShow}>
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          className={clsx(
-            'hover:text-newTextColor',
-            show && 'text-newTextColor'
-          )}
+    <div
+      className="relative mobile:static"
+      ref={ref}
+      onKeyDown={(event) => {
+        if (show && event.key === 'Escape') {
+          event.stopPropagation();
+          setShow(false);
+          event.currentTarget.querySelector('button')?.focus();
+        }
+      }}
+      onBlur={(event) => {
+        if (workspace && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
+          setShow(false);
+      }}
+    >
+      {workspace ? (
+        <Button
+          variant="icon"
+          aria-label="站内通知"
+          aria-expanded={show}
+          aria-controls={show ? 'notification-popup' : undefined}
+          onClick={changeShow}
         >
-          <path
-            d="M14 21H10M18 8C18 6.4087 17.3679 4.88258 16.2427 3.75736C15.1174 2.63214 13.5913 2 12 2C10.4087 2 8.8826 2.63214 7.75738 3.75736C6.63216 4.88258 6.00002 6.4087 6.00002 8C6.00002 11.0902 5.22049 13.206 4.34968 14.6054C3.61515 15.7859 3.24788 16.3761 3.26134 16.5408C3.27626 16.7231 3.31488 16.7926 3.46179 16.9016C3.59448 17 4.19261 17 5.38887 17H18.6112C19.8074 17 20.4056 17 20.5382 16.9016C20.6852 16.7926 20.7238 16.7231 20.7387 16.5408C20.7522 16.3761 20.3849 15.7859 19.6504 14.6054C18.7795 13.206 18 11.0902 18 8Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {data && data.total > 0 && (
-            <circle
-              cx="17.0625"
-              cy="5"
-              r="4"
-              fill="#FF3EA2"
+          <Bell size={19} aria-hidden />
+          {data?.total > 0 && <span className="vh-unread" aria-label={'未读 ' + data.total} />}
+        </Button>
+      ) : (
+        <div className="cursor-pointer select-none" onClick={changeShow}>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            className={clsx('hover:text-newTextColor', show && 'text-newTextColor')}
+          >
+            <path
+              d="M14 21H10M18 8C18 6.4087 17.3679 4.88258 16.2427 3.75736C15.1174 2.63214 13.5913 2 12 2C10.4087 2 8.8826 2.63214 7.75738 3.75736C6.63216 4.88258 6.00002 6.4087 6.00002 8C6.00002 11.0902 5.22049 13.206 4.34968 14.6054C3.61515 15.7859 3.24788 16.3761 3.26134 16.5408C3.27626 16.7231 3.31488 16.7926 3.46179 16.9016C3.59448 17 4.19261 17 5.38887 17H18.6112C19.8074 17 20.4056 17 20.5382 16.9016C20.6852 16.7926 20.7238 16.7231 20.7387 16.5408C20.7522 16.3761 20.3849 15.7859 19.6504 14.6054C18.7795 13.206 18 11.0902 18 8Z"
               stroke="currentColor"
-              strokeWidth="2"
-              className="text-newBgColorInner"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
-          )}
-        </svg>
-      </div>
+            {data && data.total > 0 && (
+              <circle
+                cx="17.0625"
+                cy="5"
+                r="4"
+                fill="#FF3EA2"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="text-newBgColorInner"
+              />
+            )}
+          </svg>
+        </div>
+      )}
       {show && <NotificationOpenComponent />}
     </div>
   );

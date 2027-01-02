@@ -1,8 +1,8 @@
 'use client';
 
-import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { isMatrixAdmin } from '@gitroom/frontend/matrix/web';
-import { AccessPanel } from './access';
+import { MatrixLoadingState, ReadFailure } from '@gitroom/frontend/components/matrix/ui';
+import { Eye } from 'lucide-react';
+
 import { Calendar } from '@gitroom/frontend/components/launches/calendar';
 import {
   CalendarWeekProvider,
@@ -11,44 +11,60 @@ import {
 import { Filters } from '@gitroom/frontend/components/launches/filters';
 import { DNDProvider } from '@gitroom/frontend/components/launches/helpers/dnd.provider';
 import { useIntegrationList } from '@gitroom/frontend/components/launches/helpers/use.integration.list';
-import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import '@gitroom/frontend/components/launches/calendar.schedule.css';
 
 // Mount just the Postiz calendar and list. The upstream launch page also
 // installs onboarding, channel authorization and publishing actions.
 export function MatrixCalendar() {
   const t = useT();
-  const user = useUser();
-  const { isLoading, error, data, mutate } = useIntegrationList();
-  if (isLoading) return <LoadingComponent />;
-  if (error) {
-    return <div role="alert">{t('channel_load_error', 'Unable to load channels.')}</div>;
-  }
+
+  const { isLoading, isValidating, error, data, mutate } = useIntegrationList();
   const channels: Integrations[] = data;
   return (
-    <DNDProvider>
-      <CalendarWeekProvider integrations={channels} readOnly>
-        <div
-          data-matrix-theme="emerald"
-          className="flex-1 min-w-0 flex-col flex p-[20px] mobile:p-[12px] gap-[12px] mobile:min-h-[600px]"
-        >
-          <div className="text-[14px]">
-            YouTube · {t('read_only', 'Read only')} ·{' '}
-            {channels.length === 0
-              ? t('no_channels', 'No channels yet')
-              : channels.length === 1
-              ? channels[0].name
-              : t('channels', 'Channels') + ' (' + channels.length + ')'}
+    <div className="vh-calendar">
+      <div className="vh-heading">
+        <div className="min-w-0">
+          <div className="vh-date-title">
+            <h1>发布日历</h1>
+            <span>
+              <Eye size={14} aria-hidden />
+              {t('read_only', 'Read only')}
+            </span>
           </div>
-          {isMatrixAdmin(user) && (
-            <AccessPanel orgName={user.orgName} channels={data} reload={() => mutate()} />
+          {!isLoading && !error && (
+            <p>
+              YouTube ·{' '}
+              {channels.length === 0
+                ? t('no_channels', 'No channels yet')
+                : channels.length === 1
+                ? channels[0].name
+                : '已授权频道 ' + channels.length}
+            </p>
           )}
-          <Filters />
-          <div className="flex-1 flex">
-            <Calendar />
-          </div>
         </div>
-      </CalendarWeekProvider>
-    </DNDProvider>
+      </div>
+      {isLoading ? (
+        <MatrixLoadingState label="正在读取频道…" />
+      ) : error ? (
+        <ReadFailure
+          description={t('channel_load_error', '无法读取频道。')}
+          label={t('try_again', '重试')}
+          busy={isValidating}
+          onRetry={() => void mutate()}
+        />
+      ) : (
+        <DNDProvider>
+          <CalendarWeekProvider integrations={channels} readOnly defaultDisplay="day">
+            <div className="vh-calendar-content vh-box" data-matrix-theme="emerald">
+              <Filters />
+              <div className="vh-date-viewport">
+                <Calendar />
+              </div>
+            </div>
+          </CalendarWeekProvider>
+        </DNDProvider>
+      )}
+    </div>
   );
 }

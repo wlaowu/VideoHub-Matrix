@@ -1,76 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
-  <defs>
-    <clipPath id="tile">
-      <path d="M128 15C185 15 205 15 223 33S241 71 241 128 241 205 223 223 185 241 128 241 51 241 33 223 15 185 15 128 15 51 33 33 71 15 128 15Z"/>
-    </clipPath>
-    <linearGradient id="base" x1="49" y1="10" x2="202" y2="246" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#3766fa"/>
-      <stop offset=".32" stop-color="#1956fc"/>
-      <stop offset=".66" stop-color="#132db5"/>
-      <stop offset="1" stop-color="#070f53"/>
-    </linearGradient>
-    <radialGradient id="sky" cx=".07" cy=".07" r=".68">
-      <stop stop-color="#81dfff"/>
-      <stop offset=".46" stop-color="#31c6ff" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#2862ff" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="horizon" cx=".94" cy=".96" r=".62">
-      <stop stop-color="#4868ff"/>
-      <stop offset=".53" stop-color="#2629ed" stop-opacity=".6"/>
-      <stop offset="1" stop-color="#261dae" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="flare" x2=".92" y2=".65">
-      <stop stop-color="#a8faff" stop-opacity=".5"/>
-      <stop offset=".55" stop-color="#438aff" stop-opacity=".04"/>
-      <stop offset="1" stop-color="#758fff" stop-opacity=".4"/>
-    </linearGradient>
-    <linearGradient id="rim" x1=".18" y1="0" x2=".65" y2="1">
-      <stop stop-color="#efffff" stop-opacity=".88"/>
-      <stop offset=".33" stop-color="#94cfff" stop-opacity=".35"/>
-      <stop offset=".77" stop-color="#3855f7" stop-opacity=".22"/>
-      <stop offset="1" stop-color="#96aaff" stop-opacity=".52"/>
-    </linearGradient>
-    <linearGradient id="upper" x1="61" y1="58" x2="139" y2="139" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#ffffff"/>
-      <stop offset=".38" stop-color="#f2fcff"/>
-      <stop offset=".76" stop-color="#86d9ff"/>
-      <stop offset="1" stop-color="#337dff"/>
-    </linearGradient>
-    <linearGradient id="lower" x1="63" y1="201" x2="150" y2="118" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#90fbff"/>
-      <stop offset=".35" stop-color="#5eeaff"/>
-      <stop offset=".75" stop-color="#337bff"/>
-      <stop offset="1" stop-color="#1639cd"/>
-    </linearGradient>
-    <linearGradient id="play" x1=".32" y1=".05" x2=".84" y2=".92">
-      <stop stop-color="#ffffff"/>
-      <stop offset=".55" stop-color="#fbfdff"/>
-      <stop offset="1" stop-color="#a3d9ff"/>
-    </linearGradient>
-    <radialGradient id="glint" cx=".47" cy="1.15" r=".57">
-      <stop stop-color="#20cbff" stop-opacity=".86"/>
-      <stop offset=".56" stop-color="#005aff" stop-opacity=".5"/>
-      <stop offset="1" stop-color="#1127ce" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="glow" x1=".5" y1="0" x2=".4" y2="1">
-      <stop stop-color="#fff" stop-opacity=".96"/>
-      <stop offset="1" stop-color="#69e2ff" stop-opacity=".18"/>
-    </linearGradient>
-  </defs>
-  <g clip-path="url(#tile)">
-    <rect width="256" height="256" fill="url(#base)"/>
-    <rect width="256" height="256" fill="url(#sky)"/>
-    <rect width="256" height="256" fill="url(#horizon)"/>
-    <path d="M0 226C59 98 158 153 256 19V0H0Z" fill="url(#flare)"/>
-    <path d="M0 248C79 146 207 182 256 80V256H0Z" fill="#07137d" opacity=".34"/>
-    <path d="M0 259C62 186 190 212 256 121V256H0Z" fill="url(#flare)" opacity=".78"/>
-    <rect width="256" height="256" fill="url(#glint)"/>
-    <path d="M128 15C185 15 205 15 223 33S241 71 241 128 241 205 223 223 185 241 128 241 51 241 33 223 15 185 15 128 15 51 33 33 71 15 128 15Z" stroke="url(#rim)" stroke-width="4"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="VideoHub Matrix"><title>VideoHub Matrix</title><g transform="translate(4 4) scale(0.504)">
+  <g transform="translate(500 500) scale(1.0000000) translate(-628 -640)">
+    <defs>
+      <linearGradient id="vhm01Icon-front" gradientUnits="userSpaceOnUse" x1="160" y1="228" x2="818" y2="928">
+        <stop stop-color="#338BFF"/><stop offset=".32" stop-color="#2877FF"/><stop offset=".66" stop-color="#1856F5"/><stop offset="1" stop-color="#1438DC"/>
+      </linearGradient>
+      <linearGradient id="vhm01Icon-play" gradientUnits="userSpaceOnUse" x1="649" y1="755" x2="920" y2="402">
+        <stop stop-color="#09249A"/><stop offset=".43" stop-color="#1438DC"/><stop offset=".78" stop-color="#1261FA"/><stop offset="1" stop-color="#2B82FF"/>
+      </linearGradient>
+      <linearGradient id="vhm01Icon-fold" gradientUnits="userSpaceOnUse" x1="804" y1="693" x2="882" y2="810">
+        <stop stop-color="#0C2A99"/><stop offset=".55" stop-color="#204BCF"/><stop offset="1" stop-color="#315FE8"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#vhm01Icon-fold)" d="M654 734 L948 557 977 584 766 935 688 951 Z"/>
+    <path fill="url(#vhm01Icon-play)" fill-rule="evenodd" d="M572 615 L737 266 C753 233 788 221 822 238 L1089 394 C1134 419 1135 483 1091 514 L679 778 572 678 Z M814 377 C814 362 828 355 840 362 L977 443 C989 450 989 466 977 474 L840 555 C828 562 814 553 814 540 Z"/>
+    <g fill="url(#vhm01Icon-front)">
+      <path d="M234.82 450 H530.82 L766 935 718 1017 Q700 1047 666 1047 H574 Q535 1047 519 1015 Z"/>
+    </g>
+    <g transform="matrix(1 0 0.49 1 128 232)">
+      <defs><linearGradient id="vhm01Icon-tiles" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="252" y2="245">
+        <stop stop-color="#338BFF"/><stop offset="1" stop-color="#598BFC"/>
+      </linearGradient></defs>
+      <g fill="url(#vhm01Icon-tiles)">
+      <path d="M29 0 H80.333 Q91.333 0 91.333 11 V87 Q91.333 98 80.333 98 H11 Q0 98 0 87 V29 Q0 0 29 0 Z"/>
+      <path d="M113.333 0 H182.666 Q193.666 0 193.666 11 V87 Q193.666 98 182.666 98 H113.333 Q102.333 98 102.333 87 V11 Q102.333 0 113.333 0 Z"/>
+      <path d="M215.667 0 H261 Q296 0 296 35 V87 Q296 98 285 98 H215.667 Q204.667 98 204.667 87 V11 Q204.667 0 215.667 0 Z"/>
+      <path d="M11 109 H80.333 Q91.333 109 91.333 120 V196 Q91.333 207 80.333 207 H11 Q0 207 0 196 V120 Q0 109 11 109 Z"/>
+      <path d="M113.333 109 H182.666 Q193.666 109 193.666 120 V196 Q193.666 207 182.666 207 H113.333 Q102.333 207 102.333 196 V120 Q102.333 109 113.333 109 Z"/>
+      <path d="M215.667 109 H285 Q296 109 296 120 V196 Q296 207 285 207 H215.667 Q204.667 207 204.667 196 V120 Q204.667 109 215.667 109 Z"/>
+      </g>
+    </g>
   </g>
-  <path d="M63 63C63 52 70 49 80 54L108 69Q119 75 111 85Q103 95 103 107V123L91 116C73 106 63 91 63 69Z" fill="url(#upper)"/>
-  <path d="M63 193C63 204 70 207 80 202L108 187Q119 181 111 171Q103 161 103 149V133L91 140C73 150 63 165 63 187Z" fill="url(#lower)"/>
-  <path d="M63 191C70 169 85 162 103 149Q103 161 111 171Q119 181 108 187L80 202C70 207 63 204 63 193Z" fill="url(#glow)" opacity=".75"/>
-  <path d="M115 98C115 85 126 79 137 85L201 119C213 125 213 137 201 143L137 177C126 183 115 177 115 164Z" fill="#102393" opacity=".45"/>
-  <path d="M115 95C115 82 126 76 137 82L201 116C213 122 213 134 201 140L137 174C126 180 115 174 115 161Z" fill="#7cabff"/>
-  <path d="M115 95C115 82 126 76 137 82L201 116C213 122 213 131 201 137L137 171C126 177 115 171 115 158Z" fill="url(#play)"/>
-</svg>
+</g></svg>

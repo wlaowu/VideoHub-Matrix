@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="VideoHub Matrix"><title>VideoHub Matrix</title><g transform="translate(1 1) scale(0.95)">
+  <g transform="translate(20 20) scale(0.0400000) translate(-628 -640)">
+    <defs>
+      <linearGradient id="vhm01IconUI-front" gradientUnits="userSpaceOnUse" x1="160" y1="228" x2="818" y2="928">
+        <stop stop-color="#6297FF"/><stop offset=".32" stop-color="#5489FF"/><stop offset=".66" stop-color="#406FF4"/><stop offset="1" stop-color="#2B51DA"/>
+      </linearGradient>
+      <linearGradient id="vhm01IconUI-play" gradientUnits="userSpaceOnUse" x1="649" y1="755" x2="920" y2="402">
+        <stop stop-color="#102EA4"/><stop offset=".43" stop-color="#2B51DA"/><stop offset=".78" stop-color="#3863F3"/><stop offset="1" stop-color="#467BFF"/>
+      </linearGradient>
+      <linearGradient id="vhm01IconUI-fold" gradientUnits="userSpaceOnUse" x1="804" y1="693" x2="882" y2="810">
+        <stop stop-color="#0C2A99"/><stop offset=".55" stop-color="#204BCF"/><stop offset="1" stop-color="#315FE8"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#vhm01IconUI-fold)" d="M654 734 L948 557 977 584 766 935 688 951 Z"/>
+    <path fill="url(#vhm01IconUI-play)" fill-rule="evenodd" d="M572 615 L737 266 C753 233 788 221 822 238 L1089 394 C1134 419 1135 483 1091 514 L679 778 572 678 Z M806 373 Q806 341 836 358 L983 442 Q1008 457 983 475 L836 561 Q806 578 806 545 Z"/>
+    <g fill="url(#vhm01IconUI-front)">
+      <path d="M244.62 470 H540.62 L766 935 718 1017 Q700 1047 666 1047 H574 Q535 1047 519 1015 Z"/>
+    </g>
+    <g transform="matrix(1 0 0.49 1 128 232)">
+      <defs><linearGradient id="vhm01IconUI-tiles" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="252" y2="245">
+        <stop stop-color="#6297FF"/><stop offset="1" stop-color="#598BFC"/>
+      </linearGradient></defs>
+      <g fill="url(#vhm01IconUI-tiles)">
+      <path d="M28.333 0 H72.333 Q83.333 0 83.333 11 V85 Q83.333 96 72.333 96 H11 Q0 96 0 85 V28.333 Q0 0 28.333 0 Z"/>
+      <path d="M117.333 0 H178.666 Q189.666 0 189.666 11 V85 Q189.666 96 178.666 96 H117.333 Q106.333 96 106.333 85 V11 Q106.333 0 117.333 0 Z"/>
+      <path d="M223.667 0 H261.833 Q296 0 296 34.167 V85 Q296 96 285 96 H223.667 Q212.667 96 212.667 85 V11 Q212.667 0 223.667 0 Z"/>
+      <path d="M11 119 H72.333 Q83.333 119 83.333 130 V204 Q83.333 215 72.333 215 H11 Q0 215 0 204 V130 Q0 119 11 119 Z"/>
+      <path d="M117.333 119 H178.666 Q189.666 119 189.666 130 V204 Q189.666 215 178.666 215 H117.333 Q106.333 215 106.333 204 V130 Q106.333 119 117.333 119 Z"/>
+      <path d="M223.667 119 H285 Q296 119 296 130 V204 Q296 215 285 215 H223.667 Q212.667 215 212.667 204 V130 Q212.667 119 223.667 119 Z"/>
+      </g>
+    </g>
+  </g>
+</g></svg>

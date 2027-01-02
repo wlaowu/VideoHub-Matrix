@@ -8,12 +8,11 @@
   },
   "scripts": {
     "dev": "node scripts/desktop.mjs dev",
-    "dev:workstation": "node scripts/desktop.mjs dev --features workstation-lab",
     "dev:web": "vite --config apps/web/vite.config.ts",
     "build": "npm run build:web",
     "build:web": "tsc --noEmit -p apps/web/tsconfig.json && vite build --config apps/web/vite.config.ts",
     "build:desktop": "node scripts/desktop.mjs build --debug --no-bundle",
-    "check:workstation": "node scripts/cargo.mjs clippy --locked --workspace --all-targets --features workstation-lab -- -D warnings && node scripts/cargo.mjs test --locked --workspace --features workstation-lab",
+    "check:workstation": "node scripts/cargo.mjs clippy --locked --workspace --all-targets --features workstation-lab -- -D warnings && node scripts/cargo.mjs test --locked --workspace --features workstation-lab -- --test-threads=1",
     "check:rust": "node scripts/cargo.mjs check --locked --workspace --all-targets",
     "test:rust": "node scripts/cargo.mjs test --locked --workspace",
     "lint:rust": "node scripts/cargo.mjs clippy --locked --workspace --all-targets -- -D warnings",

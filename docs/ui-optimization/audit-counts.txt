@@ -1,0 +1,15 @@
+{
+  "desktopRoutes": 9,
+  "desktopScreens": 91,
+  "appPages": 42,
+  "appLayouts": 11,
+  "workspaceRoutes": 11,
+  "closedRoutes": 27,
+  "desktopComponents": 52,
+  "webComponents": 18,
+  "desktopViewFiles": 52,
+  "webViewFiles": 397,
+  "overlayCandidates": 138,
+  "exceptionFiles": 40,
+  "exceptions": 128
+}

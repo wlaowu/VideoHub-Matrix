@@ -1,28 +1,13 @@
 'use client';
 
-import React, {
-  FC,
-  KeyboardEvent,
-  ReactNode,
-  useCallback,
-  useMemo,
-  useState,
-} from 'react';
+import React, { FC, KeyboardEvent, ReactNode, useCallback, useMemo, useState } from 'react';
 import clsx from 'clsx';
-import {
-  FormProvider,
-  useFieldArray,
-  useForm,
-  useFormContext,
-  useWatch,
-} from 'react-hook-form';
+import { FormProvider, useFieldArray, useForm, useFormContext, useWatch } from 'react-hook-form';
 import { array, boolean, object, string } from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
-import { Select } from '@gitroom/react/form/select';
+import { Button, Input, Select } from '@gitroom/frontend/components/matrix/ui';
 import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
 import { useIntegrationList } from '@gitroom/frontend/components/launches/helpers/use.integration.list';
 import { useToaster } from '@gitroom/react/toaster/toaster';
@@ -94,26 +79,20 @@ const Choice: FC<{
       onClick={onSelect}
       className={clsx(
         'flex-1 flex items-start gap-[10px] text-start p-[12px] rounded-[8px] border transition-colors min-h-[44px]',
-        selected
-          ? 'border-newTextColor/60 bg-boxHover'
-          : 'border-newTableBorder hover:bg-boxHover'
+        selected ? 'border-newTextColor/60 bg-boxHover' : 'border-newTableBorder hover:bg-boxHover',
       )}
     >
       <span
         className={clsx(
           'mt-[2px] w-[16px] h-[16px] shrink-0 rounded-full border-2 flex items-center justify-center',
-          selected ? 'border-newTextColor/60' : 'border-textItemBlur'
+          selected ? 'border-newTextColor/60' : 'border-textItemBlur',
         )}
       >
-        {selected && (
-          <span className="w-[8px] h-[8px] rounded-full bg-newTextColor/60" />
-        )}
+        {selected && <span className="w-[8px] h-[8px] rounded-full bg-newTextColor/60" />}
       </span>
       <span className="flex flex-col gap-[2px] min-w-0">
         <span className="text-[14px] font-[500]">{title}</span>
-        {!!description && (
-          <span className="text-[13px] text-textItemBlur">{description}</span>
-        )}
+        {!!description && <span className="text-[13px] text-textItemBlur">{description}</span>}
       </span>
     </button>
   );
@@ -133,9 +112,8 @@ const WordsInput: FC<{
   const [announce, setAnnounce] = useState('');
 
   const save = useCallback(
-    (next: string[]) =>
-      form.setValue(name, next, { shouldValidate: true, shouldDirty: true }),
-    [form, name]
+    (next: string[]) => form.setValue(name, next, { shouldValidate: true, shouldDirty: true }),
+    [form, name],
   );
 
   const add = useCallback(
@@ -152,7 +130,7 @@ const WordsInput: FC<{
             t('word_added', '{{word}} added', {
               word,
               interpolation: { escapeValue: false },
-            })
+            }),
           );
         }
       }
@@ -161,7 +139,7 @@ const WordsInput: FC<{
         save(next);
       }
     },
-    [words, save]
+    [words, save],
   );
 
   const remove = useCallback(
@@ -171,10 +149,10 @@ const WordsInput: FC<{
         t('word_removed', '{{word}} removed', {
           word,
           interpolation: { escapeValue: false },
-        })
+        }),
       );
     },
-    [words, save]
+    [words, save],
   );
 
   const onKeyDown = useCallback(
@@ -186,7 +164,7 @@ const WordsInput: FC<{
         remove(words[words.length - 1]);
       }
     },
-    [text, words, add, remove]
+    [text, words, add, remove],
   );
 
   return (
@@ -221,9 +199,7 @@ const WordsInput: FC<{
         aria-label={label}
         value={text}
         onChange={(event) =>
-          event.target.value.includes(',')
-            ? add(event.target.value)
-            : setText(event.target.value)
+          event.target.value.includes(',') ? add(event.target.value) : setText(event.target.value)
         }
         onKeyDown={onKeyDown}
         onBlur={() => add(text)}
@@ -250,8 +226,7 @@ const Messages: FC<{
     control: form.control,
     name,
   });
-  const values: { value: string }[] =
-    useWatch({ control: form.control, name }) || [];
+  const values: { value: string }[] = useWatch({ control: form.control, name }) || [];
   const errors = (form.formState.errors as any)?.[name];
 
   return (
@@ -291,9 +266,7 @@ const Messages: FC<{
               })}
               className={clsx(
                 'w-full rounded-[8px] border bg-newBgColorInner px-[12px] py-[10px] text-[14px] outline-none resize-y min-h-[84px]',
-                error
-                  ? 'border-red-400'
-                  : 'border-newTableBorder focus:border-newTextColor/60'
+                error ? 'border-red-400' : 'border-newTableBorder focus:border-newTextColor/60',
               )}
             />
             <div className="flex gap-[8px] text-[12px]">
@@ -303,7 +276,7 @@ const Messages: FC<{
                   'tabular-nums',
                   length > action.maxLength * 0.9
                     ? 'text-newTextColor font-[600]'
-                    : 'text-textItemBlur'
+                    : 'text-textItemBlur',
                 )}
               >
                 {length}/{action.maxLength}
@@ -320,7 +293,7 @@ const Messages: FC<{
           <div className="text-[12px] text-textItemBlur">
             {t(
               'variations_help',
-              'One is picked at random every time, so your answers do not all look the same.'
+              'One is picked at random every time, so your answers do not all look the same.',
             )}
           </div>
         </div>
@@ -339,8 +312,7 @@ const ActionCard: FC<{
   notes: string[];
   warning?: string;
 }> = (props) => {
-  const { name, action, title, description, placeholder, notes, warning } =
-    props;
+  const { name, action, title, description, placeholder, notes, warning } = props;
   const form = useFormContext();
   const on = useWatch({ control: form.control, name: `${name}On` });
   const id = `automation-${name}-on`;
@@ -349,13 +321,10 @@ const ActionCard: FC<{
     <div
       className={clsx(
         'flex flex-col gap-[12px] p-[12px] rounded-[8px] border transition-colors',
-        on ? 'border-newTextColor/60' : 'border-newTableBorder'
+        on ? 'border-newTextColor/60' : 'border-newTableBorder',
       )}
     >
-      <label
-        htmlFor={id}
-        className="flex items-start gap-[10px] cursor-pointer"
-      >
+      <label htmlFor={id} className="flex items-start gap-[10px] cursor-pointer">
         <input
           id={id}
           type="checkbox"
@@ -417,9 +386,9 @@ export const AutomationModal: FC<{
             action?.maxLength || 100000,
             t('message_too_long', 'Up to {{count}} characters', {
               count: action?.maxLength,
-            })
+            }),
           ),
-      })
+      }),
     );
 
   const schema = useMemo(
@@ -431,11 +400,7 @@ export const AutomationModal: FC<{
           .of(string())
           .when('match', {
             is: (match: string) => match !== 'any',
-            then: (p) =>
-              p.min(
-                1,
-                t('add_at_least_one_keyword', 'Add at least one keyword')
-              ),
+            then: (p) => p.min(1, t('add_at_least_one_keyword', 'Add at least one keyword')),
           }),
         exclude: array().of(string()),
         scope: string().required(),
@@ -443,20 +408,13 @@ export const AutomationModal: FC<{
           .of(string())
           .when('scope', {
             is: 'channels',
-            then: (p) =>
-              p.min(
-                1,
-                t('pick_at_least_one_channel', 'Pick at least one channel')
-              ),
+            then: (p) => p.min(1, t('pick_at_least_one_channel', 'Pick at least one channel')),
           }),
         replyOn: boolean(),
         dmOn: boolean().test(
           'one-action',
-          t(
-            'add_a_reply_or_a_private_message',
-            'Add a reply, a private message or both'
-          ),
-          (value, context) => !!value || !!context.parent?.replyOn
+          t('add_a_reply_or_a_private_message', 'Add a reply, a private message or both'),
+          (value, context) => !!value || !!context.parent?.replyOn,
         ),
         reply: array().when('replyOn', {
           is: true,
@@ -467,7 +425,7 @@ export const AutomationModal: FC<{
           then: () => messages(dm),
         }),
       }),
-    [reply, dm]
+    [reply, dm],
   );
 
   const start = {
@@ -479,8 +437,7 @@ export const AutomationModal: FC<{
     dm: automation?.dm || draft?.dm || [],
     channels: automation?.channels || draft?.channels || [],
   };
-  const scopeStart =
-    draft?.scope || (start.channels.length ? 'channels' : 'posts');
+  const scopeStart = draft?.scope || (start.channels.length ? 'channels' : 'posts');
   // a template without an action keeps it off, a blank one has both on
   const startsOn = (values?: string[]) =>
     automation || draft?.reply || draft?.dm ? !!values?.length : true;
@@ -501,28 +458,23 @@ export const AutomationModal: FC<{
   });
 
   const match: Match = useWatch({ control: form.control, name: 'match' });
-  const keywords: string[] =
-    useWatch({ control: form.control, name: 'keywords' }) || [];
+  const keywords: string[] = useWatch({ control: form.control, name: 'keywords' }) || [];
   const scope = useWatch({ control: form.control, name: 'scope' });
-  const channels: string[] =
-    useWatch({ control: form.control, name: 'channels' }) || [];
+  const channels: string[] = useWatch({ control: form.control, name: 'channels' }) || [];
   const replyOn = useWatch({ control: form.control, name: 'replyOn' });
   const dmOn = useWatch({ control: form.control, name: 'dmOn' });
-  const replyValues: { value: string }[] =
-    useWatch({ control: form.control, name: 'reply' }) || [];
-  const dmValues: { value: string }[] =
-    useWatch({ control: form.control, name: 'dm' }) || [];
+  const replyValues: { value: string }[] = useWatch({ control: form.control, name: 'reply' }) || [];
+  const dmValues: { value: string }[] = useWatch({ control: form.control, name: 'dm' }) || [];
   const [showExclude, setShowExclude] = useState(!!start.exclude.length);
 
   const { data: integrations } = useIntegrationList();
   const { data: allAutomations } = useAutomations();
   const platformChannels = (integrations || []).filter(
-    (p: any) => p.identifier === type.identifier && !p.disabled
+    (p: any) => p.identifier === type.identifier && !p.disabled,
   );
   const previewChannel =
-    platformChannels.find((p: any) =>
-      scope === 'channels' ? channels.includes(p.id) : true
-    ) || platformChannels[0];
+    platformChannels.find((p: any) => (scope === 'channels' ? channels.includes(p.id) : true)) ||
+    platformChannels[0];
 
   const setValue = (name: string, value: any) =>
     form.setValue(name, value, { shouldValidate: true, shouldDirty: true });
@@ -530,9 +482,7 @@ export const AutomationModal: FC<{
   const toggleChannel = (id: string) =>
     setValue(
       'channels',
-      channels.includes(id)
-        ? channels.filter((p) => p !== id)
-        : [...channels, id]
+      channels.includes(id) ? channels.filter((p) => p !== id) : [...channels, id],
     );
 
   // the name it gets when none is typed
@@ -562,15 +512,13 @@ export const AutomationModal: FC<{
               keywords: values.match === 'any' ? [] : values.keywords,
               exclude: values.exclude,
             },
-            reply: values.replyOn
-              ? (values.reply || []).map((p: any) => p.value)
-              : [],
+            reply: values.replyOn ? (values.reply || []).map((p: any) => p.value) : [],
             dm: values.dmOn ? (values.dm || []).map((p: any) => p.value) : [],
             channels: values.scope === 'channels' ? values.channels : [],
             // a new automation is saved live or paused at once
             ...(automation?.id ? {} : { activated: activate }),
           }),
-        }
+        },
       );
 
       if (!response.ok) {
@@ -578,11 +526,8 @@ export const AutomationModal: FC<{
         toaster.show(
           typeof message === 'string'
             ? message
-            : t(
-                'could_not_save_the_automation',
-                'Could not save the automation'
-              ),
-          'warning'
+            : t('could_not_save_the_automation', 'Could not save the automation'),
+          'warning',
         );
         return;
       }
@@ -596,7 +541,7 @@ export const AutomationModal: FC<{
           : activate
           ? t('automation_is_live', 'Automation created, it is live')
           : t('automation_saved_paused', 'Automation saved, it is paused'),
-        'success'
+        'success',
       );
       reload();
       if (id) {
@@ -604,7 +549,7 @@ export const AutomationModal: FC<{
       }
       modal.closeCurrent();
     },
-    [automation, type, reload, onSaved]
+    [automation, type, reload, onSaved],
   );
 
   const submit = useCallback(
@@ -616,7 +561,7 @@ export const AutomationModal: FC<{
         setSaving('');
       }
     },
-    [save]
+    [save],
   );
 
   const errors = form.formState.errors as any;
@@ -634,9 +579,7 @@ export const AutomationModal: FC<{
             (other.channels || []).some((p) => channels.includes(p)) &&
             (match === 'any' ||
               other.trigger.match === 'any' ||
-              other.trigger.keywords.some((p) =>
-                lower.includes(p.toLowerCase())
-              ))
+              other.trigger.keywords.some((p) => lower.includes(p.toLowerCase()))),
         )
       : undefined;
   const firstReply = replyValues.find((p) => p.value?.trim())?.value;
@@ -644,17 +587,12 @@ export const AutomationModal: FC<{
 
   return (
     <FormProvider {...form}>
-      <form
-        onSubmit={form.handleSubmit(submit(true))}
-        className="flex flex-col gap-[20px]"
-      >
+      <form onSubmit={form.handleSubmit(submit(true))} className="flex flex-col gap-[20px]">
         <AutomationButton
           onClick={() => setShowPreview(!showPreview)}
           className="hidden mobile:inline-flex"
         >
-          {showPreview
-            ? t('hide_preview', 'Hide preview')
-            : t('show_preview', 'Show preview')}
+          {showPreview ? t('hide_preview', 'Hide preview') : t('show_preview', 'Show preview')}
         </AutomationButton>
         <div className="flex gap-[24px] mobile:flex-col-reverse">
           <div className="flex-1 min-w-0 flex flex-col gap-[16px]">
@@ -664,10 +602,7 @@ export const AutomationModal: FC<{
               error={errors?.channels?.message}
             >
               <div
-                aria-label={t(
-                  'when_someone_comments_on',
-                  'When someone comments on'
-                )}
+                aria-label={t('when_someone_comments_on', 'When someone comments on')}
                 className="flex gap-[8px] mobile:flex-col"
               >
                 <Choice
@@ -676,7 +611,7 @@ export const AutomationModal: FC<{
                   title={t('scope_posts_title', 'Posts I pick')}
                   description={t(
                     'scope_posts_description',
-                    'Pick it on a post when you schedule it'
+                    'Pick it on a post when you schedule it',
                   )}
                 />
                 <Choice
@@ -685,7 +620,7 @@ export const AutomationModal: FC<{
                   title={t('scope_channels_title', 'Every post of a channel')}
                   description={t(
                     'scope_channels_description',
-                    'Also posts published outside Postiz'
+                    'Also posts published outside Postiz',
                   )}
                 />
               </div>
@@ -705,7 +640,7 @@ export const AutomationModal: FC<{
                             'flex items-center gap-[8px] h-[40px] ps-[6px] pe-[12px] rounded-full border text-[13px] max-w-full',
                             selected
                               ? 'border-newTextColor/60 bg-boxHover'
-                              : 'border-newTableBorder hover:bg-boxHover'
+                              : 'border-newTableBorder hover:bg-boxHover',
                           )}
                         >
                           <ImageWithFallback
@@ -724,7 +659,7 @@ export const AutomationModal: FC<{
                   <div className="text-[12px] text-textItemBlur">
                     {t(
                       'automation_scope_channels_note',
-                      'A post with its own automation uses its own one.'
+                      'A post with its own automation uses its own one.',
                     )}
                   </div>
                 </div>
@@ -758,7 +693,7 @@ export const AutomationModal: FC<{
                     label={t('keywords', 'Keywords')}
                     placeholder={t(
                       'keywords_input_placeholder',
-                      'Type a keyword like LINK and press Enter'
+                      'Type a keyword like LINK and press Enter',
                     )}
                   />
                   <Select
@@ -772,9 +707,7 @@ export const AutomationModal: FC<{
                     <option value="contains">
                       {t('match_contains_short', 'anywhere in the comment')}
                     </option>
-                    <option value="exact">
-                      {t('match_exact_short', 'the whole comment')}
-                    </option>
+                    <option value="exact">{t('match_exact_short', 'the whole comment')}</option>
                   </Select>
                 </div>
               )}
@@ -786,7 +719,7 @@ export const AutomationModal: FC<{
                     {
                       name: conflict.name,
                       interpolation: { escapeValue: false },
-                    }
+                    },
                   )}
                 </AutomationNote>
               )}
@@ -797,25 +730,19 @@ export const AutomationModal: FC<{
                   </div>
                   <WordsInput
                     name="exclude"
-                    label={t(
-                      'exclude_words',
-                      'Ignore comments with these words'
-                    )}
+                    label={t('exclude_words', 'Ignore comments with these words')}
                     placeholder={t('exclude_words_placeholder', 'spam, scam')}
                   />
                 </div>
               ) : (
-                <AutomationButton
-                  plus={true}
-                  onClick={() => setShowExclude(true)}
-                >
+                <AutomationButton plus={true} onClick={() => setShowExclude(true)}>
                   {t('ignore_some_words', 'Ignore comments with some words')}
                 </AutomationButton>
               )}
               <div className="text-[12px] text-textItemBlur">
                 {t(
                   'matching_help',
-                  'Upper and lower case do not matter. Every person gets it once per post.'
+                  'Upper and lower case do not matter. Every person gets it once per post.',
                 )}
               </div>
             </Section>
@@ -832,17 +759,14 @@ export const AutomationModal: FC<{
                   title={t('reply_to_the_comment', 'Reply to the comment')}
                   description={t(
                     'reply_to_the_comment_description',
-                    'A public reply under the comment, everyone can see it.'
+                    'A public reply under the comment, everyone can see it.',
                   )}
-                  placeholder={t(
-                    'reply_placeholder',
-                    'Thank you! Check your DMs'
-                  )}
+                  placeholder={t('reply_placeholder', 'Thank you! Check your DMs')}
                   warning={
                     !reply.linksClickable
                       ? t(
                           'links_not_clickable_in_replies',
-                          'Links in replies are not clickable on this platform, send the link in the private message.'
+                          'Links in replies are not clickable on this platform, send the link in the private message.',
                         )
                       : undefined
                   }
@@ -856,16 +780,16 @@ export const AutomationModal: FC<{
                   title={t('send_a_private_message', 'Send a private message')}
                   description={t(
                     'send_a_private_message_short',
-                    'Sent to the person who commented.'
+                    'Sent to the person who commented.',
                   )}
                   placeholder={t(
                     'dm_placeholder',
-                    'Hey! Here is the link you asked for: https://...'
+                    'Hey! Here is the link you asked for: https://...',
                   )}
                   notes={[
                     t(
                       'send_a_private_message_description',
-                      'Sent once per comment, within 7 days of it. People can answer STOP to stop getting them.'
+                      'Sent once per comment, within 7 days of it. People can answer STOP to stop getting them.',
                     ),
                   ]}
                 />
@@ -880,10 +804,7 @@ export const AutomationModal: FC<{
           </div>
 
           <div
-            className={clsx(
-              'w-[300px] shrink-0 mobile:w-full',
-              !showPreview && 'mobile:hidden'
-            )}
+            className={clsx('w-[300px] shrink-0 mobile:w-full', !showPreview && 'mobile:hidden')}
           >
             <div className="sticky top-0">
               <AutomationPreview
@@ -903,7 +824,7 @@ export const AutomationModal: FC<{
           <div className="text-[12px] text-textItemBlur text-end mobile:text-start">
             {t(
               'automation_test_hint',
-              'To test it, comment a keyword from another account once the post is live.'
+              'To test it, comment a keyword from another account once the post is live.',
             )}
           </div>
         )}
@@ -925,11 +846,7 @@ export const AutomationModal: FC<{
               >
                 {t('save_as_paused', 'Save as paused')}
               </Button>
-              <Button
-                type="submit"
-                loading={saving === 'live'}
-                disabled={!!saving}
-              >
+              <Button type="submit" loading={saving === 'live'} disabled={!!saving}>
                 {t('save_and_turn_on', 'Save and turn on')}
               </Button>
             </>

@@ -1,10 +1,10 @@
 'use client';
 
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import React, { FC, ReactNode, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button } from '@gitroom/react/form/button';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 
@@ -34,17 +34,11 @@ export interface ReconnectChannel {
 // what a reconnect would add to a channel that works, for one page (the
 // calendar's channel list suggests every feature): nothing is suggested to a
 // channel that has to be reconnected or enabled first
-export const suggestedFeatures = (
-  page: ReconnectPage,
-  channel?: ReconnectChannel
-) =>
-  !channel ||
-  channel.disabled ||
-  channel.refreshNeeded ||
-  channel.inBetweenSteps
+export const suggestedFeatures = (page: ReconnectPage, channel?: ReconnectChannel) =>
+  !channel || channel.disabled || channel.refreshNeeded || channel.inBetweenSteps
     ? []
     : (channel.missingFeatures || []).filter(
-        (feature) => page === 'calendar' || feature.pages.includes(page)
+        (feature) => page === 'calendar' || feature.pages.includes(page),
       );
 
 export const useReconnect = () => {
@@ -64,8 +58,8 @@ export const useReconnect = () => {
       const { url } = await (
         await fetch(
           `/integrations/social/${encodeURIComponent(
-            channel.identifier
-          )}?refresh=${encodeURIComponent(channel.internalId)}`
+            channel.identifier,
+          )}?refresh=${encodeURIComponent(channel.internalId)}`,
         )
       )
         .json()
@@ -74,7 +68,7 @@ export const useReconnect = () => {
         window.location.href = url;
       }
     },
-    []
+    [],
   );
 };
 
@@ -121,16 +115,10 @@ export const ReconnectChannels: FC<{
             height={28}
             className="w-[28px] h-[28px] rounded-full"
           />
-          <span className="text-[13px] truncate max-w-[180px]">
-            {channel.name}
-          </span>
-          <button
-            type="button"
-            onClick={reconnect(channel)}
-            className="h-[32px] px-[12px] rounded-full bg-btnPrimary text-white text-[13px] font-[500]"
-          >
+          <span className="text-[13px] truncate max-w-[180px]">{channel.name}</span>
+          <Button variant="editor" type="button" onClick={reconnect(channel)}>
             {t('reconnect', 'Reconnect')}
-          </button>
+          </Button>
         </div>
       ))}
     </div>
@@ -150,7 +138,7 @@ const ReconnectSuggested: FC<{
       <div className="text-[13px] text-textItemBlur">
         {t(
           'reconnect_suggested_description',
-          'This channel keeps working as it is. Reconnecting it adds what was released after it was connected:'
+          'This channel keeps working as it is. Reconnecting it adds what was released after it was connected:',
         )}
       </div>
       {suggestedFeatures(page, channel).map((feature) => (
@@ -160,9 +148,7 @@ const ReconnectSuggested: FC<{
           description={feature.description}
         />
       ))}
-      <Button onClick={reconnect(channel)}>
-        {t('reconnect_channel', 'Reconnect channel')}
-      </Button>
+      <Button onClick={reconnect(channel)}>{t('reconnect_channel', 'Reconnect channel')}</Button>
     </div>
   );
 };
@@ -187,6 +173,6 @@ export const useReconnectSuggested = (page: ReconnectPage) => {
         children: <ReconnectSuggested page={page} channel={channel} />,
       });
     },
-    [t, page]
+    [t, page],
   );
 };

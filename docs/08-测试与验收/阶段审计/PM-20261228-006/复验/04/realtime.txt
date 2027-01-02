@@ -1,0 +1,6 @@
+{"test": "receipt-still-missing", "initial": "WAIT", "wait": "five real minutes"}
+{"test": "receipt-before-final-sync", "initial": "WAIT", "wait": "five real minutes"}
+{"test": "receipt-before-grant", "initial": "WAIT", "wait": "five real minutes"}
+{"test": "receipt-before-grant", "elapsed": 300402, "second": "RECOVERY_ELIGIBLE", "sequence": ["provider-1", "original-ACK-REUSE", "request-permission", "REUSE", "start-final-sync", "end-final-sync"], "packets": 1, "states": ["PAGE"], "estimateMicros": 1800, "originalWon": true, "final": "REUSE", "local": {"evidence": 0, "confirmed": 1}}
+{"test": "receipt-still-missing", "elapsed": 300402, "second": "RECOVERY_ELIGIBLE", "sequence": ["provider-1", "request-permission", "GRANTED", "start-final-sync", "end-final-sync", "provider-2", "start-final-sync", "end-final-sync"], "packets": 2, "states": ["TIMEOUT_UNKNOWN", "PAGE"], "estimateMicros": 1800, "originalWon": false, "final": "REUSE", "local": {"evidence": 0, "confirmed": 1}}
+{"test": "receipt-before-final-sync", "elapsed": 300403, "second": "RECOVERY_ELIGIBLE", "sequence": ["provider-1", "request-permission", "GRANTED", "unsent-on-disk", "original-ACK-REUSE", "start-final-sync", "end-final-sync", "provider-2"], "packets": 2, "states": ["PAGE", "EVIDENCE"], "estimateMicros": 3600, "originalWon": true, "final": "REUSE", "local": {"evidence": 1, "confirmed": 0}}

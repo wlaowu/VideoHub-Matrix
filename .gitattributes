@@ -8,6 +8,7 @@
 /.github/workflows/*.yml text eol=lf
 /.vscode/settings.json text eol=lf
 /scripts/**/*.mjs text eol=lf
+/scripts/**/*.sh text eol=lf
 /scripts/**/*.json text eol=lf
 /scripts/**/*.py text eol=lf
 /scripts/**/*.html text eol=lf

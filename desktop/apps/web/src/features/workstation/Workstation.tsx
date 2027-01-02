@@ -15,8 +15,8 @@ import {
 } from '../../components/ui';
 import { useWorkstation } from '../../hooks/useWorkstation';
 import { TaskTable } from './TaskTable';
-import logo from '../../../../../crates/desktop-shell/icons/source.svg';
-import { ThemePicker } from './ThemePicker';
+import { Brand } from '../appearance/Brand';
+import { ThemePicker } from '../appearance/ThemePicker';
 import './workstation.css';
 
 export default function Workstation() {
@@ -54,8 +54,7 @@ function WorkstationView() {
       <header className="workstation-bar">
         <div className="workstation-width">
           <div className="workstation-brand" translate="no">
-            <img src={logo} width={32} height={32} alt="" />
-            <span>VideoHub Matrix</span>
+            <Brand variant="wordmark" />
           </div>
           {online && (
             <span role="status">

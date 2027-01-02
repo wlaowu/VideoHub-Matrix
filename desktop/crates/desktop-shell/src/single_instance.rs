@@ -38,8 +38,8 @@ mod windows {
     static NAMES: LazyLock<InstanceNames> =
         LazyLock::new(|| InstanceNames::new(crate::APP_IDENTIFIER));
 
-    // The dev launcher may only restore an explicitly enabled workstation.
-    const WINDOW_KIND: usize = if cfg!(all(debug_assertions, feature = "workstation-lab")) {
+    // Only a test binary can advertise the legacy workstation window.
+    const WINDOW_KIND: usize = if cfg!(all(test, debug_assertions, feature = "workstation-lab")) {
         2
     } else {
         1

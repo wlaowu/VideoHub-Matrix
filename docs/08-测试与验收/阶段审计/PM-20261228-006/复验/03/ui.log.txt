@@ -1,0 +1,6 @@
+{"variant":"valid","fatal":false,"stale":false,"confirmed":false,"checking":true,"newAllowed":true,"uidAllowed":false,"posts":0}
+{"variant":"wrong_station","fatal":false,"stale":true,"confirmed":false,"checking":false,"posts":0}
+{"variant":"done_as_text","fatal":false,"stale":false,"confirmed":true,"checking":false,"newAllowed":true,"uidAllowed":true,"posts":0}
+{"variant":"null_hold","fatal":true,"stale":false,"confirmed":false,"checking":false,"posts":0}
+{"variant":"new_hold","fatal":false,"stale":false,"confirmed":false,"checking":true,"newAllowed":true,"uidAllowed":false,"posts":0}
+{"variant":"old_evidence","fatal":false,"stale":false,"confirmed":false,"checking":true,"newAllowed":true,"uidAllowed":false,"posts":0}

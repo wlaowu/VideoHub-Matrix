@@ -3,7 +3,7 @@
     {
       "title": "按钮与操作",
       "names": ["Button", "IconButton", "PrimitiveButton", "Tooltip", "FilterButton"],
-      "use": "按钮、具名图标、提示和计数筛选。行内操作使用 row，紧凑布局使用 compact。"
+      "use": "行内操作用 row，紧凑布局用 compact，分组导航用 navigation。收起侧栏的图标保留可访问名称，Tooltip 的 side 设为 right，支持悬停与键盘聚焦。"
     },
     {
       "title": "搜索与字段",
@@ -19,7 +19,7 @@
         "Textarea",
         "DateField"
       ],
-      "use": "优先使用带标签与错误说明的字段。输入值、校验和草稿归调用方。"
+      "use": "优先使用带标签与错误说明的字段。TextField 的 file 类型保留原生选择、拖入和键盘操作，显示中文操作名与完整文件名。输入、校验和草稿归调用方。"
     },
     {
       "title": "选择与切换",
@@ -94,13 +94,28 @@
     },
     {
       "title": "任务状态",
-      "names": ["TaskStatus"],
-      "use": "按当前阶段已确认的状态展示图形和本地化文字。过期时保留上次记录，不能由传输进度推断发布结果。"
+      "names": ["TaskStatus", "StatusBadge"],
+      "use": "TaskStatus 表示执行任务，StatusBadge 标识工作站、数据源及原单回执。按已确认状态展示图形和本地化文字。过期时保留上次记录，不能由传输进度推断发布结果。"
     },
     {
       "title": "表单与操作",
-      "names": ["Button", "Input", "Select"],
-      "use": "由 Matrix 入口适配 Postiz 表单。新区域可启用翡翠曜石外观，既有页面默认保留 Postiz 主题。"
+      "names": [
+        "Button",
+        "Input",
+        "Select",
+        "ConfirmationDialog",
+        "DialogPanel",
+        "AccessDeniedState",
+        "MatrixLoadingState",
+        "ReadFailure",
+        "Checkbox",
+        "Textarea",
+        "Slider",
+        "Canonical",
+        "ColorPicker",
+        "MultiSelect"
+      ],
+      "use": "由 Matrix 入口适配 Postiz 表单。侧栏分组用 section，目标项用 navigation。密码输入可通过 revealLabel 启用显隐按钮，焦点离开后恢复遮罩。新区域启用翡翠曜石，既有页面保留 Postiz 主题。"
     }
   ]
 }

@@ -1,0 +1,64 @@
+// Logical archive / restore rehearsal with two temporary DBs and synthetic identities.
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {resolve} from 'node:path';
+assert.equal(process.argv[2],'--isolated');
+assert(!process.env.DATABASE_URL && !process.env.REDIS_URL);
+const {database,prisma,schema,wire,api}=await import(resolve('server/scripts/matrix-collection.fixture.mjs'));
+await database();
+const target=new URL(process.env.DATABASE_URL);
+assert.equal(target.hostname,'127.0.0.1');
+assert.equal(target.pathname,'/collection');
+assert.equal(target.username,'postgres');
+assert.match(target.port,/^\d+$/);
+const docker=(args,input)=>execFileSync('docker',['--host','unix:///var/run/docker.sock',...args],
+ {input,stdio:['pipe','pipe','pipe'],env:{PATH:process.env.PATH,HOME:process.env.HOME},maxBuffer:8*1024*1024});
+const own=docker(['ps','--no-trunc','--filter','ancestor=postgres:16-alpine','--format','{{.ID}} {{.Ports}}'])
+ .toString().split('\n').filter(row=>row.endsWith(' 127.0.0.1:'+target.port+'->5432/tcp'));
+assert.equal(own.length,1);
+const container=own[0].split(' ')[0];
+assert.match(container,/^[0-9a-f]{64}$/);
+const pg=(bin,args,input)=>docker(['exec','-i',container,bin,'-U','postgres',...args],input);
+prisma('db','push','--skip-generate','--schema',schema);
+const source=await api();
+let restored;
+try{
+ const id=(await source.db.organization.create({data:{name:'snapshot'}})).id;
+ await source.db.matrixSourceAccount.create({data:{id,keyVersion:'v',upper:2000n,price:1800n,balance:80000n,accountRate:8,endpointRate:5,policies:{create:{organizationId:id,version:'p1',batchId:'batch-1'}}}});
+ const reg=async n=>({identityRef:n,...await source.devices.register(id,n)});
+ const a=await reg('editor-a'),b=await reg('editor-b');
+ const q=wire.discovery.authorize;
+ const grant=await source.call(a,q.path,q.request,201);
+ assert.equal(grant.decision,'GRANTED');
+ const profile=wire.catalog.profile;
+ const {orderId,requestId,executionId}=await source.call(b,q.path,profile.intent,201);
+ const receipt={version:1,orderId,requestId,executionId,receiptId:'stored-one',providerRequestId:'test-only',outcome:'PAGE',...profile.page};
+ assert.equal((await source.call(b,'collection/receipts',receipt)).result,'ACK');
+ const summary=async db=>({orders:await db.matrixSourceOrder.count(),attempts:await db.matrixSourceAttempt.count(),amounts:(await db.matrixSourceAttempt.aggregate({_sum:{occupied:true,reserved:true,estimate:true}}))._sum});
+ const before=await summary(source.db);
+ assert.equal(pg('psql',['-At','-d','collection','-c','SELECT id FROM "Organization"']).toString().trim(),id);
+ const t=Date.now();
+ const archive=pg('pg_dump',['--format=custom','--no-owner','--no-privileges','collection']);
+ const dumpMs=Date.now()-t;
+ await source.devices.disable(id,a.workstationId);
+ await source.call(a,'workstations/sync',{version:1},403);
+ const t2=Date.now();
+ pg('createdb',['snapshot_review']);
+ pg('pg_restore',['--exit-on-error','--no-owner','--no-privileges','--dbname','snapshot_review'],archive);
+ const restoreMs=Date.now()-t2;
+ target.pathname='/snapshot_review';
+ process.env.DATABASE_URL=target.href;
+ restored=await api();
+ assert.equal((await restored.db.$queryRaw`SELECT current_database() AS db`)[0].db,'snapshot_review');
+ assert.deepEqual(await summary(restored.db),before);
+ await restored.call(a,'workstations/sync',{version:1},200);
+ const query=await restored.call(a,'collection/requests/'+grant.requestId);
+ const ack=await restored.call(b,'collection/receipts',receipt);
+ assert.equal(query.decision,'WAIT');
+ assert.equal(ack.result,'ACK');
+ assert.deepEqual(await summary(restored.db),before);
+ await restored.devices.disable(id,a.workstationId);
+ await restored.call(a,'workstations/sync',{version:1},403);
+ await restored.call(b,'workstations/sync',{version:1},200);
+ console.log(JSON.stringify({dumpMs,restoreMs,before,pending:query.decision,repeated:ack.result,unchanged:true,disabledAfterBackup:[403,200,403],secondStation:200},(_,v)=>typeof v==='bigint'?String(v):v));
+}finally{if(restored)await restored.app.close();await source.app.close()}

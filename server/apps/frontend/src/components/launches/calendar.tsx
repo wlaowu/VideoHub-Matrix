@@ -1,13 +1,15 @@
 'use client';
 
-import React, {
-  FC,
-  Fragment,
-  memo,
-  useCallback,
-  useMemo,
-  useState,
-} from 'react';
+import { Button, MatrixLoadingState } from '@gitroom/frontend/components/matrix/ui';
+import {
+  CalendarClock,
+  CalendarDays,
+  CircleCheck,
+  CircleAlert,
+  FilePenLine,
+  Info,
+} from 'lucide-react';
+import React, { FC, Fragment, memo, useCallback, useMemo, useState } from 'react';
 import {
   CalendarContext,
   Integrations,
@@ -48,10 +50,7 @@ import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import { groupBy, sortBy, uniqBy } from 'lodash';
 import SafeImage from '@gitroom/react/helpers/safe.image';
-import {
-  isBrandMark,
-  PlatformIcon,
-} from '@gitroom/frontend/components/ui/platform.icon.component';
+import { isBrandMark, PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
 import { extend } from 'dayjs';
 import { isUSCitizen } from './helpers/isuscitizen.utils';
 import { StatisticsModal } from '@gitroom/frontend/components/launches/statistics';
@@ -64,18 +63,14 @@ import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import copy from 'copy-to-clipboard';
 import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
-import {
-  fromUtc,
-  newDayjs,
-} from '@gitroom/frontend/components/layout/set.timezone';
-import { Button } from '@gitroom/react/form/button';
+import { fromUtc, newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import { ChevronUpIcon } from '@gitroom/frontend/components/ui/icons';
 
 // Keep the publishing editor and its AI dependencies off the read-only page.
 const AddEditModal = dynamic(() =>
   import('@gitroom/frontend/components/new-launch/add.edit.modal').then(
-    (module) => module.AddEditModal
-  )
+    (module) => module.AddEditModal,
+  ),
 );
 
 // Extend dayjs with necessary plugins
@@ -109,12 +104,12 @@ export const hours = Array.from(
   {
     length: 24,
   },
-  (_, i) => i
+  (_, i) => i,
 );
 
 // The current time badge at the start of the now line
 const NowTime: FC<{ time: string }> = ({ time }) => (
-  <div className="rounded-[6px] bg-newTableTextFocused px-[6px] text-[12px] leading-[20px] font-[500] text-black whitespace-nowrap">
+  <div className="vh-date-now rounded-[6px] bg-newTableTextFocused px-[6px] text-[12px] leading-[20px] font-[500] text-black whitespace-nowrap">
     {time}
   </div>
 );
@@ -135,7 +130,7 @@ const WeekNowLine: FC<{ days: dayjs.Dayjs[] }> = ({ days }) => {
     <>
       {/* covers this hour's label with the calendar background, the time takes its place */}
       <div
-        className="absolute inset-0 bg-newBgColorInner pointer-events-none"
+        className="vh-week-current-hour absolute inset-0 bg-newBgColorInner pointer-events-none"
         style={{ gridColumn: '1 / 2', gridRow }}
       >
         <div className="absolute end-0 -translate-y-1/2" style={{ top }}>
@@ -165,16 +160,8 @@ const WeekNowLine: FC<{ days: dayjs.Dayjs[] }> = ({ days }) => {
 };
 
 // Current time line between the slots of the day view, as tall as the slot's bottom margin
-const DayNowLine: FC<{ now: dayjs.Dayjs; className?: string }> = ({
-  now,
-  className,
-}) => (
-  <div
-    className={clsx(
-      'flex items-center h-[20px] shrink-0 pointer-events-none',
-      className
-    )}
-  >
+const DayNowLine: FC<{ now: dayjs.Dayjs; className?: string }> = ({ now, className }) => (
+  <div className={clsx('flex items-center h-[20px] shrink-0 pointer-events-none', className)}>
     {/* same format as the slot labels */}
     <NowTime time={now.format(isUSCitizen() ? 'hh:mm A' : 'LT')} />
     <div className="flex-1 h-[3px] bg-newTableTextFocused" />
@@ -182,10 +169,7 @@ const DayNowLine: FC<{ now: dayjs.Dayjs; className?: string }> = ({
 );
 
 // Shared hook for post actions (edit, delete, statistics)
-export const usePostActions = (
-  onMutate?: () => void,
-  onClose?: () => void
-) => {
+export const usePostActions = (onMutate?: () => void, onClose?: () => void) => {
   const t = useT();
   const fetch = useFetch();
   const modal = useModals();
@@ -210,13 +194,9 @@ export const usePostActions = (
         mutate();
         return;
       }
-      const date = !isDuplicate
-        ? null
-        : (await (await fetch('/posts/find-slot')).json()).date;
+      const date = !isDuplicate ? null : (await (await fetch('/posts/find-slot')).json()).date;
       const publishDate = fromUtc(date || data.posts[0].publishDate);
-      const ExistingData = !isDuplicate
-        ? ExistingDataContextProvider
-        : Fragment;
+      const ExistingData = !isDuplicate ? ExistingDataContextProvider : Fragment;
       modal.openModal({
         id: 'add-edit-modal',
         closeOnClickOutside: false,
@@ -233,13 +213,11 @@ export const usePostActions = (
             <AddEditModal
               {...(isDuplicate
                 ? {
-                    onlyValues: data.posts.map(
-                      ({ image, settings, content }: any) => ({
-                        image,
-                        settings,
-                        content,
-                      })
-                    ),
+                    onlyValues: data.posts.map(({ image, settings, content }: any) => ({
+                      image,
+                      settings,
+                      content,
+                    })),
                   }
                 : {})}
               allIntegrations={integrations.map((p) => ({ ...p }))}
@@ -265,7 +243,7 @@ export const usePostActions = (
         title: ``,
       });
     },
-    [integrations, fetch, modal, mutate, toaster, t, onClose]
+    [integrations, fetch, modal, mutate, toaster, t, onClose],
   );
 
   const copyDebugJson = useCallback(
@@ -281,21 +259,18 @@ export const usePostActions = (
         children: <DebugJsonModal post={post} />,
       });
     },
-    [modal, t]
+    [modal, t],
   );
 
   const deletePost = useCallback(
     (post: any) => async () => {
       if (
         !(await deleteDialog(
-          t(
-            'are_you_sure_you_want_to_delete_post',
-            'Are you sure you want to delete post?'
-          ),
+          t('are_you_sure_you_want_to_delete_post', 'Are you sure you want to delete post?'),
           undefined,
           undefined,
           undefined,
-          true
+          true,
         ))
       ) {
         return;
@@ -305,14 +280,11 @@ export const usePostActions = (
         method: 'DELETE',
       });
 
-      toaster.show(
-        t('post_deleted_successfully', 'Post deleted successfully'),
-        'success'
-      );
+      toaster.show(t('post_deleted_successfully', 'Post deleted successfully'), 'success');
 
       mutate();
     },
-    [toaster, t, fetch, mutate]
+    [toaster, t, fetch, mutate],
   );
 
   const openStatistics = useCallback(
@@ -329,7 +301,7 @@ export const usePostActions = (
         size: '80%',
       });
     },
-    [modal, t]
+    [modal, t],
   );
 
   const openMissingRelease = useCallback(
@@ -342,13 +314,11 @@ export const usePostActions = (
         classNames: {
           modal: 'w-[100%] max-w-[800px]',
         },
-        children: (
-          <MissingReleaseModal postId={id} onSuccess={mutate} />
-        ),
+        children: <MissingReleaseModal postId={id} onSuccess={mutate} />,
         size: '60%',
       });
     },
-    [modal, t, mutate]
+    [modal, t, mutate],
   );
 
   const openPost = useCallback(
@@ -373,20 +343,14 @@ export const usePostActions = (
       } catch (e) {}
       if (release.unavailable) {
         tab.close();
-        toaster.show(
-          t('post_has_no_public_link', 'This post has no public link'),
-          'warning'
-        );
+        toaster.show(t('post_has_no_public_link', 'This post has no public link'), 'warning');
         return;
       }
       if (release.reconnect) {
         tab.close();
         toaster.show(
-          t(
-            'post_link_reconnect_channel',
-            'Reconnect this channel to open the post link'
-          ),
-          'warning'
+          t('post_link_reconnect_channel', 'Reconnect this channel to open the post link'),
+          'warning',
         );
         return;
       }
@@ -397,9 +361,9 @@ export const usePostActions = (
         toaster.show(
           t(
             'post_link_not_ready',
-            'The post link is not available yet, please try again in a minute'
+            'The post link is not available yet, please try again in a minute',
           ),
-          'warning'
+          'warning',
         );
         return;
       }
@@ -407,7 +371,7 @@ export const usePostActions = (
       // join their URLs with commas: open the first one
       tab.location.href = (release.releaseURL || post.releaseURL).split(',')[0];
     },
-    [fetch, toaster, t]
+    [fetch, toaster, t],
   );
 
   return { editPost, deletePost, copyDebugJson, openStatistics, openMissingRelease, openPost };
@@ -420,28 +384,27 @@ const slotDate = (startDate: string, time: number) =>
     .minute(time % 60);
 
 // One day view slot. Memoized, so the now line's minute tick doesn't re-render the slots
-const DaySlotColumn: FC<{ option: any[]; startDate: string }> = memo(
-  ({ option, startDate }) => {
-    const calendar = useCalendar();
-    return (
-      <CalendarContext.Provider
-        value={{
-          ...calendar,
-          integrations: uniqBy(
-            option.flatMap((p) => p.integration),
-            (p) => p.id
-          ),
-        }}
-      >
-        <CalendarColumn getDate={slotDate(startDate, option[0].time)} />
-      </CalendarContext.Provider>
-    );
-  }
-);
+const DaySlotColumn: FC<{ option: any[]; startDate: string }> = memo(({ option, startDate }) => {
+  const calendar = useCalendar();
+  return (
+    <CalendarContext.Provider
+      value={{
+        ...calendar,
+        integrations: uniqBy(
+          option.flatMap((p) => p.integration),
+          (p) => p.id,
+        ),
+      }}
+    >
+      <CalendarColumn getDate={slotDate(startDate, option[0].time)} />
+    </CalendarContext.Provider>
+  );
+});
 
 export const DayView = () => {
   const calendar = useCalendar();
   const { integrations, posts, postDates, startDate } = calendar;
+  const t = useT();
 
   // Set dayjs locale based on current language
   const currentLanguage = i18next.resolvedLanguage || 'en';
@@ -451,16 +414,11 @@ export const DayView = () => {
     const day = newDayjs(startDate);
     // a recurring post comes with all its occurrences, only this day's make slots
     const createdPosts = posts
-      .filter(
-        (post) =>
-          postDates.get(post).format('YYYY-MM-DD') === day.format('YYYY-MM-DD')
-      )
+      .filter((post) => postDates.get(post).format('YYYY-MM-DD') === day.format('YYYY-MM-DD'))
       .map((post) => {
         const date = postDates.get(post);
         return {
-          integration: integrations.filter(
-            (i) => i.id === post.integration.id
-          ),
+          integration: integrations.filter((i) => i.id === post.integration.id),
           image: post?.integration?.picture || '',
           identifier: post?.integration?.providerIdentifier || '',
           id: post?.integration?.id || '',
@@ -484,13 +442,13 @@ export const DayView = () => {
                 id: p?.id,
                 image: p?.picture,
                 time: (((t?.time + offset) % 1440) + 1440) % 1440,
-              }))
+              })),
             ),
           ],
-          (p: any) => p.time
-        )
+          (p: any) => p.time,
+        ),
       ),
-      (p) => p[0].time
+      (p) => p[0].time,
     );
   }, [integrations, posts, postDates, startDate]);
 
@@ -501,39 +459,41 @@ export const DayView = () => {
       return -1;
     }
     const upcoming = options.findIndex((option) =>
-      slotDate(startDate, option[0].time).isAfter(now)
+      slotDate(startDate, option[0].time).isAfter(now),
     );
     return upcoming === -1 ? options.length : upcoming;
   }, [options, startDate, now]);
 
+  if (calendar.readOnly && !options.length) {
+    return <CalendarEmpty message={t('no_posts_found', 'No posts found')} />;
+  }
+
   return (
     <div className="flex flex-col gap-[10px] flex-1 relative">
-      <div className="absolute start-0 top-0 w-full h-full flex flex-col overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
+      <div
+        role="region"
+        aria-label={t('day', 'Day')}
+        tabIndex={0}
+        className="vh-date-scroll vh-date-day absolute start-0 top-0 w-full h-full flex flex-col overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor"
+      >
         {options.map((option, index) => (
           <Fragment key={option[0].time}>
             {/* sits in the 20px gap under the previous slot */}
             {index === nowIndex && (
-              <DayNowLine
-                now={now}
-                className={clsx(index > 0 && '-mt-[20px]')}
-              />
+              <DayNowLine now={now} className={clsx(index > 0 && '-mt-[20px]')} />
             )}
-            <div className="text-center text-[14px] min-h-[21px] shrink-0">
-              {slotDate(startDate, option[0].time).format(
-                isUSCitizen() ? 'hh:mm A' : 'LT'
-              )}
+            <div className="vh-date-time text-center text-[14px] min-h-[21px] shrink-0">
+              {slotDate(startDate, option[0].time).format(isUSCitizen() ? 'hh:mm A' : 'LT')}
             </div>
             <div
               key={option[0].time}
-              className="min-h-[60px] shrink-0 rounded-[10px] flex justify-center items-center gap-[10px] mb-[20px]"
+              className="vh-date-slot min-h-[60px] shrink-0 rounded-[10px] flex justify-center items-center gap-[10px] mb-[20px]"
             >
               <DaySlotColumn option={option} startDate={startDate} />
             </div>
           </Fragment>
         ))}
-        {nowIndex === options.length && (
-          <DayNowLine now={now} className="-mt-[20px]" />
-        )}
+        {nowIndex === options.length && <DayNowLine now={now} className="-mt-[20px]" />}
       </div>
     </div>
   );
@@ -563,21 +523,23 @@ export const WeekView = () => {
   return (
     <div className="flex flex-col text-textColor flex-1">
       <div className="flex-1 relative">
-        <div className="grid [grid-template-columns:136px_repeat(7,_minmax(0,_1fr))] tablet:[grid-template-columns:72px_repeat(7,_minmax(100px,_1fr))] gap-[4px] rounded-[10px] absolute h-full start-0 top-0 w-full overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
-          <div className="z-10 bg-newTableHeader flex justify-center items-center flex-col h-[62px] rounded-[8px] sticky top-0"></div>
+        <div
+          role="region"
+          aria-label={t('week', 'Week')}
+          tabIndex={0}
+          className="vh-date-scroll vh-date-week grid [grid-template-columns:136px_repeat(7,_minmax(0,_1fr))] tablet:[grid-template-columns:72px_repeat(7,_minmax(100px,_1fr))] gap-[4px] rounded-[10px] absolute h-full start-0 top-0 w-full overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor"
+        >
+          <div className="vh-date-corner z-10 bg-newTableHeader flex justify-center items-center flex-col h-[62px] rounded-[8px] sticky top-0"></div>
           {localizedDays.map((day, index) => (
             <div
               key={day.name}
-              className="p-2 text-center bg-newTableHeader flex justify-center items-center flex-col h-[62px] rounded-[8px] sticky top-0 z-[20]"
+              className="vh-date-header p-2 text-center bg-newTableHeader flex justify-center items-center flex-col h-[62px] rounded-[8px] sticky top-0 z-[20]"
             >
-              <div className="text-[14px] font-[500] text-newTableText">
-                {day.name}
-              </div>
+              <div className="text-[14px] font-[500] text-newTableText">{day.name}</div>
               <div
                 className={clsx(
                   'text-[14px] font-[600] flex items-center justify-center gap-[6px]',
-                  day.day === newDayjs().format('L') &&
-                    'text-newTableTextFocused'
+                  day.day === newDayjs().format('L') && 'text-newTableTextFocused',
                 )}
               >
                 {day.day === newDayjs().format('L') && (
@@ -589,17 +551,13 @@ export const WeekView = () => {
           ))}
           {hours.map((hour) => (
             <Fragment key={hour}>
-              <div className="p-2 pe-4 tablet:px-[4px] text-center items-center justify-center flex text-[14px] tablet:text-[12px] tablet:whitespace-nowrap text-newTableText">
+              <div className="vh-date-hour p-2 pe-4 tablet:px-[4px] text-center items-center justify-center flex text-[14px] tablet:text-[12px] tablet:whitespace-nowrap text-newTableText">
                 {convertTimeFormatBasedOnLocality(hour)}
               </div>
               {localizedDays.map((day, indexDay) => (
-                <Fragment
-                  key={`${startDate}-${day.date.format('YYYY-MM-DD')}-${hour}`}
-                >
-                  <div className="relative">
-                    <CalendarColumn
-                      getDate={day.date.hour(hour).startOf('hour')}
-                    />
+                <Fragment key={`${startDate}-${day.date.format('YYYY-MM-DD')}-${hour}`}>
+                  <div className="vh-date-week-cell relative">
+                    <CalendarColumn getDate={day.date.hour(hour).startOf('hour')} />
                   </div>
                 </Fragment>
               ))}
@@ -665,12 +623,16 @@ export const MonthView = () => {
   return (
     <div className="flex flex-col text-textColor flex-1">
       <div className="flex-1 flex relative">
-        {/* on phones the whole month fits the width, posts show as channel avatars */}
-        <div className="grid grid-cols-7 tablet:[grid-template-columns:repeat(7,_minmax(100px,_1fr))] mobile:!grid-cols-7 grid-rows-[62px_auto] mobile:grid-rows-[36px_auto] gap-[4px] mobile:gap-[2px] rounded-[10px] absolute start-0 top-0 overflow-auto w-full h-full scrollbar scrollbar-thumb-tableBorder scrollbar-track-secondary">
+        <div
+          role="region"
+          aria-label={t('month', 'Month')}
+          tabIndex={0}
+          className="vh-date-scroll vh-date-month grid grid-cols-7 tablet:[grid-template-columns:repeat(7,_minmax(100px,_1fr))] mobile:!grid-cols-7 grid-rows-[62px_auto] mobile:grid-rows-[36px_auto] gap-[4px] mobile:gap-[2px] rounded-[10px] absolute start-0 top-0 overflow-auto w-full h-full scrollbar scrollbar-thumb-tableBorder scrollbar-track-secondary"
+        >
           {localizedDays.map((day) => (
             <div
               key={day.name}
-              className="z-[20] p-2 mobile:p-0 bg-newTableHeader flex justify-center items-center flex-col h-[62px] mobile:h-[36px] rounded-[8px] sticky top-0"
+              className="vh-date-header z-[20] p-2 mobile:p-0 bg-newTableHeader flex justify-center items-center flex-col h-[62px] mobile:h-[36px] rounded-[8px] sticky top-0"
             >
               <div className="mobile:hidden">{day.name}</div>
               <div className="hidden mobile:block text-[13px]">{day.short}</div>
@@ -679,12 +641,10 @@ export const MonthView = () => {
           {calendarDays.map((date, index) => (
             <div
               key={index}
-              className="text-center items-center justify-center flex mobile:min-w-0"
+              className="vh-date-month-cell text-center items-center justify-center flex mobile:min-w-0"
+              data-outside={date.label !== 'current-month'}
             >
-              <CalendarColumn
-                getDate={newDayjs(date.day).endOf('day')}
-                randomHour={true}
-              />
+              <CalendarColumn getDate={newDayjs(date.day).endOf('day')} randomHour={true} />
             </div>
           ))}
         </div>
@@ -692,21 +652,43 @@ export const MonthView = () => {
     </div>
   );
 };
+function CalendarEmpty({ message }: { message: string }) {
+  const { integrations, selectedChannels, display } = useCalendar();
+  const hasChannels = integrations.length > 0;
+  return (
+    <div className="vh-date-message" role="status">
+      <CalendarDays size={36} aria-hidden />
+      <strong>{hasChannels ? message : '暂无可查看的频道'}</strong>
+      <p>
+        {!hasChannels
+          ? '请联系管理员核对 YouTube 频道分配。'
+          : selectedChannels?.length === 0
+          ? '请在频道筛选中选择要查看的频道。'
+          : display === 'list'
+          ? '可以切换发布状态或频道，查看其他记录。'
+          : '可以切换日期或视图，查看其他发布安排。'}
+      </p>
+    </div>
+  );
+}
+
 export const ListView = () => {
   const t = useT();
   const user = useUser();
-  const { integrations, loading, listPosts, listState } = useCalendar();
+  const { integrations, loading, listPosts, listState, readOnly } = useCalendar();
+  const chinese = i18next.resolvedLanguage === 'zh';
   const emptyMessage =
     listState === 'scheduled'
-      ? t('no_upcoming_posts', 'No upcoming posts scheduled')
+      ? t('no_upcoming_posts', chinese ? '暂无已安排的帖子' : 'No upcoming posts scheduled')
       : listState === 'draft'
-      ? t('no_draft_posts', 'No draft posts')
+      ? t('no_draft_posts', chinese ? '暂无草稿' : 'No draft posts')
       : listState === 'published'
-      ? t('no_published_posts', 'No published posts')
-      : t('no_posts', 'No posts');
+      ? t('no_published_posts', chinese ? '暂无已发布的帖子' : 'No published posts')
+      : t('no_posts', chinese ? '暂无发布记录' : 'No posts');
 
   // Use shared post actions hook
-  const { editPost, deletePost, copyDebugJson, openStatistics, openMissingRelease, openPost } = usePostActions();
+  const { editPost, deletePost, copyDebugJson, openStatistics, openMissingRelease, openPost } =
+    usePostActions();
 
   // Group posts by date
   const groupedPosts = useMemo(() => {
@@ -730,6 +712,7 @@ export const ListView = () => {
   }
 
   if (listPosts.length === 0) {
+    if (readOnly) return <CalendarEmpty message={emptyMessage} />;
     return (
       <div className="flex flex-col flex-1 items-center justify-center">
         <div className="text-textColor text-[16px]">{emptyMessage}</div>
@@ -739,10 +722,15 @@ export const ListView = () => {
 
   return (
     <div className="flex flex-col gap-[10px] flex-1 relative">
-      <div className="absolute start-0 top-0 w-full h-full flex flex-col overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
+      <div
+        role="region"
+        aria-label={t('list', 'List')}
+        tabIndex={0}
+        className="vh-date-scroll vh-date-list absolute start-0 top-0 w-full h-full flex flex-col overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor"
+      >
         {groupedPosts.map(([dateKey, datePosts]) => (
           <Fragment key={dateKey}>
-            <div className="text-center text-[14px] min-h-[21px] text-textColor font-[500] mt-[10px]">
+            <div className="vh-date-subhead text-center text-[14px] min-h-[21px] text-textColor font-[500] mt-[10px]">
               {newDayjs(dateKey).format(isUSCitizen() ? 'dddd, MMMM D, YYYY' : 'dddd, D MMMM YYYY')}
             </div>
             <div className="flex flex-col gap-[10px] mb-[20px] px-[10px]">
@@ -774,10 +762,26 @@ export const ListView = () => {
 };
 
 export const Calendar = () => {
-  const { display, loadFailed } = useCalendar();
+  const { display, loading, readOnly, loadFailed, reloadCalendarView } = useCalendar();
   const t = useT();
+  if (readOnly && loading) return <MatrixLoadingState label={t('loading', 'Loading…')} />;
   if (loadFailed) {
-    return <div role="alert">{t('calendar_load_error', 'Unable to load posts.')}</div>;
+    return (
+      <div className="vh-date-message" role="alert">
+        <CircleAlert size={28} aria-hidden />
+        <strong>
+          {t(
+            'calendar_load_error',
+            i18next.resolvedLanguage === 'zh' ? '无法加载发布记录。' : 'Unable to load posts.',
+          )}
+        </strong>
+        {readOnly && (
+          <Button secondary onClick={reloadCalendarView}>
+            {t('try_again', 'Try again')}
+          </Button>
+        )}
+      </div>
+    );
   }
   return (
     <>
@@ -818,7 +822,8 @@ export const CalendarColumn: FC<{
   const fetch = useFetch();
 
   // Use shared post actions hook
-  const { editPost, deletePost, copyDebugJson, openStatistics, openMissingRelease, openPost } = usePostActions();
+  const { editPost, deletePost, copyDebugJson, openStatistics, openMissingRelease, openPost } =
+    usePostActions();
   const postList = useMemo(() => {
     if (display === 'week') {
       const start = getDate.startOf('hour').valueOf();
@@ -830,9 +835,7 @@ export const CalendarColumn: FC<{
     }
     const format = display === 'day' ? 'YYYY-MM-DD HH:mm' : 'DD/MM/YYYY';
     const cell = getDate.format(format);
-    return posts.filter(
-      (post) => postDates.get(post).format(format) === cell
-    );
+    return posts.filter((post) => postDates.get(post).format(format) === cell);
   }, [posts, postDates, display, getDate]);
   const [showAll, setShowAll] = useState(false);
   const showAllFunc = useCallback(() => {
@@ -852,26 +855,26 @@ export const CalendarColumn: FC<{
   // while the calendar stays open
   const isBeforeNow = useMemo(
     () => getDate.startOf('hour').isBefore(currentHour),
-    [getDate, currentHour]
+    [getDate, currentHour],
   );
 
-  const [{ canDrop }, drop] = useDrop(() => ({
-    accept: 'post',
-    drop: async (item: any) => {
-      if (readOnly || isBeforeNow) return;
+  const [{ canDrop }, drop] = useDrop(
+    () => ({
+      accept: 'post',
+      drop: async (item: any) => {
+        if (readOnly || isBeforeNow) return;
 
-      // Find the post to check its state
-      const post = posts.find((p) => p.id === item.id);
-      let action: 'schedule' | 'update' = 'schedule';
+        // Find the post to check its state
+        const post = posts.find((p) => p.id === item.id);
+        let action: 'schedule' | 'update' = 'schedule';
 
-      // Check if post is already published or queued in the past
-      if (
-        post &&
-        (post.state === 'PUBLISHED' ||
-          (post.state === 'QUEUE' && dayjs().isAfter(dayjs.utc(post.publishDate))))
-      ) {
-        const whatToDo = await new Promise<'schedule' | 'update' | 'cancel'>(
-          (resolve) => {
+        // Check if post is already published or queued in the past
+        if (
+          post &&
+          (post.state === 'PUBLISHED' ||
+            (post.state === 'QUEUE' && dayjs().isAfter(dayjs.utc(post.publishDate))))
+        ) {
+          const whatToDo = await new Promise<'schedule' | 'update' | 'cancel'>((resolve) => {
             modal.openModal({
               title: t('what_do_you_want_to_do', 'What do you want to do?'),
               children: (
@@ -879,15 +882,15 @@ export const CalendarColumn: FC<{
                   <div className="text-[20px] mb-[20px]">
                     {t(
                       'post_already_published_republish_warning',
-                      'This post was already published. Republishing will publish it again to'
+                      'This post was already published. Republishing will publish it again to',
                     )}{' '}
-                    {post.integration?.name}{' '}
-                    {t('republish_at', 'at')} {getDate.format('DD/MM/YYYY HH:mm')}.
+                    {post.integration?.name} {t('republish_at', 'at')}{' '}
+                    {getDate.format('DD/MM/YYYY HH:mm')}.
                     {(!!item.interval || !!post.intervalInDays) && (
                       <div className="mt-[10px]">
                         {t(
                           'republish_recurring_note',
-                          'This is a recurring post: your changes apply to all future recurrences starting now.'
+                          'This is a recurring post: your changes apply to all future recurrences starting now.',
                         )}
                       </div>
                     )}
@@ -922,37 +925,38 @@ export const CalendarColumn: FC<{
               ),
               onClose: () => resolve('cancel'),
             });
+          });
+
+          if (whatToDo === 'cancel') {
+            return;
           }
-        );
+          action = whatToDo;
+        }
 
-        if (whatToDo === 'cancel') {
+        if (!item.interval) {
+          changeDate(item.id, getDate);
+        }
+        const { status } = await fetch(`/posts/${item.id}/date`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            date: getDate.utc().format('YYYY-MM-DDTHH:mm:ss'),
+            action,
+          }),
+        });
+        if (status !== 500) {
+          if (item.interval || action === 'schedule') {
+            reloadCalendarView();
+            return;
+          }
           return;
         }
-        action = whatToDo;
-      }
-
-      if (!item.interval) {
-        changeDate(item.id, getDate);
-      }
-      const { status } = await fetch(`/posts/${item.id}/date`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          date: getDate.utc().format('YYYY-MM-DDTHH:mm:ss'),
-          action,
-        }),
-      });
-      if (status !== 500) {
-        if (item.interval || action === 'schedule') {
-          reloadCalendarView();
-          return;
-        }
-        return;
-      }
-    },
-    collect: (monitor) => ({
-      canDrop: isBeforeNow ? false : !!monitor.canDrop() && !!monitor.isOver(),
+      },
+      collect: (monitor) => ({
+        canDrop: isBeforeNow ? false : !!monitor.canDrop() && !!monitor.isOver(),
+      }),
     }),
-  }), [posts, isBeforeNow, readOnly]);
+    [posts, isBeforeNow, readOnly],
+  );
 
   const addModal = useCallback(async () => {
     const set: any = !sets.length
@@ -1033,18 +1037,17 @@ export const CalendarColumn: FC<{
     <div
       className={clsx(
         'flex flex-col w-full min-h-full relative',
+        readOnly && 'vh-date-cell',
         isBeforeNow && 'repeated-strip',
         loading && 'animate-pulse',
-        isBeforeNow
-          ? 'cursor-not-allowed'
-          : 'border border-newTextColor/5 rounded-[8px]'
+        isBeforeNow ? 'cursor-not-allowed' : 'border border-newTextColor/5 rounded-[8px]',
       )}
       ref={readOnly ? undefined : (drop as any)}
     >
       {display === 'month' && (
         <div
           className={clsx(
-            'pt-[3px] text-[14px] mobile:pt-[2px] mobile:text-[12px] flex justify-center'
+            'pt-[3px] text-[14px] mobile:pt-[2px] mobile:text-[12px] flex justify-center',
           )}
         >
           {/* every day number gets the same box so only today's is filled */}
@@ -1052,8 +1055,9 @@ export const CalendarColumn: FC<{
             className={clsx(
               'h-[24px] min-w-[24px] px-[5px] mobile:h-[20px] mobile:min-w-[20px] mobile:px-[4px] rounded-[6px] flex items-center justify-center',
               getDate.isSame(currentHour, 'day') &&
-                'bg-newTableTextFocused text-black font-[600]'
+                'vh-date-now bg-newTableTextFocused text-black font-[600]',
             )}
+            aria-current={getDate.isSame(currentHour, 'day') ? 'date' : undefined}
           >
             {getDate.date()}
           </div>
@@ -1063,7 +1067,7 @@ export const CalendarColumn: FC<{
         className={clsx(
           'relative flex flex-col flex-1 text-white rounded-[8px] min-h-[70px]',
           display === 'month' && 'mobile:min-h-[44px]',
-          canDrop && 'border border-[#612BD3]'
+          canDrop && 'border border-[#612BD3]',
         )}
       >
         <div
@@ -1072,7 +1076,7 @@ export const CalendarColumn: FC<{
             isBeforeNow || readOnly ? 'flex-1' : 'cursor-pointer',
             isBeforeNow && postList.length === 0 && 'col-calendar',
             // the "Date passed" hint is wider than a phone month cell
-            display === 'month' && 'mobile:before:hidden'
+            display === 'month' && 'mobile:before:hidden',
           )}
         >
           {loading && (
@@ -1080,17 +1084,20 @@ export const CalendarColumn: FC<{
               <div className="h-full w-full bg-newSettings rounded-[10px]" />
             </div>
           )}
+          {readOnly && !loading && display === 'day' && !postList.length && (
+            <span className="vh-date-vacant">{t('no_posts_found', 'No posts found')}</span>
+          )}
           {list.map((post) => (
             <div
               key={post.id}
               className={clsx(
-                'text-textColor p-[2.5px] relative flex flex-col justify-center items-center'
+                'text-textColor p-[2.5px] relative flex flex-col justify-center items-center',
               )}
             >
               <div
                 className={clsx(
                   'relative w-full flex flex-col items-center p-[2.5px]',
-                  display === 'month' && 'mobile:p-0'
+                  display === 'month' && 'mobile:p-0',
                 )}
               >
                 <CalendarItem
@@ -1111,33 +1118,28 @@ export const CalendarColumn: FC<{
               </div>
             </div>
           ))}
-          {!showAll && postList.length > 3 && (
-            <div
-              className="text-center hover:underline py-[5px] text-textColor"
-              onClick={showAllFunc}
+          {postList.length > 3 && (
+            <Button
+              variant="quiet"
+              aria-expanded={showAll}
+              onClick={showAll ? showLessFunc : showAllFunc}
             >
-              <span className={clsx(display === 'month' && 'mobile:hidden')}>
-                {t('show_more', '+ Show more')} ({postList.length - 3})
+              <span
+                className={clsx(
+                  'whitespace-normal',
+                  !readOnly && display === 'month' && 'mobile:sr-only',
+                )}
+              >
+                {showAll
+                  ? t('show_less', '- Show less')
+                  : `${t('show_more', '+ Show more')} (${postList.length - 3})`}
               </span>
-              {display === 'month' && (
-                <span className="hidden mobile:inline">
-                  +{postList.length - 3}
+              {!readOnly && display === 'month' && (
+                <span className="hidden mobile:inline" aria-hidden>
+                  {showAll ? <ChevronUpIcon size={16} /> : `+${postList.length - 3}`}
                 </span>
               )}
-            </div>
-          )}
-          {showAll && postList.length > 3 && (
-            <div
-              className="text-center hover:underline py-[5px]"
-              onClick={showLessFunc}
-            >
-              <span className={clsx(display === 'month' && 'mobile:hidden')}>
-                {t('show_less', '- Show less')}
-              </span>
-              {display === 'month' && (
-                <ChevronUpIcon size={16} className="hidden mobile:inline" />
-              )}
-            </div>
+            </Button>
           )}
         </div>
         {!readOnly && !isBeforeNow && (
@@ -1152,18 +1154,18 @@ export const CalendarColumn: FC<{
                   : !postList.length
                   ? 'min-h-full w-full p-[5px]'
                   : 'min-h-[40px] w-full',
-                'flex items-center justify-center cursor-pointer pb-[2.5px]'
+                'flex items-center justify-center cursor-pointer pb-[2.5px]',
               )}
             >
               {display !== 'day' && (
                 <div
                   className={clsx(
-                    'group hover:before:h-[30px] w-full h-full rounded-[10px] flex justify-center items-center text-white'
+                    'group hover:before:h-[30px] w-full h-full rounded-[10px] flex justify-center items-center text-white',
                   )}
                 >
                   {/* z-[16]: above the now line (z-[15]), under the sticky day headers (z-[20]) */}
                   <div
-                    className={`group-hover:before:content-["+"] pb-[5px] flex justify-center items-center rounded-[8px] transition-all group-hover:bg-btnPrimary w-full h-full max-w-[40px] max-h-[40px] relative z-[16]`}
+                    className={`group-hover:before:content-["+"] pb-[5px] flex justify-center items-center rounded-[8px] transition-[color,background-color,border-color,opacity,transform] group-hover:bg-btnPrimary w-full h-full max-w-[40px] max-h-[40px] relative z-[16]`}
                   />
                 </div>
               )}
@@ -1178,23 +1180,21 @@ export const CalendarColumn: FC<{
                       className={clsx(
                         'relative',
                         !isBrandMark(selectedIntegrations.identifier) &&
-                          'opacity-30 grayscale group-hover/day:grayscale-0 group-hover/day:opacity-100'
+                          'opacity-30 grayscale group-hover/day:grayscale-0 group-hover/day:opacity-100',
                       )}
                       key={selectedIntegrations.id}
                     >
                       <div
                         className={clsx(
-                          'relative w-[34px] h-[34px] rounded-[8px] flex justify-center items-center filter transition-all duration-500'
+                          'relative w-[34px] h-[34px] rounded-[8px] flex justify-center items-center filter transition-[color,background-color,border-color,opacity,transform] duration-500',
                         )}
                       >
                         <SafeImage
-                          src={
-                            selectedIntegrations.picture || '/no-picture.jpg'
-                          }
+                          src={selectedIntegrations.picture || '/no-picture.jpg'}
                           className={clsx(
                             'rounded-[8px]',
                             isBrandMark(selectedIntegrations.identifier) &&
-                              'opacity-30 grayscale group-hover/day:grayscale-0 group-hover/day:opacity-100'
+                              'opacity-30 grayscale group-hover/day:grayscale-0 group-hover/day:opacity-100',
                           )}
                           alt={selectedIntegrations.identifier}
                           width={32}
@@ -1265,9 +1265,7 @@ export const CalendarItem: FC<{
   const channel = integrations.find((p) => p.id === post.integration?.id);
   const canReconnect = !readOnly && !!suggestedFeatures('calendar', channel).length;
   const showCreationMethodBadge =
-    user?.impersonate &&
-    post.creationMethod &&
-    post.creationMethod !== 'UNKNOWN';
+    user?.impersonate && post.creationMethod && post.creationMethod !== 'UNKNOWN';
   const preview = useCallback(() => {
     window.open(`/p/` + post.id + '?share=true', '_blank');
   }, [post]);
@@ -1283,8 +1281,77 @@ export const CalendarItem: FC<{
         opacity: monitor.isDragging() ? 0 : 1,
       }),
     }),
-    []
+    [],
   );
+  // The editorial tools stay on the editable calendar. A schedule record shows the
+  // state returned by Postiz, never inferred from the time or a release URL.
+  if (readOnly) {
+    const status = {
+      QUEUE: { icon: CalendarClock, name: t('scheduled', 'Scheduled') },
+      DRAFT: { icon: FilePenLine, name: t('draft', 'Draft') },
+      PUBLISHED: { icon: CircleCheck, name: t('published', 'Published') },
+      ERROR: { icon: CircleAlert, name: t('failed', 'Failed') },
+    }[state];
+    const content =
+      stripHtmlValidation('none', post.content, false, true, false) ||
+      t('no_content', 'no content');
+    return (
+      <article className="vh-date-entry" data-state={state}>
+        <div className="vh-date-post-meta">
+          <img
+            loading="lazy"
+            width={24}
+            height={24}
+            alt=""
+            src={post.integration.picture || '/no-picture.jpg'}
+          />
+          <PlatformIcon
+            identifier={post.integration.providerIdentifier}
+            inactive={isBeforeNow}
+            size={20}
+            markClassName="bg-newBgColorInner"
+          />
+          <span>{post.integration.name || channel?.name}</span>
+          {showCreationMethodBadge && (
+            <CreationMethodBadge creationMethod={post.creationMethod} size="sm" />
+          )}
+        </div>
+        <div className="vh-date-copy">
+          <p>{content}</p>
+          {!!post.tags.length && (
+            <div className="vh-date-tags">
+              {post.tags.map(({ tag }) => (
+                <span className="vh-date-tag" key={tag.id}>
+                  <i aria-hidden style={{ backgroundColor: tag.color }} />
+                  {tag.name}
+                </span>
+              ))}
+            </div>
+          )}
+          {state === 'ERROR' && post.error && <p className="vh-date-error">{post.error}</p>}
+          {post.note && (
+            <p className="vh-date-note">
+              <Info size={14} aria-hidden />
+              {post.note}
+            </p>
+          )}
+        </div>
+        <div className="vh-date-outcome">
+          {status && (
+            <span className="vh-date-state">
+              <status.icon size={15} aria-hidden />
+              {status.name}
+            </span>
+          )}
+          {(showTime || display !== 'day') && (
+            <time dateTime={String(post.publishDate)}>
+              {fromUtc(post.publishDate).format(isUSCitizen() ? 'hh:mm A' : 'HH:mm')}
+            </time>
+          )}
+        </div>
+      </article>
+    );
+  }
   return (
     <div
       // @ts-ignore
@@ -1293,7 +1360,7 @@ export const CalendarItem: FC<{
         'w-full flex h-full flex-1 flex-col group',
         'relative',
         state === 'ERROR' && 'rounded-[10px] ring-2 ring-red-500',
-        state === 'PUBLISHED' && 'rounded-[10px] ring-2 ring-green-500'
+        state === 'PUBLISHED' && 'rounded-[10px] ring-2 ring-green-500',
       )}
       style={{
         opacity,
@@ -1303,7 +1370,7 @@ export const CalendarItem: FC<{
         <div
           className={clsx(
             'absolute -top-[6px] -start-[6px] z-[16] w-[18px] h-[18px] rounded-full bg-red-500 flex items-center justify-center text-white text-[11px] font-bold cursor-pointer',
-            display === 'month' && 'mobile:hidden'
+            display === 'month' && 'mobile:hidden',
           )}
           data-tooltip-id="tooltip"
           data-tooltip-class-name="!max-w-[400px] break-words"
@@ -1316,7 +1383,7 @@ export const CalendarItem: FC<{
         <div
           className={clsx(
             'absolute -top-[6px] -start-[6px] z-[16] w-[18px] h-[18px] rounded-full bg-green-500 flex items-center justify-center text-white text-[11px] font-bold',
-            display === 'month' && 'mobile:hidden'
+            display === 'month' && 'mobile:hidden',
           )}
         >
           ✓
@@ -1327,7 +1394,7 @@ export const CalendarItem: FC<{
           className={clsx(
             'absolute -top-[6px] -end-[6px] z-[16] w-[18px] h-[18px] rounded-full bg-blue-500 flex items-center justify-center text-white text-[11px] font-bold',
             canReconnect && 'cursor-pointer',
-            display === 'month' && 'mobile:hidden'
+            display === 'month' && 'mobile:hidden',
           )}
           data-tooltip-id="tooltip"
           data-tooltip-class-name="!max-w-[400px] break-words"
@@ -1337,13 +1404,11 @@ export const CalendarItem: FC<{
               ? ' ' +
                 t(
                   'reconnect_to_fix_note',
-                  'Reconnecting the channel is required to fix this for future posts, click this icon to reconnect.'
+                  'Reconnecting the channel is required to fix this for future posts, click this icon to reconnect.',
                 )
               : '')
           }
-          onClick={
-            channel && canReconnect ? reconnectSuggested(channel) : undefined
-          }
+          onClick={channel && canReconnect ? reconnectSuggested(channel) : undefined}
         >
           i
         </div>
@@ -1359,7 +1424,7 @@ export const CalendarItem: FC<{
       <div
         className={clsx(
           'text-white text-[11px] max-h-[24px] h-[24px] min-h-[24px] w-full rounded-tr-[10px] rounded-tl-[10px] flex items-center justify-center gap-[6px] px-[5px] bg-btnPrimary',
-          display === 'month' && 'mobile:hidden'
+          display === 'month' && 'mobile:hidden',
         )}
         style={{
           backgroundColor: post?.tags?.[0]?.tag?.color,
@@ -1368,7 +1433,7 @@ export const CalendarItem: FC<{
         <div
           className={clsx(
             post?.tags?.[0]?.tag?.color ? 'text-shadow-tags' : '',
-            !readOnly && 'group-hover:hidden cursor-pointer'
+            !readOnly && 'group-hover:hidden cursor-pointer',
           )}
         >
           {post.tags.map((p) => p.tag.name).join(', ')}
@@ -1379,7 +1444,7 @@ export const CalendarItem: FC<{
               <div
                 className={clsx(
                   'hidden group-hover:block hover:underline cursor-pointer',
-                  post?.tags?.[0]?.tag?.color && 'text-shadow-tags'
+                  post?.tags?.[0]?.tag?.color && 'text-shadow-tags',
                 )}
                 onClick={copyDebugJson}
               >
@@ -1392,20 +1457,22 @@ export const CalendarItem: FC<{
                 <div
                   className={clsx(
                     'hidden group-hover:block hover:underline cursor-pointer',
-                    post?.tags?.[0]?.tag?.color && 'mix-blend-difference'
+                    post?.tags?.[0]?.tag?.color && 'mix-blend-difference',
                   )}
                   onClick={openPost}
                 >
                   <OpenPost />
                 </div>
               )}{' '}
-            {((post.integration.providerIdentifier === 'x' && disableXAnalytics) || !post.releaseId || (state !== 'PUBLISHED' && state !== 'ERROR')) ? (
+            {(post.integration.providerIdentifier === 'x' && disableXAnalytics) ||
+            !post.releaseId ||
+            (state !== 'PUBLISHED' && state !== 'ERROR') ? (
               <></>
             ) : post.releaseId === 'missing' && missingRelease ? (
               <div
                 className={clsx(
                   'hidden group-hover:block hover:underline cursor-pointer',
-                  post?.tags?.[0]?.tag?.color && 'text-shadow-tags'
+                  post?.tags?.[0]?.tag?.color && 'text-shadow-tags',
                 )}
                 onClick={missingRelease}
               >
@@ -1415,7 +1482,7 @@ export const CalendarItem: FC<{
               <div
                 className={clsx(
                   'hidden group-hover:block hover:underline cursor-pointer',
-                  post?.tags?.[0]?.tag?.color && 'text-shadow-tags'
+                  post?.tags?.[0]?.tag?.color && 'text-shadow-tags',
                 )}
                 onClick={statistics}
               >
@@ -1427,7 +1494,7 @@ export const CalendarItem: FC<{
             <div
               className={clsx(
                 'hidden group-hover:block hover:underline cursor-pointer',
-                post?.tags?.[0]?.tag?.color && 'text-shadow-tags'
+                post?.tags?.[0]?.tag?.color && 'text-shadow-tags',
               )}
               onClick={preview}
             >
@@ -1436,7 +1503,7 @@ export const CalendarItem: FC<{
             <div
               className={clsx(
                 'hidden group-hover:block hover:underline cursor-pointer',
-                post?.tags?.[0]?.tag?.color && 'text-shadow-tags'
+                post?.tags?.[0]?.tag?.color && 'text-shadow-tags',
               )}
               onClick={duplicatePost}
             >
@@ -1445,7 +1512,7 @@ export const CalendarItem: FC<{
             <div
               className={clsx(
                 'hidden group-hover:block hover:underline cursor-pointer text-red-500',
-                post?.tags?.[0]?.tag?.color && 'text-shadow-tags'
+                post?.tags?.[0]?.tag?.color && 'text-shadow-tags',
               )}
               onClick={deletePost}
             >
@@ -1459,9 +1526,8 @@ export const CalendarItem: FC<{
         className={clsx(
           'gap-[5px] w-full flex h-full flex-1 rounded-br-[10px] rounded-bl-[10px] p-[8px] text-[14px] bg-newColColor',
           'relative',
-          display === 'month' &&
-            'mobile:p-[4px] mobile:rounded-[10px] mobile:justify-center',
-          isBeforeNow && !brandMark && '!grayscale'
+          display === 'month' && 'mobile:p-[4px] mobile:rounded-[10px] mobile:justify-center',
+          isBeforeNow && !brandMark && '!grayscale',
         )}
       >
         {/* a past post is grayed out as a whole, a brand mark can't be: its
@@ -1472,13 +1538,13 @@ export const CalendarItem: FC<{
         <div
           className={clsx(
             'relative min-w-[20px]',
-            brandMark && 'flex flex-col items-start gap-[3px] shrink-0'
+            brandMark && 'flex flex-col items-start gap-[3px] shrink-0',
           )}
         >
           <img
             className={clsx(
               'w-[20px] h-[20px] rounded-[8px]',
-              isBeforeNow && brandMark && '!grayscale'
+              isBeforeNow && brandMark && '!grayscale',
             )}
             src={post.integration.picture! || '/no-picture.jpg'}
           />
@@ -1486,38 +1552,31 @@ export const CalendarItem: FC<{
             identifier={post.integration?.providerIdentifier}
             size={12}
             inactive={isBeforeNow}
-            className={clsx(
-              brandMark ? 'relative z-[16]' : 'absolute z-10 top-[10px] end-0'
-            )}
+            className={clsx(brandMark ? 'relative z-[16]' : 'absolute z-10 top-[10px] end-0')}
             iconClassName="w-[12px] h-[12px] rounded-[8px] border border-fifth"
-            markClassName={clsx(
-              'bg-newColColor',
-              display === 'month' && 'mobile:hidden'
-            )}
+            markClassName={clsx('bg-newColColor', display === 'month' && 'mobile:hidden')}
           />
         </div>
         <div
           className={clsx(
             'w-full flex-1 flex flex-col min-h-[40px]',
             display === 'month' && 'mobile:hidden',
-            isBeforeNow && brandMark && '!grayscale'
+            isBeforeNow && brandMark && '!grayscale',
           )}
         >
-          <div className="text-start">
-            {state === 'DRAFT' ? t('draft', 'Draft') + ': ' : ''}
-          </div>
-            <div className="w-full relative">
-              <div className="absolute top-0 start-0 w-full text-ellipsis break-words line-clamp-1 text-start">
-                {stripHtmlValidation('none', post.content, false, true, false) ||
-                  t('no_content', 'no content')}
-              </div>
+          <div className="text-start">{state === 'DRAFT' ? t('draft', 'Draft') + ': ' : ''}</div>
+          <div className="w-full relative">
+            <div className="absolute top-0 start-0 w-full text-ellipsis break-words line-clamp-1 text-start">
+              {stripHtmlValidation('none', post.content, false, true, false) ||
+                t('no_content', 'no content')}
             </div>
+          </div>
         </div>
         {showTime && (
           <div
             className={clsx(
               'text-textColor/50 text-[12px] whitespace-nowrap flex items-center',
-              isBeforeNow && brandMark && '!grayscale'
+              isBeforeNow && brandMark && '!grayscale',
             )}
           >
             {fromUtc(post.publishDate).format(isUSCitizen() ? 'hh:mm A' : 'HH:mm')}
@@ -1535,29 +1594,18 @@ const DebugJsonModal: FC<{ post: any }> = ({ post }) => {
 
   const copyPostId = useCallback(() => {
     copy(post.id);
-    toaster.show(
-      t('post_id_copied', 'Post ID copied to clipboard'),
-      'success'
-    );
+    toaster.show(t('post_id_copied', 'Post ID copied to clipboard'), 'success');
     closeCurrent();
   }, [post, toaster, t, closeCurrent]);
 
   const copyJson = useCallback(async () => {
     try {
-      const data = await (
-        await fetch(`/posts/group/${post.group}/debug-export`)
-      ).json();
+      const data = await (await fetch(`/posts/group/${post.group}/debug-export`)).json();
       copy(JSON.stringify(data, null, 2));
-      toaster.show(
-        t('debug_json_copied', 'Debug JSON copied to clipboard'),
-        'success'
-      );
+      toaster.show(t('debug_json_copied', 'Debug JSON copied to clipboard'), 'success');
       closeCurrent();
     } catch {
-      toaster.show(
-        t('debug_json_copy_failed', 'Failed to copy debug data'),
-        'warning'
-      );
+      toaster.show(t('debug_json_copy_failed', 'Failed to copy debug data'), 'warning');
     }
   }, [fetch, post, toaster, t, closeCurrent]);
 
@@ -1567,9 +1615,7 @@ const DebugJsonModal: FC<{ post: any }> = ({ post }) => {
         {t('debug_choose_copy', 'Choose what you want to copy')}
       </div>
       <div className="flex gap-[10px]">
-        <Button onClick={copyPostId}>
-          {t('copy_post_id', 'Copy post id')}
-        </Button>
+        <Button onClick={copyPostId}>{t('copy_post_id', 'Copy post id')}</Button>
         <Button secondary onClick={copyJson}>
           {t('copy_debug_json', 'Copy Debug JSON')}
         </Button>
@@ -1716,11 +1762,7 @@ export const SetSelectionModal: FC<{
             className="p-3 border border-tableBorder rounded-lg cursor-pointer hover:transition-colors"
           >
             <div className="font-medium">{set.name}</div>
-            {set.description && (
-              <div className="text-sm text-gray-400 mt-1">
-                {set.description}
-              </div>
-            )}
+            {set.description && <div className="text-sm text-gray-400 mt-1">{set.description}</div>}
           </div>
         ))}
       </div>

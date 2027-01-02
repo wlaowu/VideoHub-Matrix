@@ -1,8 +1,12 @@
 # VideoHub Matrix 3.0 开发规范
 
-[项目交接](../项目交接.md) · [六阶段方案](../01-六阶段方案/VideoHub-六阶段统一方案.md) · [目录与模块边界](../05-技术架构/项目目录与模块边界.md) · [登记与追溯](workflow.md)
+[项目交接](../项目交接.md) · [六阶段方案](../01-六阶段方案/VideoHub-六阶段统一方案.md) · [目录与模块边界](../05-技术架构/01-总体架构/项目目录与模块边界.md) · [登记与追溯](workflow.md) · [Git 协作规范](Git协作规范.md) · [多会话协作与 UI 归属](多会话协作与UI归属规范.md) · [主流对照与改进](多会话协作主流对照与改进建议.md) · [快速使用指南](多会话协作快速使用指南.md)
 
 适用于 `server/` 和 `desktop/` 的工程开发。接到需求先查[任务台账](../07-开发任务/tasks.md)，定位已有实现和最近验收。修复局部缺陷时直接查相关条款。新增模块或改变写入方时，按下表核对适用项。
+
+## 多会话开发入口
+
+[需求复核与变更](需求复核与变更规范.md) → [多会话协作与 UI 归属](多会话协作与UI归属规范.md) → [会话命名与派工](多Codex会话并行开发规范.md) → [Git Worktree 管理](Git-Worktree管理规范.md) → [并行任务状态与依赖](../07-开发任务/01-并行任务状态与依赖清单.md) → [总控集成](Git协作规范.md#总控集成)
 
 ## 第一、二批 · 代码组织与数据边界
 
@@ -56,7 +60,7 @@ Linux x64 或 WSL 使用 Node.js 24.x（至少 24.18.0）。首次按[仓根说�
 | 新增模块、移动文件、改变导入或 Rust 依赖 | `npm run check:architecture`                                       | 实际装配、双向依赖、运行时加载、失败回滚                                                                                    |
 | 只改服务端                               | `npm run boundaries:check`                                         | `npm run test:server` 及[服务端按影响验证](服务端/verification.md)                                                          |
 | 只改桌面                                 | `npm run test:desktop`，涉及 Rust 时加 `npm run check:rust`        | [桌面验证](桌面端/verification.md)和[安全与恢复](桌面端/invariants.md)。原生能力在 Windows 运行 `npm.cmd run check:windows` |
-| 两端接口或夹具                           | `npm run check:contracts`                                          | 七组样例检查路径、UTF-8 JSON 和字节。独立解析、权限、版本冲突、回执重放另测                                                 |
+| 两端接口或夹具                           | `npm run check:contracts`                                          | 十组样例检查路径、UTF-8 JSON 和字节。独立解析、权限、版本冲突、回执重放另测                                                 |
 | Prisma 模型、配置模板、服务端工具        | `npm run check:data`                                               | Linux x64 安装服务端依赖后运行。模型迁移、真实数据库约束、凭据和服务连通性另验                                              |
 | 工作站文件、SQLite 或交付                | `npm run check:rust`                                               | 临时工作区模拟损坏或替换，按目标操作系统验证文件安全，云端结果另验                                                          |
 | 文档和工程配置                           | `npm run check:docs`，涉及工作区规则时加 `npm run check:workspace` | 链接能定位到当前实现，示例与实际命令一致                                                                                    |

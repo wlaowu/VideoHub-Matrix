@@ -97,7 +97,7 @@ User ── UserOrganization（角色、停用状态）── Organization
 
 | 记录 | 约束与用途 | 能否直接采用 |
 |---|---|---|
-| [UserOrganization](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/libraries/nestjs-libraries/src/database/prisma/schema.prisma#L154-L168) | 用户与组织组合唯一，记录成员角色和停用状态 | 用于人和组织的关系，不能代表设备名额和工作站授权 |
+| [UserOrganization](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/libraries/nestjs-libraries/src/database/prisma/schema.prisma#L154-L168) | 用户与组织组合唯一，记录成员角色和停用状态 | 用于人和组织的关系，不能代表设备身份和工作站授权 |
 | [Integration](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/libraries/nestjs-libraries/src/database/prisma/schema.prisma#L383-L430) | 组织与外部标识组合唯一，记录平台、频道、原登录身份、授权范围和刷新状态 | 借鉴外部身份与频道分离，保持内部记录 ID 和真实 YouTube 频道 ID 可区分 |
 | [Post](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/libraries/nestjs-libraries/src/database/prisma/schema.prisma#L477-L518) | 一条记录指向一个频道连接。group 组织关联内容，batchId 关联联合编辑，releaseId 存远端标识 | 同一批次可有多个频道，不能拿批次号做稳定剧 ID |
 | [Media](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/libraries/nestjs-libraries/src/database/prisma/schema.prisma#L228-L253) | 按组织维护媒体路径、大小、处理状态和缩略图等 | 不能代表 3.0 的成片版本、四项交付清单与授权回执 |
@@ -112,13 +112,13 @@ User ── UserOrganization（角色、停用状态）── Organization
 
 Postiz [注册及登录](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/apps/backend/src/services/auth/auth.service.ts#L51-L147)包含本地账号、组织创建和激活流程。[身份中间件](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/apps/backend/src/services/auth/auth.middleware.ts#L131-L165)复查用户及会话有效时间，[组织选择](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/apps/backend/src/services/auth/auth.middleware.ts#L205-L237)排除停用成员。[权限守卫](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/apps/backend/src/services/auth/permissions/permissions.guard.ts#L34-L64)按路由声明和组织角色裁定操作。[配额判断](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/apps/backend/src/services/auth/permissions/permissions.service.ts#L54-L114)区分新增连接和重连。
 
-3.0 一期对采集工作站采用单账号、单卡密、多设备，首版无采集子账号。第五阶段对运营人员采用独立 Web 身份。两套规则适用于不同的操作。建议分别回答下面五个问题。任何一项无法确认时，涉及写入、收费、上传或清理的步骤应等待核对。
+采集工作站按矩阵和设备身份登记。第五阶段对运营人员采用独立 Web 身份。两套规则适用于不同的操作。建议分别回答下面五个问题。任何一项无法确认时，涉及写入、收费、上传或清理的步骤应等待核对。
 
 | 问题 | 依据 | 发生变化后 |
 |---|---|---|
 | 这个人还能登录吗 | 系统账号与会话 | 撤销会话后不再接收该会话的新操作 |
-| 这个运营人员能管理哪些频道 | Web 身份、矩阵成员关系和对目标频道的明确授权 | 移除频道权限后拒绝后续操作，保留原发布归属，不增加采集设备名额 |
-| 这台设备仍有权工作吗 | 卡密期限、工作站 ID、设备绑定 | 解绑甲不影响乙，不能用可改名的电脑名称恢复身份 |
+| 这个运营人员能管理哪些频道 | Web 身份、矩阵成员关系和对目标频道的明确授权 | 移除频道权限后拒绝后续操作，保留原发布归属，不授予工作站权限 |
+| 这台设备仍有权工作吗 | 矩阵、工作站 ID、设备状态与会话 | 解绑甲不影响乙，不能用可改名的电脑名称恢复身份 |
 | 这项工作由谁执行 | 当前分配或发布执行编号、操作状态 | 转派后甲仍可做其他任务，旧结果只能供原单核对 |
 | 可以向这个频道发布吗 | Google 授权、实际频道 ID、剧与配乐许可 | 授权失效时暂停这一单，不能偷偷换号或替换频道 |
 
@@ -131,7 +131,7 @@ Postiz [注册及登录](https://github.com/gitroomhq/postiz-app/blob/326cae9e8e
 | 甲排期前查看两人都有选片许可的剧 | 可以拟定片单 | 可以拟定片单，浏览无需复制素材 |
 | 甲为 A 排期成功后 | 可查看获准的 A 排期详情 | 可选列表移除本剧，全库仅提示“已占用”，不返回 A 的标识、排期明细或运营数据 |
 | 乙沿用旧页面提交 B 排期 | 原归属不变 | 本次不预留许可。拒绝信息也不透露 A 的私有详情 |
-| 加入或移出运营人员 | 不影响已存在的矩阵级发布记录 | 不自动授予公共素材删除权、工作站名额或采集任务 |
+| 加入或移出运营人员 | 不影响已存在的矩阵级发布记录 | 不自动授予公共素材删除权、工作站权限或采集任务 |
 
 服务端在列表、详情、批量操作和提交冲突提示中都要保持相同的权限边界。清理 R2 成片后仍要遵循同样的可见范围。
 
@@ -145,7 +145,7 @@ Postiz [注册及登录](https://github.com/gitroomhq/postiz-app/blob/326cae9e8e
 2. **明确频道。** [Google 登录和频道枚举](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts#L317-L392)是分开的动作。[频道选择服务](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.ts#L602-L683)在确认实际外部标识后保存连接。[重连](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts#L441-L470)要求可用频道中存在原频道 ID。运营人员重新登录成功，仍有可能无法恢复某个频道。
 3. **处理并发刷新。** [写入条件](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/libraries/nestjs-libraries/src/database/prisma/integrations/integration.repository.ts#L585-L612)同时检查原组织、外部标识、原登录身份及未删除状态。[重读分支](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/libraries/nestjs-libraries/src/integrations/refresh.integration.service.ts#L96-L168)在竞争失败时检索已存的新令牌，所查分支期望两个令牌都变化。但 [YouTube 刷新逻辑](https://github.com/gitroomhq/postiz-app/blob/326cae9e8efc97794a8d75a42301b92425e0de50/libraries/nestjs-libraries/src/integrations/social/youtube.provider.ts#L294-L315)允许沿用原刷新令牌。不要把两个字符串都变化当作 Google 授权成功的必要条件。
 
-**建议**　保存时核对连接版本。若甲开始刷新时操作员又重连了同一账号，同一外部账号 ID 可能保持不变，旧响应仍须被识别并丢弃。记录授权版本、频道、请求结果和时间即可。令牌、卡密原文、上传会话地址和签名链接不进入普通日志。凭据最终部署在桌面还是服务端，需结合发布执行位置再定。
+**建议**　保存时核对连接版本。若甲开始刷新时操作员又重连了同一账号，同一外部账号 ID 可能保持不变，旧响应仍须被识别并丢弃。记录授权版本、频道、请求结果和时间即可。令牌、设备凭据、上传会话地址和签名链接不进入普通日志。凭据最终部署在桌面还是服务端，需结合发布执行位置再定。
 
 ## 06　工作流与异常恢复
 
@@ -240,13 +240,13 @@ Postiz [注册及登录](https://github.com/gitroomhq/postiz-app/blob/326cae9e8e
 | 场景 | 制造故障或竞争的时点 | 通过条件 |
 |---|---|---|
 | 共享片库越权检查 | 乙与甲同矩阵但无 A 权限，甲已为 A 排期，乙查列表、详情、提交冲突 | 乙最多得到“已占用”，不返回 A 的 ID、名称或运营数据。不同矩阵之间不共享片库 |
-| 运营权限与采集授权 | 新增乙的 Web 身份，再移除其频道权限，并用原页面提交 | 新增人员不占设备名额、不接管采集任务。撤权后拒绝操作，原剧仍归原频道 |
+| 运营权限与采集授权 | 新增乙的 Web 身份，再移除其频道权限，并用原页面提交 | 新增人员不获得设备权限、不接管采集任务。撤权后拒绝操作，原剧仍归原频道 |
 | 两人同时绑定同一频道 | 甲乙分别完成 Google 授权，返回相同频道 ID，随后重放甲的回调 | 矩阵内只留一个绑定。未获授权者不能覆盖凭据、转走频道或直接看到其运营明细 |
 | 双频道抢同一剧 | 两个客户端均通过预检，再同时提交排期 | 仅一条有效归属、一次预留、一份有效待执行记录。另一方刷新后看到已占用 |
 | 批量部分成功 | 前批已保存，后批提交回包丢失 | 恢复后按原提交查结果，未决项单独标记。已成功的剧不重复提交 |
 | 排期已保存但调度离线 | 数据库提交后、启动执行前停机 | 恢复后能找到原单，只允许一份有效执行。超过通常补查窗口也可发现 |
 | 取消与上传并发 | 取消与登记开始上传同时请求 | 按建议边界串行判定。旧执行编号被拒，存在未决上传时不释放频道 |
-| 重新授权撞上旧刷新 | 同一个 Google 账号重新连接，旧请求后返回 | 仍绑定原目标频道，新授权未被旧结果覆盖。设备名额不变 |
+| 重新授权撞上旧刷新 | 同一个 Google 账号重新连接，旧请求后返回 | 仍绑定原目标频道，新授权未被旧结果覆盖。工作站权限不变 |
 | 远端成功但写库失败 | 最后一片被平台接收后断线，换机接管 | 优先查原单。确认成功则复用视频 ID，不能确认则待核验，不投向其他频道 |
 | 封面失败或仅通知失败 | 视频已存在，单独让其中一个步骤失败 | 前者只补或核对封面，后者只重试通知，均不新增视频 |
 | 封面设置响应丢失 | 远端可能已完成，无法确认最终版本 | 不单凭缩略图网址启动清理。原视频保留，按同一发布单核验 |

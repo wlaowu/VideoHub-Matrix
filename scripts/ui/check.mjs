@@ -480,7 +480,22 @@ export function audit(target) {
   return { issues };
 }
 
+// Products build separately. Guard the independent distributions, including OFL notices.
+function checkFontAssets() {
+  const source = new URL('desktop/apps/shared/font-kit/', root);
+  const copy = new URL('server/apps/frontend/src/fonts/matrix/font-kit/', root);
+  for (const file of readdirSync(source, { recursive: true, withFileTypes: true })) {
+    if (!file.isFile()) continue;
+    const path = join(file.parentPath, file.name);
+    const relative = path.slice(fileURLToPath(source).length);
+    if (!readFileSync(path).equals(readFileSync(join(fileURLToPath(copy), relative)))) {
+      throw Error('管理台与客户端离线字体不一致 ' + relative);
+    }
+  }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv.length === 2) checkFontAssets();
   for (const target of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(targets)) {
     const { issues } = audit(target);
     if (issues.length) {

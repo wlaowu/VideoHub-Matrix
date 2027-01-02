@@ -22,18 +22,23 @@ const pnpm = (...args) => ({
   args,
   env: serverEnv,
 });
-const installServer = [
-  { cwd: tools, cmd: npmCommand, args: ['ci', '--ignore-scripts', '--no-audit', '--no-fund'] },
-  pnpm('install', '--frozen-lockfile', '--ignore-scripts'),
-  pnpm('rebuild', 'bcrypt'),
-  // Generate from the locked CLI, without dlx, db push, or project postinstall hooks.
-  pnpm(
+// A workstation shortcut may be reopening a checkout with an older generated client.
+const generateClient = {
+  ...pnpm(
     'exec',
     'prisma',
     'generate',
     '--schema',
     'libraries/nestjs-libraries/src/database/prisma/schema.prisma',
   ),
+  env: { ...serverEnv, PRISMA_GENERATE_SKIP_AUTOINSTALL: 'true' },
+};
+const installServer = [
+  { cwd: tools, cmd: npmCommand, args: ['ci', '--ignore-scripts', '--no-audit', '--no-fund'] },
+  pnpm('install', '--frozen-lockfile', '--ignore-scripts'),
+  pnpm('rebuild', 'bcrypt'),
+  // Generate from the locked CLI, without dlx, db push, or project postinstall hooks.
+  generateClient,
 ];
 const buildServer = pnpm('run', 'build');
 const checkFormat = pnpm(
@@ -50,7 +55,7 @@ const checkFormat = pnpm(
   'apps/{backend,orchestrator}/src/{main.ts,app.module.ts,matrix}',
   'apps/orchestrator/src/health.controller.ts',
   'apps/frontend/src/matrix',
-  'apps/frontend/src/components/matrix/calendar.tsx',
+  'apps/frontend/src/components/matrix/*.{ts,tsx,css}',
   '../scripts/delegate.mjs',
   '../scripts/postiz.test.mjs',
   '../scripts/check-shared-contracts.mjs',
@@ -89,7 +94,34 @@ const checkData = [
   pnpm('exec', 'node', '--test', '../scripts/data-standards.test.mjs'),
 ];
 
+const prepareCollection = [
+  checkContracts,
+  generateClient,
+  pnpm('--filter', './apps/backend', 'run', 'build'),
+  cargo('build', '--locked', '-p', 'videohub-matrix-daemon'),
+];
+
 const tasks = {
+  'test:collection': [
+    ...prepareCollection,
+    { cwd: '.', cmd: process.execPath, args: ['scripts/quality/collection-a4.mjs'] },
+  ],
+  'test:matrix': [
+    ...prepareCollection,
+    pnpm('--filter', './apps/frontend', 'run', 'build'),
+    { cwd: '.', cmd: process.execPath, args: ['scripts/ui/recovery.test.mjs'] },
+  ],
+  'test:recovery-matrix': [
+    ...prepareCollection,
+    { cwd: '.', cmd: process.execPath, args: ['scripts/quality/recovery-matrix.test.mjs'] },
+    { cwd: '.', cmd: process.execPath, args: ['scripts/quality/station-preview.test.mjs'] },
+    { cwd: '.', cmd: process.execPath, args: ['scripts/quality/recovery-faults.test.mjs'] },
+    {
+      cwd: '.',
+      cmd: process.execPath,
+      args: ['--test', 'scripts/quality/recovery-catalog.test.mjs'],
+    },
+  ],
   'install:all': [{ cwd: 'desktop', cmd: npmCommand, args: ['ci'] }, ...installServer],
   'install:server': installServer,
   'install:desktop': [{ cwd: 'desktop', cmd: npmCommand, args: ['ci'] }],

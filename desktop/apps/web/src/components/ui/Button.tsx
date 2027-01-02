@@ -5,7 +5,7 @@ import { cn } from './primitives/utils';
 import { Tooltip } from './Tooltip';
 
 export type ButtonProps = ComponentProps<'button'> & {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'row';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'navigation' | 'row';
   density?: 'default' | 'compact';
   busy?: boolean;
   busyLabel?: string;
@@ -15,6 +15,7 @@ const variantMap = {
   primary: 'default',
   secondary: 'secondary',
   ghost: 'ghost',
+  navigation: 'ghost',
   row: 'ghost',
   danger: 'destructive',
 } as const;

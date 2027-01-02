@@ -1,0 +1,39 @@
+@import './font-kit/styles/fonts.css';
+
+:root {
+  --font-family-cjk: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei';
+  --font-family-ui: 'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable',
+    'Segoe UI', system-ui, sans-serif;
+  --font-family-display: 'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable',
+    'Segoe UI', sans-serif;
+  --font-family-numeric: 'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable',
+    'Segoe UI', system-ui, sans-serif;
+  --font-family-mono: 'Fira Code', 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', Consolas,
+    'SFMono-Regular', var(--font-family-cjk), monospace;
+  --font-family-chrome: 'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable',
+    'Segoe UI', system-ui, sans-serif;
+}
+
+body.matrix-fonts {
+  font-family: var(--font-family-ui);
+  font-optical-sizing: auto;
+  font-size: 16px;
+  font-weight: 400;
+  font-variant-ligatures: none;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+  --mantine-font-family: var(--font-family-ui);
+  --mantine-font-family-headings: var(--font-family-display);
+  --mantine-font-family-monospace: var(--font-family-mono);
+}
+
+.matrix-fonts .font-sans {
+  font-family: var(--font-family-ui);
+}
+
+.matrix-fonts :where(code, pre, kbd, samp, .font-mono) {
+  font-family: var(--font-family-mono);
+}

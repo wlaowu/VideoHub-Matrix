@@ -1,21 +1,23 @@
 'use client';
+
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { FC, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 import Link from 'next/link';
 
-export const MenuItem: FC<{ label: string; icon: ReactNode; path: string; onClick?: () => void }> = ({
-  label,
-  icon,
-  path,
-  onClick,
-}) => {
+export const MenuItem: FC<{
+  label: string;
+  icon: ReactNode;
+  path: string;
+  onClick?: () => void;
+}> = ({ label, icon, path, onClick }) => {
   const currentPath = usePathname();
   const isActive = currentPath.indexOf(path) === 0;
 
   const className = clsx(
     'group w-full min-w-0 minCustom:h-[54px] custom:h-[44px] minCustom:py-[8px] custom:py-[4px] px-0 minCustom:gap-[4px] custom:gap-[2px] flex flex-col font-[600] items-center justify-center rounded-[12px] hover:text-textItemFocused hover:bg-boxFocused transition-colors',
-    isActive ? 'text-textItemFocused bg-boxFocused' : 'text-textItemBlur'
+    isActive ? 'text-textItemFocused bg-boxFocused' : 'text-textItemBlur',
   );
 
   const inner = (
@@ -32,9 +34,9 @@ export const MenuItem: FC<{ label: string; icon: ReactNode; path: string; onClic
 
   if (onClick) {
     return (
-      <button onClick={onClick} title={label} className={className}>
+      <Button variant="navigation" onClick={onClick} title={label} className={className}>
         {inner}
-      </button>
+      </Button>
     );
   }
 
@@ -43,7 +45,7 @@ export const MenuItem: FC<{ label: string; icon: ReactNode; path: string; onClic
       prefetch={true}
       href={path}
       title={label}
-      {...path.indexOf('http') === 0 && { target: '_blank' }}
+      {...(path.indexOf('http') === 0 && { target: '_blank' })}
       className={className}
     >
       {inner}

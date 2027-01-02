@@ -1,0 +1,2 @@
+{"case":"vite_bundle","env":"production","chunks":1,"modules":29,"labModules":0,"markers":0}
+{"case":"vite_bundle","env":"development","chunks":1,"modules":29,"labModules":0,"markers":0}

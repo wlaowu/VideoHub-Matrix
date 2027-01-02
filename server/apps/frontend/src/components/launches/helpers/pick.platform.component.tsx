@@ -4,10 +4,7 @@ import { useMoveToIntegrationListener } from '@gitroom/frontend/components/launc
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import clsx from 'clsx';
 import SafeImage from '@gitroom/react/helpers/safe.image';
-import {
-  isBrandMark,
-  PlatformIcon,
-} from '@gitroom/frontend/components/ui/platform.icon.component';
+import { isBrandMark, PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
 import { useCopilotAction, useCopilotReadable } from '@copilotkit/react-core';
 import { useStateCallback } from '@gitroom/react/helpers/use.state.callback';
 import { timer } from '@gitroom/helpers/utils/timer';
@@ -24,12 +21,10 @@ export const PickPlatforms: FC<{
   const ref = useRef<HTMLDivElement>(null);
   const [isLeft, setIsLeft] = useState(false);
   const [isRight, setIsRight] = useState(false);
-  const [selectedAccounts, setSelectedAccounts] = useStateCallback<
-    Integrations[]
-  >(
+  const [selectedAccounts, setSelectedAccounts] = useStateCallback<Integrations[]>(
     selectedIntegrations.slice(0).map((p) => ({
       ...p,
-    }))
+    })),
   );
   useEffect(() => {
     if (
@@ -55,7 +50,7 @@ export const PickPlatforms: FC<{
         checkLeftRight();
       }
     },
-    [selectedIntegrations, integrations, selectedAccounts]
+    [selectedIntegrations, integrations, selectedAccounts],
   );
   useEffect(() => {
     checkLeftRight();
@@ -68,7 +63,7 @@ export const PickPlatforms: FC<{
       if (findIntegration) {
         addPlatform(findIntegration)();
       }
-    }
+    },
   );
   const addPlatform = useCallback(
     (integration: Integrations) => async () => {
@@ -79,26 +74,22 @@ export const PickPlatforms: FC<{
             onChange([integration], () => {
               res('');
             });
-          })
+          }),
         );
         promises.push(
           new Promise((res) => {
             setSelectedAccounts([integration], () => {
               res('');
             });
-          })
+          }),
         );
         return;
       }
       if (selectedAccounts.some((account) => account.id === integration.id)) {
-        const changedIntegrations = selectedAccounts.filter(
-          ({ id }) => id !== integration.id
-        );
+        const changedIntegrations = selectedAccounts.filter(({ id }) => id !== integration.id);
         if (
           !props.singleSelect &&
-          !(await deleteDialog(
-            'Are you sure you want to remove this platform?'
-          ))
+          !(await deleteDialog('Are you sure you want to remove this platform?'))
         ) {
           return;
         }
@@ -107,14 +98,14 @@ export const PickPlatforms: FC<{
             onChange(changedIntegrations, () => {
               res('');
             });
-          })
+          }),
         );
         promises.push(
           new Promise((res) => {
             setSelectedAccounts(changedIntegrations, () => {
               res('');
             });
-          })
+          }),
         );
       } else {
         const changedIntegrations = [...selectedAccounts, integration];
@@ -123,20 +114,20 @@ export const PickPlatforms: FC<{
             onChange(changedIntegrations, () => {
               res('');
             });
-          })
+          }),
         );
         promises.push(
           new Promise((res) => {
             setSelectedAccounts(changedIntegrations, () => {
               res('');
             });
-          })
+          }),
         );
       }
       await timer(500);
       await Promise.all(promises);
     },
-    [onChange, props.singleSelect, selectedAccounts, setSelectedAccounts]
+    [onChange, props.singleSelect, selectedAccounts, setSelectedAccounts],
   );
   const handler = async ({ integrationsId }: { integrationsId: string[] }) => {
     const selected = selectedIntegrations.map((p) => p.id);
@@ -181,15 +172,13 @@ export const PickPlatforms: FC<{
       onChange,
       props.singleSelect,
       setSelectedAccounts,
-    ]
+    ],
   );
   if (hide) {
     return null;
   }
   return (
-    <div
-      className={clsx('flex select-none', props.singleSelect && 'gap-[10px]')}
-    >
+    <div className={clsx('flex select-none', props.singleSelect && 'gap-[10px]')}>
       {props.singleSelect && isLeft && (
         <div className="flex items-center">
           {isLeft && (
@@ -209,17 +198,12 @@ export const PickPlatforms: FC<{
           )}
         </div>
       )}
-      <div
-        className={clsx(
-          'flex-1 flex',
-          props.singleSelect && 'relative h-[40px]'
-        )}
-      >
+      <div className={clsx('flex-1 flex', props.singleSelect && 'relative h-[40px]')}>
         <div
           className={clsx(
             props.singleSelect
-              ? 'absolute w-full h-[40px] flex flex-nowrap overflow-hidden transition-all'
-              : 'flex-1 flex'
+              ? 'absolute w-full h-[40px] flex flex-nowrap overflow-hidden transition-[color,background-color,border-color,opacity,transform]'
+              : 'flex-1 flex',
           )}
           ref={ref}
         >
@@ -240,12 +224,10 @@ export const PickPlatforms: FC<{
                       <div
                         onClick={addPlatform(integration)}
                         className={clsx(
-                          'cursor-pointer relative w-[34px] h-[34px] rounded-full flex justify-center items-center bg-fifth filter transition-all duration-500',
-                          selectedAccounts.findIndex(
-                            (p) => p.id === integration.id
-                          ) === -1 &&
+                          'cursor-pointer relative w-[34px] h-[34px] rounded-full flex justify-center items-center bg-fifth filter transition-[color,background-color,border-color,opacity,transform] duration-500',
+                          selectedAccounts.findIndex((p) => p.id === integration.id) === -1 &&
                             !isBrandMark(integration.identifier) &&
-                            'opacity-40'
+                            'opacity-40',
                         )}
                       >
                         {/* a brand mark can't be dimmed with its channel: the
@@ -254,11 +236,9 @@ export const PickPlatforms: FC<{
                           src={integration.picture || '/no-picture.jpg'}
                           className={clsx(
                             'rounded-full',
-                            selectedAccounts.findIndex(
-                              (p) => p.id === integration.id
-                            ) === -1 &&
+                            selectedAccounts.findIndex((p) => p.id === integration.id) === -1 &&
                               isBrandMark(integration.identifier) &&
-                              'opacity-40'
+                              'opacity-40',
                           )}
                           alt={integration.identifier}
                           width={32}
@@ -268,9 +248,7 @@ export const PickPlatforms: FC<{
                           identifier={integration.identifier}
                           size={20}
                           inactive={
-                            selectedAccounts.findIndex(
-                              (p) => p.id === integration.id
-                            ) === -1
+                            selectedAccounts.findIndex((p) => p.id === integration.id) === -1
                           }
                           className="absolute z-10 -bottom-[5px] -end-[5px]"
                           iconClassName="rounded-full border border-fifth"
@@ -283,12 +261,10 @@ export const PickPlatforms: FC<{
                       <div
                         onClick={addPlatform(integration)}
                         className={clsx(
-                          'cursor-pointer rounded-[50px] w-[200px] relative h-[40px] flex justify-center items-center bg-fifth filter transition-all duration-500',
-                          selectedAccounts.findIndex(
-                            (p) => p.id === integration.id
-                          ) === -1
+                          'cursor-pointer rounded-[50px] w-[200px] relative h-[40px] flex justify-center items-center bg-fifth filter transition-[color,background-color,border-color,opacity,transform] duration-500',
+                          selectedAccounts.findIndex((p) => p.id === integration.id) === -1
                             ? 'bg-third border border-third'
-                            : 'bg-customColor29 border border-customColor30'
+                            : 'bg-customColor29 border border-customColor30',
                         )}
                       >
                         <div className="flex items-center justify-center gap-[10px]">
@@ -297,8 +273,7 @@ export const PickPlatforms: FC<{
                           <div
                             className={clsx(
                               'relative',
-                              isBrandMark(integration.identifier) &&
-                                'flex items-center gap-[6px]'
+                              isBrandMark(integration.identifier) && 'flex items-center gap-[6px]',
                             )}
                           >
                             <img
@@ -313,7 +288,7 @@ export const PickPlatforms: FC<{
                               size={15}
                               className={clsx(
                                 !isBrandMark(integration.identifier) &&
-                                  'absolute z-10 -bottom-[5px] -end-[5px]'
+                                  'absolute z-10 -bottom-[5px] -end-[5px]',
                               )}
                               iconClassName="rounded-full border border-fifth"
                             />
@@ -325,7 +300,7 @@ export const PickPlatforms: FC<{
                         </div>
                       </div>
                     </div>
-                  )
+                  ),
                 )}
             </div>
           </div>

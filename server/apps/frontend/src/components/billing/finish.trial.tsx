@@ -3,7 +3,7 @@ import { TopTitle } from '@gitroom/frontend/components/launches/helpers/top.titl
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { timer } from '@gitroom/helpers/utils/timer';
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { usePaymentAction } from '@gitroom/frontend/components/billing/use.payment.action';
@@ -31,10 +31,7 @@ export const FinishTrial: FC<{ close: () => void }> = (props) => {
         return;
       }
     } else if (!finish) {
-      toaster.show(
-        t('finish_trial_failed', 'We could not finish your trial'),
-        'warning'
-      );
+      toaster.show(t('finish_trial_failed', 'We could not finish your trial'), 'warning');
       setFailed(true);
       return;
     }
@@ -42,7 +39,7 @@ export const FinishTrial: FC<{ close: () => void }> = (props) => {
   }, []);
 
   const checkFinished = useCallback(async () => {
-    const {finished} = await (await fetch('/billing/is-trial-finished')).json();
+    const { finished } = await (await fetch('/billing/is-trial-finished')).json();
     if (!finished) {
       await timer(2000);
       return checkFinished();
@@ -57,10 +54,7 @@ export const FinishTrial: FC<{ close: () => void }> = (props) => {
   }, []);
 
   const closeButton = (
-    <Button
-      className="flex-1"
-      onClick={() => (window.opener ? window.close() : props.close())}
-    >
+    <Button className="flex-1" onClick={() => (window.opener ? window.close() : props.close())}>
       {t('close', 'Close')}
     </Button>
   );
@@ -73,9 +67,11 @@ export const FinishTrial: FC<{ close: () => void }> = (props) => {
             <div className="flex-1">
               <TopTitle title={'Finishing Trial'} />
             </div>
-            <button
+            <Button
+              variant="icon"
+              aria-label={t('close', 'Close')}
               onClick={props.close}
-              className="outline-none absolute end-[10px] top-[10px] mantine-UnstyledButton-root mantine-ActionIcon-root bg-primary hover:bg-tableBorder cursor-pointer mantine-Modal-close mantine-1dcetaa"
+              className="absolute end-[10px] top-[10px]"
               type="button"
             >
               <svg
@@ -92,20 +88,18 @@ export const FinishTrial: FC<{ close: () => void }> = (props) => {
                   clipRule="evenodd"
                 ></path>
               </svg>
-            </button>
+            </Button>
           </div>
           <div className="relative h-[400px]">
             <div className="absolute left-0 top-0 w-full h-full overflow-hidden overflow-y-auto">
               <div className="mt-[10px] flex w-full justify-center items-center gap-[10px]">
-                {!finished && !failed && (
-                  <LoadingComponent height={150} width={150} />
-                )}
+                {!finished && !failed && <LoadingComponent height={150} width={150} />}
                 {!finished && failed && (
                   <div className="flex flex-col">
                     <div>
                       {t(
                         'finish_trial_failed_description',
-                        'We could not charge your card. Please try again.'
+                        'We could not charge your card. Please try again.',
                       )}
                     </div>
                     <div className="flex gap-[10px] mt-[20px]">
@@ -118,12 +112,8 @@ export const FinishTrial: FC<{ close: () => void }> = (props) => {
                 )}
                 {finished && (
                   <div className="flex flex-col">
-                    <div>
-                      Your trial has ended and your plan's first payment was charged.
-                    </div>
-                    <div className="flex gap-[10px] mt-[20px]">
-                      {closeButton}
-                    </div>
+                    <div>Your trial has ended and your plan's first payment was charged.</div>
+                    <div className="flex gap-[10px] mt-[20px]">{closeButton}</div>
                   </div>
                 )}
               </div>

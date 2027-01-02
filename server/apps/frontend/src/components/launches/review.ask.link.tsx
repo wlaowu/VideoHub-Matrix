@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 
 // Opened by the links of the review ask email. The action is sent from the
 // page and not on the link itself: mail scanners open every link of an email
@@ -14,9 +15,9 @@ export const ReviewAskLink: FC<{ action: string }> = ({ action }) => {
   const search = useSearchParams();
   const run = useRef(false);
   const [sending, setSending] = useState(false);
-  const [state, setState] = useState<
-    'loading' | 'confirm' | 'done' | 'invalid'
-  >(action === 'stop' ? 'confirm' : 'loading');
+  const [state, setState] = useState<'loading' | 'confirm' | 'done' | 'invalid'>(
+    action === 'stop' ? 'confirm' : 'loading',
+  );
 
   const send = useCallback(async () => {
     setSending(true);
@@ -57,22 +58,14 @@ export const ReviewAskLink: FC<{ action: string }> = ({ action }) => {
             <div className="text-[16px] font-[600]">
               {t('review_ask_stop_title', 'Stop asking me for a review?')}
             </div>
-            <button
-              type="button"
-              disabled={sending}
-              onClick={send}
-              className="h-[36px] px-[12px] rounded-[8px] bg-btnPrimary text-white text-[13px] font-[500] disabled:opacity-50"
-            >
+            <Button variant="editor" type="button" disabled={sending} onClick={send}>
               {t('review_ask_stop_button', "Don't ask me again")}
-            </button>
+            </Button>
           </>
         )}
         {state === 'done' && (
           <div className="text-[16px]">
-            {t(
-              'review_ask_stop_done',
-              "Done, we won't ask you for a review again."
-            )}
+            {t('review_ask_stop_done', "Done, we won't ask you for a review again.")}
           </div>
         )}
         {state === 'invalid' && (

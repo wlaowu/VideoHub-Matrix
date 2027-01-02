@@ -9,7 +9,7 @@ import { getImageSize } from 'polotno/utils/image';
 import { ImagesGrid } from 'polotno/side-panel/images-grid';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import useSWR from 'swr';
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
@@ -44,9 +44,9 @@ const GenerateTab = observer(({ store }: any) => {
         toast.show(
           t(
             'no_ai_credits_ask_admin',
-            'You have no AI credits left. Please ask an admin of your organization.'
+            'You have no AI credits left. Please ask an admin of your organization.',
           ),
-          'warning'
+          'warning',
         );
         return;
       }
@@ -123,11 +123,7 @@ const GenerateTab = observer(({ store }: any) => {
               });
               return;
             }
-            if (
-              element &&
-              element.type === 'image' &&
-              element.contentEditable
-            ) {
+            if (element && element.type === 'image' && element.contentEditable) {
               element.set({
                 src: src,
                 custom: { ...element.custom, creditId },

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="242" viewBox="0 0 432 242" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="216" y1="12" x2="216" y2="161" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#267974"/>
+      <stop offset=".78" stop-color="#a0e4c8"/>
+      <stop offset="1" stop-color="#e1f0ca"/>
+    </linearGradient>
+    <linearGradient id="middle" x1="0" y1="101" x2="0" y2="164" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#267971"/>
+      <stop offset="1" stop-color="#4d9b87"/>
+    </linearGradient>
+    <linearGradient id="near" x1="324" y1="92" x2="367" y2="173" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#154d50"/>
+      <stop offset="1" stop-color="#0a3038"/>
+    </linearGradient>
+    <clipPath id="frame"><rect x="12" y="12" width="408" height="154" rx="9"/></clipPath>
+    <pattern id="ticks" width="20" height="8" patternUnits="userSpaceOnUse">
+      <path d="M.5 0V7M10.5 0V3" stroke="#84c8c1" opacity=".58"/>
+    </pattern>
+  </defs>
+  <rect x=".5" y=".5" width="431" height="241" rx="17" fill="#0c2a32" stroke="#488481"/>
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M12 12h408v154H12z"/>
+    <circle cx="282" cy="71" r="30" fill="#fff7ce"/>
+    <path fill="#7ec5b0" d="m12 100 44-11 24 4 27-14 21-3 28 15 26-3 18 8 17-6 13 2 22-11 26 10 53-20 17 7 25-12 20 10 27-8v98H12z"/>
+    <path fill="#5ea698" d="M12 109q24-9 37-6l38-14 32 14 17-2 16 8 24-1 28 10 34-10 17-1 15-7 27 3 33-15 20 2 24-8 46 17v67H12z"/>
+    <path fill="url(#middle)" d="m12 90 39 19 18-2 27 12 12-2 14 8 45 4 26 6 45-17 36 3 20-6 24 1 29-11 26-3 47-21v85H12z"/>
+    <path fill="#256662" d="m12 70 22 10 16 3 13 10 14 3 34 20 29 5 28 12 26 1 22 12 72-8 47-16 37 10 48-13v47H12z"/>
+    <path fill="#bedfbd" d="M194 135h90l-51 5 30 4-85 22H98l117-20 23-2-22-3 31-4z"/>
+    <path fill="url(#near)" d="m12 95 24 10 16 16 24 6 21 8 16 3 32 12 35 5 36 11H12zm408-31-24 17-16 4-19 21-13 2-46 21-30 3-36 14-17 1-62 19h263z"/>
+    <path d="M29 42V29h14m346 0h14v13M29 136v13h14m346 0h14v-13" stroke="#f1fff4" stroke-width="1.5" opacity=".7"/>
+    <path d="M119 64q6-2 9 3 4-6 10-5m7-7q4-1 6 2 2-4 7-3" stroke="#163f42" stroke-width="1.25" stroke-linecap="round"/>
+  </g>
+  <rect x="12" y="176" width="408" height="8" fill="url(#ticks)"/>
+  <g fill="#387774">
+    <rect x="12" y="190" width="86" height="16" rx="3"/>
+    <rect x="321" y="190" width="99" height="16" rx="3"/>
+    <rect x="102" y="190" width="121" height="16" rx="3" fill="#78e4bc"/>
+    <rect x="227" y="190" width="90" height="16" rx="3" fill="#52b7a3"/>
+  </g>
+  <rect x="12" y="210" width="408" height="16" rx="3" fill="#245057"/>
+  <path d="M18 218h6l3-2 3 4 3-6 3 9 4-8 4 5 3-3 3 2 5-1h11l3-3 3 6 3-8 4 9 4-6 4 4 5-4 4 2h14l5-2 2 5 5-8 2 8 4-6 3 4 4-3 4 2h28l4-3 4 5 3-3 4 3 4-6 2 8 4-5 4 2 2-1h15l4-3 3 6 3-4 3 2 3-5 5 8 4-6 3 2h18l3-4 4 7 4-6 4 4 5-2 5 1h18l4-2 4 4 3-3 4 2 5-6 4 9 3-7 4 4 3-2 4 1h16l4-2 3 5 4-7 4 6 4-5 3 4 2-1h13" stroke="#79c9be" stroke-linejoin="round"/>
+  <path d="M169.5 184v46" stroke="white" stroke-width="1.5"/>
+  <path d="M165 174h9v7l-4.5 6-4.5-6z" fill="white"/>
+</svg>

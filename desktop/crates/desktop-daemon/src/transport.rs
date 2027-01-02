@@ -1,4 +1,4 @@
-//! Scoped to one explicit lab workspace. No TCP listener or caller-provided paths.
+//! Private workspace IPC. Device and simulation workers have separate roots.
 use serde::{Deserialize, Serialize};
 use std::cell::Cell;
 use std::fs::{self, File, OpenOptions};
@@ -97,6 +97,20 @@ pub(super) struct Ownership {
 }
 
 impl Ownership {
+    pub(super) fn device_endpoint(&self) -> io::Result<Endpoint> {
+        if self.fresh.get() {
+            create_workspace_id(&self.root)?;
+        }
+        if self.root.join("simulation.sqlite3").try_exists()? {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
+        Endpoint::for_workspace(&self.root)
+    }
+
+    pub(super) fn is_fresh(&self) -> bool {
+        self.fresh.get()
+    }
+
     pub(super) fn open_store(&self) -> io::Result<TaskStore> {
         let database = self.root.join("simulation.sqlite3");
         // Only a successful directory creation grants a single attempt at

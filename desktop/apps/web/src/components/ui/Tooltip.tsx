@@ -9,14 +9,38 @@ import {
 import { OverlayVisibilityContext } from './OverlayVisibility';
 import { TooltipContent, TooltipProvider, TooltipRoot, TooltipTrigger } from './primitives/tooltip';
 
-type Trigger = ReactElement<ComponentProps<'button'>, 'button'>;
+type Trigger = ReactElement<
+  Pick<ComponentProps<'button'>, 'disabled' | 'title' | 'aria-describedby'>,
+  'button' | 'a'
+>;
+type Side = 'top' | 'right';
 
 /** Supplementary help only. Keep errors, unavailable reasons and actions visible in the page. */
-export function Tooltip({ content, children }: { content?: string; children: Trigger }) {
-  return content?.trim() ? <TooltipBody content={content} trigger={children} /> : children;
+export function Tooltip({
+  content,
+  children,
+  side = 'top',
+}: {
+  content?: string;
+  children: Trigger;
+  side?: Side;
+}) {
+  return content?.trim() ? (
+    <TooltipBody content={content} trigger={children} side={side} />
+  ) : (
+    children
+  );
 }
 
-function TooltipBody({ content, trigger }: { content: string; trigger: Trigger }) {
+function TooltipBody({
+  content,
+  trigger,
+  side,
+}: {
+  content: string;
+  trigger: Trigger;
+  side: Side;
+}) {
   const visible = useContext(OverlayVisibilityContext);
   const [open, setOpen] = useState(false);
   const disabled = Boolean(trigger.props.disabled) || !visible;
@@ -55,7 +79,7 @@ function TooltipBody({ content, trigger }: { content: string; trigger: Trigger }
             'aria-describedby': undefined,
           })}
         </TooltipTrigger>
-        <TooltipContent sideOffset={8} collisionPadding={12}>
+        <TooltipContent side={side} sideOffset={8} collisionPadding={12}>
           {content}
         </TooltipContent>
       </TooltipRoot>

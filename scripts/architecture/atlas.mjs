@@ -20,7 +20,7 @@ function readNotes(folder) {
 }
 
 function topicNames(notes) {
-  const topics = readNotes(path.join(atlas, '图'));
+  const topics = readNotes(path.join(atlas, '07-架构图'));
   const names = new Map(topics.map(({ id, title }) => [id, title]));
   for (const { id, topics } of notes) {
     if (!Array.isArray(topics) || !topics.length) throw Error('缺少关联技术图 ' + id);
@@ -32,7 +32,7 @@ function topicNames(notes) {
 
 export async function exportDeck({ brief = false } = {}) {
   const dir = brief ? path.join(docs, '03-架构演示') : atlas;
-  const folder = path.join(dir, brief ? '源图' : '图');
+  const folder = path.join(dir, brief ? '源图' : '07-架构图');
   const source = path.join(folder, 'VideoHub-Matrix-3.0.drawio');
   const notes = readNotes(folder);
   if (brief && notes.length !== 20) throw Error('架构演示需要 20 页');
@@ -42,9 +42,15 @@ export async function exportDeck({ brief = false } = {}) {
   const canvas = brief ? [1921, 1081] : [1801, 861];
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vh-atlas-'));
   const exported = path.join(temp, 'all.svg');
-  const html = path.join(temp, 'index.html');
+  const html = path.join(temp, path.basename(dir), 'index.html');
   let browser;
   try {
+    // Render in the same directory layout as the offline document center.
+    const shared = path.join('00-项目管理中心', '共用');
+    fs.mkdirSync(path.dirname(html));
+    fs.mkdirSync(path.join(temp, shared), { recursive: true });
+    for (const file of ['exhibits.css', 'wenkai.css'])
+      fs.copyFileSync(path.join(docs, shared, file), path.join(temp, shared, file));
     execFileSync(
       process.env.DRAWIO_BIN || 'drawio',
       [
@@ -147,8 +153,11 @@ export async function exportDeck({ brief = false } = {}) {
       outline: true,
     });
     if (errors.length) throw Error(errors.join('\n'));
-    for (const name of ['index.html', pdf])
-      fs.copyFileSync(path.join(temp, name), path.join(dir, name));
+    fs.copyFileSync(html, path.join(dir, 'index.html'));
+    fs.copyFileSync(
+      path.join(temp, pdf),
+      path.join(brief ? dir : path.join(dir, '08-技术演示'), pdf),
+    );
     console.log('已导出 HTML 和 PDF，共 %d 页、%d 个可查看节点、%d 处图中文字。', ...stats);
   } finally {
     await browser?.close();

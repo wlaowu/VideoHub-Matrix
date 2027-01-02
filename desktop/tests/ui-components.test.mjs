@@ -170,3 +170,66 @@ test('公共列表工具的筛选、搜索和行操作沿用同一语义', () =>
   assert.match(row, /disabled=""/);
   assert.match(row, /正在处理/);
 });
+
+test('采集快照区分处理、确认、失败和待核对，静态等待不误报正在发请求', () => {
+  const icons = new Set();
+  for (const [label, tone, waiting] of [
+    ['处理中', 'neutral', true],
+    ['已确认', 'success', false],
+    ['失败', 'error', false],
+    ['待核对', 'warning', false],
+  ]) {
+    const html = render(ui.StatusLabel, { tone, waiting, children: label });
+    assert.ok(html.includes(label));
+    assert.match(html, /<svg[^>]+aria-hidden="true"/);
+    assert.doesNotMatch(html, /aria-busy="true"|ui-spin/);
+    icons.add(html.match(/<svg.*?<\/svg>/)?.[0]);
+  }
+  assert.equal(icons.size, 4);
+});
+
+test('密集任务详情保持一集一格，断连时不再显示执行中', async () => {
+  const { TaskDetails } = await vite.ssrLoadModule(
+    '/apps/web/src/features/workstation/TaskDetails.tsx',
+  );
+  const task = { id: 'task_1', total: 600, completed: 599, status: 'running', revision: 4 };
+  const live = render(TaskDetails, { task, number: '01', ahead: 0, stale: false, back() {} });
+  assert.match(live, /data-dense="true"/);
+  assert.equal(live.match(/data-done="true"/g).length, 599);
+  assert.equal(live.match(/data-done="false"/g).length, 1);
+  assert.match(live, /执行中/);
+  const stale = render(TaskDetails, { task, number: '01', ahead: 0, stale: true, back() {} });
+  assert.match(stale, /上次记录，等待重连/);
+  assert.doesNotMatch(stale, /执行中|正在模拟/);
+});
+
+test('总工作台快捷入口只统计同一工作站已读取的快照，缺失不当零，部分结果有范围说明', async () => {
+  const { Summary } = await vite.ssrLoadModule('/apps/web/src/features/device/Assignments.tsx');
+  const snapshot = { phase: 'CONNECTED', workstationId: 'here', assignments: [{}] };
+  const collection = {
+    workstationId: 'here',
+    jobs: ['PENDING', 'CONFIRMED', 'REVIEW', 'FAILED'].map((state) => ({ state })),
+  };
+  const html = render(Summary, { snapshot, collection });
+  assert.match(html, /href="#station\/tasks"[^>]*>.*?<strong[^>]*>1<\/strong>/);
+  assert.match(html, /href="#station\/issues"[^>]*>.*?<strong[^>]*>2<\/strong>/);
+  assert.equal(
+    (
+      render(Summary, { snapshot, collection: { ...collection, jobs: [] } }).match(
+        />0<\/strong>/g,
+      ) || []
+    ).length,
+    2,
+  );
+  for (const props of [
+    { snapshot },
+    { snapshot, collection: { ...collection, workstationId: 'other' } },
+    { snapshot: { ...snapshot, phase: 'OFFLINE' }, collection },
+  ]) {
+    assert.equal((render(Summary, props).match(/>—<\/strong>/g) || []).length, 2);
+  }
+  assert.match(
+    render(Summary, { snapshot, collection: { ...collection, truncated: true } }),
+    /当前快照/,
+  );
+});

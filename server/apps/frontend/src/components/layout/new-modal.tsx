@@ -1,3 +1,4 @@
+import { Button, DialogPanel } from '@gitroom/frontend/components/matrix/ui';
 import { create } from 'zustand';
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import { useShallow } from 'zustand/react/shallow';
@@ -10,8 +11,8 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useId,
 } from 'react';
-import { Button } from '@gitroom/react/form/button';
 import { useHotkeys } from 'react-hotkeys-hook';
 import clsx from 'clsx';
 import { EventEmitter } from 'events';
@@ -25,6 +26,7 @@ interface OpenModalInterface {
   closeOnEscape?: boolean;
   withCloseButton?: boolean;
   destructive?: boolean;
+  decision?: boolean;
   askClose?: boolean;
   onClose?: () => void;
   children: ReactNode | ((close: () => void) => ReactNode);
@@ -54,9 +56,7 @@ const useModalStore = create<State>((set) => ({
     set((state) => ({
       modalManager: [
         ...state.modalManager,
-        ...(!state.modalManager.some((p) => p.id === newId)
-          ? [{ id: newId, ...params }]
-          : []),
+        ...(!state.modalManager.some((p) => p.id === newId) ? [{ id: newId, ...params }] : []),
       ],
     }));
   },
@@ -79,7 +79,7 @@ export const useModals = () => {
       openModal: state.openModal,
       closeById: state.closeById,
       closeAll: state.closeAll,
-    }))
+    })),
   );
 
   const modalContext = useContext(CurrentModalContext);
@@ -103,6 +103,7 @@ export const Component: FC<{
   modal: { id: string } & OpenModalInterface;
 }> = memo(({ isLast, modal, closeModal, zIndex }) => {
   const decision = useDecisionModal();
+  const titleId = useId();
   const closeModalFunction = useCallback(async () => {
     if (modal.askClose) {
       const open = await decision.open();
@@ -127,7 +128,7 @@ export const Component: FC<{
         closeModalFunction();
       }
     },
-    [isLast, closeModalFunction]
+    [isLast, closeModalFunction],
   );
 
   if (modal.removeLayout) {
@@ -135,31 +136,29 @@ export const Component: FC<{
       <div
         style={{ zIndex }}
         className={clsx(
-          !modal.fullScreen
-            ? 'pb-[50px] min-w-full min-h-full'
-            : 'w-full h-full mobile:block',
-          'fixed flex left-0 top-0 bg-popup transition-all animate-fadeIn overflow-y-auto text-newTextColor',
-          !isLast && '!overflow-hidden'
+          !modal.fullScreen ? 'pb-[50px] min-w-full min-h-full' : 'w-full h-full mobile:block',
+          'fixed flex left-0 top-0 bg-popup transition-[color,background-color,border-color,opacity,transform] animate-fadeIn overflow-y-auto text-newTextColor',
+          !isLast && '!overflow-hidden',
         )}
       >
         <div
           className={clsx(
             modal.fullScreen && 'flex mobile:min-h-full',
-            'relative flex-1 mobile:min-w-0'
+            'relative flex-1 mobile:min-w-0',
           )}
         >
           <div
             className={clsx(
               modal.fullScreen
                 ? 'flex flex-1 mobile:min-w-0'
-                : 'absolute top-0 left-0 min-w-full min-h-full'
+                : 'absolute top-0 left-0 min-w-full min-h-full',
             )}
           >
             <div
               className={clsx(
                 modal.fullScreen
                   ? 'w-full h-full flex-1 mobile:min-w-0 mobile:h-auto'
-                  : 'mx-auto py-[48px] mobile:max-w-[100vw] mobile:py-[16px]'
+                  : 'mx-auto py-[48px] mobile:max-w-[100vw] mobile:py-[16px]',
               )}
               {...(modal.size && { style: { width: modal.size } })}
             >
@@ -177,19 +176,16 @@ export const Component: FC<{
     <CurrentModalContext.Provider value={{ id: modal.id }}>
       <div
         onClick={closeModalFunction}
+        data-decision-overlay={modal.decision || undefined}
         style={{ zIndex }}
         className={clsx(
-          'fixed flex left-0 top-0 min-w-full min-h-full bg-popup transition-all animate-fadeIn overflow-y-auto text-newTextColor',
-          !modal.fullScreen && 'pb-[50px]'
+          'fixed flex left-0 top-0 min-w-full min-h-full bg-popup transition-[color,background-color,border-color,opacity,transform] animate-fadeIn overflow-y-auto text-newTextColor',
+          !modal.fullScreen && 'pb-[50px]',
         )}
       >
         <div className="relative flex-1">
           <div
-            style={
-              modal.top
-                ? { paddingTop: modal.top, paddingBottom: modal.top }
-                : {}
-            }
+            style={modal.top ? { paddingTop: modal.top, paddingBottom: modal.top } : {}}
             className={clsx(
               'absolute min-w-full mobile:w-full',
               !modal.fullScreen
@@ -197,20 +193,15 @@ export const Component: FC<{
                   ? ''
                   : 'min-h-full pt-[100px] pb-[100px] mobile:pt-[24px] mobile:pb-[24px] mobile:px-[8px]'
                 : 'h-screen mobile:h-dvh',
-              modal.size && modal.height
-                ? 'flex justify-center items-center'
-                : 'top-0 left-0'
+              modal.size && modal.height ? 'flex justify-center items-center' : 'top-0 left-0',
             )}
           >
-            <div
-              className={clsx(
-                !modal.removeLayout &&
-                  'gap-[40px] p-[32px] mobile:gap-[24px] mobile:p-[16px]',
-                'bg-newBgColorInner mx-auto flex flex-col w-fit rounded-[24px] mobile:rounded-[16px] relative mobile:!max-w-full',
-                modal.destructive && 'border-2 border-red-700',
-                modal.size ? '' : 'min-w-[600px] mobile:min-w-0 mobile:w-full',
-                modal.fullScreen && 'h-full'
-              )}
+            <DialogPanel
+              active={isLast}
+              titleId={modal.title ? titleId : undefined}
+              destructive={modal.destructive}
+              sized={!!modal.size}
+              fullScreen={modal.fullScreen}
               {...((!!modal.size || !!modal.height || !!modal.maxSize) && {
                 style: {
                   ...(modal.size ? { width: modal.size } : {}),
@@ -221,14 +212,18 @@ export const Component: FC<{
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center">
-                <div className="text-[24px] mobile:text-[20px] mobile:pe-[28px] font-[600] flex-1">
+                <div
+                  id={titleId}
+                  className="text-[24px] mobile:text-[20px] mobile:pe-[28px] font-[600] flex-1"
+                >
                   {modal.title}
                 </div>
-                {typeof modal.withCloseButton === 'undefined' ||
-                modal.withCloseButton ? (
+                {typeof modal.withCloseButton === 'undefined' || modal.withCloseButton ? (
                   <div className="cursor-pointer">
-                    <button
-                      className="outline-none absolute end-[20px] top-[20px] mobile:end-[12px] mobile:top-[12px] mantine-UnstyledButton-root mantine-ActionIcon-root hover:bg-tableBorder cursor-pointer mantine-Modal-close mantine-1dcetaa"
+                    <Button
+                      variant="icon"
+                      aria-label="Close"
+                      className="!absolute end-[20px] top-[20px] mobile:end-[12px] mobile:top-[12px]"
                       type="button"
                       onClick={closeModalFunction}
                     >
@@ -246,19 +241,19 @@ export const Component: FC<{
                           clipRule="evenodd"
                         ></path>
                       </svg>
-                    </button>
+                    </Button>
                   </div>
                 ) : null}
               </div>
               <div
                 className={clsx(
                   'whitespace-pre-line',
-                  !!modal.height && !!modal.size && 'flex flex-1 flex-col'
+                  !!modal.height && !!modal.size && 'flex flex-1 flex-col',
                 )}
               >
                 {RenderComponent}
               </div>
-            </div>
+            </DialogPanel>
           </div>
         </div>
       </div>
@@ -271,19 +266,19 @@ export const ModalManagerInner: FC = () => {
     useShallow((state) => ({
       closeModal: state.closeById,
       modalManager: state.modalManager,
-    }))
+    })),
   );
 
   useEffect(() => {
     if (modalManager.length > 0) {
       document.querySelector('body')?.classList.add('overflow-hidden');
       Array.from(document.querySelectorAll('.blurMe') || []).map((p) =>
-        p.classList.add('blur-xs', 'pointer-events-none')
+        p.classList.add('blur-xs', 'pointer-events-none'),
       );
     } else {
       document.querySelector('body')?.classList.remove('overflow-hidden');
       Array.from(document.querySelectorAll('.blurMe') || []).map((p) =>
-        p.classList.remove('blur-xs', 'pointer-events-none')
+        p.classList.remove('blur-xs', 'pointer-events-none'),
       );
     }
   }, [modalManager]);
@@ -312,7 +307,9 @@ export const ModalManager: FC<{ children: ReactNode }> = ({ children }) => {
     <div>
       <ModalManagerEmitter />
       <ModalManagerInner />
-      <div className="transition-all w-full">{children}</div>
+      <div className="transition-[color,background-color,border-color,opacity,transform] w-full">
+        {children}
+      </div>
     </div>
   );
 };
@@ -326,18 +323,15 @@ export const ModalManagerEmitter: FC = () => {
   const { showModal } = useModalStore(
     useShallow((state) => ({
       showModal: state.openModal,
-    }))
+    })),
   );
 
   useEffect(() => {
-    emitter.on('show', (params: OpenModalInterface) => {
-      showModal(params);
-    });
-
+    emitter.on('show', showModal);
     return () => {
-      emitter.removeAllListeners('show');
+      emitter.off('show', showModal);
     };
-  }, []);
+  }, [showModal]);
   return null;
 };
 
@@ -348,21 +342,14 @@ export const DecisionModal: FC<{
   onlyApprove: boolean;
   destructive?: boolean;
   resolution: (value: boolean) => void;
-}> = ({
-  description,
-  cancelLabel,
-  approveLabel,
-  resolution,
-  onlyApprove,
-  destructive,
-}) => {
+}> = ({ description, cancelLabel, approveLabel, resolution, onlyApprove, destructive }) => {
   const { closeCurrent } = useModals();
   return (
     <div className="flex flex-col">
       <div className="max-w-[600px]">{description}</div>
-      <div className="flex gap-[12px] mt-[16px]">
+      <div className="matrix-decision-actions flex gap-[12px] mt-[16px]">
         <Button
-          className={destructive ? '!bg-red-800' : undefined}
+          variant={destructive ? 'destructive' : undefined}
           onClick={() => {
             resolution(true);
             closeCurrent();
@@ -372,6 +359,8 @@ export const DecisionModal: FC<{
         </Button>
         {!onlyApprove && (
           <Button
+            data-dismiss="true"
+            secondary
             onClick={() => {
               resolution(false);
               closeCurrent();
@@ -410,7 +399,10 @@ export const DecisionEverywhere: FC = () => {
   const decision = useDecisionModal();
   useEffect(() => {
     decisionModalEmitter.on('open', decision.open);
-  }, []);
+    return () => {
+      decisionModalEmitter.off('open', decision.open);
+    };
+  }, [decision.open]);
   return null;
 };
 
@@ -424,19 +416,27 @@ export const useDecisionModal = () => {
       approveLabel = 'Yes',
       cancelLabel = 'No',
       destructive = false,
-      newRes = undefined as any,
+      newRes = undefined as ((value: boolean) => void) | undefined,
     } = {}) => {
       return new Promise<boolean>((res) => {
+        let settled = false;
+        const finish = (value: boolean) => {
+          if (settled) return;
+          settled = true;
+          res(value);
+          newRes?.(value);
+        };
         modals.openModal({
           title,
           askClose: false,
+          decision: true,
           destructive,
-          onClose: () => res(false),
+          onClose: () => finish(false),
           children: (
             <DecisionModal
               onlyApprove={onlyApprove}
               destructive={destructive}
-              resolution={(value) => (newRes ? newRes(value) : res(value))}
+              resolution={finish}
               description={description}
               approveLabel={approveLabel}
               cancelLabel={cancelLabel}
@@ -445,7 +445,7 @@ export const useDecisionModal = () => {
         });
       });
     },
-    [modals]
+    [modals],
   );
 
   return { open };

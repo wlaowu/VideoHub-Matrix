@@ -1,0 +1,41 @@
+数量	源文件	登记项
+1	server/apps/frontend/src/components/agents/agent.input.tsx	local:Input
+1	server/apps/frontend/src/components/agents/agent.textarea.tsx	<textarea>
+7	server/apps/frontend/src/components/automations/automation.modal.tsx	<button> <button> <button> <button> <input> <input> <textarea>
+6	server/apps/frontend/src/components/automations/automations.tsx	<button> <button> <button> <button> <button> <button>
+3	server/apps/frontend/src/components/billing/billing.history.component.tsx	<button> <button> <input>
+5	server/apps/frontend/src/components/billing/embedded.billing.tsx	<button> <button> <button> <button> <input>
+4	server/apps/frontend/src/components/billing/main.billing.component.tsx	<button> <button> <button> <button>
+17	server/apps/frontend/src/components/developer/developer.component.tsx	<button> <button> <button> <button> <button> <button> <button> <button> <button> <button> <button> <input> <input> <input> <input> <textarea> <textarea>
+3	server/apps/frontend/src/components/launches/add.provider.component.tsx	<button> <button> <button>
+1	server/apps/frontend/src/components/launches/ai.image.tsx	<textarea>
+5	server/apps/frontend/src/components/launches/automation.select.component.tsx	<button> <button> <button> <button> <input>
+1	server/apps/frontend/src/components/launches/bot.picture.tsx	<button>
+1	server/apps/frontend/src/components/launches/calendar.tsx	<button>
+1	server/apps/frontend/src/components/launches/comments/comment.component.tsx	<button>
+2	server/apps/frontend/src/components/launches/helpers/date.picker.tsx	<input> @mantine/dates
+1	server/apps/frontend/src/components/launches/helpers/linkedin.component.tsx	<button>
+9	server/apps/frontend/src/components/launches/helpers/media.settings.component.tsx	<button> <button> <button> <button> <button> <button> <button> <input> <input>
+1	server/apps/frontend/src/components/launches/new.post.tsx	<button>
+2	server/apps/frontend/src/components/launches/time.table.tsx	<button> <button>
+1	server/apps/frontend/src/components/launches/web3/providers/telegram.provider.tsx	<button>
+2	server/apps/frontend/src/components/layout/impersonate.tsx	<button> <textarea>
+1	server/apps/frontend/src/components/layout/language.component.tsx	@mantine/core
+1	server/apps/frontend/src/components/media/media.component.tsx	<input>
+3	server/apps/frontend/src/components/new-launch/delay.component.tsx	<button> <button> <input>
+1	server/apps/frontend/src/components/new-launch/dummy.code.component.tsx	<button>
+5	server/apps/frontend/src/components/new-launch/manage.modal.tsx	<button> <button> <button> <button> <button>
+1	server/apps/frontend/src/components/new-launch/mention.component.tsx	<button>
+2	server/apps/frontend/src/components/new-launch/mobile.top.bar.tsx	<button> <button>
+1	server/apps/frontend/src/components/new-launch/providers/continue-provider/with-continue-provider.tsx	<button>
+3	server/apps/frontend/src/components/new-launch/providers/instagram/instagram.audio.tsx	<input> <input> <input>
+1	server/apps/frontend/src/components/new-launch/providers/tiktok/tiktok.location.tsx	<input>
+3	server/apps/frontend/src/components/new-launch/providers/tiktok/tiktok.music.tsx	<input> <input> <input>
+12	server/apps/frontend/src/components/onboarding/onboarding.modal.tsx	<button> <button> <button> <button> <button> <button> <button> <button> <button> <button> <button> <button>
+1	server/apps/frontend/src/components/platform-analytics/analytics.metric.tsx	<button>
+1	server/apps/frontend/src/components/plugs/plug.tsx	<textarea>
+4	server/apps/frontend/src/components/preview/comments.components.tsx	<button> <button> <button> <button>
+9	server/apps/frontend/src/components/public-api/public.component.tsx	<button> <button> <button> <button> <button> <button> <button> <button> <button>
+3	server/apps/frontend/src/components/third-parties/slider.component.tsx	<button> <button> <button>
+1	server/apps/frontend/src/components/videos/providers/image-text-slides.provider.tsx	<input>
+1	server/apps/frontend/src/components/platform-analytics/render.analytics.tsx	<button>

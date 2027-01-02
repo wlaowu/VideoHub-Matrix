@@ -1,0 +1,1232 @@
+{
+  "version": 1,
+  "basePath": "/api/account/v1/",
+  "workstation": {
+    "register": {
+      "path": "workstations/register",
+      "request": {
+        "version": 1
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "workstationId": "station-a",
+        "sessionId": "session-2"
+      }
+    },
+    "heartbeat": {
+      "path": "workstations/sync",
+      "request": {
+        "version": 1
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "workstationId": "station-a",
+        "sessionId": "session-2"
+      }
+    },
+    "recovery": {
+      "path": "workstations/sync",
+      "request": {
+        "version": 1,
+        "recovery": true
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "workstationId": "station-a",
+        "sessionId": "session-2",
+        "recovery": {
+          "version": 1,
+          "keyVersion": "k1",
+          "holds": []
+        }
+      }
+    },
+    "sync": {
+      "path": "workstations/sync",
+      "request": {
+        "version": 1,
+        "assignmentId": "assignment-7"
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "workstationId": "station-a",
+        "sessionId": "session-2",
+        "assignment": {
+          "assignmentId": "assignment-7",
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789"
+        }
+      }
+    },
+    "logout": {
+      "path": "workstations/logout",
+      "request": {
+        "version": 1
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "result": "LOGGED_OUT"
+      }
+    },
+    "errors": [
+      {
+        "status": 401,
+        "response": {
+          "version": 1,
+          "code": "SESSION_INVALID"
+        }
+      },
+      {
+        "status": 403,
+        "response": {
+          "version": 1,
+          "code": "STATION_DENIED"
+        }
+      },
+      {
+        "status": 409,
+        "response": {
+          "version": 1,
+          "code": "ASSIGNMENT_CHANGED"
+        }
+      },
+      {
+        "status": 503,
+        "response": {
+          "version": 1,
+          "code": "AUTH_UNAVAILABLE"
+        }
+      }
+    ]
+  },
+  "creators": {
+    "lookup": {
+      "path": "creators/lookup",
+      "request": {
+        "version": 1,
+        "creators": [
+          {
+            "platform": "douyin",
+            "creatorUid": "0012345678901234567890123456789"
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "creators": [
+          {
+            "platform": "douyin",
+            "creatorUid": "0012345678901234567890123456789",
+            "state": "OWNED_ELSEWHERE",
+            "workstationId": "station-a"
+          }
+        ]
+      }
+    },
+    "claim": {
+      "path": "creators/claim",
+      "request": {
+        "version": 1,
+        "platform": "douyin",
+        "creatorUid": "0012345678901234567890123456789",
+        "source": "IMPORT",
+        "batchId": "batch-1"
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "result": "OWNED_HERE",
+        "assignment": {
+          "assignmentId": "assignment-7",
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789"
+        }
+      }
+    },
+    "other": {
+      "version": 1,
+      "result": "OWNED_ELSEWHERE",
+      "workstationId": "station-a"
+    }
+  },
+  "assigned": {
+    "authorize": {
+      "path": "collection/authorize",
+      "request": {
+        "version": 1,
+        "requestId": "req-a",
+        "scope": "assigned",
+        "assignmentId": "assignment-7",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.creator.page",
+        "params": {
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789"
+        },
+        "position": {
+          "cursor": "0"
+        }
+      },
+      "status": 201,
+      "response": {
+        "version": 1,
+        "decision": "GRANTED",
+        "requestId": "req-a",
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "keyVersion": "k1",
+        "reservedUsdMicros": "2000"
+      }
+    },
+    "receipt": {
+      "path": "collection/receipts",
+      "request": {
+        "version": 1,
+        "requestId": "req-a",
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-1",
+        "outcome": "PAGE",
+        "providerRequestId": "mock-001",
+        "items": [
+          {
+            "workId": "00123456789012345678"
+          }
+        ],
+        "nextPosition": {
+          "cursor": "00030"
+        },
+        "hasMore": true
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-1",
+        "result": "ACK",
+        "billing": "ESTIMATED",
+        "estimatedUsdMicros": "1800",
+        "nextPosition": {
+          "cursor": "00030"
+        }
+      }
+    },
+    "pageSha256": "cf9632f51f46788948cf1c52368b6f6a231c10fcaf7bf7ca20e4dbcac04d8ec5",
+    "lookup": {
+      "path": "collection/requests/req-a",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "REUSE",
+        "orderId": "order-1",
+        "billing": "ESTIMATED",
+        "items": [
+          {
+            "workId": "00123456789012345678"
+          }
+        ],
+        "nextPosition": {
+          "cursor": "00030"
+        },
+        "hasMore": true
+      }
+    },
+    "receiptLookup": {
+      "path": "collection/receipts/receipt-1",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-1",
+        "result": "ACK",
+        "billing": "ESTIMATED",
+        "estimatedUsdMicros": "1800",
+        "nextPosition": {
+          "cursor": "00030"
+        },
+        "pageSha256": "cf9632f51f46788948cf1c52368b6f6a231c10fcaf7bf7ca20e4dbcac04d8ec5"
+      }
+    },
+    "evidenceOnly": {
+      "version": 1,
+      "orderId": "order-1",
+      "executionId": "exec-1",
+      "receiptId": "receipt-1",
+      "result": "EVIDENCE_ONLY"
+    }
+  },
+  "discovery": {
+    "authorize": {
+      "path": "collection/authorize",
+      "request": {
+        "version": 1,
+        "requestId": "req-discover-a",
+        "scope": "discovery",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.discovery.page",
+        "params": {
+          "platform": "douyin",
+          "query": "样例"
+        },
+        "position": {
+          "cursor": "0"
+        }
+      },
+      "status": 201,
+      "response": {
+        "version": 1,
+        "decision": "GRANTED",
+        "requestId": "req-discover-a",
+        "orderId": "order-d",
+        "executionId": "exec-d",
+        "keyVersion": "k1",
+        "reservedUsdMicros": "2000"
+      }
+    },
+    "concurrent": {
+      "path": "collection/authorize",
+      "request": {
+        "version": 1,
+        "requestId": "req-discover-b",
+        "scope": "discovery",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.discovery.page",
+        "params": {
+          "platform": "douyin",
+          "query": "样例"
+        },
+        "position": {
+          "cursor": "0"
+        }
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "WAIT",
+        "orderId": "order-d"
+      }
+    }
+  },
+  "noGrant": [
+    {
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "WAIT",
+        "orderId": "order-1"
+      }
+    },
+    {
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "REVIEW",
+        "orderId": "order-1"
+      }
+    },
+    {
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "PAUSED",
+        "orderId": "order-1"
+      }
+    },
+    {
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "RETRY_ALLOWED",
+        "orderId": "order-1"
+      }
+    },
+    {
+      "status": 200,
+      "response": {
+        "version": 1,
+        "decision": "RECOVERY_ELIGIBLE",
+        "orderId": "order-1"
+      }
+    },
+    {
+      "status": 409,
+      "response": {
+        "version": 1,
+        "code": "REQUEST_CONFLICT"
+      }
+    },
+    {
+      "status": 409,
+      "response": {
+        "version": 1,
+        "code": "RECEIPT_CONFLICT"
+      }
+    },
+    {
+      "status": 201,
+      "response": {
+        "version": 2,
+        "decision": "GRANTED",
+        "requestId": "req-a",
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "keyVersion": "k1",
+        "reservedUsdMicros": "2000"
+      }
+    },
+    {
+      "status": 201,
+      "response": {
+        "version": 1,
+        "decision": "GRANTED",
+        "requestId": "req-a",
+        "orderId": "order-1",
+        "executionId": "",
+        "keyVersion": "k1",
+        "reservedUsdMicros": "2000"
+      }
+    }
+  ],
+  "recovery": {
+    "limits": {
+      "waitMs": 300000,
+      "maxAdditionalAttempts": 1,
+      "maxOrderExtraUsdMicros": 10000,
+      "maxAccountDailyExtraUsdMicros": 1000000
+    },
+    "request": {
+      "version": 1,
+      "requestId": "req-recover",
+      "orderId": "order-1",
+      "previousExecutionId": "exec-1",
+      "reason": "READ_TIMEOUT"
+    },
+    "grant": {
+      "version": 1,
+      "requestId": "req-recover",
+      "orderId": "order-1",
+      "previousExecutionId": "exec-1",
+      "decision": "GRANTED",
+      "executionId": "exec-2",
+      "keyVersion": "k1",
+      "reservedUsdMicros": "2000",
+      "recoveryNumber": 1
+    },
+    "noSend": ["WAIT", "REUSE", "REVIEW", "PAUSED", "RECOVERY_ELIGIBLE", "UNKNOWN"]
+  },
+  "edge": {
+    "timeout": {
+      "path": "collection/receipts",
+      "status": 200,
+      "request": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-timeout",
+        "requestId": "req-a",
+        "outcome": "UNKNOWN",
+        "error": "READ_TIMEOUT"
+      },
+      "response": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-timeout",
+        "result": "ACK",
+        "billing": "REVIEW"
+      }
+    },
+    "rateLimited": {
+      "path": "collection/receipts",
+      "status": 200,
+      "request": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-rate",
+        "requestId": "req-a",
+        "outcome": "UNKNOWN",
+        "error": "429",
+        "scope": "endpoint",
+        "retryAt": "2026-12-31T15:51:00.000Z"
+      },
+      "response": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-rate",
+        "result": "ACK",
+        "billing": "REVIEW"
+      }
+    },
+    "terminal": {
+      "path": "collection/receipts",
+      "request": {
+        "version": 1,
+        "requestId": "req-a",
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-end",
+        "outcome": "PAGE",
+        "providerRequestId": "mock-001",
+        "items": [
+          {
+            "workId": "00123456789012345678"
+          }
+        ],
+        "nextPosition": null,
+        "hasMore": false
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-end",
+        "result": "ACK",
+        "billing": "ESTIMATED",
+        "estimatedUsdMicros": "1800",
+        "nextPosition": null
+      }
+    },
+    "charged": {
+      "version": 1,
+      "orderId": "order-1",
+      "executionId": "exec-1",
+      "receiptId": "receipt-1",
+      "result": "ACK",
+      "billing": "CHARGED",
+      "estimatedUsdMicros": "1800",
+      "nextPosition": {
+        "cursor": "00030"
+      }
+    },
+    "missing": {
+      "status": 404,
+      "response": {
+        "version": 1,
+        "code": "NOT_FOUND"
+      }
+    },
+    "v5": {
+      "request": {
+        "version": 1,
+        "requestId": "req-discover-a",
+        "scope": "discovery",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.discovery.page",
+        "params": {
+          "platform": "douyin",
+          "query": "样例"
+        },
+        "position": {
+          "offset": "0001",
+          "search_id": "001122",
+          "backtrace": "opaque+001/=",
+          "page": "1"
+        }
+      },
+      "page": {
+        "items": [
+          {
+            "platform": "douyin",
+            "creatorUid": "00042",
+            "source": "SEARCH"
+          }
+        ],
+        "hasMore": true,
+        "nextPosition": {
+          "offset": "0011",
+          "search_id": "001122",
+          "backtrace": "opaque+001/=",
+          "page": "2"
+        }
+      }
+    },
+    "invalid": {
+      "numericPosition": {
+        "offset": "0001",
+        "search_id": "001122",
+        "backtrace": "opaque+001/=",
+        "page": 1
+      },
+      "legacyTimeout": {
+        "version": 1,
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-timeout",
+        "requestId": "req-a",
+        "outcome": "UNKNOWN",
+        "errorCode": "READ_TIMEOUT"
+      },
+      "terminalPosition": {
+        "version": 1,
+        "requestId": "req-a",
+        "orderId": "order-1",
+        "executionId": "exec-1",
+        "receiptId": "receipt-end",
+        "outcome": "PAGE",
+        "providerRequestId": "mock-001",
+        "items": [
+          {
+            "workId": "00123456789012345678"
+          }
+        ],
+        "nextPosition": {
+          "cursor": "00030"
+        },
+        "hasMore": false
+      }
+    }
+  },
+  "catalog": {
+    "homepage": "https://www.douyin.com/user/MS4wLjABAAAA_MatrixDemo01",
+    "profile": {
+      "intent": {
+        "version": 1,
+        "requestId": "profile-1",
+        "scope": "discovery",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.creator.profile",
+        "params": {
+          "platform": "douyin",
+          "secUserId": "MS4wLjABAAAA_MatrixDemo01"
+        },
+        "position": {
+          "cursor": "0"
+        }
+      },
+      "page": {
+        "items": [
+          {
+            "platform": "douyin",
+            "creatorUid": "0012345678901234567890123456789",
+            "secUserId": "MS4wLjABAAAA_MatrixDemo01",
+            "displayName": "示例作者",
+            "source": "IMPORT"
+          }
+        ],
+        "hasMore": false,
+        "nextPosition": null
+      }
+    },
+    "first": {
+      "intent": {
+        "version": 1,
+        "requestId": "catalog-1",
+        "scope": "assigned",
+        "assignmentId": "assignment-7",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.catalog.page",
+        "params": {
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789",
+          "secUserId": "MS4wLjABAAAA_MatrixDemo01"
+        },
+        "position": {
+          "cursor": "0"
+        }
+      },
+      "page": {
+        "items": [
+          {
+            "workId": "00123456789012345678",
+            "title": "街角茶社 第 3 集",
+            "episode": 3,
+            "publishedAt": "2026-12-20T08:00:00.000Z",
+            "durationMs": 89001,
+            "mixId": "0009021"
+          },
+          {
+            "workId": "90123456789012345678",
+            "title": "街角茶社 幕后",
+            "episode": null,
+            "publishedAt": "2026-12-19T08:00:00.000Z",
+            "durationMs": 25110,
+            "mixId": null
+          }
+        ],
+        "hasMore": true,
+        "nextPosition": {
+          "cursor": "00020"
+        }
+      }
+    },
+    "last": {
+      "intent": {
+        "version": 1,
+        "requestId": "catalog-2",
+        "scope": "assigned",
+        "assignmentId": "assignment-7",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.catalog.page",
+        "params": {
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789",
+          "secUserId": "MS4wLjABAAAA_MatrixDemo01"
+        },
+        "position": {
+          "cursor": "00020"
+        }
+      },
+      "page": {
+        "items": [
+          {
+            "workId": "90123456789012345678",
+            "title": "街角茶社 幕后",
+            "episode": null,
+            "publishedAt": "2026-12-19T08:00:00.000Z",
+            "durationMs": 25110,
+            "mixId": null
+          },
+          {
+            "workId": "90123456789012345677",
+            "title": "街角茶社 第 2 集",
+            "episode": 2,
+            "publishedAt": "2026-12-18T08:00:00.000Z",
+            "durationMs": 80123,
+            "mixId": "0009021"
+          }
+        ],
+        "hasMore": false,
+        "nextPosition": null
+      }
+    },
+    "view": {
+      "secUserId": "MS4wLjABAAAA_MatrixDemo01",
+      "displayName": "示例作者",
+      "blocked": false,
+      "screening": "PASSED",
+      "status": "COMPLETE",
+      "pages": 2,
+      "items": [
+        {
+          "workId": "00123456789012345678",
+          "title": "街角茶社 第 3 集",
+          "episode": 3,
+          "publishedAt": "2026-12-20T08:00:00.000Z",
+          "durationMs": 89001,
+          "mixId": "0009021"
+        },
+        {
+          "workId": "90123456789012345678",
+          "title": "街角茶社 幕后",
+          "episode": null,
+          "publishedAt": "2026-12-19T08:00:00.000Z",
+          "durationMs": 25110,
+          "mixId": null
+        },
+        {
+          "workId": "90123456789012345677",
+          "title": "街角茶社 第 2 集",
+          "episode": 2,
+          "publishedAt": "2026-12-18T08:00:00.000Z",
+          "durationMs": 80123,
+          "mixId": "0009021"
+        }
+      ]
+    },
+    "checks": {
+      "moved": {
+        "version": 1,
+        "requestId": "moved-next",
+        "scope": "assigned",
+        "assignmentId": "assignment-8",
+        "batchId": "batch-1",
+        "policyVersion": "p1",
+        "endpoint": "mock.catalog.page",
+        "params": {
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789",
+          "secUserId": "MS4wLjABAAAA_MatrixDemo01"
+        },
+        "position": {
+          "cursor": "00020"
+        }
+      },
+      "changed": {
+        "workId": "90123456789012345678",
+        "title": "街角茶社 补录第 12 集",
+        "episode": 12,
+        "publishedAt": "2026-12-19T08:00:00.000Z",
+        "durationMs": 25110,
+        "mixId": null
+      },
+      "stalled": {
+        "items": [
+          {
+            "workId": "90123456789012345678",
+            "title": "街角茶社 幕后",
+            "episode": null,
+            "publishedAt": "2026-12-19T08:00:00.000Z",
+            "durationMs": 25110,
+            "mixId": null
+          },
+          {
+            "workId": "00123456789012345678",
+            "title": "街角茶社 第 3 集",
+            "episode": 3,
+            "publishedAt": "2026-12-20T08:00:00.000Z",
+            "durationMs": 89001,
+            "mixId": "0009021"
+          }
+        ],
+        "hasMore": true,
+        "nextPosition": {
+          "cursor": "00040"
+        }
+      },
+      "newBatch": {
+        "version": 1,
+        "requestId": "profile-batch-2",
+        "scope": "discovery",
+        "batchId": "batch-2",
+        "policyVersion": "p1",
+        "endpoint": "mock.creator.profile",
+        "params": {
+          "platform": "douyin",
+          "secUserId": "MS4wLjABAAAA_MatrixDemo01"
+        },
+        "position": {
+          "cursor": "0"
+        }
+      },
+      "invalid": [
+        {
+          "durationMs": 2147483648
+        },
+        {
+          "episode": 2147483648
+        },
+        {
+          "title": "题目\u0000尾部"
+        },
+        {
+          "title": "   "
+        },
+        {
+          "title": "\u0085"
+        },
+        {
+          "title": "\ufeff"
+        },
+        {
+          "title": "\u0085\ufeff"
+        }
+      ]
+    }
+  },
+  "scope18": {
+    "batch": {
+      "path": "creators/imports",
+      "request": {
+        "version": 1,
+        "batchId": "file-A-1",
+        "mode": "DISCOVER",
+        "format": "ROWS",
+        "rows": [
+          {
+            "line": 7,
+            "raw": "@0007",
+            "type": "HANDLE"
+          },
+          {
+            "line": 10,
+            "raw": "@0007",
+            "type": "HANDLE"
+          },
+          {
+            "line": 11,
+            "raw": "街角茶社",
+            "type": "NICKNAME"
+          }
+        ]
+      },
+      "response": {
+        "version": 1,
+        "batchId": "file-A-1",
+        "rows": [
+          {
+            "line": 7,
+            "raw": "@0007",
+            "type": "HANDLE",
+            "state": "READY",
+            "value": "0007",
+            "duplicateOf": null,
+            "selectedUid": null,
+            "candidates": [
+              {
+                "creatorUid": "0012345678901234567890123456789",
+                "secUserId": "MS4wLjABAAAA_MatrixDemo01",
+                "displayName": "街角茶社",
+                "handle": "0007",
+                "avatar": null,
+                "followers": null
+              }
+            ]
+          },
+          {
+            "line": 10,
+            "raw": "@0007",
+            "type": "HANDLE",
+            "state": "DUPLICATE",
+            "value": "0007",
+            "duplicateOf": 7,
+            "selectedUid": null,
+            "candidates": []
+          },
+          {
+            "line": 11,
+            "raw": "街角茶社",
+            "type": "NICKNAME",
+            "state": "CHOOSE",
+            "value": "街角茶社",
+            "duplicateOf": null,
+            "selectedUid": null,
+            "candidates": [
+              {
+                "creatorUid": "0012345678901234567890123456789",
+                "secUserId": "MS4wLjABAAAA_MatrixDemo01",
+                "displayName": "街角茶社",
+                "handle": "0007",
+                "avatar": null,
+                "followers": null
+              },
+              {
+                "creatorUid": "007",
+                "secUserId": "MS4w_two",
+                "displayName": "街角茶社",
+                "handle": "0008",
+                "avatar": null,
+                "followers": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "confirm": {
+      "path": "creators/confirm",
+      "request": {
+        "version": 1,
+        "batchId": "file-A-1",
+        "line": 7,
+        "creatorUid": "0012345678901234567890123456789"
+      }
+    },
+    "claim": {
+      "path": "creators/claim",
+      "request": {
+        "version": 1,
+        "platform": "douyin",
+        "creatorUid": "0012345678901234567890123456789",
+        "source": "IMPORT",
+        "batchId": "batch-1"
+      },
+      "status": 200,
+      "response": {
+        "version": 1,
+        "result": "OWNED_HERE",
+        "assignment": {
+          "assignmentId": "assignment-7",
+          "platform": "douyin",
+          "creatorUid": "0012345678901234567890123456789"
+        }
+      }
+    },
+    "hits": [
+      {
+        "platform": "douyin",
+        "creatorUid": "0012345678901234567890123456789",
+        "source": "SEARCH",
+        "workId": "00123456789012345678",
+        "secUserId": "MS4wLjABAAAA_MatrixDemo01"
+      },
+      {
+        "platform": "douyin",
+        "creatorUid": "0012345678901234567890123456789",
+        "source": "SEARCH",
+        "workId": "90123456789012345678",
+        "secUserId": "MS4wLjABAAAA_MatrixDemo01"
+      }
+    ],
+    "priority": {
+      "path": "creators/focus",
+      "request": {
+        "version": 1,
+        "creatorUid": "0012345678901234567890123456789",
+        "workId": "00123456789012345678"
+      }
+    },
+    "queue": {
+      "path": "creators/next",
+      "request": {
+        "version": 1,
+        "kind": "CREATOR",
+        "requestId": "request-7"
+      }
+    },
+    "release": {
+      "path": "creators/release",
+      "request": {
+        "version": 1,
+        "assignments": [
+          {
+            "creatorUid": "0012345678901234567890123456789",
+            "assignmentId": "assignment-7"
+          },
+          {
+            "creatorUid": "007",
+            "assignmentId": "held-2"
+          }
+        ]
+      },
+      "response": {
+        "version": 1,
+        "results": [
+          {
+            "assignmentId": "assignment-7",
+            "state": "RELEASED"
+          },
+          {
+            "assignmentId": "held-2",
+            "state": "BUSY"
+          }
+        ]
+      }
+    },
+    "review": {
+      "path": "creators/assessment",
+      "request": {
+        "version": 1,
+        "creatorUid": "0012345678901234567890123456789",
+        "assignmentId": "assignment-7",
+        "workIds": ["00123456789012345678", "90123456789012345678"],
+        "revision": 2,
+        "outcome": "FILTERED",
+        "topics": ["都市"],
+        "contentTypes": ["解说"],
+        "quality": "A",
+        "fit": "C",
+        "reason": "样本为解说，保留为其他方向候选"
+      }
+    },
+    "gap": {
+      "page": {
+        "items": [],
+        "hasMore": true,
+        "nextPosition": {
+          "cursor": "020"
+        }
+      },
+      "lookup": {
+        "version": 1,
+        "orderId": "order-03",
+        "executionId": "execution-2",
+        "receiptId": "receipt-2",
+        "result": "ACK",
+        "billing": "REVIEW",
+        "nextPosition": {
+          "cursor": "020"
+        },
+        "gap": true,
+        "pageSha256": "d97c3f44df5fca65342d006e131e6cd2bb0bd709c894784d583faed4ed416919"
+      }
+    },
+    "mixed": {
+      "items": [
+        {
+          "workId": "00000",
+          "title": null,
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00001",
+          "title": "茶社 1",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00002",
+          "title": "茶社 2",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00003",
+          "title": "茶社 3",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00004",
+          "title": "茶社 4",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00005",
+          "title": "茶社 5",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00006",
+          "title": "茶社 6",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "sourceDigest": "sha256:25fa795196955d3fee6a9d7e3db93fff25e37c3e3d1f87a396cd38e87c3494aa"
+        },
+        {
+          "workId": "00008",
+          "title": "茶社 8",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00009",
+          "title": "茶社 9",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00010",
+          "title": "茶社 10",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00011",
+          "title": "茶社 11",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00012",
+          "title": "茶社 12",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00013",
+          "title": "茶社 13",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00014",
+          "title": "茶社 14",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00015",
+          "title": "茶社 15",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00016",
+          "title": "茶社 16",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00017",
+          "title": "茶社 17",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00018",
+          "title": "茶社 18",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        },
+        {
+          "workId": "00019",
+          "title": "茶社 19",
+          "episode": null,
+          "publishedAt": null,
+          "durationMs": null,
+          "mixId": null
+        }
+      ],
+      "ack": {
+        "version": 1,
+        "orderId": "order-04",
+        "executionId": "execution-3",
+        "receiptId": "receipt-3",
+        "result": "ACK",
+        "billing": "ESTIMATED",
+        "nextPosition": {
+          "cursor": "020"
+        },
+        "accepted": 19,
+        "quarantined": 1,
+        "isolated": [
+          {
+            "itemIndex": 7,
+            "reason": "INVALID_ID"
+          }
+        ],
+        "estimatedUsdMicros": null,
+        "pageSha256": "7f0085fb6202e77491b4b4edbae27ee4c82a0811811324eb83f5ca9c6bdeeeff"
+      }
+    }
+  }
+}

@@ -16,11 +16,11 @@ const useFaqList = () => {
           {
             title: t(
               'faq_am_i_going_to_be_charged_by_postiz',
-              'Am I going to be charged by Postiz?'
+              'Am I going to be charged by Postiz?',
             ),
             description: t(
               'faq_to_confirm_credit_card_information_postiz_will_hold',
-              'To confirm credit card information Postiz will hold $2 and release it immediately, you can cancel your subscription anytime from settings without talking to a person'
+              'To confirm credit card information Postiz will hold $2 and release it immediately, you can cancel your subscription anytime from settings without talking to a person',
             ),
           },
         ]
@@ -28,7 +28,7 @@ const useFaqList = () => {
     {
       title: t(
         'faq_can_i_trust_postiz_gitroom',
-        `Can I trust ${isGeneral ? 'Postiz' : 'Gitroom'}?`
+        `Can I trust ${isGeneral ? 'Postiz' : 'Gitroom'}?`,
       ),
       description: t(
         'faq_postiz_gitroom_is_proudly_open_source',
@@ -36,7 +36,7 @@ const useFaqList = () => {
           isGeneral ? 'Postiz' : 'Gitroom'
         } is proudly open-source! We believe in an ethical and transparent culture, meaning that ${
           isGeneral ? 'Postiz' : 'Gitroom'
-        } will live forever. You can check out the entire code or use it for personal projects. To view the open-source repository, <a href="https://github.com/gitroomhq/postiz-app" target="_blank" style="text-decoration: underline;">click here</a>.`
+        } will live forever. You can check out the entire code or use it for personal projects. To view the open-source repository, <a href="https://github.com/gitroomhq/postiz-app" target="_blank" style="text-decoration: underline;">click here</a>.`,
       ),
     },
     {
@@ -47,28 +47,25 @@ const useFaqList = () => {
           isGeneral ? 'Postiz' : 'Gitroom'
         } allows you to schedule your posts between different channels.
 A channel is a publishing platform where you can schedule your posts.
-For example, you can schedule your posts on X, Facebook, Instagram, TikTok, YouTube, Reddit, Linkedin, Dribbble, Threads and Pinterest.`
+For example, you can schedule your posts on X, Facebook, Instagram, TikTok, YouTube, Reddit, Linkedin, Dribbble, Threads and Pinterest.`,
       ),
     },
     {
       title: t('faq_what_are_team_members', 'What are team members?'),
       description: t(
         'faq_if_you_have_a_team_with_multiple_members',
-        'If you have a team with multiple members, you can invite them to your workspace to collaborate on your posts and add their personal channels'
+        'If you have a team with multiple members, you can invite them to your workspace to collaborate on your posts and add their personal channels',
       ),
     },
     ...(user?.tier?.current === 'FREE'
       ? [
           {
-            title: t(
-              'faq_how_can_i_delete_my_account',
-              'How can I delete my account?'
-            ),
+            title: t('faq_how_can_i_delete_my_account', 'How can I delete my account?'),
             description: t(
               'faq_delete_account_description',
               `If you don't want to continue using ${
                 isGeneral ? 'Postiz' : 'Gitroom'
-              }, you can delete your account, including all your organizations, channels and posts. This action cannot be undone.`
+              }, you can delete your account, including all your organizations, channels and posts. This action cannot be undone.`,
             ),
             content: <DeleteAccountComponent isLink={true} />,
           },
@@ -129,8 +126,8 @@ export const FAQSection: FC<{
       </div>
       <div
         className={clsx(
-          'transition-all duration-500 overflow-hidden',
-          !show ? 'max-h-[0]' : 'max-h-[500px]'
+          'transition-[color,background-color,border-color,opacity,transform] duration-500 overflow-hidden',
+          !show ? 'max-h-[0]' : 'max-h-[500px]',
         )}
       >
         <div

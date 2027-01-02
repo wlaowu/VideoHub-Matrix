@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import DevtoProvider from '@gitroom/frontend/components/new-launch/providers/devto/devto.provider';
 import XProvider from '@gitroom/frontend/components/new-launch/providers/x/x.provider';
 import LinkedinProvider from '@gitroom/frontend/components/new-launch/providers/linkedin/linkedin.provider';
@@ -29,7 +30,6 @@ import { useShallow } from 'zustand/react/shallow';
 import React, { FC, forwardRef, useEffect, useImperativeHandle } from 'react';
 import { GeneralPreviewComponent } from '@gitroom/frontend/components/launches/general.preview.component';
 import { IntegrationContext } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { Button } from '@gitroom/react/form/button';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { PostComment } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
 import WordpressProvider from '@gitroom/frontend/components/new-launch/providers/wordpress/wordpress.provider';
@@ -184,34 +184,27 @@ export const Providers = [
   },
 ];
 export const ShowAllProviders = forwardRef((props, ref) => {
-  const { date, current, global, selectedIntegrations, allIntegrations } =
-    useLaunchStore(
-      useShallow((state) => ({
-        date: state.date,
-        selectedIntegrations: state.selectedIntegrations,
-        allIntegrations: state.integrations,
-        current: state.current,
-        global: state.global,
-      }))
-    );
+  const { date, current, global, selectedIntegrations, allIntegrations } = useLaunchStore(
+    useShallow((state) => ({
+      date: state.date,
+      selectedIntegrations: state.selectedIntegrations,
+      allIntegrations: state.integrations,
+      current: state.current,
+      global: state.global,
+    })),
+  );
 
   const t = useT();
 
   useImperativeHandle(ref, () => ({
     checkAllValid: async () => {
-      return Promise.all(
-        selectedIntegrations.map(async (p) => await p.ref?.current.isValid())
-      );
+      return Promise.all(selectedIntegrations.map(async (p) => await p.ref?.current.isValid()));
     },
     getAllValues: async () => {
-      return Promise.all(
-        selectedIntegrations.map(async (p) => await p.ref?.current.getValues())
-      );
+      return Promise.all(selectedIntegrations.map(async (p) => await p.ref?.current.getValues()));
     },
     triggerAll: () => {
-      return selectedIntegrations.map(
-        async (p) => await p.ref?.current.trigger()
-      );
+      return selectedIntegrations.map(async (p) => await p.ref?.current.trigger());
     },
   }));
 
@@ -221,8 +214,7 @@ export const ShowAllProviders = forwardRef((props, ref) => {
         <IntegrationContext.Provider
           value={{
             date,
-            integration:
-              selectedIntegrations?.[0]?.integration || allIntegrations?.[0],
+            integration: selectedIntegrations?.[0]?.integration || allIntegrations?.[0],
             allIntegrations: selectedIntegrations.map((p) => p.integration),
             value: global.map((p) => ({
               id: p.id,
@@ -232,12 +224,7 @@ export const ShowAllProviders = forwardRef((props, ref) => {
           }}
         >
           {global?.[0]?.content?.length === 0 ? (
-            <div>
-              {t(
-                'start_writing_your_post',
-                'Start writing your post for a preview'
-              )}
-            </div>
+            <div>{t('start_writing_your_post', 'Start writing your post for a preview')}</div>
           ) : (
             <div className="border border-borderPreview rounded-[12px] shadow-previewShadow">
               <GeneralPreviewComponent maximumCharacters={100000000} />
@@ -247,8 +234,7 @@ export const ShowAllProviders = forwardRef((props, ref) => {
       )}
       {selectedIntegrations.map((integration) => {
         const { component: ProviderComponent } = Providers.find(
-          (provider) =>
-            provider.identifier === integration.integration.identifier
+          (provider) => provider.identifier === integration.integration.identifier,
         ) || {
           component: Empty,
         };

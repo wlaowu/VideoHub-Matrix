@@ -14,4 +14,4 @@
 - [会话与成员](../../../server/libraries/nestjs-libraries/src/matrix/session/index.ts)执行有效资格、会话撤销与首次改密。已有本地管理员可在[管理面板](../../../server/apps/frontend/src/components/matrix/access.tsx)建号、交接和停用。旧普通成员默认没有新增权限。
 - [频道服务](../../../server/libraries/nestjs-libraries/src/matrix/channels/index.ts)统一权限范围，使用矩阵锁、预期版本、操作记录与权限版本处理并发。交接不复制频道、帖子或通知。旧请求、错选频道和迟到授权不能改变新归属。
 - [工作站服务](../../../server/libraries/nestjs-libraries/src/matrix/devices/index.ts)单独处理设备名额、会话、解绑、账号到期与博主转派。桌面端身份验签和业务写入留待对应适配层。
-- 已将部署边界、会话默认值和验证方法同步到[技术说明](../../05-技术架构/postiz.md)与[本地联调](../../09-部署与运维/本地联调.md)。见[验证记录](../../08-测试与验收/VER-20261226-server-access.md)。没有实施阶段 0.2B、正式迁移、真实授权或发布。
+- 已将部署边界、会话默认值和验证方法同步到[技术说明](../../05-技术架构/03-服务端架构/postiz.md)与[本地联调](../../09-部署与运维/本地联调.md)。见[验证记录](../../08-测试与验收/VER-20261226-server-access.md)。没有实施阶段 0.2B、正式迁移、真实授权或发布。

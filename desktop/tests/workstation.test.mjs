@@ -10,10 +10,11 @@ import { mockIPC, clearMocks } from '@tauri-apps/api/mocks';
 import { QueryClient } from '@tanstack/react-query';
 import { readTasks, changeTask, snapshotKey } from '../apps/web/src/api/workstation.ts';
 
-async function components(t, configFile = false) {
+async function components(t, configFile = false, define = {}) {
   const vite = await createServer({
     configFile,
-    server: { middlewareMode: true, watch: null, hmr: false },
+    define,
+    server: { middlewareMode: true, watch: null, hmr: false, ws: false },
     optimizeDeps: { noDiscovery: true },
   });
   t.after(() => vite.close());
@@ -194,19 +195,39 @@ test('后台尚未返回快照时不显示虚构任务，也不允许创建任�
   assert.match(html, /<button[^>]*type="submit"[^>]*disabled/);
 });
 
-test('默认入口保持启动页，只有精确的工作站路由加载独立页面', async (t) => {
-  const vite = await components(
-    t,
-    fileURLToPath(new URL('../apps/web/vite.config.ts', import.meta.url)),
-  );
+test('普通开发入口不再提供旧工作站或独立采集路由，原生窗口仍优先进入登记页', async (t) => {
+  const config = fileURLToPath(new URL('../apps/web/vite.config.ts', import.meta.url));
+  const vite = await components(t, config);
   const { App } = await vite.ssrLoadModule('/src/App.tsx');
-  globalThis.window = { location: { hash: '#workstation-other' } };
+  const oldWindow = globalThis.window;
+  globalThis.window = { location: { hash: '' } };
   t.after(() => {
-    delete globalThis.window;
+    if (oldWindow) globalThis.window = oldWindow;
+    else delete globalThis.window;
   });
-  assert.match(renderToStaticMarkup(createElement(App)), /桌面端已启动/);
+  for (const hash of [
+    '',
+    '#workstation',
+    '#workstation-other',
+    '#recovery',
+    '#recovery/discover',
+  ]) {
+    window.location.hash = hash;
+    const fallback = renderToStaticMarkup(createElement(App));
+    assert.match(fallback, /桌面端已启动/);
+    assert.doesNotMatch(fallback, /正在打开工作站|演练|模拟任务/);
+    window.__MATRIX_STATION__ = true;
+    assert.match(renderToStaticMarkup(createElement(App)), /正在打开工作站/);
+    delete window.__MATRIX_STATION__;
+  }
+  const fixture = await components(t, config, { __WORKSTATION_DEV_SERVER__: true });
+  const { App: TestApp } = await fixture.ssrLoadModule('/src/App.tsx');
+  window.location.hash = '#workstation-other';
+  assert.match(renderToStaticMarkup(createElement(TestApp)), /桌面端已启动/);
   window.location.hash = '#workstation';
-  assert.match(renderToStaticMarkup(createElement(App)), /正在打开工作站/);
+  assert.match(renderToStaticMarkup(createElement(TestApp)), /正在打开工作站/);
+  window.location.hash = '#recovery';
+  assert.match(renderToStaticMarkup(createElement(TestApp)), /桌面端已启动/);
 });
 
 test('只有显式连接可拉起后台，普通读取与控制命令不传 connect', async (t) => {

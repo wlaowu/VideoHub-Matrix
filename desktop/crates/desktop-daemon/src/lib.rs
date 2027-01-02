@@ -1,8 +1,12 @@
-//! Local simulation. Only explicit connections may start a worker.
-//! All mutations are single-attempt, even when a reply is lost.
+//! Independent device and simulation workers share the local single-writer transport.
 mod client;
+#[cfg(debug_assertions)]
+mod collection;
 mod diagnostics;
+pub mod foundation;
 mod launch;
+pub mod pairing;
+mod receipt;
 pub use client::Client;
 pub use launch::{BUSY_STORE, IN_USE, INVALID_STORE, MISSING_STORE};
 mod transport;
@@ -44,13 +48,21 @@ async fn read_frame<T: DeserializeOwned>(
     socket: &mut (impl AsyncReadExt + Unpin),
     limit: u32,
 ) -> io::Result<T> {
+    read_sized_frame(socket, limit)
+        .await
+        .map(|(_, value)| value)
+}
+async fn read_sized_frame<T: DeserializeOwned>(
+    socket: &mut (impl AsyncReadExt + Unpin),
+    limit: u32,
+) -> io::Result<(u32, T)> {
     let size = socket.read_u32().await?;
     if size == 0 || size > limit {
         return Err(io::ErrorKind::InvalidData.into());
     }
     let mut bytes = vec![0; size as usize];
     socket.read_exact(&mut bytes).await?;
-    serde_json::from_slice(&bytes).map_err(Into::into)
+    Ok((size, serde_json::from_slice(&bytes)?))
 }
 
 async fn write_frame(
@@ -137,8 +149,24 @@ impl Pace {
 
 pub async fn serve(directory: &Path) -> io::Result<()> {
     let ownership = transport::claim(directory)?;
-    let mut store = ownership.open_store()?;
+    #[cfg(debug_assertions)]
+    let fresh = ownership.is_fresh();
+    let store = ownership.open_store()?;
     let endpoint = Endpoint::for_workspace(directory)?;
+    #[cfg(debug_assertions)]
+    if let Some(value) = std::env::var_os("VIDEOHUB_COLLECTION_LAB") {
+        let mut lab = collection::Station::open(directory, fresh, &endpoint.workspace_id, &value)?;
+        let result = tokio::select! {
+            result = serve_ipc(directory,store,endpoint) => result,
+            result = lab.run() => result,
+        };
+        lab.logout().await?;
+        return result;
+    }
+    serve_ipc(directory, store, endpoint).await
+}
+
+async fn serve_ipc(directory: &Path, mut store: TaskStore, endpoint: Endpoint) -> io::Result<()> {
     let mut log = diagnostics::Log::new(directory, &endpoint.instance_id);
     let initial = store.execute(Command::Snapshot).map_err(|error| {
         log.record("startup", error.code());

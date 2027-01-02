@@ -1,16 +1,18 @@
 # 服务端验证
 
-先核对[服务端规则](../../../server/AGENTS.md)和 [Postiz 接入版本](../../05-技术架构/postiz.md)。在 Linux x64 仓根运行命令，使用项目固定的 Node 和 pnpm。
+先核对[服务端规则](../../../server/AGENTS.md)和 [Postiz 接入版本](../../05-技术架构/03-服务端架构/postiz.md)。在 Linux x64 仓根运行命令，使用项目固定的 Node 和 pnpm。
 
 管理台按[组件开发规范](../UI设计规范/组件开发规范.md)复用控件。`npm run test:server` 含 Web 组件与存量检查。双端依赖齐备时，另运行 `npm run test:ui` 验证主题、键盘与响应式布局。
 
 | 改动                | 验证入口                                           | 能确认的内容                                                                                                                             |
 | ------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 共享契约            | `npm run check:contracts`                          | 七组夹具均为普通文件，UTF-8 JSON 有效且逐字节一致。接口鉴权和实际响应另测。                                                              |
+| 共享契约            | `npm run check:contracts`                          | 十组夹具均为普通文件，UTF-8 JSON 有效且逐字节一致。接口鉴权和实际响应另测。                                                              |
 | 模型、模板与工具    | `npm run check:data`                               | 包含契约与负例、工具版本和环境模板，隔离副本执行 Prisma 模型校验。真实约束、迁移与并发另验。                                             |
 | 工程边界与接入脚本  | `npm run boundaries:check`、`npm run format:check` | 检查旧入口、跨应用引用、模块公开入口、前端及共享策略依赖、Matrix 与接入脚本格式。                                                        |
 | Web、API 或编排服务 | `npm run test:server`                              | 包含以上检查，构建三个应用并运行[离线测试](../../../scripts/postiz.test.mjs)，覆盖入口文件、原生依赖、日历与列表数据往返和请求数组边界。 |
 | 跨端改动            | `npm run check:all`                                | 追加桌面 Web、Node 测试、文档及格式检查。Windows 原生部分按[桌面验证说明](../桌面端/verification.md)单独执行。                           |
+
+复核 Postiz 入口和写入边界时，先完成 `npm run test:server`，再在有 Docker 的 Linux 仓根运行 `scripts/postiz-tools/node_modules/.bin/node scripts/quality/postiz-audit.mjs`。使用临时 PostgreSQL 和 Redis，替代 Temporal 连接。脚本分别启动默认配置和开启上游开关的独立进程。核对显式 HTTP 操作、管理员越权拒绝、交接及目录末笔写入回滚。[复验范围与限制](../../08-测试与验收/VER-20261228-postiz-boundaries.md)。
 
 跨端改动可用 `npm run check:quality` 快速核查。编排的静态限制与 `npm run test:scenarios` 所需独立环境见[自动检查规范](../通用开发规范/自动检查规范.md)。示范会构建 API 并创建临时 PostgreSQL，不进入默认测试。
 

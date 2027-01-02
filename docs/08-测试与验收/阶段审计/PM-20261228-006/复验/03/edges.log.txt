@@ -1,0 +1,15 @@
+{"case":"empty","source":"app","first":"PAGE","confirmed":1,"next_sent":1,"sends":2}
+{"case":"empty","source":"search","first":"PAGE","confirmed":1,"next_sent":1,"sends":2}
+{"case":"empty","source":"v5","first":"PAGE","confirmed":1,"next_sent":1,"sends":2}
+{"case":"empty","source":"catalog","first":"UNKNOWN","confirmed":0,"next_sent":0,"sends":1}
+{"case":"row_order","enqueue":"123","restarts":2,"auth_order":["page1","page2","page3"],"confirmed_count":3,"page3_started":1,"provider_sends":0}
+{"case":"row_order","enqueue":"213","restarts":2,"auth_order":["page1","page2"],"confirmed_count":2,"page3_started":0,"provider_sends":0}
+{"case":"assigned_again","old_queued":false,"old_ever_authorized":false,"new_assignment_ready":1,"new_request_stored":true,"new_authorizations":1,"sends":1}
+{"case":"assigned_again","old_queued":true,"old_ever_authorized":false,"new_assignment_ready":1,"new_request_stored":false,"new_authorizations":0,"sends":0}
+{"case":"rejected_config","bad_first":true,"first_exit":21,"initial_sends":0,"kept_jobs":0,"sends_after_restart_without_input":0}
+{"case":"rejected_config","bad_first":false,"first_exit":21,"initial_sends":0,"kept_jobs":1,"sends_after_restart_without_input":1}
+{"case":"recovery","decision":"GRANTED","original_now_reusable":false,"restarts_after_decision":2,"lookup_missing_recovery":0,"lookup_original":0,"provider_sends":2,"done":1}
+{"case":"recovery","decision":"REVIEW","original_now_reusable":true,"restarts_after_decision":2,"lookup_missing_recovery":2,"lookup_original":0,"provider_sends":1,"done":0}
+{"case":"duplicate_id","duplicate":false,"reported":"PAGE","persisted_last_id":"0009"}
+{"case":"duplicate_id","duplicate":true,"reported":"PAGE","persisted_last_id":"0009"}
+{"case":"shutdown","shutdown_confirmed":true,"sent":1,"received":0,"reported":0,"restart_original_lookups":1,"repeat_sends":0}

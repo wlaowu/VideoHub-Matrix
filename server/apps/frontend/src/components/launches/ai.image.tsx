@@ -1,4 +1,4 @@
-import { Button } from '@gitroom/react/form/button';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useCallback, useState } from 'react';
 import clsx from 'clsx';
 import Loading from '@gitroom/frontend/components/layout/loading';
@@ -39,10 +39,7 @@ const AiImageModal: FC<{
 
   const generate = useCallback(async () => {
     if (!prompt.trim()) {
-      toaster.show(
-        t('please_type_your_prompt', 'Please type your prompt'),
-        'warning'
-      );
+      toaster.show(t('please_type_your_prompt', 'Please type your prompt'), 'warning');
       return;
     }
 
@@ -84,7 +81,7 @@ ${style}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder={t(
             'describe_the_image_you_want_to_generate',
-            'Describe the image you want to generate'
+            'Describe the image you want to generate',
           )}
           className="bg-input min-h-[150px] p-[16px] outline-none border-fifth border rounded-[4px] text-inputText placeholder-inputText"
         />
@@ -100,7 +97,7 @@ ${style}
                 'cursor-pointer rounded-[4px] px-[10px] h-[30px] flex items-center text-[12px] border',
                 style === p
                   ? 'bg-[#612BD3] border-[#612BD3] text-white'
-                  : 'bg-newColColor border-newBgLineColor'
+                  : 'bg-newColColor border-newBgLineColor',
               )}
             >
               {p}
@@ -133,11 +130,7 @@ export const AiImage: FC<{
     modals.openModal({
       title: t('generate_ai_image', 'Generate AI Image'),
       children: (close) => (
-        <AiImageModal
-          close={close}
-          setLoading={setLoading}
-          onChange={onChange}
-        />
+        <AiImageModal close={close} setLoading={setLoading} onChange={onChange} />
       ),
     });
   }, [loading, onChange]);
@@ -147,7 +140,7 @@ export const AiImage: FC<{
       <div
         onClick={openImageModal}
         className={clsx(
-          'cursor-pointer h-[30px] mobile:h-[40px] mobile:min-w-[40px] rounded-[6px] mobile:rounded-[8px] justify-center items-center flex bg-newColColor mobile:bg-newSettings px-[8px]'
+          'cursor-pointer h-[30px] mobile:h-[40px] mobile:min-w-[40px] rounded-[6px] mobile:rounded-[8px] justify-center items-center flex bg-newColColor mobile:bg-newSettings px-[8px]',
         )}
       >
         {loading && (
@@ -155,12 +148,7 @@ export const AiImage: FC<{
             <Loading height={15} width={15} type="spin" color="#fff" />
           </div>
         )}
-        <div
-          className={clsx(
-            'flex gap-[5px] items-center',
-            loading && 'invisible'
-          )}
-        >
+        <div className={clsx('flex gap-[5px] items-center', loading && 'invisible')}>
           <div>
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -186,9 +174,7 @@ export const AiImage: FC<{
               </defs>
             </svg>
           </div>
-          <div className="text-[10px] font-[600] iconBreak:hidden block">
-            {t('ai', 'AI')} Image
-          </div>
+          <div className="text-[10px] font-[600] iconBreak:hidden block">{t('ai', 'AI')} Image</div>
         </div>
       </div>
     </div>

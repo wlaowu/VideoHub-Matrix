@@ -1,0 +1,209 @@
+/* 讲解页与技术图册共享屏幕导航样式。图纸和原始印刷尺寸保持独立。 */
+@import url('./wenkai.css') screen;
+
+@media screen {
+  :root {
+    color-scheme: light;
+    --ink: #162f42;
+    --text: var(--ink);
+    --sub: #506675;
+    --line: #dce4e3;
+    --rail: var(--line);
+    --bar: #fff;
+    --bg: #f6f7f5;
+    --blue: #11685f;
+    --green: #0c6b62;
+    --soft: #e8f4f0;
+    --ui: Inter, 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif;
+    --book: Inter, 'Segoe UI', Arial, 'Matrix WenKai', 'LXGW WenKai', KaiTi, STKaiti, var(--ui);
+  }
+  body {
+    font-family: var(--ui);
+  }
+  .story {
+    --soft: var(--sub);
+  }
+  header,
+  footer {
+    color: var(--sub);
+    background: var(--bar);
+  }
+  header {
+    border-bottom: 1px solid var(--line);
+  }
+  footer {
+    border-top: 1px solid var(--line);
+  }
+  #brand,
+  .identity {
+    color: var(--ink);
+    padding: 0;
+  }
+  #brand span,
+  .identity small {
+    color: var(--blue);
+  }
+  header a,
+  header button {
+    color: var(--sub);
+  }
+  nav button[aria-current] {
+    color: var(--green);
+  }
+  nav button[aria-current]:after {
+    background: var(--green);
+  }
+  .story button:enabled:hover,
+  .story a:hover,
+  .story button[aria-pressed='true'],
+  header button:hover,
+  header a:hover,
+  #find:hover,
+  #resources,
+  #results [aria-current] {
+    background: #e8f4f0;
+    color: var(--blue);
+  }
+  #find,
+  #resources,
+  header kbd {
+    border: 1px solid var(--line);
+  }
+  header kbd,
+  #count {
+    color: var(--sub);
+  }
+  header .bar,
+  .split {
+    background: var(--line);
+  }
+  #canvas,
+  .story #stage {
+    background:
+      radial-gradient(#d7dfdc 0.7px, transparent 0.9px) 50% 50%/17px 17px,
+      #f2f5f3;
+  }
+  #paper {
+    box-shadow: 0 5px 22px #19394512;
+    outline: 1px solid var(--line);
+  }
+  #progress a::after,
+  #progress button::before {
+    background: #d3e1de;
+  }
+  #progress .done::after,
+  #progress button.past::before {
+    background: #87bbaf;
+  }
+  #next {
+    color: white;
+    background: var(--blue);
+  }
+  #next:enabled:hover,
+  #detail button:hover {
+    background: #0d544c;
+    color: white;
+  }
+  aside,
+  aside > .row,
+  dialog,
+  dialog input {
+    background: white;
+    color: var(--ink);
+    scrollbar-color: #c2cfcd white;
+  }
+  #steps p,
+  aside p,
+  #review {
+    color: #293f50;
+    font: 17px/1.75 var(--book);
+  }
+  #steps button {
+    background: #f4f7f6;
+    margin-bottom: 6px;
+  }
+  #steps button[aria-pressed='true'],
+  #steps button:enabled:hover {
+    background: #e8f4f0;
+    color: var(--blue);
+  }
+  aside h2 {
+    font: 650 22px/1.45 var(--book);
+  }
+  #mobile p,
+  #mobile h2 {
+    font-family: var(--book);
+    font-size: 17px;
+  }
+  dialog {
+    border: 1px solid var(--line);
+    box-shadow: 0 15px 55px #0c2a3525;
+  }
+  dialog::backdrop {
+    background: #102b396e;
+  }
+  dialog input {
+    border-color: #b6cac5;
+  }
+  :focus-visible {
+    outline-color: #126b9f;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+@media screen {
+  .vh-slide-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media screen and (min-width: 891px) {
+  .atlas #progress {
+    display: grid;
+    grid-template-columns: repeat(19, minmax(24px, 1fr));
+    gap: 0 2px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .atlas #progress button {
+    height: 26px;
+    min-height: 26px;
+    margin: 0;
+    border-radius: 3px;
+  }
+  .atlas #progress button.gap {
+    margin-left: 0;
+  }
+  .atlas #progress button:before {
+    width: 87%;
+    height: 5px;
+  }
+  .atlas #progress button.gap:before {
+    margin-left: 14%;
+    width: 73%;
+  }
+  .atlas #progress button:focus-visible {
+    outline-offset: -2px;
+  }
+}
+@media screen and (min-width: 891px) and (max-width: 1330px) {
+  .atlas #hint {
+    display: none;
+  }
+}
+@media screen and (min-width: 1920px) {
+  .atlas #progress {
+    grid-template-columns: repeat(38, minmax(24px, 1fr));
+  }
+}

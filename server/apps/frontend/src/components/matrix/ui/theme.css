@@ -5,6 +5,7 @@
   --matrix-subtle: #f2f7f4;
   --matrix-line: #dce7e1;
   --matrix-text: #132b23;
+  --matrix-text-rgb: 19 43 35;
   --matrix-muted: #49635a;
   --matrix-accent: #0e7857;
   --matrix-on-accent: #fff;
@@ -23,6 +24,7 @@
   --matrix-subtle: #192f26;
   --matrix-line: #30483e;
   --matrix-text: #edfbf5;
+  --matrix-text-rgb: 237 251 245;
   --matrix-muted: #b2c8bd;
   --matrix-accent: #10b981;
   --matrix-on-accent: #10251c;
@@ -41,6 +43,7 @@
   --new-table-border: var(--matrix-line);
   --new-table-header: var(--matrix-subtle);
   --new-btn-text: var(--matrix-text);
+  --new-textColor: var(--matrix-text-rgb);
   --new-boxFocused: var(--matrix-highlight);
   --new-textItemFocused: var(--matrix-focus);
 }
@@ -59,6 +62,12 @@
 
 [data-matrix-theme='emerald'] .matrix-field {
   border-color: var(--matrix-control) !important;
+  color: var(--matrix-text) !important;
+}
+
+[data-matrix-theme='emerald'] .matrix-field:not(.matrix-select) option {
+  color: var(--matrix-text);
+  background: var(--matrix-surface);
 }
 
 [data-matrix-theme='emerald'] .matrix-field input::placeholder {
@@ -91,8 +100,586 @@
   background-color: var(--matrix-accent);
 }
 
+[data-matrix-theme='emerald'] [data-matrix-action='navigation'] {
+  width: 100%;
+  min-height: 40px;
+  height: auto;
+  padding: 0 12px;
+  color: var(--matrix-text);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+[data-matrix-theme='emerald'] [data-matrix-action='navigation']:enabled:hover {
+  color: var(--matrix-text);
+  background: var(--matrix-subtle);
+}
+[data-matrix-theme='emerald'] [data-matrix-action='navigation']:focus-visible {
+  outline: 2px solid var(--matrix-focus);
+  outline-offset: -2px;
+}
+
+@media (max-width: 960px) {
+  [data-matrix-theme='emerald'] [data-matrix-action='navigation'] {
+    padding: 0 3px;
+    font-size: 14px;
+    min-height: 38px;
+  }
+  [data-matrix-theme='emerald'] [data-matrix-action='navigation'][aria-expanded='true'] {
+    background: var(--matrix-subtle);
+  }
+}
+@media (max-width: 540px) {
+  [data-matrix-theme='emerald'] [data-matrix-action='navigation'] {
+    padding: 0;
+    font-size: 12px;
+  }
+}
+
 @media (forced-colors: active) {
+  .matrix-pagination [aria-current='page']:not(:focus-visible) {
+    /* Override the upstream global outline reset only on the unfocused current page. */
+    outline: 2px solid Highlight !important;
+    outline-offset: -4px;
+  }
+
   [data-matrix-theme='emerald'] [data-matrix-action] {
     border: 1px solid ButtonText;
+  }
+}
+
+/* Shared action variants also appear in Postiz dialogs mounted outside the Matrix shell. */
+[data-matrix-action] {
+  --action-ink: var(--matrix-text, var(--new-btn-text, CanvasText));
+  --action-hover: var(--matrix-highlight, var(--new-boxFocused, #ede8fc));
+  --action-emphasis: var(--matrix-focus, var(--new-btn-primary, #592aba));
+  --action-danger: var(--matrix-danger, #a42c29);
+  --action-alert: var(--matrix-danger-surface, #fff1ee);
+  transition: color 130ms ease, background-color 130ms ease, border-color 130ms ease;
+  touch-action: manipulation;
+}
+.dark [data-matrix-action] {
+  --action-hover: var(--matrix-highlight, #352d49);
+  --action-danger: var(--matrix-danger, #ffb5ac);
+  --action-alert: var(--matrix-danger-surface, #49282a);
+  --action-emphasis: var(--matrix-focus, #d3c4ff);
+}
+[data-matrix-action]:is(
+    [data-matrix-action='toolbar'],
+    [data-matrix-action='icon'],
+    [data-matrix-action='danger'],
+    [data-matrix-action='quiet']
+  ) {
+  min-height: 32px;
+  height: auto;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 550;
+  background: transparent;
+  color: var(--action-ink);
+}
+[data-matrix-action='icon'][type] {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: var(--matrix-muted, var(--action-ink));
+}
+[data-matrix-action='quiet'][type] {
+  color: var(--action-emphasis);
+}
+[data-matrix-action='danger'][type] {
+  color: var(--action-danger);
+}
+[data-matrix-action='destructive'][type] {
+  color: white;
+  background: #b3312b;
+}
+[data-matrix-action='destructive'][type]:enabled:hover {
+  color: white;
+  background: #8d211d;
+}
+[data-matrix-action]:is(
+    [data-matrix-action='icon'],
+    [data-matrix-action='quiet'],
+    [data-matrix-action='toolbar']
+  ):enabled:hover,
+[data-matrix-action='toolbar'][aria-pressed='true'] {
+  color: var(--action-emphasis);
+  background-color: var(--action-hover);
+}
+[data-matrix-action='danger'][type]:enabled:hover {
+  background-color: var(--action-alert);
+  color: var(--action-danger);
+}
+[data-matrix-action='toolbar'] > div {
+  gap: 6px;
+  min-width: 0;
+}
+[data-matrix-action]:enabled:active {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+[data-matrix-action]:disabled {
+  cursor: not-allowed;
+}
+/* Workspace tokens. Both color schemes inherit the same type, size and spacing roles. */
+.vh-surface [data-matrix-theme='emerald'] {
+  --matrix-canvas: #f6f8fa;
+  --matrix-surface: #fff;
+  --matrix-subtle: #f3f6f8;
+  --matrix-text: #18242f;
+  --matrix-text-rgb: 24 36 47;
+  --matrix-muted: #586779;
+  --matrix-line: #e2e7ed;
+  --matrix-control: #7d8c9b;
+  --matrix-highlight: #e5f5ef;
+  --matrix-accent: #0e7857;
+  --matrix-focus: #076b50;
+  --matrix-hover: #035c48;
+  --matrix-danger: #a52c2c;
+  --matrix-danger-surface: #ffefed;
+  --matrix-warning: #8c5306;
+  --matrix-warning-surface: #fff3db;
+  --matrix-info: #285bbc;
+  --matrix-info-surface: #e9f1ff;
+  --matrix-chart-success: #129675;
+  --matrix-chart-warning: #b47915;
+  --matrix-chart-info: #5388d7;
+  --matrix-chart-danger: #d96061;
+  --matrix-success: #08724f;
+  --matrix-success-surface: #e1f6ed;
+  --matrix-brand-panel: #0d272e;
+  --matrix-rail-icon: #617184;
+  --matrix-rail: #ffffff;
+  --matrix-rail-active: #e5f5ef;
+  --matrix-rail-hover: #f2f5f8;
+  --matrix-rail-line: #e2e7ed;
+  --matrix-rail-muted: #596b7e;
+  --matrix-rail-text: #344253;
+  --matrix-rail-current: #00674d;
+  --matrix-unit: 4px;
+  --matrix-gap: 16px;
+  --matrix-panel-inset: 20px;
+  --matrix-page-x: clamp(24px, 1.8vw, 36px);
+  --matrix-content-max: 2400px;
+  --matrix-radius-panel: 12px;
+  --matrix-radius-control: 8px;
+  --matrix-elevation: 0 1px 2px rgb(31 51 73 / 3%);
+  --matrix-header: 60px;
+  --matrix-control-h: 38px;
+  --matrix-title: 24px;
+  --matrix-section: 16px;
+  --matrix-body: 14px;
+  --matrix-meta: 13px;
+  --matrix-label: 12px;
+  --matrix-duration: 140ms;
+  --matrix-rail-level: 40;
+  --matrix-focus-level: 80;
+  --matrix-font-number: 'InterVariable', 'Noto Sans SC', sans-serif;
+  --new-btn-primary: var(--matrix-accent);
+  --new-table-text-focused: var(--matrix-accent);
+  --new-textColor: var(--matrix-text-rgb);
+  --new-btn-simple: var(--matrix-subtle);
+  --new-table-text: var(--matrix-muted);
+  --new-textItemBlur: var(--matrix-muted);
+  --new-bgLineColor: var(--matrix-line);
+  --new-blockSeparator: var(--matrix-line);
+  --new-small-strips: #f7faf9;
+  --new-big-strips: #eff4f2;
+  color-scheme: light;
+}
+.vh-surface.dark [data-matrix-theme='emerald'] {
+  --matrix-canvas: #10191d;
+  --matrix-surface: #19262c;
+  --matrix-subtle: #22333a;
+  --matrix-text: #ebf4f4;
+  --matrix-text-rgb: 235 244 244;
+  --matrix-muted: #adc1c7;
+  --matrix-line: #34464e;
+  --matrix-highlight: #18463e;
+  --matrix-focus: #85e4c7;
+  --matrix-control: #748f99;
+  --matrix-accent: #62d9b5;
+  --matrix-on-accent: #092d22;
+  --matrix-hover: #85e5c5;
+  --matrix-danger: #ffb5b2;
+  --matrix-danger-surface: #482b32;
+  --matrix-warning: #ffcd89;
+  --matrix-warning-surface: #44341e;
+  --matrix-info: #a6caff;
+  --matrix-info-surface: #223957;
+  --matrix-success: #81e7bd;
+  --matrix-success-surface: #193d35;
+  --matrix-rail: #111f24;
+  --matrix-rail-active: #193f37;
+  --matrix-rail-hover: #1d2e36;
+  --matrix-rail-line: #2b3d45;
+  --matrix-rail-icon: #99afb9;
+  --matrix-rail-muted: #9cb1bc;
+  --matrix-rail-text: #dce6eb;
+  --matrix-rail-current: #86e0bf;
+  --new-small-strips: #1b262e;
+  --new-big-strips: #25323c;
+  color-scheme: dark;
+}
+.vh-shell [data-matrix-action] {
+  font-size: var(--matrix-meta);
+  min-width: 0;
+  font-weight: 570;
+  border-radius: var(--matrix-radius-control);
+  max-width: 100%;
+  height: auto;
+}
+.vh-shell
+  [data-matrix-action]:is(
+    [data-matrix-action='primary'],
+    [data-matrix-action='secondary'],
+    [data-matrix-action='destructive']
+  ) {
+  padding: 6px 14px;
+  min-height: var(--matrix-control-h);
+}
+.vh-shell [data-matrix-action='secondary'] {
+  color: var(--matrix-text);
+  background: var(--matrix-surface);
+  border-color: color-mix(in srgb, var(--matrix-control) 42%, var(--matrix-line));
+}
+.vh-shell [data-matrix-action='secondary']:enabled:hover {
+  color: var(--matrix-focus);
+  border-color: var(--matrix-accent);
+  background: var(--matrix-highlight);
+}
+.vh-shell [data-matrix-action='danger'],
+.vh-shell [data-matrix-action='quiet'] {
+  padding-inline: 6px;
+}
+.vh-surface [data-matrix-action] > div {
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vh-surface [data-matrix-action]:focus-visible,
+.vh-surface .matrix-field:focus-within {
+  outline: 2px solid var(--matrix-focus, currentColor) !important;
+  outline-offset: 2px !important;
+}
+.vh-surface .matrix-field {
+  font-size: var(--matrix-meta);
+  border-radius: var(--matrix-radius-control);
+  background-color: var(--matrix-surface);
+  min-height: var(--matrix-control-h);
+  height: var(--matrix-control-h);
+  transition: border-color var(--matrix-duration), box-shadow var(--matrix-duration);
+}
+.vh-surface .matrix-field:hover {
+  border-color: var(--matrix-focus) !important;
+}
+.vh-surface .matrix-field input {
+  font-size: inherit;
+}
+/* The enclosing field already draws a ring around both icon and text. */
+.vh-surface .matrix-field:focus-within input:focus-visible {
+  outline: none;
+}
+.vh-surface .matrix-field-group > label {
+  color: var(--matrix-text);
+  font-size: var(--matrix-meta);
+  font-weight: 550;
+  white-space: normal;
+}
+.vh-shell .vh-rail [data-matrix-action] {
+  color: var(--matrix-rail-text);
+  background: transparent;
+}
+.vh-shell .vh-rail [data-matrix-action='navigation'],
+.vh-shell .vh-rail [data-matrix-action='section'] {
+  display: flex;
+  width: 100%;
+  padding: 6px 12px;
+  min-height: 36px;
+  text-align: start;
+  font-size: 14px;
+  font-weight: 480;
+  line-height: 1.5;
+  border-radius: 8px;
+}
+.vh-shell .vh-rail [data-matrix-action='navigation'] {
+  position: relative;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+  transition: color var(--matrix-duration), background-color var(--matrix-duration);
+}
+.vh-shell .vh-rail [data-matrix-action='section'] {
+  min-height: 30px;
+  padding-block: 4px;
+  color: var(--matrix-rail-muted);
+  font-size: var(--matrix-label);
+  font-weight: 560;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.vh-shell .vh-rail [data-matrix-action='section'] > div {
+  justify-content: start;
+  width: 100%;
+}
+.vh-rail [data-matrix-action='section'][aria-expanded='true'] .vh-section-caret {
+  margin-inline-start: auto;
+}
+.vh-shell .vh-rail [data-matrix-action='section'][aria-expanded='false'] {
+  font-weight: 520;
+  font-size: var(--matrix-body);
+  color: var(--matrix-rail-text);
+  min-height: 38px;
+}
+.vh-shell .vh-rail [data-matrix-action='section'] .vh-section-caret {
+  transition: transform var(--matrix-duration);
+}
+.vh-shell .vh-rail [data-matrix-action='section'][aria-expanded='false'] .vh-section-caret {
+  transform: rotate(-90deg);
+}
+.vh-shell .vh-rail [data-matrix-action]:is(:enabled, a):hover {
+  background: var(--matrix-rail-hover);
+  color: var(--matrix-text);
+}
+.vh-shell .vh-rail [data-matrix-action='navigation'][aria-current='page'],
+.vh-shell .vh-rail [data-matrix-action='section'][aria-current='location'] {
+  background: var(--matrix-rail-active);
+  color: var(--matrix-rail-current);
+  font-weight: 600;
+}
+.vh-shell .vh-rail [data-matrix-action='navigation'] svg {
+  stroke-width: 1.75;
+  color: var(--matrix-rail-icon);
+}
+.vh-shell .vh-rail nav > [data-matrix-action='navigation'] {
+  font-size: var(--matrix-body);
+  min-height: 38px;
+}
+.vh-shell .vh-rail [data-matrix-action='navigation'][aria-current='page'] svg {
+  stroke-width: 2;
+
+  color: var(--matrix-rail-current);
+}
+.vh-shell .vh-rail [data-matrix-action]:focus-visible {
+  outline-color: var(--matrix-rail-current) !important;
+  outline-offset: -2px !important;
+}
+.vh-shell .vh-person [data-matrix-action='icon'] {
+  color: var(--matrix-rail-muted);
+  width: auto;
+  min-width: 34px;
+  min-height: 34px;
+  padding-inline: 7px;
+  flex: none;
+}
+.vh-shell .vh-person [data-matrix-action='icon'] > div {
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+.vh-shell .vh-person [data-matrix-action='icon']:enabled:hover {
+  color: var(--matrix-danger);
+  background: var(--matrix-danger-surface);
+}
+@media (min-width: 880px) {
+  .vh-shell[data-compact='true'] .vh-rail [data-matrix-action='navigation'] {
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .vh-shell[data-compact='true'] .vh-rail [data-matrix-action='navigation'] {
+    min-height: 40px;
+  }
+}
+@media (max-width: 879px), (pointer: coarse) {
+  .vh-shell .vh-rail nav [data-matrix-action],
+  .vh-shell .vh-rail [data-matrix-action='icon'],
+  .vh-shell .vh-top [data-matrix-action='icon'] {
+    min-height: 44px;
+  }
+  .vh-shell .vh-rail [data-matrix-action='icon'],
+  .vh-shell .vh-top [data-matrix-action='icon'] {
+    min-width: 44px;
+  }
+}
+.vh-login .matrix-field,
+.vh-login [data-matrix-action] {
+  min-height: 44px;
+  font-size: 14px;
+}
+.vh-login .matrix-field-group > label {
+  font-size: 14px;
+}
+.vh-login [data-matrix-action='primary'] {
+  border-radius: var(--matrix-radius-control);
+  box-shadow: 0 2px 4px rgb(7 90 69 / 12%);
+}
+@media (max-width: 1100px) {
+  .vh-shell[data-matrix-theme='emerald'] {
+    --matrix-page-x: 20px;
+    --matrix-gap: 16px;
+    --matrix-panel-inset: 18px;
+  }
+}
+@media (max-width: 879px) {
+  .vh-shell[data-matrix-theme='emerald'] {
+    --matrix-page-x: 16px;
+    --matrix-header: 56px;
+  }
+}
+@media (max-width: 600px) {
+  .vh-surface [data-matrix-theme='emerald'] {
+    --matrix-control-h: 40px;
+    --matrix-panel-inset: 16px;
+    --matrix-page-x: 12px;
+    --matrix-gap: 12px;
+    --matrix-title: 21px;
+    --matrix-header: 56px;
+  }
+  .vh-shell [data-matrix-action]:not([data-matrix-action='section']) {
+    min-height: 40px;
+  }
+}
+@media (max-height: 800px) and (min-width: 880px) {
+  .vh-shell .vh-rail [data-matrix-action='navigation'] {
+    min-height: 36px;
+  }
+  .vh-shell .vh-rail [data-matrix-action='section'] {
+    min-height: 28px;
+  }
+}
+@media (max-height: 570px) and (min-width: 880px) {
+  .vh-surface .vh-shell[data-matrix-theme='emerald'] {
+    --matrix-header: 52px;
+  }
+  .vh-shell .vh-rail [data-matrix-action='navigation'] {
+    min-height: 30px;
+    padding-block: 4px;
+  }
+  .vh-shell .vh-rail [data-matrix-action='section'] {
+    min-height: 24px;
+    padding-block: 2px;
+  }
+}
+@media (forced-colors: active) {
+  .vh-shell .vh-rail {
+    --matrix-rail: Canvas;
+    --matrix-rail-text: CanvasText;
+    --matrix-rail-muted: CanvasText;
+    --matrix-rail-current: CanvasText;
+    --matrix-rail-icon: CanvasText;
+    --matrix-rail-active: Canvas;
+    --matrix-rail-hover: Canvas;
+    --matrix-rail-line: CanvasText;
+  }
+  .vh-shell
+    .vh-rail
+    :is(.vh-brand, [data-matrix-action][aria-current='page'], [data-matrix-action]:enabled:hover) {
+    color: CanvasText;
+  }
+  .vh-shell .vh-rail [aria-current='page'] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  [data-matrix-action]:focus-visible {
+    outline-color: Highlight !important;
+  }
+}
+/* The original modal manager renders beside the themed page. Only the Matrix
+   workspace gets the compact confirm treatment, other Postiz themes are unchanged. */
+.vh-surface [data-decision-overlay] .matrix-modal-panel[aria-modal='true'] {
+  --matrix-focus: #076b50;
+  width: min(440px, calc(100vw - 32px));
+  min-width: 0;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid #e2e7ed;
+  background: white;
+  color: #18242f;
+  border-radius: 12px;
+  box-shadow: 0 20px 72px rgb(7 26 27 / 20%);
+}
+.vh-surface.dark [data-decision-overlay] .matrix-modal-panel[aria-modal='true'] {
+  --matrix-focus: #85e4c7;
+  background: #19262c;
+  border-color: #34464e;
+  color: #ebf4f4;
+}
+.vh-surface .matrix-modal-panel [data-dismiss] {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.vh-surface .matrix-modal-panel [data-matrix-action] {
+  border-radius: 8px;
+}
+
+.vh-surface [data-decision-overlay] > div > div {
+  display: grid;
+  align-items: center;
+  padding: 16px;
+}
+.vh-surface [data-decision-overlay] [aria-labelledby] > div:first-child > div:first-child {
+  padding-inline-end: 36px;
+  font-size: 18px;
+  line-height: 28px;
+  overflow-wrap: anywhere;
+}
+.vh-surface .matrix-decision-actions {
+  justify-content: end;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.vh-surface .matrix-decision-actions [data-matrix-action] {
+  min-height: 38px;
+  height: auto;
+  padding: 6px 16px;
+  font-size: 14px;
+}
+
+.vh-shell .vh-actions [aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.vh-shell [data-matrix-action]:disabled {
+  opacity: 1;
+  background: var(--matrix-subtle);
+  color: var(--matrix-muted);
+  border-color: var(--matrix-line);
+}
+@media (max-height: 760px) and (min-width: 880px) and (pointer: fine) {
+  .vh-shell .vh-rail [data-matrix-action='navigation'] {
+    min-height: 34px;
+    padding-block: 5px;
+  }
+  .vh-shell .vh-rail [data-matrix-action='section'][aria-expanded='true'] {
+    min-height: 26px;
+  }
+}
+@media (max-height: 700px) and (min-width: 880px) and (pointer: fine) {
+  .vh-surface .vh-shell[data-matrix-theme='emerald'] {
+    --matrix-header: clamp(48px, 9dvh, 56px);
+  }
+  .vh-shell .vh-rail nav [data-matrix-action='navigation'],
+  .vh-shell .vh-rail nav [data-matrix-action='section'][aria-expanded='false'] {
+    min-height: clamp(26px, 5dvh, 34px);
+    padding-block: 2px;
+  }
+  .vh-shell .vh-rail nav [data-matrix-action='section'][aria-expanded='true'] {
+    min-height: 24px;
+    padding-block: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vh-shell .vh-section-caret,
+  .vh-shell [data-matrix-action],
+  .vh-surface .matrix-field {
+    transition: none;
   }
 }

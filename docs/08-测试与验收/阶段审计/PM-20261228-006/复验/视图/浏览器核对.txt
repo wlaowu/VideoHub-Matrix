@@ -1,0 +1,210 @@
+PM-20261228-006　离线文档实测
+时间为北京时间。文件路径相对仓根，脚本位于本目录，另见上级复验指南。
+在隔离浏览器上下文中从 file:// 直接打开，不启动 HTTP 服务。没有关闭浏览器文件访问保护。
+Linux Chromium 152.0.7977.82，Python Playwright 1.66.1、Pillow 13.0.0、pypdfium2 5.16.1，Node Playwright 1.58.2。
+Windows Chrome 159.0.8154.113，playwright-core 1.58.2，file://wsl.localhost/Debian/opt/VideoHub-Matrix/docs/。
+运行次数有重叠，不相加为覆盖率。浏览器检查独立于 E01–E24。改版前后用相同文件路径和窗口对比。
+
+01　窗口与文件校验
+python scan.py before　改版前 19 个入口的摘要与开工记录相同。对照目录保留六组 1440 × 900 无损 WebP，转码后逐像素比较。
+python scan.py verified　2026-12-29 01:20:04 至 2026-12-29 01:20:53
+node windows.cjs <Chrome> <WSL docs 目录> pages.json windows-verified　2026-12-29 01:20:21 至 2026-12-29 01:21:01
+1366 × 768 / 1440 × 900 / 1920 × 1080 / 2560 × 1440。两端各 21 个入口 × 4；Windows 加 7 个子视图 × 4。
+Linux 84 次、Windows 112 次，未记录页面或控制台错误、外部网络请求、失败图片或整页横向溢出。
+以下逐文件列出结果，入口文件 SHA-256 仅对应归档复验时点。历史页与开工时的文件一致。
+
+现行  Linux 4/4  Windows 4/4  2339b1e58bc842962566326ecfdfa18d58db8f425e312a78b4314384526d56d5  docs/00-项目管理中心/index.html
+现行  Linux 4/4  Windows 4/4  de1a7fc73b4f77818797139b29873a20cd0c0ed68cdf5233c58a63ca080cd464  docs/00-项目管理中心/阅读.html
+历史  Linux 4/4  Windows 4/4  7dd634485356b784a6149d850a1e9690234242805da521f8193b122ffd534812  docs/01-六阶段方案/VideoHub-六阶段统一方案.html
+历史  Linux 4/4  Windows 4/4  a2f4b99b7867a428d39ed2f3064e3d606367cbab8d21ed0604d36495581e7963  docs/01-六阶段方案/依据/VideoHub-R2-Workers-可行性复核-20261225.html
+历史  Linux 4/4  Windows 4/4  1aa72ade62a397b9dad1e7fd433619a79a3858e6c56724b59395226d1d934000  docs/01-六阶段方案/依据/VideoHub-矩阵开发方案-20261225.html
+历史  Linux 4/4  Windows 4/4  3897c329ff7e94b7a5571a1b0a2ba6f7a3fe3a1c1e98f93780f19dadb249af9d  docs/02-专题研究/Postiz-Architecture.html
+历史  Linux 4/4  Windows 4/4  f9c31a1725512050f6bde84e9f730f6d8225fa7b7b740c49aa83d267123f60c4  docs/02-专题研究/VideoHub-Cap-20261225.html
+历史  Linux 4/4  Windows 4/4  6a9b5c91ab124255208fb14bf6fd54578315a9a8cabf0277301c257407b7bca0  docs/02-专题研究/VideoHub-Spacedrive-Windows-20261225.html
+历史  Linux 4/4  Windows 4/4  154ba63444090b979fa61d8fe5d3ad3e3fc509f4ab2de5d9645ba398c3e314b6  docs/02-专题研究/VideoHub-Trigger-20261225.html
+历史  Linux 4/4  Windows 4/4  e2f9862c604d4f79532719f6d47999d6ea18a43bae85950d1fb3f9a6304f39f3  docs/02-专题研究/VideoHub-第三阶段剧情取材对照-20261225.html
+历史  Linux 4/4  Windows 4/4  934923636c5ca02f10ea4cc7591de9a43a3abdbf833771c25a513f4c36b82eed  docs/03-架构演示/23页初稿/VideoHub-Live.html
+历史  Linux 4/4  Windows 4/4  9d593d4b134b97e2b1a871dd50c94aa6cae4151f71d523ee917271300b63c6a9  docs/03-架构演示/26页详版/VideoHub-Live.html
+现行  Linux 4/4  Windows 4/4  bd501eabcc99aba65ffd747134dc267d2279b627c0fdaad9e2dfbb55aa7930e4  docs/03-架构演示/index.html
+现行  Linux 4/4  Windows 4/4  62a3d3c62928836e8718628247772ea0f4271ccc33df5e2213c71739d4e348e2  docs/05-技术架构/index.html
+现行  Linux 4/4  Windows 4/4  db21ff119ca4e6f2748c5779fb1299d940e96bf3f2f901a3c28ee0d9fc8a156f  docs/05-技术架构/依赖索引.html
+现行  Linux 4/4  Windows 4/4  93db50b98b2079e4ce76e73ea0abecfcdbfe95a1a6800a515f849f75667f3fe8  docs/05-技术架构/技术手册.html
+历史  Linux 4/4  Windows 4/4  2a1b9d664590a823d7af3c0f5d841be9454b34c3e74f31e34e5e9083a53aae43  docs/06-开发规范/UI设计规范/Plan-B-双端样例.html
+历史  Linux 4/4  Windows 4/4  ee021b8c28e05fb7a5eabcda7a18d16c02e44040e9613e8beed1914a6b712d1e  docs/06-开发规范/UI设计规范/Plan-B-状态与场景.html
+现行  Linux 4/4  Windows 4/4  7f44bc241fa53bdbb55225dec69d086da0a0dfd19de09241a0938700ff42577a  docs/07-开发任务/index.html
+现行  Linux 4/4  Windows 4/4  261f767ea4dcac871b2548ece5bcc6220b2fed170277ef52d35f3d16f0a41183  docs/08-测试与验收/阶段审计/PM-20261228-006/index.html
+现行  Linux 4/4  Windows 4/4  d57b5e3b7bb79824e5be8b0a7a986a54cb9a0848e39aac39167f5ac46982b5db  docs/index.html
+
+Windows 额外视图
+00-项目管理中心/index.html#archive
+00-项目管理中心/index.html#decision/DEC-006
+07-开发任务/index.html#queue
+08-测试与验收/阶段审计/PM-20261228-006/index.html#decisions/Q01
+08-测试与验收/阶段审计/PM-20261228-006/index.html#performance
+08-测试与验收/阶段审计/PM-20261228-006/index.html#maps/01
+00-项目管理中心/阅读.html#interactive
+
+Windows 交互记录
+global search → DATA-001 → Q01
+board → priority P0 → matching issues
+archive → PM-20261227-008 → commits
+archive → date → clear → task
+reader → actual font fallback · paragraph line height
+reader → evening · 20px → full text
+实际字形由 CDP CSS.getPlatformFontsForNode 抽取，含英文和数字回退。
+kai  18px / 33.3px　Segoe UI × 16、LXGW WenKai × 34
+sans  17px / 31.45px　Segoe UI × 16、Microsoft YaHei UI × 34
+kai  20px / 37px　Segoe UI × 16、LXGW WenKai × 34
+
+02　动态链接
+node routes.cjs route-verified.json　2026-12-29 01:20:11 至 2026-12-29 01:20:20
+逐页枚举 616 个视图，2009 个不同目标，涉及 559 个本地文件。断链、无效锚点、Markdown 定位、网络、控制台与加载异常均为 0。
+按 HTML 入口列出视图数。外部资料只保留链接，不联网验证远端可用性。
+ 33  00-项目管理中心/index.html
+ 56  00-项目管理中心/阅读.html
+  1  01-六阶段方案/VideoHub-六阶段统一方案.html
+  1  01-六阶段方案/依据/VideoHub-R2-Workers-可行性复核-20261225.html
+  1  01-六阶段方案/依据/VideoHub-矩阵开发方案-20261225.html
+  1  02-专题研究/Postiz-Architecture.html
+  1  02-专题研究/VideoHub-Cap-20261225.html
+  1  02-专题研究/VideoHub-Spacedrive-Windows-20261225.html
+  1  02-专题研究/VideoHub-Trigger-20261225.html
+  1  02-专题研究/VideoHub-第三阶段剧情取材对照-20261225.html
+  1  03-架构演示/23页初稿/VideoHub-Live.html
+  1  03-架构演示/26页详版/VideoHub-Live.html
+ 21  03-架构演示/index.html
+ 39  05-技术架构/index.html
+  1  05-技术架构/依赖索引.html
+ 12  05-技术架构/技术手册.html
+  1  06-开发规范/UI设计规范/Plan-B-双端样例.html
+  1  06-开发规范/UI设计规范/Plan-B-状态与场景.html
+288  07-开发任务/index.html
+153  08-测试与验收/阶段审计/PM-20261228-006/index.html
+  1  index.html
+
+03　浏览器缩放
+python layout.py <新目录>　2026-12-29 01:21:15 至 2026-12-29 01:21:43
+在临时 Chromium 配置中改变真实缩放设置。每档 21 个视图，84 次。换行、溢出、图片、替代字符及可操作区按脚本规则检测。
+90%  CSS 视口 1517 × 853  像素比 0.9  21 次
+125%  CSS 视口 1093 × 614  像素比 1.25  21 次
+150%  CSS 视口 911 × 512  像素比 1.5  21 次
+200%  CSS 视口 683 × 384  像素比 2  21 次
+全部通过脚本硬性检查。另保留几何提示。4 档均发现演示页 H1.vh-slide-title 为 1px，样式与截图复核确认是读屏标题。屏幕另有 SVG 可见标题，200% 工具栏与图纸缩放可用。未发现其他被标记的裁切项。
+在小窗口内保留图纸自带放大、目录折叠与长表局部滚动。检测范围不等同于所有字框的逐像素人工验收。
+
+04　打印与分页
+python print.py <新目录>　2026-12-29 01:20:53 至 2026-12-29 01:21:15
+实际生成 23 份 PDF，共 453 页。逐页栅格化，未发现整页空白或非图册墨迹进入左右 4 像素边界。A4 与演示宽页分开检测。
+首轮 board#lists/01-03 有多出的一张空白页，调整打印规则后保留该场景多轮复跑。未做物理打印。原版独立历史文件不编入整本打印。
+页数   尺寸 pt    篇章    表格    视图（* 代表整册）
+  4    595×842     0      0    home
+  2    595×842     0      0    portal
+  2    595×842     0      0    board
+  3    595×842     0      0    audit
+  6    595×842     1      0    guide
+ 13    595×842     1      0    reader
+ 20   1440×810     0      0    brief
+ 38   1440×810     0      0    atlas
+  3    595×842     0      0    inventory
+ 20    595×842     1      0    reader#phase1
+  1    595×842     1      0    reader#interactive
+  5    595×842     1      0    guide#catalog
+ 63    595×842    11      0    guide*
+222    595×842    43      0    reader*
+ 21    595×842     0      0    portal#archive
+  6    595×842     0      0    board#queue
+  2    595×842     0      0    board#lists/01-03
+  3    595×842     0      0    audit#issues/DATA-001
+  3    595×842     0      0    audit#decisions/Q01
+  3    595×842     0      0    audit#performance
+  2    595×842     0      0    audit#maps/01
+  5    595×842     0      0    audit#modules/M04
+  6    595×842     0      0    audit#issues
+
+05　阅读与可访问性
+node reading-check.cjs read-verified.json --full　2026-12-29 01:20:20 至 2026-12-29 01:22:14
+axe-core 4.11.1，257 个日间视图、13 个夜间视图。浏览器错误与工具确认的违规项均为 0。
+保留 55 次含未判定项的页面检查，均为 color-contrast。相同目录元素在不同文章中重复出现。下列补测独立于 axe 结果。
+python tone.py <新 JSON>　2026-12-29 01:11:35 至 2026-12-29 01:11:40
+按 1920 × 1080 的普通状态检查 58 页 SVG，2110 个文本框，每框在隐藏文字后读取 10 个背景点。中位数最低 4.938∶1，低于 4.5∶1 的文本框 0 个。
+node contrast.cjs read-verified.json <新 JSON>　2026-12-29 01:22:14 至 2026-12-29 01:23:27
+复测 55 个视图，以每次重算的节点为准。先前出现 3920 个提示，此轮为 3918 个，存在重复导航与滚动位置差异。
+首次复测在第 53 个视图完成后浏览器退出，未计为通过。第二次使用独立上下文，全部视图复查完成。补录验收文字后，再次从最终生成的入口重新扫描。对 HTML 文字滚到可见位置，再取前景与逐层合成的背景色。SVG 另按上项取样。
+cell　36 处。中心点可命中且背景可算 36 处，最低 10.931∶1。
+rail　3803 处。中心点可命中且背景可算 3803 处，最低 6.002∶1。
+图中文字　54 处
+symbol　25 处。中心点可命中且背景可算 25 处，最低 6.373∶1。
+本轮未判定的视图与节点数（初查 / 逐页复查）
+day        4 /   4   board#lists/01-03
+day       87 /  87   reader
+day       84 /  84   reader#handover
+day       87 /  87   reader#phase1
+day       84 /  84   reader#validation
+day       12 /  12   guide
+day       24 /  24   brief
+day       30 /  30   atlas
+day       12 /  12   guide#overview
+day       87 /  87   reader#overview
+day       87 /  87   reader#phase2
+day       87 /  87   reader#phase3
+day       87 /  87   reader#phase4
+day       87 /  87   reader#phase5
+day       87 /  87   reader#phase6
+day       87 /  87   reader#workflow
+day       87 /  87   reader#review
+day       87 /  87   reader#design
+day       87 /  87   reader#accept
+day       87 /  87   reader#desktop
+day       84 /  84   reader#server
+day       84 /  84   reader#postiz
+day       84 /  83   reader#spacedrive
+day       84 /  83   reader#cap
+day       84 /  83   reader#trigger
+day       84 /  83   reader#media
+day       84 /  83   reader#timing
+day       84 /  84   reader#plan
+day       84 /  83   reader#progress
+day       84 /  83   reader#parallel
+day       84 /  83   reader#catalog-work
+day       84 /  83   reader#a4-work
+day       84 /  83   reader#local
+day       84 /  84   reader#git
+day       84 /  84   reader#quality
+day       83 /  83   reader#a4
+day       83 /  83   reader#catalog-test
+day       83 /  84   reader#docs-test
+day       83 /  84   reader#maintain
+day       83 /  84   reader#directions
+day       83 /  84   reader#brief-notes
+day       83 /  84   reader#readiness
+day       83 /  83   reader#reliability
+day       83 /  84   reader#pm023
+day       83 /  84   reader#pm024
+day       83 /  84   reader#batch
+day       83 /  83   reader#replay
+day       83 /  83   reader#changes
+day       83 /  83   reader#project
+day        4 /   4   board#lists/01-01
+day        3 /   3   board#lists/01-02
+day       10 /  10   board#lists/01-05
+evening    4 /   4   board#lists/01-03
+evening   84 /  84   reader#handover
+evening   12 /  12   guide
+
+06　人工复核范围与限制
+抽查前后对照、现行首页和任务看板、单项决策和问题、模块、手册、技术图、深色长文以及 A4 详情。缩放后可展开目录、查看问题和图纸。不同缩放的正文重排不作为内容删减。
+工具仅能辅助发现问题。未做全站屏幕阅读器认证、每个交互态或所有历史页的无障碍验收，也未把图纸取样当作所有像素的精确测量。未验证不同公司设备上的长期阅读体验。
+验收范围是离线文档，不能据此认定业务界面或 Windows 原生应用端到端通过。关键输出保留在本目录和对照截图，原始本机记录用下列摘要核对。
+
+07　本地输出指纹  SHA-256
+0c0a1a09abaae02dcc07c5c4c6819e52f0a77b34ceefb61afd17e9f9c4f1c566  before/report.json
+63710d5ac2ca9df7ae0414f2fe2a4927fafb017dc064fafd395337eda40be056  verified/report.json
+758a816ab67d13e604e17c3d80f6d37b2bdab92d6c009a8805c062e7d4f894e2  windows-verified/run.json
+ae78c8d352b631a352d9426bf32a7bc5dabd957b39d41201ea107febdef74ed3  route-verified.json
+4bb192304336928c49e2e757e099fbcc6343c68daf7b1f031c3bd9f010ba4f90  zoom-verified/report.json
+cd3672d7707692aa11af99a75ec81e6adaea4156ef2a477872c29fa3e4a90378  pdf-verified/report.json
+5d032b0b5b55db451cd9ae2501f795304e7429bc288a32616fddc1309460da9a  read-verified.json
+eefa7f7be4d4ac391bf27884ea9e14f025907a2852e90b9a523f966d68c8faad  tone01.json
+155cdd28faa515700188ce7481a67ffacc29f07c698a30def6fe29b02080d78c  contrast01.json
+8a8c16410f7658180e071ad16f6166699e197aafbe93e43893d4554f7eac7a14  contrast02.json
+1370939ae97f356a4652878177ddb40d58bbe796e65dc35bfbffd2687acbc97f  contrast-verified.json

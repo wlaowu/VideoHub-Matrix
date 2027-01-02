@@ -1,8 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(all(
+    feature = "native-station",
+    not(all(test, debug_assertions, feature = "workstation-lab"))
+))]
+mod device;
 mod identity;
 mod single_instance;
-#[cfg(all(debug_assertions, feature = "workstation-lab"))]
+#[cfg(all(test, debug_assertions, feature = "workstation-lab"))]
 mod workstation;
 
 use identity::APP_IDENTIFIER;
@@ -17,7 +22,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Keep diagnostics local and omit payloads, paths and user data.
     diagnostic_events::set_sink(|event| eprintln!("[{}] {}", event.module, event.name));
     let builder = tauri::Builder::default();
-    #[cfg(all(debug_assertions, feature = "workstation-lab"))]
+    #[cfg(all(
+        feature = "native-station",
+        not(all(test, debug_assertions, feature = "workstation-lab"))
+    ))]
+    let builder = device::configure(builder)?;
+    #[cfg(all(test, debug_assertions, feature = "workstation-lab"))]
     let builder = workstation::configure(builder)?;
     builder
         .setup(|app| {
@@ -25,7 +35,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .get_webview_window("main")
                 .ok_or_else(|| std::io::Error::other("应用主窗口未创建"))?;
             single_instance::register_window(&window)?;
-            #[cfg(all(debug_assertions, feature = "workstation-lab"))]
+            #[cfg(all(test, debug_assertions, feature = "workstation-lab"))]
             workstation::install_tray(app)?;
             diagnostic_events::emit(Event::new("desktop", "ready"));
             Ok(())

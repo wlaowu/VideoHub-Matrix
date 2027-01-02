@@ -1,0 +1,121 @@
+/* From the project root, use an empty output file path. Offline only. */
+const R=process.cwd(),fs=require('fs'),path=require('path');
+const {chromium}=require(R+'/server/node_modules/playwright');
+const {pathToFileURL,fileURLToPath}=require('url');
+const filename=process.argv[2];
+if(!filename||fs.existsSync(filename))throw Error('choose an unused output path');
+const slug=r=>r.toLowerCase().replace(/<[^>]+>/g,'').replace(/\[(.+?)\]\(.+?\)/g,'$1').replace(/[^\p{L}\p{N}\p{M} \-_]/gu,'').trim().replace(/ /g,'-');
+const urls=new Map(),ids=new Map(),datasets=new Map(),headings=new Map();
+const q={start:new Date().toISOString(),pages:{},network:[],errors:[],broken:[],fragments:[],markdown:[],samples:[]};
+const collect=(key,val)=>{if(!urls.has(key))urls.set(key,val)};
+const code=fn=>fs.readFileSync(path.join(R,'docs',fn),'utf8');
+const decks=new Map();
+function routes(fn){
+ const out=[''];const txt=code(fn);
+ if(fn.startsWith('08-')&&fn.endsWith('index.html')){
+   const v=JSON.parse(code(fn.replace('index.html','记录.js')).match(/= (\{[\s\S]+\});\s*$/)[1]);
+   out.push('home','overview','architecture','code','performance','flows','debt','roadmap','archive','gallery');
+   for(const t of ['modules','stages','diagrams','issues','tests','decisions']){
+     const key=t==='stages'?'requirements':t==='diagrams'?'maps':t;
+     out.push(key,...v[t].map(z=>key+'/'+z.id));
+   }
+ }
+ if(fn==='05-技术架构/index.html'||fn==='03-架构演示/index.html'){
+   const overview=fn.startsWith('03');
+   const chapters=JSON.parse(code(overview?'03-架构演示/源图/讲解.json':'05-技术架构/07-架构图/讲解.json'));
+   const expected=Object.fromEntries(chapters.map((row,num)=>[overview?'p'+String(num+1).padStart(2,'0'):'map-'+row.id,row.title]));
+   decks.set(fn,expected);
+   out.push(...Object.keys(expected));
+ }
+ if(fn.endsWith('/技术手册.html')||fn.endsWith('/阅读.html')){
+   for(const m of txt.matchAll(/<article id="([^"]+)"/g))out.push(m[1]);
+ }
+ const d=txt.match(/<script id="snapshot" type="application\/json">([\s\S]*?)<\/script>/i);
+ if(!d)return out;
+ const v=JSON.parse(d[1]); datasets.set(fn,v);
+ if(fn.startsWith('00-')){
+   out.push('home','archive','acceptance','library','library/evidence','diagrams','decisions','journal',...v.decisions.map(d=>'decision/'+d.id),...v.decisions.flatMap(d=>d.events.map(e=>'journal/'+e.day)));
+ }else if(fn.startsWith('07-')){
+   out.push('home','queue','map','lists/checked','lists/open','work/goals','modules/M','modules/D','modules/W','modules/X');
+   for(const k of ['lists','work','tasks','modules','cases'])out.push(k,...v[k].map(x=>k+'/'+x.id));
+   for(const s of v.phases)for(const k of ['lists','modules','cases'])out.push(k+'/'+s.id);
+   for(const b of v.batches)out.push('work/'+b.id);
+ }
+ return [...new Set(out)];
+}
+(async()=>{
+ const b=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true});
+ q.browser=b.version();
+ const ctx=await b.newContext({viewport:{width:1366,height:768},offline:true,locale:'zh-CN'});
+ const p=await ctx.newPage();
+ let fn;
+ p.on('request',r=>{if(/^https?:/.test(r.url()))q.network.push(fn)});
+ p.on('requestfailed',r=>q.errors.push([fn,r.failure()?.errorText,path.basename(fileURLToPath(r.url()))]));
+ p.on('pageerror',e=>q.errors.push([fn,e.message.slice(0,140)]));
+ p.on('console',m=>{if(m.type()==='error')q.errors.push([fn,m.text().slice(0,140)])});
+ try{
+   for(fn of fs.readdirSync('docs',{recursive:true}).filter(f=>f.endsWith('.html')).sort()){
+     await p.goto(pathToFileURL(R+'/docs/'+fn).href);
+     const views=routes(fn);
+     q.pages[fn]=views.length;
+     const stat=await p.evaluate(async({views,titles})=>{
+       const links=new Map(),ids=new Set(),warnings=[];
+       for(const frag of views){
+         if(frag){
+           history.replaceState(null,'','#'+frag);
+           window.dispatchEvent(new HashChangeEvent('hashchange'));
+           const frame=document.querySelector('article.active [data-preview] iframe');
+           if(frame)await new Promise((done,reject)=>{
+             const t=setTimeout(()=>reject(new Error('预览超时 '+frag)),8000);
+             frame.addEventListener('load',()=>{clearTimeout(t);done()},{once:true});
+           });
+         }
+         for(const a of document.querySelectorAll('a[href]')){
+           const u=new URL(a.getAttribute('href'),document.baseURI);
+           if(u.protocol==='file:'&&!links.has(u.href))links.set(u.href,frag);
+         }
+         for(const node of document.querySelectorAll('[id]'))ids.add(node.id);
+         const main=document.querySelector('main');
+         if(frag&&titles&&!document.title.includes(titles[frag]))warnings.push([frag,'标题与目录不符',document.title]);
+         if(main&&views.length>1&&(!main.textContent.trim()||/undefined|\[object Object\]|未找到该编号/.test(main.textContent)))warnings.push([frag,'正文']);
+         if(document.documentElement.scrollWidth>innerWidth+1)warnings.push([frag,'溢出',document.documentElement.scrollWidth]);
+       }
+       return {ids:[...ids],links:[...links],warnings};
+     },{views,titles:decks.get(fn)});
+     if(stat.warnings.length)q.samples.push([fn,stat.warnings]);
+     ids.set(fn,new Set([...stat.ids,...views]));
+     for(const [u,origin] of stat.links)collect(u,fn+'#'+origin);
+   }
+   for(const [u,origin] of urls){
+     const url=new URL(u);
+     const f=fileURLToPath(url);
+     const rel=path.relative(R+'/docs',f),frag=decodeURIComponent(url.hash.slice(1));
+     if(!f.startsWith(R+'/')||!fs.existsSync(f)){q.broken.push([origin,rel]);continue}
+     if(!frag)continue;
+     if(rel.endsWith('.html')){
+       const key=frag.split('?')[0];
+       if(ids.get(rel)?.has(key))continue;
+       if(rel.startsWith('00-')&&/^(archive|find|journal|search|library|decisions|acceptance)\//.test(key))continue;
+
+       if(key==='queue/'||key.startsWith('search/'))continue;
+       q.fragments.push([origin,rel,frag]);
+     }else if(rel.endsWith('.md')){
+       if(!headings.has(rel)){
+         const s=fs.readFileSync(f,'utf8');
+         const all=[...s.matchAll(/^#{1,6}\s+(.+)$/gm)].map(m=>slug(m[1]));
+         for(const m of s.matchAll(/\b(?:id|name)="([^"]+)"/g))all.push(m[1]);
+         headings.set(rel,new Set(all));
+       }
+       if(!headings.get(rel).has(frag))q.markdown.push([origin,rel,frag]);
+     }
+   }
+ }finally{
+   q.views=Object.values(q.pages).reduce((a,b)=>a+b,0);
+   q.targets=urls.size;q.files=new Set([...urls.keys()].map(u=>fileURLToPath(new URL(u)))).size;
+   await b.close();q.end=new Date().toISOString();
+   fs.writeFileSync(filename,JSON.stringify(q,null,2));
+   for(const k of ['views','targets','files','network','errors','broken','fragments','markdown','samples'])console.log(k,Array.isArray(q[k])?q[k].length:q[k]);
+   if(q.errors.length||q.network.length||q.broken.length||q.samples.length||q.fragments.length||q.markdown.length)process.exitCode=1;
+ }
+})().catch(e=>{console.error(e.stack);process.exit(1)});
+

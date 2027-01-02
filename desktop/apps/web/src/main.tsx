@@ -12,10 +12,19 @@ if (!root) throw new Error('Application root is missing');
 const stopTheme = activateTheme();
 if (import.meta.hot) import.meta.hot.dispose(stopTheme);
 
-createRoot(root).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </StrictMode>,
-);
+const appRoot = createRoot(root);
+function render(View: typeof App) {
+  appRoot.render(
+    <StrictMode>
+      <ErrorBoundary>
+        <View />
+      </ErrorBoundary>
+    </StrictMode>,
+  );
+}
+render(App);
+if (import.meta.hot) {
+  import.meta.hot.accept('./App', (updated) => {
+    if (updated) render(updated.App);
+  });
+}

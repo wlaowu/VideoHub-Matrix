@@ -1,11 +1,10 @@
 'use client';
 
 import SafeImage from '@gitroom/react/helpers/safe.image';
-import { Button } from '@gitroom/react/form/button';
+import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
 import { FC, Fragment, useCallback, useEffect, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { Input } from '@gitroom/react/form/input';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 const ConnectedComponent: FC<{
@@ -16,11 +15,7 @@ const ConnectedComponent: FC<{
   const { id, login, deleteRepository } = props;
   const fetch = useFetch();
   const disconnect = useCallback(async () => {
-    if (
-      !(await deleteDialog(
-        'Are you sure you want to disconnect this repository?'
-      ))
-    ) {
+    if (!(await deleteDialog('Are you sure you want to disconnect this repository?'))) {
       return;
     }
     deleteRepository();
@@ -92,13 +87,8 @@ const ConnectComponent: FC<{
         <div>
           <SafeImage src="/icons/github.svg" alt="GitHub" width={40} height={40} />
         </div>
-        <div className="flex-1">
-          {t('connect_your_repository', 'Connect your repository')}
-        </div>
-        <Button
-          className="bg-transparent border-0 text-gray mt-[7px]"
-          onClick={cancelConnection}
-        >
+        <div className="flex-1">{t('connect_your_repository', 'Connect your repository')}</div>
+        <Button variant="quiet" onClick={cancelConnection}>
           {t('cancel', 'Cancel')}
         </Button>
         <Input
@@ -108,15 +98,12 @@ const ConnectComponent: FC<{
           onChange={(e) => setUrl(e.target.value)}
           name="github"
           label=""
+          aria-label={`GitHub ${t('label_url', 'URL')}`}
           placeholder="Full GitHub URL"
         />
         <Button
           className="h-[44px] mt-[7px]"
-          disabled={
-            !url.match(
-              /https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)/
-            )
-          }
+          disabled={!url.match(/https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)/)}
           onClick={completeConnection}
         >
           {t('connect', 'Connect')}
@@ -162,7 +149,7 @@ export const GithubComponent: FC<{
         });
       });
     },
-    [githubState]
+    [githubState],
   );
   const deleteConnect = useCallback(
     (g: { id: string; login: string }) => () => {
@@ -172,7 +159,7 @@ export const GithubComponent: FC<{
         });
       });
     },
-    [githubState]
+    [githubState],
   );
 
   const t = useT();
@@ -197,16 +184,9 @@ export const GithubComponent: FC<{
         <div className="my-[16px] mt-[16px] h-[90px] bg-sixth border-fifth border rounded-[4px] p-[24px]">
           <div className={`flex items-center gap-[8px]`}>
             <div>
-              <SafeImage
-                src="/icons/github.svg"
-                alt="GitHub"
-                width={40}
-                height={40}
-              />
+              <SafeImage src="/icons/github.svg" alt="GitHub" width={40} height={40} />
             </div>
-            <div className="flex-1">
-              {t('connect_your_repository', 'Connect your repository')}
-            </div>
+            <div className="flex-1">{t('connect_your_repository', 'Connect your repository')}</div>
             <Button onClick={connect}>{t('connect', 'Connect')}</Button>
           </div>
         </div>

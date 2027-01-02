@@ -8,7 +8,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        'peer inline-grid size-[15px] shrink-0 cursor-pointer appearance-none place-content-center rounded-[4px] border border-[#c7d0df] bg-[var(--surface)] text-[var(--accent-text)] shadow-[inset_0_1px_1px_rgb(15_23_42/4%)] transition-[border-color,background-color,box-shadow] duration-150 hover:border-[var(--accent)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] data-[state=checked]:border-[var(--primary)] data-[state=checked]:bg-[var(--primary)] data-[state=checked]:shadow-none data-[state=indeterminate]:border-[var(--primary)] data-[state=indeterminate]:bg-[var(--primary)] data-[state=indeterminate]:shadow-none disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/22',
+        'peer inline-grid size-[15px] shrink-0 cursor-pointer appearance-none place-content-center rounded-[4px] border border-[var(--control-border)] bg-[var(--surface)] text-[var(--accent-text)] shadow-[inset_0_1px_1px_rgb(15_23_42/4%)] transition-[border-color,background-color,box-shadow] duration-150 hover:border-[var(--accent)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] data-[state=checked]:border-[var(--primary)] data-[state=checked]:bg-[var(--primary)] data-[state=checked]:shadow-none data-[state=indeterminate]:border-[var(--primary)] data-[state=indeterminate]:bg-[var(--primary)] data-[state=indeterminate]:shadow-none disabled:cursor-not-allowed disabled:opacity-45',
         className,
       )}
       {...props}
@@ -53,7 +53,7 @@ function CheckboxInput({
       type="checkbox"
       data-slot="checkbox-input"
       className={cn(
-        'inline-grid size-[15px] min-h-[15px] shrink-0 cursor-pointer appearance-none place-content-center rounded-[4px] border border-[#c7d0df] bg-[var(--surface)] p-0 align-middle shadow-[inset_0_1px_1px_rgb(15_23_42/4%)] transition-[border-color,background-color,box-shadow] duration-150 hover:border-[var(--accent)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] checked:border-[var(--primary)] checked:bg-[var(--primary)] checked:shadow-none indeterminate:border-[var(--primary)] indeterminate:bg-[var(--primary)] indeterminate:shadow-none disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/22',
+        'inline-grid size-[15px] min-h-[15px] shrink-0 cursor-pointer appearance-none place-content-center rounded-[4px] border border-[var(--control-border)] bg-[var(--surface)] p-0 align-middle shadow-[inset_0_1px_1px_rgb(15_23_42/4%)] transition-[border-color,background-color,box-shadow] duration-150 hover:border-[var(--accent)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] checked:border-[var(--primary)] checked:bg-[var(--primary)] checked:shadow-none indeterminate:border-[var(--primary)] indeterminate:bg-[var(--primary)] indeterminate:shadow-none disabled:cursor-not-allowed disabled:opacity-45',
         className,
       )}
     />

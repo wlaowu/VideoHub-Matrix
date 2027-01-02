@@ -1,14 +1,12 @@
 'use client';
 
 import { FC, useState } from 'react';
-import clsx from 'clsx';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { DeveloperComponent } from '@gitroom/frontend/components/developer/developer.component';
 import { ApprovedAppsComponent } from '@gitroom/frontend/components/approved-apps/approved-apps.component';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 
-export const AppsComponent: FC<{ canManageApps: boolean }> = ({
-  canManageApps,
-}) => {
+export const AppsComponent: FC<{ canManageApps: boolean }> = ({ canManageApps }) => {
   const t = useT();
   const [subTab, setSubTab] = useState<'apps' | 'approved_apps'>('apps');
   const current = canManageApps ? subTab : 'approved_apps';
@@ -19,21 +17,14 @@ export const AppsComponent: FC<{ canManageApps: boolean }> = ({
       {canManageApps && (
         <div className="flex gap-[6px]">
           {(['apps', 'approved_apps'] as const).map((tab) => (
-            <button
+            <Button
               key={tab}
               type="button"
-              className={clsx(
-                'cursor-pointer px-[20px] h-[44px] text-[15px] font-[600] rounded-[8px] transition-colors',
-                current === tab
-                  ? 'bg-[#612BD3] text-white'
-                  : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
-              )}
               onClick={() => setSubTab(tab)}
+              secondary={current !== tab}
             >
-              {tab === 'apps'
-                ? t('apps', 'Apps')
-                : t('approved_apps', 'Approved Apps')}
-            </button>
+              {tab === 'apps' ? t('apps', 'Apps') : t('approved_apps', 'Approved Apps')}
+            </Button>
           ))}
         </div>
       )}

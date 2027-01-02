@@ -1,0 +1,17 @@
+{
+  "commit": "635acacc77db3822f7b441eb33b15a326b452837",
+  "checked": {
+    "modules": 331,
+    "issues": 441,
+    "stages": 59,
+    "diagrams": 77,
+    "tests": 77
+  },
+  "total": 985,
+  "distinctPaths": 230,
+  "distinctReferences": 772,
+  "distinctLineReferences": 702,
+  "highPriorityIds": 24,
+  "proofFiles": 4,
+  "boundary": "核对原提交与本批附件的路径和行号，并与独立复核原始记录摘要对照。语义判断及正式验收需另外核实。"
+}

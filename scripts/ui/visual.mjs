@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { accessibilityChecks } from './accessibility.mjs';
 import { verifyWorkstation } from './workstation.mjs';
+import { rasterFlags } from './review-browser.mjs';
 
 const requireServer = createRequire(new URL('../../server/package.json', import.meta.url));
 const { chromium } = requireServer('playwright');
@@ -154,6 +155,15 @@ async function checkInteraction(page, target, skin) {
     status.locator('[data-stale="true"]').filter({ has: page.locator('svg') }),
   ).toHaveCount(4);
   if (target === 'desktop') {
+    const file = page.getByLabel('本地文件预览');
+    await file.setInputFiles({
+      name: '录入示例.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('sample'),
+    });
+    await expect(page.locator('.ui-file-name')).toHaveText('录入示例.txt');
+    await file.setInputFiles([]);
+    await expect(page.locator('.ui-file-name')).toContainText('未选择文件');
     await expect(page.locator('.task-progress[data-stale="true"]')).toHaveCount(4);
     await expect(page.getByRole('progressbar', { name: /上次记录/ })).toHaveCount(4);
   } else {
@@ -187,7 +197,20 @@ async function checkInteraction(page, target, skin) {
     await group.click();
     await page.getByRole('option', { name: '发布记录' }).click();
   } else {
-    await group.selectOption('发布记录');
+    const original = await group.inputValue();
+    await group.click();
+    await expect.poll(() => group.evaluate((el) => el.matches(':open'))).toBe(true);
+    await expect(group.locator('option:checked')).toBeVisible();
+    await expect(group).toHaveCSS('appearance', 'base-select');
+    await page.keyboard.press('End');
+    await page.keyboard.press('Escape');
+    await expect(group).toHaveValue(original);
+    await expect(group).toBeFocused();
+    await group.press('Space');
+    await expect(group.locator('option:checked')).toBeVisible();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await expect(group).toHaveValue('发布记录');
   }
   await expect(apply).toBeEnabled();
   if (target === 'web' && page.viewportSize().width === 1280) {
@@ -198,7 +221,7 @@ async function checkInteraction(page, target, skin) {
     const currentPage = main.locator('[aria-current="page"]');
     await expect(currentPage).toHaveCSS('background-color', initial);
     await look.selectOption(skin === 'emerald' ? 'postiz' : 'emerald');
-    assert.notEqual(await primaryColor(), initial);
+    await expect.poll(primaryColor).not.toBe(initial);
     await expect(input).toHaveValue('夏日片段');
     await current(main, 12);
     await look.selectOption(skin);
@@ -214,6 +237,43 @@ async function checkInteraction(page, target, skin) {
   else await expect(group).toHaveValue('素材库');
   await expect(apply).toBeDisabled();
   await expect(feedback).toHaveText('仅在当前预览中生效。');
+  if (target === 'web') {
+    const example = page.locator('[data-example=review]');
+    const password = example.locator('input[name="previewPassword"]');
+    const reveal = example.getByRole('button', { name: '显示示例密码' });
+    await password.fill('preview');
+    await reveal.press('Space');
+    await expect(password).toHaveAttribute('type', 'text');
+    await expect(reveal).toHaveAttribute('aria-pressed', 'true');
+    await reveal.press('Escape');
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(password).toHaveValue('preview');
+    await password.clear();
+    const owner = example.getByRole('combobox', { name: '长列表预览' });
+    await expect(owner).toHaveValue('all');
+    await owner.press('Space');
+    await expect(owner.locator('option:checked')).toBeVisible();
+    await page.keyboard.press('End');
+    const last = owner.locator('option[value="39"]');
+    await expect(last).toBeInViewport();
+    assert.ok(await last.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await expect(owner).toHaveValue('37');
+    await owner.press('Space');
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await expect(owner).toHaveValue('39');
+    assert.ok(await owner.evaluate((el) => el.getBoundingClientRect().right <= innerWidth));
+    await owner.press('Space');
+    await page.keyboard.press('Home');
+    await page.keyboard.press('Enter');
+    await expect(owner).toHaveValue('all');
+    await example.getByRole('button', { name: '预览读取失败' }).press('Enter');
+    await expect(example.getByRole('alert')).toHaveText('无法读取复核记录。');
+    await example.getByRole('button', { name: '重新加载' }).press('Enter');
+    await expect(example.getByRole('alert')).toHaveCount(0);
+  }
   await page.mouse.move(0, 0);
 }
 
@@ -249,6 +309,22 @@ async function capturePager(page, example) {
 }
 
 async function capture(page, name) {
+  // Let a just-switched theme, scrolled select and local fonts finish painting.
+  // Keep exact screenshot equality and ignore no changed pixels.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (item) =>
+            item.playState === 'running' &&
+            Number.isFinite(item.effect?.getComputedTiming().endTime),
+        )
+        .map((item) => item.finished),
+    );
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   const image = await page.screenshot({ ...shot, fullPage: true, path: join(output, name) });
   // Capture both examples at the same grid position to avoid tile-edge antialiasing
   // differences. The original layout is covered by the full-page shot and checkGeometry.
@@ -295,6 +371,11 @@ async function verify(browser, target, widths, themes, skin) {
     const look = page.getByRole('combobox', { name: '管理台外观' });
     await expect(look).toHaveValue('emerald');
     await look.selectOption(skin);
+    if (skin === 'emerald') {
+      await expect(page.locator('.gallery-frame')).toHaveAttribute('data-matrix-theme', 'emerald');
+    } else {
+      await expect(page.locator('.gallery-frame')).not.toHaveAttribute('data-matrix-theme');
+    }
   }
   await checkCatalog(page);
   for (const width of widths) {
@@ -309,12 +390,56 @@ async function verify(browser, target, widths, themes, skin) {
       console.log(name);
       await page.emulateMedia({ forcedColors: theme === 'forced' ? 'active' : 'none' });
       await page.selectOption('#theme', theme === 'forced' ? 'light' : theme);
+      if (skin === 'emerald') {
+        const expectedText = theme === 'dark' ? '#edfbf5' : '#132b23';
+        await expect
+          .poll(() =>
+            page
+              .locator('.gallery-frame')
+              .evaluate((element) =>
+                getComputedStyle(element).getPropertyValue('--matrix-text').trim(),
+              ),
+          )
+          .toBe(expectedText);
+        if (theme === 'forced') {
+          await expect
+            .poll(() =>
+              page
+                .locator('select[name="sampleGroup"]')
+                .evaluate((element) => getComputedStyle(element).color),
+            )
+            .toMatch(/^rgb\((0|255), (0|255), (0|255)\)$/);
+        } else {
+          const expectedControlText = theme === 'dark' ? 'rgb(237, 251, 245)' : 'rgb(19, 43, 35)';
+          await expect
+            .poll(() =>
+              page
+                .locator('select[name="sampleGroup"]')
+                .evaluate((element) => getComputedStyle(element).color),
+            )
+            .toBe(expectedControlText);
+        }
+      }
       await page.evaluate(async () => {
         document.activeElement.blur();
         window.scrollTo(0, 0);
         await document.fonts.ready;
       });
       await checkInitialState(page, target);
+      assert.equal(
+        await page.evaluate(() => matchMedia('(forced-colors: active)').matches),
+        theme === 'forced',
+        name + ' 浏览器强制配色状态不符',
+      );
+      if (theme === 'forced') {
+        const current = pager(page, 'standard').locator('[aria-current="page"]');
+        await expect(current).toHaveCSS('text-decoration-line', 'underline');
+        if (target === 'web') {
+          await expect(current).toHaveCSS('outline-style', 'solid');
+          await expect(current).toHaveCSS('outline-width', '2px');
+          await expect(current).toHaveCSS('outline-offset', '-4px');
+        }
+      }
       if (theme !== 'forced') await audit(page, name);
       const appearance = await capture(page, name);
       assert.ok(
@@ -329,13 +454,14 @@ async function verify(browser, target, widths, themes, skin) {
   await page.close();
 }
 
-const browser = await chromium.launch({ executablePath, headless: true });
+const browser = await chromium.launch({ executablePath, headless: true, args: rasterFlags });
 try {
   const environment = {
     platform: process.platform,
     arch: process.arch,
     browser: browser.version(),
     playwright: requireServer('playwright/package.json').version,
+    rasterFlags,
   };
   if (baseline)
     assert.deepEqual(

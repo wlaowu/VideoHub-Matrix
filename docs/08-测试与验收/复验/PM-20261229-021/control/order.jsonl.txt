@@ -1,0 +1,5 @@
+{"case":"published_order","input":"201 distinct UTC days, descending time, page size 100","inputRanks":[1,100,101,200,201],"presentedRanks":[100,1,200,101,201],"sameOrder":false,"uniqueIds":201,"scope":"ListView grouping callback; not an end-to-end browser result"}
+{"case":"simulation_only","change":"unchanged","relativeTo":"first-page membership","offset":{"missing":0,"duplicates":0},"afterLastSeen":{"missing":0,"duplicates":0}}
+{"case":"simulation_only","change":"insert_at_top","relativeTo":"first-page membership","offset":{"missing":0,"duplicates":1},"afterLastSeen":{"missing":0,"duplicates":0}}
+{"case":"simulation_only","change":"remove_first","relativeTo":"first-page membership","offset":{"missing":1,"duplicates":0},"afterLastSeen":{"missing":0,"duplicates":0}}
+{"case":"simulation_only","change":"move_last_to_top","relativeTo":"first-page membership","offset":{"missing":1,"duplicates":1},"afterLastSeen":{"missing":1,"duplicates":0}}

@@ -1,0 +1,26 @@
+catalog publishedAt 400 INVALID_INPUT
+catalog suggest_words 400 INVALID_INPUT
+catalog topics 400 INVALID_INPUT
+range requested 4-7, received 8-11, accepted
+session size=1000 {"videoId":"synthetic-1"}
+session size=1000 {"videoId":"undefined"}
+session size=1000 {"uploadedBytes":700}
+session size=1000 {"uploadedBytes":1100}
+processing processing -> pending
+processing succeeded -> ready
+processing failed -> ready
+processing terminated -> ready
+processing undefined -> ready
+elapsed 601s -> ready fresh status requests 0
+✔ Matrix mock.catalog.page and inputs needed for stage 2 (2.089725ms)
+✔ Unmounted upstream 206 does not prove matching byte range (12.194068ms)
+✔ Unmounted upstream upload session probe can return untrusted IDs or offsets (3.467965ms)
+✔ Unmounted upstream ready means stop waiting for thumbnail, not successful processing (1.552338ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 316.46446

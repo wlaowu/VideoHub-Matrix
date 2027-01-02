@@ -34,13 +34,7 @@ import { useDropzone } from 'react-dropzone';
 import { useUppyUploader } from '@gitroom/frontend/components/media/new.uploader';
 import { Dashboard } from '@uppy/react';
 import Link from '@tiptap/extension-link';
-import {
-  useEditor,
-  EditorContent,
-  Extension,
-  Node,
-  mergeAttributes,
-} from '@tiptap/react';
+import { useEditor, EditorContent, Extension, Node, mergeAttributes } from '@tiptap/react';
 import Document from '@tiptap/extension-document';
 import Bold from '@tiptap/extension-bold';
 import Text from '@tiptap/extension-text';
@@ -123,10 +117,7 @@ const EditorImage = Node.create({
   },
 });
 
-const insertImages = (
-  editor: any,
-  media: { path: string; alt?: string }[]
-) => {
+const insertImages = (editor: any, media: { path: string; alt?: string }[]) => {
   if (!media.length) {
     return;
   }
@@ -138,7 +129,7 @@ const insertImages = (
       media.map((p) => ({
         type: 'image',
         attrs: { src: p.path, alt: p.alt },
-      }))
+      })),
     )
     ?.run();
 };
@@ -215,7 +206,7 @@ export const EditorWrapper: FC<{
       setLoadedState: state.setLoaded,
       selectedIntegration: state.selectedIntegrations,
       chars: state.chars,
-    }))
+    })),
   );
 
   const existingData = useExistingData();
@@ -255,9 +246,7 @@ export const EditorWrapper: FC<{
         return {
           id: makeId(10),
           delay: 0,
-          ...(items?.[index]?.media
-            ? { media: items[index].media }
-            : { media: [] }),
+          ...(items?.[index]?.media ? { media: items[index].media } : { media: [] }),
           content: p,
         };
       });
@@ -267,7 +256,7 @@ export const EditorWrapper: FC<{
 
       return setGlobalValue(newValue);
     },
-    [internal, items]
+    [internal, items],
   );
 
   useCopilotReadable({
@@ -298,7 +287,7 @@ export const EditorWrapper: FC<{
 
       return setGlobalValueText(index, value);
     },
-    [current, global, internal]
+    [current, global, internal],
   );
 
   const changeImages = useCallback(
@@ -309,7 +298,7 @@ export const EditorWrapper: FC<{
 
       return setGlobalValueMedia(index, value);
     },
-    [current, global, internal]
+    [current, global, internal],
   );
 
   const appendImages = useCallback(
@@ -320,7 +309,7 @@ export const EditorWrapper: FC<{
 
       return appendGlobalValueMedia(index, value);
     },
-    [current, global, internal]
+    [current, global, internal],
   );
 
   const changeOrder = useCallback(
@@ -334,7 +323,7 @@ export const EditorWrapper: FC<{
       changeOrderGlobal(index, direction);
       setLoaded(false);
     },
-    [changeOrderInternal, changeOrderGlobal, current, global, internal]
+    [changeOrderInternal, changeOrderGlobal, current, global, internal],
   );
 
   const goBackToGlobal = useCallback(async () => {
@@ -342,9 +331,9 @@ export const EditorWrapper: FC<{
       await deleteDialog(
         t(
           'are_you_sure_go_back_to_global_mode',
-          'This action is irreversible. Are you sure you want to go back to global mode?'
+          'This action is irreversible. Are you sure you want to go back to global mode?',
         ),
-        t('yes_go_back_to_global_mode', 'Yes, go back to global mode')
+        t('yes_go_back_to_global_mode', 'Yes, go back to global mode'),
       )
     ) {
       setLoaded(false);
@@ -384,18 +373,15 @@ export const EditorWrapper: FC<{
         },
       ]);
     },
-    [current, global, internal]
+    [current, global, internal],
   );
 
   const deletePost = useCallback(
     (index: number) => async () => {
       if (
         !(await deleteDialog(
-          t(
-            'are_you_sure_delete_this_post',
-            'Are you sure you want to delete this post?'
-          ),
-          t('yes_delete_it', 'Yes, delete it!')
+          t('are_you_sure_delete_this_post', 'Are you sure you want to delete this post?'),
+          t('yes_delete_it', 'Yes, delete it!'),
         ))
       ) {
         return;
@@ -411,18 +397,14 @@ export const EditorWrapper: FC<{
       deleteGlobalValue(index);
       setLoaded(false);
     },
-    [current, global, internal, t]
+    [current, global, internal, t],
   );
 
   const postButtons = (index: number) => (
     <div className="flex items-center mobile:flex-row-reverse mobile:gap-[8px]">
       <div className="flex-1 mobile:flex-none mobile:empty:hidden">
         {comments && (
-          <AddPostButton
-            num={index}
-            onClick={addValue(index)}
-            postComment={postComment}
-          />
+          <AddPostButton num={index} onClick={addValue(index)} postComment={postComment} />
         )}
       </div>
       {!!internal && !existingData?.integration && (
@@ -460,7 +442,7 @@ export const EditorWrapper: FC<{
         'relative flex-col gap-[20px] flex-1 min-w-0 mobile:flex mobile:gap-0 mobile:pb-[64px]',
         (items.length === 1 || !canEdit || !comments) && 'flex',
         ((!canEdit && !isCreateSet) || !comments) &&
-          'bg-newSettings mobile:bg-transparent rounded-[12px]'
+          'bg-newSettings mobile:bg-transparent rounded-[12px]',
       )}
     >
       {isCreateSet && current !== 'global' && (
@@ -475,7 +457,7 @@ export const EditorWrapper: FC<{
             <div className="text-[14px] font-[600] text-white mobile:text-textColor">
               {t(
                 'cant_edit_networks_when_creating_set',
-                "You can't edit networks when creating a set"
+                "You can't edit networks when creating a set",
               )}
             </div>
           </div>
@@ -500,7 +482,7 @@ export const EditorWrapper: FC<{
             <div className="text-[14px] font-[600] text-white mobile:text-textColor">
               {t(
                 'click_to_exit_global_editing',
-                'Click this button to exit global editing and customize the post for this channel'
+                'Click this button to exit global editing and customize the post for this channel',
               )}
             </div>
             <div>
@@ -521,7 +503,7 @@ export const EditorWrapper: FC<{
             index === 0 && 'rounded-t-[12px]',
             (index === items.length - 1 || !comments) && 'rounded-b-[12px]',
             !canEdit && !isCreateSet && 'blur-s',
-            ((!canEdit && index > 0) || (!comments && index > 0)) && 'hidden'
+            ((!canEdit && index > 0) || (!comments && index > 0)) && 'hidden',
           )}
         >
           <div className="flex gap-[5px] mobile:gap-[16px] flex-1 w-full min-w-0">
@@ -559,9 +541,7 @@ export const EditorWrapper: FC<{
                 selectedIntegration={selectedIntegration}
                 chars={chars}
                 childButton={
-                  (canEdit && items.length - 1 === index) || !comments
-                    ? postButtons(index)
-                    : null
+                  (canEdit && items.length - 1 === index) || !comments ? postButtons(index) : null
                 }
                 toolBarEnd={active === index ? postButtons(index) : undefined}
               />
@@ -572,7 +552,7 @@ export const EditorWrapper: FC<{
                   // on phones the icons sit in the corner, next to the first line
                   'flex flex-col items-center gap-[10px] pe-[12px] mobile:absolute mobile:top-[24px] mobile:end-0 mobile:z-[100] mobile:flex-row-reverse mobile:gap-[12px] mobile:pe-0',
                   // the first post can't be deleted on phones, like the app
-                  index === 0 && 'mobile:hidden'
+                  index === 0 && 'mobile:hidden',
                 )}
               >
                 <div className="mobile:hidden">
@@ -586,16 +566,11 @@ export const EditorWrapper: FC<{
                   <TrashIcon
                     onClick={deletePost(index)}
                     data-tooltip-id="tooltip"
-                    data-tooltip-content={t(
-                      'delete_post_tooltip',
-                      'Delete Post'
-                    )}
+                    data-tooltip-content={t('delete_post_tooltip', 'Delete Post')}
                     className="cursor-pointer text-[#FF3F3F]"
                   />
                 )}
-                {index > 0 && (
-                  <DelayComponent currentIndex={index} currentDelay={g.delay} />
-                )}
+                {index > 0 && <DelayComponent currentIndex={index} currentDelay={g.delay} />}
               </div>
             )}
           </div>
@@ -686,17 +661,14 @@ export const Editor: FC<{
       const images = files.filter((file) => file.type.startsWith('image/'));
       if (images.length < files.length) {
         toaster.show(
-          t(
-            'only_images_can_be_added_to_the_content',
-            'Only images can be added to the content'
-          ),
-          'warning'
+          t('only_images_can_be_added_to_the_content', 'Only images can be added to the content'),
+          'warning',
         );
       }
 
       return images;
     },
-    [inlineImages, toaster, t]
+    [inlineImages, toaster, t],
   );
 
   const onDrop = useCallback(
@@ -712,9 +684,9 @@ export const Editor: FC<{
         toaster.show(
           t(
             'upload_size_limit_exceeded',
-            'Upload size limit exceeded. Maximum 1 GB per upload session.'
+            'Upload size limit exceeded. Maximum 1 GB per upload session.',
           ),
-          'warning'
+          'warning',
         );
         return;
       }
@@ -725,7 +697,7 @@ export const Editor: FC<{
         uppy.addFile(file);
       }
     },
-    [uppy, toaster, t, filterFiles]
+    [uppy, toaster, t, filterFiles],
   );
 
   const paste = useCallback(
@@ -768,9 +740,9 @@ export const Editor: FC<{
         toaster.show(
           t(
             'upload_size_limit_exceeded',
-            'Upload size limit exceeded. Maximum 1 GB per upload session.'
+            'Upload size limit exceeded. Maximum 1 GB per upload session.',
           ),
-          'warning'
+          'warning',
         );
         return false;
       }
@@ -786,7 +758,7 @@ export const Editor: FC<{
       // the uploaded pictures replace the pasted html
       return inlineImages;
     },
-    [uppy, num, comments, toaster, t, inlineImages, filterFiles]
+    [uppy, num, comments, toaster, t, inlineImages, filterFiles],
   );
 
   // a drag that starts on the page (like moving a picture inside the editor)
@@ -818,10 +790,7 @@ export const Editor: FC<{
   const { getRootProps, isDragActive } = useDropzone({
     onDrop: (files, _, event) => {
       if (loading) {
-        toaster.show(
-          'Upload current in progress, please wait and then try again.',
-          'warning'
-        );
+        toaster.show('Upload current in progress, please wait and then try again.', 'warning');
         return;
       }
 
@@ -852,7 +821,7 @@ export const Editor: FC<{
       editorRef?.current?.editor?.commands?.insertContent(emoji);
       editorRef?.current?.editor?.commands?.focus();
     },
-    [props.value, id]
+    [props.value, id],
   );
 
   // the extensions are fixed once the editor is created, rebuild it when they change
@@ -879,7 +848,7 @@ export const Editor: FC<{
   // phones: a tap on an empty part of the post starts typing in it
   const focusOnEmpty = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const control = (e.target as HTMLElement).closest(
-      '.ProseMirror, .cursor-pointer, .group, .post-toolbar, button, input, aside, img, video'
+      '.ProseMirror, .cursor-pointer, .group, .post-toolbar, button, input, aside, img, video',
     );
     if (
       !window.matchMedia('(max-width: 1025px)').matches ||
@@ -900,9 +869,7 @@ export const Editor: FC<{
     }
 
     const update = () => {
-      setKeyboard(
-        Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
-      );
+      setKeyboard(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop));
     };
     update();
     viewport.addEventListener('resize', update);
@@ -919,10 +886,7 @@ export const Editor: FC<{
 
   return (
     <div
-      className={clsx(
-        'flex flex-col gap-[20px] flex-1 min-w-0',
-        flat && 'flat-editor'
-      )}
+      className={clsx('flex flex-col gap-[20px] flex-1 min-w-0', flat && 'flat-editor')}
       onClick={flat ? focusOnEmpty : undefined}
     >
       <div
@@ -932,7 +896,7 @@ export const Editor: FC<{
           // the composer has no cards on phones, the text lines up with the page
           flat && 'mobile:px-0 mobile:pb-0',
           // the space above a comment belongs to it, so a tap there types in it
-          flat && (num ? 'mobile:pt-[24px]' : 'mobile:pt-0')
+          flat && (num ? 'mobile:pt-[24px]' : 'mobile:pt-0'),
         )}
         id={id}
       >
@@ -940,8 +904,8 @@ export const Editor: FC<{
           <div {...getRootProps()} className="flex flex-1 flex-col">
             <div
               className={clsx(
-                'absolute left-0 top-0 w-full h-full bg-black/70 z-[300] transition-all items-center justify-center flex text-white text-sm',
-                !isDragActive ? 'pointer-events-none opacity-0' : 'opacity-100'
+                'absolute left-0 top-0 w-full h-full bg-black/70 z-[300] transition-[color,background-color,border-color,opacity,transform] items-center justify-center flex text-white text-sm',
+                !isDragActive ? 'pointer-events-none opacity-0' : 'opacity-100',
               )}
             >
               {t('drop_files_here_to_upload', 'Drop your files here to upload')}
@@ -953,7 +917,7 @@ export const Editor: FC<{
                 flat && 'mobile:px-0 mobile:pt-0',
                 flat && !active && 'mobile:text-textItemBlur',
                 // room for the delay and delete icons of a comment
-                flat && !!num && 'mobile:pe-[68px]'
+                flat && !!num && 'mobile:pe-[68px]',
               )}
             >
               <OnlyEditor
@@ -967,10 +931,7 @@ export const Editor: FC<{
               />
             </div>
             <div
-              className={clsx(
-                'bg-newBgColorInner flex-1',
-                flat && 'mobile:hidden'
-              )}
+              className={clsx('bg-newBgColorInner flex-1', flat && 'mobile:hidden')}
               onClick={() => {
                 if (editorRef?.current?.editor?.isFocused) {
                   return;
@@ -997,7 +958,7 @@ export const Editor: FC<{
               className={clsx(
                 'w-full h-[46px] bg-newBgColorInner cursor-text',
                 // the upload progress shows over this space
-                flat && !loading && 'mobile:hidden'
+                flat && !loading && 'mobile:hidden',
               )}
               onClick={() => {
                 if (editorRef?.current?.editor?.isFocused) {
@@ -1020,8 +981,7 @@ export const Editor: FC<{
                     name="image"
                     insertInContent={
                       inlineImages
-                        ? (media) =>
-                            insertImages(editorRef?.current?.editor, media)
+                        ? (media) => insertImages(editorRef?.current?.editor, media)
                         : undefined
                     }
                     information={
@@ -1067,10 +1027,7 @@ export const Editor: FC<{
                           )}
                         <div
                           data-tooltip-id="tooltip"
-                          data-tooltip-content={t(
-                            'insert_emoji',
-                            'Insert Emoji'
-                          )}
+                          data-tooltip-content={t('insert_emoji', 'Insert Emoji')}
                           className="select-none cursor-pointer rounded-[6px] mobile:rounded-[8px] w-[30px] h-[30px] mobile:w-[40px] mobile:h-[40px] bg-newColColor mobile:bg-newSettings flex justify-center items-center"
                           onClick={() => setEmojiPickerOpen(!emojiPickerOpen)}
                         >
@@ -1089,19 +1046,14 @@ export const Editor: FC<{
                           <div
                             className={clsx(
                               'absolute z-[500] -start-[50px]',
-                              num === 0 && allValues?.length > 1
-                                ? 'top-[35px]'
-                                : 'bottom-[35px]',
+                              num === 0 && allValues?.length > 1 ? 'top-[35px]' : 'bottom-[35px]',
                               // the toolbar scrolls on phones and would cut the picker
-                              'mobile:fixed mobile:inset-x-0 mobile:top-auto mobile:bottom-[72px] mobile:flex mobile:justify-center mobile:pointer-events-none mobile:child:pointer-events-auto'
+                              'mobile:fixed mobile:inset-x-0 mobile:top-auto mobile:bottom-[72px] mobile:flex mobile:justify-center mobile:pointer-events-none mobile:child:pointer-events-auto',
                             )}
                           >
                             <EmojiPicker
                               height={400}
-                              theme={
-                                (localStorage.getItem('mode') as Theme) ||
-                                Theme.DARK
-                              }
+                              theme={(localStorage.getItem('mode') as Theme) || Theme.DARK}
                               onEmojiClick={(e) => {
                                 addText(e.emoji);
                                 setEmojiPickerOpen(false);
@@ -1118,14 +1070,12 @@ export const Editor: FC<{
                           ? clsx(
                               'post-toolbar mobile:fixed mobile:bottom-0 mobile:inset-x-0 mobile:items-center mobile:px-[16px] mobile:py-[12px] mobile:bg-newBgColorInner',
                               // the picker opens from the bar and has to cover the top bar
-                              emojiPickerOpen ? 'mobile:z-[500]' : 'mobile:z-[440]'
+                              emojiPickerOpen ? 'mobile:z-[500]' : 'mobile:z-[440]',
                             )
                           : 'mobile:hidden'
                         : undefined
                     }
-                    toolsStyle={
-                      flat && active && keyboard ? { bottom: keyboard } : undefined
-                    }
+                    toolsStyle={flat && active && keyboard ? { bottom: keyboard } : undefined}
                     toolBarEnd={
                       flat && active ? (
                         <div className="hidden mobile:flex">{toolBarEnd}</div>
@@ -1165,7 +1115,7 @@ export const OnlyEditor = forwardRef<
   const { internal } = useLaunchStore(
     useShallow((state) => ({
       internal: state.internal.find((p) => p.integration.id === state.current),
-    }))
+    })),
   );
 
   const loadList = useCallback(
@@ -1195,7 +1145,7 @@ export const OnlyEditor = forwardRef<
         return [];
       }
     },
-    [internal, fetch]
+    [internal, fetch],
   );
 
   const editor = useEditor({
@@ -1254,7 +1204,7 @@ export const OnlyEditor = forwardRef<
 
                   // only allow protocols specified in ctx.protocols
                   const allowedProtocols = ctx.protocols.map((p) =>
-                    typeof p === 'string' ? p : p.scheme
+                    typeof p === 'string' ? p : p.scheme,
                   );
 
                   if (!allowedProtocols.includes(protocol)) {
@@ -1277,15 +1227,10 @@ export const OnlyEditor = forwardRef<
                   }
 
                   // construct URL
-                  const parsedUrl = url.includes(':')
-                    ? new URL(url)
-                    : new URL(`https://${url}`);
+                  const parsedUrl = url.includes(':') ? new URL(url) : new URL(`https://${url}`);
 
                   // only auto-link if the domain is not in the disallowed list
-                  const disallowedDomains = [
-                    'example-no-autolink.com',
-                    'another-no-autolink.com',
-                  ];
+                  const disallowedDomains = ['example-no-autolink.com', 'another-no-autolink.com'];
                   const domain = parsedUrl.hostname;
 
                   return !disallowedDomains.includes(domain);
@@ -1394,12 +1339,9 @@ export const OnlyEditor = forwardRef<
             text
               .split(/\r\n?|\n/)
               .map((line) =>
-                schema.nodes.paragraph.create(
-                  null,
-                  line ? schema.text(line, marks) : undefined
-                )
-              )
-          )
+                schema.nodes.paragraph.create(null, line ? schema.text(line, marks) : undefined),
+              ),
+          ),
         );
       },
     },

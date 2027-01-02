@@ -1,0 +1,33 @@
+start 2026-12-28T23:33:09+08:00
+archived report.html a2f4b99b7867a428d39ed2f3064e3d606367cbab8d21ed0604d36495581e7963
+archived README.md b7902975cb1cfb250cd1a18af064380e85dda8981f51884754345db27cd0078c
+archived lab.cjs 968ba17cd11bbe5d6334deab64ef9b68a60bf21345a998a09c6828c587a40314
+archived worker.mjs 26ddb74da6f1aa1a24fcf5804687ace6a74b9152b6a0608a1dbabec307a1a443
+archived package.json 0b6883683426888237c469ef1cfbdf78b35d3fbbdc94329df88ff9e66e9aef9c
+archived package-lock.json 39a87b2afeba7cda13a2ef21f2625ffbd4e695eb266380b3e9cf74b39caa2953
+archived results-fixed-1024.json 0c45c3855168e5d6368fd3a675ffb3d664e83dc3290aa0aa49879242c24291b9
+archived results-fixed-2048.json c080ea5f7d9f5efc997c6e668f6810b5e74e73273f1cb389b8e3a045b72349dd
+outer_sha256 e151d36ae051e4d0ad329cea4d879ff8423e541354238a15499f4ef7ff59c627 all_8_entries_exact report_exact
+node v24.21.0
+verified_cache_sha512 31 miniflare 5.20261217.1 workerd 1.20261217.1 no_install_scripts
+history 1024 [{"name": "source", "total": 1073754169, "chunk": 16777216, "run": "fixed"}, {"name": "first", "offset": 16777216}, {"name": "partial-503", "offset": 16777216}, {"name": "restarted", "offset": 22020096}, {"name": "ack-lost", "code": 0, "statusAfterProbe": 201}, {"name": "verified", "bytes": 1073754169, "receivedWireBytes": 1085288505, "parts": 65, "queries": 3, "acks": 63, "completed": 1, "workerdLaunches": 2, "stream": "fixed", "hashMatch": true, "contentLength": true, "sourceChangeBlocked": true}] {'full_after_restart': 62, 'tail_bytes': 11546681, 'wire_minus_accepted': 11534336}
+replay 1024 new_namespace=loopback_only False
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+source {"total":1073754169,"chunk":16777216,"run":"fixed"}
+first {"offset":16777216}
+partial-503 {"offset":16777216}
+restarted {"offset":22020096}
+ack-lost {"code":0,"statusAfterProbe":201}
+verified {"bytes":1073754169,"receivedWireBytes":1085288505,"parts":65,"queries":3,"acks":63,"completed":1,"workerdLaunches":2,"stream":"fixed","hashMatch":true,"contentLength":true,"sourceChangeBlocked":true}
+checked 1024 {'full_after_restart': 62, 'tail_bytes': 11546681, 'wire_minus_accepted': 11534336} other_fields_match_history
+history 2048 [{"name": "source", "total": 2147495993, "chunk": 16777216, "run": "fixed"}, {"name": "first", "offset": 16777216}, {"name": "mid-stream-drop", "offset": 16777216}, {"name": "restarted", "offset": 22020096}, {"name": "ack-lost", "code": 0, "statusAfterProbe": 201}, {"name": "verified", "bytes": 2147495993, "receivedWireBytes": 2147545145, "parts": 129, "queries": 3, "acks": 127, "completed": 1, "workerdLaunches": 2, "stream": "fixed", "hashMatch": true, "contentLength": true, "sourceChangeBlocked": true}] {'full_after_restart': 126, 'tail_bytes': 11546681, 'wire_minus_accepted': 49152}
+replay 2048 new_namespace=loopback_only True
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+source {"total":2147495993,"chunk":16777216,"run":"fixed"}
+first {"offset":16777216}
+mid-stream-drop {"offset":16777216}
+restarted {"offset":22020096}
+ack-lost {"code":0,"statusAfterProbe":201}
+verified {"bytes":2147495993,"receivedWireBytes":2147520569,"parts":129,"queries":3,"acks":127,"completed":1,"workerdLaunches":2,"stream":"fixed","hashMatch":true,"contentLength":true,"sourceChangeBlocked":true}
+checked 2048 {'full_after_restart': 126, 'tail_bytes': 11546681, 'wire_minus_accepted': 24576} other_fields_match_history
+cleaned 2026-12-28T23:33:37+08:00

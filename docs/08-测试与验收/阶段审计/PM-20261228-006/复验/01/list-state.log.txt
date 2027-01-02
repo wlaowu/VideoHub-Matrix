@@ -1,0 +1,14 @@
+state=all ["future-ERROR","future-PUBLISHED","future-QUEUE","future-DRAFT"]
+state=scheduled ["future-QUEUE"]
+state=draft ["future-DRAFT"]
+state=published ["past-PUBLISHED","future-PUBLISHED"]
+state=error rejected by DTO
+✔ Every permitted list state excludes the synthetic past ERROR (4.537361ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 878.622949

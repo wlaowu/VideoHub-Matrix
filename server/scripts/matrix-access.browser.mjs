@@ -1,6 +1,7 @@
 // Optional Chromium coverage within matrix-access.postgres.mjs's throwaway database.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { checkPicker, workspaceLink } from './matrix-workspace.browser.mjs';
 import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -47,11 +48,17 @@ export async function verifyWeb({ root, origin, base, initial, db, org }) {
       } catch {}
       await delay(200);
     }
-    browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true });
+    browser = await chromium.launch({
+      executablePath: '/usr/bin/chromium',
+      headless: true,
+    });
     const errors = [],
       foreign = [];
     async function pageFor(width) {
-      const page = await browser.newPage({ locale: 'zh-CN', viewport: { width, height: 920 } });
+      const page = await browser.newPage({
+        locale: 'zh-CN',
+        viewport: { width, height: 920 },
+      });
       page.setDefaultTimeout(10000);
       await page.route('**/*', (route) => {
         const u = new URL(route.request().url());
@@ -72,13 +79,18 @@ export async function verifyWeb({ root, origin, base, initial, db, org }) {
     const password = randomBytes(24).toString('hex');
     const admin = await pageFor(1366);
     await login(admin, 'admin@example.test', initial);
+    await admin.waitForURL('**/overview');
+    await workspaceLink(admin, '发布日历').click();
     await admin.waitForURL('**/launches');
-    await admin.getByText('成员与频道管理', { exact: true }).click();
+    await workspaceLink(admin, '成员与频道管理').click();
     await admin.getByLabel('运营人员邮箱').fill(email);
     await admin.getByLabel(/初始密码/).fill(initial);
     await admin.getByText('创建运营账号', { exact: true }).click();
     await admin.getByText(/已创建运营账号/).waitFor();
-    assert.equal(await admin.getByLabel(/初始密码/).inputValue(), '');
+    assert.ok(
+      (await admin.getByLabel(/初始密码/).inputValue()) === '',
+      '创建成功时必须立即清空初始密码',
+    );
     const operator = await pageFor(390);
     await login(operator, email, initial);
     await operator.waitForURL('**/auth/change-password');
@@ -101,7 +113,9 @@ export async function verifyWeb({ root, origin, base, initial, db, org }) {
     });
     await admin.setViewportSize({ width: 390, height: 920 });
     const select = admin.getByLabel('YouTube 频道', { exact: true });
+    await checkPicker(admin, select, 'channel-picker');
     await select.selectOption(target.id);
+    await checkPicker(admin, admin.getByLabel('接任运营人员'), 'successor-picker');
     await admin.getByLabel('接任运营人员').selectOption(member.id);
     const submit = admin.getByText('确认分配或交接', { exact: true });
     const bounds = await submit.boundingBox();
@@ -121,7 +135,10 @@ export async function verifyWeb({ root, origin, base, initial, db, org }) {
       .waitFor({ timeout: 25000 });
     assert.equal(await operator.getByText(/演示频道 UC-A/).count(), 0);
     await admin.reload({ waitUntil: 'networkidle' });
-    await admin.getByText('成员与频道管理', { exact: true }).click();
+    await admin.getByRole('button', { name: '打开导航' }).click();
+    await workspaceLink(admin, '成员与频道管理').click();
+    await admin.waitForURL('**/members');
+    await checkPicker(admin, admin.getByLabel('要停用的运营账号'), 'disable-picker');
     await admin.getByLabel('要停用的运营账号').selectOption(member.id);
     const disabled = admin.waitForResponse(
       (r) => r.url() === base + '/matrix/members/disable' && r.request().method() === 'POST',

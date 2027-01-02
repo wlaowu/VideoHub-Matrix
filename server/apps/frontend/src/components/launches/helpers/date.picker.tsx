@@ -1,15 +1,12 @@
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 import { FC, useCallback, useState } from 'react';
 import dayjs from 'dayjs';
 import clsx from 'clsx';
 import { Calendar, TimeInput } from '@mantine/dates';
 import { useClickOutside } from '@mantine/hooks';
-import { Button } from '@gitroom/react/form/button';
 import { isUSCitizen } from './isuscitizen.utils';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import {
-  newDayjs,
-  toPickerDate,
-} from '@gitroom/frontend/components/layout/set.timezone';
+import { newDayjs, toPickerDate } from '@gitroom/frontend/components/layout/set.timezone';
 import {
   CalendarIcon,
   ChevronLeftIcon,
@@ -26,8 +23,7 @@ const TimeField: FC<{
   onChange: (value: number) => void;
 }> = ({ value, min, max, pad, onChange }) => {
   const [text, setText] = useState<string | null>(null);
-  const format = (num: number) =>
-    pad ? String(num).padStart(2, '0') : String(num);
+  const format = (num: number) => (pad ? String(num).padStart(2, '0') : String(num));
   const step = (delta: number) => () => {
     const range = max - min + 1;
     onChange(((value - min + delta + range) % range) + min);
@@ -79,11 +75,11 @@ export const DatePickerPanel: FC<{
         newDayjs(
           type === 'time'
             ? date.format('YYYY-MM-DD') + ' ' + dayjs(day).format('HH:mm:ss')
-            : dayjs(day).format('YYYY-MM-DD') + ' ' + date.format('HH:mm:ss')
-        )
+            : dayjs(day).format('YYYY-MM-DD') + ' ' + date.format('HH:mm:ss'),
+        ),
       );
     },
-    [date]
+    [date],
   );
 
   const changeTime = useCallback(
@@ -92,11 +88,11 @@ export const DatePickerPanel: FC<{
         newDayjs(
           date.format('YYYY-MM-DD') +
             ' ' +
-            [hour, minute, 0].map((p) => String(p).padStart(2, '0')).join(':')
-        )
+            [hour, minute, 0].map((p) => String(p).padStart(2, '0')).join(':'),
+        ),
       );
     },
-    [date]
+    [date],
   );
 
   if (sheet) {
@@ -105,39 +101,25 @@ export const DatePickerPanel: FC<{
     return (
       <div className="flex flex-col">
         <div className="flex items-center gap-[16px] mb-[12px]">
-          <div className="w-[55px] text-[15px] font-[600]">
-            {t('date', 'Date')}
-          </div>
+          <div className="w-[55px] text-[15px] font-[600]">{t('date', 'Date')}</div>
           <div className="flex-1 h-[52px] px-[16px] flex items-center rounded-[10px] border border-newColColor bg-newBgColorInner text-[14px]">
             {date.format('ddd, D MMMM')}
           </div>
         </div>
         <div className="bg-newSettings rounded-[12px] px-[16px] py-[12px] mb-[24px]">
           <div className="flex items-center gap-[8px] mb-[12px]">
-            <div className="flex-1 text-[15px] font-[600]">
-              {dayjs(month).format('MMMM, YYYY')}
-            </div>
+            <div className="flex-1 text-[15px] font-[600]">{dayjs(month).format('MMMM, YYYY')}</div>
             <div
-              onClick={() =>
-                setMonth(dayjs(month).subtract(1, 'month').toDate())
-              }
+              onClick={() => setMonth(dayjs(month).subtract(1, 'month').toDate())}
               className="w-[32px] h-[32px] flex justify-center items-center cursor-pointer text-textItemBlur"
             >
-              <ChevronLeftIcon
-                size={20}
-                strokeWidth={1.8}
-                className="rtl:rotate-180"
-              />
+              <ChevronLeftIcon size={20} strokeWidth={1.8} className="rtl:rotate-180" />
             </div>
             <div
               onClick={() => setMonth(dayjs(month).add(1, 'month').toDate())}
               className="w-[32px] h-[32px] flex justify-center items-center cursor-pointer text-textItemBlur"
             >
-              <ChevronRightIcon
-                size={20}
-                strokeWidth={1.8}
-                className="rtl:rotate-180"
-              />
+              <ChevronRightIcon size={20} strokeWidth={1.8} className="rtl:rotate-180" />
             </div>
           </div>
           <Calendar
@@ -159,7 +141,7 @@ export const DatePickerPanel: FC<{
                   ? '!text-newTextColor/20 !font-[400]'
                   : dayjs(day).isSame(toPickerDate(newDayjs()), 'day')
                   ? '!text-[#FC69FF] !font-[600]'
-                  : '!text-textItemBlur !font-[400]'
+                  : '!text-textItemBlur !font-[400]',
               )
             }
             classNames={{
@@ -172,9 +154,7 @@ export const DatePickerPanel: FC<{
           />
         </div>
         <div className="flex items-center gap-[16px]">
-          <div className="w-[55px] text-[15px] font-[600]">
-            {t('time', 'Time')}
-          </div>
+          <div className="w-[55px] text-[15px] font-[600]">{t('time', 'Time')}</div>
           <div className="flex items-center gap-[12px] min-w-0">
             <div className="flex rtl:flex-row-reverse items-center gap-[4px] min-w-0">
               {twelveHours ? (
@@ -182,9 +162,7 @@ export const DatePickerPanel: FC<{
                   value={date.hour() % 12 || 12}
                   min={1}
                   max={12}
-                  onChange={(hour) =>
-                    changeTime((hour % 12) + (pm ? 12 : 0), date.minute())
-                  }
+                  onChange={(hour) => changeTime((hour % 12) + (pm ? 12 : 0), date.minute())}
                 />
               ) : (
                 <TimeField
@@ -209,17 +187,10 @@ export const DatePickerPanel: FC<{
                 {[false, true].map((isPm) => (
                   <div
                     key={String(isPm)}
-                    onClick={() =>
-                      changeTime(
-                        (date.hour() % 12) + (isPm ? 12 : 0),
-                        date.minute()
-                      )
-                    }
+                    onClick={() => changeTime((date.hour() % 12) + (isPm ? 12 : 0), date.minute())}
                     className={clsx(
                       'w-[44px] h-[44px] flex justify-center items-center rounded-[6px] text-[14px] cursor-pointer select-none',
-                      isPm === pm
-                        ? 'bg-boxFocused text-textItemFocused'
-                        : 'text-textItemBlur'
+                      isPm === pm ? 'bg-boxFocused text-textItemFocused' : 'text-textItemBlur',
                     )}
                   >
                     {isPm ? 'pm' : 'am'}

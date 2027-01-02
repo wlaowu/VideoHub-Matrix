@@ -6,10 +6,7 @@ import useSWR from 'swr';
 import { orderBy } from 'lodash';
 import clsx from 'clsx';
 import SafeImage from '@gitroom/react/helpers/safe.image';
-import {
-  isBrandMark,
-  PlatformIcon,
-} from '@gitroom/frontend/components/ui/platform.icon.component';
+import { isBrandMark, PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
 import { AddProviderComponent } from '@gitroom/frontend/components/launches/add.provider.component';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
@@ -44,7 +41,7 @@ export const OnboardingModal: FC<OnboardingModalProps> = ({ onClose }) => {
       t('connect_agents', 'Connect Agents'),
       t('watch_tutorial', 'Watch Tutorial'),
     ],
-    [t]
+    [t],
   );
 
   return (
@@ -77,16 +74,14 @@ export const OnboardingModal: FC<OnboardingModalProps> = ({ onClose }) => {
             <div className="flex items-center justify-center gap-[16px]">
               {steps.map((label, index) => (
                 <Fragment key={label}>
-                  {index > 0 && (
-                    <div className="w-[40px] h-[2px] bg-boxFocused" />
-                  )}
+                  {index > 0 && <div className="w-[40px] h-[2px] bg-boxFocused" />}
                   <div className="flex items-center gap-[8px]">
                     <div
                       className={clsx(
                         'w-[32px] h-[32px] rounded-full flex items-center justify-center text-[14px] font-semibold transition-colors',
                         step === index + 1
                           ? 'bg-boxFocused text-textItemFocused'
-                          : 'bg-newTableHeader'
+                          : 'bg-newTableHeader',
                       )}
                     >
                       {index + 1}
@@ -94,7 +89,7 @@ export const OnboardingModal: FC<OnboardingModalProps> = ({ onClose }) => {
                     <span
                       className={clsx(
                         'text-[14px]',
-                        step === index + 1 ? 'font-medium' : 'text-textColor'
+                        step === index + 1 ? 'font-medium' : 'text-textColor',
                       )}
                     >
                       {label}
@@ -105,21 +100,9 @@ export const OnboardingModal: FC<OnboardingModalProps> = ({ onClose }) => {
             </div>
 
             {/* Step content */}
-            {step === 1 && (
-              <OnboardingStep1
-                onNext={() => setStep(2)}
-                onSkip={() => setStep(2)}
-              />
-            )}
-            {step === 2 && (
-              <OnboardingStep2
-                onBack={() => setStep(1)}
-                onNext={() => setStep(3)}
-              />
-            )}
-            {step === 3 && (
-              <OnboardingStep3 onBack={() => setStep(2)} onFinish={onClose} />
-            )}
+            {step === 1 && <OnboardingStep1 onNext={() => setStep(2)} onSkip={() => setStep(2)} />}
+            {step === 2 && <OnboardingStep2 onBack={() => setStep(1)} onNext={() => setStep(3)} />}
+            {step === 3 && <OnboardingStep3 onBack={() => setStep(2)} onFinish={onClose} />}
           </div>
         </div>
       </div>
@@ -127,10 +110,7 @@ export const OnboardingModal: FC<OnboardingModalProps> = ({ onClose }) => {
   );
 };
 
-const OnboardingStep1: FC<{ onNext: () => void; onSkip: () => void }> = ({
-  onNext,
-  onSkip,
-}) => {
+const OnboardingStep1: FC<{ onNext: () => void; onSkip: () => void }> = ({ onNext, onSkip }) => {
   const fetch = useFetch();
   const t = useT();
 
@@ -154,11 +134,7 @@ const OnboardingStep1: FC<{ onNext: () => void; onSkip: () => void }> = ({
   });
 
   const sortedIntegrations = useMemo(() => {
-    return orderBy(
-      integrations,
-      ['type', 'disabled', 'identifier'],
-      ['desc', 'asc', 'asc']
-    );
+    return orderBy(integrations, ['type', 'disabled', 'identifier'], ['desc', 'asc', 'asc']);
   }, [integrations]);
 
   const { data } = useSWR('get-all-integrations-onboarding', getIntegrations);
@@ -172,7 +148,7 @@ const OnboardingStep1: FC<{ onNext: () => void; onSkip: () => void }> = ({
         <div className="text-[14px] text-customColor18">
           {t(
             'connect_social_media_to_start',
-            'Connect your social media accounts to start scheduling posts'
+            'Connect your social media accounts to start scheduling posts',
           )}
         </div>
       </div>
@@ -181,8 +157,7 @@ const OnboardingStep1: FC<{ onNext: () => void; onSkip: () => void }> = ({
       {sortedIntegrations.length > 0 && (
         <div className="bg-newTableHeader rounded-[8px] p-[16px]">
           <div className="text-[14px] font-medium mb-[12px]">
-            {t('connected_channels', 'Connected Channels')} (
-            {sortedIntegrations.length})
+            {t('connected_channels', 'Connected Channels')} ({sortedIntegrations.length})
           </div>
           <div className="flex flex-wrap gap-[12px]">
             {sortedIntegrations.map((integration: any) => (
@@ -197,7 +172,7 @@ const OnboardingStep1: FC<{ onNext: () => void; onSkip: () => void }> = ({
                     'relative',
                     isBrandMark(integration.identifier)
                       ? 'flex items-center gap-[8px]'
-                      : 'w-[28px] h-[28px]'
+                      : 'w-[28px] h-[28px]',
                   )}
                 >
                   <SafeImage
@@ -212,8 +187,7 @@ const OnboardingStep1: FC<{ onNext: () => void; onSkip: () => void }> = ({
                     size={14}
                     channel={integration.internalId}
                     className={clsx(
-                      !isBrandMark(integration.identifier) &&
-                        'absolute -bottom-[3px] -end-[3px]'
+                      !isBrandMark(integration.identifier) && 'absolute -bottom-[3px] -end-[3px]',
                     )}
                     iconClassName="rounded-full border border-fifth"
                   />
@@ -244,7 +218,7 @@ const OnboardingStep1: FC<{ onNext: () => void; onSkip: () => void }> = ({
       <div className="flex justify-end pt-[24px] mt-[8px]">
         <button
           onClick={onNext}
-          className="group flex items-center gap-[12px] bg-gradient-to-r from-[#622aff] to-[#8b5cf6] hover:from-[#7c3aff] hover:to-[#9d6eff] text-white font-semibold px-[32px] py-[14px] rounded-[12px] text-[16px] transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40"
+          className="group flex items-center gap-[12px] bg-gradient-to-r from-[#622aff] to-[#8b5cf6] hover:from-[#7c3aff] hover:to-[#9d6eff] text-white font-semibold px-[32px] py-[14px] rounded-[12px] text-[16px] transition-[color,background-color,border-color,opacity,transform] shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40"
         >
           {sortedIntegrations.length > 0
             ? t('continue', 'Continue')
@@ -284,7 +258,7 @@ type OnboardingAgent = (typeof onboardingAgents)[number];
 // Every other MCP client, grouped under one tab with its own picker
 const otherTab = 'Other agents' as const;
 const otherAgents = mcpClients.filter(
-  (client) => !(onboardingAgents as readonly string[]).includes(client)
+  (client) => !(onboardingAgents as readonly string[]).includes(client),
 );
 
 // Not an agent, a tab showing the raw API key for people integrating by hand
@@ -293,18 +267,14 @@ type OnboardingTab = OnboardingAgent | typeof otherTab | typeof apiTab;
 
 const cliCommands = localCliSteps.map((step) => step.code);
 
-const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
-  onBack,
-  onNext,
-}) => {
+const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({ onBack, onNext }) => {
   const t = useT();
   const user = useUser();
   const { backendUrl, mcpUrl, billingEnabled } = useVariables();
   const [tab, setTab] = useState<OnboardingTab>('Claude');
   const [otherAgent, setOtherAgent] = useState<McpClient>(otherAgents[0]);
   // The client the cards describe: the tab itself, or the pick inside "Other agents"
-  const agent: AnyMcpClient | typeof apiTab =
-    tab === otherTab ? otherAgent : tab;
+  const agent: AnyMcpClient | typeof apiTab = tab === otherTab ? otherAgent : tab;
   const [auth, setAuth] = useState<McpAuth>('oauth');
   const [revealed, setRevealed] = useState(false);
   const mcpBase = mcpUrl || backendUrl;
@@ -314,16 +284,14 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
   const officialConnectors = billingEnabled || isSelfHosted;
 
   const { config, hint } =
-    agent === apiTab
-      ? { config: '', hint: '' }
-      : getMcpConfig(agent, auth, mcpBase, apiKey);
+    agent === apiTab ? { config: '', hint: '' } : getMcpConfig(agent, auth, mcpBase, apiKey);
 
   const maskedConfig =
     revealed || auth === 'oauth' || !apiKey
       ? config
       : config.replace(
           new RegExp(apiKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'),
-          '*'.repeat(apiKey.length)
+          '*'.repeat(apiKey.length),
         );
 
   const connector =
@@ -358,7 +326,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
         <div className="text-[13px] text-customColor18 mt-[2px]">
           {t(
             'chat_onboarding_description',
-            'No MCP or CLI settings needed. Paste this into the chat, the agent installs the Postiz CLI and asks you for your API key.'
+            'No MCP or CLI settings needed. Paste this into the chat, the agent installs the Postiz CLI and asks you for your API key.',
           )}
         </div>
       </div>
@@ -372,9 +340,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
           </div>
         </div>
         <div className="flex flex-col gap-[8px]">
-          <div className="text-[13px] font-[600] text-customColor18">
-            {t('api_key', 'API Key')}
-          </div>
+          <div className="text-[13px] font-[600] text-customColor18">{t('api_key', 'API Key')}</div>
           <pre className="bg-newBgColorInner border border-newBorder rounded-[8px] p-[12px] text-[12px] whitespace-pre-wrap break-all overflow-x-auto leading-[1.5]">
             {maskedApiKey}
           </pre>
@@ -397,13 +363,11 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
     <>
       <div className="bg-newBgColorInnerInner rounded-[12px] border border-newBorder px-[20px] py-[14px] flex items-center justify-between gap-[12px]">
         <div>
-          <div className="text-[15px] font-[600]">
-            {t('documentation', 'Documentation')}
-          </div>
+          <div className="text-[15px] font-[600]">{t('documentation', 'Documentation')}</div>
           <div className="text-[13px] text-customColor18 mt-[2px]">
             {t(
               'api_onboarding_description',
-              'Use the Postiz API from your own code, n8n or any other automation'
+              'Use the Postiz API from your own code, n8n or any other automation',
             )}
           </div>
         </div>
@@ -418,13 +382,11 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
       </div>
       <div className="bg-newBgColorInnerInner rounded-[12px] border border-newBorder overflow-hidden">
         <div className="bg-newBgColorInner px-[20px] py-[14px] border-b border-newBorder">
-          <div className="text-[15px] font-[600]">
-            {t('api_key', 'API Key')}
-          </div>
+          <div className="text-[15px] font-[600]">{t('api_key', 'API Key')}</div>
           <div className="text-[13px] text-customColor18 mt-[2px]">
             {t(
               'api_key_onboarding_description',
-              'Send it as the Authorization header on every request'
+              'Send it as the Authorization header on every request',
             )}
           </div>
         </div>
@@ -450,19 +412,17 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
   const connectorSection = connector && (
     <div className="bg-newBgColorInnerInner rounded-[12px] border border-newBorder px-[20px] py-[14px] flex items-center justify-between gap-[12px]">
       <div>
-        <div className="text-[15px] font-[600]">
-          {t('connector', 'Connector')}
-        </div>
+        <div className="text-[15px] font-[600]">{t('connector', 'Connector')}</div>
         <div className="text-[13px] text-customColor18 mt-[2px]">
           {isSelfHosted
             ? t(
                 'connector_self_hosted_description',
                 'The official connector works with self-hosted Postiz too. When asked to sign in, choose "Use self-hosted" and enter {{url}} with your API key.',
-                { url: mcpBase, interpolation: { escapeValue: false } }
+                { url: mcpBase, interpolation: { escapeValue: false } },
               )
             : t(
                 'connector_onboarding_description',
-                'The fastest way: add Postiz with one click, you will be asked to sign in'
+                'The fastest way: add Postiz with one click, you will be asked to sign in',
               )}
         </div>
       </div>
@@ -484,7 +444,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
         <div className="text-[13px] text-customColor18 mt-[2px]">
           {t(
             'mcp_onboarding_description',
-            'Give your agent Postiz tools to create, schedule and manage posts'
+            'Give your agent Postiz tools to create, schedule and manage posts',
           )}
         </div>
       </div>
@@ -502,7 +462,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
                   'cursor-pointer px-[14px] h-[36px] text-[13px] font-[500] rounded-[8px] transition-colors',
                   auth === m
                     ? 'bg-[#612BD3] text-white'
-                    : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
+                    : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor',
                 )}
                 onClick={() => setAuth(m)}
               >
@@ -519,7 +479,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
             {auth === 'oauth' &&
               ` ${t(
                 'oauth_sign_in_hint',
-                'Your agent will open a browser window to sign in to Postiz.'
+                'Your agent will open a browser window to sign in to Postiz.',
               )}`}
           </div>
           <pre className="bg-newBgColorInner border border-newBorder rounded-[8px] p-[12px] text-[12px] whitespace-pre-wrap break-all overflow-x-auto leading-[1.5]">
@@ -549,7 +509,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
         <div className="text-[13px] text-customColor18 mt-[2px]">
           {t(
             'cli_onboarding_description',
-            'Install the Postiz CLI and the skill that teaches your agent how to use it'
+            'Install the Postiz CLI and the skill that teaches your agent how to use it',
           )}
         </div>
       </div>
@@ -558,10 +518,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
           {cliCommands.join('\n')}
         </pre>
         <div className="flex gap-[8px]">
-          <CopyButton
-            text={cliCommands.join(' && ')}
-            label={t('copy', 'Copy')}
-          />
+          <CopyButton text={cliCommands.join(' && ')} label={t('copy', 'Copy')} />
         </div>
       </div>
     </div>
@@ -576,7 +533,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
         <div className="text-[14px] text-customColor18">
           {t(
             'connect_agent_description',
-            'Pick the agent you use and let it create and schedule posts for you'
+            'Pick the agent you use and let it create and schedule posts for you',
           )}
         </div>
       </div>
@@ -594,7 +551,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
                     ? 'bg-[#612BD3] text-white'
                     : item === apiTab
                     ? 'bg-btnSimple text-[#a78bfa] hover:bg-boxHover hover:text-[#c4b5fd]'
-                    : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
+                    : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor',
                 )}
                 onClick={() => setTab(item)}
               >
@@ -613,7 +570,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
                     'cursor-pointer px-[12px] h-[32px] text-[12px] font-[500] rounded-[8px] transition-colors flex items-center gap-[6px]',
                     otherAgent === item
                       ? 'bg-[#612BD3] text-white'
-                      : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
+                      : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor',
                   )}
                   onClick={() => setOtherAgent(item)}
                 >
@@ -645,7 +602,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
         <div className="bg-newTableHeader rounded-[8px] p-[16px] text-[14px] text-customColor18 text-center w-full max-w-[860px] mx-auto">
           {t(
             'agent_access_unavailable',
-            'Agent access is not available for your current plan or role. You can set it up later under Settings > Agents / Dev.'
+            'Agent access is not available for your current plan or role. You can set it up later under Settings > Agents / Dev.',
           )}
         </div>
       )}
@@ -654,7 +611,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
       <div className="flex justify-between items-center pt-[8px] mt-auto w-full max-w-[1100px] mx-auto">
         <button
           onClick={onBack}
-          className="group flex items-center gap-[8px] bg-transparent border-2 border-boxFocused font-medium px-[24px] py-[12px] rounded-[12px] text-[15px] transition-all"
+          className="group flex items-center gap-[8px] bg-transparent border-2 border-boxFocused font-medium px-[24px] py-[12px] rounded-[12px] text-[15px] transition-[color,background-color,border-color,opacity,transform]"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -676,12 +633,12 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
         <div className="text-[13px] text-customColor18 text-center">
           {t(
             'agent_settings_later',
-            'More agents and full instructions are available under Settings > Agents / Dev'
+            'More agents and full instructions are available under Settings > Agents / Dev',
           )}
         </div>
         <button
           onClick={onNext}
-          className="group flex items-center gap-[12px] bg-gradient-to-r from-[#622aff] to-[#8b5cf6] hover:from-[#7c3aff] hover:to-[#9d6eff] text-white font-semibold px-[32px] py-[14px] rounded-[12px] text-[16px] transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40"
+          className="group flex items-center gap-[12px] bg-gradient-to-r from-[#622aff] to-[#8b5cf6] hover:from-[#7c3aff] hover:to-[#9d6eff] text-white font-semibold px-[32px] py-[14px] rounded-[12px] text-[16px] transition-[color,background-color,border-color,opacity,transform] shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40"
         >
           {t('continue_skip', 'Continue / Skip')}
           <svg
@@ -720,7 +677,7 @@ const OnboardingStep3: FC<{ onBack: () => void; onFinish: () => void }> = ({
         <div className="text-[14px] text-customColor18">
           {t(
             'watch_tutorial_description',
-            'Watch this short video to learn how to get the most out of Postiz'
+            'Watch this short video to learn how to get the most out of Postiz',
           )}
         </div>
       </div>
@@ -742,7 +699,7 @@ const OnboardingStep3: FC<{ onBack: () => void; onFinish: () => void }> = ({
       <div className="flex justify-between pt-[24px] mt-[8px]">
         <button
           onClick={onBack}
-          className="group flex items-center gap-[8px] bg-transparent border-2 border-boxFocused font-medium px-[24px] py-[12px] rounded-[12px] text-[15px] transition-all"
+          className="group flex items-center gap-[8px] bg-transparent border-2 border-boxFocused font-medium px-[24px] py-[12px] rounded-[12px] text-[15px] transition-[color,background-color,border-color,opacity,transform]"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -763,7 +720,7 @@ const OnboardingStep3: FC<{ onBack: () => void; onFinish: () => void }> = ({
         </button>
         <button
           onClick={onFinish}
-          className="group flex items-center gap-[12px] bg-gradient-to-r from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white font-semibold px-[32px] py-[14px] rounded-[12px] text-[16px] transition-all shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40"
+          className="group flex items-center gap-[12px] bg-gradient-to-r from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white font-semibold px-[32px] py-[14px] rounded-[12px] text-[16px] transition-[color,background-color,border-color,opacity,transform] shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40"
         >
           {t('get_started', 'Get Started')}
           <svg

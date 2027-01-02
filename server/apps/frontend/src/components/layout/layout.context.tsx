@@ -2,7 +2,7 @@
 
 import { ReactNode, useCallback } from 'react';
 import { FetchWrapperComponent } from '@gitroom/helpers/utils/custom.fetch';
-import { matrixHome, matrixRequest } from '@gitroom/frontend/matrix/web';
+import { matrixRequest } from '@gitroom/frontend/matrix/web';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 export function setCookie(cname: string, cvalue: string, exdays: number) {
   if (typeof document === 'undefined') {
@@ -22,7 +22,7 @@ export default function LayoutContext({ children }: { children: ReactNode }) {
       } else if (url === '/user/change-password' && response.ok) {
         window.location.replace('/auth/login');
       } else if (url === '/auth/login') {
-        if (response.ok) window.location.href = matrixHome;
+        if (response.ok) window.location.replace('/');
       } else if (
         response.status === 401 ||
         response.headers.get('logout') ||
@@ -32,7 +32,7 @@ export default function LayoutContext({ children }: { children: ReactNode }) {
       }
       return true;
     },
-    []
+    [],
   );
   return (
     <FetchWrapperComponent

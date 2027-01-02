@@ -1,11 +1,10 @@
 'use client';
 
+import { Button, Input } from '@gitroom/frontend/components/matrix/ui';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import React, { FC, useCallback, useMemo } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Input } from '@gitroom/react/form/input';
 import { FieldValues, FormProvider, useForm } from 'react-hook-form';
-import { Button } from '@gitroom/react/form/button';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
 import { ApiKeyDto } from '@gitroom/nestjs-libraries/dtos/integrations/api.key.dto';
 import { useRouter } from 'next/navigation';
@@ -30,9 +29,7 @@ export const useAddProvider = (update?: () => void, invite?: boolean) => {
     modal.openModal({
       title: 'Add Channel',
       withCloseButton: true,
-      children: (
-        <AddProviderComponent invite={!!invite} update={update} {...data} />
-      ),
+      children: <AddProviderComponent invite={!!invite} update={update} {...data} />,
     });
   }, []);
 };
@@ -74,10 +71,7 @@ export const AddProviderButton: FC<{
       <button
         onClick={invite}
         data-tooltip-id="tooltip"
-        data-tooltip-content={t(
-          'invite_link',
-          'Send Invite Link to a customer to add channel'
-        )}
+        data-tooltip-content={t('invite_link', 'Send Invite Link to a customer to add channel')}
         className="group-[.sidebar]:hidden min-h-[44px] min-w-[44px] bg-btnSimple justify-center items-center flex rounded-[8px] cursor-pointer"
       >
         <svg
@@ -144,10 +138,7 @@ export const UrlModal: FC<{
         </svg>
       </button>
       <FormProvider {...methods}>
-        <form
-          className="gap-[8px] flex flex-col"
-          onSubmit={methods.handleSubmit(submit)}
-        >
+        <form className="gap-[8px] flex flex-col" onSubmit={methods.handleSubmit(submit)}>
           <div className="pt-[10px]">
             <Input label="URL" name="url" />
           </div>
@@ -180,15 +171,10 @@ export const CustomVariables: FC<{
     return object({
       ...variables.reduce((aIcc, item) => {
         const splitter = item.validation.split('/');
-        const regex = new RegExp(
-          splitter.slice(1, -1).join('/'),
-          splitter.pop()
-        );
+        const regex = new RegExp(splitter.slice(1, -1).join('/'), splitter.pop());
         return {
           ...aIcc,
-          [item.key]: string()
-            .matches(regex, `${item.label} is invalid`)
-            .required(),
+          [item.key]: string().matches(regex, `${item.label} is invalid`).required(),
         };
       }, {}),
     });
@@ -205,15 +191,13 @@ export const CustomVariables: FC<{
             }
           : {}),
       }),
-      {}
+      {},
     ),
   });
   const submit = useCallback(
     async (data: FieldValues) => {
       const response = await fetch(
-        `/integrations/social/${identifier}${
-          onboarding ? '?onboarding=true' : ''
-        }`
+        `/integrations/social/${identifier}${onboarding ? '?onboarding=true' : ''}`,
       );
       if (response.status === 402) {
         return;
@@ -222,11 +206,11 @@ export const CustomVariables: FC<{
       modals.closeAll();
       gotoUrl(
         `/integrations/social/${identifier}?state=${url}&code=${Buffer.from(
-          JSON.stringify(data)
-        ).toString('base64')}${onboarding ? '&onboarding=true' : ''}`
+          JSON.stringify(data),
+        ).toString('base64')}${onboarding ? '&onboarding=true' : ''}`,
       );
     },
-    [variables, onboarding]
+    [variables, onboarding],
   );
 
   const t = useT();
@@ -234,10 +218,7 @@ export const CustomVariables: FC<{
   return (
     <div className="rounded-[4px] relative">
       <FormProvider {...methods}>
-        <form
-          className="gap-[8px] flex flex-col pt-[10px]"
-          onSubmit={methods.handleSubmit(submit)}
-        >
+        <form className="gap-[8px] flex flex-col pt-[10px]" onSubmit={methods.handleSubmit(submit)}>
           {variables.map((variable) => (
             <div key={variable.key}>
               {variable.hint ? (
@@ -283,7 +264,7 @@ const ExtensionNotFound: FC = () => {
       <p className="text-[14px] text-textColor/80">
         {t(
           'extension_not_available',
-          'The Postiz browser extension is not installed or disabled. You need to install and enable it before connecting this channel.'
+          'The Postiz browser extension is not installed or disabled. You need to install and enable it before connecting this channel.',
         )}
       </p>
       <div className="flex gap-[10px]">
@@ -293,7 +274,7 @@ const ExtensionNotFound: FC = () => {
           onClick={() => {
             window.open(
               'https://chromewebstore.google.com/detail/postiz/cidhffagahknaeodkplfbcpfeielnkjl?hl=en',
-              '_blank'
+              '_blank',
             );
             modals.closeCurrent();
           }}
@@ -302,7 +283,8 @@ const ExtensionNotFound: FC = () => {
         </Button>
         <Button
           type="button"
-          className="flex-1 !bg-transparent border border-tableBorder text-textColor"
+          secondary={true}
+          className="flex-1"
           onClick={() => modals.closeCurrent()}
         >
           {t('cancel', 'Cancel')}
@@ -319,15 +301,8 @@ export const useExtensionConnect = () => {
   const fetch = useFetch();
   const t = useT();
   return useCallback(
-    async (
-      identifier: string,
-      params: { onboarding?: boolean; refresh?: string }
-    ) => {
-      if (
-        !extensionId ||
-        typeof chrome === 'undefined' ||
-        !chrome?.runtime?.sendMessage
-      ) {
+    async (identifier: string, params: { onboarding?: boolean; refresh?: string }) => {
+      if (!extensionId || typeof chrome === 'undefined' || !chrome?.runtime?.sendMessage) {
         modal.openModal({
           title: t('extension_not_available_title', 'Extension Not Found'),
           withCloseButton: true,
@@ -337,25 +312,21 @@ export const useExtensionConnect = () => {
       }
       try {
         await new Promise<void>((resolve, reject) => {
-          chrome.runtime.sendMessage(
-            extensionId,
-            { type: 'PING' },
-            (response: any) => {
-              if (chrome.runtime.lastError || !response?.status) {
-                reject(new Error('Extension not reachable'));
-              } else {
-                resolve();
-              }
+          chrome.runtime.sendMessage(extensionId, { type: 'PING' }, (response: any) => {
+            if (chrome.runtime.lastError || !response?.status) {
+              reject(new Error('Extension not reachable'));
+            } else {
+              resolve();
             }
-          );
+          });
         });
       } catch {
         toaster.show(
           t(
             'extension_not_installed',
-            'Postiz browser extension is not installed or not reachable.'
+            'Postiz browser extension is not installed or not reachable.',
           ),
-          'warning'
+          'warning',
         );
         return;
       }
@@ -370,7 +341,7 @@ export const useExtensionConnect = () => {
               } else {
                 resolve(response);
               }
-            }
+            },
           );
         });
         if (!cookieResponse.success) {
@@ -378,9 +349,9 @@ export const useExtensionConnect = () => {
             cookieResponse.error ||
               t(
                 'extension_cookies_missing',
-                'Could not get cookies. Please log in to the platform first.'
+                'Could not get cookies. Please log in to the platform first.',
               ),
-            'warning'
+            'warning',
           );
           return;
         }
@@ -391,7 +362,7 @@ export const useExtensionConnect = () => {
               : params.onboarding
               ? '?onboarding=true'
               : ''
-          }`
+          }`,
         );
         if (response.status === 402) {
           return;
@@ -399,19 +370,16 @@ export const useExtensionConnect = () => {
         const { url } = await response.json();
         modal.closeAll();
         window.location.href = `/integrations/social/${identifier}?state=${url}&code=${Buffer.from(
-          JSON.stringify(cookieResponse.cookies)
+          JSON.stringify(cookieResponse.cookies),
         ).toString('base64')}${params.onboarding ? '&onboarding=true' : ''}`;
       } catch {
         toaster.show(
-          t(
-            'extension_communication_error',
-            'Failed to communicate with the browser extension.'
-          ),
-          'warning'
+          t('extension_communication_error', 'Failed to communicate with the browser extension.'),
+          'warning',
         );
       }
     },
-    [extensionId]
+    [extensionId],
   );
 };
 
@@ -426,34 +394,32 @@ const ChromeExtensionWarning: FC<{
       <p className="text-[14px] text-textColor/80">
         {t(
           'chrome_extension_warning_intro',
-          'This channel connects via the browser extension. Please be aware of the following:'
+          'This channel connects via the browser extension. Please be aware of the following:',
         )}
       </p>
       <ul className="flex flex-col gap-[8px] list-disc ps-[20px] text-[14px] text-textColor/80">
         <li>
           {t(
             'chrome_extension_warning_tos',
-            'Using a browser extension to interact with a platform may violate its terms of service and could result in your account being suspended or banned.'
+            'Using a browser extension to interact with a platform may violate its terms of service and could result in your account being suspended or banned.',
           )}
         </li>
         <li>
           {t(
             'chrome_extension_warning_unstable',
-            'This method is not as reliable as native integrations and may experience random disconnections.'
+            'This method is not as reliable as native integrations and may experience random disconnections.',
           )}
         </li>
         <li>
           {t(
             'chrome_extension_warning_reconnect',
-            'You may need to reconnect periodically if the session expires.'
+            'You may need to reconnect periodically if the session expires.',
           )}
         </li>
+        <li>We will store your cookies securely to facilitate the connection.</li>
         <li>
-          We will store your cookies securely to facilitate the connection.
-        </li>
-        <li>
-          Postiz does not take responsibility for any issues arising or account
-          termination due to the use of this method.
+          Postiz does not take responsibility for any issues arising or account termination due to
+          the use of this method.
         </li>
       </ul>
       <div className="flex gap-[10px] mt-[8px]">
@@ -469,7 +435,8 @@ const ChromeExtensionWarning: FC<{
         </Button>
         <Button
           type="button"
-          className="flex-1 !bg-transparent border border-tableBorder text-textColor"
+          secondary={true}
+          className="flex-1"
           onClick={() => {
             modals.closeCurrent();
             onCancel();
@@ -531,18 +498,16 @@ export const AddProviderComponent: FC<{
           defaultValue?: string;
           type: 'text' | 'password';
           hint?: string;
-        }>
+        }>,
       ) =>
       async () => {
         const onboardingParam = onboarding ? 'onboarding=true' : '';
         const openWeb3 = async () => {
           const { component: Web3Providers } = web3List.find(
-            (item) => item.identifier === identifier
+            (item) => item.identifier === identifier,
           )!;
           const response = await fetch(
-            `/integrations/social/${identifier}${
-              onboarding ? '?onboarding=true' : ''
-            }`
+            `/integrations/social/${identifier}${onboarding ? '?onboarding=true' : ''}`,
           );
           if (response.status === 402) {
             return;
@@ -556,14 +521,12 @@ export const AddProviderComponent: FC<{
               modal: 'bg-transparent text-textColor',
             },
             children: (
-              <div
-                {...(isMobile ? { className: 'h-full bg-black p-[20px]' } : {})}
-              >
+              <div {...(isMobile ? { className: 'h-full bg-black p-[20px]' } : {})}>
                 <Web3Providers
                   onComplete={(code, newState) => {
-                    window.location.href = `/integrations/social/${identifier}?code=${encodeURIComponent(code)}&state=${newState}${
-                      onboarding ? '&onboarding=true' : ''
-                    }`;
+                    window.location.href = `/integrations/social/${identifier}?code=${encodeURIComponent(
+                      code,
+                    )}&state=${newState}${onboarding ? '&onboarding=true' : ''}`;
                   }}
                   nonce={url}
                 />
@@ -580,14 +543,12 @@ export const AddProviderComponent: FC<{
           const params = [
             `externalUrl=${encodeURIComponent(externalUrl)}`,
             onboardingParam,
-            isMobile
-              ? `redirectUrl=${encodeURIComponent('postiz://integrations')}`
-              : '',
+            isMobile ? `redirectUrl=${encodeURIComponent('postiz://integrations')}` : '',
           ]
             .filter(Boolean)
             .join('&');
           const response = await fetch(
-            `/integrations/social/${identifier}${params ? `?${params}` : ''}`
+            `/integrations/social/${identifier}${params ? `?${params}` : ''}`,
           );
           if (response.status === 402) {
             return;
@@ -595,11 +556,8 @@ export const AddProviderComponent: FC<{
           const { url, err } = await response.json();
           if (err) {
             toaster.show(
-              t(
-                'could_not_connect_to_platform',
-                'Could not connect to the platform'
-              ),
-              'warning'
+              t('could_not_connect_to_platform', 'Could not connect to the platform'),
+              'warning',
             );
             return;
           }
@@ -607,7 +565,7 @@ export const AddProviderComponent: FC<{
           if (invite) {
             toaster.show(
               'Invite link copied to clipboard, link will be available for 1 hour',
-              'success'
+              'success',
             );
             modal.closeAll();
             copy(url);
@@ -682,9 +640,7 @@ export const AddProviderComponent: FC<{
               modal: 'bg-transparent text-textColor',
             },
             children: (
-              <div
-                {...(isMobile ? { className: 'h-full bg-black p-[20px]' } : {})}
-              >
+              <div {...(isMobile ? { className: 'h-full bg-black p-[20px]' } : {})}>
                 <CustomVariables
                   identifier={identifier}
                   gotoUrl={(url: string) => router.push(url)}
@@ -698,7 +654,7 @@ export const AddProviderComponent: FC<{
         }
         await gotoIntegration();
       },
-    [onboarding]
+    [onboarding],
   );
 
   const t = useT();
@@ -711,7 +667,7 @@ export const AddProviderComponent: FC<{
             isMobile && 'gap-[20px] flex flex-col',
             !isMobile &&
               'grid grid-cols-5 gap-[10px] justify-items-center justify-center mobile:!grid-cols-3',
-            isMobile ? {} : onboarding ? 'grid-cols-9' : 'grid-cols-5'
+            isMobile ? {} : onboarding ? 'grid-cols-9' : 'grid-cols-5',
           )}
         >
           {social
@@ -721,10 +677,7 @@ export const AddProviderComponent: FC<{
               }
 
               return (
-                !item.isExternal &&
-                !item.isWeb3 &&
-                !item.isChromeExtension &&
-                !item.customFields
+                !item.isExternal && !item.isWeb3 && !item.isChromeExtension && !item.customFields
               );
             })
             .map((item) => (
@@ -736,7 +689,7 @@ export const AddProviderComponent: FC<{
                   item.isExternal,
                   item.isWeb3,
                   item.isChromeExtension,
-                  item.customFields
+                  item.customFields,
                 )}
                 {...(!!item.toolTip
                   ? {
@@ -748,7 +701,7 @@ export const AddProviderComponent: FC<{
                   isMobile
                     ? 'flex-row h-[72px] p-[16px]'
                     : 'flex-col p-[10px] h-[100px] justify-center mobile:text-[13px] mobile:leading-[1.2]',
-                  'w-full text-[14px] rounded-[8px] bg-newTableHeader text-textColor relative items-center flex gap-[10px] cursor-pointer'
+                  'w-full text-[14px] rounded-[8px] bg-newTableHeader text-textColor relative items-center flex gap-[10px] cursor-pointer',
                 )}
               >
                 <div>
@@ -757,16 +710,11 @@ export const AddProviderComponent: FC<{
                     size={32}
                     iconClassName={clsx(
                       'w-[32px] h-[32px]',
-                      item.identifier !== 'google_my_business' && 'rounded-full'
+                      item.identifier !== 'google_my_business' && 'rounded-full',
                     )}
                   />
                 </div>
-                <div
-                  className={clsx(
-                    isMobile ? '' : 'whitespace-pre-wrap',
-                    'text-center'
-                  )}
-                >
+                <div className={clsx(isMobile ? '' : 'whitespace-pre-wrap', 'text-center')}>
                   {item.name}
                   {!!item.toolTip && !isMobile && (
                     <svg

@@ -1,0 +1,157 @@
+// Run from an isolated Windows directory, use a fresh Playwright profile and only local documents.
+const { chromium }=require('playwright-core');
+const {pathToFileURL}=require('node:url');
+const {existsSync,writeFileSync, mkdirSync}=require('node:fs');
+const assert=require('node:assert/strict');
+const {resolve}=require('node:path');
+const [chrome,docs, manifest, label]=process.argv.slice(2);
+const files=require(resolve(manifest));
+assert.ok(docs.includes('wsl.localhost')&&docs.endsWith('VideoHub-Matrix\\docs'));
+const root=pathToFileURL(docs+'\\').href;
+assert.match(root,/^file:\/\/wsl\.localhost\/Debian\/opt\/VideoHub-Matrix\/docs\//);
+const active=new Map(Object.entries({
+  'index.html':'#audit h1','00-项目管理中心/index.html':'.feature h2',
+  '07-开发任务/index.html':'.intro h2','03-架构演示/index.html':'#brand',
+  '05-技术架构/index.html':'h1','05-技术架构/技术手册.html':'article:visible h1',
+  '00-项目管理中心/阅读.html':'article:visible h1','05-技术架构/依赖索引.html':'h1',
+  '08-测试与验收/阶段审计/PM-20261228-006/index.html':'main h1'
+}));
+const plus=['00-项目管理中心/index.html#archive','00-项目管理中心/index.html#decision/DEC-006','07-开发任务/index.html#queue',
+ '08-测试与验收/阶段审计/PM-20261228-006/index.html#decisions/Q01','08-测试与验收/阶段审计/PM-20261228-006/index.html#performance',
+ '08-测试与验收/阶段审计/PM-20261228-006/index.html#maps/01','00-项目管理中心/阅读.html#interactive'];
+(async()=>{
+  const browser=await chromium.launch({executablePath:chrome,headless:true,args:['--disable-component-update','--disable-background-networking','--disable-sync','--disable-extensions','--disable-gpu']});
+  const summary={start:new Date().toISOString(),version:browser.version(),origin:'file://wsl.localhost/Debian/',results:[],events:[],errors:[]};
+  const store=()=>writeFileSync(label+'/run.json',JSON.stringify(summary,null,2));
+  mkdirSync(label);
+  try {
+    const dims=label.includes('smoke')?[[1366,768]]:[[1366,768],[1440,900],[1920,1080],[2560,1440]];
+    for(const [width,height] of dims) {
+      const ctx=await browser.newContext({viewport:{width,height},offline:true,reducedMotion:'reduce',locale:'zh-CN'});
+      ctx.setDefaultTimeout(13000);
+      const page=await ctx.newPage();
+      const cdp=await ctx.newCDPSession(page);
+      await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+      let f;
+      page.on('pageerror',e=>summary.errors.push([f,'error',e.message.slice(0,180)]));
+      page.on('request',r=>{if(/^https?:/.test(r.url()))summary.errors.push([f,'http',r.url().split('?')[0]])});
+      page.on('requestfailed',r=>summary.errors.push([f,'request failed',r.failure()?.errorText,decodeURIComponent(r.url()).slice(0,160)]));
+      page.on('console',m=>{if(m.type()==='error')summary.errors.push([f,m.text().slice(0,140)])});
+      for (const name of [...files,...plus]) {
+        if (label.includes('smoke')&&!active.has(name)&&!plus.includes(name)) continue;
+        f=name;
+        const sel=active.get(name);
+        await page.goto(root+name,{waitUntil:'load'});
+        if(sel)await page.locator(sel).first().waitFor();
+        await page.evaluate(()=>document.fonts.ready);
+        await page.waitForTimeout(110);
+        let info=await page.evaluate(()=>({
+          text:document.body.innerText.trim().length,
+          title:document.title,
+          w:document.documentElement.scrollWidth,
+          imgFailures:[...document.images].filter(x=>x.loading!=='lazy'&&!x.naturalWidth).length,
+          invalid:/undefined|\[object Object\]|未找到该编号/.test(document.body.innerText),
+          webfont:[...document.fonts].some(f=>f.family.includes('Matrix WenKai')&&f.status==='loaded'),
+          frames:document.querySelectorAll('iframe').length,
+        }));
+        if(info.w>width||info.imgFailures||info.text===0||info.invalid)summary.errors.push([f,width,info]);
+        if(sel&&width===1366){
+          const element=page.locator(sel).first();
+          await element.evaluate(node=>node.setAttribute('data-font-probe','1'));
+          const doc=await cdp.send('DOM.getDocument');
+          const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'[data-font-probe="1"]'});
+          const {fonts}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});
+          info.fonts=fonts.map(x=>[x.familyName,x.isCustomFont,x.glyphCount]);
+          info.computed=await element.evaluate(n=>[getComputedStyle(n).fontSize,getComputedStyle(n).lineHeight]);
+        }
+        if(width===1366&&(name==='index.html'||name.includes('decisions/Q01')||name.endsWith('#queue')||name.endsWith('#archive')||name.endsWith('技术手册.html')))
+          await page.screenshot({path:label+'/'+summary.results.length+'.png'});
+        summary.results.push({file:f,width,height,...info});
+        store();
+      }
+      await ctx.close();
+      console.log(width,height,summary.results.length,summary.errors.length);
+    }
+    const ctx=await browser.newContext({offline:true,viewport:{width:1440,height:900},locale:'zh-CN'});
+    const p=await ctx.newPage();
+    p.on('pageerror',e=>summary.errors.push(['操作',e.message]));
+    p.on('console',m=>{if(m.type()==='error')summary.errors.push(['操作',m.text().slice(0,140)])});
+    p.on('request',r=>{if(/^https?:/.test(r.url()))summary.errors.push(['操作','non-file'])});
+    p.on('requestfailed',r=>summary.errors.push(['操作',r.failure()?.errorText]));
+    ctx.setDefaultTimeout(12000);
+    await p.goto(root+'index.html');
+    await p.locator('#q').fill('DATA-001');
+    await p.keyboard.press('Enter');
+    await p.locator('a.result').first().click();
+    await p.locator('a[href="#decisions/Q01"]').first().click();
+    await p.locator('.option.proposed').waitFor();
+    summary.events.push('global search → DATA-001 → Q01');
+    await p.goto(root+'07-开发任务/index.html#queue');
+    await p.locator('select[data-pick="priority"]').selectOption('P0');
+    await p.locator('.lane-item a[data-level="P0"]').first().click();
+    await p.locator('[data-filter="priority"]').waitFor();
+    assert.equal(await p.locator('[data-filter="priority"]').inputValue(),'P0');
+    summary.events.push('board → priority P0 → matching issues');
+    await p.goto(root+'00-项目管理中心/index.html#archive');
+    await p.locator('[data-rec="0"]').selectOption('开发任务');
+    await p.locator('#rec-q').fill('PM-20261227-008');
+    await p.locator('[data-key="PM-20261227-008"] summary').click();
+    assert.ok(await p.locator('[data-key="PM-20261227-008"] .rec-versions code').count());
+    summary.events.push('archive → PM-20261227-008 → commits');
+    await p.getByRole('link',{name:'清空筛选'}).click();
+    await p.getByLabel('归档类型').selectOption('隔离测试');
+    await p.getByLabel('归档日期').selectOption('2026-12-29');
+    await p.locator('[data-key="E23"]').waitFor();
+    await p.getByRole('link',{name:'清空筛选'}).click();
+    await p.getByLabel('归档类型').selectOption('开发任务');
+    await p.locator('[data-key="PM-20261228-006"]').waitFor();
+    summary.events.push('archive → date → clear → task');
+    await p.goto(root+'00-项目管理中心/阅读.html#phase1');
+    const cdp=await ctx.newCDPSession(p);
+    await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+    summary.body=[];
+    const paragraph=p.locator('#phase1 p').filter({hasText:/[\u4e00-\u9fff]{4,}/}).first();
+    await paragraph.waitFor();
+    await paragraph.evaluate(el=>el.setAttribute('data-text-probe','1'));
+    const readFont=async(mode,size)=>{
+      await p.evaluate(()=>document.fonts.ready);
+      const doc=await cdp.send('DOM.getDocument');
+      const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'[data-text-probe="1"]'});
+      const {fonts}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});
+      const metrics=await paragraph.evaluate(el=>[parseFloat(getComputedStyle(el).fontSize),parseFloat(getComputedStyle(el).lineHeight)]);
+      summary.body.push({mode,size:metrics[0],height:metrics[1],fonts:fonts.map(f=>[f.familyName,f.glyphCount,f.isCustomFont])});
+      assert.equal(metrics[0],size);
+      assert.ok(Math.abs(metrics[1]/size-1.85)<.01);
+      assert.equal(fonts.some(f=>f.isCustomFont&&f.familyName.includes('WenKai')),mode==='kai');
+    };
+    await readFont('kai',18);
+    await p.getByRole('button',{name:'阅读设置'}).click();
+    await p.locator('[data-value="sans"]').click();
+    await p.locator('[data-value="s"]').click();
+    await readFont('sans',17);
+    await p.locator('[data-value="kai"]').click();
+    await p.keyboard.press('Escape');
+    summary.events.push('reader → actual font fallback · paragraph line height');
+    await p.getByRole('button',{name:'阅读设置'}).click();
+    await p.locator('[data-value="evening"]').click();
+    await p.locator('[data-value="l"]').click();
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('html').getAttribute('data-size'),'l');
+    await readFont('kai',20);
+    await p.screenshot({path:label+'/evening.png'});
+    await p.locator('#q').fill('TikHub');
+    await p.locator('.hit').first().click();
+    await p.locator('article:visible').first().waitFor();
+    summary.events.push('reader → evening · 20px → full text');
+    await ctx.close();
+  } catch (err) {
+    summary.errors.push(['test',err.message.slice(0,450)]);
+  } finally {
+    await browser.close();
+    summary.end=new Date().toISOString();
+    store();
+    console.log(JSON.stringify({start:summary.start,end:summary.end,version:summary.version,count:summary.results.length,events:summary.events,errors:summary.errors.slice(0,3)}));
+    if(summary.errors.length)process.exitCode=1;
+  }
+})().catch(err=>{console.error(err.message);process.exit(1)});
+

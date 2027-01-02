@@ -2,8 +2,15 @@
 
 import { useState, type FormEvent } from 'react';
 import useSWR from 'swr';
+import { UserRoundPlus, UsersRound, ArrowRightLeft, ShieldAlert } from 'lucide-react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button, Input, Select } from '@gitroom/frontend/components/matrix/ui';
+import {
+  Button,
+  Input,
+  Select,
+  MatrixLoadingState,
+  ReadFailure,
+} from '@gitroom/frontend/components/matrix/ui';
 
 type Member = {
   id: string;
@@ -19,10 +26,16 @@ type Channel = {
   matrixRevision: number;
   matrixGrant: 'UNKNOWN' | 'INVALID' | 'VERIFIED';
 };
-type Props = { orgName: string; channels: Channel[]; reload: () => Promise<unknown> };
+type Props = {
+  standalone?: boolean;
+  orgName: string;
+  channels: Channel[];
+  reload: () => Promise<unknown>;
+};
 
 export function AccessPanel(props: Props) {
   const [open, setOpen] = useState(false);
+  if (props.standalone) return <AccessForms {...props} />;
   return (
     <section className="min-w-0">
       <Button type="button" secondary aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -37,6 +50,7 @@ function AccessForms({ orgName, channels, reload }: Props) {
   const request = useFetch();
   const {
     data: members,
+    isValidating,
     error,
     mutate,
   } = useSWR<Member[]>('/matrix/members', async (path: string) => {
@@ -53,15 +67,18 @@ function AccessForms({ orgName, channels, reload }: Props) {
   const [failure, setFailure] = useState('');
   const member = members?.find((item) => item.id === memberId && !item.disabled);
   const owner = members?.find((item) => item.id === selected?.matrixOwnerId);
-  async function send(path: string, data: object, success: string) {
+  async function send(path: string, data: object, success: string, onConfirmed?: () => void) {
     if (busy) return false;
     setBusy(true);
     setFailure('');
     setMessage('');
     try {
       const response = await request(path, { method: 'POST', body: JSON.stringify(data) });
-      if (response.ok) setMessage(success);
-      else if (response.status === 409)
+      if (response.ok) {
+        // Clear the submitted password before showing success, even if secondary reads stall.
+        onConfirmed?.();
+        setMessage(success);
+      } else if (response.status === 409)
         setFailure(
           path === '/matrix/members'
             ? '账号已存在，请核对邮箱。'
@@ -86,22 +103,37 @@ function AccessForms({ orgName, channels, reload }: Props) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
-    if (
-      await send(
-        '/matrix/members',
-        { email: values.get('email'), initialPassword: values.get('initialPassword') },
-        '已创建运营账号。请单独向本人交付初始密码。',
-      )
-    )
-      form.reset();
+    await send(
+      '/matrix/members',
+      { email: values.get('email'), initialPassword: values.get('initialPassword') },
+      '已创建运营账号。请单独向本人交付初始密码。',
+      () => form.reset(),
+    );
   }
-  if (error) return <p role="alert">无法获取成员，请刷新页面。</p>;
-  if (!members) return <p role="status">正在核对成员…</p>;
+  if (error)
+    return (
+      <ReadFailure
+        description="无法获取成员，请重新加载。"
+        busy={isValidating}
+        onRetry={() => void mutate()}
+      />
+    );
+  if (!members) return <MatrixLoadingState label="正在核对成员…" />;
   return (
-    <div className="mt-3 flex min-w-0 flex-col gap-4 rounded-xl bg-newBgColorInner p-4 text-sm">
-      <h2 className="break-all text-base font-semibold">{orgName} · 运营成员与频道负责人</h2>
-      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
-        <form className="flex min-w-0 flex-col gap-2" method="post" onSubmit={create}>
+    <div className="vh-members">
+      <header className="vh-headrow">
+        <h2>
+          <UsersRound size={18} aria-hidden />
+          {orgName}
+        </h2>
+        <span className="vh-muted">管理运营账号与频道负责人</span>
+      </header>
+      <div className="vh-member-columns">
+        <form className="vh-member-group" method="post" onSubmit={create}>
+          <h3>
+            <UserRoundPlus size={17} aria-hidden />
+            新建成员
+          </h3>
           <Input
             label="运营人员邮箱"
             name="email"
@@ -114,6 +146,7 @@ function AccessForms({ orgName, channels, reload }: Props) {
             label="初始密码（至少 8 个字符，最多 72 字节）"
             name="initialPassword"
             type="password"
+            revealLabel="显示成员密码"
             autoComplete="new-password"
             minLength={8}
             maxLength={72}
@@ -125,9 +158,13 @@ function AccessForms({ orgName, channels, reload }: Props) {
               创建运营账号
             </Button>
           </div>
-          <p>首次登录须改密。创建账号不会分配频道或占用工作站名额。</p>
+          <p>首次登录须改密。创建账号不会自动授予频道权限或分配采集任务。</p>
         </form>
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="vh-member-group">
+          <h3>
+            <ArrowRightLeft size={17} aria-hidden />
+            频道交接
+          </h3>
           <Select
             label="YouTube 频道"
             name="channelId"
@@ -204,10 +241,15 @@ function AccessForms({ orgName, channels, reload }: Props) {
               确认分配或交接
             </Button>
           </div>
+          {!channels.length && <p>当前没有可分配的频道。已有频道获授权后，可在这里交接负责人。</p>}
         </div>
       </div>
       {members.some((item) => !item.disabled) && (
-        <section className="flex min-w-0 flex-col gap-2 border-t border-newTableBorder pt-4">
+        <section className="vh-member-group vh-member-disable">
+          <h3>
+            <ShieldAlert size={17} aria-hidden />
+            撤销登录权限
+          </h3>
           <Select
             name="disableMember"
             label="要停用的运营账号"
@@ -236,6 +278,7 @@ function AccessForms({ orgName, channels, reload }: Props) {
                   取消
                 </Button>
                 <Button
+                  variant="destructive"
                   type="button"
                   disabled={busy}
                   onClick={() =>
@@ -253,8 +296,16 @@ function AccessForms({ orgName, channels, reload }: Props) {
           )}
         </section>
       )}
-      {message && <p role="status">{message}</p>}
-      {failure && <p role="alert">{failure}</p>}
+      {message && (
+        <p className="vh-member-note" role="status">
+          {message}
+        </p>
+      )}
+      {failure && (
+        <p className="vh-member-note" role="alert">
+          {failure}
+        </p>
+      )}
     </div>
   );
 }

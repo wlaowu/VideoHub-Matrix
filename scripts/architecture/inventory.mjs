@@ -35,7 +35,7 @@ function record(scope, name, version, source, kind) {
   if (kind || !locked.has(key))
     locked.set(key, kind ? null : [scope, '间接', name, version, source]);
 }
-const register = read('docs/05-技术架构/组件与版本清单.md')
+const register = read('docs/05-技术架构/01-总体架构/组件与版本清单.md')
   .split('## 按状态检索架构组件')[1]
   .split('## ')[0];
 for (const line of register

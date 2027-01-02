@@ -130,7 +130,47 @@ test('offline navigation, cross-project guides and historical evidence are check
   write('server/AGENTS.md', '[工作规范](../docs/规范.md)');
   write('docs/README.md', '[历史](../artifacts/test.log)');
   write('docs/规范.md', '[客户端](../desktop/AGENTS.md)');
-  write('docs/index.html', '<a href="#guide">目录</a><a id="guide" href="规范.md">规范</a>');
+  const snapshot = (data) =>
+    `<script id="snapshot" type="application/json">${JSON.stringify(data)}</script>`;
+  write(
+    'docs/index.html',
+    [
+      '<a href="#guide">目录</a><a id="guide" href="规范.md">规范</a>',
+      '<a href="00-项目管理中心/index.html#decision/DEC-006">决策</a>',
+      '<a href="00-项目管理中心/index.html#journal/2026-12-28">每日记录</a>',
+      '<a href="03-架构演示/index.html#p01">演示</a>',
+      '<a href="05-技术架构/index.html#map-system">技术图册</a>',
+      '<a href="07-开发任务/index.html#work/1.03">强化项</a>',
+    ].join(''),
+  );
+  write(
+    'docs/00-项目管理中心/index.html',
+    snapshot({
+      decisions: [{ id: 'DEC-006', events: [{ day: '2026-12-28' }] }],
+    }),
+  );
+  write('docs/03-架构演示/index.html', '<a href="../05-技术架构/index.html#map-system">图册</a>');
+  write('docs/03-架构演示/源图/讲解.json', JSON.stringify([{ id: 'overview' }]));
+  write('docs/05-技术架构/index.html', '<a href="技术手册.html#data">手册</a>');
+  write('docs/05-技术架构/07-架构图/讲解.json', JSON.stringify([{ id: 'system' }]));
+  write(
+    'docs/05-技术架构/技术手册.html',
+    '<article id="data"><img src="07-架构图/示意.svg"></article>',
+  );
+  write('docs/05-技术架构/07-架构图/示意.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+  write('docs/05-技术架构/依赖索引.html', '<a href="技术手册.html#data">手册</a>');
+  write(
+    'docs/07-开发任务/index.html',
+    snapshot({
+      lists: [],
+      modules: [],
+      work: [{ id: '1.03' }],
+      cases: [],
+      tasks: [],
+      phases: [{ id: '01' }],
+      batches: [{ id: '1' }],
+    }),
+  );
   write('artifacts/test.log', 'original');
   const artifact = path.join(root, 'artifacts/test.log');
   const entries = { 'artifacts/test.log': evidenceIdentity(artifact) };
@@ -151,11 +191,28 @@ test('offline navigation, cross-project guides and historical evidence are check
   fs.unlinkSync(path.join(root, 'docs/规范.md'));
   write('docs/index.html', '<a href="#gone">旧锚点</a><a href="旧版.md">旧页面</a>');
   write('docs/README.md', '[错误](../desktop/missing.md)');
+  fs.unlinkSync(path.join(root, 'docs/05-技术架构/07-架构图/示意.svg'));
+  write(
+    'docs/导航错误.md',
+    [
+      '[无效决策](00-项目管理中心/index.html#decision/DEC-999)',
+      '[无效日期](00-项目管理中心/index.html#journal/2026-12-29)',
+      '[无效强化项](07-开发任务/index.html#work/1.99)',
+      '[无效图页](05-技术架构/index.html#map-gone)',
+      '[无效演示](03-架构演示/index.html#p02)',
+    ].join('\n'),
+  );
   const broken = run(root);
   assert.equal(broken.status, 1);
   for (const expected of [
     'missing navigation anchor',
     '旧版.md',
+    '07-架构图/示意.svg',
+    '#decision/DEC-999',
+    '#journal/2026-12-29',
+    '#work/1.99',
+    '#map-gone',
+    '#p02',
     'desktop/missing.md',
     'server/AGENTS.md',
     'desktop/AGENTS.md',

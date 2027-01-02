@@ -1,0 +1,1 @@
+{"scenario":"P05-daemons","n":2,"requests":244,"ok":90,"firstDenied":{"seq":91,"ms":45550},"denied":[77,77],"nextAcceptedAt":null,"alive":2,"externalCalls":0}

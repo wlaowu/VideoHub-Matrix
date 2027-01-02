@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { CloseIcon } from '@gitroom/frontend/components/ui/icons';
+import { Button } from '@gitroom/frontend/components/matrix/ui';
 
 interface ReviewAsk {
   show: boolean;
@@ -23,7 +24,7 @@ const useReviewAsk = () => {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
       revalidateIfStale: false,
-    }
+    },
   );
 };
 
@@ -46,7 +47,7 @@ export const ReviewAskBanner: FC = () => {
         body: JSON.stringify({ action }),
       });
     },
-    [data?.url, fetch, mutate]
+    [data?.url, fetch, mutate],
   );
 
   if (!data?.show) {
@@ -66,28 +67,24 @@ export const ReviewAskBanner: FC = () => {
           {t(
             'review_ask_description',
             "We'd love an honest review on {{platform}}. It takes about 2 minutes.",
-            { platform: data.platform, interpolation: { escapeValue: false } }
+            { platform: data.platform, interpolation: { escapeValue: false } },
           )}
         </div>
       </div>
-      <button
+      <Button
+        variant="editor"
         type="button"
         onClick={act('review')}
-        className="h-[36px] px-[12px] rounded-[8px] bg-btnPrimary text-white text-[13px] font-[500] whitespace-nowrap mobile:order-last mobile:w-full"
+        className="whitespace-nowrap mobile:order-last mobile:w-full"
       >
         {t('review_ask_button', 'Review us on {{platform}}', {
           platform: data.platform,
           interpolation: { escapeValue: false },
         })}
-      </button>
-      <button
-        type="button"
-        onClick={act('close')}
-        aria-label={t('close', 'Close')}
-        className="w-[36px] h-[36px] shrink-0 flex items-center justify-center rounded-[8px] text-textItemBlur hover:text-newTextColor hover:bg-boxFocused"
-      >
+      </Button>
+      <Button variant="icon" type="button" onClick={act('close')} aria-label={t('close', 'Close')}>
         <CloseIcon size={16} />
-      </button>
+      </Button>
     </div>
   );
 };

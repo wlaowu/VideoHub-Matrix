@@ -1,31 +1,22 @@
 'use client';
 
+import { Button, Input, Slider } from '@gitroom/frontend/components/matrix/ui';
 import {
   PlugSettings,
   PlugsInterface,
   usePlugs,
 } from '@gitroom/frontend/components/plugs/plugs.context';
-import { Button } from '@gitroom/react/form/button';
 import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import useSWR, { mutate } from 'swr';
+import useSWR from 'swr';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { TopTitle } from '@gitroom/frontend/components/launches/helpers/top.title.component';
-import {
-  FormProvider,
-  SubmitHandler,
-  useForm,
-  useFormContext,
-} from 'react-hook-form';
-import { Input } from '@gitroom/react/form/input';
+import { FormProvider, SubmitHandler, useForm, useFormContext } from 'react-hook-form';
 import { CopilotTextarea } from '@copilotkit/react-textarea';
 import clsx from 'clsx';
 import { string, object } from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Slider } from '@gitroom/react/form/slider';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { ModalWrapperComponent } from '@gitroom/frontend/components/new-launch/modal.wrapper.component';
 export function convertBackRegex(s: string) {
   const matches = s.match(/\/(.*)\/([a-z]*)/);
   const pattern = matches?.[1] || '';
@@ -35,6 +26,7 @@ export function convertBackRegex(s: string) {
 export const TextArea: FC<{
   name: string;
   placeHolder: string;
+  label: string;
 }> = (props) => {
   const form = useFormContext();
   const { onChange, onBlur, ...all } = form.register(props.name);
@@ -43,11 +35,12 @@ export const TextArea: FC<{
     <>
       <textarea className="hidden" {...all}></textarea>
       <CopilotTextarea
+        aria-label={props.label || props.placeHolder}
         disableBranding={true}
         placeholder={props.placeHolder}
         value={value}
         className={clsx(
-          '!min-h-40 !max-h-80 p-[24px] overflow-hidden bg-customColor2 outline-none rounded-[4px] border-fifth border'
+          '!min-h-40 !max-h-80 p-[24px] overflow-hidden bg-customColor2 outline-none rounded-[4px] border-fifth border',
         )}
         onChange={(e) => {
           onChange({
@@ -106,7 +99,7 @@ export const PlugPop: FC<{
               })
             : null,
         };
-      }, {})
+      }, {}),
     );
   }, []);
   const form = useForm({
@@ -140,12 +133,15 @@ export const PlugPop: FC<{
             {plug.fields.map((field) => (
               <div key={field.name}>
                 {field.type === 'richtext' ? (
-                  <TextArea name={field.name} placeHolder={field.placeholder} />
+                  <TextArea
+                    name={field.name}
+                    label={field.description}
+                    placeHolder={field.placeholder}
+                  />
                 ) : (
                   <Input
                     name={field.name}
                     label={field.description}
-                    className="w-full mt-[8px] p-[8px] border border-tableBorder rounded-md text-black"
                     placeholder={field.placeholder}
                     type={field.type}
                   />
@@ -192,7 +188,7 @@ export const PlugItem: FC<{
       });
       setActivated(status === 'on');
     },
-    [activated]
+    [activated],
   );
   return (
     <div
@@ -206,6 +202,7 @@ export const PlugItem: FC<{
           {!!data && (
             <div onClick={(e) => e.stopPropagation()}>
               <Slider
+                label={plug.title}
                 value={activated ? 'on' : 'off'}
                 onChange={changeActivated}
                 fill={true}
@@ -257,7 +254,7 @@ export const Plug = () => {
           ),
         });
       },
-    [data]
+    [data],
   );
   if (isLoading) {
     return null;

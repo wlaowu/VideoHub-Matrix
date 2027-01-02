@@ -1,9 +1,15 @@
+import { destinations, type Destination } from './navigation';
 // Both the sidebar and Next proxy use the same allowlist. Adding an upstream
 // page to the source tree must not make it a Matrix route.
 export const matrixHome = '/launches';
 
-export function isMatrixPage(path: string) {
-  return path === matrixHome;
+// Only the bare root chooses a destination. Explicit routes keep their own permission checks.
+export function landingPage(user: Parameters<typeof isMatrixAdmin>[0]): Destination {
+  return isMatrixAdmin(user) ? '/overview' : matrixHome;
+}
+
+export function isMatrixPage(path: string): path is Destination {
+  return Object.prototype.hasOwnProperty.call(destinations, path);
 }
 
 export function isMatrixAdmin(user: { orgId?: string; role?: string } | null) {
@@ -32,9 +38,24 @@ const writes = new Set([
   '/matrix/members',
   '/matrix/channels/transfer',
   '/matrix/members/disable',
+  '/matrix/collection/settings',
+  '/matrix/collection/strategy',
+  '/matrix/collection/moderation',
+  ...['approve', 'reject', 'enable', 'disable', 'unbind', 'transfer', 'rename'].map(
+    (action) => '/matrix/workstations/' + action,
+  ),
 ]);
 const reads = new Set([
   '/matrix/members',
+  '/matrix/workstations',
+  '/matrix/collection',
+  '/matrix/collection/history',
+  '/matrix/collection/creators',
+  '/matrix/collection/works',
+  '/matrix/collection/resources',
+  '/matrix/collection/resource-events',
+  '/matrix/collection/discovery',
+  '/matrix/collection/issues',
   '/user/self',
   '/integrations/list',
   '/posts',

@@ -1,0 +1,95 @@
+"""Run from repo root. Only reads local HTML, with isolated Chromium profiles."""
+import argparse, base64, json, math, re, tempfile
+from pathlib import Path
+from datetime import datetime
+from playwright.sync_api import sync_playwright
+
+cli = argparse.ArgumentParser()
+cli.add_argument('output', type=Path)
+cli.add_argument('--browser', default='/usr/bin/chromium')
+cli.add_argument('--levels', default='90,125,150,200')
+args = cli.parse_args()
+args.output.mkdir(parents=True, exist_ok=False)
+doc = Path('docs').resolve()
+paths = {
+    'home':'index.html',
+    'portal':'00-项目管理中心/index.html',
+    'board':'07-开发任务/index.html',
+    'audit':'08-测试与验收/阶段审计/PM-20261228-006/index.html',
+    'guide':'05-技术架构/技术手册.html',
+    'reader':'00-项目管理中心/阅读.html',
+    'brief':'03-架构演示/index.html',
+    'atlas':'05-技术架构/index.html',
+    'inventory':'05-技术架构/依赖索引.html',
+}
+features = ['portal#archive','board#queue','board#modules','board#lists/01-03','audit#issues',
+            'audit#issues/DATA-001','audit#decisions/Q01','audit#performance','audit#maps/01',
+            'audit#modules/M04','reader#interactive','reader#ui']
+def safe_name(s):
+    return re.sub(r'[^a-zA-Z0-9.-]', '-', s)
+
+measure = r"""() => {
+  const elements = [...document.querySelectorAll('a,button,nav,header,main,h1,h2,label,summary,select,p,dt,dd')];
+  const clipped = [], spill=[], tiny=[];
+  for(const el of elements) {
+    const {width:w,height:h,top,left,right}=el.getBoundingClientRect();
+    if(!w || !h || el.closest('[hidden]'))continue;
+    const name=el.tagName+'#'+el.id+'.'+el.className.toString().slice(0,35)+' '+el.innerText?.trim().slice(0,16);
+    const css=getComputedStyle(el);
+    if(el.clientWidth && el.scrollWidth>el.clientWidth+3 && ['clip','hidden'].includes(css.overflowX) && css.textOverflow!=='ellipsis')clipped.push(name);
+    if(el.clientHeight && el.scrollHeight>el.clientHeight+3 && ['clip','hidden'].includes(css.overflowY) && !Number(css.webkitLineClamp))clipped.push(name+' y');
+    if(el.closest('main') && right>innerWidth+3 && !el.closest('.vh-wide,pre,.controls,.crumb,.filters,table,dialog,[data-preview],.rail,.phasebar,.tabs,#mobile'))spill.push(name);
+    if(el.matches('button,a') && h<14 && !el.closest('svg'))tiny.push(name);
+  }
+  return {w:innerWidth,h:innerHeight,ow:outerWidth,oh:outerHeight,dpr:devicePixelRatio,
+    scroll:document.documentElement.scrollWidth,badText:/undefined|\[object Object\]|未找到该编号/.test(document.body.innerText),
+    img:[...document.images].filter(i=>!i.naturalWidth&&i.loading!=='lazy').length,
+    clipped:clipped.slice(0,8), spill:spill.slice(0,8),tiny:tiny.slice(0,8)};
+}"""
+report={'started':datetime.now().astimezone().isoformat(timespec='seconds'),'rows':[],'errors':[]}
+def error(kind, message):
+    report['errors'].append([level,v,kind,str(message)[:140]])
+with sync_playwright() as p:
+    for level in [int(x) for x in args.levels.split(',')]:
+        with tempfile.TemporaryDirectory() as tmp:
+            # default zoom is applied before the first navigation, not via CSS transforms or emulation.
+            profile=Path(tmp)/'profile'
+            (profile/'Default').mkdir(parents=True)
+            (profile/'Default/Preferences').write_text(json.dumps({'partition':{'default_zoom_level':{'x':math.log(level/100)/math.log(1.2)}}}))
+            ctx=p.chromium.launch_persistent_context(user_data_dir=profile,executable_path=args.browser,headless=True,
+                    args=['--window-size=1366,855','--disable-sync'],no_viewport=True,
+                    offline=True,locale='zh-CN',reduced_motion='reduce')
+            page=ctx.pages[0]
+            cdp=ctx.new_cdp_session(page)
+            page.on('pageerror',lambda e:error('pageerror',e))
+            page.on('console',lambda e:error('console',e.text) if e.type=='error' else None)
+            page.on('request',lambda r:error('http',r.url.split('?')[0]) if r.url.startswith('http') else None)
+            page.set_default_timeout(7500)
+            for v in [*paths,*features]:
+                key,_,frag=v.partition('#')
+                url=(doc/paths[key]).as_uri()+('#'+frag if frag else '')
+                page.goto(url, wait_until='load')
+                page.evaluate('document.fonts.ready')
+                page.wait_for_timeout(100)
+                info=page.evaluate(measure)
+                info.update(view=v,level=level)
+                if abs(100*info['dpr']-level)>1:error('zoom',info['dpr'])
+                if info['scroll']>info['w']+1 or info['img'] or info['badText']:error('page layout',info)
+                if info['clipped'] or info['spill'] or info['scroll']>info['w']+1:
+                    print(level,v,info['w'],info['scroll'],info['clipped'][:2],info['spill'][:2],flush=True)
+                (args.output/f'{level}-{safe_name(v)}.png').write_bytes(base64.b64decode(cdp.send("Page.captureScreenshot",{"format":"png","fromSurface":True})["data"]))
+                prefs=page.locator('.vh-tools button[aria-label="阅读设置"]:visible')
+                if prefs.count():
+                    prefs.first.click()
+                    panel=page.locator('.vh-options:visible').first
+                    box=panel.bounding_box()
+                    if not box or box['y']+box['height']>info['h']+1 or box['x']<0:error('settings',box)
+                    page.keyboard.press('Escape')
+                    if panel.count():error('settings escape','visible')
+                report['rows'].append(info)
+                (args.output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+            ctx.close()
+report['finished']=datetime.now().astimezone().isoformat(timespec='seconds')
+(args.output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+print('loads',len(report['rows']),'errors',len(report['errors']),report['errors'][:3])
+if report['errors']: raise SystemExit(1)

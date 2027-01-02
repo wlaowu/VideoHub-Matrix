@@ -1,0 +1,237 @@
+PM-20261228-006 · 业务基线 635acacc77db3822f7b441eb33b15a326b452837
+仅收录套件统计、场景名称及模拟收包。相同套件被不同命令重复执行，不能相加成覆盖率。
+
+【linux】2026-12-28T22:26:44+08:00 至 2026-12-28T22:29:46+08:00 · 退出 0
+原始日志 SHA-256  7c22fd78447b80083af824c500e9efae8d7c0b47a6e649c1c8b993669f92548f
+  > check:linux
+  > check:workspace
+  ℹ tests 18
+  ℹ pass 18
+  ℹ fail 0
+  ℹ skipped 0
+  > check:all
+  > build:desktop:web
+  > test:desktop
+  ℹ tests 100
+  ℹ pass 100
+  ℹ fail 0
+  ℹ skipped 0
+  > test:server
+  ℹ tests 12
+  ℹ pass 12
+  ℹ fail 0
+  ℹ skipped 0
+  # tests 4
+  # pass 4
+  # fail 0
+  # skipped 0
+  # tests 30
+  # pass 30
+  # fail 0
+  # skipped 0
+  # tests 54
+  # pass 54
+  # fail 0
+  # skipped 0
+  > check:rust
+  test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+  test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.13s
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+  test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.92s
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.02s
+  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  warning: unused dependency `reqwest`
+  warning: unused dependency `time`
+  test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+  test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  > test:ui
+  > check:ui
+
+【win-gate】2026-12-28T22:42:44.4043861+08:00 至 2026-12-28T22:45:29.7177309+08:00 · 退出 0
+原始日志 SHA-256  222bf50782826e1560627bf855233c065d88ac367173a06fd18924081c6c64f4
+  > check:windows
+  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+  test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.17s
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+  test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.18s
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.16s
+  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  ℹ tests 100
+  ℹ pass 100
+  ℹ fail 0
+  ℹ skipped 0
+  test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+  test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.06s
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+  test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.14s
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.18s
+  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+【quality】2026-12-28T22:27:56+08:00 至 2026-12-28T22:28:03+08:00 · 退出 0
+原始日志 SHA-256  c948fc8593616f64341697a073794c625e9b1a975b8d4f527611227305e09070
+  > check:quality
+  > check:workspace
+  ℹ tests 18
+  ℹ pass 18
+  ℹ fail 0
+  ℹ skipped 0
+  > check:docs
+  ℹ tests 12
+  ℹ pass 12
+  ℹ fail 0
+  ℹ skipped 0
+  # tests 4
+  # pass 4
+  # fail 0
+  # skipped 0
+  > check:architecture
+  # tests 11
+  # pass 11
+  # fail 0
+  # skipped 0
+  ℹ tests 6
+  ℹ pass 6
+  ℹ fail 0
+  ℹ skipped 0
+
+【portal】2026-12-28T22:28:03+08:00 至 2026-12-28T22:28:14+08:00 · 退出 0
+原始日志 SHA-256  679de625b1b20cea7bb5e5106276c689d1720f9b6b247520c88a75cb6641e4a1
+  > test:docs
+  Ran 6 tests in 0.010s
+  ℹ tests 7
+  ℹ pass 7
+  ℹ fail 0
+  ℹ skipped 0
+
+【postiz】2026-12-28T22:28:14+08:00 至 2026-12-28T22:28:23+08:00 · 退出 0
+原始日志 SHA-256  b25137ca15095d065559c2327e3e1220268e7a55d36e791009a33f289842cd12
+  PASS · 显式操作 25 管理员访问未挂载入口 404 27 无设备证明 403 9
+  PASS · 权限版本写失败回滚频道与交接记录，恢复后提交一次，旧版 409
+  PASS · 目录末笔回执写失败整笔回滚，补报只落一页、一份回执和一笔估算
+  PASS · 显式操作 25 管理员访问未挂载入口 404 27 无设备证明 403 9
+  PASS · 权限版本写失败回滚频道与交接记录，恢复后提交一次，旧版 409
+  PASS · 目录末笔回执写失败整笔回滚，补报只落一页、一份回执和一笔估算
+
+【collection-postgres】2026-12-28T22:28:23+08:00 至 2026-12-28T22:28:26+08:00 · 退出 0
+原始日志 SHA-256  b24ab7d5ec45d55bd1a15769ba546c41b3a1b754f6bf482e81a9d0eadcd73c32
+  PASS T01/T05 · 两矩阵、同机并发、心跳、旧会话退出 401、转派旧机 409、无关分配、持续禁用 403
+  PASS 无证明拒绝登记，测试头无效
+  PASS · T09/T10/T11 分项 · 补发并发、普通预算回滚、换机、跨矩阵共享账号日上限
+
+【scenarios】2026-12-28T22:28:26+08:00 至 2026-12-28T22:28:37+08:00 · 退出 0
+原始日志 SHA-256  17c616a838eec73b5ef6843faaf87bf710ae2787622efaf366bb5fced9052fc2
+  > test:scenarios
+  PASS · 管理员建号、唯一超管会话、首次改密、组织和来源隔离
+  PASS · 频道竞争、重复与迟到回调、交接、授权复核、计数与停用
+  PASS · 日历按权限和范围展开周期，非正间隔只展示原定时刻，列表总数与分页一致
+  PASS · T01/T04/T05/T45 分项 · 并发登记、矩阵隔离、长 UID 重读、转派、解绑、持续禁用、退出与重新验证
+  PASS · T04 · 40 rows, 26 work IDs + 3 controls · HTTP, PostgreSQL, Rust IPC restart, SQLite and XLSX
+  PASS · T05 · stale writes blocked, original receipt deduplicated, other work preserved, revoke and re-registration verified
+  PASS · T09/T10/T11 分项 · 补发并发、普通预算回滚、换机、跨矩阵共享账号日上限
+
+【a4】2026-12-28T22:29:43+08:00 至 2026-12-28T22:30:31+08:00 · 退出 0
+原始日志 SHA-256  80c62c49cdd4ccccb1627b260f61001a7b62e8bdef335a9d92d68e7a784e01c7
+  > test:collection
+  A4-01 · 模拟收包 0 · 检查 True
+  A4-02 · 模拟收包 1 · 检查 True
+  A4-03 · 模拟收包 1 · 检查 True
+  A4-04-permit · 模拟收包 0 · 检查 True
+  A4-04-before-send · 模拟收包 0 · 检查 True
+  A4-04-marked · 模拟收包 0 · 检查 True
+  A4-04-recovered · 模拟收包 2 · 检查 True
+  A4-04-double-timeout · 模拟收包 2 · 检查 True
+  A4-05-before · 模拟收包 30 · 检查 True
+  A4-05-after · 模拟收包 30 · 检查 True
+  A4-06-V5 · 模拟收包 2 · 检查 True
+  A4-06-opaque · 模拟收包 2 · 检查 True
+  A4-07 · 模拟收包 1 · 检查 True
+  A4-08-DAILY · 模拟收包 1 · 检查 True
+  A4-08-MONTHLY · 模拟收包 1 · 检查 True
+  A4-09-redis · 模拟收包 1 · 检查 True
+  A4-09-redis-collision · 模拟收包 1 · 检查 True
+  A4-09-503 · 模拟收包 1 · 检查 True
+  A4-09-409 · 模拟收包 1 · 检查 True
+  A4-09-version · 模拟收包 1 · 检查 True
+  A4-09-timeout · 模拟收包 1 · 检查 True
+  A4-10-deadline · 模拟收包 2 · 检查 True
+  A4-10-401 · 模拟收包 1 · 检查 True
+  A4-10-402 · 模拟收包 1 · 检查 True
+  A4-10-403 · 模拟收包 1 · 检查 True
+  A4-10-404 · 模拟收包 1 · 检查 True
+  A4-10-429 · 模拟收包 1 · 检查 True
+  A4-10-500 · 模拟收包 1 · 检查 True
+  A4-10-302 · 模拟收包 1 · 检查 True
+  A4-10-disconnect · 模拟收包 1 · 检查 True
+  A4-10-unknown-source · 模拟收包 1 · 检查 True
+  A4-11-heartbeat · 模拟收包 0 · 检查 True
+  A4-11-offline · 模拟收包 1 · 检查 True
+  A4-11-guard · 模拟收包 0 · 检查 True
+  A4-11-402 · 模拟收包 3 · 检查 True
+  A4-11-403 · 模拟收包 3 · 检查 True
+  A4-11-429 · 模拟收包 3 · 检查 True
+
+【matrix】2026-12-28T22:30:31+08:00 至 2026-12-28T22:30:57+08:00 · 退出 0
+原始日志 SHA-256  d24c0040fc7168f840f4779e82df87a6d28faeb118b18cc1e4c2418547f0c9bc
+  > test:recovery-matrix
+  PASS two workstations, transfer, charges, budgets, disable and full restart
+  catalog-home-transfer · 模拟收包 3 · 检查 True
+  catalog-archive-and-holds · 模拟收包 2 · 检查 True
+  catalog-same-name-distinct-identities · 模拟收包 2 · 检查 True
+  catalog-replay-multiple-confirmed-pages · 模拟收包 4 · 检查 True
+  catalog-identity-rejection-is-local · 模拟收包 4 · 检查 True
+  catalog-repeated-page-changing-cursor · 模拟收包 3 · 检查 True
+  catalog-invalid-provider-fields · 模拟收包 14 · 检查 True
+  catalog-stale-preview-and-restart · 模拟收包 2 · 检查 True
+  ℹ tests 8
+  ℹ pass 8
+  ℹ fail 0
+  ℹ skipped 0
+
+【desktop-ui】2026-12-28T22:30:57+08:00 至 2026-12-28T22:31:22+08:00 · 退出 0
+原始日志 SHA-256  b5562267012a4cafb0b9f9dadfcaf5f93e2ee3c6f4fa04569229f16d7029e40b
+  > test:recovery-ui
+  PASS recovery UI
+  recovery-dev · 模拟收包 7 · 检查 True
+
+【admin-ui】2026-12-28T22:31:22+08:00 至 2026-12-28T22:32:00+08:00 · 退出 0
+原始日志 SHA-256  08a12842f654f629a6e183234e6229833f3b7b65ed0626977a5b6fa13b20adff
+  > test:recovery-admin
+  PASS homepage preview, ownership, transfer, continuation, catalog and charges
+  PASS invalid links and 20 archived App rows, incomplete first page
+  PASS Matrix recovery admin
+  recovery-dev · 模拟收包 10 · 检查 True

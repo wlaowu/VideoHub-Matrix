@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["version", "tasks"],
+  "properties": {
+    "version": { "type": "integer", "const": 1 },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pm", "kind", "ownerSession", "baseSha", "branch", "worktree", "allowedPaths", "exclusivePaths", "status"],
+        "properties": {
+          "pm": { "type": "string", "pattern": "^PM-[0-9]{8}-[0-9]{3}$" },
+          "kind": { "enum": ["ui", "server", "desktop", "acceptance", "remediation", "docs", "research"] },
+          "ownerSession": { "type": "integer", "minimum": 1 },
+          "baseSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "candidateSha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+          "parentCandidateSha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+          "branch": { "type": ["string", "null"], "pattern": "^task/PM-[0-9]{8}-[0-9]{3}-[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "worktree": { "type": "string", "minLength": 1 },
+          "allowedPaths": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "exclusivePaths": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "dependsOn": { "type": "array", "items": { "type": "string", "pattern": "^PM-[0-9]{8}-[0-9]{3}$" } },
+          "testCommands": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "status": { "enum": ["planned", "ready", "active", "blocked", "frozen", "testing", "acceptance", "remediation", "tested", "accepted", "queued", "merged", "retired"] },
+          "artifactDir": { "type": "string" }
+        }
+      }
+    }
+  }
+}
