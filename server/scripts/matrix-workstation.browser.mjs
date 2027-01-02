@@ -299,8 +299,11 @@ export async function verifyWorkstations({
     for (const width of [1440, 960, 320]) await shot(page, 'stations', width);
     await navigate(page, '博主归属', 'creators');
     await page.getByLabel('搜索 UID、平台或工作站').fill(creatorUid);
-    await page.locator('main summary').first().click();
-    await page.getByText(creatorUid, { exact: true }).waitFor();
+    const ownership = page.locator('main details.vh-entry').filter({
+      has: page.locator('summary').getByText(creatorUid, { exact: true }),
+    });
+    await ownership.locator('summary').getByText(creatorUid, { exact: true }).click();
+    await ownership.locator('.vh-detail').getByText(creatorUid, { exact: true }).waitFor();
     await shot(page, 'ownership', 1440);
     await navigate(page, '工作站管理', 'workstations');
     await button(source, '详情').click();

@@ -101,6 +101,19 @@ export function lab(t, { MatrixDevices, MatrixPairingService }) {
 }
 const versionError = (status) => (e) => e?.status === status;
 export function profileSuite(domain) {
+  test('发现原单补发：工作站别名不能作为博主参数传入回调', async (t) => {
+    const L = lab(t, domain);
+    const station = L.machine('发现工作站');
+    await station.approve(await station.apply());
+    const actor = await L.bearer(await station.login());
+    const label = await L.devices.withDevice(actor, async (_, name) => name);
+    assert.equal(label, '发现工作站');
+    await L.devices.withStation(actor, async (tx, ...extra) => {
+      assert.ok(tx.matrixWorkstation);
+      assert.deepEqual(extra, []);
+    });
+  });
+
   test('C1 | duplicate apply/approve, consumed proof and same-login recovery retain identity and fence tokens', async (t) => {
     const L = lab(t, domain),
       d = L.machine();

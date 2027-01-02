@@ -171,6 +171,7 @@ export function profileR1(domain) {
     L.store.set('matrixWorkstation', { id }, { profileRevision: 9007199254740993n });
     const read = await L.devices.profile(a, { version: 1 });
     assert.deepEqual(Object.keys(read).sort(), keys);
+    assert.equal(read.firstBoundAtUnknown, false);
     assert.equal(read.profileRevision, '9007199254740993');
     assert.equal(read.displayNameSource, 'USER');
     const saved = await L.devices.profile(a, {

@@ -23,7 +23,7 @@ export async function checkWorkspaceInteractions({
   await expect(rail).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   const nav = rail.getByRole('navigation', { name: '工作区', exact: true });
   assert.ok(
-    (await nav.getByRole('link').count()) >= 10,
+    (await nav.getByRole('link').count()) >= 11,
     'workspace must expose all authorized navigation links',
   );
   await expect(nav.getByRole('link', { name: '工作站管理' })).toHaveAttribute(
@@ -31,6 +31,7 @@ export async function checkWorkspaceInteractions({
     '/workstations',
   );
   await expect(rail.getByRole('button', { name: '退出登录' })).toBeInViewport();
+  await expect(nav.getByRole('link', { name: '作品资源库' })).toHaveAttribute('href', '/resources');
   await expect(admin.getByRole('main').getByRole('button', { name: '退出登录' })).toHaveCount(0);
   await nav.getByRole('link', { name: '博主归属' }).press('Enter');
   await admin.waitForURL(web + '/creators');
@@ -38,12 +39,28 @@ export async function checkWorkspaceInteractions({
   await admin.goBack({ waitUntil: 'networkidle' });
   await expect(nav.locator('[aria-current=page]')).toHaveAccessibleName('工作站管理');
   report.flows.push('workspace-links-keyboard-history');
+  const groups = ['矩阵管理', '片源管理', '采集管理', '运营管理', '系统管理'];
+  for (const name of groups) {
+    await button(nav, name).press('Enter');
+    await expect(button(nav, name)).toHaveAttribute('aria-expanded', 'false');
+  }
+  await expect(button(nav, '矩阵管理')).toHaveAttribute('aria-current', 'location');
+  await expect(button(nav, '矩阵管理')).toContainText('工作站管理');
+  await record(admin, 'sections-closed');
+  for (const name of groups) await button(nav, name).press('Space');
+  await expect(nav.getByRole('link')).toHaveCount(11);
+  report.flows.push('group-collapse-current-location');
   await button(admin, '收起侧栏').press('Enter');
   await expect(rail).toHaveCSS('width', '72px');
   await expect(rail.locator('[aria-current=page]')).toHaveAccessibleName('工作站管理');
   await admin.reload({ waitUntil: 'networkidle' });
   await expect(rail).toHaveCSS('width', '72px');
   await record(admin, 'workstations-compact');
+  await button(admin, '切换为深色').click();
+  await expect(admin.locator('body.dark')).toBeVisible();
+  await record(admin, 'workstations-compact-dark');
+  await button(admin, '切换为浅色').click();
+  await expect(admin.locator('body.light')).toBeVisible();
   await button(admin, '展开侧栏').press('Enter');
   await expect(rail).toHaveCSS('width', '220px');
   report.flows.push('rail-compact-keyboard-persistence');

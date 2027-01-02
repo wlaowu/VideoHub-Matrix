@@ -21,6 +21,11 @@ import {
   UserRoundCog,
   UsersRound,
   LibraryBig,
+  FolderOpen,
+  Boxes,
+  Settings2,
+  Clapperboard,
+  Layers3,
   X,
 } from 'lucide-react';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
@@ -42,6 +47,14 @@ const glyphs = {
   '/collection/issues': CircleAlert,
   '/collection/usage': Wallet,
   '/collection/settings': SlidersHorizontal,
+};
+
+const groupIcons = {
+  矩阵管理: Boxes,
+  片源管理: FolderOpen,
+  采集管理: Layers3,
+  运营管理: Clapperboard,
+  系统管理: Settings2,
 };
 
 export function MatrixWorkspace({ route, children }: { route: Destination; children: ReactNode }) {
@@ -115,7 +128,7 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
     const previous = toggle.current?.querySelector('button');
     const menu = rail.current;
     const initial =
-      menu?.querySelector<HTMLElement>('[aria-current="page"]') ?? menu?.querySelector('button');
+      menu?.querySelector<HTMLElement>('[aria-current]') ?? menu?.querySelector('button');
     initial?.focus();
     const escape = (event: KeyboardEvent) => {
       // A confirmation dialog opened from the drawer owns its own key events.
@@ -155,7 +168,9 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
         href={path}
         prefetch={false}
         data-matrix-action="navigation"
-        title={iconsOnly ? destinations[path] : undefined}
+        data-tooltip-id={iconsOnly ? 'tooltip' : undefined}
+        data-tooltip-place="right"
+        data-tooltip-content={iconsOnly ? destinations[path] : undefined}
         aria-label={destinations[path]}
         aria-current={route === path ? 'page' : undefined}
         onNavigate={() => setDrawer(false)}
@@ -188,13 +203,13 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
         aria-label="工作区导航"
       >
         <div className="vh-brand">
-          <img src="/icons/videohub.svg" width="34" height="34" alt="" />
-          {!iconsOnly && (
-            <span translate="no">
-              VideoHub <strong>Matrix</strong>
-              <small translate="yes">运营管理台</small>
-            </span>
-          )}
+          <img
+            className="vh-brand-lockup"
+            src={iconsOnly ? '/icons/videohub-icon-ui.svg' : dark ? '/logo-dark.svg' : '/logo.svg'}
+            width={iconsOnly ? 40 : 204}
+            height={40}
+            alt="VideoHub Matrix"
+          />
           <div className="vh-close">
             <Button variant="icon" aria-label="关闭导航" onClick={() => setDrawer(false)}>
               <X size={18} aria-hidden />
@@ -206,13 +221,21 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
           {sections.map((group) => {
             const paths = group.routes.filter((p) => admin || p === matrixHome);
             const open = iconsOnly || !closed.includes(group.name);
+            const current = section?.name === group.name;
+            const GroupIcon = groupIcons[group.name];
             if (!paths.length) return null;
             const groupId = 'workspace-group-' + group.routes[0].slice(1);
             return (
-              <section key={group.name} aria-label={iconsOnly ? group.name : undefined}>
+              <section
+                key={group.name}
+                data-expanded={open}
+                aria-label={iconsOnly ? group.name : undefined}
+              >
                 {!iconsOnly && (
                   <Button
                     variant="section"
+                    aria-label={group.name}
+                    aria-current={!open && current ? 'location' : undefined}
                     aria-expanded={open}
                     aria-controls={groupId}
                     onClick={() =>
@@ -221,8 +244,14 @@ export function MatrixWorkspace({ route, children }: { route: Destination; child
                       )
                     }
                   >
-                    {group.name}
-                    <ChevronDown size={14} aria-hidden />
+                    {!open && <GroupIcon size={18} aria-hidden />}
+                    <span>{group.name}</span>
+                    {!open && (
+                      <span className="vh-section-context" aria-hidden>
+                        {current ? destinations[route] : paths.length}
+                      </span>
+                    )}
+                    <ChevronDown className="vh-section-caret" size={14} aria-hidden />
                   </Button>
                 )}
                 <div id={groupId} className="vh-destinations" hidden={!open}>

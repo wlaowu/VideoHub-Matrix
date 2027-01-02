@@ -42,3 +42,33 @@
 .table :where(th, td):last-child {
   padding-inline-end: 12px;
 }
+
+.region:focus-visible {
+  outline: 2px solid var(--matrix-focus, currentColor);
+  outline-offset: -2px;
+}
+.region {
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.table > thead th {
+  padding-block: 10px;
+  font-weight: 570;
+}
+.table > tbody tr {
+  transition: background-color var(--matrix-duration, 140ms);
+}
+.table > tbody tr:is(:hover, :focus-within) {
+  background: var(--matrix-subtle, var(--new-bgColorInner));
+}
+.table > tbody tr[data-selected='true'] {
+  background: var(--matrix-highlight);
+}
+.table > tbody tr[data-selected='true'] td:first-child {
+  box-shadow: inset 3px 0 var(--matrix-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .table > tbody tr {
+    transition: none;
+  }
+}

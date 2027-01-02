@@ -1,14 +1,9 @@
-export const LogoTextComponent = () => {
-  return (
-    <div
-      className="inline-flex h-[33px] items-center gap-[8px] whitespace-nowrap"
-      aria-label="VideoHub Matrix"
-    >
-      <img src="/icons/videohub.svg" width="30" height="30" alt="" />
-      <span className="text-[18px] font-semibold leading-none tracking-[-0.4px]">
-        <span>VideoHub</span>
-        <span className="text-[#3B82F6]"> Matrix</span>
-      </span>
-    </div>
-  );
-};
+export const LogoTextComponent = ({ dark = false }: { dark?: boolean }) => (
+  <img
+    src={dark ? '/icons/videohub-wordmark-dark.svg' : '/logo-text.svg'}
+    className="block h-auto max-w-full"
+    width={192}
+    height={19}
+    alt="VideoHub Matrix"
+  />
+);

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ChevronDown, ClipboardList, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import useSWR from 'swr';
 import {
@@ -73,6 +73,7 @@ function Criteria({
   update: (value: Filter) => void;
 }) {
   const [query, setQuery] = useState(filter.query);
+  const queryInput = useRef<HTMLInputElement>(null);
   function submit(patch: Partial<Filter> = {}) {
     update({ ...filter, query: query.trim(), page: 1, ...patch });
   }
@@ -89,6 +90,7 @@ function Criteria({
       <Input
         type="search"
         name="query"
+        ref={queryInput}
         label=""
         aria-label="查找编号"
         maxLength={256}
@@ -141,6 +143,7 @@ function Criteria({
           onClick={() => {
             setQuery('');
             update(blank(view));
+            queryInput.current?.focus();
           }}
         >
           清空筛选

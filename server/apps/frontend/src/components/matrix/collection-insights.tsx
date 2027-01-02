@@ -115,6 +115,17 @@ function ExecutionBreakdown({ counts }: { counts: Counts }) {
         {categories.map(({ name, state, key }) => (
           <Link key={state} href={'/collection?state=' + state} data-kind={key}>
             <StatusBadge state={state}>{name}</StatusBadge>
+            {canPlot && (
+              <svg className="vh-ratio" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden>
+                <rect width="100" height="4" rx="2" fill="var(--matrix-line)" />
+                <rect
+                  width={(100 * counts[key]) / counts.total}
+                  height="4"
+                  rx="2"
+                  fill="var(--segment)"
+                />
+              </svg>
+            )}
             <strong translate="no">{counts[key]}</strong>
             <ChevronRight aria-hidden size={15} />
           </Link>

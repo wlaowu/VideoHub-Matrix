@@ -74,6 +74,7 @@ function SharedHistory({ row, workspace }: { row: DirectoryRow; workspace: Works
     );
   if (!detail || detail.page !== page) return <LoadingState label="正在读取博主详情…" />;
   const a = detail.assessment;
+  const tracking = row.control.tracking;
   return (
     <section className="directory-history" aria-label={'博主详情 ' + uid}>
       <div className="directory-facts">
@@ -87,6 +88,13 @@ function SharedHistory({ row, workspace }: { row: DirectoryRow; workspace: Works
               ? '最近核对 ' + localTime(row.control.lastCheckedAt)
               : '尚无完整核对记录'}
         </span>
+        {row.control.trackingPaused ? (
+          <StatusLabel tone="warning">跟踪已暂停</StatusLabel>
+        ) : tracking?.currentRunId ? (
+          <StatusLabel tone="neutral">正在核对目录</StatusLabel>
+        ) : tracking?.nextCheckAt != null ? (
+          <span>下次核对参考时间 {localTime(tracking.nextCheckAt)}</span>
+        ) : null}
       </div>
       {a && (
         <p>
@@ -97,7 +105,10 @@ function SharedHistory({ row, workspace }: { row: DirectoryRow; workspace: Works
       {row.control.reason && <p>管理记录 · {row.control.reason}</p>}
       {detail.sources.length > 0 && (
         <details>
-          <summary>发现历程 · 最近 {detail.sources.length} 条</summary>
+          <summary>
+            <ChevronDown size={14} aria-hidden />
+            发现历程 · 最近 {detail.sources.length} 条
+          </summary>
           {detail.sources.map((h, i) => (
             <p key={h.createdAt + '-' + i}>
               {localTime(h.createdAt)} · {sources[h.source]} {h.first ? '首次发现' : ''}{' '}
@@ -144,6 +155,7 @@ function SharedHistory({ row, workspace }: { row: DirectoryRow; workspace: Works
 }
 
 export function CreatorDirectory({ workspace }: { workspace: Workspace }) {
+  const searchBox = useRef<HTMLInputElement>(null);
   const [term, input] = useState('');
   const [page, go] = useState(1);
   const [filter, choose] = useState('ALL');
@@ -218,9 +230,10 @@ export function CreatorDirectory({ workspace }: { workspace: Workspace }) {
         </h2>
         <div className="discovery-toolbar">
           <SearchInput
+            ref={searchBox}
             value={term}
             aria-label="按 UID 筛选博主"
-            placeholder="UID、昵称、抖音号或工作站"
+            placeholder="UID、昵称、抖音号或工作站…"
             maxLength={256}
             onChange={(e) => {
               input(e.target.value);
@@ -321,6 +334,7 @@ export function CreatorDirectory({ workspace }: { workspace: Workspace }) {
                 choose('ALL');
                 select('ALL');
                 reset();
+                searchBox.current?.focus();
               }}
             >
               清空筛选
@@ -338,7 +352,7 @@ export function CreatorDirectory({ workspace }: { workspace: Workspace }) {
               c.control.blocked || c.control.screening === 'REVIEW' || c.catalog?.blocked;
             return (
               <li key={c.uid}>
-                <div className="directory-row">
+                <div className="directory-row" data-expanded={active}>
                   <div className="directory-identity">
                     {id && (
                       <CheckboxInput

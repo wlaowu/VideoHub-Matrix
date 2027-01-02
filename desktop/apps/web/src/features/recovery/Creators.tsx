@@ -78,7 +78,10 @@ function CreatorLine({ creator: c, workspace }: { creator: Creator; workspace: W
           <p>历史完成 {c.completed} 次</p>
           {leads.length > 0 && (
             <details>
-              <summary>命中 {new Set(leads.map((h) => h.workId)).size} 部作品</summary>
+              <summary>
+                命中 {new Set(leads.map((h) => h.workId)).size} 部作品
+                <ChevronDown size={14} aria-hidden />
+              </summary>
               <p>{topics.join('、')}</p>
               {Array.from(new Set(leads.map((h) => h.workId))).map((id) => (
                 <div key={id} className="discovery-toolbar">

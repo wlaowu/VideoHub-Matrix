@@ -26,6 +26,10 @@ export async function generateMetadata() {
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const workspace = (await headers()).get('x-matrix-surface') === 'workspace';
   const language = workspace ? 'zh' : (await cookies()).get(cookieName)?.value || fallbackLng;
+  // Direct NEXT_PUBLIC_* access is inlined by Next. Prefer the public API URL
+  // supplied to `next start`, keeping the build value for build-only configs.
+  const backendUrl =
+    Reflect.get(process.env, 'NEXT_PUBLIC_BACKEND_URL') || process.env.NEXT_PUBLIC_BACKEND_URL!;
   return (
     <html lang={language}>
       <body
@@ -36,7 +40,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {workspace ? <WorkspaceLanguage /> : <ChangeDirClient />}
         <VariableContextComponent
           environment={process.env.NODE_ENV}
-          backendUrl={process.env.NEXT_PUBLIC_BACKEND_URL!}
+          backendUrl={backendUrl}
           frontEndUrl={process.env.FRONTEND_URL!}
           isSecured={process.env.NOT_SECURED !== 'true'}
           language={language}

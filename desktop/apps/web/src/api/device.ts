@@ -51,7 +51,8 @@ export const deviceView = z
     profileRevision: revision.nullish(),
     autoApplyAt: instant.nullish(),
     firstBoundAt: instant.nullish(),
-    firstBoundAtUnknown: z.boolean(),
+    // Older daemons omit this flag. Only an explicit true means the date was lost.
+    firstBoundAtUnknown: z.boolean().default(false),
     lastBoundAt: instant.nullish(),
     approvedAt: instant.nullish(),
     boundAt: instant.nullish(),

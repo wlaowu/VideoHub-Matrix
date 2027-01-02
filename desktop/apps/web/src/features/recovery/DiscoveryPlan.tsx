@@ -33,21 +33,23 @@ export function DiscoverySchedule({
           !/^(HOT|SIMILAR|RELATED):/i.test(plan.keyword) &&
           new TextEncoder().encode(plan.keyword).length <= 256)));
   return (
-    <Surface className="collection-settings">
-      <h2>
-        <CalendarClock size={17} />
-        工作站发现计划
-      </h2>
-      <Segmented
-        label="工作站发现模式"
-        disabled={disabled}
-        options={[
-          { value: 'manual', label: '手动发现' },
-          { value: 'auto', label: '定时发现' },
-        ]}
-        value={plan.enabled ? 'auto' : 'manual'}
-        onChange={(s) => setPlan({ ...plan, enabled: s === 'auto' })}
-      />
+    <Surface className="collection-settings discovery-plan">
+      <div className="discovery-toolbar">
+        <h2>
+          <CalendarClock size={17} />
+          工作站发现计划
+        </h2>
+        <Segmented
+          label="工作站发现模式"
+          disabled={disabled}
+          options={[
+            { value: 'manual', label: '手动发现' },
+            { value: 'auto', label: '定时发现' },
+          ]}
+          value={plan.enabled ? 'auto' : 'manual'}
+          onChange={(s) => setPlan({ ...plan, enabled: s === 'auto' })}
+        />
+      </div>
       {workspace.state?.provider !== 'mock' ? (
         <p>请先确认矩阵时区与策略，当前仅支持手动发现。</p>
       ) : (
@@ -109,18 +111,21 @@ export function DiscoverySchedule({
                   onChange={(e) => setPlan({ ...plan, freeSlots: Number(e.target.value) })}
                 />
               </div>
-              <Segmented
-                label="策略优先级"
-                value={plan.strategy}
-                options={[
-                  { value: 'P1', label: 'P1 人工关注' },
-                  { value: 'P2', label: 'P2 补集跟踪' },
-                  { value: 'P3', label: 'P3 热榜优质' },
-                  { value: 'P4', label: 'P4 普通历史' },
-                ]}
-                onChange={(strategy) => setPlan({ ...plan, strategy })}
-                disabled={disabled}
-              />
+              <div className="discovery-plan-choice">
+                <h3>策略优先级</h3>
+                <Segmented
+                  label="策略优先级"
+                  value={plan.strategy}
+                  options={[
+                    { value: 'P1', label: 'P1 人工关注' },
+                    { value: 'P2', label: 'P2 补集跟踪' },
+                    { value: 'P3', label: 'P3 热榜优质' },
+                    { value: 'P4', label: 'P4 普通历史' },
+                  ]}
+                  onChange={(strategy) => setPlan({ ...plan, strategy })}
+                  disabled={disabled}
+                />
+              </div>
               <div className="discovery-fields">
                 {boards.map(([code, label]) => (
                   <Toggle
@@ -147,8 +152,9 @@ export function DiscoverySchedule({
             plan.offsetMinutes > 840) && (
             <p role="alert">请核对时区，设置自动领取上限，或填写有效关键词、种子或榜单。</p>
           )}
-          <div>
+          <div className="discovery-plan-save">
             <Button
+              variant="primary"
               disabled={
                 !ready ||
                 disabled ||

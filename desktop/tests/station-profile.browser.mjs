@@ -1,6 +1,7 @@
 // Same local browser harness as navigation-focus.browser.mjs. No external requests.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +15,9 @@ const origin = 'https://station.invalid';
 test('初次编辑、重名留稿、旧版重读、管理员并发和断线期间改名门禁', async (t) => {
   const browser = await chromium.launch({
     headless: true,
-    executablePath: process.env.CHROMIUM_PATH,
+    executablePath:
+      process.env.CHROMIUM_PATH ||
+      (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
   });
   t.after(() => browser.close());
   const page = await browser.newPage({
@@ -38,6 +41,7 @@ test('初次编辑、重名留稿、旧版重读、管理员并发和断线期�
       displayName: '开发工作站-01ABCDEF23',
       deviceName: '开发工作站-01ABCDEF23',
       machineName: null,
+      firstBoundAtUnknown: false,
       displayNameSource: 'AUTO',
       autoApplyAt: new Date(Date.now() + 10000).toISOString(),
       profileRevision: null,

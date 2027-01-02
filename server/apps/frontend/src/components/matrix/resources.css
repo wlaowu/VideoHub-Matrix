@@ -42,9 +42,14 @@
 }
 .vh-work-detail dl {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
-  gap: 10px 18px;
-  margin: 16px 0;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+.vh-work-detail dl > div {
+  grid-column: span 2;
+}
+.vh-work-detail dl > .vh-work-station {
+  grid-column: span 3;
 }
 .vh-work-detail dt,
 .vh-work-detail time {
@@ -66,4 +71,41 @@
     grid-template-columns: 1fr;
     gap: 3px;
   }
+}
+@media (max-width: 680px) {
+  .vh-work-detail dl > :is(div, .vh-work-station) {
+    grid-column: 1 / -1;
+  }
+}
+.vh-asset-title {
+  width: 24%;
+}
+.vh-asset-creator {
+  width: 18%;
+}
+.vh-asset-action {
+  width: 78px;
+}
+.vh-asset-status {
+  width: 108px;
+}
+.vh-station-number {
+  display: block;
+  margin-block-start: 3px;
+  color: var(--matrix-muted);
+  font-size: var(--matrix-label);
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+.vh-work-detail > .vh-row > div {
+  min-width: 0;
+}
+.vh-work-detail :is(dl, ol) {
+  margin-block: 12px;
+}
+.vh-work-detail dt {
+  font-size: var(--matrix-label);
+}
+.vh-work-detail li > * {
+  min-width: 0;
 }

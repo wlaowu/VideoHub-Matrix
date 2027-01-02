@@ -135,7 +135,10 @@ export function checkOwner(workspace, expected, processes) {
     const flag = entry.CommandLine?.match(/\s--station-lab\s+(?:"([^"]+)"|(\S+))\s*$/);
     if (!flag || path.win32.relative(workspace, flag[1] || flag[2])) continue;
     if (!entry.ExecutablePath || path.win32.relative(expected, entry.ExecutablePath)) {
-      throw new Error('旧版后台仍占用本工作区。请先正常退出旧版窗口和后台，再启动新版。');
+      throw Object.assign(
+        new Error('旧版后台仍占用本工作区。请保留当前任务，待后台退出后再启动新版。'),
+        { code: 'MATRIX_WORKSPACE_BUSY' },
+      );
     }
   }
 }
@@ -204,6 +207,6 @@ if (import.meta.main) {
     child.unref();
   } catch (err) {
     console.error(err.message);
-    process.exitCode = 1;
+    process.exitCode = err.code === 'MATRIX_WORKSPACE_BUSY' ? 73 : 1;
   }
 }

@@ -10,11 +10,21 @@ local_env="${XDG_CONFIG_HOME:-$HOME/.config}/videohub-matrix/development.sh"
 if [[ -f "$local_env" ]]; then source "$local_env"; fi
 export MATRIX_PROFILE_DIR="${MATRIX_PROFILE_DIR:-$HOME/.local/state/vhm-ui6/demo}"
 [[ "$MATRIX_PROFILE_DIR" = /* && "$MATRIX_PROFILE_DIR" != / && "$MATRIX_PROFILE_DIR" != "$HOME" ]] || exit 2
+
+# Windows shortcuts launch a non-interactive WSL shell. Make the user bus
+# explicit before any systemctl --user call instead of relying on shell setup.
+user_runtime="/run/user/$(id -u)"
+if [[ -d "$user_runtime" ]]; then
+  export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$user_runtime}"
+  if [[ -S "$user_runtime/bus" ]]; then
+    export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$user_runtime/bus}"
+  fi
+fi
 owned() {
-  [[ "$(systemctl --user show "$unit" --property=WorkingDirectory --value)" == "$PWD" ]]
+  [[ "$(systemctl --user show "$unit" --property=WorkingDirectory --value 2>/dev/null)" == "$PWD" ]]
 }
 active() {
-  systemctl --user is-active --quiet "$unit"
+  systemctl --user is-active --quiet "$unit" 2>/dev/null
 }
 ready() {
   local curl=(curl --noproxy '*' -fsS --max-time 4)

@@ -474,7 +474,8 @@ export class MatrixDevices {
 
   // Discovery has no assignment yet. The caller must still verify discovery scope and budget.
   withStation<T>(session: StationSession, write: (tx: Tx) => Promise<T>) {
-    if (hasProof(session)) return this.withDevice(session, write);
+    // A second callback argument denotes a creator in assignment-scoped recovery.
+    if (hasProof(session)) return this.withDevice(session, (tx) => write(tx));
     return this.db.$transaction(async (tx) => {
       if (
         !validId(session?.organizationId) ||

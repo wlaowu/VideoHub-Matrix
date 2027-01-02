@@ -15,6 +15,7 @@ import {
 import { SourceStatus, useSearch, useSourcePage, type SourcePage } from './station-query';
 import './stations.css';
 import './collection.css';
+import './collection-insights.css';
 import './resources.css';
 
 type Work = {
@@ -64,6 +65,7 @@ function Resources() {
   const search = useSearch();
   const [active, selectWork] = useState('');
   const opener = useRef<HTMLButtonElement | null>(null);
+  const searchBox = useRef<HTMLInputElement>(null);
   const [filter, choose] = useState('ALL');
   const short = /^https?:\/\/v\.douyin\.com\//i.test(search.value);
   const page = useSourcePage<SourcePage<Work>>(
@@ -76,6 +78,7 @@ function Resources() {
     choose('ALL');
     search.setQuery('');
     page.select(1);
+    searchBox.current?.focus();
   };
   const data = page.data;
   const selected = data?.items.find((w) => w.workId === active);
@@ -105,17 +108,18 @@ function Resources() {
         </Button>
       </header>
       <section className="vh-box" aria-label="查找作品">
-        <div className="vh-source-filters">
+        <div className="vh-source-filters" role="search" aria-label="作品筛选">
           <Input
             disableForm
             removeError
             type="search"
             name="resource-query"
+            ref={searchBox}
             aria-label="搜索作品"
             icon={<Search size={15} />}
             maxLength={512}
             label=""
-            placeholder="作品 ID、抖音视频链接、标题、合集或博主"
+            placeholder="作品 ID、完整视频链接、标题、合集或博主…"
             value={search.query}
             onChange={(e) => {
               search.setQuery(e.target.value);
@@ -160,17 +164,32 @@ function Resources() {
                 <LibraryBig size={17} aria-hidden />
                 <h2 aria-live="polite">共 {data.total} 条作品</h2>
               </div>
-              <span>目录收录、文件可用和成片入库分别核验</span>
+              <span className="vh-muted">目录收录、文件可用和成片入库分别核验</span>
             </div>
             {selected && <ResourceDetail key={selected.workId} work={selected} close={close} />}
             {!data.items.length ? (
-              <SourceStatus>
-                {search.value || filter !== 'ALL'
-                  ? '没有匹配的作品，请调整筛选条件。'
-                  : '工作站确认发现结果后，作品会出现在这里。'}
-              </SourceStatus>
+              <div className="vh-empty" role="status">
+                <span className="vh-empty-icon">
+                  <LibraryBig size={24} aria-hidden />
+                </span>
+                <h3>{search.value || filter !== 'ALL' ? '未找到结果' : '尚未收录作品'}</h3>
+                <p>
+                  {search.value || filter !== 'ALL'
+                    ? '没有匹配的作品，请调整筛选条件。'
+                    : '工作站确认发现结果后，作品会出现在这里。'}
+                </p>
+              </div>
             ) : (
-              <Table label="矩阵作品记录" minWidth={918}>
+              <Table label="矩阵作品记录" minWidth={960}>
+                <colgroup>
+                  <col className="vh-asset-title" />
+                  <col className="vh-asset-creator" />
+                  <col />
+                  <col />
+                  <col />
+                  <col className="vh-asset-status" />
+                  <col className="vh-asset-action" />
+                </colgroup>
                 <thead>
                   <tr>
                     {[
@@ -190,7 +209,7 @@ function Resources() {
                 </thead>
                 <tbody>
                   {data.items.map((w) => (
-                    <tr key={w.workId}>
+                    <tr key={w.workId} data-selected={selected?.workId === w.workId}>
                       <td>
                         <strong translate="no">
                           {w.focused && <Star size={14} aria-label="重点关注" />}
@@ -240,6 +259,7 @@ function Resources() {
                           variant="quiet"
                           aria-label={'查看作品 ' + w.workId}
                           aria-expanded={active === w.workId}
+                          aria-controls={active === w.workId ? 'matrix-work-detail' : undefined}
                           onClick={(e) => {
                             opener.current = e.currentTarget;
                             selectWork(active === w.workId ? '' : w.workId);
@@ -300,6 +320,7 @@ function ResourceDetail({ work, close }: { work: Work; close: () => void }) {
     <section
       ref={ref}
       tabIndex={-1}
+      id="matrix-work-detail"
       className="vh-work-detail"
       aria-label="作品详情"
       onKeyDown={(e) => {
@@ -318,17 +339,31 @@ function ResourceDetail({ work, close }: { work: Work; close: () => void }) {
         </Button>
       </div>
       <dl>
+        <div className="vh-work-station">
+          <dt>当前负责工作站</dt>
+          <dd translate="no">
+            <bdi>{work.owner ?? (work.workstationId ? '已分配' : '未分配')}</bdi>
+            {work.workstationId && (
+              <small className="vh-station-number">{work.workstationId}</small>
+            )}
+          </dd>
+        </div>
+        <div className="vh-work-station">
+          <dt>首次贡献工作站</dt>
+          <dd translate="no">
+            {work.firstStationId ? (
+              <>
+                <bdi>{work.firstDisplayNameSnapshot ?? '历史名称未知'}</bdi>
+                <small className="vh-station-number">{work.firstStationId}</small>
+              </>
+            ) : (
+              '暂无记录'
+            )}
+          </dd>
+        </div>
         <div>
           <dt>首次发现</dt>
           <dd>{work.firstSeen ? new Date(work.firstSeen).toLocaleString('zh-CN') : '暂无记录'}</dd>
-        </div>
-        <div>
-          <dt>首次贡献工作站</dt>
-          <dd translate="no">
-            {work.firstStationId
-              ? `${work.firstDisplayNameSnapshot ?? '历史名称未知'} · ${work.firstStationId}`
-              : '暂无记录'}
-          </dd>
         </div>
         <div>
           <dt>时长与置顶</dt>
@@ -383,7 +418,10 @@ function ResourceDetail({ work, close }: { work: Work; close: () => void }) {
               <strong>{sources.get(e.source) ?? '来源待核实'}</strong>
               <span>{origin(e)}</span>
               <span>
-                {e.station ?? '历史名称未知'} · {e.workstationId}
+                <bdi>{e.station ?? '历史名称未知'}</bdi>
+                <small className="vh-station-number" translate="no">
+                  {e.workstationId}
+                </small>
               </span>
             </li>
           ))}

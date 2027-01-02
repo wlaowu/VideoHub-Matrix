@@ -1,10 +1,56 @@
 // Verify application wiring without launching the user's persistent development environment.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { withRecoveryFixture } from './recovery-fixture.mjs';
 
 const text = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
+
+test('Windows shortcut gives a scoped failure reason without exposing logs or replacing the owner', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'matrix-shortcut-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const scripts = join(root, 'scripts/quality');
+  mkdirSync(scripts, { recursive: true });
+  writeFileSync(join(scripts, 'start-recovery.sh'), text('./start-recovery.sh'));
+  writeFileSync(join(scripts, 'matrix-dev.sh'), 'exit "$SERVICE_STATUS"');
+  for (const mode of ['admin', 'client']) {
+    writeFileSync(
+      join(scripts, 'open-' + mode + '.sh'),
+      'echo private-diagnostic; exit "$OPEN_STATUS"',
+    );
+  }
+  const message = join(root, 'popup.txt');
+  writeFileSync(
+    join(root, 'powershell.exe'),
+    '#!/bin/sh\nprintf "%s" "$*" >> "$HOME/popup.txt"\n',
+    { mode: 0o700 },
+  );
+  function launch(mode, service, open, status) {
+    writeFileSync(message, '');
+    const result = spawnSync('bash', ['scripts/quality/start-recovery.sh', mode], {
+      cwd: root,
+      env: {
+        HOME: root,
+        WSL_DISTRO_NAME: 'Test',
+        PATH: root + ':/usr/bin:/bin',
+        SERVICE_STATUS: String(service),
+        OPEN_STATUS: String(open),
+      },
+    });
+    assert.equal(result.status, status);
+    const command = readFileSync(message, 'utf8');
+    assert.doesNotMatch(command, /private-diagnostic/);
+    return command;
+  }
+  assert.equal(launch('client', 0, 0, 0), '');
+  assert.match(launch('client', 0, 73, 73), /旧版后台.*无需重启 WSL/);
+  assert.match(launch('client', 0, 1, 1), /客户端未能启动/);
+  assert.match(launch('admin', 0, 1, 1), /5417\/overview/);
+  assert.match(launch('client', 2, 0, 2), /服务未能启动/);
+});
 
 test('Matrix development and Windows shortcut use one launcher, without the test bridge', () => {
   const { scripts } = JSON.parse(text('../../package.json'));

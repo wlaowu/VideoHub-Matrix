@@ -1,31 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
-  <defs>
-    <linearGradient id="vhv2-bg" x1="62" y1="22" x2="448" y2="490" gradientUnits="userSpaceOnUse"><stop stop-color="#1D62F2"/><stop offset=".42" stop-color="#123EBC"/><stop offset="1" stop-color="#07132F"/></linearGradient>
-    <linearGradient id="vhv2-rim" x1="64" y1="48" x2="438" y2="462" gradientUnits="userSpaceOnUse"><stop stop-color="#D9F7FF" stop-opacity=".92"/><stop offset=".45" stop-color="#75C9FF" stop-opacity=".42"/><stop offset="1" stop-color="#5C73FF" stop-opacity=".65"/></linearGradient>
-    <linearGradient id="vhv2-rail-left" x1="126" y1="96" x2="260" y2="414" gradientUnits="userSpaceOnUse"><stop stop-color="#8DE6FF"/><stop offset=".38" stop-color="#3B9DFF"/><stop offset="1" stop-color="#164DE0"/></linearGradient>
-    <linearGradient id="vhv2-rail-right" x1="390" y1="96" x2="252" y2="414" gradientUnits="userSpaceOnUse"><stop stop-color="#D7FAFF"/><stop offset=".38" stop-color="#64B8FF"/><stop offset="1" stop-color="#2461E9"/></linearGradient>
-    <linearGradient id="vhv2-core" x1="205" y1="203" x2="310" y2="309" gradientUnits="userSpaceOnUse"><stop stop-color="#ECFDFF"/><stop offset=".48" stop-color="#A4E9FF"/><stop offset="1" stop-color="#4B8DFF"/></linearGradient>
-    <filter id="vhv2-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="vhv2-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="vhv2-tile"><rect x="18" y="18" width="476" height="476" rx="116"/></clipPath>
-  </defs>
-  <g clip-path="url(#vhv2-tile)">
-    <rect x="18" y="18" width="476" height="476" rx="116" fill="url(#vhv2-bg)"/>
-    <circle cx="102" cy="72" r="180" fill="#63DFFF" opacity=".12" filter="url(#vhv2-soft)"/>
-    <circle cx="432" cy="454" r="180" fill="#3854FF" opacity=".24" filter="url(#vhv2-soft)"/>
-    <path d="M-20 410C122 248 248 332 536 46V532H-20Z" fill="#05102C" opacity=".22"/>
-    <path d="M18 468C146 346 300 394 520 176" stroke="#A5ECFF" stroke-opacity=".12" stroke-width="2"/>
-    <rect x="21" y="21" width="470" height="470" rx="113" stroke="url(#vhv2-rim)" stroke-width="5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="40" viewBox="0 0 204 40" role="img" aria-label="VideoHub Matrix"><title>VideoHub Matrix</title><g transform="translate(0.55 3.65) scale(0.8175000000000001)">
+  <g transform="translate(20 20) scale(0.0400000) translate(-628 -640)">
+    <defs>
+      <linearGradient id="vhm01DSbicon-front" gradientUnits="userSpaceOnUse" x1="160" y1="228" x2="818" y2="928">
+        <stop stop-color="#6297FF"/><stop offset=".32" stop-color="#5489FF"/><stop offset=".66" stop-color="#406FF4"/><stop offset="1" stop-color="#2B51DA"/>
+      </linearGradient>
+      <linearGradient id="vhm01DSbicon-play" gradientUnits="userSpaceOnUse" x1="649" y1="755" x2="920" y2="402">
+        <stop stop-color="#102EA4"/><stop offset=".43" stop-color="#2B51DA"/><stop offset=".78" stop-color="#3863F3"/><stop offset="1" stop-color="#467BFF"/>
+      </linearGradient>
+      <linearGradient id="vhm01DSbicon-fold" gradientUnits="userSpaceOnUse" x1="804" y1="693" x2="882" y2="810">
+        <stop stop-color="#0C2A99"/><stop offset=".55" stop-color="#204BCF"/><stop offset="1" stop-color="#315FE8"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#vhm01DSbicon-fold)" d="M654 734 L948 557 977 584 766 935 688 951 Z"/>
+    <path fill="url(#vhm01DSbicon-play)" fill-rule="evenodd" d="M572 615 L737 266 C753 233 788 221 822 238 L1089 394 C1134 419 1135 483 1091 514 L679 778 572 678 Z M806 373 Q806 341 836 358 L983 442 Q1008 457 983 475 L836 561 Q806 578 806 545 Z"/>
+    <g fill="url(#vhm01DSbicon-front)">
+      <path d="M244.62 470 H540.62 L766 935 718 1017 Q700 1047 666 1047 H574 Q535 1047 519 1015 Z"/>
+    </g>
+    <g transform="matrix(1 0 0.49 1 128 232)">
+      <defs><linearGradient id="vhm01DSbicon-tiles" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="252" y2="245">
+        <stop stop-color="#6297FF"/><stop offset="1" stop-color="#598BFC"/>
+      </linearGradient></defs>
+      <g fill="url(#vhm01DSbicon-tiles)">
+      <path d="M28.333 0 H72.333 Q83.333 0 83.333 11 V85 Q83.333 96 72.333 96 H11 Q0 96 0 85 V28.333 Q0 0 28.333 0 Z"/>
+      <path d="M117.333 0 H178.666 Q189.666 0 189.666 11 V85 Q189.666 96 178.666 96 H117.333 Q106.333 96 106.333 85 V11 Q106.333 0 117.333 0 Z"/>
+      <path d="M223.667 0 H261.833 Q296 0 296 34.167 V85 Q296 96 285 96 H223.667 Q212.667 96 212.667 85 V11 Q212.667 0 223.667 0 Z"/>
+      <path d="M11 119 H72.333 Q83.333 119 83.333 130 V204 Q83.333 215 72.333 215 H11 Q0 215 0 204 V130 Q0 119 11 119 Z"/>
+      <path d="M117.333 119 H178.666 Q189.666 119 189.666 130 V204 Q189.666 215 178.666 215 H117.333 Q106.333 215 106.333 204 V130 Q106.333 119 117.333 119 Z"/>
+      <path d="M223.667 119 H285 Q296 119 296 130 V204 Q296 215 285 215 H223.667 Q212.667 215 212.667 204 V130 Q212.667 119 223.667 119 Z"/>
+      </g>
+    </g>
   </g>
-  <g stroke="#A7EBFF" stroke-linecap="round" stroke-linejoin="round"><path d="M128 126 212 206M384 126 300 206M128 386 212 306M384 386 300 306" stroke-width="4" opacity=".5"/><path d="M128 126H212M384 126H300M128 386H212M384 386H300" stroke-width="2" opacity=".28"/></g>
-  <path d="M116 110H178V307L256 354V426L116 344Z" fill="url(#vhv2-rail-left)"/>
-  <path d="M396 110H334V307L256 354V426L396 344Z" fill="url(#vhv2-rail-right)"/>
-  <path d="M184 110H230V232L256 247V316L184 274Z" fill="#8DEBFF" opacity=".86"/>
-  <path d="M328 110H282V232L256 247V316L328 274Z" fill="#4D9DFF" opacity=".92"/>
-  <path d="M256 154 358 256 256 358 154 256Z" fill="#050F2D" opacity=".72" filter="url(#vhv2-soft)"/>
-  <path d="M256 169 343 256 256 343 169 256Z" fill="url(#vhv2-core)" stroke="#ECFDFF" stroke-width="4"/>
-  <path d="M256 207 305 256 256 305 207 256Z" fill="#0A2A73" stroke="#FFFFFF" stroke-width="3"/>
-  <path d="M256 222 290 256 256 290 222 256Z" fill="#DDFBFF"/>
-  <g fill="#DDFBFF" stroke="#287FFF" stroke-width="4" filter="url(#vhv2-glow)"><circle cx="116" cy="110" r="13"/><circle cx="396" cy="110" r="13"/><circle cx="116" cy="386" r="13"/><circle cx="396" cy="386" r="13"/></g>
-  <path d="M256 72V120M256 392V440" stroke="#A7EBFF" stroke-width="3" stroke-linecap="round" opacity=".42"/>
-</svg>
+</g><g transform="translate(40 13) scale(0.09738027384549514 0.14)"><defs><linearGradient id="vhm01DSbuimain" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset="0" stop-color="#395FF0"/><stop offset="0.5" stop-color="#3055E6"/><stop offset="1" stop-color="#234BD6"/></linearGradient><linearGradient id="vhm01DSbuiup" gradientUnits="userSpaceOnUse" x1="52" y1="84" x2="109" y2="-1"><stop offset="0" stop-color="#1234B5"/><stop offset="0.5" stop-color="#315DFC"/><stop offset="1" stop-color="#659AFF"/></linearGradient><linearGradient id="vhm01DSbuiinner" gradientUnits="userSpaceOnUse" x1="118" y1="0" x2="122" y2="96"><stop offset="0" stop-color="#102B9A"/><stop offset="0.58" stop-color="#477DFA"/><stop offset="1" stop-color="#1436AE"/></linearGradient><linearGradient id="vhm01DSbuirise" gradientUnits="userSpaceOnUse" x1="130" y1="98" x2="178" y2="1"><stop offset="0" stop-color="#1639B6"/><stop offset="0.66" stop-color="#396EFF"/><stop offset="1" stop-color="#639CFF"/></linearGradient><linearGradient id="vhm01DSbuiback" gradientUnits="userSpaceOnUse" x1="177" y1="0" x2="213" y2="94"><stop offset="0" stop-color="#2F5CE0"/><stop offset="0.18" stop-color="#102DA5"/><stop offset="1" stop-color="#2550EB"/></linearGradient><linearGradient id="vhm01DSbuiacross" gradientUnits="userSpaceOnUse" x1="10" y1="92" x2="113" y2="13"><stop offset="0" stop-color="#1F44D5"/><stop offset="1" stop-color="#397DFF"/></linearGradient><linearGradient id="vhm01DSbuiupper" gradientUnits="userSpaceOnUse" x1="23" y1="0" x2="56" y2="40"><stop offset="0" stop-color="#3B71FF"/><stop offset="1" stop-color="#1534AF"/></linearGradient><linearGradient id="vhm01DSbuilower" gradientUnits="userSpaceOnUse" x1="72" y1="52" x2="122" y2="99"><stop offset="0" stop-color="#0D2299"/><stop offset="1" stop-color="#2D5DF2"/></linearGradient></defs><g transform="matrix(1 0 -0.074 1 7.3999999999999995 0)"><g transform="translate(0 0)" fill="#0D1831"><path fill-rule="evenodd" d="M0 0H26L63 74 101 0H127L77 94Q74 100 68 100H57Q51 100 48 94Z"/><g transform="translate(137 0)"><path fill-rule="evenodd" d="M0 0H22V100H0Z"/></g><g transform="translate(176 0)"><path fill-rule="evenodd" d="M0 0H56C93 0 110 16 110 50S93 100 56 100H0V30H22V80H55C78 80 87 72 87 50S78 20 55 20H0Z"/></g><g transform="translate(298 0)"><path fill-rule="evenodd" d="M0 0H100L89 19H0ZM0 40.5H86L75 59.5H0ZM0 81H100L89 100H0Z"/></g><g transform="translate(404 0)"><path fill-rule="evenodd" d="M45 -0.65H71C102 -0.65 116 13.6 116 44V56C116 86.4 102 100.65 71 100.65H45C14 100.65 0 86.4 0 56V44C0 13.6 14 -0.65 45 -0.65Z M33.224 26Q32.854 21 38.039 23.5L91.778 47Q98.000 50 92.222 53L41.961 76.5Q37.146 79 36.776 74Z"/></g><g transform="translate(535 0)"><path fill-rule="evenodd" d="M0 0H22V40H85V0H107V100H85V60H22V100H0Z"/></g><g transform="translate(660 0)"><path fill-rule="evenodd" d="M0 0H22V56Q22 80.5 47 80.5H62Q87 80.5 87 56V0H109V57Q109 100.6 64 100.6H45Q0 100.6 0 57Z"/></g><g transform="translate(787 0)"><path fill-rule="evenodd" d="M0 0H70C92 0 103 10 103 26Q103 41 90 48Q106 53 106 72C106 90 94 100 71 100H0ZM22 19V40.5H68Q81 40.5 81 29.75Q81 19 68 19ZM22 59V81H70Q83 81 83 70Q83 59 70 59Z"/></g></g><g transform="translate(951 0)" fill="url(#vhm01DSbuimain)"><path fill-rule="evenodd" fill="url(#vhm01DSbuimain)" d="M0 100V11Q0 0 11 0H14Q20 0 24 6L66 62L53 81L22 39V100Z"/><path fill-rule="evenodd" fill="url(#vhm01DSbuiup)" d="M51 78L104 7Q109 0 117 0H119Q126 0 128 6L73 81Q63 94 53 81Z"/><path fill-rule="evenodd" fill="url(#vhm01DSbuiinner)" d="M103 8Q108 0 117 0Q130 0 131.2 13L137.8 82L133 100H129Q115.5 100 114.1 86L109.5 16Q109 7 103 8Z"/><path fill-rule="evenodd" fill="url(#vhm01DSbuiback)" d="M162 11Q168 0 180 0Q192 0 198 13L243 100H217L178.5 23Z"/><path fill-rule="evenodd" fill="url(#vhm01DSbuirise)" d="M114.1 86C116 92 120 91 125 81L161 12Q167 0 180 0Q192 0 198 13Q189 4 182 18L145.5 90Q140.6 100 130.2 100Q115.5 100 114.1 86Z"/><g transform="translate(232 0)"><path fill-rule="evenodd" d="M0 0H114L103 20H67V100H44V20H0Z"/></g><g transform="translate(354 0)"><path fill-rule="evenodd" d="M0 0H72C96 0 109 12 109 34Q109 60 83 66L114 100H85L57 68H22V100H0V48H70Q86 48 86 34Q86 20 70 20H0Z"/></g><g transform="translate(483 0)"><path fill-rule="evenodd" d="M0 0H22V100H0Z"/></g><g transform="translate(525 0)"><path fill-rule="evenodd" fill="url(#vhm01DSbuiupper)" d="M-1 0H32L61 30 43 46Z"/><path fill-rule="evenodd" fill="url(#vhm01DSbuilower)" d="M62 64L82 46 139 100H103Z"/><path fill-rule="evenodd" fill="url(#vhm01DSbuiacross)" d="M-3 100L98 11H144L34 100Z"/><g transform="matrix(1 0 -1.17 1 98 11)"><rect x="0" y="-20.25" width="18" height="13" rx="0.75" fill="#3574FC"/><rect x="28" y="-20.25" width="18" height="13" rx="0.75" fill="#3574FC"/><rect x="0" y="-40.5" width="18" height="13" rx="0.75" fill="#4A82FA"/><rect x="28" y="-40.5" width="18" height="13" rx="0.75" fill="#4A82FA"/></g></g></g></g></g></svg>

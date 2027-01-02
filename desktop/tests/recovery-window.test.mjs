@@ -142,6 +142,9 @@ test('a worker for another workspace cannot affect startup and an old owner is n
     () => launcher.checkOwner(workspace, current, [{ ...args, ExecutablePath: old }]),
     /旧版/,
   );
+  assert.throws(() => launcher.checkOwner(workspace, current, [{ ...args, ExecutablePath: old }]), {
+    code: 'MATRIX_WORKSPACE_BUSY',
+  });
 });
 
 test('readiness requires the Matrix title and local main entry from Vite', () => {

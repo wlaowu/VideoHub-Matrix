@@ -121,6 +121,14 @@ function ReviewExample() {
         复核设置 <code>Textarea · Checkbox · Slider · MultiSelect</code>
       </h2>
       <div data-example="review" className="spec">
+        <Input
+          name="previewPassword"
+          label="密码显隐示例（仅限示例文本）"
+          type="password"
+          autoComplete="off"
+          revealLabel="显示示例密码"
+          disableForm
+        />
         <div className="spec-review">
           <div>
             <Textarea

@@ -15,6 +15,8 @@ import {
   CalendarDays,
   UserRoundCog,
   Clock,
+  LibraryBig,
+  CircleAlert,
 } from 'lucide-react';
 import { Select } from '@gitroom/frontend/components/matrix/ui';
 import {
@@ -141,6 +143,16 @@ export function Operations({ data }: Props) {
               <Link href="/creators">
                 <UsersRound size={17} aria-hidden />
                 博主归属
+                <ChevronRight size={15} aria-hidden />
+              </Link>
+              <Link href="/resources">
+                <LibraryBig size={17} aria-hidden />
+                作品资源库
+                <ChevronRight size={15} aria-hidden />
+              </Link>
+              <Link href="/collection/issues">
+                <CircleAlert size={17} aria-hidden />
+                异常原单
                 <ChevronRight size={15} aria-hidden />
               </Link>
               <Link href="/events">
@@ -317,8 +329,15 @@ export function EventLog({ data }: Props) {
       </header>
       {!rows.length && (
         <div className="vh-empty">
-          <History size={26} aria-hidden />
-          <p>暂无匹配事件</p>
+          <span className="vh-empty-icon">
+            <History size={24} aria-hidden />
+          </span>
+          <h3>暂无匹配事件</h3>
+          {selected ? (
+            <p>请调整事件类型，或选择「全部事件」。</p>
+          ) : (
+            <p>登记、分配和设置变更后，可在这里查看操作记录。</p>
+          )}
         </div>
       )}
       <Paged items={rows} disabled={false} key={selected} label="操作记录分页">

@@ -219,7 +219,10 @@ def snapshot():
     check_phase_one(lists, phases["01"], cases)
     ledger = (TASKS / "tasks.md").read_text(encoding="utf-8")
     tasks = []
-    for key, title, state in re.findall(r"^\| (PM-[\d-]+) *\|([^|]+)\|([^|]+)\|", ledger, re.M):
+    # Both daily PM numbers and phase tickets (including e.g. 01-03.19)
+    # are linked verbatim from the offline task board.
+    ticket = r"PM-\d{8}-(?:\d{3}|\d{2}-\d{2}(?:\.\d{2})?)"
+    for key, title, state in re.findall(rf"^\| ({ticket}) *\|([^|]+)\|([^|]+)\|", ledger, re.M):
         refs = []
         for label, url in LINK.findall(title + " " + state):
             if re.match(r"^https?://", url):

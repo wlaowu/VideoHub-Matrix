@@ -71,11 +71,8 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
       <MantineWrapper>
         <Toaster />
         <main className="vh-loading-screen" role="status" aria-live="polite" aria-busy="true">
-          <Logo />
-          <div>
-            <strong>VideoHub Matrix</strong>
-            <span>正在核对工作区…</span>
-          </div>
+          <img src="/logo.svg" width={204} height={40} alt="VideoHub Matrix" />
+          <span>正在核对工作区…</span>
         </main>
       </MantineWrapper>
     );

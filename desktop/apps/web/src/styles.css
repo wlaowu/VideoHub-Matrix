@@ -64,16 +64,16 @@
 button.primary:disabled,
 [data-slot='button'].primary:disabled {
   opacity: 1;
-  background-color: #eef1f7;
+  background-color: var(--subtle);
   background-image: none;
-  border-color: #dfe5f0;
-  color: #94a3b8;
+  border-color: var(--border);
+  color: var(--muted);
   box-shadow: none;
 }
 :root[data-theme='dark'] :is(button.primary:disabled, [data-slot='button'].primary:disabled) {
   background-color: rgb(255 255 255 / 7%);
   border-color: rgb(255 255 255 / 8%);
-  color: #64748b;
+  color: var(--muted);
 }
 
 @layer legacy {
@@ -179,19 +179,6 @@ button.primary:disabled,
     background-image: none;
     border-color: var(--primary-active);
     box-shadow: inset 0 1px 2px rgb(15 23 42 / 24%);
-  }
-  button.primary:disabled {
-    opacity: 1;
-    background-color: #eef1f7;
-    background-image: none;
-    border-color: #dfe5f0;
-    color: #94a3b8;
-    box-shadow: none;
-  }
-  :root[data-theme='dark'] button.primary:disabled {
-    background-color: rgb(255 255 255 / 7%);
-    border-color: rgb(255 255 255 / 8%);
-    color: #64748b;
   }
   button.text-button {
     border-color: transparent;
@@ -351,7 +338,7 @@ button.primary:disabled,
   gap: 8px;
 }
 .field {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   min-width: 0;
 }
 .notice {

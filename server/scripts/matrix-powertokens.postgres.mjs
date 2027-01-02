@@ -14,7 +14,17 @@ export async function storage(db) {
 const root = '/api/account/v1/powertokens/';
 const relay = '/matrix/powertokens/';
 const session = (s) => ({ authorization: 'Bearer ' + s.accessToken });
-export async function modelCases({ first, a, b, claim, change, expect, request, db, restart }) {
+export async function modelCases({
+  first,
+  a,
+  b,
+  claimFixture,
+  change,
+  expect,
+  request,
+  db,
+  restart,
+}) {
   await storage(db);
   const service = randomBytes(32).toString('hex');
   process.env.MATRIX_POWERTOKENS_SERVICE_KEY = service;
@@ -26,7 +36,7 @@ export async function modelCases({ first, a, b, claim, change, expect, request, 
   assert.equal(Date.parse(original.expiresAt) - Date.parse(original.issuedAt), 86400000);
   assert.ok(original.token && original.token !== a.accessToken);
   await take(a, { ...req(), generation: 1 }, 409);
-  const active = await claim(a, '990001');
+  const active = await claimFixture(a, '990001');
   const intent = {
     version: 1,
     businessKey: 'screen-01',

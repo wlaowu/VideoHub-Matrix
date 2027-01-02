@@ -126,6 +126,9 @@ export function upgradeSuite(domain) {
     const time = Date.now();
     const current = await d.login();
     assert.equal(current.workstationId, id);
+    const profile = await L.devices.profile(await L.bearer(current), { version: 1 });
+    assert.equal(profile.firstBoundAtUnknown, true);
+    assert.equal(profile.firstBoundAt, null);
     assert.equal(L.row(id).firstBoundAt, null);
     assert.deepEqual(L.row('legacy-2'), other);
     assert.equal(L.row(id).lastBoundAt?.getTime(), time);

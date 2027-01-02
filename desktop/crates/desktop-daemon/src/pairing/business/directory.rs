@@ -53,28 +53,27 @@ fn rating(v: &Value) -> bool {
                 .iter()
                 .all(|key| v[key].is_string()))
 }
-fn tracking(v: &Value) -> bool {
-    v.is_null()
-        || (known(
-            v,
-            &[
-                "lastAttemptAt",
-                "lastSuccessfulCheckAt",
-                "nextCheckAt",
-                "currentRunId",
-                "failureReason",
-                "hasGap",
-            ],
-        ) && ["lastAttemptAt", "lastSuccessfulCheckAt", "nextCheckAt"]
-            .iter()
-            .all(|key| v[*key].is_null() || v[*key].as_u64().is_some())
-            && (v["currentRunId"].is_null() || v["currentRunId"].as_str().is_some_and(valid_id))
-            && (v["failureReason"].is_null()
-                || v["failureReason"].as_str().is_some_and(|text| {
-                    !text.is_empty() && text.len() <= 96 && !text.contains(['\0', '\n'])
-                }))
-            && v["hasGap"].is_boolean())
+// Read-only facts from the current assignment. These never schedule work or grant access.
+fn tracking_facts(facts: &Value) -> bool {
+    let times = ["lastAttemptAt", "lastSuccessfulCheckAt", "nextCheckAt"];
+    facts.as_object().is_some_and(|o| o.len() == 6)
+        && times.into_iter().all(|key| {
+            facts.get(key).is_some_and(|value| {
+                value.is_null() || value.as_u64().is_some_and(|n| n <= 8_640_000_000_000_000)
+            })
+        })
+        && facts
+            .get("currentRunId")
+            .is_some_and(|value| value.is_null() || value.as_str().is_some_and(valid_id))
+        && facts.get("failureReason").is_some_and(|value| {
+            value.is_null()
+                || value
+                    .as_str()
+                    .is_some_and(|s| !s.is_empty() && !s.contains('\0'))
+        })
+        && facts["hasGap"].is_boolean()
 }
+
 fn parse_creator(item: &Value, station: &str) -> Outcome<Creator> {
     let mut row = item.clone();
     let obj = row.as_object_mut().ok_or("invalid")?;
@@ -96,10 +95,15 @@ fn parse_creator(item: &Value, station: &str) -> Outcome<Creator> {
             "tracking",
         ],
     ) || !control["blocked"].is_boolean()
-        || !control["trackingPaused"].is_boolean()
         || control
-            .get("tracking")
-            .is_some_and(|value| !tracking(value))
+            .get("trackingPaused")
+            .is_some_and(|v| !v.is_boolean())
+        || control.get("tracking").is_some_and(|facts| {
+            item["workstationId"] != station
+                || control["blocked"] == true
+                || control["screening"] == "REVIEW"
+                || !tracking_facts(facts)
+        })
         || !rating(&obj.remove("assessment").ok_or("invalid")?)
         || obj.remove("eligible").is_none_or(|v| !v.is_boolean())
     {
@@ -272,43 +276,38 @@ mod tests {
     use super::*;
 
     #[test]
-    fn directory_control_accepts_tracking_projection_fields_and_rejects_bad_types() {
-        let mut control = json!({
-            "revision": 1,
-            "reason": null,
-            "blocked": false,
-            "screening": "PENDING",
-            "firstSource": null,
-            "firstStationId": null,
-            "issues": 0,
-            "completion": null,
-            "lastCheckedAt": null,
-            "hasGap": false,
-            "trackingPaused": true,
-            "tracking": {
-                "lastAttemptAt":null,"lastSuccessfulCheckAt":null,"nextCheckAt":null,
-                "currentRunId":null,"failureReason":null,"hasGap":false
-            }
+    fn directory_only_accepts_owner_tracking_facts_and_legacy_rows() {
+        let mut row = json!({
+            "uid":"123", "owner":"QA", "workstationId":"station-a", "assignmentId":"assignment-a",
+            "sources":["IMPORT"], "lastSeen":null, "completed":0, "nextPosition":null,
+            "control":{"blocked":false,"lastCheckedAt":null}, "eligible":false, "assessment":null
         });
-        assert!(known(
-            &control,
-            &[
-                "revision",
-                "reason",
-                "blocked",
-                "screening",
-                "firstSource",
-                "firstStationId",
-                "issues",
-                "completion",
-                "lastCheckedAt",
-                "hasGap",
-                "trackingPaused",
-                "tracking"
-            ]
-        ));
-        assert!(tracking(&control["tracking"]));
-        control["tracking"]["hasGap"] = json!("bad");
-        assert!(!tracking(&control["tracking"]));
+        assert!(parse_creator(&row, "station-a").is_ok());
+        row["control"]["trackingPaused"] = json!(false);
+        row["control"]["tracking"] = json!({
+            "lastAttemptAt":10, "lastSuccessfulCheckAt":null, "nextCheckAt":null,
+            "currentRunId":"run-a", "failureReason":null, "hasGap":false
+        });
+        assert!(parse_creator(&row, "station-a").is_ok());
+        for (key, value) in [
+            ("unexpected", json!(true)),
+            ("hasGap", json!(1)),
+            ("lastAttemptAt", json!(-1)),
+            ("currentRunId", json!([])),
+            ("failureReason", json!({})),
+        ] {
+            let mut broken = row.clone();
+            broken["control"]["tracking"][key] = value;
+            assert!(parse_creator(&broken, "station-a").is_err());
+        }
+        row["control"]["trackingPaused"] = json!("false");
+        assert!(parse_creator(&row, "station-a").is_err());
+        row["control"]["trackingPaused"] = json!(true);
+        row["assignmentId"] = Value::Null;
+        assert!(parse_creator(&row, "station-b").is_err());
+        row["control"].as_object_mut().unwrap().remove("tracking");
+        assert!(parse_creator(&row, "station-b").is_ok());
+        row["control"]["firstDisplayNameSnapshot"] = json!("admin only");
+        assert!(parse_creator(&row, "station-b").is_err());
     }
 }

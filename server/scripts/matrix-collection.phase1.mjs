@@ -163,7 +163,7 @@ const retry = (q) => ({
   proof,
 });
 async function recoveries(
-  { db, accountId, api, client, a, b, cfg, claim, change, restart, request },
+  { db, accountId, api, client, a, b, cfg, claimFixture, change, restart, request },
   g,
   lookup,
 ) {
@@ -227,7 +227,7 @@ async function recoveries(
   assert.notEqual((await api.grant(retry(due), 200)).decision, 'GRANTED');
   assert.equal(await db.matrixSourceAttempt.count({ where: { orderId: short.orderId } }), 2);
   const setup = async (uid) => {
-    const original = await claim(a, uid);
+    const original = await claimFixture(a, uid);
     const q = {
       ...wire.assigned.authorize.request,
       requestId: randomUUID(),
@@ -301,9 +301,9 @@ async function recoveries(
   console.log('PASS 到期重查、并发、转派、迟到、两次失败、混合空页、冲突、无第三包');
 }
 
-async function catalogEdges({ api, db, claim, a, request, restart }) {
+async function catalogEdges({ api, db, claimFixture, a, request, restart }) {
   const make = async (uid) => {
-    const { assignmentId } = await claim(a, uid);
+    const { assignmentId } = await claimFixture(a, uid);
     const key = { organizationId: station.organizationId, platform: 'douyin', creatorUid: uid };
     const secUserId = 'profile-' + uid;
     await db.matrixCatalogProfile.create({ data: { ...key, secUserId, displayName: '隔离验证' } });

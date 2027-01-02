@@ -9,21 +9,9 @@ import {
   PanelLeftOpen,
   X,
 } from 'lucide-react';
-import { Button, IconButton, StatusLabel, type StatusTone } from '../../components/ui';
-import logo from '../../../../../crates/desktop-shell/icons/source.svg';
+import { Button, IconButton, StatusLabel, Tooltip, type StatusTone } from '../../components/ui';
+import { Brand } from '../appearance/Brand';
 import { groups, home, href, type Destination, type Group, type PageId } from './routes';
-
-export function Brand() {
-  return (
-    <div className="station-brand" translate="no">
-      <img src={logo} width={36} height={36} alt="" />
-      <strong>
-        VideoHub <span>Matrix</span>
-        <small translate="yes">视频创作与发布</small>
-      </strong>
-    </div>
-  );
-}
 
 type Props = {
   page: PageId;
@@ -46,7 +34,7 @@ export function StationLayout({
 }: Props) {
   const active = page;
   const section = groups.find((g) => g.pages.some((p) => p.id === active));
-  const title = section?.pages.find((p) => p.id === active)?.title ?? home.title;
+  const currentTitle = section?.pages.find((p) => p.id === active)?.title ?? home.title;
   const [compact, setCompact] = useState(() => {
     try {
       return window.localStorage.getItem('videohub.desktop.sidebar-density') === 'compact';
@@ -100,20 +88,20 @@ export function StationLayout({
     setClosed((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]));
   function link({ id, title, icon: Icon }: Destination) {
     return (
-      <a
-        key={id}
-        href={href(id)}
-        aria-label={title}
-        title={icons ? title : undefined}
-        aria-current={active === id ? 'page' : undefined}
-        onClick={() => {
-          if (mobile && active === id) pendingFocus.current = 'main';
-          setMobile(false);
-        }}
-      >
-        <Icon size={17} aria-hidden="true" />
-        <span>{title}</span>
-      </a>
+      <Tooltip key={id} content={icons ? title : undefined} side="right">
+        <a
+          href={href(id)}
+          aria-label={title}
+          aria-current={active === id ? 'page' : undefined}
+          onClick={() => {
+            if (mobile && active === id) pendingFocus.current = 'main';
+            setMobile(false);
+          }}
+        >
+          <Icon size={18} aria-hidden="true" />
+          {!icons && <span>{title}</span>}
+        </a>
+      </Tooltip>
     );
   }
   function closeMenu() {
@@ -162,7 +150,7 @@ export function StationLayout({
       {mobile && <div className="station-shade" aria-hidden="true" onClick={closeMenu} />}
       <nav ref={nav} className="station-nav" aria-label="工作站导航" id="station-nav">
         <div className="station-brand-row">
-          <Brand />
+          <Brand variant={icons ? 'icon' : 'sidebar'} />
           {mobile && (
             <IconButton label="关闭导航" variant="ghost" onClick={closeMenu}>
               <X size={17} aria-hidden />
@@ -174,18 +162,30 @@ export function StationLayout({
           {groups.map(({ id, title, icon: Icon, pages }) => {
             const expanded = icons || !closed.includes(id);
             return (
-              <div key={id} className="station-section" data-current={section?.id === id}>
+              <div
+                key={id}
+                className="station-section"
+                data-expanded={expanded}
+                data-current={section?.id === id}
+              >
                 {!icons && (
                   <Button
                     variant="navigation"
+                    aria-label={title}
+                    aria-current={!expanded && section?.id === id ? 'location' : undefined}
                     aria-expanded={expanded}
                     aria-controls={'station-group-' + id}
                     onClick={() => toggle(id)}
                   >
                     <span className="station-group">
-                      <Icon size={17} aria-hidden="true" />
+                      {!expanded && <Icon size={18} aria-hidden="true" />}
                       {title}
-                      <ChevronDown size={14} aria-hidden="true" />
+                      {!expanded && (
+                        <span className="station-group-context" aria-hidden="true">
+                          {section?.id === id ? currentTitle : pages.length}
+                        </span>
+                      )}
+                      <ChevronDown size={15} aria-hidden="true" />
                     </span>
                   </Button>
                 )}
@@ -229,16 +229,16 @@ export function StationLayout({
       <div className="station-body" inert={mobile}>
         <header className="station-top">
           <div className="station-open">
-            <Button
+            <IconButton
               ref={trigger}
               variant="ghost"
-              aria-label="打开导航"
+              label="打开导航"
               aria-expanded={mobile}
               aria-controls="station-nav"
               onClick={() => setMobile(true)}
             >
               <Menu size={18} aria-hidden />
-            </Button>
+            </IconButton>
           </div>
           <div className="station-fold">
             <IconButton
@@ -258,17 +258,28 @@ export function StationLayout({
           <div className="station-trail" role="group" aria-label="当前位置">
             <span>{section?.title ?? '工作站'}</span>
             <ChevronRight size={13} aria-hidden="true" />
-            <strong>{title}</strong>
+            <strong>{currentTitle}</strong>
           </div>
-          {simulated && (
-            <span className="source-mode">
-              <FlaskConical size={13} aria-hidden="true" />
-              模拟数据源
-            </span>
-          )}
-          <StatusLabel tone={tone} pending={status === '正在复核'}>
-            {status}
-          </StatusLabel>
+          <div className="station-top-device" title={deviceName}>
+            <Monitor size={15} aria-hidden="true" />
+            <bdi>{deviceName}</bdi>
+          </div>
+          <div
+            className="station-top-status"
+            role="status"
+            aria-label="连接状态"
+            aria-atomic="true"
+          >
+            {simulated && (
+              <span className="source-mode">
+                <FlaskConical size={13} aria-hidden="true" />
+                模拟数据源
+              </span>
+            )}
+            <StatusLabel tone={tone} pending={status === '正在复核'}>
+              {status}
+            </StatusLabel>
+          </div>
         </header>
         <main id="station-main" className="station-main" ref={main} tabIndex={-1}>
           <div className="station-content">{children}</div>

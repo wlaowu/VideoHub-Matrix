@@ -5,8 +5,9 @@ import { readFileSync, readdirSync, mkdirSync, writeFileSync, existsSync } from 
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 const sharp = createRequire(new URL('../../server/package.json', import.meta.url))('sharp');
-const root = resolve('artifacts/ui-review');
-const [desktop, web] = process.argv.slice(2);
+const [desktop, web, run = ''] = process.argv.slice(2);
+assert.match(run, /^(?:[a-z0-9-]+)?$/);
+const root = resolve('artifacts/ui-review', run);
 for (const name of [desktop, web]) assert.match(name, /^iteration-\d+$/);
 const images = (dir, prefix) =>
   readdirSync(join(root, dir))

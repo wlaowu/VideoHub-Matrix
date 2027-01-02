@@ -7,7 +7,7 @@
 .vh-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 20px 0;
+  padding: 16px 0;
 }
 .vh-fact {
   display: flex;
@@ -31,7 +31,7 @@
 }
 .vh-fact strong {
   display: block;
-  font-size: 28px;
+  font-size: 26px;
   line-height: 1.2;
   letter-spacing: -1px;
   margin-top: 3px;
@@ -101,7 +101,7 @@
 }
 .vh-application form p {
   font-size: 13px;
-  color: #995719;
+  color: var(--matrix-warning);
 }
 .vh-name {
   display: flex;
@@ -152,8 +152,8 @@
 .vh-entry {
   border-top: 1px solid var(--matrix-line);
 }
-.vh-station:hover,
-.vh-entry:hover {
+.vh-station:is(:hover, :focus-within),
+.vh-entry:is(:hover, :focus-within) {
   background: var(--matrix-subtle);
 }
 .vh-station[data-expanded='true'] > .vh-grid,
@@ -177,7 +177,7 @@
   gap: 10px;
 }
 .vh-filters > div:first-child {
-  width: 225px;
+  width: clamp(225px, 20vw, 320px);
   max-width: 100%;
 }
 .vh-filters > div:last-child {
@@ -231,8 +231,8 @@
   text-align: center;
   justify-content: center;
   gap: 10px;
-  min-height: clamp(176px, 23vh, 248px);
-  padding: 26px;
+  min-height: clamp(156px, 19vh, 200px);
+  padding: 20px var(--matrix-panel-inset);
 }
 .vh-empty p,
 .vh-done {
@@ -241,24 +241,24 @@
   max-width: 380px;
 }
 .vh-empty-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  margin-bottom: 5px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--matrix-radius-panel);
+  margin-bottom: 2px;
 }
 .vh-feedback {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 7px 15px;
-  color: var(--matrix-accent);
-  background: #e1f6ed;
+  color: var(--matrix-success);
+  background: var(--matrix-success-surface);
   border-radius: 9px;
   margin-bottom: 15px;
 }
 .vh-feedback[data-failed='true'] {
-  color: #942f26;
-  background: #fdebe7;
+  color: var(--matrix-danger);
+  background: var(--matrix-danger-surface);
 }
 .vh-feedback span {
   flex: 1;
@@ -311,7 +311,7 @@
   font-weight: 500;
 }
 .vh-links a {
-  min-height: 42px;
+  min-height: 38px;
   padding: 8px 10px;
   border-radius: var(--matrix-radius-control);
   transition: color var(--matrix-duration), background-color var(--matrix-duration);
@@ -371,7 +371,7 @@
 }
 .vh-overview .vh-todo {
   border-top: 1px solid var(--matrix-line);
-  padding-inline: 20px;
+  padding-inline: var(--matrix-panel-inset);
 }
 .vh-todo b,
 .vh-links svg:last-child {
@@ -508,7 +508,7 @@
     gap: 13px;
   }
   .vh-refresh .vh-muted {
-    display: none;
+    font-size: var(--matrix-label);
   }
 }
 @media (max-width: 470px) {
@@ -685,4 +685,35 @@
   flex: 0 1 320px;
   min-width: 0;
   max-width: 100%;
+}
+.vh-profile-facts {
+  display: grid;
+  gap: 10px var(--matrix-panel-inset);
+  grid-template-columns: repeat(auto-fit, minmax(min(252px, 100%), 1fr));
+}
+.vh-profile-facts span,
+.vh-order-identifiers span {
+  min-width: 0;
+  user-select: text;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+.vh-headrow > *,
+.vh-heading > *,
+.vh-review > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.vh-name details > summary {
+  padding-block: 4px;
+}
+.vh-station-progress > .vh-source-row:first-child {
+  gap: 4px 12px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 420px) {
+  .vh-refresh {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
 }

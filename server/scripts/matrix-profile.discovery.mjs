@@ -7,7 +7,6 @@ export async function profileDiscovery({
   web,
   issue,
   search,
-  profile,
   body,
   save,
   a,
@@ -106,36 +105,4 @@ export async function profileDiscovery({
   console.log(
     'PASS R2 同一作品跨时点：授权、发现、回执重放、双站领退与抢占、历史来源及当前归属分离',
   );
-
-  // The catalog batch contains both an existing search lead and a new work.
-  await profile(first.creatorUid, first.secUserId, '目录博主', 'catalog_d02');
-  const page = await issue(
-    { ...wire.catalog.first.intent, assignmentId: next.assignment.assignmentId },
-    b,
-  );
-  const workId = '000200123456789012345678';
-  const catalog = body(page, [{ workId: first.workId }, { workId }]);
-  const where = { platform: first.platform, creatorUid: first.creatorUid, workId };
-  await db.$executeRaw`ALTER TABLE "MatrixSourceReceipt" ADD CONSTRAINT d02_fault CHECK ("receiptId" <> 'd02-rollback')`;
-  await save({ ...catalog, receiptId: 'd02-rollback' }, 503, b);
-  assert.equal(await db.matrixCatalogWork.count({ where }), 0);
-  assert.equal(await db.matrixDiscoveryWork.count({ where }), 0);
-  await db.$executeRaw`ALTER TABLE "MatrixSourceReceipt" DROP CONSTRAINT d02_fault`;
-  await who(b, '乙-目录首次入库');
-  const ack = await save(catalog, 200, b);
-  assert.equal(ack.result, 'ACK');
-  await who(b, '乙-改名后');
-  assert.deepEqual(await save(catalog, 200, b), ack);
-  const lead = await db.matrixDiscoveryWork.findFirstOrThrow({ where });
-  assert.equal(lead.firstStationId, b.workstationId);
-  assert.equal(lead.firstDisplayNameSnapshot, '乙-目录首次入库', 'D02 catalog name at receipt');
-  const result = (await web('resources?query=' + workId)).items[0];
-  assert.equal(result.owner, '乙-改名后');
-  assert.equal(result.firstDisplayNameSnapshot, '乙-目录首次入库');
-  const historyPage = await web('resource-events?workId=' + workId);
-  assert.equal(historyPage.total, 1);
-  assert.equal(historyPage.items[0].source, 'CATALOG');
-  assert.equal(historyPage.items[0].station, '乙-目录首次入库');
-  assert.equal((await resource()).firstDisplayNameSnapshot, '甲-发现时');
-  console.log('PASS D02 目录回执失败整笔回滚，首次名称随回执写入，改名和重报不覆盖来源');
 }

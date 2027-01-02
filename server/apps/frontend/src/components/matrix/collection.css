@@ -149,7 +149,7 @@
   display: grid;
   grid-template-columns: minmax(220px, 1fr) minmax(165px, 0.6fr) minmax(120px, 0.36fr) auto;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 0 var(--matrix-panel-inset) 16px;
 }
 .vh-order-filters > .vh-row {
@@ -203,7 +203,7 @@
 .vh-order-identifiers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 20px;
+  gap: 8px 20px;
 }
 .vh-order-phase[data-fault='true'] {
   color: var(--matrix-warning);
@@ -228,7 +228,7 @@
 .vh-policy-info,
 .vh-policy-editor,
 .vh-review {
-  padding: 22px;
+  padding: var(--matrix-panel-inset);
 }
 .vh-policy-run > .vh-name {
   flex: 1 1 240px;
@@ -298,7 +298,7 @@
 .vh-policy-restriction,
 .vh-review[role='alert'] {
   background: var(--matrix-subtle);
-  border-left: 3px solid #d48324;
+  border-inline-start: 3px solid var(--matrix-warning);
   color: var(--matrix-text);
 }
 @media (max-width: 1040px) {

@@ -7,7 +7,7 @@ export async function verifyReady({
   db,
   accountId,
   operator,
-  claim,
+  claimFixture,
   change,
   enroll,
   pair,
@@ -58,7 +58,16 @@ export async function verifyReady({
     });
   const dispatches = async () =>
     (await expect('/matrix/collection', undefined, operator)).stats.dispatched;
-  const original = await claim(a, '00045678');
+  const creatorUid = '00045678';
+  const denied = await expect(
+    '/api/account/v1/creators/claim',
+    { ...wire.creators.claim.request, creatorUid },
+    auth(a),
+    403,
+  );
+  assert.equal(denied.code, 'STATION_DENIED');
+  assert.equal(await db.matrixAssignment.count({ where: { creatorUid } }), 0);
+  const original = await claimFixture(a, creatorUid);
   const g = await issue(a, assigned(original, 'ready-a'));
   const proof = await req(g);
   assert.equal((await issue(a, assigned(original, 'alias'), 200)).decision, 'WAIT');

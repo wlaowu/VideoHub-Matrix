@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { device, events } from './matrix-workstation.cases.mjs';
-import { station, wire } from './matrix-collection.fixture.mjs';
+import { domain, station, wire } from './matrix-collection.fixture.mjs';
 
 const require = createRequire(import.meta.url);
 const { AuthService } = require('../apps/backend/dist/libraries/helpers/src/auth/auth.service');
@@ -93,6 +93,26 @@ export async function stationLab({ base, peer, prefix, db, lab }) {
         bearer(actor),
       )
     ).assignment;
+  // Only for synthetic UIDs in tests that start after import. A real discovery
+  // would skew the dispatch and billing counters those tests measure.
+  const claimFixture = async (actor, creatorUid) => {
+    assert.equal(process.env.MATRIX_COLLECTION_PROVIDER, 'mock');
+    assert.equal(actor.organizationId, org);
+    const { platform, source } = wire.creators.claim.request;
+    await db.$transaction(async (tx) => {
+      await domain('devices/lock').lockOrganization(tx, org);
+      const added = await domain('collection/creators').remember(
+        tx,
+        actor,
+        { platform, creatorUid },
+        source,
+        'v7:mock:fixture:' + creatorUid,
+        { kind: 'UID', value: creatorUid },
+      );
+      assert.equal(added, true);
+    });
+    return claim(actor, creatorUid);
+  };
   const test = {
     base,
     peer,
@@ -108,6 +128,7 @@ export async function stationLab({ base, peer, prefix, db, lab }) {
     pair,
     enroll,
     claim,
+    claimFixture,
     prefix,
     accountId,
   };
@@ -298,11 +319,11 @@ async function disabled({
   }
 }
 
-async function issue({ accountId, db, request, expect, enroll, claim }) {
+async function issue({ accountId, db, request, expect, enroll, claimFixture }) {
   const a = await enroll(device('发令 A')),
     b = await enroll(device('发令 B'));
   const assigned = async (actor, uid, id) => {
-    const job = await claim(actor, uid);
+    const job = await claimFixture(actor, uid);
     return {
       ...wire.assigned.authorize.request,
       assignmentId: job.assignmentId,
@@ -398,7 +419,7 @@ async function issue({ accountId, db, request, expect, enroll, claim }) {
   assert.ok(Number(retry[3]) >= 5 && Number(retry[3]) <= 6);
 }
 
-async function handoff({ base, peer, enroll, claim, prefix, expect, db, accountId, lab }) {
+async function handoff({ base, peer, enroll, claimFixture, prefix, expect, db, accountId, lab }) {
   const a = await enroll(device('流 A')),
     b = await enroll(device('流 B'));
   const opened = [];
@@ -420,7 +441,7 @@ async function handoff({ base, peer, enroll, claim, prefix, expect, db, accountI
     assert.equal(await start.frame(), null);
     const y = await connect(peer, a),
       other = await connect(peer, b);
-    await claim(a, '002201');
+    await claimFixture(a, '002201');
     const packets = await Promise.all([x.frame(), y.frame()]);
     console.log('S7-04 same session packets X/Y', packets.map((p) => Number(!!p)).join('/'));
     assert.equal(packets[0], null);
@@ -454,7 +475,7 @@ async function handoff({ base, peer, enroll, claim, prefix, expect, db, accountI
     }
     assert.equal(await seen(), initial);
     const back = await connect(base, a);
-    await claim(a, '002202');
+    await claimFixture(a, '002202');
     assert.equal(await y.frame(), null);
     const frame = await back.change();
     assert.equal(frame.scope, 'assignments');
@@ -462,16 +483,16 @@ async function handoff({ base, peer, enroll, claim, prefix, expect, db, accountI
     await expect(prefix + 'logout', v, bearer(a), 200, peer);
     assert.equal(await back.frame(), null);
     await expect(prefix + 'assignments', v, bearer(a), 401);
-    await claim(b, '002203');
+    await claimFixture(b, '002203');
     assert.equal((await other.change()).scope, 'assignments');
     other.stop();
-    await claim(b, '002204');
+    await claimFixture(b, '002204');
     const heartbeat = await expect(prefix + 'heartbeat', v, bearer(b));
     const assignments = await expect(prefix + 'assignments', v, bearer(b));
     assert.equal(assignments.revision, heartbeat.revision);
     assert.equal(assignments.assignments.length, 2);
     const reconnected = await connect(base, b);
-    await claim(b, '002205');
+    await claimFixture(b, '002205');
     assert.equal((await reconnected.change()).scope, 'assignments');
     const leases = lab.redis('KEYS', 'matrix:station:stream:*').split('\n').filter(Boolean);
     assert.equal(leases.length, 1);
@@ -479,7 +500,7 @@ async function handoff({ base, peer, enroll, claim, prefix, expect, db, accountI
     lab.redis('DEL', leases[0]);
     assert.equal(await reconnected.frame(), null);
     const afterLoss = await connect(peer, b);
-    await claim(b, '002206');
+    await claimFixture(b, '002206');
     assert.equal((await afterLoss.change()).scope, 'assignments');
     assert.equal((await expect(prefix + 'assignments', v, bearer(b))).assignments.length, 4);
     console.log(

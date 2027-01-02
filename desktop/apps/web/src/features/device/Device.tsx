@@ -32,7 +32,8 @@ import {
 } from '../../api/device';
 import { useDevice } from '../../hooks/useDevice';
 import { AssignmentList, Summary } from './Assignments';
-import { Brand, StationLayout } from './Navigation';
+import { Brand } from '../appearance/Brand';
+import { StationLayout } from './Navigation';
 import { InitialName, ProfileEditor, ProfileFacts } from './StationProfile';
 import { StationArt } from './StationArt';
 import { href, usePage } from './routes';
@@ -176,7 +177,7 @@ function Enrollment({ snapshot: v, busy, send, profile }: Props) {
   return (
     <main className="station-enroll" data-density="compact">
       <Surface flush className="station-welcome">
-        <Brand />
+        <Brand variant="logo" />
         {pending ? (
           <StationArt mode="pairing" />
         ) : (
@@ -235,7 +236,7 @@ function SessionExit({ snapshot: v, busy, send }: Pick<Props, 'snapshot' | 'busy
         onClick={() => setConfirm(v.stamp)}
       >
         <LogOut size={16} aria-hidden />
-        <span className="station-exit-label">退出</span>
+        <span className="station-exit-label">退出登录</span>
       </Button>
       {confirm === v.stamp && (
         <ConfirmationDialog
@@ -447,7 +448,7 @@ export default function Device() {
   return (
     <main className="station-enroll" data-density="compact">
       <Surface className="station-welcome">
-        <Brand />
+        <Brand variant="logo" />
         {failed ? (
           <>
             <Notice title="本机后台未连接" tone="error">

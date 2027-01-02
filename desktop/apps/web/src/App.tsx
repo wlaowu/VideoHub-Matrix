@@ -1,5 +1,5 @@
 import { lazy, Suspense, useSyncExternalStore } from 'react';
-import logo from '../../../crates/desktop-shell/icons/source.svg';
+import { Brand } from './features/appearance/Brand';
 
 declare const __WORKSTATION_DEV_SERVER__: boolean;
 declare const __WEB_SERVE__: boolean;
@@ -15,8 +15,9 @@ function Startup() {
     );
   return (
     <main className="desktop-shell">
-      <img src={logo} width={76} height={76} alt="" />
-      <h1 translate="no">VideoHub Matrix</h1>
+      <h1 translate="no">
+        <Brand variant="logo" />
+      </h1>
       <p role="status">桌面端已启动</p>
     </main>
   );

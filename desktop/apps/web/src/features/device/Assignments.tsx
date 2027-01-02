@@ -11,6 +11,7 @@ import {
   CircleAlert,
   ListChecks,
   Music2,
+  UserRound,
   Search,
 } from 'lucide-react';
 import {
@@ -83,13 +84,13 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
                   ? '本机博主'
                   : '博主列表'
               : '上次确认的分配'}{' '}
-            {!home && <span>{v.assignments.length}</span>}
+            <span>{v.assignments.length}</span>
           </h2>
           <div className="station-search">
             <SearchInput
               ref={search}
               aria-label="搜索博主 UID 或分配编号"
-              placeholder="搜索博主 UID 或分配编号…"
+              placeholder={info ? '搜索博主 UID 或分配编号…' : '搜索昵称、UID、来源或分配编号…'}
               value={query}
               onChange={(e) => {
                 setQuery(e.currentTarget.value);
@@ -98,6 +99,12 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
               }}
             />
           </div>
+          {home && connected && (
+            <a className="station-find" href={href('discover')}>
+              <Compass size={16} aria-hidden />
+              发现博主
+            </a>
+          )}
         </div>
       )}
       {v.retired > 0 && (
@@ -141,18 +148,18 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
                       <TableCell>
                         <div className="station-person">
                           <span aria-hidden="true">
-                            {Array.from(
-                              catalog?.displayName?.trim() || a.creatorUid,
-                            )[0]?.toUpperCase()}
+                            {catalog?.displayName?.trim() ? (
+                              Array.from(catalog.displayName.trim())[0].toUpperCase()
+                            ) : (
+                              <UserRound size={16} />
+                            )}
                           </span>
                           <div>
                             {catalog && (
                               <strong className="station-author">{catalog.displayName}</strong>
                             )}
                             <bdi translate="no" title={a.creatorUid}>
-                              {info || a.creatorUid.length <= 16
-                                ? a.creatorUid
-                                : a.creatorUid.slice(0, 6) + '…' + a.creatorUid.slice(-6)}
+                              {a.creatorUid}
                             </bdi>
                           </div>
                         </div>
@@ -311,13 +318,9 @@ export function AssignmentList({ snapshot: v, home, info, workspace }: Props) {
       )}
       {home && v.assignments.length > 0 && rows.length <= pageSize && (
         <div className="station-list-end">
-          <span>共 {rows.length} 位博主</span>
-          {connected && (
-            <a href={href('discover')}>
-              <Compass size={15} />
-              发现博主
-            </a>
-          )}
+          <span>
+            {filter ? '匹配' : '共'} {rows.length} 位博主
+          </span>
         </div>
       )}
     </Surface>

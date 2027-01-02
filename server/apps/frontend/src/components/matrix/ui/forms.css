@@ -22,6 +22,27 @@
 .matrix-field-group > label {
   color: var(--field-ink);
 }
+.matrix-password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.matrix-password > * {
+  grid-area: 1 / 1;
+}
+.matrix-password .matrix-field input {
+  padding-inline-end: 48px;
+}
+.matrix-password .matrix-field input::-ms-reveal {
+  display: none;
+}
+.matrix-password [data-matrix-action='icon'][type] {
+  justify-self: end;
+  margin-inline-end: 3px;
+  min-height: 32px;
+  height: calc(100% - 6px);
+  outline-offset: -2px !important;
+}
 .matrix-field-error {
   font-size: 12px;
   line-height: 16px;

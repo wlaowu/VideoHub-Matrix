@@ -11,6 +11,21 @@ fs.mkdirSync(out, { recursive: true });
   const { web, api, account } = JSON.parse(buf);
   for (const origin of [web, api]) assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
   assert.equal(account.email, 'matrix-preview@example.test');
+  // The Linux listener can be ready before WSL has forwarded both test
+  // ports to Windows. Only probe anonymous GETs. Never retry credentials.
+  for (const url of [web + '/auth/login', api + '/']) {
+    await assert.doesNotReject(async () => {
+      for (let i = 0; i < 20; i++) {
+        const res = await fetch(url, { signal: AbortSignal.timeout(1200) }).catch(() => null);
+        if (res) {
+          await res.body?.cancel();
+          if (res.ok) return;
+        }
+        await delay(300);
+      }
+      throw Error('Windows loopback not ready ' + new URL(url).pathname);
+    });
+  }
   const result = { browsers: [], views: [], issues: [] };
   for (const [id, executablePath] of [
     ['Chrome', path.join(process.env.ProgramFiles, 'Google/Chrome/Application/chrome.exe')],
@@ -26,6 +41,11 @@ fs.mkdirSync(out, { recursive: true });
       console.log(id, browser.version());
       const login = await browser.newPage({ locale: 'zh-CN', serviceWorkers: 'block' });
       const watch = async (p) => {
+        p.on('requestfailed', (r) => {
+          const failure = r.failure()?.errorText;
+          if (failure !== 'net::ERR_ABORTED')
+            console.log(id, 'network', new URL(r.url()).pathname, failure);
+        });
         p.on('response', (r) => {
           if (r.status() >= 400)
             result.issues.push([id, 'http', r.status(), new URL(r.url()).pathname]);
@@ -70,6 +90,7 @@ fs.mkdirSync(out, { recursive: true });
           'overview',
           'workstations',
           'creators',
+          'resources',
           'collection',
           'collection/issues',
           'collection/usage',
@@ -97,10 +118,15 @@ fs.mkdirSync(out, { recursive: true });
             title: document.querySelector('main h1').textContent,
             active: document.querySelector('#workspace-nav [aria-current=page]')?.ariaLabel,
             rail: getComputedStyle(document.querySelector('#workspace-nav')).backgroundColor,
+            navOverflow: (() => {
+              const nav = document.querySelector('#workspace-nav nav');
+              return nav.scrollHeight - nav.clientHeight;
+            })(),
           }));
           assert.equal(measure.rail, 'rgb(255, 255, 255)');
           assert.equal(measure.dpr, scale);
           assert.ok(measure.scroll <= measure.width);
+          if (measure.width >= 880 && measure.height >= 512) assert.ok(measure.navOverflow <= 1);
           const name = id + '-' + scale * 100 + '-' + route.replace('/', '-');
           if (route === 'collection' || route === 'overview' || route === 'workstations')
             await p.screenshot({ path: path.join(out, name + '.png'), animations: 'disabled' });
@@ -146,7 +172,7 @@ fs.mkdirSync(out, { recursive: true });
       fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(result, null, 2));
     }
   }
-  assert.equal(result.views.length, 80);
+  assert.equal(result.views.length, 88);
   assert.deepEqual(result.issues, []);
 })().catch((err) => {
   console.error(

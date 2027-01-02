@@ -1,19 +1,25 @@
 'use client';
 
 import {
+  cloneElement,
+  useEffect,
   useId,
+  useState,
   type ComponentProps,
   type ReactNode,
+  type ReactElement,
   type Ref,
   type ChangeEventHandler,
   type FocusEventHandler,
 } from 'react';
 import clsx from 'clsx';
+import { Eye, EyeOff } from 'lucide-react';
 import { get, useFormContext, type UseFormRegisterReturn } from 'react-hook-form';
 import { Input as PostizInput } from '@gitroom/react/form/input';
 import { Select as PostizSelect } from '@gitroom/react/form/select';
 import { TranslatedLabel } from '@gitroom/react/translation/translated-label';
 import { controlFocus } from './focus';
+import { Button } from './button';
 import './forms.css';
 import './select.css';
 
@@ -94,10 +100,12 @@ function useField(props: InputProps | SelectProps | TextareaProps, hideError = f
   return { attributes, wrap, form: props.disableForm ? undefined : form };
 }
 
-export function Input({ className, ...props }: InputProps) {
+export function Input({ className, revealLabel, ...props }: InputProps & { revealLabel?: string }) {
   const { attributes, wrap, form } = useField(props, props.removeError);
-  return wrap(
+  const field = (
     <PostizInput
+      autoComplete={props.type === 'search' ? 'off' : undefined}
+      spellCheck={props.type === 'search' || props.type === 'email' ? false : undefined}
       {...props}
       {...attributes}
       {...bindField(props, form?.register(props.name))}
@@ -112,7 +120,65 @@ export function Input({ className, ...props }: InputProps) {
         'focus-within:!outline focus-within:!outline-2 focus-within:!outline-offset-[-3px] focus-within:!outline-current',
         className,
       )}
-    />,
+    />
+  );
+  return wrap(
+    props.type === 'password' && revealLabel ? (
+      <PasswordControl label={revealLabel} field={field} disabled={props.disabled} />
+    ) : (
+      field
+    ),
+  );
+}
+
+function PasswordControl({
+  label,
+  field,
+  disabled,
+}: {
+  label: string;
+  field: ReactElement<InputProps>;
+  disabled?: boolean;
+}) {
+  const [shown, show] = useState(false);
+  useEffect(() => {
+    if (!shown) return;
+    const mask = () => show(false);
+    window.addEventListener('blur', mask);
+    return () => window.removeEventListener('blur', mask);
+  }, [shown]);
+  return (
+    <div
+      className="matrix-password"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) show(false);
+      }}
+      onKeyDown={(event) => {
+        if (
+          event.key === 'Escape' ||
+          (event.key === 'Enter' && event.target instanceof HTMLInputElement)
+        )
+          show(false);
+      }}
+    >
+      {cloneElement(field, {
+        type: shown && !disabled ? 'text' : 'password',
+        spellCheck: false,
+        autoCapitalize: 'none',
+        autoCorrect: 'off',
+      })}
+      <Button
+        variant="icon"
+        type="button"
+        disabled={disabled}
+        aria-label={label}
+        aria-controls={field.props.id}
+        aria-pressed={shown && !disabled}
+        onClick={() => show(!shown)}
+      >
+        {shown ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
+      </Button>
+    </div>
   );
 }
 

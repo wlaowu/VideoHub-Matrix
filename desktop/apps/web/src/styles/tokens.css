@@ -1,24 +1,33 @@
 :root {
   --font-family-cjk: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei';
+  /* UI copy uses a proportional sans. Fira Code is reserved for identifiers and logs. */
   --font-family-ui:
-    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
-    system-ui, sans-serif;
+    'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
   --font-family-display:
-    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
-    sans-serif;
+    'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
   --font-family-numeric:
-    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
-    system-ui, sans-serif;
+    'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
   --font-family-mono:
     'Fira Code', 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', Consolas, 'SFMono-Regular',
     var(--font-family-cjk), monospace;
   --font-family-chrome:
-    'Fira Code', 'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI',
-    system-ui, sans-serif;
+    'InterVariable', var(--font-family-cjk), 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --type-caption: 12px;
+  --type-body: 13px;
+  --type-section: 15px;
+  --type-page: 22px;
+  --panel-inset: var(--space-5);
+  --control-compact: 34px;
+  --control-row: 30px;
+  --table-header: 36px;
+  --table-row: 52px;
+  --layer-popup: 100;
   --layer-scrim: 19;
   --layer-drawer: 20;
   --layer-skip: 100;
@@ -37,26 +46,25 @@
   color-scheme: light;
   --brand: #2f54eb;
   --brand-text: #ffffff;
-  --content-gutter: 32px;
+  --content-gutter: clamp(24px, 1.6vw, 36px);
   --content-block-space: 20px;
-  --section-gap: 18px;
+  --section-gap: var(--space-4);
   --control-height: 40px;
   --radius-control: 8px;
-  --radius-panel: 14px;
+  --radius-panel: 12px;
   --page: #eff2f8;
   --surface: #ffffff;
   --subtle: #edf1f7;
-  --text: #1c2331;
+  --text: #182337;
   --muted: #545f73;
-  --border: #eaeef5;
+  --border: #e1e6ef;
   --surface-muted: #f8fafd;
   --focus-ring: 0 0 0 3px rgb(47 84 235 / 15%);
-  --panel-shadow: 0 1px 2px rgb(15 23 42 / 2.4%), 0 6px 18px -6px rgb(15 23 42 / 3.8%);
-  --panel-shadow-elevated: 0 4px 12px rgb(15 23 42 / 4.5%), 0 14px 28px -8px rgb(15 23 42 / 6.5%);
+  --panel-shadow: 0 1px 2px rgb(15 23 42 / 3%);
+  --panel-shadow-elevated: 0 5px 18px rgb(15 23 42 / 8%);
   --tray-bg: #eef2f8;
   --tray-border: transparent;
-  --card-shadow:
-    0 1px 2px rgb(15 23 42 / 2.6%), 0 4px 14px -6px rgb(15 23 42 / 3.2%), 0 0 0 1px #e4e9f2;
+  --card-shadow: 0 1px 2px rgb(15 23 42 / 3%), 0 0 0 1px #e1e7ef;
   --tray-shadow: 0 1px 2px rgb(15 23 42 / 2.4%), 0 6px 18px -6px rgb(15 23 42 / 3.8%);
   --chip-bg: #f1f4fa;
   --chip-border: transparent;
@@ -78,19 +86,11 @@
   --primary-hover-gradient: linear-gradient(180deg, #3c5fe8 0%, #2340c2 100%);
   --primary-shadow: inset 0 1px 0 0 rgb(255 255 255 / 36%), 0 1px 2.5px rgb(19 36 110 / 22%);
   --canvas-bg: #f4f6fa;
-  /* Fine dot paper. Two soft veils keep the page title and the middle of the workspace quiet. */
-  --canvas-dots: radial-gradient(circle, rgb(92 134 204 / 28%) 0.6px, transparent 1.15px) 0 0 / 10px
-    10px;
-  --workspace-paper:
-    radial-gradient(ellipse 55% 180px at 8% 0%, #f6f8fc 35%, transparent),
-    linear-gradient(158deg, #f6f8fc 5%, transparent 17%, #f6f8fc 36% 69%, transparent 90%),
-    var(--canvas-dots), radial-gradient(ellipse 28% 130px at 59% 0%, #e2f5ffdd, transparent),
-    radial-gradient(ellipse 42% 220px at 84% 0%, #e2e8ff, transparent),
-    radial-gradient(ellipse 60% 315px at 82% 100%, #e6f0ff, transparent), #f5f7fc;
+  --workspace-paper: #f3f5f8;
   --canvas-shadow: 0 2px 14px rgb(15 23 42 / 2.6%), 0 0 0 1px rgb(15 23 42 / 4%);
   --nav-active-shadow: 0 1px 3px rgb(15 23 42 / 4.2%), 0 0 0 1px rgb(15 23 42 / 3.2%);
   --sidebar-card-shadow: 0 1px 3px rgb(15 23 42 / 3.8%), 0 0 0 1px rgb(15 23 42 / 3.8%);
-  --control-border: #7c88a1;
+  --control-border: #818da2;
   --accent: var(--brand);
   --accent-hover: #2443c0;
   --primary: var(--brand);
@@ -129,7 +129,7 @@
   --sidebar-card-hover: #f5f7fc;
   --nav-active: #ffffff;
   --nav-active-gradient: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
-  --nav-active-text: #14245c;
+  --nav-active-text: #2047c8;
   --nav-active-icon: #2f54eb;
   --nav-active-bar: #2f54eb;
   --topbar: #ffffff;
@@ -149,8 +149,9 @@
 @media (max-width: 850px) {
   :root {
     --content-gutter: 16px;
-    --content-block-space: 20px;
-    --section-gap: 20px;
+    --content-block-space: 16px;
+    --panel-inset: 14px;
+    --type-page: 20px;
   }
 }
 :root[data-theme='dark'] {
@@ -183,7 +184,7 @@
   --sidebar-border: rgb(255 255 255 / 6.5%);
   --sidebar-divider: rgb(255 255 255 / 7%);
   --sidebar-brand: #f8fafc;
-  --sidebar-text: #94a3b8;
+  --sidebar-text: #c2cde0;
   --sidebar-muted: #5d6b82;
   --sidebar-hover: rgb(255 255 255 / 5%);
   --sidebar-badge-bg: rgb(92 124 250 / 20%);
@@ -204,7 +205,7 @@
     rgb(91 124 250 / 16%) 0%,
     rgb(59 91 219 / 8%) 100%
   );
-  --nav-active-text: #f8fafc;
+  --nav-active-text: #c0d0ff;
   --nav-active-icon: #8198ff;
   --nav-active-bar: #748ffc;
   --topbar: #111726;
@@ -227,7 +228,7 @@
   --info-border: transparent;
   --info-text: #a5b4fc;
   --dialog-shadow: 0 12px 32px rgb(0 0 0 / 38%), 0 32px 72px -8px rgb(0 0 0 / 54%);
-  --panel-shadow: inset 0 1px 0 0 rgb(255 255 255 / 5%), 0 4px 14px -4px rgb(0 0 0 / 32%);
+  --panel-shadow: 0 1px 3px rgb(0 0 0 / 18%);
   --panel-shadow-elevated: 0 4px 10px rgb(0 0 0 / 36%), 0 16px 32px -6px rgb(0 0 0 / 42%);
   --menu-shadow: 0 6px 16px rgb(0 0 0 / 36%), 0 22px 48px -6px rgb(0 0 0 / 48%);
   --button-shadow: 0 1px 2px rgb(0 0 0 / 28%);
@@ -261,6 +262,8 @@
   --accent-hover: #cef0ff;
   --selected: #133e69;
   --selected-border: #79c7ff;
+  --sidebar-text: var(--text);
+  --nav-active-text: var(--accent);
   --row-hover: var(--subtle);
   --primary: var(--accent);
   --primary-hover: var(--accent-hover);

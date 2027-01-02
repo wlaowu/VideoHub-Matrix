@@ -209,6 +209,10 @@ test('离线访问、交叉查阅、按天筛选与编号检索', async (t) => {
   await p.goto(board.href + '#tasks/PM-20261228-005');
   const entry = p.locator('details[data-id="PM-20261228-005"][open]');
   assert.equal(await entry.locator('a[href$="VER-20261228-documentation.md"]').count(), 1);
+  await p.goto(board.href + '#tasks/PM-20270101-01-03.19');
+  const subtask = p.locator('details[data-id="PM-20270101-01-03.19"][open]');
+  await subtask.waitFor();
+  assert.match(await subtask.innerText(), /跟踪与目录增量/);
   await p.goto(center.href + '#journal');
   await p.locator('.event').first().waitFor();
   const entries = index.decisions.flatMap((x) => x.events);

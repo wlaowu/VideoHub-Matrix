@@ -196,7 +196,6 @@ async function appendCatalog(
   actor: DeviceContext,
   order: MatrixSourceOrder,
   page: Page,
-  displayNameSnapshot: string | null,
   indexes?: number[],
   repair?: () => Promise<void>,
 ) {
@@ -246,7 +245,6 @@ async function appendCatalog(
           ...key,
           workId,
           firstStationId: actor.workstationId,
-          firstDisplayNameSnapshot: displayNameSnapshot,
           source: 'CATALOG',
         })),
         skipDuplicates: true,
@@ -303,7 +301,6 @@ export async function applyCatalog(
   actor: DeviceContext,
   order: MatrixSourceOrder,
   page: Page,
-  displayNameSnapshot: string | null,
   indexes?: number[],
   repair?: () => Promise<void>,
 ) {
@@ -312,7 +309,7 @@ export async function applyCatalog(
   const refusal =
     order.endpoint === profile
       ? await bindProfile(tx, actor, order, page)
-      : await appendCatalog(tx, actor, order, page, displayNameSnapshot, indexes, repair);
+      : await appendCatalog(tx, actor, order, page, indexes, repair);
   if (refusal)
     await tx.matrixSourceAttempt.updateMany({
       where: { organizationId, orderId, pageHash: null },

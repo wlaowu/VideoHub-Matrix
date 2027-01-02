@@ -83,19 +83,28 @@ export function BatchImport({
       />
       {batch && (
         <>
-          <Segmented
-            label="导入用途"
-            value={mode}
-            options={[
-              { value: 'DISCOVER', label: '发现候选' },
-              { value: 'DIRECT', label: '指定领取' },
-            ]}
-            disabled={workspace.locked || sending}
-            onChange={(value) => setMode(value as typeof mode)}
-          />
-          <Button density="compact" disabled={workspace.locked || sending} onClick={submit}>
-            提交批量核验
-          </Button>
+          <div className="discovery-toolbar">
+            <Segmented
+              label="导入用途"
+              value={mode}
+              options={[
+                { value: 'DISCOVER', label: '发现候选' },
+                { value: 'DIRECT', label: '指定领取' },
+              ]}
+              disabled={workspace.locked || sending}
+              onChange={(value) => setMode(value as typeof mode)}
+            />
+            <Button
+              density="compact"
+              variant="primary"
+              busy={sending}
+              busyLabel="核验中…"
+              disabled={workspace.locked || sending}
+              onClick={submit}
+            >
+              提交批量核验
+            </Button>
+          </div>
           {progress && <p role="status">{progress}</p>}
           {complete && (
             <p role="status">

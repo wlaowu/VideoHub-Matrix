@@ -13,8 +13,11 @@ const dir = join(root, 'docs/ui-optimization');
 const app = 'server/apps/frontend/src/app';
 const catalog = json('scripts/ui/catalog.json');
 const legacy = json('scripts/ui/postiz-controls.json');
-const web = json('artifacts/ui-review/after/web-results.json');
-const desk = json('artifacts/ui-review/after/desktop-report.json');
+const run = process.argv[2] ?? '';
+assert.match(run, /^(?:[a-z0-9-]+)?$/);
+const evidence = posix.join(run, 'after');
+const web = json('artifacts/ui-review/' + evidence + '/web-results.json');
+const desk = json('artifacts/ui-review/' + evidence + '/desktop-report.json');
 assert.ok(web.complete && web.full && web.errors.length === 0 && web.violations.length === 0);
 assert.ok(
   desk.errors.length === 0 &&
@@ -38,6 +41,7 @@ const names = [
   'overview',
   'workstations',
   'creators',
+  'resources',
   'collection',
   'collection/issues',
   'collection/usage',
@@ -87,7 +91,9 @@ for (const file of paths) {
       : path.startsWith('auth/')
       ? '身份页'
       : '工作区',
-    blocked ? 'web-results.json · GET /' + request + ' → 404' : 'after/web-' + label + '.png',
+    blocked
+      ? evidence + '/web-results.json · GET /' + request + ' → 404'
+      : evidence + '/web-' + label + '.png',
   ]);
 }
 const desktop = 'desktop/apps/web/src/';
@@ -110,7 +116,7 @@ for (const [, id, title] of routes.matchAll(/\{ id: '(\w+)', title: '([^']+)'/g)
     id === 'home' ? '#station' : '#station/' + id,
     desktop + 'features/' + file + '.tsx',
     title,
-    'after/desktop-' + id + '-light-1366.png',
+    evidence + '/desktop-' + id + '-light-1366.png',
   ]);
 }
 assert.equal(register.length - 1, paths.length + 9);

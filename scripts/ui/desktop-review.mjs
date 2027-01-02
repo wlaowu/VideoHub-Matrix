@@ -60,6 +60,7 @@ const pages = [
   'info',
 ];
 const fixtures = [
+  'NAMING',
   'PENDING',
   'DISABLED',
   'DENIED',
@@ -88,6 +89,7 @@ async function connect({
   fault = null,
   forced = false,
   catalog = false,
+  schedule = false,
 } = {}) {
   const page = await browser.newPage({
     viewport: { width: 1366, height: 768 },
@@ -121,6 +123,7 @@ async function connect({
     provider,
     fault,
     catalog,
+    schedule,
   });
   return page;
 }
@@ -153,17 +156,55 @@ async function review(page, name, viewports = sizes, scan = true) {
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       const overflow = [];
       for (const el of document.querySelectorAll(
-        'html,body,.station-frame,.station-body,.station-nav,.station-top,.station-main,.station-content,.station-welcome,.station-list,.collection-job,.collection-line,.collection-head,button',
+        'html,body,.station-frame,.station-body,.station-nav,.station-brand-row,.station-top,.station-top-status,.station-top-status > *,.station-main,.station-content,.page-header,.station-welcome,.station-list,.collection-job,.collection-line,.collection-head,button',
       )) {
         if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1)
           overflow.push([el.className || el.tagName, el.scrollWidth - el.clientWidth]);
+      }
+      const rect = (selector) => document.querySelector(selector)?.getBoundingClientRect();
+      const rail = rect('.station-nav');
+      const top = rect('.station-top');
+      const content = document.querySelector('.station-content');
+      const compact = document.querySelector('.station-frame')?.dataset.compact === 'true';
+      if (top && content) {
+        const gutter = parseFloat(getComputedStyle(content).paddingInlineStart);
+        const first = rect(innerWidth > 700 ? '.station-fold' : '.station-open');
+        const last = rect('.station-top-status');
+        const delta = Math.max(
+          Math.abs(first.left - top.left - gutter),
+          Math.abs(top.right - last.right - gutter),
+        );
+        if (delta > 1) overflow.push(['toolbar gutter', delta]);
+      }
+      if (rail?.width) {
+        const brand = rect('.station-brand-row');
+        const images = [...document.querySelectorAll('.station-brand-row img')].filter(
+          (img) => img.getClientRects().length,
+        );
+        const logo = images[0]?.getBoundingClientRect();
+        if (images.length !== 1 || !images[0].naturalWidth)
+          overflow.push(['brand asset', images.length]);
+        if (Math.abs(brand.bottom - top.bottom) > 1)
+          overflow.push(['header baseline', brand.bottom - top.bottom]);
+        if (logo && (logo.left < rail.left || logo.right > rail.right))
+          overflow.push(['brand bounds', logo.width]);
+        if (compact) {
+          for (const el of document.querySelectorAll(
+            '.station-brand-row img, .station-links a svg',
+          )) {
+            const box = el.getBoundingClientRect();
+            const delta = box.left + box.width / 2 - rail.left - rail.width / 2;
+            if (box.width && Math.abs(delta) > 1) overflow.push(['icon center', delta]);
+          }
+          if (logo?.width !== 40) overflow.push(['compact logo', logo?.width]);
+        }
       }
       if (innerWidth >= 701) {
         const field = document
           .querySelector('.collection-discovery form input')
           ?.getBoundingClientRect();
         const button = document
-          .querySelector('.collection-discovery form button[type="submit"]')
+          .querySelector('.collection-discovery form > button')
           ?.getBoundingClientRect();
         if (field && button && Math.abs(field.bottom - button.bottom) > 2)
           overflow.push(['submit alignment', field.bottom - button.bottom]);
@@ -282,6 +323,10 @@ try {
     } else {
       await expect(page.getByRole('navigation', { name: '工作站导航' })).toHaveCount(0);
     }
+    if (phase === 'NAMING') {
+      await expect(page.getByLabel('工作站别名')).toHaveValue('测试工作站 01');
+      await expect(page.getByRole('button', { name: '提交申请' })).toBeEnabled();
+    }
     if (phase === 'PENDING') await expect(page.getByText('000123')).toBeVisible();
     await review(page, phase.toLowerCase(), [
       [320, 640],
@@ -322,6 +367,17 @@ try {
     }
     await page.close();
   }
+  const plan = await connect({ schedule: true });
+  await navigate(plan, 'tasks');
+  await expect(plan.getByRole('group', { name: '工作站发现模式' })).toBeVisible();
+  await plan.getByRole('button', { name: '手动发现', exact: true }).press('ArrowRight');
+  await expect(plan.getByRole('button', { name: '定时发现', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(plan.getByRole('group', { name: '策略优先级' })).toBeVisible();
+  await review(plan, 'plan');
+  await plan.close();
   const catalogPage = await connect({ catalog: true });
   await navigate(catalogPage, 'mine');
   await catalogPage
@@ -356,14 +412,46 @@ try {
   await loading.evaluate(() => window.resolveRead());
   await expect(loading.locator('.collection-job')).toHaveCount(10);
   await loading.close();
+  const compactDark = await connect({ theme: 'dark' });
+  await navigate(compactDark, 'history');
+  await compactDark.getByRole('button', { name: '收起导航' }).press('Enter');
+  await expect(compactDark.getByRole('button', { name: '展开导航' })).toBeVisible();
+  await review(compactDark, 'compact-dark', [
+    [701, 560],
+    [960, 640],
+    [1366, 768],
+    [1920, 1080],
+    [3840, 2160],
+  ]);
+  await compactDark.close();
   const interaction = await connect({ count: 100 });
   await navigate(interaction, 'mine');
   const namedButton = (name) => interaction.getByRole('button', { name, exact: true });
   await namedButton('收起导航').click();
   await interaction.reload();
   await expect(namedButton('展开导航')).toBeVisible();
-  await review(interaction, 'compact', [[1366, 768]]);
+  await review(interaction, 'compact', [
+    [701, 600],
+    [960, 640],
+    [1366, 768],
+    [1920, 1080],
+    [3840, 2160],
+  ]);
   await namedButton('展开导航').click();
+  await navigate(interaction, 'home');
+  await interaction.setViewportSize({ width: 1366, height: 768 });
+  for (const section of ['博主管理', '采集中心', '系统设置']) {
+    await namedButton(section).press('Enter');
+    await expect(namedButton(section)).toHaveAttribute('aria-expanded', 'false');
+  }
+  await review(interaction, 'sections-closed', [[1366, 768]]);
+  await namedButton('博主管理').press('Space');
+  await interaction.getByRole('link', { name: '我的博主', exact: true }).press('Enter');
+  await expect(interaction.getByRole('main')).toBeFocused();
+  await namedButton('博主管理').press('Enter');
+  await expect(namedButton('博主管理')).toContainText('我的博主');
+  await namedButton('博主管理').press('Space');
+  await expect(interaction.locator('.station-links [aria-current="page"]')).toHaveCount(1);
   for (const id of ['mine', 'creators', 'history']) {
     await navigate(interaction, id);
     const pager = interaction.locator('.ui-pagination');
@@ -376,8 +464,48 @@ try {
     await expect(pager.locator('[aria-current]')).toHaveText('1');
   }
   await navigate(interaction, 'discover');
-  await namedButton('关键词').press('ArrowRight');
-  await expect(namedButton('指定 UID')).toHaveAttribute('aria-pressed', 'true');
+  await namedButton('统一搜索').press('ArrowRight');
+  await expect(namedButton('热门发现')).toHaveAttribute('aria-pressed', 'true');
+  await expect(interaction.getByRole('group', { name: '选择榜单' })).toBeVisible();
+  await review(interaction, 'discover-hot');
+  await namedButton('热门发现').press('ArrowRight');
+  await expect(namedButton('相似推荐')).toHaveAttribute('aria-pressed', 'true');
+  await namedButton('代表作').press('Space');
+  await expect(interaction.getByLabel('代表作 ID', { exact: true })).toBeVisible();
+  await review(interaction, 'discover-similar');
+  await namedButton('相似推荐').press('Home');
+  await namedButton('批量导入').press('Space');
+  await expect(namedButton('批量导入')).toHaveAttribute('aria-expanded', 'true');
+  const file = interaction.getByLabel('选择 Excel 或 TXT');
+  await expect(interaction.locator('.ui-file-action')).toHaveText('选择文件');
+  await file.focus();
+  await expect(file).toBeFocused();
+  await expect(interaction.locator('.ui-file')).toHaveCSS('outline-style', 'solid');
+  await file.setInputFiles({
+    name: '错误格式.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from([0xff, 0xfe]),
+  });
+  await expect(interaction.getByText(/未能读取文件/)).toBeVisible();
+  await review(interaction, 'batch-error', [
+    [320, 640],
+    [390, 844],
+    [1366, 768],
+  ]);
+  await file.setInputFiles({
+    name: '博主清单 QA.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('00123456789\tUID\n00123456789\tUID\n@demo_test'),
+  });
+  await expect(namedButton('提交批量核验')).toBeVisible();
+  await expect(interaction.locator('.ui-file-name')).toHaveText('博主清单 QA.txt');
+  await expect(interaction.getByText(/未能读取文件/)).toHaveCount(0);
+  await review(interaction, 'batch-preview');
+  await namedButton('批量导入').press('Space');
+  const inputKind = interaction.getByRole('combobox', { name: '输入类型' });
+  await inputKind.click();
+  await interaction.getByRole('option', { name: '指定 UID' }).click();
+  await expect(inputKind).toContainText('指定 UID');
   await interaction.getByRole('textbox', { name: '博主 UID' }).fill('not-a-number');
   await expect(namedButton('指定导入')).toBeDisabled();
   await expect(interaction.getByText(/只能包含数字/)).toBeVisible();

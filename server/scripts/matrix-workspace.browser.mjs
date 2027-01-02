@@ -105,7 +105,17 @@ export async function shot(
 export async function shell(page) {
   await page.getByRole('navigation', { name: '工作区', exact: true }).waitFor();
   await page.locator('main h1').first().waitFor();
-  assert.match(await page.locator('.vh-brand').innerText(), /VideoHub Matrix/);
+  const brand = page
+    .locator('.vh-brand')
+    .getByRole('img', { name: 'VideoHub Matrix', exact: true });
+  await brand.waitFor({ state: 'visible' });
+  assert.equal(await brand.getAttribute('alt'), 'VideoHub Matrix');
+  assert.ok(
+    await brand.evaluate(async (image) => {
+      await image.decode();
+      return image.naturalWidth === 204 && image.naturalHeight === 40;
+    }),
+  );
   assert.ok(!(await page.locator('body').evaluate((el) => el.classList.contains('dark'))));
   assert.equal(await page.getByText('Calendar', { exact: true }).count(), 0);
   assert.equal(await page.getByText('GB', { exact: true }).count(), 0);

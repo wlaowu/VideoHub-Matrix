@@ -56,21 +56,25 @@ export function Login() {
   return (
     <FormProvider {...form}>
       <form method="post" className="vh-login-form" onSubmit={form.handleSubmit(onSubmit)}>
-        <h1>{t('sign_in', '登录')}</h1>
+        <div className="vh-auth-heading">
+          <h1>{t('sign_in', '登录')}</h1>
+          <p>使用矩阵管理员分配的账号进入工作区。</p>
+        </div>
         <Input
           label={t('label_email', '电子邮件')}
           {...form.register('email')}
           type="email"
           autoComplete="username"
           spellCheck={false}
-          placeholder={t('email_address', '电子邮件地址')}
+          placeholder="name@example.com"
         />
         <Input
           label={t('label_password', '密码')}
           {...form.register('password')}
           autoComplete="current-password"
           type="password"
-          placeholder={t('label_password', '密码')}
+          revealLabel="显示密码"
+          placeholder="输入密码…"
         />
         <Button type="submit" loading={loading}>
           {t('sign_in_1', '登录')}

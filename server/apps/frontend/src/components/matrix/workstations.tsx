@@ -163,6 +163,7 @@ function Management({ view }: { view: DeskView }) {
             type="button"
             secondary
             aria-label="刷新列表"
+            aria-busy={isValidating}
             disabled={busy || isValidating || !!confirm}
             onClick={() => {
               setFailure('');

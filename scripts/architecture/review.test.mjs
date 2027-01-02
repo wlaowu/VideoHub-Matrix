@@ -771,6 +771,7 @@ test('知识库与手册能互相定位到小节，原件链接仍指向 Markdow
   for (const [path, book, label] of [
     [new URL('阅读.html#phase1', center), '技术手册.html', '双端联调'],
     [new URL('05-技术架构/技术手册.html#overview', docs), '阅读.html', '刷新与检查'],
+    [new URL('阅读.html#parallel', center), '阅读.html', '总体开发计划'],
   ]) {
     await p.goto(path.href);
     const a = p.locator('article.active').getByRole('link', { name: label, exact: true }).first();

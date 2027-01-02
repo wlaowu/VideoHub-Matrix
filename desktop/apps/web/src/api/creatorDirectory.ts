@@ -42,6 +42,7 @@ const control = z.object({
   completion: z.string().nullable(),
   lastCheckedAt: nonnegative.nullable(),
   hasGap: z.boolean(),
+  trackingPaused: z.boolean().optional(),
   tracking: z
     .object({
       lastAttemptAt: nonnegative.nullable(),
@@ -51,9 +52,7 @@ const control = z.object({
       failureReason: z.string().nullable(),
       hasGap: z.boolean(),
     })
-    .nullable()
     .optional(),
-  trackingPaused: z.boolean(),
 });
 export const directoryPage = z
   .object({

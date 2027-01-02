@@ -45,8 +45,15 @@ export async function profileBrowser({ base, origin, admin, password, expect, pr
       if (n > 70) throw Error('local Next not ready');
       await wait(180);
     }
-    browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/chromium' });
-    const page = await browser.newPage({ viewport: { width: 1366, height: 920 }, locale: 'zh-CN' });
+    browser = await chromium.launch({
+      headless: true,
+      executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+    });
+    const page = await browser.newPage({
+      viewport: { width: 1366, height: 920 },
+      locale: 'zh-CN',
+      serviceWorkers: 'block',
+    });
     page.setDefaultTimeout(8000);
     await page.route('**/*', (r) =>
       [base, origin].includes(new URL(r.request().url()).origin) ? r.continue() : r.abort(),
@@ -54,7 +61,13 @@ export async function profileBrowser({ base, origin, admin, password, expect, pr
     await page.goto(origin + '/auth/login', { waitUntil: 'networkidle' });
     await page.locator('input[type=email]').fill('profile-browser@example.test');
     await page.locator('input[type=password]').fill(password);
-    await page.locator('button[type=submit]').click();
+    const [login] = await Promise.all([
+      page.waitForRequest(
+        (r) => r.method() === 'POST' && new URL(r.url()).pathname === '/auth/login',
+      ),
+      page.locator('button[type=submit]').click(),
+    ]);
+    assert.equal(new URL(login.url()).origin, base, '登录请求未指向本次隔离 API');
     await page.waitForURL('**/overview');
     await page.goto(origin + '/workstations', { waitUntil: 'networkidle' });
     const byName = (name) => page.getByRole('article', { name: '工作站 ' + name, exact: true });

@@ -282,6 +282,13 @@ test('首启与工作站信息按当前资料状态和编码边界决定是否�
   for (const text of ['剪辑一组', 'ROOM-X', '修改别名', '首次加入', '最近绑定', '管理员'])
     assert(html.includes(text));
   assert(!html.includes(ready.deviceName));
+  assert(!html.includes('历史时间未知'));
+  assert.match(view({ ...station, firstBoundAt: null, firstBoundAtUnknown: true }), /历史时间未知/);
+  const legacy = { ...ready };
+  delete legacy.firstBoundAtUnknown;
+  assert.equal(deviceView.parse(legacy).firstBoundAtUnknown, false);
+  assert(!view(legacy).includes('历史时间未知'));
+  assert(!view(legacy).includes('修改别名'));
   assert(view(station, DeviceStatus).includes('查看工作站信息，剪辑一组'));
   assert(view(ready).includes(ready.deviceName));
   assert(!view(ready).includes('修改别名'));
@@ -315,6 +322,8 @@ test('首启与工作站信息按当前资料状态和编码边界决定是否�
     { accessToken: 'bad' },
     { displayNameSource: 'operator' },
     { firstBoundAt: 'bad' },
+    { firstBoundAtUnknown: 'false' },
+    { firstBoundAtUnknown: null },
     { autoApplyAt: initial.autoApplyAt },
   ])
     assert(!deviceView.safeParse({ ...station, ...change }).success);

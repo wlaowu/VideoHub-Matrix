@@ -146,6 +146,7 @@ function AccessForms({ orgName, channels, reload }: Props) {
             label="初始密码（至少 8 个字符，最多 72 字节）"
             name="initialPassword"
             type="password"
+            revealLabel="显示成员密码"
             autoComplete="new-password"
             minLength={8}
             maxLength={72}

@@ -227,8 +227,10 @@ export async function libraryFields(docs, guideTargets) {
   }
   const html = body
     .join('\n')
-    .replace(/href="\.\.\/([^"]+\.md#[^"]+)"/g, (url, key) =>
-      targets.has(key) ? 'href="#' + targets.get(key) + '"' : url,
-    );
+    .replace(/href="\.\.\/([^"]+\.md)#([^"]+)"/g, (url, file, fragment) => {
+      // Apply the same punctuation rules to incoming links as to headings.
+      const target = targets.get(file + '#' + fragment) ?? targets.get(file + '#' + headingKey(fragment));
+      return target ? 'href="#' + target + '"' : url;
+    });
   return { targets, fields: { title: '项目知识库', nav: nav.join(''), body: html } };
 }

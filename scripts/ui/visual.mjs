@@ -155,6 +155,15 @@ async function checkInteraction(page, target, skin) {
     status.locator('[data-stale="true"]').filter({ has: page.locator('svg') }),
   ).toHaveCount(4);
   if (target === 'desktop') {
+    const file = page.getByLabel('本地文件预览');
+    await file.setInputFiles({
+      name: '录入示例.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('sample'),
+    });
+    await expect(page.locator('.ui-file-name')).toHaveText('录入示例.txt');
+    await file.setInputFiles([]);
+    await expect(page.locator('.ui-file-name')).toContainText('未选择文件');
     await expect(page.locator('.task-progress[data-stale="true"]')).toHaveCount(4);
     await expect(page.getByRole('progressbar', { name: /上次记录/ })).toHaveCount(4);
   } else {
@@ -230,6 +239,16 @@ async function checkInteraction(page, target, skin) {
   await expect(feedback).toHaveText('仅在当前预览中生效。');
   if (target === 'web') {
     const example = page.locator('[data-example=review]');
+    const password = example.locator('input[name="previewPassword"]');
+    const reveal = example.getByRole('button', { name: '显示示例密码' });
+    await password.fill('preview');
+    await reveal.press('Space');
+    await expect(password).toHaveAttribute('type', 'text');
+    await expect(reveal).toHaveAttribute('aria-pressed', 'true');
+    await reveal.press('Escape');
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(password).toHaveValue('preview');
+    await password.clear();
     const owner = example.getByRole('combobox', { name: '长列表预览' });
     await expect(owner).toHaveValue('all');
     await owner.press('Space');

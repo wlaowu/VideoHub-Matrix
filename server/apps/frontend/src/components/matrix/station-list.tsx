@@ -1,5 +1,5 @@
 import { validStationName } from '@gitroom/helpers/matrix/station-name';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { InsightHeader, StationProgress, useInsights } from './collection-insights';
 import type { StationStats } from './collection-data';
@@ -35,10 +35,12 @@ const match = (text: string, query: string) =>
   text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
 
 function SearchField({
+  inputRef,
   value,
   set,
   placeholder,
 }: {
+  inputRef: React.Ref<HTMLInputElement>;
   value: string;
   set: (v: string) => void;
   placeholder: string;
@@ -47,6 +49,7 @@ function SearchField({
     <Input
       label=""
       type="search"
+      ref={inputRef}
       name="query"
       aria-label={placeholder}
       value={value}
@@ -148,6 +151,7 @@ export function StationList({ data, ...actions }: Actions & { data: Snapshot }) 
   const params = useSearchParams();
   const [filter, setFilter] = useState(params.get('status') === 'offline' ? 'offline' : '');
   const [query, setQuery] = useState('');
+  const searchBox = useRef<HTMLInputElement>(null);
   const rows = data.stations.filter(
     (s) =>
       (!filter || statusKey(s) === filter) &&
@@ -162,7 +166,12 @@ export function StationList({ data, ...actions }: Actions & { data: Snapshot }) 
             工作站列表<span className="vh-count">{rows.length}</span>
           </h2>
           <div className="vh-filters">
-            <SearchField placeholder="搜索工作站名称或编号" value={query} set={setQuery} />
+            <SearchField
+              inputRef={searchBox}
+              placeholder="搜索工作站名称或编号"
+              value={query}
+              set={setQuery}
+            />
             <Select
               label=""
               aria-label="工作站状态"
@@ -220,6 +229,7 @@ export function StationList({ data, ...actions }: Actions & { data: Snapshot }) 
                 onClick={() => {
                   setFilter('');
                   setQuery('');
+                  searchBox.current?.focus();
                 }}
               >
                 清除筛选
@@ -399,7 +409,7 @@ function StationLine({
       {stats && <StationProgress station={stats} />}
       {open && (
         <div className="vh-detail">
-          <div className="vh-facts">
+          <div className="vh-facts vh-profile-facts">
             <span>工作站编号 {workstationId}</span>
             <span>最后联系 {time(s.lastSeenAt)}</span>
             <span>分配版本 {revision}</span>
@@ -438,6 +448,7 @@ function StationLine({
 
 export function Ownership({ data, ...actions }: Actions & { data: Snapshot }) {
   const [query, setQuery] = useState('');
+  const searchBox = useRef<HTMLInputElement>(null);
   const params = useSearchParams();
   const [filter, setFilter] = useState(params.get('status') === 'released' ? 'released' : '');
   const all = data.stations.flatMap((station) =>
@@ -458,7 +469,12 @@ export function Ownership({ data, ...actions }: Actions & { data: Snapshot }) {
           博主分配<span className="vh-count">{rows.length}</span>
         </h2>
         <div className="vh-filters">
-          <SearchField value={query} set={setQuery} placeholder="搜索 UID、平台或工作站" />
+          <SearchField
+            inputRef={searchBox}
+            value={query}
+            set={setQuery}
+            placeholder="搜索 UID、平台或工作站"
+          />
           <Select
             label=""
             name="state"
@@ -483,6 +499,18 @@ export function Ownership({ data, ...actions }: Actions & { data: Snapshot }) {
           <p>
             {all.length ? '请调整搜索条件。' : '工作站领取博主后，可在这里查看归属和转派任务。'}
           </p>
+          {!!all.length && (
+            <Button
+              secondary
+              onClick={() => {
+                setQuery('');
+                setFilter('');
+                searchBox.current?.focus();
+              }}
+            >
+              清除分配筛选
+            </Button>
+          )}
         </div>
       ) : (
         <Paged key={query + filter} items={rows} label="博主归属分页" disabled={actions.disabled}>
@@ -490,7 +518,8 @@ export function Ownership({ data, ...actions }: Actions & { data: Snapshot }) {
             <details className="vh-entry" key={job.assignmentId}>
               <summary>
                 <span>
-                  {job.platform === 'douyin' ? '抖音' : job.platform} · {shortId(job.creatorUid)}
+                  {job.platform === 'douyin' ? '抖音' : job.platform} ·{' '}
+                  <bdi translate="no">{job.creatorUid}</bdi>
                 </span>
                 <span>
                   {job.releasedAt ? '原工作站' : '当前工作站'}　

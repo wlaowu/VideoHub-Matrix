@@ -42,6 +42,7 @@ const routes = [
   'overview',
   'workstations',
   'creators',
+  'resources',
   'collection',
   'collection/issues',
   'collection/usage',
@@ -138,6 +139,36 @@ async function record(page, label, { scan = true, screenshot = true } = {}) {
       }
     }
     const conflicts = [];
+    const brand = document.querySelector('.vh-rail .vh-brand img');
+    const brandBox = brand?.getBoundingClientRect();
+    if (rail?.width && brandBox) {
+      if (!brand.complete || !brand.naturalWidth) conflicts.push('missing brand image');
+      if (brandBox.left < rail.left || brandBox.right > rail.right) conflicts.push('brand bounds');
+      if (
+        rail.width >= 200 &&
+        !document.querySelector('.vh-shell[data-open=true]') &&
+        Math.min(brandBox.left - rail.left, rail.right - brandBox.right) < 16
+      )
+        conflicts.push('brand inset');
+      if (Math.abs(rect('.vh-rail .vh-brand').bottom - top.bottom) > 1)
+        conflicts.push('brand/header baseline');
+      if (innerHeight >= 512 && matchMedia('(pointer: fine)').matches) {
+        const nav = document.querySelector('.vh-rail nav');
+        if (nav.scrollHeight > nav.clientHeight + 1)
+          conflicts.push('rail vertical overflow ' + (nav.scrollHeight - nav.clientHeight));
+        const account = document.querySelector('.vh-person b');
+        if (account?.textContent === '本地管理员' && account.scrollWidth > account.clientWidth + 1)
+          conflicts.push('short account name clipped');
+      }
+      if (rail.width === 72) {
+        const center = rail.left + rail.width / 2;
+        for (const el of document.querySelectorAll('.vh-brand img, .vh-rail nav a svg')) {
+          const box = el.getBoundingClientRect();
+          if (Math.abs(box.left + box.width / 2 - center) > 1) conflicts.push('compact alignment');
+        }
+        if (Math.abs(brandBox.width - 40) > 1) conflicts.push('compact brand size');
+      }
+    }
     for (const [name, a, b] of [
       ['rail/content', rail, body],
       ['header/content', top, body],
@@ -355,6 +386,28 @@ try {
     report.flows.push('login-post-before-hydration');
   }
   await sample(admin, 'login');
+  if (name !== 'before') {
+    const password = admin.locator('input[name=password]');
+    const reveal = button(admin, '显示密码');
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(password).toHaveAttribute('autocomplete', 'current-password');
+    await expect(reveal).toHaveAttribute('aria-pressed', 'false');
+    await password.fill('demo-only');
+    await password.press('Tab');
+    await expect(reveal).toBeFocused();
+    await reveal.press('Space');
+    await expect(password).toHaveAttribute('type', 'text');
+    await expect(reveal).toHaveAttribute('aria-pressed', 'true');
+    await expect(password).toHaveValue('demo-only');
+    await reveal.press('Tab');
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(admin.locator('button[type=submit]')).toBeFocused();
+    await password.clear();
+    await Promise.all(
+      (await admin.locator('.vh-login img').all()).map((img) => img.evaluate((el) => el.decode())),
+    );
+    report.flows.push('login-brand-and-keyboard-reveal');
+  }
   await login(admin, account, 'overview');
   await checkFonts(admin);
   if (name !== 'before') {
@@ -375,6 +428,7 @@ try {
     overview: '运营总览',
     workstations: '工作站管理',
     creators: '博主归属',
+    resources: '作品资源库',
     collection: '采集原单',
     'collection/issues': '异常原单',
     'collection/usage': '消费统计',
@@ -414,6 +468,13 @@ try {
         await expect.poll(() => field.evaluate((el) => el.matches(':open'))).toBe(true);
         const option = field.locator('option:checked').first();
         await expect(option).toBeVisible();
+        // A translated picker can round its two edges differently mid-animation.
+        // Inspect and capture the same settled option, keeping the 36px minimum.
+        await field.evaluate(async (el) => {
+          await Promise.all(
+            el.getAnimations({ subtree: true }).map((animation) => animation.finished),
+          );
+        });
         const style = await field.evaluate((el) => {
           const panel = getComputedStyle(el, '::picker(select)');
           const selected = el.selectedOptions[0];
@@ -433,11 +494,6 @@ try {
         assert.equal(style.radius, '12px', key);
         assert.notEqual(style.shadow, 'none', key);
         assert.ok(style.inside && style.height >= 36, key + ' ' + JSON.stringify(style));
-        await field.evaluate(async (el) => {
-          await Promise.all(
-            el.getAnimations({ subtree: true }).map((animation) => animation.finished),
-          );
-        });
         await record(admin, 'select-' + key, { scan: false });
         await admin.keyboard.press('Escape');
         await expect(field).toBeFocused();
@@ -488,12 +544,25 @@ try {
   expectedFailures.delete(op);
   await sample(op, 'first-password');
   await op.locator('[name=currentPassword]').fill(member.password);
+  await op.locator('[name=newPassword]').fill(member.password);
+  await op.locator('[name=confirm]').fill(member.password);
+  await button(op, '保存并重新登录').press('Enter');
+  const validation = op.locator('.vh-login-form').getByRole('alert');
+  await expect(validation).toHaveText('新密码应与初始密码不同。');
+  await expect(op.locator('[name=newPassword]')).toBeFocused();
+  await expect(op.locator('[name=newPassword]')).toHaveAttribute('aria-invalid', 'true');
   member.password = randomBytes(16).toString('hex');
   await op.locator('[name=newPassword]').fill(member.password);
   await op.locator('[name=confirm]').fill(member.password + 'x');
   await button(op, '保存并重新登录').click();
   await op.getByText('两次输入的新密码不一致。').waitFor();
+  await expect(op.locator('[name=confirm]')).toBeFocused();
+  await expect(op.locator('[name=confirm]')).toHaveAccessibleDescription(
+    '两次输入的新密码不一致。',
+  );
+  await expect(op.locator('[name=confirm]')).toHaveAttribute('aria-invalid', 'true');
   await op.locator('[name=confirm]').fill(member.password);
+  await expect(validation).toHaveCount(0);
   await button(op, '保存并重新登录').click();
   await op.waitForURL('**/auth/login', { waitUntil: 'networkidle' });
   await login(op, member, 'launches');

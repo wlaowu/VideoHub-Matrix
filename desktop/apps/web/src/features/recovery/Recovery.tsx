@@ -28,6 +28,21 @@ const headings = {
   settings: '采集设置',
 };
 export type CollectionPageId = keyof typeof headings;
+const components = {
+  desktop: '客户端',
+  daemon: '后台',
+  sqlite: '本地库',
+  network: '网络',
+  server: '服务端',
+  supplier: '供应商',
+  disk: '磁盘',
+} as const;
+const healthLabels = {
+  HEALTHY: '正常',
+  DEGRADED: '受限',
+  UNAVAILABLE: '不可用',
+  UNKNOWN: '未知',
+} as const;
 const phase = {
   PENDING: ['处理中', 'neutral'],
   CONFIRMED: ['已确认', 'success'],
@@ -85,7 +100,7 @@ function JobRow({ job, deferred }: { job: Job; deferred: boolean }) {
           {deferred ? '待重新核验' : text}
         </StatusLabel>
         {deferred && <p>限制解除后，请在“我的博主”重试原任务。</p>}
-        {job.fault && <p>{fault(job.fault)}</p>}
+        {job.fault && <p className="collection-fault">{fault(job.fault)}</p>}
       </div>
       <div>
         <span>
@@ -245,19 +260,28 @@ export function CollectionPage({
           矩阵仅返回最近的部分记录。可在本机作品目录中翻阅已确认的历史。
         </Notice>
       )}
-      {health && (
-        <Notice tone="neutral">
-          运行健康已分层核对。后台 {health.components.daemon.state}，本地库{' '}
-          {health.components.sqlite.state}，网络 {health.components.network.state}，服务端{' '}
-          {health.components.server.state}，供应商 {health.components.supplier.state}，磁盘{' '}
-          {health.components.disk.state}。
-        </Notice>
-      )}
-      {state?.local?.policySnapshot && (
-        <Notice tone="neutral">
-          采集策略版本 {state.local.policySnapshot.revision} · 环境{' '}
-          {state.local.policySnapshot.environment === 'DEVELOPMENT' ? '开发' : '正式'}
-        </Notice>
+      {(health || state?.local?.policySnapshot) && (
+        <section className="collection-health" aria-label="运行状态与采集策略">
+          {health && (
+            <dl aria-label="工作站健康状态">
+              {(Object.keys(components) as Array<keyof typeof components>).map((key) => {
+                const check = health.components[key];
+                return (
+                  <div key={key} data-health={check.state}>
+                    <dt>{components[key]}</dt>
+                    <dd>{healthLabels[check.state]}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+          )}
+          {state?.local?.policySnapshot && (
+            <span>
+              采集策略版本 <bdi translate="no">{state.local.policySnapshot.revision}</bdi> · 环境{' '}
+              {state.local.policySnapshot.environment === 'DEVELOPMENT' ? '开发' : '正式'}
+            </span>
+          )}
+        </section>
       )}
       {!state &&
         !workspace.error &&

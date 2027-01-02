@@ -63,8 +63,13 @@ function CollectionRead({ view }: { view: View }) {
   );
   const reload = () => mutate();
   const refresh = (
-    <Button secondary disabled={isValidating} onClick={() => void reload()}>
-      <RefreshCw size={15} aria-hidden />
+    <Button
+      secondary
+      aria-busy={isValidating}
+      disabled={isValidating}
+      onClick={() => void reload()}
+    >
+      <RefreshCw size={15} aria-hidden className={isValidating ? 'vh-refreshing' : undefined} />
       刷新采集
     </Button>
   );
@@ -158,7 +163,7 @@ function Summary({ data }: { data: Snapshot }) {
         ].map(({ Icon, title, value, tone }) => (
           <div key={title} className="vh-fact">
             <span className="vh-symbol" data-tone={tone}>
-              <Icon size={20} />
+              <Icon size={20} aria-hidden />
             </span>
             <div>
               <p>{title}</p>

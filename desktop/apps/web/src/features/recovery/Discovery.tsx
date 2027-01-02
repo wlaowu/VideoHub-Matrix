@@ -169,7 +169,7 @@ export function Discovery({ workspace }: { workspace: Workspace }) {
   }
   return (
     <Surface className="collection-discovery">
-      <div className="discovery-toolbar">
+      <div className="discovery-toolbar discovery-modes">
         <Segmented
           label="发现方式"
           options={modes}
@@ -180,40 +180,43 @@ export function Discovery({ workspace }: { workspace: Workspace }) {
           }}
           disabled={busy}
         />
-        <Button
-          density="compact"
-          disabled={workspace.locked}
-          onClick={() =>
-            workspace.send({
-              action: 'nextCreator',
-              kind: 'CREATOR',
-              requestId: 'desktop-' + Date.now(),
-            })
-          }
-        >
-          <ListPlus size={15} />
-          领取下一个候选
-        </Button>
-        <Button
-          density="compact"
-          aria-expanded={batch}
-          onClick={() => {
-            setBatch(!batch);
-            setRequested(false);
-          }}
-          disabled={workspace.locked}
-        >
-          <FileUp size={15} />
-          批量导入
-        </Button>
+        <div className="form-actions">
+          <Button
+            density="compact"
+            disabled={workspace.locked}
+            onClick={() =>
+              workspace.send({
+                action: 'nextCreator',
+                kind: 'CREATOR',
+                requestId: 'desktop-' + Date.now(),
+              })
+            }
+          >
+            <ListPlus size={15} />
+            领取下一个候选
+          </Button>
+          <Button
+            density="compact"
+            aria-expanded={batch}
+            aria-controls={workspace.state ? 'station-batch-import' : undefined}
+            onClick={() => {
+              setBatch(!batch);
+              setRequested(false);
+            }}
+            disabled={workspace.locked}
+          >
+            <FileUp size={15} />
+            批量导入
+          </Button>
+        </div>
       </div>
       {workspace.state && (
-        <div hidden={!batch}>
+        <div id="station-batch-import" hidden={!batch}>
           <BatchImport workspace={workspace} pick={pick} />
         </div>
       )}
       <form
-        className={mode === 'SEARCH' ? 'lookup-form' : ''}
+        className={mode === 'SEARCH' ? 'lookup-form' : mode === 'HOT' ? 'board-form' : 'seed-form'}
         onSubmit={(e) => {
           e.preventDefault();
           if (ready) {
@@ -224,6 +227,7 @@ export function Discovery({ workspace }: { workspace: Workspace }) {
       >
         {mode === 'SEARCH' && (
           <Select
+            name="inputKind"
             label="输入类型"
             value={kind}
             disabled={busy}
@@ -264,11 +268,15 @@ export function Discovery({ workspace }: { workspace: Workspace }) {
         ) : (
           <TextField
             label={byWork ? '代表作 ID' : fields[direct ? 'IMPORT' : mode]}
+            name="discoveryQuery"
+            spellCheck={false}
             value={query}
             error={error}
             disabled={busy}
             inputMode={mode === 'SEARCH' && !direct ? 'text' : 'numeric'}
-            placeholder={byWork ? '输入已命中的作品 ID' : examples[direct ? 'IMPORT' : mode]}
+            placeholder={
+              (byWork ? '输入已命中的作品 ID' : examples[direct ? 'IMPORT' : mode]) + '…'
+            }
             onChange={(e) => {
               setRequested(false);
               if (byWork) setWork(e.target.value);
@@ -276,21 +284,36 @@ export function Discovery({ workspace }: { workspace: Workspace }) {
             }}
           />
         )}
-        {!local && (
-          <Button variant="primary" type="submit" disabled={!ready}>
-            {direct ? <Plus size={16} /> : <Search size={16} />}
-            {direct
-              ? '指定导入'
-              : profile
-                ? '预览博主'
-                : mode === 'HOT'
-                  ? '查询榜单'
-                  : mode === 'SIMILAR'
-                    ? '查相似博主'
-                    : state?.provider === 'tikhub'
-                      ? '从抖音发现更多'
-                      : '搜索博主'}
+        {byWork ? (
+          <Button
+            variant="primary"
+            disabled={
+              !!error ||
+              !/^[0-9]{1,248}$/.test(query) ||
+              !canSend(workspace, { action: 'relatedWork', workId: query })
+            }
+            onClick={() => send({ action: 'relatedWork', workId: query })}
+          >
+            <Search size={16} />
+            查询作品推荐
           </Button>
+        ) : (
+          !local && (
+            <Button variant="primary" type="submit" disabled={!ready}>
+              {direct ? <Plus size={16} /> : <Search size={16} />}
+              {direct
+                ? '指定导入'
+                : profile
+                  ? '预览博主'
+                  : mode === 'HOT'
+                    ? '查询榜单'
+                    : mode === 'SIMILAR'
+                      ? '查相似博主'
+                      : state?.provider === 'tikhub'
+                        ? '从抖音发现更多'
+                        : '搜索博主'}
+            </Button>
+          )
         )}
       </form>
       {profile && requested ? (
@@ -310,27 +333,13 @@ export function Discovery({ workspace }: { workspace: Workspace }) {
                     ? '以下是已有记录中的候选，请先核对账号。'
                     : '本站未找到匹配项，可先查全矩阵。'}
           </p>
-          {byWork ? (
-            <Button
-              density="compact"
-              disabled={
-                !!error ||
-                !/^[0-9]{1,248}$/.test(query) ||
-                !canSend(workspace, { action: 'relatedWork', workId: query })
-              }
-              onClick={() => send({ action: 'relatedWork', workId: query })}
-            >
-              查询作品推荐
-            </Button>
-          ) : (
-            state?.local && (
-              <IdentityCheck
-                key={identity.kind + query}
-                raw={query}
-                kind={identity.kind}
-                workspace={workspace}
-              />
-            )
+          {!byWork && state?.local && (
+            <IdentityCheck
+              key={identity.kind + query}
+              raw={query}
+              kind={identity.kind}
+              workspace={workspace}
+            />
           )}
           {matches.map((c) => (
             <Button

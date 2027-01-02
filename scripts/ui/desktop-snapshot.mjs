@@ -1,6 +1,15 @@
 // Self-contained browser init script shared by the Chromium and WebView2 reviews.
 // No live device, storage, network or write commands are available here.
-export const stationSnapshot = ({ phase, count, theme, long, provider, fault, catalog }) => {
+export const stationSnapshot = ({
+  phase,
+  count,
+  theme,
+  long,
+  provider,
+  fault,
+  catalog,
+  schedule,
+}) => {
   localStorage.setItem('videohub-matrix.ui-theme', theme);
   window.__MATRIX_STATION__ = true;
   window.writes = 0;
@@ -19,6 +28,17 @@ export const stationSnapshot = ({ phase, count, theme, long, provider, fault, ca
     phase,
     organizationId: 'matrix-ui-test' + (long ? 'x'.repeat(120) : ''),
     deviceName,
+    ...(phase === 'NAMING'
+      ? {
+          displayName: deviceName,
+          machineName: null,
+          firstBoundAtUnknown: false,
+          displayNameSource: 'AUTO',
+          autoApplyAt: null,
+          profileRevision: null,
+          profileStatus: null,
+        }
+      : {}),
     workstationId: bound ? workstationId : null,
     code: pending ? '000123' : null,
     expiresAt: pending ? '2099-01-01T00:00:00.000Z' : null,
@@ -85,6 +105,42 @@ export const stationSnapshot = ({ phase, count, theme, long, provider, fault, ca
     jobs,
     settings: { autoCollect: false },
   };
+  if (schedule) {
+    const checkedAtMs = 1798588800000;
+    const flags = { catalogFallback: false, sourceClassification: true, foundationHealth: true };
+    collection.local = {
+      tracking: [],
+      pages: [],
+      plan: {
+        enabled: false,
+        start: 510,
+        end: 1200,
+        offsetMinutes: 480,
+        keyword: null,
+        seed: null,
+        boards: ['1002'],
+        strategy: 'P1',
+        freeSlots: 0,
+      },
+      policySnapshot: {
+        schemaVersion: 1,
+        revision: '2',
+        flags,
+        environment: 'DEVELOPMENT',
+        capturedAtMs: checkedAtMs,
+      },
+      health: {
+        version: 1,
+        checkedAtMs,
+        components: Object.fromEntries(
+          ['desktop', 'daemon', 'sqlite', 'network', 'server', 'supplier', 'disk'].map((key) => [
+            key,
+            { checkedAtMs, state: key === 'supplier' ? 'UNKNOWN' : 'HEALTHY' },
+          ]),
+        ),
+      },
+    };
+  }
   window.__TAURI_INTERNALS__ = {
     invoke: async (name, args) => {
       if (name === 'device_status' && args.action === 'snapshot') return structuredClone(station);
