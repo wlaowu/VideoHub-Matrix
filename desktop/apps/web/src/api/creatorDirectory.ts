@@ -44,18 +44,15 @@ const control = z.object({
   hasGap: z.boolean(),
   tracking: z
     .object({
-      assignmentId: z.string(),
-      uid: decimal,
-      mode: z.enum(['AUTO', 'CATALOG', 'MANUAL', 'PAUSED']),
-      gaps: z.array(z.string()).max(100),
-      gapCount: nonnegative,
       lastAttemptAt: nonnegative.nullable(),
       lastSuccessfulCheckAt: nonnegative.nullable(),
       nextCheckAt: nonnegative.nullable(),
+      currentRunId: z.string().nullable(),
+      failureReason: z.string().nullable(),
+      hasGap: z.boolean(),
     })
-    .nullable()
-    .optional(),
-  trackingPaused: z.boolean().optional(),
+    .nullable(),
+  trackingPaused: z.boolean(),
 });
 export const directoryPage = z
   .object({

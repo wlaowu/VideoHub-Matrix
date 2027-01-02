@@ -58,28 +58,22 @@ fn tracking(v: &Value) -> bool {
         || (known(
             v,
             &[
-                "assignmentId",
-                "uid",
-                "mode",
-                "gaps",
-                "gapCount",
                 "lastAttemptAt",
                 "lastSuccessfulCheckAt",
                 "nextCheckAt",
+                "currentRunId",
+                "failureReason",
+                "hasGap",
             ],
-        ) && v["assignmentId"].as_str().is_some_and(valid_id)
-            && v["uid"].as_str().is_some_and(decimal)
-            && matches!(
-                v["mode"].as_str(),
-                Some("AUTO" | "CATALOG" | "MANUAL" | "PAUSED")
-            )
-            && v["gaps"].as_array().is_some_and(|gaps| {
-                gaps.len() <= 100 && gaps.iter().all(|gap| gap.as_str().is_some_and(valid_id))
-            })
-            && v["gapCount"].as_u64().is_some()
-            && ["lastAttemptAt", "lastSuccessfulCheckAt", "nextCheckAt"]
-                .iter()
-                .all(|key| v[*key].is_null() || v[*key].as_u64().is_some()))
+        ) && ["lastAttemptAt", "lastSuccessfulCheckAt", "nextCheckAt"]
+            .iter()
+            .all(|key| v[*key].is_null() || v[*key].as_u64().is_some())
+            && (v["currentRunId"].is_null() || v["currentRunId"].as_str().is_some_and(valid_id))
+            && (v["failureReason"].is_null()
+                || v["failureReason"].as_str().is_some_and(|text| {
+                    !text.is_empty() && text.len() <= 96 && !text.contains(['\0', '\n'])
+                }))
+            && v["hasGap"].is_boolean())
 }
 fn parse_creator(item: &Value, station: &str) -> Outcome<Creator> {
     let mut row = item.clone();
@@ -98,9 +92,11 @@ fn parse_creator(item: &Value, station: &str) -> Outcome<Creator> {
             "completion",
             "lastCheckedAt",
             "hasGap",
+            "trackingPaused",
             "tracking",
         ],
     ) || !control["blocked"].is_boolean()
+        || !control["trackingPaused"].is_boolean()
         || control
             .get("tracking")
             .is_some_and(|value| !tracking(value))
@@ -288,9 +284,10 @@ mod tests {
             "completion": null,
             "lastCheckedAt": null,
             "hasGap": false,
+            "trackingPaused": true,
             "tracking": {
-                "assignmentId":"assignment-7","uid":"007","mode":"PAUSED","gaps":[],
-                "gapCount":0,"lastAttemptAt":null,"lastSuccessfulCheckAt":null,"nextCheckAt":null
+                "lastAttemptAt":null,"lastSuccessfulCheckAt":null,"nextCheckAt":null,
+                "currentRunId":null,"failureReason":null,"hasGap":false
             }
         });
         assert!(known(
@@ -306,11 +303,12 @@ mod tests {
                 "completion",
                 "lastCheckedAt",
                 "hasGap",
+                "trackingPaused",
                 "tracking"
             ]
         ));
         assert!(tracking(&control["tracking"]));
-        control["tracking"]["gapCount"] = json!("bad");
+        control["tracking"]["hasGap"] = json!("bad");
         assert!(!tracking(&control["tracking"]));
     }
 }

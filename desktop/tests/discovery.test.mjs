@@ -239,6 +239,15 @@ test('矩阵目录核验总数、页码和权限，低分人工继续与 AI 通�
       firstStationId: 'a',
       completion: 'INCOMPLETE',
       lastCheckedAt: null,
+      trackingPaused: false,
+      tracking: {
+        lastAttemptAt: null,
+        lastSuccessfulCheckAt: null,
+        nextCheckAt: null,
+        currentRunId: null,
+        failureReason: null,
+        hasGap: false,
+      },
     },
     assessment: null,
   };
