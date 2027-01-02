@@ -36,7 +36,8 @@ export function previewStatus(preview: Preview, rows: Creator[], station: string
 }
 
 export function catalogAction(catalog: Catalog) {
-  if (catalog.blocked || catalog.status === 'COMPLETE') return;
+  if (catalog.blocked) return;
+  if (catalog.status === 'COMPLETE') return '重新检查目录';
   if (catalog.pages === 0) return '读取首屏';
   if (catalog.screening === 'PASSED' || catalog.manualContinue) return '继续采集';
 }

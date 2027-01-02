@@ -431,24 +431,28 @@ impl Service {
         let mut params = json!({"platform":"douyin","creatorUid":uid});
         let (endpoint, cursor) = if let Some(c) = &row.catalog {
             if c.blocked
-                || c.status == "COMPLETE"
                 || (c.status == "INCOMPLETE"
                     && c.screening != "PASSED"
                     && c.manual_continue != Some(true))
             {
                 return Err("denied");
             }
-            let cursor = &row.next_position.as_ref().ok_or("denied")?.cursor;
+            let cursor = if c.status == "COMPLETE" {
+                "0"
+            } else {
+                row.next_position.as_ref().ok_or("denied")?.cursor.as_str()
+            };
             // Matrix may expose the successor of a first-page gap before
             // any successful catalog page. begin_read_batch still requires
             // the two original receipts and the matching local predecessor.
-            if (c.status == "UNREAD") != (cursor == "0")
+            if c.status != "COMPLETE"
+                && (c.status == "UNREAD") != (cursor == "0")
                 && !(c.status == "UNREAD" && c.screening == "PASSED" && cursor != "0")
             {
                 return Err("invalid");
             }
             params["secUserId"] = json!(c.sec_user_id);
-            (CATALOG, cursor.as_str())
+            (CATALOG, cursor)
         } else {
             (
                 LEGACY,

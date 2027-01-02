@@ -53,6 +53,28 @@ fn rating(v: &Value) -> bool {
                 .iter()
                 .all(|key| v[key].is_string()))
 }
+fn tracking(v: &Value) -> bool {
+    v.is_null()
+        || (known(
+            v,
+            &[
+                "lastAttemptAt",
+                "lastSuccessfulCheckAt",
+                "nextCheckAt",
+                "currentRunId",
+                "failureReason",
+                "hasGap",
+            ],
+        ) && ["lastAttemptAt", "lastSuccessfulCheckAt", "nextCheckAt"]
+            .iter()
+            .all(|key| v[*key].is_null() || v[*key].as_u64().is_some())
+            && (v["currentRunId"].is_null() || v["currentRunId"].as_str().is_some_and(valid_id))
+            && (v["failureReason"].is_null()
+                || v["failureReason"].as_str().is_some_and(|text| {
+                    !text.is_empty() && text.len() <= 96 && !text.contains(['\0', '\n'])
+                }))
+            && v["hasGap"].is_boolean())
+}
 fn parse_creator(item: &Value, station: &str) -> Outcome<Creator> {
     let mut row = item.clone();
     let obj = row.as_object_mut().ok_or("invalid")?;
@@ -70,8 +92,14 @@ fn parse_creator(item: &Value, station: &str) -> Outcome<Creator> {
             "completion",
             "lastCheckedAt",
             "hasGap",
+            "trackingPaused",
+            "tracking",
         ],
     ) || !control["blocked"].is_boolean()
+        || !control["trackingPaused"].is_boolean()
+        || control
+            .get("tracking")
+            .is_some_and(|value| !tracking(value))
         || !rating(&obj.remove("assessment").ok_or("invalid")?)
         || obj.remove("eligible").is_none_or(|v| !v.is_boolean())
     {
@@ -236,5 +264,51 @@ impl Service {
             _ => return Ok(None),
         };
         Ok(Some(data))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn directory_control_accepts_tracking_projection_fields_and_rejects_bad_types() {
+        let mut control = json!({
+            "revision": 1,
+            "reason": null,
+            "blocked": false,
+            "screening": "PENDING",
+            "firstSource": null,
+            "firstStationId": null,
+            "issues": 0,
+            "completion": null,
+            "lastCheckedAt": null,
+            "hasGap": false,
+            "trackingPaused": true,
+            "tracking": {
+                "lastAttemptAt":null,"lastSuccessfulCheckAt":null,"nextCheckAt":null,
+                "currentRunId":null,"failureReason":null,"hasGap":false
+            }
+        });
+        assert!(known(
+            &control,
+            &[
+                "revision",
+                "reason",
+                "blocked",
+                "screening",
+                "firstSource",
+                "firstStationId",
+                "issues",
+                "completion",
+                "lastCheckedAt",
+                "hasGap",
+                "trackingPaused",
+                "tracking"
+            ]
+        ));
+        assert!(tracking(&control["tracking"]));
+        control["tracking"]["hasGap"] = json!("bad");
+        assert!(!tracking(&control["tracking"]));
     }
 }
