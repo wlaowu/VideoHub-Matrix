@@ -26,3 +26,22 @@ test('queue validation requires registered matching branches and dependency orde
   ] }, manifests);
   assert.equal(errors.length, 0);
 });
+
+test('acceptance manifests may use a detached worktree but must lock candidateSha', () => {
+  const errors = validateManifests({
+    version: 1,
+    tasks: [{
+      pm: 'PM-20270102-009',
+      kind: 'acceptance',
+      ownerSession: 9,
+      baseSha: 'a'.repeat(40),
+      candidateSha: 'b'.repeat(40),
+      branch: null,
+      worktree: '/tmp/acceptance',
+      allowedPaths: ['docs/08-测试与验收'],
+      exclusivePaths: ['docs/08-测试与验收'],
+      status: 'acceptance'
+    }]
+  });
+  assert.deepEqual(errors, []);
+});
